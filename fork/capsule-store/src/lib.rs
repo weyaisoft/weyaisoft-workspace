@@ -206,6 +206,11 @@ pub fn load_world_batch(store: &mut impl Backend, batch: &str, finish: bool) -> 
             world.next_document += 1;
         }
     }
+    let names: Vec<_> = (0..=store.world().next_document)
+        .filter(|ordinal| !patch.delete_documents.contains(ordinal))
+        .filter_map(|ordinal| store.document(ordinal)).map(|doc| doc.name)
+        .chain(patch.rows.documents.iter().map(|doc| doc.name.clone())).collect();
+    capsule_compiler::check_document_names(names.iter().map(String::as_str)).map_err(|e| e.json().to_string())?;
     if finish {
         let mut rows = store.rows();
         rows.documents.retain(|d| !patch.delete_documents.contains(&d.ordinal));
@@ -335,11 +340,14 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
     if change["check_only"] == true { return Ok(payload); }
     meter.start("write");
     let mut patch = prepare(store,name,&change);
-    // Take the session out before advance: an error or a database rollback can never leave a reusable cache
-    // ahead of the authoritative revision. The next call restores the old committed checkpoint.
+    // Restore the unchanged session on an advance refusal. Discard an advanced session if the database
+    // commit fails, so the next call restores the old committed checkpoint.
     let (_, mut session) = cache.0.take().unwrap();
     let committed = (|| {
-        let revision = session.advance(accepted.ok_or("saving change has no accepted token")?)?;
+        let revision = match accepted.ok_or_else(|| "saving change has no accepted token".to_string()).and_then(|token| session.advance(token)) {
+            Ok(revision) => revision,
+            Err(error) => { cache.0 = Some((world.revision, session)); return Err(error); }
+        };
         // Change sets cannot edit catalogue inputs. Their trusted identity is unchanged;
         // checkpoint persistence recomputes it outside the foreground write.
         patch.world.checkpoint_pending = true;

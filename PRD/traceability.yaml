@@ -66621,7 +66621,8 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 721 round 2 - apply indexed source edits and pass removed names and the first shifted
-    position to advance so replacement-only writes retain their source index.
+    position to advance so replacement-only writes retain their source index. Round 4 refuses duplicate
+    source names at save/restore and generated-name collisions before mutation.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -66707,7 +66708,7 @@ files:
   - id: TST-0007
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
-  reviewed_sha256: 9f8a0560d21fe066b0cae129c972b2fa974345ba956d69950aedb9eaab2fd712
+  reviewed_sha256: ca91182e576281a4368dbec1cee5bb0d09823d1bb339d0d4498339b023a4e545
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -67176,7 +67177,7 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 579 - expose checked-state bindings and opaque accepted tokens while preserving trial
-    APIs.
+    APIs. Ticket 721 round 4 checks constructor source names and exposes the shared uniqueness check.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -67362,7 +67363,7 @@ files:
   - id: BRN-0026
     reviewed_revision: 1
     review_note: Ticket 725 documents the catalogue and capsule manual.
-  reviewed_sha256: 1da4b13f1686da2bb836094539892406d346b410f550033e565a92c3c39d055c
+  reviewed_sha256: b39dcaee38df3be1ec722679dd101b5ccc95a5c97c8144b264c12aac77702e1b
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -67910,7 +67911,7 @@ files:
   mode: inline
   reason: Ticket 721 round 2 - retain the source-document index, add only appended names and update only
     shifted positions after deletion; cold initialization and restore still rebuild ephemeral indexes
-    once.
+    once. Round 4 exposes indexed source positions for collision preflight without scanning the world.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -68049,7 +68050,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: e5b14e545024b28e45f66392299fb739c4dd1e43da72c218f415d5583b1beea3
+  reviewed_sha256: 5d6deb41ab70f86d744e56f24287ec02a69c173cbc9472f390f32f7105eaf246
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -69843,7 +69844,8 @@ files:
   mode: inline
   reason: Tickets 579 and 721 - compare restored trials, accepted chains, byte-equal rebuilt state and
     next reports; round 2 verifies flat replacement allocations across 20 and 2,000 standalone documents
-    and edits after source positions shift.
+    and edits after source positions shift. Round 4 refuses duplicate packages before a replacement and
+    preserves session bytes on generated capsule/text source-name collisions.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -69957,7 +69959,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 746d2ceb97edd0b50e42b327c25dddf68a8e2a6dba3f3cdada902b4e59af71cd
+  reviewed_sha256: d5d900dabcc7cc2bce4e83d1d47aaa416a695f9bef175bd509e23eaa81cb6fcf
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -72405,6 +72407,7 @@ files:
   mode: inline
   reason: S4 reducer contract, offline commands, checked-session evidence and the lead-only host probe.
     Ticket 721 round 3 points to the complete integrated-source matrix and explains normalized hashes.
+    Round 4 documents source-name uniqueness and the scope of the limited warm accepted recheck.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72486,7 +72489,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: 1b86deab9ee038dab43f40e86b8e022c4d3d988ecf7c8b5d9110f2b48ad27b54
+  reviewed_sha256: 65864c288d7420043029e82d267ade101ab97b86504e5cd4fb3b5f413bf8e95f
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -72557,7 +72560,8 @@ files:
   role: implementation
   mode: inline
   reason: S4 native call timing, per-phase heap and sampled RSS with retained observations. Ticket 721
-    round 3 records CRLF-normalized source hashes and refuses completion if measured sources change.
+    round 3 records CRLF-normalized source hashes and refuses completion if measured sources change. Round
+    4 adds an explicitly limited three-run warm accepted check after write-path repairs.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72619,7 +72623,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 native call timing, per-phase heap and sampled RSS with retained observations.
-  reviewed_sha256: 689405b23e46863b22b4e7ce42de82116140dedd79e9fb43999842db59dcf40b
+  reviewed_sha256: bd543a6a74376ebf2c20f6b82d333d0dd268b304ac86e994242723d602c5392c
 - path: fork/capsule-store/results-checked-session-deferred.json
   role: support
   mode: generated
@@ -73083,6 +73087,86 @@ files:
     reviewed_revision: 4
     review_note: Ticket 721 round 3 - retain reproducible evidence for the lead's host probe.
   reviewed_sha256: 75b1908623800606f4a9d04fce80087265280827e8f633b151d49667fd83883d
+- path: fork/capsule-store/results-checked-session-round4.json
+  role: support
+  mode: generated
+  reason: Ticket 721 round 4 - three warm accepted calls at 50000 capsules after the source-name collision
+    repair, with source hashes. This is deliberately not a complete matrix or host-probe input.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/lib.rs
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  - crates/capsule-compiler/src/text.rs
+  - crates/capsule-compiler/src/confidentiality.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 round 4 - retain the bounded write-path performance check and source identity.
+  reviewed_sha256: ce232a6a802f53627a814e170bf099d03f65e5a6f3741c8bf8b9666d0e208af6
 - path: fork/capsule-store/results-checked-session.json
   role: support
   mode: generated
@@ -73480,7 +73564,8 @@ files:
   role: support
   mode: inline
   reason: S4 and ticket 721 evidence, retaining earlier attempts and the complete round 3 timing matrix
-    with source-hash reconciliation against committed files on the integrated head.
+    with source-hash reconciliation against committed files on the integrated head. Round 4 retains the
+    duplicate-name repair regressions and the three-run warm accepted recheck.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73562,7 +73647,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: d5b70466634f6e73e41ecbd034444572e9db1526aa47f69642de5f68382129ff
+  reviewed_sha256: 5254c6ef85f6d97ece43dc9a37093ef5c82a0c242f060e48f301eaa858911a40
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline
@@ -73654,6 +73739,8 @@ files:
   role: implementation
   mode: inline
   reason: S4 checked-world tables, sealed/chunked source loading and atomic capsule/text change-set logic.
+    Ticket 721 round 4 refuses duplicate loader names before writes and retains the warm session on an
+    advance refusal.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73735,7 +73822,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 550 - S4 checked-world tables, sealed batch loading and atomic capsule/text change-set
       logic.
-  reviewed_sha256: df2a75e01669ad491deed4af2481b395fca61c6e424a9a8d48177d6330a7891e
+  reviewed_sha256: 1fabe5919a01106508dab80d262b862506765c48a7036057d9f95668a17a4653
 - path: app/vendor/npm
   role: support
   mode: vendored
@@ -74112,7 +74199,9 @@ files:
 - path: fork/capsule-store/tests/spike.rs
   role: test
   mode: inline
-  reason: S4 compiler report equivalence, atomic writes, dry runs and isolated native measurements.
+  reason: S4 compiler report equivalence, atomic writes, dry runs and isolated native measurements. Ticket
+    721 round 4 covers duplicate names within/across batches and chunks, generated-name collisions, unchanged
+    table rows and the retained warm session.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74198,7 +74287,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
-  reviewed_sha256: 64caf2ba84bb46454af0b483fcb12a50aa6f66bfd1223ec5f0fba3aafd6a5a58
+  reviewed_sha256: 88bcde6328e118d7ebe9b9001e1517b9fb5d56ea6f5e044d6f3aa11ddbad7462
 - path: fork/vendor
   role: support
   mode: vendored

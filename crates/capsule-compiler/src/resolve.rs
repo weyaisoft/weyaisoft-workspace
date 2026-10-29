@@ -70,6 +70,7 @@ pub(crate) struct Accepted {
 impl Accepted { pub(crate) fn base_revision(&self) -> u64 { self.world.revision - 1 } }
 impl CheckCache {
     pub(crate) fn document_position(&self, name: &str) -> usize { self.source_documents[name] }
+    pub(crate) fn source_position(&self, name: &str) -> Option<usize> { self.source_documents.get(name).copied() }
     pub(crate) fn text_source(&self, locale: &str, key: &str) -> Option<String> {
         self.source_text.get(&(locale.into(), key.into())).cloned()
     }

@@ -151,7 +151,11 @@ def measure(executable, directory, kind, restart=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('results', type=Path)
+    parser.add_argument('--warm-accepted-only', action='store_true',
+                        help='Run only three warm accepted calls at 50000 capsules; not a full host-probe input.')
     args = parser.parse_args()
+    sizes = (50000,) if args.warm_accepted_only else SIZES
+    kinds = ('accepted',) if args.warm_accepted_only else ('accepted', 'refused')
     path = args.results.resolve()
     if path.exists():
         raise RuntimeError('Preserve prior measurements; choose a new results path')
@@ -171,6 +175,7 @@ def main():
         'source_sha256': {p.relative_to(ROOT).as_posix(): digest(p) for p in sources},
         'source_normalization': 'Replace CRLF with LF; preserve every other byte.',
         'source_normalized_sha256': {p.relative_to(ROOT).as_posix(): digest(p, normalize=True) for p in sources},
+        'measurement_scope': '50000 warm accepted only' if args.warm_accepted_only else 'full matrix',
         'method': 'Fresh native process and tables per observation, with a primed checked session outside timing. '
                   'Warm calls reuse that session; restart controls discard only the in-memory session before timing. '
                   'Checkpoint serialization and its atomic table write run after the accepted call, as the '
@@ -188,10 +193,10 @@ def main():
     }
     save(path, data)
     try:
-        for size in SIZES:
+        for size in sizes:
             directory = fixture(executable, size)
             inputs = {p.name: digest(p) for p in sorted(directory.glob('*.json')) if p.name != 'fixture.json'}
-            for kind in ('accepted', 'refused'):
+            for kind in kinds:
                 for run in range(1, 4):
                     row = measure(executable, directory, kind)
                     row.update(size=size, kind=kind, run=run, mode='warm', input_sha256=inputs)
@@ -203,6 +208,8 @@ def main():
                                               if r['size'] == size and r['kind'] == kind and r['mode'] == 'warm')
                     if median >= 0.5:
                         raise RuntimeError(f'warm accepted median {median:.6f}s exceeds the ticket\'s 0.5s target')
+                if args.warm_accepted_only:
+                    continue
                 row = measure(executable, directory, kind, restart=True)
                 row.update(size=size, kind=kind, run=1, mode='restart', input_sha256=inputs)
                 data['native'].append(row)
@@ -212,12 +219,14 @@ def main():
             name = source.relative_to(ROOT).as_posix()
             if digest(source, normalize=True) != data['source_normalized_sha256'][name]:
                 raise RuntimeError(f'Source changed during measurements: {name}')
-        data['native_complete'] = True
+        data['native_complete'] = not args.warm_accepted_only
+        if args.warm_accepted_only:
+            data['warm_accepted_complete'] = True
         data['native_summary'] = [
             {'size': size, 'kind': kind,
              'median_wall_seconds': statistics.median(r['wall_seconds'] for r in data['native'] if r['size'] == size and r['kind'] == kind and r['mode'] == 'warm'),
              'median_peak_resident_bytes_sampled': statistics.median(r['peak_resident_bytes_sampled'] for r in data['native'] if r['size'] == size and r['kind'] == kind and r['mode'] == 'warm')}
-            for size in SIZES for kind in ('accepted', 'refused')]
+            for size in sizes for kind in kinds]
         save(path, data)
     except Exception as error:
         data['native_failure'] = str(error)

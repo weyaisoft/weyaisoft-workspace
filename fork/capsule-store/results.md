@@ -365,3 +365,44 @@ Use the complete round 3 file for the lead's future host probe. Earlier results,
 round 3 file, remain historical evidence. The live Fork probe was not run: the disposable endpoints are
 offline, and production is not a substitute. These native results establish neither Wasm linear-memory
 use nor Fork reducer fuel compliance; that acceptance item remains open for ARC-0014.
+
+### Round 4: refuse duplicate source identities before mutation
+
+The source-name index remains keyed by name, with uniqueness enforced at its input boundaries.
+`R_DOCUMENT_NAME` identifies the source name and both zero-based document positions. The compiler's
+constructor, checkpoint save and checkpoint restore refuse duplicate names; the store applies the same
+compiler check to a load batch before committing any rows, including staged batches and chunk starts.
+Advance checks only its generated names against the retained index before applying any source edits.
+If that preflight refuses, the store retains its unchanged warm session and all table rows.
+
+The package regression reproduced the original defect before the fix: two packages relabelled with one
+name were accepted. It now refuses that world before a replacement can be checked or saved. Other passing
+regressions cover checksum-valid duplicate names at restore, capsule and locale generated-name collisions,
+unchanged saved session bytes, unchanged loader/store rows and a successful subsequent distinct-name write.
+The earlier allocation regression still reports 896 replacement advance allocations at both 20 and 2,000
+standalone source documents.
+
+Because the write path gained the collision preflight, the [round 4 record](results-checked-session-round4.json)
+reruns the three warm accepted calls at 50,000 capsules. It started at `2026-10-29T13:04:29Z` on base
+`911cc5d7efd245621da87ca182d2e7d1f421d735`, with the repair's source hashes recorded separately.
+This seat ran no other test suite during measurement. Each call passed its report and commit checks:
+
+| Run | Whole call (s) | Checkpoint after commit (s) |
+|---:|---:|---:|
+| 1 | 0.2397800 | 1.5444434 |
+| 2 | 0.2299812 | 1.8550049 |
+| 3 | 0.2228973 | 1.7211676 |
+
+The median is **0.2299812 seconds**, below the **0.5-second** target. All 27 normalized source hashes matched
+the final measured files. The record has `warm_accepted_complete: true` and `native_complete: false`:
+it is a targeted write-path check, not a new full matrix or a host-probe input. The earlier full matrices
+remain evidence for their recorded sources. Neither Wasm linear-memory use nor Fork fuel was measured.
+
+The release Wasm build passed: 4,115,839 bytes, SHA-256
+`86d57773b451289e7553f0d85cc722ee3f221c07a656ddaba4dd16f62b557ad9`.
+The store suite passed eight ordinary tests (two measurement/export tests ignored), and all nine
+host-probe parser/transport tests passed. The root `cargo test --offline` passed, including the byte-equal
+saved-state/next-report regression and all new duplicate-name checks. Its differential checked 625 cases
+with zero disagreements in 42.05 seconds; two optional timing tests were ignored, not run. All 164 Python
+script tests passed. Traceability results are reported in the round's stage handoff. The previously reported
+host-load fuel and memory findings remain follow-up work.

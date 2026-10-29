@@ -214,6 +214,74 @@ fn change(puts: Vec<Value>, revision: u64) -> String {
 }
 
 fn document_pairs(documents: &[(String, String)]) -> Vec<(&str, &str)> { documents.iter().map(|(n,v)| (n.as_str(),v.as_str())).collect() }
+fn source_session(documents: &[(String, String)]) -> Session {
+    let options = Options::default();
+    let schemas: Vec<_> = json_paths(&options.root.join("schemas")).into_iter()
+        .filter(|p| p.file_name().unwrap() != "index.json")
+        .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(), fs::read_to_string(p).unwrap())).collect();
+    Session::from_documents(&document_pairs(&schemas), &fs::read_to_string(options.root.join("schemas/index.json")).unwrap(), &document_pairs(documents))
+}
+
+#[test]
+fn duplicate_package_source_names_refuse_before_a_replacement() {
+    let mut documents = Session::new(&Options::default()).world_documents();
+    let packages: Vec<_> = documents.iter().enumerate().filter_map(|(i, (_, text))| {
+        let doc: Value = serde_json::from_str(text).unwrap();
+        (doc["schema"] == "capsuleer/package@1" && doc["capsules"].as_array().is_some_and(|v| !v.is_empty())).then_some(i)
+    }).collect();
+    let (first, second) = (packages[0], packages[1]);
+    documents[first].0 = "duplicate-package.json".into();
+    documents[second].0 = documents[first].0.clone();
+    let mut session = source_session(&documents);
+    let checked = session.check_documents(&[], 0);
+    assert!(!checked.accepted(), "duplicate package source names were accepted");
+    let refusal = checked.refusals.iter().find(|d| d.code == "R_DOCUMENT_NAME").unwrap();
+    assert_eq!(refusal.path, "duplicate-package.json");
+    assert!(refusal.message.contains(&format!("positions {first} and {second}")), "{}", refusal.message);
+    assert!(session.save_state(0).is_err());
+    let package: Value = serde_json::from_str(&documents[first].1).unwrap();
+    let mut capsule = package["capsules"][0].clone();
+    let revision = capsule["revision"].clone();
+    capsule["revision"] = json!(revision.as_u64().unwrap() + 1);
+    let mut edit: Value = serde_json::from_str(&change(vec![json!({"capsule":capsule,"replaces_revision":revision})], 0)).unwrap();
+    edit["check_only"] = json!(false);
+    let (checked, token) = session.check_change_set("replacement", &edit.to_string(), 0);
+    assert!(!checked.accepted()); assert!(token.is_none());
+    assert_eq!(session.world_documents(), documents);
+}
+
+#[test]
+fn generated_source_name_collisions_leave_the_checked_session_unchanged() {
+    for suffix in ["put[1].capsule", "text.fr-FR"] {
+        let name = format!("collision@1.{suffix}");
+        let mut documents = Session::new(&Options::default()).world_documents();
+        let first = documents.iter().position(|(_, text)| serde_json::from_str::<Value>(text).unwrap()["schema"] == "capsuleer/package@1").unwrap();
+        documents[first].0 = name.clone();
+        let mut session = source_session(&documents);
+        assert!(session.check_documents(&[], 0).accepted());
+        let before = session.save_state(0).unwrap();
+        let mut added = example("climate.app"); added["id"] = json!("roundfour.added");
+        let mut edit: Value = serde_json::from_str(&change(vec![
+            replace("climate.guard", |c| c["text"]["description"] = json!("The guard retains its source if a new document would collide.")),
+            json!({"capsule":added,"replaces_revision":null}),
+        ], 0)).unwrap();
+        edit["check_only"] = json!(false);
+        edit["text"] = json!({"fr-FR":{"roundfour.title":"Titre du contrôle"}});
+        let (checked, token) = session.check_change_set("collision", &edit.to_string(), 0);
+        assert!(checked.accepted(), "{}", report(checked));
+        let error = session.advance(token.unwrap()).unwrap_err();
+        assert!(error.contains("R_DOCUMENT_NAME") && error.contains(&name), "{error}");
+        assert!(error.contains(&format!("positions {first} and ")), "{error}");
+        assert_eq!(session.world_documents(), documents);
+        assert_eq!(session.save_state(0).unwrap(), before);
+        assert!(session.check_full_documents(&[], 0).accepted());
+        let (checked, token) = session.check_change_set("distinct", &edit.to_string(), 0);
+        assert!(checked.accepted(), "{}", report(checked));
+        assert_eq!(session.advance(token.unwrap()).unwrap(), 1);
+        assert!(session.check_full_documents(&[], 1).accepted());
+    }
+}
+
 fn current_capsules(session: &Session) -> std::collections::BTreeMap<String, Value> {
     let mut capsules = std::collections::BTreeMap::new();
     for (_, text) in session.world_documents() {

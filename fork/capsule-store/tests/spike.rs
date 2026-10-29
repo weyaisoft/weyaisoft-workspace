@@ -153,6 +153,54 @@ fn incomplete_and_refused_loads_cannot_be_applied() {
     assert!(load_world_batch(&mut store,&json!([["bad","{\"schema\":\"unknown\"}"]]).to_string(),true).is_err());
     assert_eq!(store,before);
 }
+
+#[test]
+fn duplicate_source_names_refuse_loading_without_writes() {
+    let world = generated(500);
+    let mut sources: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+    let packages: Vec<_> = sources.iter().enumerate().filter_map(|(i, (_, text))|
+        (serde_json::from_str::<Value>(text).unwrap()["schema"] == "capsuleer/package@1").then_some(i)).collect();
+    let (first, second) = (packages[0], packages[1]);
+    sources[first].0 = "duplicate-package.json".into(); sources[second].0 = sources[first].0.clone();
+    let mut store = MemoryStore::default(); let before = store.clone();
+    let error = load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap_err();
+    assert!(error.contains("R_DOCUMENT_NAME") && error.contains("duplicate-package.json"), "{error}");
+    assert!(error.contains(&format!("positions {first} and {second}")), "{error}");
+    assert_eq!(store, before);
+    load_world_batch(&mut store, &json!([sources[first]]).to_string(), false).unwrap();
+    let before = store.clone();
+    for batch in [json!([sources[second]]), json!({"name":"duplicate-package.json","offset":0,"text":"{","last":false})] {
+        let error = load_world_batch(&mut store, &batch.to_string(), false).unwrap_err();
+        assert!(error.contains("R_DOCUMENT_NAME") && error.contains("positions 0 and 1"), "{error}");
+        assert_eq!(store, before);
+    }
+}
+
+#[test]
+fn generated_source_name_collisions_preserve_tables_and_the_warm_session() {
+    let world = generated(500);
+    for suffix in ["put[1].capsule", "text.fr-FR"] {
+        let mut sources: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(),t.to_string())).chain(inputs(&world)).collect();
+        let source = sources.iter_mut().find(|(_, text)| serde_json::from_str::<Value>(text).unwrap()["schema"] == "capsuleer/package@1").unwrap();
+        source.0 = format!("collision@1.{suffix}");
+        let mut store = MemoryStore::default(); load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
+        let mut edit = change(&world, false);
+        let mut replacement: Value = serde_json::from_str(&store.capsules["climate.guard"].body).unwrap();
+        let revision = replacement["revision"].clone(); replacement["revision"] = json!(revision.as_u64().unwrap() + 1);
+        replacement["text"]["description"] = json!("Keep the guard unchanged if a generated source name collides.");
+        let mut added: Value = serde_json::from_str(&store.capsules["climate.app"].body).unwrap(); added["id"] = json!("roundfour.added");
+        edit["put"] = json!([{"capsule":replacement,"replaces_revision":revision},{"capsule":added,"replaces_revision":null}]);
+        edit["text"] = json!({"fr-FR":{"roundfour.title":"Titre du contrôle"}});
+        let mut dry = edit.clone(); dry["check_only"] = json!(true);
+        apply_change_set(&mut store, "prime", &dry.to_string(), &mut NoMeter).unwrap();
+        assert_eq!(store.cache.revision(), Some(0)); let before = store.clone();
+        let error = apply_change_set(&mut store, "collision", &edit.to_string(), &mut NoMeter).unwrap_err();
+        assert!(error.contains("R_DOCUMENT_NAME") && error.contains(&format!("collision@1.{suffix}")), "{error}");
+        assert_eq!(store, before); assert_eq!(store.cache.revision(), Some(0));
+        apply_change_set(&mut store, "distinct", &edit.to_string(), &mut NoMeter).unwrap();
+        assert_eq!(store.metadata.revision, 1); assert_eq!(store.cache.revision(), Some(1));
+    }
+}
 #[test]
 fn warm_restart_binding_fallback_and_failed_transactions_keep_the_checked_revision() {
     let world = generated(500);

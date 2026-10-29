@@ -126,6 +126,24 @@ pub struct StateBinding {
 }
 checkpoint_struct!(StateBinding { world_revision, schemas, catalogues, compiler });
 
+pub(crate) fn duplicate_document_name(name: &str, first: usize, second: usize) -> crate::Diagnostic {
+    let mut error = crate::Diagnostic::new(crate::Phase::Resolve, "R_DOCUMENT_NAME", "", name,
+        format!("source name {name:?} occurs at positions {first} and {second} (zero-based)"));
+    error.fix = "Give every source document a unique name before checking or saving the world.".into();
+    error
+}
+
+/// Source names are unique keys; a refusal identifies the name and both zero-based document positions.
+pub fn check_document_names<'a>(names: impl IntoIterator<Item = &'a str>) -> Result<(), crate::Diagnostic> {
+    let mut seen = BTreeMap::new();
+    for (position, name) in names.into_iter().enumerate() {
+        if let Some(first) = seen.insert(name, position) {
+            return Err(duplicate_document_name(name, first, position));
+        }
+    }
+    Ok(())
+}
+
 #[derive(Default)]
 pub(crate) struct SourceEdit {
     pub(crate) replacement: Option<Value>,
@@ -198,6 +216,7 @@ impl crate::Session {
     /// Independent refused trials do not change these bytes. The host owns and
     /// protects this cache as it protects its database's checked revision record.
     pub fn save_state(&self, revision: u64) -> Result<Vec<u8>, String> {
+        check_document_names(self.documents.iter().map(|(name, _)| name.as_str())).map_err(|e| e.json().to_string())?;
         if !self.errors.is_empty() { return Err("baseline has parse/schema refusals; run a full check".into()); }
         let mut out = b"CAPSTATE\x01".to_vec();
         self.state_binding(revision).encode(&mut out);
@@ -221,7 +240,8 @@ impl crate::Session {
             if !matches { return Err(format!("{name} changed; run a full check")); }
         }
         let schema_index = Codec::decode(&mut input)?; let schemas = Codec::decode(&mut input)?;
-        let documents = Codec::decode(&mut input)?;
+        let documents: Vec<(String, Value)> = Codec::decode(&mut input)?;
+        check_document_names(documents.iter().map(|(name, _)| name.as_str())).map_err(|e| e.json().to_string())?;
         let checks_cache = crate::resolve::CheckCache::restore(&mut input, binding.world_revision)?;
         if !input.0.is_empty() { return Err("trailing checked-state bytes".into()); }
         let mut session = Self { schemas, documents, errors: vec![], checks_cache, owner: Arc::new(()), schema_index };
@@ -290,6 +310,13 @@ impl crate::Session {
                 appended.push((source, serde_json::json!({"schema":"capsuleer/text@1","locale":locale,"entries":remaining})));
             }
         }
+        // Check every new identity before editing any source or installing the accepted world.
+        check_document_names(appended.iter().map(|(name, _)| name.as_str())).map_err(|e| e.json().to_string())?;
+        for (offset, (source, _)) in appended.iter().enumerate() {
+            if let Some(first) = self.checks_cache.source_position(source) {
+                return Err(duplicate_document_name(source, first, self.documents.len() + offset).json().to_string());
+            }
+        }
         for (source, edit) in &delta.edits {
             let doc = &mut self.documents[self.checks_cache.document_position(source)].1;
             edit.apply(doc);
@@ -330,6 +357,27 @@ impl crate::Session {
 mod tests {
     use super::*;
     use crate::{Options, Session};
+    #[test]
+    fn duplicate_document_names_in_checked_state_are_refused() {
+        let mut session = Session::new(&Options::default());
+        assert!(session.check_documents(&[], 0).accepted());
+        let packages: Vec<_> = session.documents.iter().enumerate()
+            .filter(|(_, (_, doc))| doc["schema"] == "capsuleer/package@1").map(|(i, _)| i).collect();
+        let (first, second) = (packages[0], packages[1]);
+        session.documents[first].0 = "duplicate-package.json".into();
+        session.documents[second].0 = session.documents[first].0.clone();
+        assert!(session.save_state(0).unwrap_err().contains("R_DOCUMENT_NAME"));
+        // Forge a checksum-valid old state to exercise restore independently of save's guard.
+        let binding = session.state_binding(0);
+        let mut bytes = b"CAPSTATE\x01".to_vec();
+        binding.encode(&mut bytes); session.schema_index.encode(&mut bytes);
+        session.schemas.encode(&mut bytes); session.documents.encode(&mut bytes);
+        session.checks_cache.save(0, &mut bytes).unwrap();
+        let digest = crate::canonical::sha256(&bytes); bytes.extend_from_slice(digest.as_bytes());
+        let error = Session::restore_state(&bytes, &binding).err().expect("duplicate saved names accepted");
+        assert!(error.contains("R_DOCUMENT_NAME") && error.contains("duplicate-package.json"), "{error}");
+        assert!(error.contains(&format!("positions {first} and {second}")), "{error}");
+    }
     #[test]
     fn binding_changes_and_damaged_states_refuse_without_a_full_check() {
         let mut session = Session::new(&Options::default());

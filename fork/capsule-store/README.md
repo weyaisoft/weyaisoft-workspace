@@ -53,6 +53,12 @@ counts stay equal to a full compiler check after additions and deletions. After 
 trial change-set sources are marked inactive, matching `advance` without deleting their historical contents.
 Full-check recovery reconstructs only active sources, so it cannot replay those trials at a newer revision.
 
+Source names are unique keys. The compiler constructor, checkpoint save/restore and store loader refuse
+duplicates with `R_DOCUMENT_NAME`, naming the source and both zero-based positions. This includes names
+staged in earlier batches or incomplete chunks. Advance checks generated capsule and locale names against
+the retained index before changing any source. A collision preserves the checked session and all table rows;
+an ordinary database write failure still discards the advanced cache as described above.
+
 Advancing a warm session updates touched source entries, text references and dependency edges. World summaries
 refresh the changed capsules and their readers; unchanged label contributions keep their node numbers.
 Checkpoint serialization emits those summaries in full-rebuild order. The compiler regression compares saved
@@ -82,14 +88,21 @@ From the repository root, run native measurements with the validation Python:
 ```
 
 Choose a new output filename when reproducing measurements; the driver refuses to overwrite evidence.
+`--warm-accepted-only` runs just the three 50,000-capsule warm accepted calls required after a write-path
+repair. It records `warm_accepted_complete: true` and `native_complete: false`; this limited result is not
+a full matrix or a host-probe input. Omitting the flag retains the full matrix and host-probe workflow.
 Round 2 measurements are in `results-native-round2.json`;
 `results-native.json` and `results-native-recheck.json` retain earlier observations.
 Ticket 721's checked-session attempts and the incremental-advance continuation are recorded in
-[results.md](results.md#ticket-721-checked-sessions-2026-10-29). Current observations are in
+[results.md](results.md#ticket-721-checked-sessions-2026-10-29). The last complete matrix is in
 `results-checked-session-round3-complete.json`; `native_complete: true` marks a completed host-probe input.
 Its `source_normalized_sha256` hashes replace CRLF with LF and preserve every other byte, so they can be
 compared with Git's committed source blobs. Raw source hashes remain available in `source_sha256`.
 The driver checks the normalized hashes again before marking the matrix complete.
+Round 4's repaired source is measured in `results-checked-session-round4.json`, limited to three warm
+accepted calls at 50,000 capsules. The earlier complete matrix retains its earlier source identity.
+For a future host probe of changed source, use the full measurement command above with a fresh filename;
+the limited round 4 result deliberately cannot serve as its input.
 The interrupted `results-checked-session-round3.json` retains seven earlier observations and is incomplete.
 The first complete matrix (`results-checked-session-incremental.json`) and earlier failed observations,
 including `results-checked-session-round1.json`, remain as historical evidence. Round 2's retained results
@@ -117,7 +130,7 @@ The seat does not run this step. Start the existing local build-94 standalone th
 From the repository root, with an unused prefix:
 
 ```powershell
-& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/run-fork.py fork/capsule-store/results-checked-session-round3-complete.json --server http://127.0.0.1:3299 --prefix capsuleer-s4-check --config-path temp/s4-login/cli.toml
+& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/run-fork.py fork/capsule-store/results-native-reproduction.json --server http://127.0.0.1:3299 --prefix capsuleer-s4-check --config-path temp/s4-login/cli.toml
 ```
 
 The CLI defaults to `E:/Fork/releases/v2.7.0-caphost-build94-r1/bin/spacetimedb-cli.exe`;
