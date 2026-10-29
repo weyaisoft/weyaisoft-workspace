@@ -127,21 +127,27 @@ export function pageTab(capsule: Capsule, frame: Frame): string | undefined {
 
 const owns = (event: { target: EventTarget; currentTarget: Element }) =>
   event.target instanceof Element && event.target.closest('[data-capsule-id]') === event.currentTarget && !event.target.closest('.bar-grip')
-// Enter or Space on the element itself, unless a keymap binding or a pending sequence in keys.ts already took the key.
-const activate = (event: ReactKeyboardEvent, run: () => void) => {
-  if (event.defaultPrevented || event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
+// Every frame action runs through this. An event a keymap binding in keys.ts already consumed (a bound key, a pending
+// sequence, a hold + click, the click that ends a long press) has its default prevented, and the frame leaves it alone.
+export const unconsumed = <E extends { defaultPrevented: boolean }>(run: (event: E) => void) =>
+  (event: E) => { if (!event.defaultPrevented) run(event) }
+// A click on the element's own markup, not a child capsule's.
+const clicked = (run: () => void) => unconsumed((event: ReactMouseEvent<HTMLElement>) => { if (owns(event)) run() })
+// Enter or Space on the element itself.
+const pressed = (run: () => void) => unconsumed((event: ReactKeyboardEvent<HTMLElement>) => {
+  if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
   event.preventDefault(); run()
-}
+})
 
 // Extra attributes and handlers for a capsule's outer element: bar edge, size and opening, page tabs and dock tabs.
 export function frameProps(image: AppImage, id: string, form: Form, parent: string | undefined, frame: Frame): HTMLAttributes<HTMLElement> & Record<`data-${string}`, string> {
   const capsule = image.capsules[id]
   const page = pageTab(capsule, frame)
   if (page) return { 'data-selected': String(page === frame.page), 'aria-current': page === frame.page ? 'page' : undefined,
-    onClick: event => { if (owns(event)) frame.choosePage(page) }, onKeyDown: event => activate(event, () => frame.choosePage(page)) }
+    onClick: clicked(() => frame.choosePage(page)), onKeyDown: pressed(() => frame.choosePage(page)) }
   if (parent && image.capsules[parent]?.renderer === 'dock')
     return form === 'full' ? { 'data-selected': 'true' } : { 'data-selected': 'false',
-      onClick: event => { if (owns(event)) frame.chooseDocked(parent, id) }, onKeyDown: event => activate(event, () => frame.chooseDocked(parent, id)) }
+      onClick: clicked(() => frame.chooseDocked(parent, id)), onKeyDown: pressed(() => frame.chooseDocked(parent, id)) }
   if (capsule.renderer !== 'bar') return {}
   const bar = barSettings(capsule, frame.phone), open = isOpen(id, bar, frame)
   const across = bar.edge === 'left' || bar.edge === 'right'
@@ -150,13 +156,15 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
   const props: HTMLAttributes<HTMLElement> & Record<`data-${string}`, string> = { style, 'data-edge': bar.edge,
     'data-state': open ? 'open' : 'closed', 'data-show': bar.show, 'data-push': bar.push }
   if (bar.show === 'always') return props
-  if (bar.opens === 'manual') props.onClick = event => { if (owns(event)) frame.setOpen(id, !open) }
-  else props.onFocus = () => frame.setOpen(id, true)
+  if (bar.opens === 'manual') {
+    props.onClick = clicked(() => frame.setOpen(id, !open))
+    props.onKeyDown = pressed(() => frame.setOpen(id, !open))
+  } else props.onFocus = unconsumed(() => frame.setOpen(id, true))
   // A bar closed to nothing has no handle of its own once open, so it closes when focus leaves it, as a selection
   // bar does. Escape is the slot's (BarSlot).
-  if (bar.opens === 'selection' || bar.closed === 'hidden')
-    props.onBlur = event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) frame.setOpen(id, false) }
-  if (bar.opens === 'manual') props.onKeyDown = event => activate(event, () => frame.setOpen(id, !open))
+  if (bar.opens === 'selection' || bar.closed === 'hidden') props.onBlur = unconsumed(event => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) frame.setOpen(id, false)
+  })
   return props
 }
 
@@ -177,7 +185,7 @@ export function BarSlot({ image, id, form, label, children }: { image: AppImage;
   useEffect(() => {
     const element = slot.current
     if (!element || show === undefined || show === 'always') return
-    const enter = () => setOpen(id, true), leave = () => setOpen(id, false)
+    const enter = unconsumed(() => setOpen(id, true)), leave = unconsumed(() => setOpen(id, false))
     const shut = () => {
       const section = [...element.children].find(child => child.getAttribute('data-capsule-id') === id)
       if (section?.getAttribute('data-state') !== 'open') return false
@@ -187,11 +195,12 @@ export function BarSlot({ image, id, form, label, children }: { image: AppImage;
         element.parentElement?.closest<HTMLElement>('[data-capsule-id]')?.focus()
       return true
     }
-    const key = (event: KeyboardEvent) => { if (event.key === 'Escape' && !event.defaultPrevented && shut()) event.preventDefault() }
-    const dispatched = (event: Event) => {
+    const key = unconsumed((event: KeyboardEvent) => { if (event.key === 'Escape' && shut()) event.preventDefault() })
+    // The keymap's close action, raised by keys.ts for the key it consumed.
+    const dispatched = unconsumed((event: Event) => {
       const target = (event as CustomEvent<{ target?: Record<string, unknown> }>).detail?.target
       if (target?.kind === 'action' && target.action === 'close') shut()
-    }
+    })
     if (show === 'hover') element.addEventListener('pointerenter', enter)
     element.addEventListener('pointerleave', leave)
     element.addEventListener('keydown', key)
@@ -212,7 +221,7 @@ export function BarSlot({ image, id, form, label, children }: { image: AppImage;
   return <div ref={slot} className={`bar-slot slot-${bar.edge}`} data-slot-for={id}>
     {form === 'hidden'
       ? <div className={`frame-zone zone-${bar.edge}`} data-zone-for={id} data-focus-stop="" role="button" tabIndex={0}
-        aria-label={label} aria-expanded="false" onClick={open} onFocus={open} onKeyDown={event => activate(event, open)} />
+        aria-label={label} aria-expanded="false" onClick={unconsumed(open)} onFocus={unconsumed(open)} onKeyDown={pressed(open)} />
       : children}
   </div>
 }
@@ -222,7 +231,7 @@ export function BarGrip({ id, capsule }: { id: string; capsule: Capsule }) {
   const frame = useFrame()
   const bar = barSettings(capsule, frame.phone)
   if (!bar.resizable || !isOpen(id, bar, frame)) return null
-  const start = (event: ReactMouseEvent) => {
+  const start = unconsumed((event: ReactMouseEvent) => {
     event.preventDefault()
     const from = bar.edge === 'left' || bar.edge === 'right' ? event.clientX : event.clientY
     const base = frame.thickness[id] ?? bar.thickness, sign = bar.edge === 'left' || bar.edge === 'top' ? 1 : -1
@@ -233,7 +242,7 @@ export function BarGrip({ id, capsule }: { id: string; capsule: Capsule }) {
     const stop = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', stop) }
     window.addEventListener('mousemove', move)
     window.addEventListener('mouseup', stop)
-  }
+  })
   return <div className={`bar-grip grip-${bar.edge}`} aria-hidden="true" onMouseDown={start} />
 }
 

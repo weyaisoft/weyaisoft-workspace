@@ -11916,7 +11916,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
       and phone value, dock switching and page switching on the fixture image.
-  reviewed_sha256: 9a9fbbef3e8994a1a92ca70d4a19686eedf6f716b3471b95b7a19653119cbc45
+  reviewed_sha256: 61ff32b61ba4d8226fbf4673fd7678be806462cfa21d56b1859b43843bfca310
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -12059,7 +12059,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
       phone settings say, docks with one child in full, and page tabs that switch the shown page.
-  reviewed_sha256: 18a0e9cb970051914c4eea7c09379d6082b9fe8f68caf90caccb795f7312a959
+  reviewed_sha256: 6b5b4f8548b04e65561190f1e0ec77c6d020b492582fbfbcc910a3cba5cb5ee1
 - path: app/src/image.ts
   role: implementation
   mode: inline

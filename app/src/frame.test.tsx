@@ -293,6 +293,51 @@ test('page and dock tabs ignore a key a keymap binding already took', () => {
   expect(at('cas.pages.settings')).not.toBeNull()
 })
 
+// A keymap capsule in the image, as capc emits it, and its use by a capsule's interaction.keymap.
+function withKeymap(values: Values, id: string, ...bindings: unknown[]) {
+  const image = frameImage(values)
+  image.capsules[id] = { declaration: { id, revision: 1, type: { id: 'keymap', version: 1 } }, renderer: 'keymap',
+    text: { title_key: `${id}.title` }, ports: [], settings: { 'content.keymap.bindings': { policy: 'on', layers: { own: { value: { bindings } } } } } }
+  image.text['en-GB'][`${id}.title`] = { text: id }
+  const view = render(<ImageView image={image} />)
+  return { ...view, at: (capsule: string) => view.container.querySelector<HTMLElement>(`[data-capsule-id="${capsule}"]`) }
+}
+// jsdom has no PointerEvent; keys.ts reads pointerId beyond MouseEvent's fields (as in keys.test.tsx).
+class TestPointerEvent extends MouseEvent {
+  pointerId: number
+  constructor(type: string, init: PointerEventInit = {}) { super(type, init); this.pointerId = init.pointerId ?? 0 }
+}
+
+test('a hold + click bound on a page tab raises its record and does not switch the page', () => {
+  const { at } = withKeymap({ 'cas.header.tab1': { 'interaction.keymap': 'keys.tab' } }, 'keys.tab',
+    { trigger: { kind: 'hold_click', hold: ['alt'], button: 'left' }, target: { kind: 'action', action: 'pin' }, scope: 'hovered' })
+  fireEvent.pointerOver(at('cas.header.tab1')!)
+  expect(fireEvent.click(at('cas.header.tab1')!, { altKey: true })).toBe(false)
+  expect(window.capsuleInput!().raised).toEqual([expect.objectContaining({ capsule: 'cas.header.tab1', target: { kind: 'action', action: 'pin' } })])
+  expect(at('cas.pages.home')).not.toBeNull()
+  expect(at('cas.pages.settings')).toBeNull()
+  fireEvent.click(at('cas.header.tab1')!)
+  expect(at('cas.pages.settings')).not.toBeNull()
+})
+
+test('a completed long press on a bar that opens by hand does not toggle it', () => {
+  vi.stubGlobal('PointerEvent', TestPointerEvent)
+  vi.useFakeTimers()
+  try {
+    const { at } = withKeymap({ 'cas.bar.left': { 'behaviour.show': 'slide', 'interaction.keymap': 'keys.bar' } }, 'keys.bar',
+      { trigger: { kind: 'long_press', ms: 500 }, target: { kind: 'action', action: 'behaviours' }, scope: 'focused' })
+    fireEvent.pointerDown(heading(at('cas.bar.left')!), { button: 0, pointerId: 1 })
+    act(() => { vi.advanceTimersByTime(500) })
+    expect(window.capsuleInput!().raised).toEqual([expect.objectContaining({ capsule: 'cas.bar.left', target: { kind: 'action', action: 'behaviours' } })])
+    // The click that ends the long press is the binding's; the bar stays closed.
+    expect(fireEvent.click(heading(at('cas.bar.left')!))).toBe(false)
+    expect(at('cas.bar.left')!.dataset.state).toBe('closed')
+    fireEvent.pointerUp(heading(at('cas.bar.left')!), { pointerId: 1 })
+    fireEvent.click(heading(at('cas.bar.left')!))
+    expect(at('cas.bar.left')!.dataset.state).toBe('open')
+  } finally { vi.useRealTimers(); vi.unstubAllGlobals() }
+})
+
 test('a bar inside a dock is a dock child like any other: chosen in full, otherwise a tab', () => {
   const image = frameImage()
   const bar = structuredClone(image.capsules['cas.bar.top'])
