@@ -7875,7 +7875,7 @@ files:
   - id: TST-0011
     reviewed_revision: 4
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
-  reviewed_sha256: 3a389672ab6e826497a69df621486a410c9307cc3c2b9a29dacc94dc6a629545
+  reviewed_sha256: 97fa74327eb8776ac118b44ffcee54dff35573d6990b0261c845557d1f3e1408
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -76466,8 +76466,9 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: IMP-0013
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 63da09d9b61a6146b86676f602f23449dfa3f3ec4ba3e027be9b04d42a9d6bdd
+    review_note: Ticket 749 round 5 rejects deferred Python bodies and resolves Rust identities through
+      source modules.
+  reviewed_sha256: f97887b8015ea55bbd6ae106a8b5c00d851161224a9b4148f0996ccdc32b5471
 - path: scripts/git_hooks.py
   role: implementation
   mode: inline
@@ -76743,6 +76744,253 @@ files:
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
   reviewed_sha256: 8b68930c0c202d3e93f6f627e2dcf2e28ea37bd8757b8b8cf5d7065ad28afb91
+- path: scripts/tests/fixtures/release_coroutine_fixture.py
+  role: test
+  mode: inline
+  reason: Unsupported coroutine fixtures, aliases, inherited methods and synchronous overrides for release
+    checks.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  - id: TST-0010
+    reviewed_revision: 4
+    review_note: Ticket 749 round 4 refuses unexecuted coroutines and preserves synchronous test execution.
+  reviewed_sha256: 924197e845742e32340b8f798484c2c37dda278010d37d6d492a0f8095976b16
+- path: scripts/tests/fixtures/release_deferred_fixture.py
+  role: test
+  mode: inline
+  reason: Deferred Python bodies, aliases, inheritance, overrides and executable inner-helper fixtures.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 749 round 5 verifies that deferred bodies cannot certify a release.
+  - id: TST-0010
+    reviewed_revision: 4
+    review_note: Ticket 749 round 5 covers unconditional deferred failures and passing synchronous helpers.
+  reviewed_sha256: 83fa94f95e2d223ab826bb3f1be025a80284f420020b1bf0ba214269c0ad77ef
+- path: scripts/tests/fixtures/release_fixture.py
+  role: test
+  mode: inline
+  reason: Passing and failing unittest fixtures for the release-only failure-log check.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 749 exercises release test execution and refusal.
+  - id: TST-0010
+    reviewed_revision: 4
+    review_note: Ticket 749 exercises release test execution and refusal.
+  reviewed_sha256: 4e7186c5603d102a7ce7da5bf8235fcf4e15a492836de8e272353eb0fc8c7972
 - path: scripts/tests/git_test_support.py
   role: test
   mode: inline
@@ -77172,8 +77420,9 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: TST-0010
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: c4cd82b9a49cc868a81fdc9febe329b1ac745f9c83241d621db9237e58daa408
+    review_note: Ticket 749 round 5 covers deferred Python bodies and Rust path aliases, wrong-file identities
+      and ambiguity.
+  reviewed_sha256: 14334b0d00e1b3b15ad59f18987cad70541315b06603ce3b15a3b06ab26e5e19
 - path: scripts/tests/test_cas_help.py
   role: test
   mode: inline
@@ -77763,7 +78012,7 @@ files:
   - id: IMP-0013
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 3448a2b5135492dfc3520cb2d44c0239c3174ed501805c3bbc145e134829665e
+  reviewed_sha256: 6d932b53011df4f175756e8178ce7af2cc8738c127849e140cb36fca84efb044
 - path: templates/schemas/planning.schema.json
   role: support
   mode: manifest
