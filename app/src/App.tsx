@@ -1,6 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 REQ-0036 ARC-0012 IMP-0012 IMP-0014
 // trace: REQ-0033 IMP-0019
 // trace: REQ-0029 IMP-0015
+// trace: REQ-0034 IMP-0020
 import { Component, useEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { outerPart, renderers, type Renderer } from './renderers'
@@ -8,6 +9,7 @@ import { designSheet, themeStyle } from './theme'
 import { drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
+import { HelpPanel, useHelp } from './help'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -100,10 +102,14 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, registry = r
   // The theme's tokens are custom properties on the app root, which every capsule's style reads.
   const theme = useMemo(() => { try { return { style: themeStyle(image.theme) } } catch (error) { return { error: (error as Error).message } } },
     [image.theme])
+  const help = useHelp(image, root, elements.current)
   if (!root || !roots.includes(root)) return <p role="alert">The image has no matching app capsule.</p>
   if (theme.error) return <p role="alert">{theme.error}</p>
   if (setting(image.capsules[root], 'placement.shown') === false) return null
-  return <FrameContext.Provider value={frame}><Draw id={root} ancestors={[]} style={theme.style} /></FrameContext.Provider>
+  // The Help panel is the app root's sibling, outside every capsule, so the keymap leaves its keys to the dialog.
+  return <FrameContext.Provider value={frame}><Draw id={root} ancestors={[]} style={theme.style} />
+    {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}
+  </FrameContext.Provider>
 }
 
 function drawing(image: AppImage, layout: Scene, locale: string, registry: Record<string, Renderer>,

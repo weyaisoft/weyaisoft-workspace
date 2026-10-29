@@ -1,6 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 REQ-0036 ARC-0012 IMP-0012 IMP-0014
 // trace: REQ-0033 IMP-0019
 // trace: REQ-0029 IMP-0015
+// trace: REQ-0034 IMP-0020
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import { setting, type AppImage, type Capsule } from './image'
 import { drawsBody, flowed, type Display } from './forms'
@@ -212,7 +213,10 @@ export function BarSlot({ image, id, form, label, children }: { image: AppImage;
       return true
     }
     frame.close.current[id] = shut
-    const enter = unconsumed(() => setOpen(id, true)), leave = unconsumed(() => shut())
+    // A dialog over the frame (data-over-frame: the Help panel, src/help.tsx) holds it still. The pointer or focus
+    // moving into the dialog, or the window losing focus, closes no bar behind it, so focus can come back.
+    const covered = () => !!element.ownerDocument.querySelector('[data-over-frame]')
+    const enter = unconsumed(() => setOpen(id, true)), leave = unconsumed(() => { if (!covered()) shut() })
     const key = unconsumed((event: KeyboardEvent) => { if (event.key === 'Escape' && shut()) event.preventDefault() })
     // The keymap's close action, raised by keys.ts for the key it consumed.
     const dispatched = unconsumed((event: Event) => {
@@ -221,11 +225,11 @@ export function BarSlot({ image, id, form, label, children }: { image: AppImage;
     })
     // Focus moving elsewhere in the page stays where it went; focus going nowhere comes back to the opener.
     const out = unconsumed((event: FocusEvent) => {
-      if (opens !== 'selection' && closed !== 'hidden') return
+      if ((opens !== 'selection' && closed !== 'hidden') || covered()) return
       if (!section()?.contains(event.target as Node) || element.contains(event.relatedTarget as Node | null)) return
       shut(event.relatedTarget === null)
     })
-    const away = unconsumed(() => shut())
+    const away = unconsumed(() => { if (!covered()) shut() })
     if (show === 'hover') element.addEventListener('pointerenter', enter)
     element.addEventListener('pointerleave', leave)
     element.addEventListener('keydown', key)

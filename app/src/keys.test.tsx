@@ -1,6 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
 // trace: BRN-0026 TST-0011 TST-0020
 // trace: BRN-0017 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0033 IMP-0019
+// trace: REQ-0034 IMP-0020 TST-0018
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
@@ -15,8 +16,10 @@ class TestPointerEvent extends MouseEvent {
 beforeEach(async () => {
   vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto)
   vi.stubGlobal('PointerEvent', TestPointerEvent)
+  // jsdom has no native dialog API; help-browser.test.mjs checks the actual modal and focus behavior.
+  HTMLDialogElement.prototype.showModal = function () { this.open = true }
 })
-afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
+afterEach(() => { cleanup(); Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal'); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
 function capsule(id: string, renderer = 'text', parent = 'app', host = 'contents'): Capsule {
   const type = renderer === 'frame' ? 'panel' : renderer
   return { declaration: { id, revision: 1, type: { id: type, version: 1 } }, renderer,

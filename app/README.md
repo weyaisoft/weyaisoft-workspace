@@ -313,6 +313,19 @@ Not supported yet:
   selection.
 - store-backed keymap layers (shared, personal, override) are descriptors in the image and are not read yet.
 
+### Help
+<!-- trace: REQ-0034 IMP-0020 -->
+
+The `help` action opens a Help panel (`src/help.tsx`) for the capsule it targets: the binding's own capsule, or the
+focused one for a global binding. An explicit `target.capsule` selects that capsule instead. CAS currently uses the
+existing focused F1 binding from `keymaps.default`. A second global F1 binding in CAS would be active alongside it:
+the two would clash and raise nothing, so CAS adds none. The panel shows the capsule's title and its help text, both
+looked up by key in the image's text table. A capsule with no `help_key` shows its `text.intent`, labelled Intent. A
+key missing from the table is shown as that capsule's error, never as the key. The panel is a modal dialog named by
+the title, drawn from the theme's tokens and sized to fit the viewport. Focus moves to its close button. Escape or Close shuts it and gives focus back to the capsule. While it is open the
+frame stays as it is, and no bar behind it closes (`data-over-frame`). `help-browser.test.mjs` checks this at 1440,
+375 and 320 px. Run it with `CAPSULEER_CAPTURE=1` to write `screenshots/cas-help-1440x900.png`.
+
 ## Rebuild the climate demo
 
 From the repository root:
