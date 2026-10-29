@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0036 ARC-0012 IMP-0013 IMP-0014 TST-0011 TST-0012 TST-0020
+// trace: REQ-0029 IMP-0012 IMP-0015
 // Run from app/: node screen-check.mjs [--faults] [image.json ...]
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
@@ -103,7 +104,9 @@ try {
       function visit(id, form = 'full') {
         if (expected.has(id)) throw Error(`${id}: repeated placement or cycle`)
         expected.add(id)
-        if (form === 'compact' || form === 'strip') return
+        // Where the frame draws a capsule in full, its placement.display is its form (src/forms.tsx); only full, rail,
+        // plain and toolbar draw children.
+        if (!['full', 'rail', 'plain', 'toolbar'].includes(form === 'full' ? setting(capsules[id], 'placement.display') ?? 'full' : form)) return
         for (const [key, items] of children) if (key.startsWith(`${id}/`)) {
           items.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id, 'en'))
           const pages = items.filter(item => capsules[item.id].renderer === 'page')

@@ -1,9 +1,11 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 REQ-0036 ARC-0012 IMP-0012 IMP-0014
 // trace: REQ-0033 IMP-0019
-import { Component, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+// trace: REQ-0029 IMP-0015
+import { Component, useEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { outerPart, renderers, type Renderer } from './renderers'
 import { designSheet, themeStyle } from './theme'
+import { drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
 import './style.css'
@@ -28,11 +30,14 @@ export function measureCapsules(elements: ReadonlyMap<string, HTMLElement>): Cap
   })
 }
 
-class CapsuleBoundary extends Component<{ children: ReactNode; reset: unknown }, { error?: Error }> {
+// failed tells the capsule's outer element whether the boundary is showing an error, so it can draw in a form the
+// alert fits.
+class CapsuleBoundary extends Component<{ children: ReactNode; reset: unknown; failed: (failed: boolean) => void }, { error?: Error }> {
   state: { error?: Error } = {}
   static getDerivedStateFromError(error: unknown) { return { error: error instanceof Error ? error : new Error(String(error)) } }
+  componentDidCatch() { this.props.failed(true) }
   componentDidUpdate(previous: Readonly<{ children: ReactNode; reset: unknown }>) {
-    if (previous.reset !== this.props.reset && this.state.error) this.setState({ error: undefined })
+    if (previous.reset !== this.props.reset && this.state.error) { this.setState({ error: undefined }); this.props.failed(false) }
   }
   render() { return this.state.error ? <p role="alert" className="capsule-error">{this.state.error.message}</p> : this.props.children }
 }
@@ -103,11 +108,12 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, registry = r
 
 function drawing(image: AppImage, layout: Scene, locale: string, registry: Record<string, Renderer>,
   contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
-  function Content({ id, ancestors, form }: { id: string; ancestors: string[]; form: Form }) {
+  function Content({ id, ancestors, form, problem }: { id: string; ancestors: string[]; form: Form; problem?: string }) {
     const frame = useFrame()
     const capsule = image.capsules[id]
     if (ancestors.includes(id)) throw Error('Placement contains a cycle.')
     if (layout.errors.has(id)) throw Error(layout.errors.get(id))
+    if (problem) throw Error(problem)
     const RendererComponent = registry[capsule.renderer], contract = contracts[capsule.renderer]
     if (!Object.hasOwn(registry, capsule.renderer) || !RendererComponent || !contract)
       throw Error(`Unknown renderer: ${capsule.renderer}.`)
@@ -129,11 +135,11 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} />
       hosts[host] = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')
         ? <FrameHost image={image} host={host} ids={ids} entries={entries} draw={draw} />
-        : <div className={`capsule-host host-${host}`} data-host={host}>{entries.map(child => draw(child.id, child.form))}</div>
+        : <div className={`capsule-host host-${host}`} data-host={host}>{flowed(image.capsules, entries, child => draw(child.id, child.form))}</div>
     }
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme)
     return <>{design && <style>{design}</style>}
-      <RendererComponent title={title} inputs={inputs} hosts={hosts} compact={form !== 'full' && form !== 'rail'}
+      <RendererComponent title={title} inputs={inputs} hosts={hosts} form={form}
         readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
         op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding}
         part={name => ({ 'data-part': name, 'data-part-of': id })} /></>
@@ -141,13 +147,21 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
   function Draw({ id, ancestors, parent, form = 'full', style }: { id: string; ancestors: string[]; parent?: string; form?: Form; style?: CSSProperties }) {
     const frame = useFrame()
     const capsule = image.capsules[id]
-    let extra = {}
-    try { extra = frameProps(image, id, form, parent, frame) } catch { /* Content reports the bad setting in place. */ }
-    return <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={form}
-      data-part={outerPart(capsule.renderer, form)} data-part-of={id} style={style} tabIndex={0} aria-label={image.text[locale]?.[capsule.text?.title_key]?.text} {...extra}
+    const [failed, setFailed] = useState(false)
+    // A capsule showing its error draws in full, whatever its form, so no small form clips or hides the alert: a bar
+    // closed to a rail or strip opens to its thickness across its edge and takes the alert's height along it.
+    const frameForm: Form = failed && (form === 'rail' || form === 'strip') ? 'full' : form
+    let extra: HTMLAttributes<HTMLElement> = {}, shape: Form = form, problem: string | undefined
+    try { extra = frameProps(image, id, frameForm, parent, frame) } catch { /* Content reports the bad setting in place. */ }
+    if (failed && extra.style?.height !== undefined) extra = { ...extra, style: { ...extra.style, height: undefined } }
+    // A bad placement.display draws the capsule in full, with the error inside its own boundary.
+    try { shape = drawnForm(capsule, form) } catch (error) { problem = (error as Error).message }
+    if (failed) shape = 'full'
+    return <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
+      data-part={outerPart(capsule.renderer, shape)} data-part-of={id} style={style} tabIndex={0} aria-label={image.text[locale]?.[capsule.text?.title_key]?.text} {...extra}
       ref={element => { if (element) elements.set(id, element); else elements.delete(id) }}>
-      <CapsuleBoundary key={locale} reset={capsule}>
-        <Content id={id} ancestors={ancestors} form={form} />
+      <CapsuleBoundary key={locale} reset={capsule} failed={setFailed}>
+        <Content id={id} ancestors={ancestors} form={shape} problem={problem} />
         {capsule.renderer === 'bar' && <BarGrip id={id} capsule={capsule} />}
       </CapsuleBoundary>
     </section>
