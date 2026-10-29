@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import call
 from unittest.mock import patch
 
 import yaml
@@ -36,7 +37,22 @@ class PathTests(unittest.TestCase):
             with patch("builtins.print") as output:
                 self.assertEqual(ci_paths.main(["--event", "push", "--base", "previous-main"]), 0)
             diff.assert_not_called()
-            output.assert_called_once_with("compiled=true")
+            self.assertEqual(output.call_args_list, [call("compiled=true"), call("app=true")])
+
+    # trace: BRN-0007 REQ-0023 REQ-0027 REQ-0036 ARC-0012 IMP-0013 TST-0011
+    def test_app_routing_keeps_records_and_compiled_inputs_separate(self):
+        for path in ("app/src/App.tsx", "app/vendor/npm/package.tgz"):
+            with self.subTest(path=path):
+                self.assertTrue(ci_paths.needs_app_checks([path]))
+                self.assertFalse(ci_paths.needs_compiled_checks([path]))
+        for path in ("memory.yaml", "PRD/traceability.yaml", "app-other/file"):
+            with self.subTest(path=path):
+                self.assertFalse(ci_paths.needs_app_checks([path]))
+                self.assertFalse(ci_paths.needs_compiled_checks([path]))
+        for path in (".github/workflows/traceability.yml", "scripts/ci_paths.py", "scripts/tests/test_ci_paths.py"):
+            with self.subTest(path=path):
+                self.assertTrue(ci_paths.needs_app_checks([path]))
+                self.assertTrue(ci_paths.needs_compiled_checks([path]))
 
     def test_crate_schema_and_every_other_compiled_input(self):
         for path in ("crates/capsule-compiler/src/lib.rs", "capsuleer-schemas/schemas/capsule.schema.json",
@@ -82,7 +98,7 @@ class PathTests(unittest.TestCase):
             if "uses" in step:
                 self.assertRegex(step["uses"], r"^[^@]+@[0-9a-f]{40}$")
             run = step.get("run", "")
-            if "cargo " in run or run.startswith("node ") or "cas_pipeline.py" in run:
+            if "cargo " in run or (run.startswith("node ") and run != "node screen-check.mjs") or "cas_pipeline.py" in run:
                 self.assertEqual(step.get("if"), "steps.paths.outputs.compiled == 'true'")
             if "validate_traceability.py" in run or "unittest discover" in run or "failure_log.py" in run:
                 self.assertNotIn("if", step)
@@ -91,6 +107,15 @@ class PathTests(unittest.TestCase):
         runs = [step.get("run", "") for step in job["steps"]]
         self.assertIn("python -B scripts/failure_log.py", runs)
         self.assertGreater(runs.index("python -B scripts/cas_pipeline.py"), runs.index("cargo build --offline"))
+        app_runs = ["npm ci --offline --cache vendor/npm", "npm run build", "npm test", "node screen-check.mjs"]
+        app_steps = [step for step in job["steps"] if step.get("run") in app_runs]
+        self.assertEqual([step["run"] for step in app_steps], app_runs)
+        for step in app_steps:
+            self.assertEqual(step.get("if"), "steps.paths.outputs.app == 'true'")
+            self.assertEqual(step.get("working-directory"), "app")
+        self.assertEqual(app_steps[-1]["env"]["CAPSULEER_CHROME"], "1")
+        node_setup = next(step for step in job["steps"] if step.get("uses", "").startswith("actions/setup-node@"))
+        self.assertEqual(node_setup["if"], "steps.paths.outputs.compiled == 'true' || steps.paths.outputs.app == 'true'")
 
 
 class GitDiffTests(unittest.TestCase):
@@ -131,7 +156,21 @@ class GitDiffTests(unittest.TestCase):
         self.commit()
         result = self.cli()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, "compiled=false\n")
+        self.assertEqual(result.stdout, "compiled=false\napp=false\n")
+
+    def test_app_only_cli_output(self):
+        self.write("app/vendor/npm/package.tgz", "fixture\n")
+        self.commit()
+        result = self.cli()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "compiled=false\napp=true\n")
+
+    def test_workflow_change_selects_both(self):
+        self.write(".github/workflows/traceability.yml", "fixture\n")
+        self.commit()
+        result = self.cli()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, "compiled=true\napp=true\n")
 
     def test_rename_out_of_crates_keeps_deleted_source_path(self):
         self.git("mv", "crates/old.rs", "PRD/moved.md")
@@ -140,20 +179,20 @@ class GitDiffTests(unittest.TestCase):
         self.assertEqual(set(paths), {"crates/old.rs", "PRD/moved.md"})
         result = self.cli()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout, "compiled=true\n")
+        self.assertEqual(result.stdout, "compiled=true\napp=false\n")
 
     def test_diff_handles_whitespace_paths_and_deleted_schema(self):
         name = "tools/a space.txt" if os.name == "nt" else "tools/a space\nand newline.txt"
         self.write(name, "new\n")
         self.commit()
         self.assertIn(name, ci_paths.changed_paths(self.base, root=self.root))
-        self.assertEqual(self.cli().stdout, "compiled=true\n")
+        self.assertEqual(self.cli().stdout, "compiled=true\napp=false\n")
         self.write("capsuleer-schemas/removed.json", "{}\n")
         self.commit()
         before_delete = self.git("rev-parse", "HEAD")
         (self.root / "capsuleer-schemas/removed.json").unlink()
         self.commit()
-        self.assertEqual(self.cli(before_delete).stdout, "compiled=true\n")
+        self.assertEqual(self.cli(before_delete).stdout, "compiled=true\napp=false\n")
 
     def test_missing_base_fails_instead_of_skipping_checks(self):
         result = self.cli("missing-ref")

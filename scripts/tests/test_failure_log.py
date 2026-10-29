@@ -97,6 +97,23 @@ def log(*entries):
 
 
 class FailureLogTests(unittest.TestCase):
+    def test_rust_byte_strings_and_chars_do_not_hide_or_invent_tests(self):
+        source = r'''\
+const A: &[u8] = br"ends with a backslash \";
+#[test] fn after_raw_byte_string() {}
+const B: &[u8] = br#"#[test] fn inside_raw_byte_string() {}"#;
+const C: &[u8] = br###"#[test] fn inside_multi_hash_raw_byte_string() {}"###;
+const D: &str = r"ends with a backslash \";
+const E: &str = r##"#[test] fn inside_multi_hash_raw_string() {}"##;
+const F: &[u8] = b"#[test] fn inside_byte_string() {}";
+const G: u8 = b'"';
+#[test] fn after_byte_char() {}
+const H: &[u8] = br##"/* #[test] fn inside_raw_comment_markers() {} */"##;
+/* outer /* inner */ #[test] fn inside_nested_comment() {} */
+#[test] fn after_combined_cases() {}
+'''
+        self.assertEqual(failure_log.rust_tests(source), {"after_raw_byte_string", "after_byte_char", "after_combined_cases"})
+
     def test_a_valid_log_passes(self):
         self.assertEqual(failure_log.check(ROOT, log()), (0, 0))
         self.assertEqual(failure_log.check(ROOT, log(OPEN, CLOSED)), (2, 1))
