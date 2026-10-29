@@ -71814,7 +71814,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: dae76d2e34dfc1a1312710a0db34f1bed889a08c28aebcc51d0743ded7622eff
+  reviewed_sha256: 9b413578764619d1805d99a231888614b9b562923601e1df3c8908b22c8d3e85
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -73074,7 +73074,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 12481c5a205addffcd65847dbb2496c286c1c609b2b664bafc61269a51348d37
+  reviewed_sha256: baa5f164d98f2c26affa4e5e48bd43c2a81b1821640b58f761e90c727805a7cc
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -73684,7 +73684,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: f3ef4eaaad63b5acdb8ef212426687ceab3f8f762cfa240fadcac1984cf03e1a
+  reviewed_sha256: 85a6c317a5cad08f8fa391552bc78b5eaea326f97a29b30b17adfdd5910c32af
 - path: crates/capsule-runtime/tests/memory.rs
   role: test
   mode: inline
