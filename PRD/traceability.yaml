@@ -84759,7 +84759,7 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Ticket 423 reviews image origins when linking the format experiment.
-  reviewed_sha256: fa4630f113038958167ff8c8e68f510b933e7cfced59ba9f196093f81a7b6d6c
+  reviewed_sha256: 6dbd74c98cbbe216f12d19c751a55eb4ac1ad048787a3f64a310b055006ddb86
 - path: tools/worldgen/capacity.py
   role: implementation
   mode: inline
@@ -86561,7 +86561,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
       evidence.
-  reviewed_sha256: 4587e04ff294aeae06756aa5c064e517c639e0accbe5fc1419c68c8a425d4a3d
+  reviewed_sha256: 4d84cbd7475ebfba1ca9a9b8987abe9abf0e9203aa6b34cac032a8cbc0ac27d1
 - path: tools/worldgen/test.mjs
   role: test
   mode: inline
