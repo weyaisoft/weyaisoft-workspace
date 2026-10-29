@@ -169,7 +169,10 @@ class FailureLogTests(unittest.TestCase):
             ({**report, "testResults": [{**suite, "assertionResults": [target,
                 {"title": "another", "fullName": "another", "status": "passed"}]}]}, False),
             ({**report, "testResults": [{**suite, "assertionResults": [
-                {"title": "target", "fullName": "suite target", "status": "passed"}]}]}, False),
+                {"title": "target", "fullName": "suite target", "status": "passed"}]}]}, True),
+            ({**report, "testResults": [{**suite, "assertionResults": [
+                {"title": "target", "fullName": "suite target", "status": "passed"},
+                {"title": "target", "fullName": "other target", "status": "pending"}]}]}, False),
             ({**report, "testResults": []}, False),
         ]
         for result, expected in cases:
@@ -183,6 +186,32 @@ class FailureLogTests(unittest.TestCase):
                 else:
                     with self.assertRaisesRegex(TraceError, "FAIL-0002: test failed"):
                         failure_log.release(ROOT, log(entry))
+
+    def test_release_accepts_unique_nested_vitest_titles_and_refuses_duplicates(self):
+        (ROOT / "temp").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix="failure-log-nested-", dir=ROOT / "temp") as folder:
+            path = Path(folder) / "nested.test.ts"
+            file = path.relative_to(ROOT).as_posix()
+            entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", "target")
+            suite = {"name": str(path), "assertionResults": [
+                {"title": "target", "fullName": "suite target", "status": "passed"}]}
+            for source, full_name in (("describe('suite', () => { test('target', () => {}) })", "suite target"),
+                                      ("describe('outer', () => { describe('inner', () => { it('target', () => {}) }) })",
+                                       "outer inner target")):
+                with self.subTest(full_name=full_name):
+                    path.write_text(source, encoding="utf-8")
+                    suite["assertionResults"][0]["fullName"] = full_name
+                    result = subprocess.CompletedProcess([], 0, json.dumps({"testResults": [suite]}), "")
+                    self.assertEqual(failure_log.check(ROOT, log(entry)), (1, 1))
+                    original_is_file = Path.is_file
+                    with patch.object(failure_log, "test_command", return_value=(["vitest"], ROOT / "app", "vitest")), \
+                         patch.object(Path, "is_file", lambda p: True if p == ROOT / "app/node_modules/vitest/vitest.mjs" else original_is_file(p)), \
+                         patch.object(failure_log.subprocess, "run", return_value=result), redirect_stdout(io.StringIO()):
+                        failure_log.release(ROOT, log(entry))
+            path.write_text("describe('one', () => { test('target', () => {}) }); "
+                            "describe('two', () => { test('target', () => {}) })", encoding="utf-8")
+            with self.assertRaisesRegex(TraceError, "FAIL-0002: .*multiple tests target"):
+                failure_log.check(ROOT, log(entry))
 
     def test_release_checks_rust_and_python_runner_results(self):
         rust = CLOSED.replace(THIS, "crates/capsule-compiler/tests/app_image.rs").replace("test_a_valid_log_passes", "example")

@@ -91,13 +91,13 @@ def rust_tests(text):
 
 def js_tests(text):
     tokens = [token for token in JS_TOKEN.findall(text) if not token.startswith(("//", "/*"))]
-    names = set()
+    names = []
     for i, token in enumerate(tokens[:-2]):
         title = tokens[i + 2]
         # test('title', ...) or it("title", ...), not value.test(...), test.skip(...) or a title with ${...} in it.
         if token in ("test", "it") and (i == 0 or tokens[i - 1] != ".") and tokens[i + 1] == "(" \
                 and title[0] in "'\"`" and "${" not in title:
-            names.add(re.sub(r"\\(.)", r"\1", title[1:-1]))
+            names.append(re.sub(r"\\(.)", r"\1", title[1:-1]))
     return names
 
 
@@ -142,6 +142,8 @@ def check(root, text):
             except (TraceError, SyntaxError, UnicodeDecodeError) as exc:
                 raise TraceError(f"{label}: can't read the tests in {test['file']}: {exc}") from None
             require(test["name"] in names, f"{label}: {test['file']} declares no test {test['name']}")
+            if source.suffix in JS_SUFFIXES:
+                require(names.count(test["name"]) == 1, f"{label}: {test['file']} declares multiple tests {test['name']}")
     return len(data["failures"]), closed
 
 
@@ -255,7 +257,7 @@ def release(root, text):
                 matches = [assertion for suite in summary["testResults"]
                            if (cwd / suite["name"]).resolve() == target
                            for assertion in suite["assertionResults"]
-                           if assertion["fullName"] == entry["test"]["name"]]
+                           if assertion["title"] == entry["test"]["name"]]
                 ran = [assertion for assertion in assertions if assertion["status"] not in ("pending", "skipped", "todo")]
                 passed = passed and len(ran) == 1 and len(matches) == 1 and matches[0]["status"] == "passed"
             except (ValueError, AttributeError, KeyError, TypeError):
