@@ -26,16 +26,18 @@ fn main() {
     let emit = command.as_deref() == Some("emit");
     // trace: BRN-0017 BRN-0023 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0050 ARC-0023 IMP-0028
     let matrix = command.as_deref() == Some("matrix");
+    // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0034 ARC-0015 IMP-0020
+    let manual = command.as_deref() == Some("manual");
     let mut matrix_check = false;
     let mut output = None;
-    if command.as_deref() != Some("check") && !batch && !emit && !matrix {
-        eprintln!("Usage: capc check [--schemas DIR] [--world-revision N] [--corpus-entry FILE] [FILE ...]\n       capc emit --output FILE [--schemas DIR] [--world-revision N] [FILE ...]\n       capc check-batch [--schemas DIR] (JSON [inputs, world_revision] lines on stdin)\n       capc matrix [--check] [--schemas DIR] [--output DIR] (DIR defaults to the schemas' matrix folder)");
+    if command.as_deref() != Some("check") && !batch && !emit && !matrix && !manual {
+        eprintln!("Usage: capc check [--schemas DIR] [--world-revision N] [--corpus-entry FILE] [FILE ...]\n       capc emit --output FILE [--schemas DIR] [--world-revision N] [FILE ...]\n       capc manual [--check] --output FILE [--schemas DIR] [FILE ...]\n       capc check-batch [--schemas DIR] (JSON [inputs, world_revision] lines on stdin)\n       capc matrix [--check] [--schemas DIR] [--output DIR] (DIR defaults to the schemas' matrix folder)");
         std::process::exit(2)
     }
     while let Some(arg) = args.next() {
         match arg.as_str() {
-            "--output" if emit || matrix => output = Some(std::path::PathBuf::from(argument(&mut args, "--output"))),
-            "--check" if matrix => matrix_check = true,
+            "--output" if emit || matrix || manual => output = Some(std::path::PathBuf::from(argument(&mut args, "--output"))),
+            "--check" if matrix || manual => matrix_check = true,
             "--schemas" => options.root = argument(&mut args, "--schemas").into(),
             "--world-revision" => {
                 let value = argument(&mut args, "--world-revision");
@@ -59,6 +61,28 @@ fn main() {
             }
             _ => options.inputs.push(arg.into()),
         }
+    }
+    if manual {
+        let path = output.unwrap_or_else(|| { eprintln!("manual requires --output FILE"); std::process::exit(2) });
+        let generated = match capsule_compiler::manual::generate(&options) {
+            Ok(text) => text,
+            Err(report) => {
+                for refusal in &report.refusals { println!("{}", refusal.json()); }
+                eprintln!("unchecked phases: {}", report.skipped.join(", "));
+                std::process::exit(1)
+            }
+        };
+        if matrix_check {
+            if std::fs::read(&path).ok().as_deref() != Some(generated.as_bytes()) {
+                eprintln!("manual differs: {}; run capc manual", path.display());
+                std::process::exit(1)
+            }
+        } else if let Err(error) = std::fs::write(&path, generated) {
+            eprintln!("cannot write {}: {error}", path.display());
+            std::process::exit(2)
+        }
+        println!("PASS manual {}", if matrix_check { "current" } else { "generated" });
+        return;
     }
     if matrix {
         if !options.inputs.is_empty() || options.corpus_entry.is_some() || options.world_revision != 0 {
