@@ -249,3 +249,9 @@ patterns:
     approach: Compare the page's full rectangle with its no-bar baseline and require positive bar/page intersection on both axes. Check the assertion against a deliberately displaced bar; matching x and width alone cannot prove an overlay.
     examples:
       - 2026-10-29 - ticket 693 round 1 passed its float tests with the bar entirely below the page. Review's displaced-bar probe exposed the missing vertical assertion. Round 2 compared full rectangles and overlap on both axes, and independent review and QA confirmed the same probe now fails (PR 134, 9528638).
+  - id: schema_changes_include_generated_bindings
+    name: Include generated bindings in schema-change scope
+    context: A ticket changes a schema listed in capsuleer-schemas/schemas/index.json.
+    approach: Follow the schema's generated outputs before setting the ticket's allowed files. Include crates/capsule-types/src/generated.rs and crates/capsule-types/ts/capsuleer-types.ts when the generated shape changes, regenerate with node crates/capsule-types/generate.mjs, then run its --check and the affected type tests before the wider gates. Do not hand-edit the outputs.
+    examples:
+      - 2026-10-29 - ticket 689 added the app-image theme field but omitted the generated bindings from scope. The developer saved unfinished work as 6a5c590 and reported the bindings rejecting the new field. After checking generate.mjs and its README, the lead added its two outputs to scope and retried from that saved work as task 700.
