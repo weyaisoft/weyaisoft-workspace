@@ -472,7 +472,9 @@ The fresh store suite passed nine tests, with two measurement/export tests ignor
 host-probe parser/transport tests passed. The root differential reported zero disagreements in
 40.14 seconds. The remaining root and repository gate results are recorded in the stage handoff.
 
-## Ticket 990: dependency-complete initial loads (incomplete)
+## Ticket 990: dependency-complete initial loads
+
+### Initial attempts (superseded by the continuation below)
 
 The saved implementation plans dependency-complete source ranges outside the module, keeps reference cycles
 in one batch, and retains original source names and order. Numbered batches commit their accepted prefix
@@ -541,3 +543,84 @@ There are 14 planned batches. Sequence 11 was accepted but exceeded the native t
 stopped immediately; sequences 12 and 13 were not run. `load_complete` remains false. No successful
 50,000-capsule load, final-source 10,000-capsule rerun or live build-95 probe is claimed. Memory remains
 the separate follow-up identified in the ticket.
+
+### Incremental contrast and measured completion
+
+The lead widened the scope to contrast checking and approved full-prefix recovery on refused loads.
+Accepted trials now check only added/replaced capsules and changed type defaults. A new or changed theme
+checks every applicable part; unchanged themes retain their accepted result. Full diagnostics are still
+collected on refusal. The selection is trial metadata, excluded from checkpoint encoding.
+
+The accepted path also avoids copying the complete dependency graph and summary before each advance.
+If the post-advance audit of baseline trial documents refuses, it rebuilds the preceding checked prefix
+on that rare path. A regression forces that audit failure, compares its report with a full load, checks
+byte-equal recovery and then accepts another batch.
+
+[The contrast-only attempt](results-load-round1-incremental-contrast.json) stopped at 49,561 capsules:
+sequence 12 took 5.3177732 seconds. It is retained with its original source hashes and incomplete status.
+
+[The completed measurement](results-load-round1-final.json) started at 2026-10-29T20:53:05Z, from
+`bdef3a14db8f0419390605a44449b83309ecdbbc` plus the resolved main merge and working edits identified by its
+23 normalized source hashes. The driver checked those hashes again before setting
+`load_complete: true`. The release harness target was 4,096 capsules per batch; documents and
+dependency components remain indivisible. Planning and independent full audits were outside call timing.
+Each size sealed successfully, reconstructed the original named documents and saved state byte-equal to
+an independent full load. Calls include checkpoint serialization and its table commit.
+
+| Capsules | Accepted calls | Slowest accepted call (s) | Peak live Rust heap, accepted (bytes) | Refused final batch (s) | Peak live Rust heap, refused (bytes) |
+|---:|---:|---:|---:|---:|---:|
+| 10,000 | 4 | 1.9763242 | 610,231,435 | 3.8495208 | 764,262,134 |
+| 50,000 | 14 | 4.7838288 | 3,073,432,022 | 19.8369272 | 3,692,610,714 |
+
+The refused batch introduces a normal-text contrast failure. Its complete report equals a full load's,
+and tables and saved checkpoint bytes remain unchanged. Both refusal calls were below about 60 seconds;
+their full-prefix fallback is explicitly outside the five-second accepted-call target.
+
+### Completed load calls
+
+| World size | Sequence | Capsules in batch | Loaded capsules | Call (s) | Peak live Rust heap (bytes) |
+|---:|---:|---:|---:|---:|---:|
+| 10,000 | 0 | 409 | 409 | 0.2435760 | 39,101,674 |
+| 10,000 | 1 | 4,096 | 4,505 | 1.7055281 | 252,522,232 |
+| 10,000 | 2 | 4,096 | 8,601 | 1.9763242 | 482,446,097 |
+| 10,000 | 3 | 1,399 | 10,000 | 1.1150334 | 610,231,435 |
+| 50,000 | 0 | 409 | 409 | 0.2842957 | 73,572,817 |
+| 50,000 | 1 | 4,096 | 4,505 | 1.7380131 | 286,993,375 |
+| 50,000 | 2 | 4,096 | 8,601 | 1.9569533 | 516,917,240 |
+| 50,000 | 3 | 4,096 | 12,697 | 2.3165372 | 772,166,218 |
+| 50,000 | 4 | 4,096 | 16,793 | 2.5320403 | 1,006,068,378 |
+| 50,000 | 5 | 4,096 | 20,889 | 2.7516106 | 1,280,996,674 |
+| 50,000 | 6 | 4,096 | 24,985 | 3.0213445 | 1,565,124,161 |
+| 50,000 | 7 | 4,096 | 29,081 | 3.2246118 | 1,753,754,991 |
+| 50,000 | 8 | 4,096 | 33,177 | 3.5100003 | 1,938,522,801 |
+| 50,000 | 9 | 4,096 | 37,273 | 3.7696145 | 2,121,897,332 |
+| 50,000 | 10 | 4,096 | 41,369 | 4.0624854 | 2,489,616,616 |
+| 50,000 | 11 | 4,096 | 45,465 | 4.2315264 | 2,858,925,401 |
+| 50,000 | 12 | 4,096 | 49,561 | 4.7838288 | 3,060,791,916 |
+| 50,000 | 13 | 439 | 50,000 | 3.4827463 | 3,073,432,022 |
+
+Live native heap includes retained tables and input batches. The 50,000-capsule peaks exceed 2 GiB;
+memory remains separate follow-up work. Native wall time and heap are neither Fork fuel nor Wasm linear
+memory. No live host probe was run. The lead's probe now defaults to the build-96 CLI at
+`E:/Fork/releases/v2.7.0-fabbus-build96-r1/bin/spacetimedb-cli.exe`, retains
+`--memory-limit-gib 2`, and can select one size with `--capsules N`.
+
+### Verification of the completed implementation
+
+The resolved merge retains ticket 918's dependency-closure fix and its regression. Offline checks passed:
+
+- Store `cargo test --offline -- --test-threads=1`: one ordering unit test and 12 integration tests passed;
+  three measurement/export tests were ignored. The load measurement test ran separately in release mode
+  for accepted and refused loads at both sizes, as recorded above.
+- Store `cargo build --release --target wasm32-unknown-unknown --offline`: passed. The artifact is
+  4,247,671 bytes with a Wasm v1 header, SHA-256
+  `88024218951b91670fb3a9cc782d53070e5fb333ca6e4f72537cad92aeb651d2`.
+- Root `cargo test --offline`: passed, including 17 incremental tests (one optional timing test ignored).
+  The differential had zero disagreements in 30.08 seconds. Its isolated budget run also passed with
+  zero disagreements in 28.04 seconds, below the 50-second budget.
+- Validation Python `-B fork/capsule-store/test_probe.py -f`: 10 tests passed; `run-fork.py --help`
+  exposed the one-size option and build-96, 2 GiB default without contacting a server.
+- Validation Python `-B -m unittest discover -s scripts/tests -f`: 165 tests passed.
+- All 23 normalized measurement source hashes matched the final checkout in a separate read-only check.
+  Traceability validation against `origin/main` passed with 180 items and 1,071 files; `git diff --check`
+  passed. The trace-map conflict is resolved in the file; the supervisor stages and commits the merge.

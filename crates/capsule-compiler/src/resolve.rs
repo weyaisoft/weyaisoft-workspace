@@ -2018,9 +2018,12 @@ pub fn check(
         });
         let mut changed = None;
         if incremental {
-            let mut affected = if same_semantics { touched.iter().map(|id| (*id).to_string()).collect() }
-                else { trial.affected(&cache.dependencies.as_ref().unwrap().1, &touched) };
-            affected.extend(trial.text.affected(d));
+            let text_readers = trial.text.affected(d);
+            let mut roots = touched.clone();
+            roots.extend(text_readers.iter().map(String::as_str));
+            // Semantic trials recompute provenance for text readers too, including their suppliers and callers.
+            let affected = if same_semantics { roots.iter().map(|id| (*id).to_string()).collect() }
+                else { trial.affected(&cache.dependencies.as_ref().unwrap().1, &roots) };
             #[cfg(not(target_arch = "wasm32"))]
             if std::env::var_os("CAPC_PROFILE").is_some() {
                 eprintln!("incremental-scope\t{}\t{}", affected.len(), trial.table("capsule").len());

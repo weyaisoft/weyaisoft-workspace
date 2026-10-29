@@ -1,14 +1,14 @@
 <!-- trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 ARC-0014 IMP-0010 -->
 # Capsule-store spike S4
 
-This module tests the compiler inside the capsule store's write transaction. The host probe defaults to Fork build 95.
+This module tests the compiler inside the capsule store's write transaction. The host probe defaults to Fork build 96.
 It stores capsule declarations and locale text, with source-document templates/order and world metadata.
 Schemas are embedded at build time. Scoped setting values, overrides, personal state, image emission and
 production caller authorization belong to later store work.
 
-The initial-load work is incomplete. The latest 50,000-capsule native attempt exceeded the five-second
-per-call target before sealing. Contrast still visits every stored capsule, and refusal recovery can
-recheck the full prefix. See the ticket 990 observations and scope blocker in [results](results.md).
+Accepted load batches check only affected capsules and effective styles against the held session.
+Refusals may check the full prefix to preserve capc's diagnostics. Load timings, including the earlier
+attempts that exceeded the five-second target, are retained in [results](results.md).
 
 The load and write reducers are:
 
@@ -25,6 +25,10 @@ The load and write reducers are:
   "text": chunk_of_the_encoded_documents_array, "last": boolean }`. Chunks stage bytes until the complete
   dependency batch can be checked. Wrong offsets, interleaved sequences and incomplete sealing write nothing.
   A refused batch preserves its preceding checked prefix. A sealed world refuses more loads.
+  Contrast checks only added/replaced capsules and changed type defaults; a new or changed theme checks
+  every applicable part. The work list is private to a trial and is not checkpoint state. The loader avoids
+  copying the whole checked cache for rollback: if the post-advance baseline audit refuses, it rebuilds
+  the known-good preceding prefix on that rare path.
   Small one-call fixtures may still use `[[source_name, document_text], ...]` with `finish: true`.
 - `apply_change_set(name, change_set)`: `name` is the source label used in compiler diagnostics;
   `change_set` is the original JSON string. The compiler checks before any writes. A refusal returns its complete
@@ -102,9 +106,12 @@ From the repository root, run native measurements with the validation Python:
 
 Choose a new output filename when reproducing measurements; the driver refuses to overwrite evidence.
 The load driver records each completed call before continuing, including checkpoint persistence and peak live
-Rust heap. It checks 10,000 and 50,000 capsules and stops at the first call taking five seconds or more.
-Planning and full equivalence audits run outside the measured calls. The host probe accepts `--capsules N`
-for one world size and defaults to `E:/Fork/releases/v2.7.0-modmem-build95-r1/bin/spacetimedb-cli.exe`
+Rust heap. It checks 10,000 and 50,000 capsules and stops at the first accepted call taking five seconds or more.
+It also measures a refused final batch, checks its report against a full load and verifies unchanged tables
+and checkpoint bytes. That rare full-prefix fallback has no five-second target; calls over 60 seconds are
+flagged in the record. `--load-refused-only` repeats just those refusal observations.
+Planning and independent full equivalence audits run outside the measured calls. The host probe accepts `--capsules N`
+for one world size and defaults to `E:/Fork/releases/v2.7.0-fabbus-build96-r1/bin/spacetimedb-cli.exe`
 with `--memory-limit-gib 2`. Native timings and heap peaks do not establish Fork fuel or linear-memory use.
 `--warm-accepted-only` runs just the three 50,000-capsule warm accepted calls required after a write-path
 repair. It records `warm_accepted_complete: true` and `native_complete: false`; this limited result is not
@@ -144,14 +151,14 @@ Every verified observation is saved before another call starts; a failure stops 
 
 ## Lead-only local Fork probe
 
-The seat does not run this step. Use the existing local build-95 standalone through its normal operator workflow.
+The seat does not run this step. Use the existing local build-96 standalone through its normal operator workflow.
 From the repository root, with an unused prefix:
 
 ```powershell
 & D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/run-fork.py fork/capsule-store/results-load-reproduction.json --capsules 50000 --server http://127.0.0.1:3299 --prefix capsuleer-s4-check --config-path temp/s4-login/cli.toml
 ```
 
-The CLI defaults to `E:/Fork/releases/v2.7.0-modmem-build95-r1/bin/spacetimedb-cli.exe`;
+The CLI defaults to `E:/Fork/releases/v2.7.0-fabbus-build96-r1/bin/spacetimedb-cli.exe`;
 `--cli` selects another executable.
 The required `--config-path` must contain a login token issued by the selected standalone. Prepare a separate
 CLI configuration for that server through its normal login workflow. The script uses a disposable copy for every

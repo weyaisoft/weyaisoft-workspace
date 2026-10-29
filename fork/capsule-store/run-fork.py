@@ -15,7 +15,7 @@ from urllib.request import Request, urlopen
 spec = importlib.util.spec_from_file_location('s4_measure', Path(__file__).with_name('measure.py'))
 native = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(native)
-DEFAULT_CLI = Path('E:/Fork/releases/v2.7.0-modmem-build95-r1/bin/spacetimedb-cli.exe')
+DEFAULT_CLI = Path('E:/Fork/releases/v2.7.0-fabbus-build96-r1/bin/spacetimedb-cli.exe')
 # Below build 94's default 1 MiB request-body limit, including JSON escaping.
 DEFAULT_LOAD_BYTES = 512 * 1024
 TIMER = re.compile(r'Timing span "s4/(read|check|write|total)": ([0-9]+(?:\.[0-9]+)?)(ns|µs|μs|us|ms|s)')
@@ -245,7 +245,7 @@ def main():
     parser.add_argument('--max-load-bytes', type=int, default=DEFAULT_LOAD_BYTES,
                         help='maximum serialized HTTP body for a load request (default: 512 KiB)')
     parser.add_argument('--memory-limit-gib', type=int, choices=(1, 2), default=2,
-                        help='instance limit enforced by the selected build (default: build 95, 2 GiB)')
+                        help='instance limit enforced by the selected build (default: build 96, 2 GiB)')
     parser.add_argument('--capsules', type=int, help='probe only this world size')
     parser.add_argument('--prefix', required=True, help='unused database prefix; prior databases are preserved')
     run(parser.parse_args())

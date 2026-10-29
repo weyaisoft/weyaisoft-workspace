@@ -68626,7 +68626,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
-  reviewed_sha256: bf7f93e283f62792969b5902560ed8347201c21e7fb9920ddbaf59466dc6222f
+  reviewed_sha256: ce5363dff10422467c4d2fa9d1eb3f6d0fd34c37bf47141b9acfbe6c0df4cdf0
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -68875,8 +68875,9 @@ files:
     review_note: Ticket 990 - reuse checked contrast results for unchanged parts during loading.
   - id: IMP-0010
     reviewed_revision: 4
-    review_note: Ticket 990 - select changed capsules, type defaults and themes without a whole-world style scan.
-  reviewed_sha256: null
+    review_note: Ticket 990 - select changed capsules, type defaults and themes without a whole-world
+      style scan.
+  reviewed_sha256: 7e9b9850c98177c4a3205e9130f3723910df79ddd06f650cc284041eac5ee0a9
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
@@ -69979,7 +69980,8 @@ files:
     once. Round 4 exposes indexed source positions for collision preflight without scanning the world.
     Round 5 builds mutation identities from document structure and updates only touched or shifted members.
     Ticket 852 registers the shared contrast module. Ticket 990 shares incremental trial checking and
-    advance with revision-preserving load batches.
+    advance with revision-preserving load batches and selects affected contrast styles. Ticket 918 includes
+    text readers in dependency closure before recomputing semantic provenance.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -70175,7 +70177,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 7c3c7d2e5d5ea5c9284910ff22643eb141ec15984896abf1d36fc8496f534a86
+  reviewed_sha256: 8d0e6d9ea88d64a848c82eef437dc7d750f231a961aa427baba2644c685558a9
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -72223,7 +72225,9 @@ files:
     preserves session bytes on generated capsule/text source-name collisions. Round 5 covers alias-shaped
     names in both input orders, member deletion and slot shifts, independent rebuilds and byte-equal restores.
     Ticket 990 compares loaded prefixes, reference cycles, refused metadata and full checkpoints at 500
-    and 2000 capsules.
+    and 2000 capsules, plus contrast metadata, style edits and post-advance audit rollback. Ticket 918
+    compares text-only and mixed semantic/text edits of a single-secret relay and verifies unchanged held
+    state.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72337,7 +72341,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: affb2069f970c6937dfd2dc8a93c7df4dae5e0a6349c2643f30f2cb331e44332
+  reviewed_sha256: 693523cad36db47a2142d462e14d82416a6e6544c3b8162bf4e10540a8671722
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -74870,7 +74874,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: c60d579c759814451fa5a539af7e5ef6863236a90256e1bd88aee92347edff02
+  reviewed_sha256: c1c7cdb2ff9fa1e0e4cd51415306533bffd3ad210e5443adc6b222809cea3718
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -75005,7 +75009,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 550 - S4 native call timing, per-phase heap and sampled RSS with retained observations.
-  reviewed_sha256: 71d65621b6623e5f82108297007bba6024a4b368e9f06bfa7aa5968f61856c66
+  reviewed_sha256: d2865d0db1bcc7839cbbe5a982076e21d9b2fd19a93734e5c1bb58756ad932a4
 - path: fork/capsule-store/results-checked-session-deferred.json
   role: support
   mode: generated
@@ -75790,6 +75794,84 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: fda8fec3b6128250c4eec8ba764a2009f6fae04cfef7c348ce157e1c3bd39f12
+- path: fork/capsule-store/results-load-round1-final.json
+  role: support
+  mode: generated
+  reason: Ticket 990 - final-source accepted batch calls and refused full-prefix fallback, with independent
+    audits.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  - crates/capsule-compiler/src/contrast.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 990 - retain source-bound batch timings, heap peaks and full-state audits.
+  reviewed_sha256: 960e99a2615208f65648de86439358dacee306c8f7b222ff314fe83b02bf5eab
 - path: fork/capsule-store/results-load-round1-incremental-contrast.json
   role: support
   mode: generated
@@ -75808,65 +75890,85 @@ files:
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: ARC-0014
     reviewed_revision: 4
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
   - id: IMP-0010
     reviewed_revision: 4
-    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state audits.
-  reviewed_sha256: null
+    review_note: Ticket 990 - source-bound accepted and refused batch timings, heap peaks and full-state
+      audits.
+  reviewed_sha256: 93dfe81e04f48c47494eda84b20c9ee799cc62323ea86808afa668fce877e7b9
 - path: fork/capsule-store/results-load-round1-matrix.json
   role: support
   mode: generated
@@ -76515,12 +76617,12 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: a84d2ddf04394030ebedfdedd6dc5172f4440620176d97c01a86185cd78d4fd7
+  reviewed_sha256: a1f1092ef85c82ff1f4e87ac55486e249253926eb9d3a105871564e15a169b3f
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline
   reason: S4 probe with disposable CLI config, bounded UTF-8 source chunks and comparisons against both
-    memory limits. Ticket 990 transports dependency batches and defaults to build 95, 2 GiB, with optional
+    memory limits. Ticket 990 transports dependency batches and defaults to build 96, 2 GiB, with optional
     one-size probing.
   references:
   - id: BRN-0007
@@ -76603,7 +76705,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 lead-only build-94 probe, preserved databases and appended timer and
       memory evidence.
-  reviewed_sha256: 92a4e28ee0f0ab52530637ea4372e4fd538388ea1767a476899b33cd0b50d9f8
+  reviewed_sha256: 8f9951861a3dce218f4972e73aa2f4f3b3705aafaefb5cb83ad0d1ca3ba649e9
 - path: fork/capsule-store/src/lib.rs
   role: implementation
   mode: inline
@@ -76808,7 +76910,7 @@ files:
   role: implementation
   mode: inline
   reason: S4 Fork tables, transactional reducer adapters, host timers and linear-memory observations.
-    Ticket 990 records load-call spans and linear memory for the lead's build-95 probe.
+    Ticket 990 records load-call spans and linear memory for the lead's build-96 probe.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -77163,7 +77265,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
-  reviewed_sha256: 6fd5e574bedfa7014c62930f1256c1252e1dda953fae4c234aa0e45504a986ad
+  reviewed_sha256: 029d20718cb942376ee953bdc6f40b042a9ce851d877875847f958ba186e7042
 - path: fork/vendor
   role: support
   mode: vendored
