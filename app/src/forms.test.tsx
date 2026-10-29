@@ -59,6 +59,26 @@ test('an icon name outside the set is the capsule\'s own error, never another gl
   expect(screen.getAllByRole('alert')).toHaveLength(1)
 })
 
+test('a capsule showing its error draws in full whatever its form, and a closed bar opens to fit it', () => {
+  quietErrors()
+  const broken = { 'design.parts': { head: { base: { background: { token: 'sunset' } } } } }
+  const { at } = draw(formsImage(base, { 'forms.icon': { 'appearance.icon': 'star' }, 'forms.control': broken, 'forms.line': broken, 'forms.inline': broken }))
+  for (const id of ['forms.icon', 'forms.control', 'forms.line', 'forms.inline']) {
+    expect(at(id)!.dataset.form, id).toBe('full')
+    expect(within(at(id)!).getByRole('alert')).toBeTruthy()
+  }
+  // Capsules with no error keep their forms.
+  expect(at('forms.compact')!.dataset.form).toBe('compact')
+  cleanup()
+  const { container } = render(<ImageView image={frameImage({
+    'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.closed': 'rail', ...broken },
+    'cas.bar.top': { 'behaviour.show': 'slide', 'behaviour.closed': 'strip', ...broken } })} />)
+  const bar = (id: string) => container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)!
+  // The rail opens to its 200 px thickness across its edge; the 40 px strip takes the alert's height.
+  expect([bar('cas.bar.left').dataset.form, bar('cas.bar.left').style.width, bar('cas.bar.top').dataset.form, bar('cas.bar.top').style.height])
+    .toEqual(['full', '200px', 'full', ''])
+})
+
 test('inline capsules side by side flow as one run of text in their host; the other forms keep their own rows', () => {
   const { at, container } = draw(formsImage(base))
   const runs = [...container.querySelectorAll('.capsule-flow')]

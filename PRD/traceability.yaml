@@ -12014,7 +12014,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
-  reviewed_sha256: 09976a5c6cbdb6624687489164492415a585cd942e817dac70cb10c96ffd8ae5
+  reviewed_sha256: f968e5082484d99f8e51cc62dd3bdb3a4fe29b742d747519d9d8474f03b1d2d8
 - path: app/src/fixtures/forms.ts
   role: test
   mode: inline
@@ -12463,7 +12463,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
       themed and shaped as each form says.
-  reviewed_sha256: 85510f5823a0ac480508475ff3670f5e57fd4dad6cad6af49bb8816351e39c1f
+  reviewed_sha256: 1831b0fea247cec3c2e9e4d0ab8208cc58c6912efd8d6ea244342b263708ae20
 - path: app/src/forms.test.tsx
   role: test
   mode: inline
@@ -12610,7 +12610,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
       source, form errors in the capsule and the frame's forms first.
-  reviewed_sha256: 2ab0fe2cb77c6d3e1e7d28fea0070bef54f003d495897c98c4baf85df2d120c5
+  reviewed_sha256: 717c6781933cb40fe23ed7083bfdffc1c855105fb7055a35f99b025bf7c683ff
 - path: app/src/forms.tsx
   role: implementation
   mode: inline

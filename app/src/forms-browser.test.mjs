@@ -84,6 +84,46 @@ test('at 1440 px all eight forms draw on one page, visible, themed and as their 
   } finally { await page.close() }
 }, 60000)
 
+// A capsule in each form that clips or hides content, each with an error: the icon an icon name outside the set, the
+// others a Design token the theme lacks; CAS's navigation closed to a rail and its status bar to a strip.
+function broken() {
+  const error = { 'design.parts': { head: { base: { background: { token: 'sunset' } } } } }
+  const own = (capsule, key, value) => {
+    const entry = capsule.settings[key]
+    capsule.settings[key] = { ...entry, policy: entry?.policy ?? 'on', layers: { ...entry?.layers, own: { value } } }
+  }
+  const json = formsImage(image, { 'forms.icon': { 'appearance.icon': 'star' }, 'forms.control': error, 'forms.line': error, 'forms.inline': error })
+  for (const [id, values] of [['cas.navigation', { 'behaviour.show': 'slide', 'behaviour.closed': 'rail', ...error }], ['cas.bar.bottom', error]])
+    for (const [key, value] of Object.entries(values)) own(json.capsules[id], key, value)
+  return json
+}
+
+for (const [width, height] of [[1440, 900], [375, 812]]) test(`at ${width} px a capsule showing its error shows the whole alert, whatever its form`, async () => {
+  const page = await browser.newPage({ viewport: { width, height } })
+  try {
+    const json = broken()
+    await page.route(`${origin}/__forms__.json`, route => route.fulfill({ json }))
+    const shown = []
+    for (const [app, ids] of [['forms.app', ['forms.icon', 'forms.control', 'forms.line', 'forms.inline']], ['cas.app', ['cas.navigation', 'cas.bar.bottom']]]) {
+      await page.goto(`${origin}/?image=/__forms__.json&app=${app}`)
+      await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+      shown.push(...await page.evaluate(ids => ids.map(id => {
+        const capsule = document.querySelector(`[data-capsule-id="${id}"]`), alert = capsule?.querySelector(':scope > [role="alert"]')
+        if (!alert) return `${id}: no alert`
+        const a = alert.getBoundingClientRect(), c = capsule.getBoundingClientRect()
+        if (!a.width || !a.height) return `${id}: an empty alert`
+        if (a.left < c.left - 0.5 || a.right > c.right + 0.5 || a.top < c.top - 0.5 || a.bottom > c.bottom + 0.5) return `${id}: the alert reaches outside the capsule`
+        for (let element = alert; ; element = element.parentElement) {
+          if (element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight) return `${id}: ${element === capsule ? 'the capsule' : element.tagName} clips the alert`
+          if (element === capsule) break
+        }
+        return `${id}: shown in ${capsule.dataset.form}`
+      }), ids))
+    }
+    expect(shown).toEqual(['forms.icon', 'forms.control', 'forms.line', 'forms.inline', 'cas.navigation', 'cas.bar.bottom'].map(id => `${id}: shown in full`))
+  } finally { await page.close() }
+}, 60000)
+
 test('the icon is its capsule\'s icon Design part: its style reaches the glyph', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   try {
