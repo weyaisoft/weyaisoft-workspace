@@ -262,6 +262,20 @@ try {
   function reachable(walked, width) {
     for (const id of walked.required) if (!walked.order.includes(id) && !(id.startsWith('zone:') && walked.order.includes(id.slice(5)))) throw Error(`${width}px: control ${id} is unreachable by keyboard`)
   }
+  async function keyboard(page, image, width, label) {
+    try {
+      await page.evaluate(() => document.activeElement?.blur())
+      const forward = await walk(page, width, false, image)
+      reachable(forward, width)
+      await page.evaluate(() => document.activeElement?.blur())
+      const backward = await walk(page, width, true, image)
+      const expectedReverse = forward.order.filter(id => !forward.insideDisclosure.has(id) || backward.order.includes(id)).reverse()
+      const doubled = expectedReverse.concat(expectedReverse)
+      if (backward.order.length !== expectedReverse.length || !doubled.some((_, i) => expectedReverse.every((id, j) => doubled[i + j] === backward.order[j])))
+        throw Error(`${width}px: reverse keyboard order differs`)
+      return forward
+    } catch (error) { throw Error(`${label}: ${error.message}`) }
+  }
   for (const file of images) {
     const image = JSON.parse(await readFile(file, 'utf8'))
     for (const [width, height] of [[1440, 900], [375, 812]]) {
@@ -272,15 +286,7 @@ try {
       await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
       await inspect(page, image, width, errors)
       console.log(`${file}: ${width}px passed`)
-      const forward = await walk(page, width, false, image)
-      reachable(forward, width)
-      await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
-      const backward = await walk(page, width, true, image)
-      const expectedReverse = forward.order.filter(id => !forward.insideDisclosure.has(id) || backward.order.includes(id)).reverse()
-      const actualReverse = backward.order
-      const doubled = expectedReverse.concat(expectedReverse)
-      if (actualReverse.length !== expectedReverse.length || !doubled.some((_, i) => expectedReverse.every((id, j) => doubled[i + j] === actualReverse[j])))
-        throw Error(`${width}px: reverse keyboard order differs`)
+      const forward = await keyboard(page, image, width, `${file} initial page`)
       const roots = Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'app' && !capsule.home).map(([id]) => id).sort()
       const root = roots[0]
       const pages = Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'page' && capsule.home?.capsule === root).map(([id]) => id).sort()
@@ -295,7 +301,15 @@ try {
         }
         if (!reached || !await page.locator(`[data-capsule-id="${id}"]`).count()) throw Error(`${width}px: page ${id} tab cannot be reached or activated`)
         await inspect(page, image, width, errors, id)
+        await keyboard(page, image, width, `page ${id}`)
         console.log(`${file}: ${width}px page ${id} passed`)
+        if (faults && id === 'cas.pages.settings') {
+          const target = await page.locator(`[data-capsule-id="${id}"] [data-capsule-id]`).first().evaluate(element => { element.inert = true; return element.dataset.capsuleId })
+          let reason = ''
+          try { await keyboard(page, image, width, `page ${id}`) } catch (error) { reason = error.message }
+          if (!reason.includes(`page ${id}: ${width}px: control ${target} is unreachable by keyboard`)) throw Error(`${width}px: page ${id}: failed to catch unreachable control ${target}: ${reason || 'no error'}`)
+          console.log(`${width}px: page ${id}: caught unreachable control ${target}: ${reason}`)
+        }
       }
       await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
       if (faults) {
