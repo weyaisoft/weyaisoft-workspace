@@ -3224,7 +3224,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: fc6d50508b46a1e27f6de236fb03cdcab84ada9c2e4757d857526e4667c961c1
+  reviewed_sha256: 4003b71a157a3cd721ab63085ea8e827d3f8aadfdc82fb3bd1cd326d729d8df7
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline

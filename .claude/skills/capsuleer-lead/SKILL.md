@@ -106,6 +106,14 @@ use the next choice.
 - **A seat's account hit its limit:** seats fall back to their peer model at the same effort (ticket #807; pairs in
   `agents.json`). A fallback without a shell can't run tests, so treat its "not run" checks as yours to run at
   sign-off.
+- **Bring Codex forward to review.** Seats can't read GitHub, so Codex's inline findings otherwise surface only at
+  sign-off, after review and QA have passed, and cost a whole extra round. When an implement round finishes, watch
+  Codex's review of that head. If it posts a finding that affects real use before review ends, `ticket_amend` it in,
+  so review fails the round while the developer still has it. If review has already passed, add it for QA the same
+  way.
+- **Before sending a ticket, check it against what it touches:** run `validate_traceability.py --impact ID` for any
+  planning item whose status or revision the ticket changes, and put every linked item it lists in scope. Check any
+  behaviour rule against the real app before asserting it (pattern `check_only_ticket_writes_a_file`).
 - **Questions from seats** arrive as mail. Answer them in the thread; put anything that changes the work in the
   ticket with `ticket_amend`.
 
