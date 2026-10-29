@@ -11,8 +11,10 @@ repository:
   required_checks_enforced: true
   required_check: Traceability
   required_check_app: github-actions
-  enforcement_note: Matches App_Shell. main requires an up-to-date pull request and the Traceability check
-    from GitHub Actions. Rules apply to administrators; force pushes and branch deletion are disabled.
+  up_to_date_branch_required: false
+  enforcement_note: main requires the Traceability check, including for administrators. owner disabled the
+    up-to-date branch requirement on 2026-10-28 (ticket 512, decision allow_behind_main_with_full_push_checks).
+    The workflow runs full checks on pushes to main; PR checks remain selected by impact.
 interchat:
   team: capsuleer
   bus: interchat-capsuleer
@@ -20,7 +22,7 @@ interchat:
     - D:/Projects/Capsuleer
   lead: Capsuleer
   relief_lead: cap-lead-gpt
-  relief_note: owner instructed cap-lead-gpt to take over on 2026-10-29 after Capsuleer's Claude limit.
+  relief_note: owner reconfirmed cap-lead-gpt as active lead on 2026-10-29 after stale standby replies missed the current lead work (09:27-11:31 GMT), then handed duty back to Capsuleer at 11:31 GMT. Check live duty and the predecessor's local transcript when duty changes (pattern live_duty_before_standby).
   lead_note: This repo's own Claude Code session is the team lead (join as /interchat join Capsuleer capsuleer); owner is person and co-lead. It acts as lead without being told.
   # Agreed with owner 2026-10-26 (decision dev_team_roles); models and efforts from decision team_balance (2026-10-28). Each seat's brief points at its role skill.
   # Applied by InterChat's lead 2026-10-26 (workers settings revision 179); fallbacks live since revision 191 (Lobby #17).
@@ -91,6 +93,15 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: lead_duty_pairing
+    outcome: Confirm or repair Capsuleer's primary and relief lead pairing so duty changes identify the current lead and provide the predecessor transcript for local catch-up.
+    status: blocked
+    acceptance_check: InterChat confirms the intended pairing and team duty reports it; duty notifications identify the incoming lead and predecessor transcript. The active lead follows current duty instead of repeating a stale standby acknowledgement.
+    evidence:
+      - On 2026-10-29, team duty capsuleer listed Capsuleer, owner and cap-lead-gpt as on_duty with pairs empty. The relief lead resumed on owner's explicit instruction and read the predecessor's local transcript; no transcript contents were posted to InterChat.
+      - Asked InterChat to check the missing pairing/duty metadata in Lobby message 4176. No pairing or account settings were changed by this session.
+    blockers:
+      - InterChat's confirmation of the intended pairing and any required configuration repair.
   - id: cas_schema_revision
     outcome: The schema set carries the experiment fixes and the scripting model (IMP-0022, ARC-0018) - op, event, effect, error and gesture catalogues, change sets, run rules, errors, new data types and ops, variable lifetimes, state machines, and trace, log and test capsules - each enforced by validate.mjs with a valid and a refused example.
     status: in_progress
@@ -128,13 +139,15 @@ active_tasks:
       - 2026-10-28 - ticket 457 landed (PR 102). Ticket 475 (stage one - harness and per-capsule phases) passed review and QA on 80d8d1a and waits for sign-off. Ticket 517 (stage two - world-wide phases) failed QA - its change-ten timing at 50,000 capsules took a median 0.544 s against the 0.5 s target - and is in implement round 2.
       - 2026-10-28 - tickets 475 and 517 landed (PR 106, PR 112) - a ten-capsule change set checks in 0.178 s at 50,000 capsules. Spike S4 (ticket 550, PR 117) showed the store module re-checking the whole world per call takes seconds by 10,000 capsules and runs out of fuel at 50,000 on Fork build 94 (fork/capsule-store/results.md). Ticket 579 keeps the checked state between calls; the store adopts it next, then ARC-0014 can be accepted.
       - 2026-10-29 - ticket 579 (checked state) merged as PR 125. Ticket 721 has the store keep the checked world between calls; ARC-0014 can be accepted once it lands.
+      - 2026-10-29 - ticket 721 review and QA passed on de75a43 (QA's fresh 50,000-capsule warm accepted median 0.2086 s), with advance made proportional to the change and an existing saved-summary ordering bug fixed. Sign-off failed for a main conflict and for committed timings measured on an earlier source; round 3 reruns them on the final head. The live Fork host probe is still open: the disposable endpoints are offline and production (port 3012) is not a substitute.
     blockers: []
   - id: cas_phone_header_brand_wrap
     outcome: CAS's header brand remains legible at the supported phone width without breaking its word onto a separate final-letter line, while the header controls stay compact and usable.
-    status: open
+    status: in_progress
     acceptance_check: A real-browser capture at 375 px shows an unbroken brand or an intentional compact form, all header actions remain reachable, and there is no horizontal overflow.
     evidence:
       - The lead inspected app/screenshots/cas-frame-375x812.png after ticket 693 merged (4576bc7, 2026-10-29). The brand reads Capsulee on one line and r on the next; the test-only ticket did not change this pre-existing presentation issue.
+      - 2026-10-29 - ticket 795 (cap-dev-2) opened after ticket 719 merged, since both change the renderer's styles.
     blockers: []
   - id: terra_efficiency_header_ab
     outcome: Find out whether the efficiency header in a Terra seat's brief (cap-fast-h) beats the same seat without it (cap-fast) on small, tightly specified tickets.
@@ -143,6 +156,7 @@ active_tasks:
     evidence:
       - 2026-10-28 - cap-fast-h went live with the header in its charter; cap-fast is the control.
       - cap-fast-h ran tickets 628 and 684; cap-fast ran 593, 630, 636 and 693. Ticket 684's first attempt failed with no change because the lead opened it before 643 merged, not because of the seat.
+      - 2026-10-29 - cap-fast-h - ticket 723 passed review and QA in round 1; ticket 740's first attempt and ticket 793's first attempt both failed through the lead's ticket text (a check-only turn that changed no files, and a wrong reverse-Tab rule), not the seat. cap-fast - ticket 725 failed review once (line endings) and passed round 2; ticket 749 failed review on real release-check holes and was moved to a Sol or Opus developer after round 3.
       - Not yet comparable - tickets differ in size, and the two seats' threads carry different context.
     blockers: []
   - id: parked_proposals_2026_10_28

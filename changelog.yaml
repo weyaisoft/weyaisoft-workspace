@@ -1071,3 +1071,57 @@ entries:
       - .claude/skills/capsuleer-lead/SKILL.md sign-off step 4, and an example under pattern github_pr_head_is_the_contract, after sign-offs on 581 and 643 missed inline findings.
     verification:
       - Read back the saved skill text; the Skill Creator validator passed.
+  - date: "2026-10-29"
+    task_id: ticket_719_display_forms
+    summary: The renderer draws the eight declared display forms and expands their errors into readable alerts
+    status: verified
+    changes:
+      - Forms come from resolved placement.display settings, with named built-in glyphs, icon Design tokens and inline text flow. Merged as PR 141 (8f46568).
+      - Failed capsules draw in full rather than clipping an alert inside an icon, control, line, inline, compact, rail or strip form. This does not implement folds, lifecycles or the rest of IMP-0015.
+    verification:
+      - Independent review and QA passed on 715c4e0. QA ran the app build, app and real-browser tests, screen checks at desktop and phone widths, Python regressions and traceability. The error-expansion regression failed against round 2.
+      - The lead checked current-head CI run 40848783255, all prior inline comments and the clean current-head Codex review; answered the resolved alert-clipping finding, signed off and merged through InterChat. Passing gates were not duplicated locally.
+      - Inspected and showed the merged eight-form screenshot. Rust checks were omitted by CI impact selection because the change was confined to the app.
+    evidence:
+      - app/src/forms.tsx
+      - app/src/forms.test.tsx
+      - app/src/forms-browser.test.mjs
+      - app/screenshots/forms-1440x900.png
+      - https://github.com/weyaisoft/Capsuleer/pull/141
+  - date: "2026-10-29"
+    task_id: ticket_725_generated_manual
+    summary: capc generates the catalogue and capsule manual and refuses stale output
+    status: verified
+    changes:
+      - Add capc manual, sorted catalogue and capsule sections, family text fallback, unresolved-key refusals and a byte-exact --check. The committed manual is pinned to LF with one final newline. Merged as PR 143 (3fc7828).
+      - Resolve the main integration conflict while preserving the reviewed implementation; CI checks the committed manual beside the capability matrix.
+    verification:
+      - Independent review and QA passed on integrated head 008a3ea. QA covered manual content, stable ordering, family fallback, current/stale checks, unresolved keys, core.autocrlf=true, the full offline Cargo suite, Python regressions and traceability. The differential had zero disagreements in 33.69 seconds.
+      - The lead verified QA handoff 24668, required CI run 40852462559 and current-head Codex review with no inline findings, then signed off and merged through InterChat. Passing stage checks were not duplicated locally.
+    evidence:
+      - crates/capsule-compiler/tests/manual.rs
+      - packages/cas/manual.md
+      - packages/cas/README.md
+      - https://github.com/weyaisoft/Capsuleer/pull/143
+    remaining_work:
+      - In-app manual display remains outside this ticket's scope.
+  - date: "2026-10-29"
+    task_id: ticket_723_cas_help_text
+    summary: Every CAS frame capsule has Help text, and a test keeps it so
+    status: verified
+    changes:
+      - The 22 frame capsules carry text.help_key (id plus .help) with plain en-GB text; scripts/tests/test_cas_help.py fails on a missing key or entry. Merged as PR 142 (55bd266).
+    verification:
+      - Review and QA passed on 38e83f7; QA showed the test failing with a key or entry removed, a byte-identical re-emitted image, capc accepting 23 CAS documents, 152 app tests and the screen check at both widths. Codex's review was clean.
+    remaining_work:
+      - Showing Help in the app is a later renderer ticket.
+  - date: "2026-10-29"
+    task_id: ticket_740_imp_0013_audit
+    summary: An audit of IMP-0013, TST-0010 and TST-0011 against the code, recorded in PRD/research/imp-0013-audit.md
+    status: verified
+    changes:
+      - All three items stay accepted. Missing - the screen check's keyboard-only pass, coverage of Settings and Help (it draws only the first page), and release enforcement of fixes and passing tests. Merged as PR 144 (dd84dcd).
+    verification:
+      - Review passed; the lead ran QA, re-checking the three gaps in the code. The audit's "unverified" CI clause does hold - GitHub run 40841265703 printed "capc accepted 23 CAS documents".
+    remaining_work:
+      - Ticket 749 (release check) and ticket 793 (every page and a keyboard-only pass) close the gaps.
