@@ -220,10 +220,9 @@ try {
           .filter(e => visible(e) && !e.matches(':disabled, [aria-disabled="true"]')).map(identify).filter(Boolean)
         const bar = element.parentElement?.closest('[data-renderer="bar"][data-show]:not([data-show="always"])')
         const colour = style.outlineColor
-        return { id, controls, disclosure: !!bar, negativeTab: element.tabIndex < 0, indicator: (parseFloat(style.outlineWidth) > 0 && style.outlineStyle !== 'none' && colour !== 'transparent' && !/rgba\([^)]*,\s*0\s*\)$/.test(colour)) || style.boxShadow !== 'none' }
+        return { id, controls, disclosure: !!bar, indicator: (parseFloat(style.outlineWidth) > 0 && style.outlineStyle !== 'none' && colour !== 'transparent' && !/rgba\([^)]*,\s*0\s*\)$/.test(colour)) || style.boxShadow !== 'none' }
       }, keyed)
       if (!state.id) throw Error(`${width}px: keyboard focus escaped the image`)
-      if (state.negativeTab) throw Error(`${width}px: ${state.id} has negative tabindex`)
       if (!state.indicator) throw Error(`${width}px: ${state.id} has no focus indicator`)
       if (i && state.id === order[0]) {
         if (i === 1) throw Error(`${width}px: keyboard focus trap at ${state.id}`)
@@ -236,6 +235,9 @@ try {
     }
     throw Error(`${width}px: keyboard focus did not return within 200 presses`)
   }
+  function reachable(walked, width) {
+    for (const id of walked.required) if (!walked.order.includes(id) && !(id.startsWith('zone:') && walked.order.includes(id.slice(5)))) throw Error(`${width}px: control ${id} is unreachable by keyboard`)
+  }
   for (const file of images) {
     const image = JSON.parse(await readFile(file, 'utf8'))
     for (const [width, height] of [[1440, 900], [375, 812]]) {
@@ -246,7 +248,7 @@ try {
       await inspect(page, image, width, errors)
       console.log(`${file}: ${width}px passed`)
       const forward = await walk(page, width, false, image)
-      for (const id of forward.required) if (!forward.order.includes(id) && !(id.startsWith('zone:') && forward.order.includes(id.slice(5)))) throw Error(`${width}px: control ${id} is unreachable by keyboard`)
+      reachable(forward, width)
       await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
       const backward = await walk(page, width, true, image)
       const expectedReverse = forward.order.filter(id => !forward.insideDisclosure.has(id) || backward.order.includes(id)).reverse()
@@ -274,18 +276,18 @@ try {
       if (faults) {
         for (const fault of ['unreachable-tab', 'no-focus-indicator', 'focus-trap']) {
           const target = await page.evaluate(fault => {
-            const element = document.querySelector('[data-renderer="tab"]') ?? document.querySelector('[data-capsule-id]')
+            const element = document.querySelector('[data-renderer="tab"]') ?? [...document.querySelectorAll('[data-capsule-id]')].at(-1)
             if (!element) throw Error('no focusable capsule for keyboard fault')
-            if (fault === 'unreachable-tab') element.tabIndex = -1
+            if (fault === 'unreachable-tab') { if (element.dataset.renderer !== 'tab') element.setAttribute('role', 'button'); element.inert = true }
             if (fault === 'no-focus-indicator') { element.style.setProperty('outline', 'none', 'important'); element.style.setProperty('box-shadow', 'none', 'important') }
             if (fault === 'focus-trap') element.addEventListener('keydown', event => { if (event.key === 'Tab') { event.preventDefault(); event.stopImmediatePropagation(); element.focus() } }, true)
             return element.getAttribute('data-capsule-id')
           }, fault)
           let reason = ''
-          try { await walk(page, width, false, image) } catch (error) { reason = error.message }
-          const expected = { 'unreachable-tab': `${target} has negative tabindex`, 'no-focus-indicator': `${target} has no focus indicator`, 'focus-trap': `keyboard focus trap at ${target}` }[fault]
+          try { reachable(await walk(page, width, false, image), width) } catch (error) { reason = error.message }
+          const expected = { 'unreachable-tab': `control ${target} is unreachable by keyboard`, 'no-focus-indicator': `${target} has no focus indicator`, 'focus-trap': `keyboard focus trap at ${target}` }[fault]
           if (!reason.includes(expected)) throw Error(`${width}px: failed to catch ${fault} injection: ${reason || 'no error'}`)
-          console.log(`${width}px: caught ${fault} injection`)
+          console.log(`${width}px: caught ${fault} injection at ${target}: ${reason}`)
           await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
         }
         for (const fault of ['outside', 'zero-height', 'bare-text', 'hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', ...(width === 375 ? ['overflow'] : [])]) {

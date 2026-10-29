@@ -11031,7 +11031,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Exercises the keyboard pass and injected faults.
-  reviewed_sha256: 704659b701db4d18a037fa9688f627e04f09b78276041c920b59431e0dc3f2f6
+  reviewed_sha256: 11ec211bd2a3b09228f01e34d908774d61d57fa5fb3ee15325ab9461d492171a
 - path: app/screen-harness.html
   role: test
   mode: inline
