@@ -73684,7 +73684,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: null
+  reviewed_sha256: 8114b0be57dc02e487cec902d19b7c4d797634b9b8165fb9e03d7786b3aa98ac
 - path: crates/capsule-runtime/tests/memory.rs
   role: test
   mode: inline
