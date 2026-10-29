@@ -13591,7 +13591,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - the contrast check computes WCAG AA ratios from the dark theme's tokens;
       switching themes, theme rules and reduced motion are later IMP-0019 work.
-  reviewed_sha256: 0c058b71a01d6d9594af44ff4384e1bc32ad347cb846bda5ce4133e4ae1ad9ce
+  reviewed_sha256: b77e032ecc41c60bd03ca75588e5a29a06801f830d8da5a869a95f4446bf659a
 - path: app/src/theme.ts
   role: implementation
   mode: inline
@@ -13734,7 +13734,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
       and resolve Design values to the parts they name.
-  reviewed_sha256: 1bfdd7bda2ad1a79c7b7db6fde58df480a521530d88fb2d949cc08d154a5a609
+  reviewed_sha256: 8742ee249a532d480a8ceb05765e4b822aa7373c7eb71e88758313e2c0f8e0d2
 - path: app/tsconfig.json
   role: support
   mode: manifest

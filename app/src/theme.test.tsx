@@ -73,6 +73,22 @@ test('Design values resolve tokens to their custom properties and use literals a
   expect(() => designSheet('x', { head: { glowing: {} } }, dark)).toThrow('Design part head has an unknown state glowing.')
 })
 
+test('a shorthand comes before the longhands that refine it, whatever order the Design value lists them in', () => {
+  const sheet = (values: Record<string, unknown>) => designSheet('x', { node: { base: values } }, dark)
+  const pulse = '[data-part-of="x"][data-part="node"] { animation: capsule-pulse 1.6s ease-in-out infinite; animation-duration: 2500ms; }'
+  expect(sheet({ animation_ms: 2500, animation: 'pulse' })).toBe(pulse)
+  expect(sheet({ animation: 'pulse', animation_ms: 2500 })).toBe(pulse)
+  // Every Design property at once, listed in reverse: no emitted shorthand follows a longhand of its own.
+  const every: [string, unknown][] = [['background', '#000000'], ['text_colour', '#000000'], ['border_width', 1],
+    ['border_style', 'solid'], ['border_colour', '#000000'], ['radius', 1], ['shadow', 'none'], ['font_family', 'mono'],
+    ['font_size', 12], ['font_weight', 400], ['letter_spacing', 1], ['text_transform', 'none'], ['padding', 1],
+    ['opacity', 50], ['blur', 1], ['animation', { token: 'attention' }], ['animation_ms', 2500]]
+  const names = [...sheet(Object.fromEntries(every.reverse())).matchAll(/([a-z-]+): /g)].map(match => match[1])
+  expect(names).toHaveLength(every.length)
+  for (const [at, name] of names.entries())
+    for (const later of names.slice(at + 1)) expect(name.startsWith(`${later}-`), `${later} after ${name}`).toBe(false)
+})
+
 test('a drawn capsule styles the parts it names; a token the theme lacks is that capsule\'s own error', () => {
   quietErrors()
   const { container } = render(<ImageView image={frameImage({

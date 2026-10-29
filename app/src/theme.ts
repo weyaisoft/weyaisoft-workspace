@@ -63,7 +63,9 @@ export function themeStyle(theme: Theme): CSSProperties {
   return style as CSSProperties
 }
 
-// Each Design property: its CSS property, and either the token kind it takes or its literal reader.
+// Each Design property: its CSS property, and either the token kind it takes or its literal reader. A rule's
+// declarations follow this table's order, whatever order the Design value lists them in, so a shorthand always comes
+// before the longhands that refine it (animation before animation-duration). Keep any new pair in that order.
 type Read = { kind: TokenKind; box?: boolean } | { literal: (value: unknown) => string | undefined }
 const properties: Record<string, [string, Read]> = {
   background: ['background', { kind: 'colour' }],
@@ -117,9 +119,10 @@ export function designSheet(id: string, parts: unknown, theme: Theme): string {
     for (const [state, values] of Object.entries(style)) {
       if (!Object.hasOwn(states, state)) throw Error(`Design part ${part} has an unknown state ${state}.`)
       if (!object(values)) throw Error(`Design ${part}.${state} must map properties to values.`)
-      const declarations = Object.entries(values).map(([property, value]) => {
-        const where = `Design ${part}.${state}.${property}`
-        if (!Object.hasOwn(properties, property)) throw Error(`${where} is not a Design property.`)
+      for (const property of Object.keys(values))
+        if (!Object.hasOwn(properties, property)) throw Error(`Design ${part}.${state}.${property} is not a Design property.`)
+      const declarations = Object.keys(properties).filter(property => Object.hasOwn(values, property)).map(property => {
+        const where = `Design ${part}.${state}.${property}`, value = values[property]
         const [css, read] = properties[property]
         if ('literal' in read) {
           const literal = read.literal(value)
