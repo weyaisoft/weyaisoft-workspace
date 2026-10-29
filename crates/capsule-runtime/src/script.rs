@@ -187,6 +187,8 @@ impl Session<'_> {
             "branch" => Err(fail(REFUSED, format!("{id}: a {} branch runs in a later stage", s(&op["kind"])))),
             "set" => {
                 self.set(id, s(&op["variable"]), needed(id, "value", first(&ins, "value"))?)?;
+                // Bindings can read variables without wires. Recompute values on their next read after a write.
+                f.worked.clear();
                 Ok("next")
             }
             "loop" => {
@@ -199,6 +201,10 @@ impl Session<'_> {
             }
             "use" => {
                 let outs = self.call_step(f, id, &ins, w)?;
+                // A called script can set shared variables the caller's values read.
+                if image.scripts.contains_key(s(&op["component"])) {
+                    f.worked.clear();
+                }
                 f.values.extend(outs.into_iter().map(|(port, r)| ((id.to_string(), port), r)));
                 Ok("next")
             }
@@ -248,8 +254,8 @@ impl Session<'_> {
         Ok(f.values.get(from).cloned().unwrap_or_else(|| Runtime::unknown(format!("{}.{} has no value yet in this run", from.0, from.1))))
     }
 
-    /// Works out a rule, cell, variable or use the steps read, as a program's node is worked out, once: until a loop's
-    /// next pass, when it reads a step's outputs. A value a fail rule gives ends the run.
+    /// Works out a rule, cell, variable or use the steps read, as a program's node is worked out, until a set or
+    /// script call, or a loop's next pass when it reads a step's outputs. A value a fail rule gives ends the run.
     fn work(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<(), Stop> {
         if f.worked.contains(id) {
             return Ok(());

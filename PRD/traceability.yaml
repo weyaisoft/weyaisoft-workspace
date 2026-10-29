@@ -68215,7 +68215,9 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops, sets,
-    calls, returns, effects handed to the host and the step and time budgets.
+    calls, returns, effects handed to the host and the step and time budgets. Round 2 clears cached values
+    after sets and script calls so variable bindings and transitive wire readers see current local and
+    shared values.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -68353,13 +68355,14 @@ files:
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
       sets, calls, returns, effects handed to the host and the step and time budgets.
-  reviewed_sha256: 75c58de4e3935e00c23d37c54ed0ae3ef282d89423f5fd6704b57cb53fe987f2
+  reviewed_sha256: 6a47d3fc016a7d0785d5998b61f022a81e5512b5f1ae3d410c44c8eb195cd298
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
   reason: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
     a call, a shared variable across runs, effects in order, max_effects, step and time budgets and refused
-    triggers.
+    triggers. Round 2 covers repeated increments, variable bindings, transitive wires, branch changes,
+    local resets and shared writes by called scripts.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -68531,7 +68534,7 @@ files:
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
       a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
       refused triggers.
-  reviewed_sha256: 397842f83a112fee3dfb3c72ddf9131e91a8a22621d6a21110c90966cafe7279
+  reviewed_sha256: 02614ca85647f4ec870b3b8680558c56c6e1aeed868da110ea7f06457af6e8b3
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -69498,7 +69501,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
       handing effects to the host.
-  reviewed_sha256: f24e35420b1527c41c71f0259742db8ff10468f66f1722739c08cf362c5632f8
+  reviewed_sha256: f698a4d2e396dd670109d1b8c67744c536662a6899e361540f5d7d1ebe5cd0d3
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline

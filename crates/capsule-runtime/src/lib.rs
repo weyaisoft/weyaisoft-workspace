@@ -17,8 +17,9 @@
 //! A boolean branch takes then only on a known true; a loop makes at most max_iterations passes; set writes a
 //! variable; a use of a script calls it through its call trigger; return gives the outputs. Rules, cells, variables
 //! and program uses in a script are worked out as a program's nodes are, when a step first reads them, and again on
-//! each loop pass when they read a step's outputs. A local variable starts at its starting value in every run; a
-//! shared one keeps the value a run set in the Session, written when the run ends without an error. An effect step
+//! each loop pass when they read a step's outputs, or after a set or script call. A local variable starts at its
+//! starting value in every run; a shared one keeps the value a run set in the Session, written when the run ends
+//! without an error. An effect step
 //! runs no handler: it hands its action back to the host in the run's result, at most max_effects of them. The run
 //! counts its steps against logic.step_budget and reads its recorded clock (the run's start, `Inputs::at`, and one
 //! reading per step, `Inputs::clock`) against logic.time_budget_ms; overrunning either ends it with that code.

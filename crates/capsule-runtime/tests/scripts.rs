@@ -59,11 +59,119 @@ fn a_shared_variable_keeps_its_value_in_the_session_between_runs() {
     session.run(ON_ALERT, START, &alert(&["ann"])).unwrap();
     assert_eq!(session.shared("alerts.count"), Some(&count("1")));
     let second = session.run(ON_ALERT, START, &alert(&["ann"])).unwrap();
-    assert_eq!(second.value("alerts.on_alert.add", "out"), Some(&count("2")));
+    // The branch reads add again after set: the new count plus one.
+    assert_eq!(second.value("alerts.on_alert.add", "out"), Some(&count("3")));
     assert_eq!(session.shared("alerts.count"), Some(&count("2")));
     // A new Session starts from the starting value again.
     let fresh = Session::new(image(), "en-GB").run(ON_ALERT, START, &alert(&["ann"])).unwrap();
-    assert_eq!(fresh.value("alerts.on_alert.add", "out"), Some(&count("1")));
+    assert_eq!(fresh.value("alerts.on_alert.add", "out"), Some(&count("2")));
+}
+
+/// Put the corpus's increment and branch inside a three-pass loop. The branch reads count + 1 > 2,
+/// so its first pass calls log and its next two passes notify bob and cy.
+fn increment_loop(json: &mut Json, audience: &str, wired: bool) {
+    json["capsules"]["alerts.count"]["declaration"]["logic"]["op"]["audience"] = json!(audience);
+    json["capsules"]["alerts.count"]["declaration"]["logic"]["op"]["lifetime"] = json!(if audience == "local" { "run" } else { "session" });
+    json["capsules"]["alerts.on_alert.ten"]["declaration"]["logic"]["op"]["value"] = json!("2");
+    json["capsules"]["alerts.on_alert.each"]["declaration"]["logic"]["op"]["max_iterations"] = json!(3);
+    let sc = &mut json["scripts"][ON_ALERT];
+    sc["edges"] = json!([
+        {"from":{"capsule":START}, "exit":"next", "to":{"capsule":"alerts.on_alert.each"}},
+        {"from":{"capsule":"alerts.on_alert.each"}, "exit":"body", "to":{"capsule":"alerts.on_alert.bump"}},
+        {"from":{"capsule":"alerts.on_alert.bump"}, "exit":"next", "to":{"capsule":"alerts.on_alert.big"}},
+        {"from":{"capsule":"alerts.on_alert.big"}, "exit":"then", "to":{"capsule":"alerts.on_alert.tell"}},
+        {"from":{"capsule":"alerts.on_alert.big"}, "exit":"else", "to":{"capsule":"alerts.on_alert.log"}},
+        {"from":{"capsule":"alerts.on_alert.each"}, "exit":"done", "to":{"capsule":"alerts.on_alert.end"}}
+    ]);
+    for (i, edge) in sc["edges"].as_array_mut().unwrap().iter_mut().enumerate() {
+        edge["from"]["revision"] = json!(1);
+        edge["to"]["revision"] = json!(1);
+        edge["source"] = json!({"capsule":ON_ALERT, "path":format!("/flow/{i}")});
+    }
+    if wired {
+        sc["steps"].as_array_mut().unwrap().push(json!({"capsule":"alerts.count", "revision":1, "source":{"capsule":"alerts.count", "path":""}}));
+        sc["wires"].as_array_mut().unwrap().push(json!({
+            "from":{"capsule":"alerts.count", "port":"value", "revision":1},
+            "to":{"capsule":"alerts.on_alert.add", "port":"a", "revision":1},
+            "source":{"capsule":ON_ALERT, "path":"/wires/7"}
+        }));
+        json["capsules"]["alerts.on_alert.add"]["declaration"]["bindings"] = json!([]);
+    }
+}
+
+#[test]
+fn set_refreshes_variable_bindings_and_a_loop_branch_changes_exit() {
+    let image = changed(|json| increment_loop(json, "shared", false));
+    let mut session = Session::new(&image, "en-GB");
+    let run = session.run(ON_ALERT, START, &alert(&["ann", "bob", "cy", "dan"])).unwrap();
+    assert_eq!(run.failure, None);
+    assert_eq!(session.shared("alerts.count"), Some(&count("3")));
+    assert_eq!(run.value("alerts.on_alert.add", "out"), Some(&count("4")));
+    assert_eq!(run.steps.iter().filter(|id| *id == "alerts.on_alert.bump").count(), 3);
+    assert_eq!(run.steps.iter().filter(|id| *id == "alerts.on_alert.log").count(), 1);
+    assert_eq!(run.effects.iter().map(|e| e.ports["to"].clone()).collect::<Vec<_>>(), vec![text("bob"), text("cy")]);
+}
+
+#[test]
+fn set_refreshes_a_variable_and_rules_two_wires_away() {
+    let image = changed(|json| increment_loop(json, "shared", true));
+    let mut session = Session::new(&image, "en-GB");
+    let run = session.run(ON_ALERT, START, &alert(&["ann", "bob", "cy"])).unwrap();
+    assert_eq!(run.failure, None);
+    assert_eq!(session.shared("alerts.count"), Some(&count("3")));
+    assert_eq!(run.value("alerts.count", "value"), Some(&count("3")));
+    assert_eq!(run.value("alerts.on_alert.add", "out"), Some(&count("4")));
+    assert_eq!(run.value("alerts.on_alert.over", "out"), Some(&Runtime::Known(Value::Bool(true))));
+    assert_eq!(run.effects.iter().map(|e| e.ports["to"].clone()).collect::<Vec<_>>(), vec![text("bob"), text("cy")]);
+}
+
+#[test]
+fn set_refreshes_local_variable_readers_and_each_run_starts_over() {
+    let image = changed(|json| increment_loop(json, "local", true));
+    let mut session = Session::new(&image, "en-GB");
+    for _ in 0..2 {
+        let run = session.run(ON_ALERT, START, &alert(&["ann", "bob", "cy"])).unwrap();
+        assert_eq!(run.failure, None);
+        assert_eq!(run.value("alerts.count", "value"), Some(&count("3")));
+        assert_eq!(run.value("alerts.on_alert.add", "out"), Some(&count("4")));
+        assert_eq!(run.effects.iter().map(|e| e.ports["to"].clone()).collect::<Vec<_>>(), vec![text("bob"), text("cy")]);
+        assert_eq!(session.shared("alerts.count"), None);
+    }
+}
+
+#[test]
+fn a_called_script_set_refreshes_the_callers_variable_readers() {
+    let image = changed(|json| {
+        // Read add in the branch, call a script that writes count, then read add again for bump.
+        for edge in json["scripts"][ON_ALERT]["edges"].as_array_mut().unwrap() {
+            match edge["from"]["capsule"].as_str().unwrap() {
+                START => edge["to"]["capsule"] = json!("alerts.on_alert.big"),
+                "alerts.on_alert.log" => edge["to"]["capsule"] = json!("alerts.on_alert.bump"),
+                "alerts.on_alert.bump" => edge["to"]["capsule"] = json!("alerts.on_alert.end"),
+                _ => (),
+            }
+        }
+        let mut bump = json["capsules"]["alerts.on_alert.bump"].clone();
+        bump["declaration"]["id"] = json!("alerts.log.bump");
+        bump["declaration"]["home"]["capsule"] = json!("alerts.log");
+        json["capsules"]["alerts.log.bump"] = bump;
+        let sc = &mut json["scripts"]["alerts.log"];
+        sc["steps"].as_array_mut().unwrap().push(json!({
+            "capsule":"alerts.log.bump", "revision":1, "source":{"capsule":"alerts.log.bump", "path":"/home"}
+        }));
+        let mut next = sc["edges"][0].clone();
+        sc["edges"][0]["to"]["capsule"] = json!("alerts.log.bump");
+        next["from"]["capsule"] = json!("alerts.log.bump");
+        next["source"]["path"] = json!("/flow/1");
+        sc["edges"].as_array_mut().unwrap().push(next);
+    });
+    let inputs = alert(&["ann"]).json("alerts.log.bump", "value", json!("10"));
+    let mut session = Session::new(&image, "en-GB");
+    let run = session.run(ON_ALERT, START, &inputs).unwrap();
+    assert_eq!(run.failure, None);
+    assert_eq!(session.shared("alerts.count"), Some(&count("11")));
+    assert_eq!(run.value("alerts.on_alert.add", "out"), Some(&count("11")));
+    assert_eq!(run.value("alerts.on_alert.log", "logged"), Some(&Runtime::Known(Value::Bool(true))));
 }
 
 #[test]
