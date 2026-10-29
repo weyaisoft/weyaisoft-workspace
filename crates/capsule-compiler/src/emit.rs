@@ -30,20 +30,32 @@ fn below(src: &Value, path: &str) -> Value {
     v["path"] = json!(format!("{}{path}", s(&src["path"])));
     v
 }
-/// The units a value type names, through its items, values, optionals, fields and cases, as the types phase checks them.
-fn unit_refs(vt: &Value, units: &mut BTreeSet<String>) {
-    if let Some(unit) = vt["unit"].as_str() {
-        units.insert(unit.to_string());
-    }
-    for field in ["item", "value", "of"] {
-        if vt[field].is_object() {
-            unit_refs(&vt[field], units);
+/// Every unit the emitted image names, wherever it sits: a value-type descriptor of a kind that carries a unit (`kinds`,
+/// read from the value-types schema), at any depth, and an op's unit parameter (`params`, by op name, from the ops'
+/// type variables). One walk over the whole image, so no place a descriptor can sit is missed.
+fn image_units(v: &Value, kinds: &BTreeSet<String>, params: &BTreeMap<String, Vec<String>>, units: &mut BTreeSet<String>) {
+    match v {
+        Value::Object(o) => {
+            if kinds.contains(s(&v["kind"])) {
+                if let Some(unit) = v["unit"].as_str() {
+                    units.insert(unit.to_string());
+                }
+            }
+            for param in params.get(s(&v["name"])).into_iter().flatten() {
+                if let Some(unit) = v[param].as_str() {
+                    units.insert(unit.to_string());
+                }
+            }
+            for value in o.values() {
+                image_units(value, kinds, params, units);
+            }
         }
-    }
-    for field in ["fields", "cases"] {
-        for (_, t) in entries(&vt[field]) {
-            unit_refs(t, units);
+        Value::Array(items) => {
+            for item in items {
+                image_units(item, kinds, params, units);
+            }
         }
+        _ => {}
     }
 }
 fn pin(w: &World, id: &str) -> Result<Value, Diagnostic> {
@@ -483,9 +495,8 @@ fn build_inner(
     let mut type_sources = BTreeMap::new();
     let mut op_sources = BTreeMap::new();
     let mut text = json!({});
-    // Package units by id, and the units the image's ports, ops and setting values are typed in.
+    // Package units by id; the image carries those it names.
     let mut package_units = BTreeMap::new();
-    let mut referenced = BTreeSet::new();
     let mut core = 0.0f64;
     let mut catalogue = 0.0f64;
     for (_, doc) in documents {
@@ -580,11 +591,6 @@ fn build_inner(
             .unwrap_or_else(|| source("type", tid, ""));
         let mut out = json!({"declaration":c,"renderer":t["renderer"],"text":expanded_text(w,c,&mut BTreeSet::new())?,"ports":[],"settings":{},"capabilities":[],"source":source("capsule",id,"")});
         let op = w.op(c);
-        if let Some(unit) = op["unit"].as_str() {
-            referenced.insert(unit.to_string());
-        }
-        unit_refs(&op["value_type"], &mut referenced);
-        unit_refs(&op["result_type"], &mut referenced);
         out["execution"] = if op.is_null() { Value::Null } else {
             let src = if c["logic"]["op"].is_object() { source("capsule", id, "/logic/op") } else { below(&type_src, "/logic") };
             json!({"op": op, "source": src})
@@ -650,9 +656,6 @@ fn build_inner(
             text_order(s(&a["direction"]), s(&b["direction"]))
                 .then_with(|| text_order(s(&a["name"]), s(&b["name"])))
         });
-        for p in &resolved {
-            unit_refs(&p["value_type"], &mut referenced);
-        }
         out["ports"] = json!(resolved);
         // Bulk collection packs the sorted setting map instead of keeping the
         // half-filled B-tree nodes produced by repeated sorted insertion.
@@ -718,7 +721,6 @@ fn build_inner(
                 }
                 for v in layers.as_object().unwrap().values() {
                     if let Some(value) = v.get("value") {
-                        unit_refs(&e.value["value_type"], &mut referenced);
                         typed(
                             w,
                             &e.value["value_type"],
@@ -744,6 +746,20 @@ fn build_inner(
     }
     image["capsules"] = Value::Object(capsules.into_iter().collect());
     // The package units the image references; core units come with the core version the runtime ships.
+    let unit_kinds: BTreeSet<String> = entries(&schemas.docs["urn:capsuleer:value-types:1"]["$defs"])
+        .filter(|(_, d)| d["properties"]["unit"].is_object())
+        .filter_map(|(_, d)| d["properties"]["kind"]["const"].as_str().map(String::from))
+        .collect();
+    let params: BTreeMap<String, Vec<String>> = w
+        .table("op")
+        .values()
+        .map(|e| {
+            let unit_params = entries(&e.value["type_vars"]).filter_map(|(_, t)| t["unit_param"].as_str().map(String::from));
+            (s(&e.value["name"]).to_string(), unit_params.collect())
+        })
+        .collect();
+    let mut referenced = BTreeSet::new();
+    image_units(&image, &unit_kinds, &params, &mut referenced);
     let units: serde_json::Map<String, Value> = referenced
         .iter()
         .filter_map(|id| package_units.get(id).map(|u| (id.clone(), u.clone())))
