@@ -102,6 +102,106 @@ async function keyboardPage(image) {
   return { page, errors, focused }
 }
 
+function frameFixture(edge, options = {}) {
+  const image = edgeImage(edge, 'hidden', 'always')
+  const set = (id, key, value) => {
+    const capsule = image.capsules[id], entry = capsule.settings[key]
+    capsule.settings[key] = { ...entry, policy: entry?.policy ?? 'on', layers: { ...entry?.layers, own: { value } } }
+  }
+  set('test.first', 'placement.shown', false)
+  for (const [key, value] of Object.entries({ 'layout.thickness': 200, 'layout.min_thickness': 80,
+    'layout.max_thickness': 260, 'layout.resizable': true, ...options })) set('test.second', key, value)
+  return image
+}
+
+for (const edge of ['left', 'right', 'top', 'bottom']) test(`dragging the ${edge} bar changes thickness and clamps both ends`, async () => {
+  const { page, errors } = await keyboardPage(frameFixture(edge))
+  try {
+    const bar = page.locator('[data-capsule-id="test.second"]'), grip = bar.locator('.bar-grip')
+    const horizontal = edge === 'left' || edge === 'right', sign = edge === 'left' || edge === 'top' ? 1 : -1
+    const thickness = async () => { const box = await bar.boundingBox(); return horizontal ? box.width : box.height }
+    const drag = async delta => {
+      const box = await grip.boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2
+      await page.mouse.move(x, y); await page.mouse.down()
+      await page.mouse.move(x + (horizontal ? sign * delta : 0), y + (horizontal ? 0 : sign * delta), { steps: 5 })
+      await page.mouse.up()
+    }
+    expect(await thickness()).toBeCloseTo(200, 0)
+    await drag(30); await expect.poll(thickness).toBeCloseTo(230, 0)
+    await drag(100); await expect.poll(thickness).toBeCloseTo(260, 0)
+    await drag(-300); await expect.poll(thickness).toBeCloseTo(80, 0)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
+for (const rule of ['keep', 'hide', 'top', 'bottom']) test(`phone ${rule} moves or hides the bar and widening restores its left edge`, async () => {
+  const { page, errors } = await keyboardPage(frameFixture('left', { 'placement.phone': rule }))
+  try {
+    const bar = page.locator('[data-capsule-id="test.second"]')
+    expect(await bar.getAttribute('data-edge')).toBe('left')
+    const desktop = await bar.boundingBox()
+    await page.setViewportSize({ width: 375, height: 812 })
+    if (rule === 'hide') await expect.poll(() => bar.count()).toBe(0)
+    else {
+      const edge = rule === 'keep' ? 'left' : rule
+      await expect.poll(() => bar.getAttribute('data-edge')).toBe(edge)
+      const box = await bar.boundingBox(), frame = await page.locator('.frame').boundingBox()
+      expect(outer[edge](box)).toBeCloseTo(outer[edge](frame), 0)
+      expect(edge === 'left' ? box.width : box.height).toBeCloseTo(200, 0)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await expect.poll(() => bar.getAttribute('data-edge')).toBe('left')
+    const restored = await bar.boundingBox()
+    for (const key of ['x', 'y', 'width', 'height']) expect(restored[key]).toBeCloseTo(desktop[key], 0)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
+for (const width of [1440, 375]) test(`at ${width}px push consumes page width while float overlays it`, async () => {
+  const boxes = {}
+  for (const mode of ['none', 'push', 'float']) {
+    const image = frameFixture('left', { 'behaviour.push': mode === 'float' ? 'float' : 'push',
+      ...(mode === 'none' ? { 'placement.shown': false } : {}) })
+    const first = image.capsules['test.first']
+    for (const [key, value] of Object.entries({ 'placement.shown': true, 'layout.edge': 'right', 'behaviour.push': 'float' })) {
+      const entry = first.settings[key]
+      first.settings[key] = { ...entry, policy: entry?.policy ?? 'on', layers: { ...entry?.layers, own: { value } } }
+    }
+    const { page, errors } = await keyboardPage(image)
+    try {
+      await page.setViewportSize({ width, height: width === 375 ? 812 : 900 })
+      await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(width)
+      boxes[mode] = { main: await page.locator('.frame-main').boundingBox(),
+        page: await page.locator('[data-capsule-id="cas.pages.home"]').boundingBox(),
+        bar: mode === 'none' ? null : await page.locator('[data-capsule-id="test.second"]').boundingBox() }
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  }
+  expect(boxes.push.main.x - boxes.none.main.x).toBeCloseTo(200, 0)
+  expect(boxes.none.main.width - boxes.push.main.width).toBeCloseTo(200, 0)
+  expect(boxes.float.main.x).toBeCloseTo(boxes.none.main.x, 0)
+  expect(boxes.float.main.width).toBeCloseTo(boxes.none.main.width, 0)
+  expect(boxes.float.bar.x).toBeCloseTo(boxes.float.main.x, 0)
+  expect(boxes.push.page.x - boxes.none.page.x).toBeCloseTo(200, 0)
+  expect(boxes.none.page.width - boxes.push.page.width).toBeCloseTo(200, 0)
+  expect(boxes.float.page.x).toBeCloseTo(boxes.none.page.x, 0)
+  expect(boxes.float.page.width).toBeCloseTo(boxes.none.page.width, 0)
+  expect(boxes.float.bar.x + boxes.float.bar.width).toBeGreaterThan(boxes.float.page.x)
+}, 60000)
+
+test.skipIf(process.env.CAPSULEER_CAPTURE !== '1')('capture the committed CAS image at desktop and phone widths', async () => {
+  for (const [width, height] of [[1440, 900], [375, 812]]) {
+    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
+    try {
+      await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: cas }))
+      await page.goto(`${origin}/?image=/__frame__.json`)
+      await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+      await page.screenshot({ path: `screenshots/cas-frame-${width}x${height}.png` })
+    } finally { await page.close() }
+  }
+}, 60000)
+
 for (const show of ['slide', 'hover']) test(`Tab reaches a ${show} bar closed to nothing: its zone opens it, Escape and Tab close it`, async () => {
   const { page, errors, focused } = await keyboardPage(edgeImage('left', 'hidden', show))
   try {
