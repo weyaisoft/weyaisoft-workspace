@@ -7452,7 +7452,13 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 725 generates and checks the catalogue and capsule manual.
-  reviewed_sha256: a6c236c829a6f588b0a5678ced60f364e63a7d0674fba9909c56fa91756e510f
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 986 checks that the renderer's demo image matches compiler output.
+  - id: TST-0010
+    reviewed_revision: 5
+    review_note: Ticket 986 makes a stale demo image fail the CI check.
+  reviewed_sha256: 6d8dcab8b8541591f2142a969687e71f507a03477b3dc3b7e0ea65709671321e
 - path: .gitignore
   role: support
   mode: inline
@@ -10631,7 +10637,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 05db65a3f0cfb97e6c8ce8617b05f06de030fc7b656de585fbc2dafdf8c2f135
+  reviewed_sha256: 2b18c3c8a240245cbb47d5118f01bc9e1ca77125feb9e1b3e11f43c776df6988
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -67229,7 +67235,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 735818826016e46c89ad80693d9662b6f2eb2e6b7f680fc8fc72c487c5936e23
+  reviewed_sha256: d781762769cc8d1e3e64ed5c98202a7b2bf77ce43685a47bf0bfe18b1865d67b
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -73178,7 +73184,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - each program op's results, with unknown and error carried through.
-  reviewed_sha256: e4f62e36f3378d76d77c49fc5d2502582aacec69fe6fe1a6db1e42410401de0e
+  reviewed_sha256: 3cf6352382d29e7764e3af05be9003915e5179ddd3287fdede3bea8e9243a73a
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
@@ -73388,7 +73394,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
-  reviewed_sha256: c465ee33f69ba6706c9f9351ece5bcba59f6ca34c0ce3967fb916cadfb93a166
+  reviewed_sha256: 4a49440ba47e7b1836f81471cdda810c42e55829d36fa6f8de200f56e84946ff
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline
@@ -73683,7 +73689,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: f3ef4eaaad63b5acdb8ef212426687ceab3f8f762cfa240fadcac1984cf03e1a
+  reviewed_sha256: 8114b0be57dc02e487cec902d19b7c4d797634b9b8165fb9e03d7786b3aa98ac
 - path: crates/capsule-runtime/tests/memory.rs
   role: test
   mode: inline
@@ -76869,7 +76875,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: cacbb643e1dce8464e4af098696c9c964506ac0d005ac888964cf6c68e1f73d3
+  reviewed_sha256: cd737f9106fe4d7e79f2bc178c0eb8812e8dc22597319ad32c3d12b33d336fad
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -79760,7 +79766,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c594ec2802def7f1a1c283cf03c62ef16c72946786f75bc003c8db793e66b7c3
+  reviewed_sha256: ff5343c20752e799ff68f82754d9845a3f4510bcd804003cd51cadc5600f19dc
 - path: scripts/README.md
   role: support
   mode: inline
@@ -84773,7 +84779,7 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Ticket 423 reviews image origins when linking the format experiment.
-  reviewed_sha256: 0e6fa03f0705357a0647a3d67546e010073b59b415d2fc1eca28a33cd89a823e
+  reviewed_sha256: 6dbd74c98cbbe216f12d19c751a55eb4ac1ad048787a3f64a310b055006ddb86
 - path: tools/worldgen/capacity.py
   role: implementation
   mode: inline
@@ -86575,7 +86581,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 375 round 2 - preserves the original benchmark table and provenance in tracked
       evidence.
-  reviewed_sha256: 6a93b2bf0a040fbb216c3b8ff279d3b4121c5ace0e71faac61828783589d598b
+  reviewed_sha256: 4d84cbd7475ebfba1ca9a9b8987abe9abf0e9203aa6b34cac032a8cbc0ac27d1
 - path: tools/worldgen/test.mjs
   role: test
   mode: inline

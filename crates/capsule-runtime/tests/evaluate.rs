@@ -485,6 +485,20 @@ fn descriptor_bounds_past_the_safe_range_still_bound() {
 }
 
 #[test]
+fn prebuilt_integers_and_durations_stay_in_the_safe_range() {
+    let int = json!({"kind": "int", "unit": "count", "min": i64::MIN, "max": i64::MAX});
+    let duration = json!({"kind": "duration", "min_ms": i64::MIN, "max_ms": i64::MAX});
+    let safe = 9_007_199_254_740_991i64;
+    for n in [-safe, safe, -safe - 1, safe + 1, i64::MIN, i64::MAX] {
+        for (vt, value) in [(&int, Value::Int { value: n, unit: Some("count".into()) }), (&duration, Value::Duration(n))] {
+            let expected = (-safe..=safe).contains(&n);
+            assert_eq!(Value::parse(vt, &json!(n)).is_ok(), expected, "JSON {n}");
+            assert_eq!(value.check(vt).is_ok(), expected, "prebuilt {n}");
+        }
+    }
+}
+
+#[test]
 fn records_optionals_and_unions() {
     let date = json!({"kind": "date"});
     let record = json!({"kind": "object", "fields": {"reading": dec(), "note": date}, "required": ["reading"]});
@@ -814,6 +828,19 @@ fn timers_fire_on_the_recorded_clock() {
     let failed = Inputs::new().value("t.r", "start", Runtime::error("timeout", "slow"));
     let failed = over_time(json!({"name": "timer", "duration_ms": 10, "repeat": true}), &ports, &[(Some(0), failed)], "due");
     assert_eq!(code(&failed[0]), "timeout");
+}
+
+#[test]
+fn one_shot_reset_at_or_after_due_restarts_the_timer() {
+    let ports = [input("start", signal()), input("stop", signal()), input("reset", signal()), output("due", signal())];
+    let fire = |port: &str| Inputs::new().value("t.r", port, Runtime::Known(Value::Signal));
+    for at in [10, 12] {
+        let results = over_time(json!({"name": "timer", "duration_ms": 10, "repeat": false}), &ports,
+            &[(Some(0), fire("start")), (Some(at), fire("reset")), (Some(at + 9), Inputs::new()), (Some(at + 10), Inputs::new())], "due");
+        assert_eq!(results[1], known(json!({"signal": true})));
+        assert_eq!(results[2]["state"], "unknown");
+        assert_eq!(results[3], known(json!({"signal": true})));
+    }
 }
 
 #[test]
