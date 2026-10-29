@@ -72,6 +72,11 @@
             "closed"
           ]
         },
+        "fix": {
+          "description": "The full fixing commit SHA or pull request number.",
+          "type": "string",
+          "pattern": "^([0-9a-fA-F]{40}|PR [1-9][0-9]*)$"
+        },
         "test": {
           "description": "The test that proves the fix: its repository file and the test declared there (a unittest method, a Rust #[test] function or a test()/it() title).",
           "type": "object",
@@ -101,15 +106,12 @@
       },
       "then": {
         "required": [
-          "test"
+          "test",
+          "fix"
         ]
       },
       "else": {
-        "not": {
-          "required": [
-            "test"
-          ]
-        }
+        "not": { "anyOf": [{ "required": ["test"] }, { "required": ["fix"] }] }
       }
     }
   },
