@@ -1,0 +1,455 @@
+{
+  "base_commit": "8699d1b14599d0c9bd2f11756898f7ca27135a7b",
+  "utc_started": "2026-10-29T11:38:32Z",
+  "host": "windows-host",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "rustc": "warn: could not canonicalize path C:\\Users\\owner\nrustc 1.96.0 (ac68faa20 2026-05-25)\nbinary: rustc\ncommit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96\ncommit-date: 2026-05-25\nhost: x86_64-pc-windows-msvc\nrelease: 1.96.0\nLLVM version: 22.1.2",
+  "module_bytes": 4085426,
+  "module_sha256": "3c897c30b78758fd8ab39a5f0f9c90c7f2729ce4774fd16339505ddb1517b276",
+  "harness_sha256": "16deb60abda90471aa1d3ac1ceb70f8ccba4bd510f46458887ed373c03ea00f5",
+  "source_sha256": {
+    "fork/capsule-store/Cargo.toml": "cd02b27536411e0a90dbeadb10edd6c5ff8b022b7aa06b99abd3b0239b9f03f3",
+    "fork/capsule-store/Cargo.lock": "816f14ea7ba0ca28b94db649412395b4f23d346d3a3f02d4145db931e3dfaa01",
+    "fork/capsule-store/build.rs": "3ea02a5d4ceb887cfd1cf43d4c6413c152bc328fa2c3c37be087c31d56b5239a",
+    "fork/capsule-store/src/lib.rs": "a4a1ba79522cf4d9637c5333cb0e2e817b160f3167a0aabea714d71b0dd1f2a6",
+    "fork/capsule-store/src/module.rs": "07873be704c16df614db566ed61dc617398c0c64c6fe8a2c15eafa86232038ea",
+    "fork/capsule-store/src/native.rs": "ccd6408098036a752bbf2de21d081a2a192a7a14dd7eddd85500188dbe448802",
+    "fork/capsule-store/tests/spike.rs": "37c17b20a95db2e696528caf8c6ad75cd970711b23efef2bbd50a64448473b59",
+    "fork/capsule-store/measure.py": "3a3966ec2194142c2b3a97fb05773127eb5374a545f3d2eed25233b296186c81",
+    "tools/worldgen/generate.mjs": "b61fa6e281404641728c545e850d4e63d619e4a17736bc8f136987dbc26dfa78",
+    "crates/capsule-compiler/src/acceptance.rs": "e91c8a1495e87857f06e8a618f44047057d4ee811ef6bd5b517be40246ff9fb8",
+    "crates/capsule-compiler/src/bin/capc.rs": "545eee0e95f1244ae8dce547bf843fd71408de285dc94ad2842cd1619e434f18",
+    "crates/capsule-compiler/src/canonical.rs": "ef52a2be6d68cae7d314974ffe48619328dd5903a571da70ff9243a4580e0d50",
+    "crates/capsule-compiler/src/checkpoint.rs": "752eca910e0491bc1805aa14dc967c8bcedefa2639a12d49f90b3e73fd2b9190",
+    "crates/capsule-compiler/src/confidentiality.rs": "ab1fea6db8608833f96a8778181bca7c64734cc60e21152471558fce1e66def7",
+    "crates/capsule-compiler/src/emit.rs": "9fe768060be822acae46601f71697af21d135f57de0dc1654d7f41e111e93a40",
+    "crates/capsule-compiler/src/evolution.rs": "9455e04f1d86361dedd46c7aea3e9412ddde2b0b5e22abdb249a40c379c2f5e7",
+    "crates/capsule-compiler/src/incremental.rs": "32f655dee55a9005b25f3966ebd39bb64aec437c86d18d85d54b12332db1282f",
+    "crates/capsule-compiler/src/lib.rs": "3360afff7aac61e27ca5f8cf0b1711bae073f87ef489f262c0bb221201c0f223",
+    "crates/capsule-compiler/src/logic.rs": "3977171eddd7e034fea365cc33973b0ced17d5968bc005bfcc11af063756c3b5",
+    "crates/capsule-compiler/src/manual.rs": "bca312688aaeb537245767e876371d3204d97895992c7012a66151494a3da311",
+    "crates/capsule-compiler/src/matrix.rs": "fa99f5831391b996e056e9895d4d4054e0d55b8ff791bf39c8d5be14927c9316",
+    "crates/capsule-compiler/src/pattern.rs": "fed0c4c8fb770eb905bced37b662af915ba89ef0c5e8ff255f5939bff6413da0",
+    "crates/capsule-compiler/src/policy.rs": "c89fe7fcb9df34a001b5bf30e4c2ab4b7bbe4e3136540da2111d9c296a4755f8",
+    "crates/capsule-compiler/src/resolve.rs": "458ec734949f03c65f13828202c1d17d84dd3428a72f27beb3620e4717bb1770",
+    "crates/capsule-compiler/src/schema.rs": "2cd04019d71879c9bdae368b3b1bbac2fcd976210d9af8975d4c29b2f243c5cb",
+    "crates/capsule-compiler/src/text.rs": "c3f45ad81177f6ac2d079e9f3a67f7c82d56cd9924cd27afb4e241eec1ccdc13",
+    "crates/capsule-compiler/src/types.rs": "607cd710e5b954d278a699e3e426ce8458e7c3ea892759fc82bd1f0aec169165"
+  },
+  "source_normalization": "Replace CRLF with LF; preserve every other byte.",
+  "source_normalized_sha256": {
+    "fork/capsule-store/Cargo.toml": "8ae5365e15b8a7c713c5c3f69b9ed3e9c6320581bdfbd039ce21c72fed404d6f",
+    "fork/capsule-store/Cargo.lock": "60a90d16865b874a6e42948ff3ef978828d76ae046b264d8f056a4e37996ff14",
+    "fork/capsule-store/build.rs": "6cef45f4541a643c5ef4552cc6c1bc519b47e912bfbe3194e2725eac69ce1574",
+    "fork/capsule-store/src/lib.rs": "df2a75e01669ad491deed4af2481b395fca61c6e424a9a8d48177d6330a7891e",
+    "fork/capsule-store/src/module.rs": "f4dab1cf973a57e29b9f8a91a87fb7812b6c447661883af26853f2756f7dcca2",
+    "fork/capsule-store/src/native.rs": "d69fed7154b44ae0b114742e61c0c2f6cc030fff8b47abd60f3e9cb11a79423e",
+    "fork/capsule-store/tests/spike.rs": "64caf2ba84bb46454af0b483fcb12a50aa6f66bfd1223ec5f0fba3aafd6a5a58",
+    "fork/capsule-store/measure.py": "689405b23e46863b22b4e7ce42de82116140dedd79e9fb43999842db59dcf40b",
+    "tools/worldgen/generate.mjs": "0916c574f75ac85426a869ca25d42890500a1586467c4fa614adfb11a3fd9509",
+    "crates/capsule-compiler/src/acceptance.rs": "0711066aafbd07b735e4c2e00de6a6a2cadf25c4ff2e8cc1307f5b1bd99dbd9d",
+    "crates/capsule-compiler/src/bin/capc.rs": "cf070705530690680c465ff29c09df668de7954213823de51b82c0c6fb8f98c6",
+    "crates/capsule-compiler/src/canonical.rs": "ef52a2be6d68cae7d314974ffe48619328dd5903a571da70ff9243a4580e0d50",
+    "crates/capsule-compiler/src/checkpoint.rs": "9f8a0560d21fe066b0cae129c972b2fa974345ba956d69950aedb9eaab2fd712",
+    "crates/capsule-compiler/src/confidentiality.rs": "298663e8ee362c181fc6fe77d052c51ed017dcd1d0d62fa1859d985f1f4e0878",
+    "crates/capsule-compiler/src/emit.rs": "19f241bad3f94cc02ef44e5f5b6ee1f98461634cd8c1698651ab3c9b4d4d0409",
+    "crates/capsule-compiler/src/evolution.rs": "93e16f1ed4599d189e371f23146c155899426d04d3c9e6f904c0b2b1d79cf9b2",
+    "crates/capsule-compiler/src/incremental.rs": "8a9f494dbbc850f16093e534bec3b8161a6ad38c7b4ecf6f0843310420c4ef20",
+    "crates/capsule-compiler/src/lib.rs": "1da4b13f1686da2bb836094539892406d346b410f550033e565a92c3c39d055c",
+    "crates/capsule-compiler/src/logic.rs": "5ad68fda78a762715b30c1706493a4f27999ed24a3b172ca83ad8efeb8a7d106",
+    "crates/capsule-compiler/src/manual.rs": "db77778fe9c3d55d80029c7a02f317d570660954b7a316a32414e647bec46d07",
+    "crates/capsule-compiler/src/matrix.rs": "63a072511769c17aad46d0cf60c55e2ea4384cfa3a36e870a2723ac6e1cb5f68",
+    "crates/capsule-compiler/src/pattern.rs": "295d2c9c8335ae863f3292f85b43785ea7452f9d9431f38d005926cd1c599c49",
+    "crates/capsule-compiler/src/policy.rs": "2d1fa87041a00257f6de8d6d28979acfd3867a9c64c486ecbc6d4bfa09348be2",
+    "crates/capsule-compiler/src/resolve.rs": "e5b14e545024b28e45f66392299fb739c4dd1e43da72c218f415d5583b1beea3",
+    "crates/capsule-compiler/src/schema.rs": "1f550727d53d78de263fdd6ada45dfaef752a79f041e2a946b1bc1cda2fa05e5",
+    "crates/capsule-compiler/src/text.rs": "117c484db3c8e8606f98aad765e79d85d958a3feafd8bda66a356fb7b6ad421c",
+    "crates/capsule-compiler/src/types.rs": "62c55933c6282b3a84e474dc10c53d0da4d02fde95f624002b96d4a332fda930"
+  },
+  "method": "Fresh native process and tables per observation, with a primed checked session outside timing. Warm calls reuse that session; restart controls discard only the in-memory session before timing. Checkpoint serialization and its atomic table write run after the accepted call, as the module scheduled reducer does; their duration is reported separately. Read/check/write spans use Instant; cleanup is included in whole-call wall time. Rust heap peaks count live requested allocations, including retained tables. RSS is sampled only between call markers at 1 ms; it includes allocator overhead and stacks and may miss shorter peaks. Neither native measure is Wasm linear memory or Fork fuel. Report equality and commit/refusal invariants run outside timing.",
+  "limits": {
+    "approx_cpu_seconds_per_reducer": 60,
+    "linear_memory_bytes_per_instance": 1073741824,
+    "announced_linear_memory_bytes_per_instance": 2147483648,
+    "announced_limit_status": "future Fork build; not established by native measurements",
+    "module_size_cap": null,
+    "source": "Fork owner answer to shared item 1, as quoted in ticket 550"
+  },
+  "native": [
+    {
+      "accepted": true,
+      "report": {
+        "refusals": [],
+        "skipped": [],
+        "documents": 72
+      },
+      "wall_seconds": 0.2178723,
+      "cleanup_seconds": 0.00011869999999999936,
+      "phases": {
+        "check": {
+          "seconds": 0.1842725,
+          "peak_live_heap_bytes": 2224683137
+        },
+        "write": {
+          "seconds": 0.0334811,
+          "peak_live_heap_bytes": 2184563804
+        }
+      },
+      "peak_live_heap_bytes": 2224683137,
+      "capsules": 50000,
+      "checkpoint_seconds_after_commit": 1.6188486,
+      "peak_resident_bytes_sampled": 2693836800,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 50000,
+      "kind": "accepted",
+      "run": 1,
+      "mode": "warm",
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "40938880da06a10f137c52191869e0e25cca565424bb21dc9fba839ab9657778",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "a67eb546fcccab9911ee0aad81703954943c367ce797796164c23f82dbab19d3",
+        "package-0003.json": "f52f5b81d0e463de60c99a166e3de8a507b6b92dc7cc930039f35ecac6fcdeb1",
+        "package-0004.json": "d08319cdebd8db4e1078347eb1063d354b1fbdcc3c1f8f5855dc01f72b15e4b9",
+        "package-0005.json": "fe3fd5bfeaa90804214966614061b80a28077ac9a0da49a1e1427fe0f7c9cef0",
+        "package-0006.json": "209f845a84a56fed2b8554dcb07d4afe8081ce024f26280f069b1a972d2bc703",
+        "package-0007.json": "7cfe1777aee9b244e37f866a79809169c758f33fd1a99728e656f54fd0a22d08",
+        "package-0008.json": "3da91a7e0539b92dd656093117bbae3c30fc7d6f102da26acb65fc76470d1752",
+        "package-0009.json": "54b9a84d57e4e34f7995ab028b1b1a8515723adbef399ee28216700752231c04",
+        "package-0010.json": "c83b9dd89c8f60271ffd8c6051bfe238a50d958860840c9e4fa83bf715f47266",
+        "package-0011.json": "5c283eeefcc3957f9945f29725a88c79917ba00fe5988b5e81f389572bd728f8",
+        "package-0012.json": "9c85e107b9791d670c343880593c7d8d28e74a37adbe7f6c6cf0ffe122afa875"
+      }
+    },
+    {
+      "accepted": true,
+      "report": {
+        "refusals": [],
+        "skipped": [],
+        "documents": 72
+      },
+      "wall_seconds": 0.2257085,
+      "cleanup_seconds": 0.00013140000000000374,
+      "phases": {
+        "check": {
+          "seconds": 0.1911292,
+          "peak_live_heap_bytes": 2224683137
+        },
+        "write": {
+          "seconds": 0.0344479,
+          "peak_live_heap_bytes": 2184563804
+        }
+      },
+      "peak_live_heap_bytes": 2224683137,
+      "capsules": 50000,
+      "checkpoint_seconds_after_commit": 1.7566601,
+      "peak_resident_bytes_sampled": 2695393280,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 50000,
+      "kind": "accepted",
+      "run": 2,
+      "mode": "warm",
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "40938880da06a10f137c52191869e0e25cca565424bb21dc9fba839ab9657778",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "a67eb546fcccab9911ee0aad81703954943c367ce797796164c23f82dbab19d3",
+        "package-0003.json": "f52f5b81d0e463de60c99a166e3de8a507b6b92dc7cc930039f35ecac6fcdeb1",
+        "package-0004.json": "d08319cdebd8db4e1078347eb1063d354b1fbdcc3c1f8f5855dc01f72b15e4b9",
+        "package-0005.json": "fe3fd5bfeaa90804214966614061b80a28077ac9a0da49a1e1427fe0f7c9cef0",
+        "package-0006.json": "209f845a84a56fed2b8554dcb07d4afe8081ce024f26280f069b1a972d2bc703",
+        "package-0007.json": "7cfe1777aee9b244e37f866a79809169c758f33fd1a99728e656f54fd0a22d08",
+        "package-0008.json": "3da91a7e0539b92dd656093117bbae3c30fc7d6f102da26acb65fc76470d1752",
+        "package-0009.json": "54b9a84d57e4e34f7995ab028b1b1a8515723adbef399ee28216700752231c04",
+        "package-0010.json": "c83b9dd89c8f60271ffd8c6051bfe238a50d958860840c9e4fa83bf715f47266",
+        "package-0011.json": "5c283eeefcc3957f9945f29725a88c79917ba00fe5988b5e81f389572bd728f8",
+        "package-0012.json": "9c85e107b9791d670c343880593c7d8d28e74a37adbe7f6c6cf0ffe122afa875"
+      }
+    },
+    {
+      "accepted": true,
+      "report": {
+        "refusals": [],
+        "skipped": [],
+        "documents": 72
+      },
+      "wall_seconds": 0.2552019,
+      "cleanup_seconds": 0.00013609999999997235,
+      "phases": {
+        "check": {
+          "seconds": 0.2148608,
+          "peak_live_heap_bytes": 2224683137
+        },
+        "write": {
+          "seconds": 0.040205,
+          "peak_live_heap_bytes": 2184563804
+        }
+      },
+      "peak_live_heap_bytes": 2224683137,
+      "capsules": 50000,
+      "checkpoint_seconds_after_commit": 1.6764497,
+      "peak_resident_bytes_sampled": 2693296128,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 50000,
+      "kind": "accepted",
+      "run": 3,
+      "mode": "warm",
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "40938880da06a10f137c52191869e0e25cca565424bb21dc9fba839ab9657778",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "a67eb546fcccab9911ee0aad81703954943c367ce797796164c23f82dbab19d3",
+        "package-0003.json": "f52f5b81d0e463de60c99a166e3de8a507b6b92dc7cc930039f35ecac6fcdeb1",
+        "package-0004.json": "d08319cdebd8db4e1078347eb1063d354b1fbdcc3c1f8f5855dc01f72b15e4b9",
+        "package-0005.json": "fe3fd5bfeaa90804214966614061b80a28077ac9a0da49a1e1427fe0f7c9cef0",
+        "package-0006.json": "209f845a84a56fed2b8554dcb07d4afe8081ce024f26280f069b1a972d2bc703",
+        "package-0007.json": "7cfe1777aee9b244e37f866a79809169c758f33fd1a99728e656f54fd0a22d08",
+        "package-0008.json": "3da91a7e0539b92dd656093117bbae3c30fc7d6f102da26acb65fc76470d1752",
+        "package-0009.json": "54b9a84d57e4e34f7995ab028b1b1a8515723adbef399ee28216700752231c04",
+        "package-0010.json": "c83b9dd89c8f60271ffd8c6051bfe238a50d958860840c9e4fa83bf715f47266",
+        "package-0011.json": "5c283eeefcc3957f9945f29725a88c79917ba00fe5988b5e81f389572bd728f8",
+        "package-0012.json": "9c85e107b9791d670c343880593c7d8d28e74a37adbe7f6c6cf0ffe122afa875"
+      }
+    },
+    {
+      "accepted": true,
+      "report": {
+        "refusals": [],
+        "skipped": [],
+        "documents": 72
+      },
+      "wall_seconds": 5.4565583,
+      "cleanup_seconds": 0.00014509999999923195,
+      "phases": {
+        "check": {
+          "seconds": 0.2517218,
+          "peak_live_heap_bytes": 2224684232
+        },
+        "read": {
+          "seconds": 5.1615605,
+          "peak_live_heap_bytes": 2390548477
+        },
+        "write": {
+          "seconds": 0.0431309,
+          "peak_live_heap_bytes": 2184564195
+        }
+      },
+      "peak_live_heap_bytes": 2390548477,
+      "capsules": 50000,
+      "checkpoint_seconds_after_commit": 1.7901101000000001,
+      "peak_resident_bytes_sampled": 2543292416,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 50000,
+      "kind": "accepted",
+      "run": 1,
+      "mode": "restart",
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "40938880da06a10f137c52191869e0e25cca565424bb21dc9fba839ab9657778",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "a67eb546fcccab9911ee0aad81703954943c367ce797796164c23f82dbab19d3",
+        "package-0003.json": "f52f5b81d0e463de60c99a166e3de8a507b6b92dc7cc930039f35ecac6fcdeb1",
+        "package-0004.json": "d08319cdebd8db4e1078347eb1063d354b1fbdcc3c1f8f5855dc01f72b15e4b9",
+        "package-0005.json": "fe3fd5bfeaa90804214966614061b80a28077ac9a0da49a1e1427fe0f7c9cef0",
+        "package-0006.json": "209f845a84a56fed2b8554dcb07d4afe8081ce024f26280f069b1a972d2bc703",
+        "package-0007.json": "7cfe1777aee9b244e37f866a79809169c758f33fd1a99728e656f54fd0a22d08",
+        "package-0008.json": "3da91a7e0539b92dd656093117bbae3c30fc7d6f102da26acb65fc76470d1752",
+        "package-0009.json": "54b9a84d57e4e34f7995ab028b1b1a8515723adbef399ee28216700752231c04",
+        "package-0010.json": "c83b9dd89c8f60271ffd8c6051bfe238a50d958860840c9e4fa83bf715f47266",
+        "package-0011.json": "5c283eeefcc3957f9945f29725a88c79917ba00fe5988b5e81f389572bd728f8",
+        "package-0012.json": "9c85e107b9791d670c343880593c7d8d28e74a37adbe7f6c6cf0ffe122afa875"
+      }
+    },
+    {
+      "accepted": false,
+      "report": {
+        "refusals": [
+          {
+            "phase": "resolve",
+            "code": "R_REPLACES_REVISION",
+            "capsule": "wgace7fc38_0.c1.climate.app",
+            "path": "change-ten.put[0].replaces_revision",
+            "message": "replaces revision 999, current revision 1",
+            "fix": "Use the stored capsule revision, or null for a new capsule.",
+            "nearest": []
+          }
+        ],
+        "skipped": [
+          "types",
+          "logic",
+          "text",
+          "family",
+          "catalogue",
+          "policy",
+          "acceptance",
+          "confidentiality",
+          "emit"
+        ],
+        "documents": 72
+      },
+      "wall_seconds": 1.1491983000000001,
+      "cleanup_seconds": 2.1100000000107144e-05,
+      "phases": {
+        "check": {
+          "seconds": 1.1491772,
+          "peak_live_heap_bytes": 2224693357
+        }
+      },
+      "peak_live_heap_bytes": 2224693357,
+      "capsules": 50000,
+      "peak_resident_bytes_sampled": 2693017600,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 50000,
+      "kind": "refused",
+      "run": 1,
+      "mode": "warm",
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "40938880da06a10f137c52191869e0e25cca565424bb21dc9fba839ab9657778",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "a67eb546fcccab9911ee0aad81703954943c367ce797796164c23f82dbab19d3",
+        "package-0003.json": "f52f5b81d0e463de60c99a166e3de8a507b6b92dc7cc930039f35ecac6fcdeb1",
+        "package-0004.json": "d08319cdebd8db4e1078347eb1063d354b1fbdcc3c1f8f5855dc01f72b15e4b9",
+        "package-0005.json": "fe3fd5bfeaa90804214966614061b80a28077ac9a0da49a1e1427fe0f7c9cef0",
+        "package-0006.json": "209f845a84a56fed2b8554dcb07d4afe8081ce024f26280f069b1a972d2bc703",
+        "package-0007.json": "7cfe1777aee9b244e37f866a79809169c758f33fd1a99728e656f54fd0a22d08",
+        "package-0008.json": "3da91a7e0539b92dd656093117bbae3c30fc7d6f102da26acb65fc76470d1752",
+        "package-0009.json": "54b9a84d57e4e34f7995ab028b1b1a8515723adbef399ee28216700752231c04",
+        "package-0010.json": "c83b9dd89c8f60271ffd8c6051bfe238a50d958860840c9e4fa83bf715f47266",
+        "package-0011.json": "5c283eeefcc3957f9945f29725a88c79917ba00fe5988b5e81f389572bd728f8",
+        "package-0012.json": "9c85e107b9791d670c343880593c7d8d28e74a37adbe7f6c6cf0ffe122afa875"
+      }
+    },
+    {
+      "accepted": false,
+      "report": {
+        "refusals": [
+          {
+            "phase": "resolve",
+            "code": "R_REPLACES_REVISION",
+            "capsule": "wgace7fc38_0.c1.climate.app",
+            "path": "change-ten.put[0].replaces_revision",
+            "message": "replaces revision 999, current revision 1",
+            "fix": "Use the stored capsule revision, or null for a new capsule.",
+            "nearest": []
+          }
+        ],
+        "skipped": [
+          "types",
+          "logic",
+          "text",
+          "family",
+          "catalogue",
+          "policy",
+          "acceptance",
+          "confidentiality",
+          "emit"
+        ],
+        "documents": 72
+      },
+      "wall_seconds": 1.3006051,
+      "cleanup_seconds": 1.8599999999979744e-05,
+      "phases": {
+        "check": {
+          "seconds": 1.3005865,
+          "peak_live_heap_bytes": 2224693357
+        }
+      },
+      "peak_live_heap_bytes": 2224693357,
+      "capsules": 50000,
+      "peak_resident_bytes_sampled": 2693681152,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 50000,
+      "kind": "refused",
+      "run": 2,
+      "mode": "warm",
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "40938880da06a10f137c52191869e0e25cca565424bb21dc9fba839ab9657778",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "a67eb546fcccab9911ee0aad81703954943c367ce797796164c23f82dbab19d3",
+        "package-0003.json": "f52f5b81d0e463de60c99a166e3de8a507b6b92dc7cc930039f35ecac6fcdeb1",
+        "package-0004.json": "d08319cdebd8db4e1078347eb1063d354b1fbdcc3c1f8f5855dc01f72b15e4b9",
+        "package-0005.json": "fe3fd5bfeaa90804214966614061b80a28077ac9a0da49a1e1427fe0f7c9cef0",
+        "package-0006.json": "209f845a84a56fed2b8554dcb07d4afe8081ce024f26280f069b1a972d2bc703",
+        "package-0007.json": "7cfe1777aee9b244e37f866a79809169c758f33fd1a99728e656f54fd0a22d08",
+        "package-0008.json": "3da91a7e0539b92dd656093117bbae3c30fc7d6f102da26acb65fc76470d1752",
+        "package-0009.json": "54b9a84d57e4e34f7995ab028b1b1a8515723adbef399ee28216700752231c04",
+        "package-0010.json": "c83b9dd89c8f60271ffd8c6051bfe238a50d958860840c9e4fa83bf715f47266",
+        "package-0011.json": "5c283eeefcc3957f9945f29725a88c79917ba00fe5988b5e81f389572bd728f8",
+        "package-0012.json": "9c85e107b9791d670c343880593c7d8d28e74a37adbe7f6c6cf0ffe122afa875"
+      }
+    },
+    {
+      "accepted": false,
+      "report": {
+        "refusals": [
+          {
+            "phase": "resolve",
+            "code": "R_REPLACES_REVISION",
+            "capsule": "wgace7fc38_0.c1.climate.app",
+            "path": "change-ten.put[0].replaces_revision",
+            "message": "replaces revision 999, current revision 1",
+            "fix": "Use the stored capsule revision, or null for a new capsule.",
+            "nearest": []
+          }
+        ],
+        "skipped": [
+          "types",
+          "logic",
+          "text",
+          "family",
+          "catalogue",
+          "policy",
+          "acceptance",
+          "confidentiality",
+          "emit"
+        ],
+        "documents": 72
+      },
+      "wall_seconds": 0.9667299,
+      "cleanup_seconds": 1.870000000003813e-05,
+      "phases": {
+        "check": {
+          "seconds": 0.9667112,
+          "peak_live_heap_bytes": 2224693357
+        }
+      },
+      "peak_live_heap_bytes": 2224693357,
+      "capsules": 50000,
+      "peak_resident_bytes_sampled": 2693640192,
+      "rss_sampling_interval_seconds": 0.001,
+      "size": 50000,
+      "kind": "refused",
+      "run": 3,
+      "mode": "warm",
+      "input_sha256": {
+        "change-ten.json": "00ca5f74dc4bbc7b52b4a73606069e32244e5221df113628f98f6c5343333366",
+        "manifest.json": "40938880da06a10f137c52191869e0e25cca565424bb21dc9fba839ab9657778",
+        "package-0000.json": "6f8d8e73c95486a80999b30e589a3dd3500c3f22e184ead0b88c7c03632edb96",
+        "package-0001.json": "c939f4f0ace67fc976b82b24a6cd564521e14eec62b92c06b4acd8288527c43b",
+        "package-0002.json": "a67eb546fcccab9911ee0aad81703954943c367ce797796164c23f82dbab19d3",
+        "package-0003.json": "f52f5b81d0e463de60c99a166e3de8a507b6b92dc7cc930039f35ecac6fcdeb1",
+        "package-0004.json": "d08319cdebd8db4e1078347eb1063d354b1fbdcc3c1f8f5855dc01f72b15e4b9",
+        "package-0005.json": "fe3fd5bfeaa90804214966614061b80a28077ac9a0da49a1e1427fe0f7c9cef0",
+        "package-0006.json": "209f845a84a56fed2b8554dcb07d4afe8081ce024f26280f069b1a972d2bc703",
+        "package-0007.json": "7cfe1777aee9b244e37f866a79809169c758f33fd1a99728e656f54fd0a22d08",
+        "package-0008.json": "3da91a7e0539b92dd656093117bbae3c30fc7d6f102da26acb65fc76470d1752",
+        "package-0009.json": "54b9a84d57e4e34f7995ab028b1b1a8515723adbef399ee28216700752231c04",
+        "package-0010.json": "c83b9dd89c8f60271ffd8c6051bfe238a50d958860840c9e4fa83bf715f47266",
+        "package-0011.json": "5c283eeefcc3957f9945f29725a88c79917ba00fe5988b5e81f389572bd728f8",
+        "package-0012.json": "9c85e107b9791d670c343880593c7d8d28e74a37adbe7f6c6cf0ffe122afa875"
+      }
+    }
+  ],
+  "fork": [],
+  "fork_status": "not run; lead runs run-fork.py on build 94",
+  "native_complete": false,
+  "native_interrupted": "Supervisor restart interrupted the matrix after seven saved observations. The refused restart control at 50000 and both smaller worlds are unfinished. This file is not a completed host-probe input."
+}

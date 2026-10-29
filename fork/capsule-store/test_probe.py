@@ -36,6 +36,14 @@ class LogTests(unittest.TestCase):
         row = probe.parse_logs(self.records() + self.records(False), False)
         self.assertNotIn('write', row['phases_seconds'])
 
+    def test_a_warm_call_needs_no_read_span_but_still_needs_its_check(self):
+        records = [r for r in self.records() if 's4/read' not in r['message'] and '"phase": "read"' not in r['message']]
+        row = probe.parse_logs(records, True)
+        self.assertFalse(row['restored_or_rebuilt'])
+        self.assertTrue(probe.parse_logs(self.records(), True)['restored_or_rebuilt'])
+        with self.assertRaises(ValueError):
+            probe.parse_logs([r for r in records if 's4/check' not in r['message']], True)
+
     def test_missing_or_duplicate_spans_and_traps_are_not_successes(self):
         for records in ([], self.records()[:-1], self.records() + [{'message': 'S4_BEGIN {}'}],
                         self.records() + [{'message': 'Timing span "s4/check": 1s'}],

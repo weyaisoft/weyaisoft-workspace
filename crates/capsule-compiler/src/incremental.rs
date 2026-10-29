@@ -33,12 +33,24 @@ impl Codec for Unit {
 }
 /// Each capsule id or label node a phase's units read, with the units that read it.
 #[derive(Clone, Default)]
-struct Readers(BTreeMap<String, Vec<Unit>>);
-checkpoint_tuple!(Readers);
+struct Readers(BTreeMap<String, Vec<Unit>>, BTreeMap<Unit, BTreeSet<String>>);
+impl Codec for Readers {
+    fn encode(&self, out: &mut Vec<u8>) { self.0.encode(out); }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> {
+        let readers: BTreeMap<String, Vec<Unit>> = Codec::decode(input)?;
+        let mut units: BTreeMap<Unit, BTreeSet<String>> = BTreeMap::new();
+        for (read, list) in &readers { for unit in list { units.entry(unit.clone()).or_default().insert(read.clone()); } }
+        Ok(Self(readers, units))
+    }
+}
 impl Readers {
     fn add(&mut self, unit: &Unit, reads: BTreeSet<String>) {
         for read in reads {
-            self.0.entry(read).or_default().push(unit.clone());
+            self.1.entry(unit.clone()).or_default().insert(read.clone());
+            // Rebuilding visits capsules, values and traces in Unit order. Keep the
+            // same order when a changed unit is reinserted into an existing list.
+            let readers = self.0.entry(read).or_default();
+            if let Err(at) = readers.binary_search(unit) { readers.insert(at, unit.clone()); }
         }
     }
     /// The units to run again: every check of a changed capsule, and every unit that read a changed capsule or node.
@@ -50,7 +62,13 @@ impl Readers {
         units
     }
     fn remove(&mut self, units: &BTreeSet<Unit>) {
-        self.0.retain(|_, readers| { readers.retain(|unit| !units.contains(unit)); !readers.is_empty() });
+        for unit in units {
+            for read in self.1.remove(unit).into_iter().flatten() {
+                let readers = self.0.get_mut(&read).unwrap();
+                if let Ok(at) = readers.binary_search(unit) { readers.remove(at); }
+                if readers.is_empty() { self.0.remove(&read); }
+            }
+        }
     }
 }
 /// What a session keeps of its held world for the world-wide phases, at its world revision.
@@ -70,24 +88,30 @@ pub(super) struct Summary {
 }
 checkpoint_struct!(Summary { revision, packaged, policy, keymaps, used, acceptance, confidentiality, labels });
 impl Summary {
+    pub(super) fn index_labels(&mut self, world: &World, typed: &types::Typed) { self.labels.index_order(world, &typed.ports); }
     /// Refresh only the units invalidated by the accepted edit. Graph/index
     /// reconstruction computes no verdicts; unchanged units keep their results.
-    pub(super) fn advance(&mut self, world: &World, typed: &types::Typed, schemas: &Schemas, changed: &BTreeSet<String>, prose: bool) -> bool {
+    pub(super) fn advance(&mut self, world: &mut World, typed: &types::Typed, schemas: &Schemas, changed: &BTreeSet<String>, prose: bool) -> bool {
         self.revision = world.revision;
+        for id in changed { if world.table("capsule").get(id).is_none() { self.packaged.remove(id); } }
         if prose { return true; }
-        let mut w = world.clone(); w.revision += 1;
+        world.revision += 1;
+        let w = &*world;
         let nodes = self.labels.trial(&w, &typed.ports, changed).1;
         let policy = self.policy.rerun(changed, &BTreeSet::new());
         let accept = self.acceptance.rerun(changed, &nodes);
         let secret = self.confidentiality.rerun(changed, &nodes);
         self.policy.remove(&policy); self.acceptance.remove(&accept); self.confidentiality.remove(&secret);
-        self.labels = confidentiality::LabelBase::new(&w, &typed.ports);
+        self.labels.advance(&w, &typed.ports, changed);
         let mut errors = vec![];
         for unit in policy {
             w.record();
             match &unit {
                 Unit::Capsule(id) => {
-                    if let Some(old) = self.keymaps.remove(id) { *self.used.get_mut(&old).unwrap() -= 1; }
+                    if let Some(old) = self.keymaps.remove(id) {
+                        let count = self.used.get_mut(&old).unwrap(); *count -= 1;
+                        if *count == 0 { self.used.remove(&old); }
+                    }
                     if let Some(e) = w.table("capsule").get(id) {
                         if let Some(keymap) = access::capsule_unit(&w, id, e, &mut errors) {
                             *self.used.entry(keymap.clone()).or_default() += 1; self.keymaps.insert(id.clone(), keymap);
@@ -123,6 +147,7 @@ impl Summary {
                 let mut reads = w.recorded(); reads.extend(labels.take_reads()); readers.add(&unit, reads);
             }
         }
+        world.revision -= 1;
         errors.is_empty()
     }
 }

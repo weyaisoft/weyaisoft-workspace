@@ -3,7 +3,16 @@
 use super::*;
 use spacetimedb::{reducer, ReducerContext, Table, log, log_stopwatch::LogStopwatch};
 
+#[table(accessor = checkpoint_job, scheduled(persist_checked_state))]
+#[derive(Clone)]
+pub struct CheckpointJob {
+    #[primary_key]
+    pub scheduled_id: u64,
+    pub scheduled_at: spacetimedb::ScheduleAt,
+}
+
 struct Tables<'a>(&'a ReducerContext);
+thread_local! { static CACHE: std::cell::RefCell<SessionCache> = std::cell::RefCell::new(SessionCache::default()); }
 impl Backend for Tables<'_> {
     fn world(&self) -> World { self.0.db.world().singleton().find(0).unwrap_or_default() }
     fn document(&self, ordinal: u64) -> Option<Document> { self.0.db.document().ordinal().find(ordinal) }
@@ -12,6 +21,9 @@ impl Backend for Tables<'_> {
     }
     fn capsule(&self,id: &str) -> Option<Capsule> { self.0.db.capsule().id().find(id.to_string()) }
     fn text(&self,id: &str) -> Option<TextEntry> { self.0.db.text_entry().id().find(id.to_string()) }
+    fn checkpoint(&self) -> Option<CheckedState> { self.0.db.checked_state().singleton().find(0) }
+    fn take_cache(&mut self) -> SessionCache { CACHE.with(|cache| std::mem::take(&mut *cache.borrow_mut())) }
+    fn put_cache(&mut self, value: SessionCache) { CACHE.with(|cache| *cache.borrow_mut() = value); }
     fn commit(&mut self, patch: Patch) -> Result<(),String> {
         let loading = !self.world().ready;
         for id in patch.delete_documents { self.0.db.document().ordinal().delete(id); }
@@ -27,6 +39,15 @@ impl Backend for Tables<'_> {
             if !loading { self.0.db.text_entry().id().delete(&row.id); }
             self.0.db.text_entry().try_insert(row).map_err(|e| e.to_string())?;
         }
+        if let Some(state) = patch.checkpoint {
+            self.0.db.checked_state().singleton().delete(0);
+            self.0.db.checked_state().try_insert(state).map_err(|e| e.to_string())?;
+        }
+        // One outstanding task coalesces accepted revisions; it persists the latest checked world after commit.
+        if patch.world.checkpoint_pending && self.0.db.checkpoint_job().scheduled_id().find(0).is_none() {
+            self.0.db.checkpoint_job().try_insert(CheckpointJob { scheduled_id:0, scheduled_at:self.0.timestamp.into() })
+                .map_err(|e| e.to_string())?;
+        }
         if self.0.db.world().singleton().find(0).is_some() {
             self.0.db.world().singleton().update(patch.world);
         } else {
@@ -35,6 +56,11 @@ impl Backend for Tables<'_> {
         // The caller propagates every error, so the Fork aborts all earlier writes in this transaction.
         Ok(())
     }
+}
+#[reducer]
+pub fn persist_checked_state(ctx: &ReducerContext, _job: CheckpointJob) -> Result<(),String> {
+    if ctx.sender() != ctx.database_identity() { return Err("checkpoint persistence is scheduled by the module".into()); }
+    super::persist_checked_state(&mut Tables(ctx))
 }
 fn linear_bytes() -> usize { core::arch::wasm32::memory_size::<0>() * 65536 }
 #[derive(Default)]

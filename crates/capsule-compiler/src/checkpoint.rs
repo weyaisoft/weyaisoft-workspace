@@ -126,6 +126,63 @@ pub struct StateBinding {
 }
 checkpoint_struct!(StateBinding { world_revision, schemas, catalogues, compiler });
 
+pub(crate) fn duplicate_document_name(name: &str, first: usize, second: usize) -> crate::Diagnostic {
+    let mut error = crate::Diagnostic::new(crate::Phase::Resolve, "R_DOCUMENT_NAME", "", name,
+        format!("source name {name:?} occurs at positions {first} and {second} (zero-based)"));
+    error.fix = "Give every source document a unique name before checking or saving the world.".into();
+    error
+}
+
+/// Source names are unique keys; a refusal identifies the name and both zero-based document positions.
+pub fn check_document_names<'a>(names: impl IntoIterator<Item = &'a str>) -> Result<(), crate::Diagnostic> {
+    let mut seen = BTreeMap::new();
+    for (position, name) in names.into_iter().enumerate() {
+        if let Some(first) = seen.insert(name, position) {
+            return Err(duplicate_document_name(name, first, position));
+        }
+    }
+    Ok(())
+}
+
+#[derive(Default)]
+pub(crate) struct SourceEdit {
+    pub(crate) replacement: Option<Value>,
+    pub(crate) slots: BTreeMap<usize, Option<Value>>,
+    pub(crate) text: BTreeMap<String, Value>,
+}
+impl SourceEdit {
+    pub(crate) fn apply(&self, doc: &mut Value) {
+        if let Some(value) = &self.replacement { *doc = value.clone(); }
+        if !self.slots.is_empty() {
+            let capsules = doc["capsules"].as_array_mut().unwrap();
+            for (&slot, value) in self.slots.iter().rev() {
+                if let Some(value) = value { capsules[slot] = value.clone(); } else { capsules.remove(slot); }
+            }
+        }
+        if !self.text.is_empty() {
+            let field = if doc["schema"] == "capsuleer/text@1" { "entries" } else { "text" };
+            for (key, value) in &self.text { doc[field][key] = value.clone(); }
+        }
+    }
+}
+pub(crate) struct Advance {
+    pub(crate) edits: BTreeMap<String, SourceEdit>,
+    pub(crate) capsules: Vec<(String, Value)>,
+    pub(crate) capsule_sources: BTreeMap<String, (String, Option<usize>)>,
+    pub(crate) deleted: BTreeSet<String>,
+    pub(crate) text: Value,
+    pub(crate) text_sources: Vec<((String, String), String)>,
+    pub(crate) removed_sources: BTreeSet<String>,
+    pub(crate) sources_from: usize,
+}
+impl Advance {
+    fn capsule(&mut self, document: &str, slot: Option<usize>, capsule: &Value) {
+        self.capsule_sources.insert(crate::s(&capsule["id"]).into(), (document.into(), slot));
+        let path = slot.map_or_else(|| document.to_string(), |slot| format!("{document}.capsules[{slot}]"));
+        self.capsules.push((path, capsule.clone()));
+    }
+}
+
 pub(crate) fn compiler() -> String {
     use std::sync::OnceLock;
     static HASH: OnceLock<String> = OnceLock::new();
@@ -133,6 +190,8 @@ pub(crate) fn compiler() -> String {
         let sources: &[&[u8]] = &[
             include_bytes!("lib.rs"), include_bytes!("checkpoint.rs"), include_bytes!("resolve.rs"), include_bytes!("schema.rs"),
             include_bytes!("types.rs"), include_bytes!("logic.rs"), include_bytes!("text.rs"), include_bytes!("incremental.rs"),
+            // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0033 ARC-0015 IMP-0019 TST-0017
+            include_bytes!("contrast.rs"),
             include_bytes!("evolution.rs"), include_bytes!("policy.rs"), include_bytes!("acceptance.rs"), include_bytes!("confidentiality.rs"),
             include_bytes!("emit.rs"), include_bytes!("canonical.rs"), include_bytes!("pattern.rs"), include_bytes!("matrix.rs"),
             include_bytes!("../Cargo.toml"), include_bytes!("../../../Cargo.lock"),
@@ -167,6 +226,7 @@ impl crate::Session {
     /// Independent refused trials do not change these bytes. The host owns and
     /// protects this cache as it protects its database's checked revision record.
     pub fn save_state(&self, revision: u64) -> Result<Vec<u8>, String> {
+        check_document_names(self.documents.iter().map(|(name, _)| name.as_str())).map_err(|e| e.json().to_string())?;
         if !self.errors.is_empty() { return Err("baseline has parse/schema refusals; run a full check".into()); }
         let mut out = b"CAPSTATE\x01".to_vec();
         self.state_binding(revision).encode(&mut out);
@@ -190,11 +250,13 @@ impl crate::Session {
             if !matches { return Err(format!("{name} changed; run a full check")); }
         }
         let schema_index = Codec::decode(&mut input)?; let schemas = Codec::decode(&mut input)?;
-        let documents = Codec::decode(&mut input)?;
+        let documents: Vec<(String, Value)> = Codec::decode(&mut input)?;
+        check_document_names(documents.iter().map(|(name, _)| name.as_str())).map_err(|e| e.json().to_string())?;
         let checks_cache = crate::resolve::CheckCache::restore(&mut input, binding.world_revision)?;
         if !input.0.is_empty() { return Err("trailing checked-state bytes".into()); }
-        let session = Self { schemas, documents, errors: vec![], checks_cache, owner: Arc::new(()), schema_index };
+        let mut session = Self { schemas, documents, errors: vec![], checks_cache, owner: Arc::new(()), schema_index };
         if session.state_binding(binding.world_revision) != binding { return Err("saved environment does not match its binding".into()); }
+        session.checks_cache.index_sources(&session.documents);
         Ok(session)
     }
     /// Check one change set and retain its accepted trial for an explicit advance.
@@ -225,41 +287,80 @@ impl crate::Session {
         if !Arc::ptr_eq(&change.owner, &self.owner) { return Err("accepted change belongs to another session generation".into()); }
         if self.checks_cache.revision() != Some(change.trial.base_revision()) { return Err("accepted change belongs to another world revision".into()); }
         let (name, change_set) = change.document;
-        let mut replacements: BTreeMap<String, Value> = crate::list(&change_set["put"]).iter().map(|p| (crate::s(&p["capsule"]["id"]).to_string(), p["capsule"].clone())).collect();
-        let deleted: BTreeSet<&str> = crate::list(&change_set["delete"]).iter().map(|p| crate::s(&p["id"])).collect();
-        self.documents.retain_mut(|(_,doc)| {
-            if doc["schema"] == "capsuleer/change-set@1" { return false; }
-            if doc["schema"] == "capsuleer/capsule@1" {
-                let id = crate::s(&doc["id"]).to_string();
-                if deleted.contains(id.as_str()) { return false; }
-                if let Some(value) = replacements.remove(&id) { *doc = value; }
-            }
-            if let Some(capsules) = doc.get_mut("capsules").and_then(Value::as_array_mut) {
-                capsules.retain_mut(|capsule| {
-                    let id = crate::s(&capsule["id"]).to_string();
-                    if deleted.contains(id.as_str()) { return false; }
-                    if let Some(value) = replacements.remove(&id) { *capsule = value; }
-                    true
-                });
-            }
-            true
-        });
+        let name = format!("{name}@{}", change.trial.base_revision() + 1);
+        let mut delta = Advance { edits: BTreeMap::new(), capsules: vec![], capsule_sources: BTreeMap::new(),
+            deleted: crate::list(&change_set["delete"]).iter().map(|p| crate::s(&p["id"]).into()).collect(), text: change_set["text"].clone(), text_sources: vec![],
+            removed_sources: BTreeSet::new(), sources_from: self.documents.len() };
+        let mut removed = self.checks_cache.trial_sources();
+        let mut appended = vec![];
         for (i, put) in crate::list(&change_set["put"]).iter().enumerate() {
             let id = crate::s(&put["capsule"]["id"]);
-            if let Some(value) = replacements.remove(id) { self.documents.push((format!("{name}.put[{i}].capsule"), value)); }
+            if let Some((source, slot)) = self.checks_cache.capsule_source(id) {
+                let edit = delta.edits.entry(source).or_default();
+                if let Some(slot) = slot { edit.slots.insert(slot, Some(put["capsule"].clone())); }
+                else { edit.replacement = Some(put["capsule"].clone()); }
+            } else { appended.push((format!("{name}.put[{i}].capsule"), put["capsule"].clone())); }
+        }
+        for id in &delta.deleted {
+            if let Some((source, slot)) = self.checks_cache.capsule_source(id) {
+                if let Some(slot) = slot { delta.edits.entry(source).or_default().slots.insert(slot, None); }
+                else { removed.insert(source); }
+            }
         }
         for (locale, changes) in crate::entries(&change_set["text"]) {
-            let mut remaining: BTreeMap<_,_> = crate::entries(changes).map(|(k,v)| (k.clone(),v.clone())).collect();
-            for (_, doc) in &mut self.documents {
-                let field = if doc["schema"] == "capsuleer/text@1" && doc["locale"] == *locale { "entries" }
-                    else if doc["schema"] == "capsuleer/package@1" && locale == "en-GB" { "text" } else { continue };
-                if let Some(table) = doc.get_mut(field).and_then(Value::as_object_mut) {
-                    for (key, value) in table.iter_mut() { if let Some(new) = remaining.remove(key) { *value = new; } }
+            let mut remaining = BTreeMap::new();
+            for (key, value) in crate::entries(changes) {
+                if let Some(source) = self.checks_cache.text_source(locale, key) {
+                    delta.edits.entry(source).or_default().text.insert(key.clone(), value.clone());
+                } else { remaining.insert(key.clone(), value.clone()); }
+            }
+            if !remaining.is_empty() {
+                let source = format!("{name}.text.{locale}");
+                for key in remaining.keys() { delta.text_sources.push(((locale.clone(), key.clone()), source.clone())); }
+                appended.push((source, serde_json::json!({"schema":"capsuleer/text@1","locale":locale,"entries":remaining})));
+            }
+        }
+        // Check every new identity before editing any source or installing the accepted world.
+        check_document_names(appended.iter().map(|(name, _)| name.as_str())).map_err(|e| e.json().to_string())?;
+        for (offset, (source, _)) in appended.iter().enumerate() {
+            if let Some(first) = self.checks_cache.source_position(source) {
+                return Err(duplicate_document_name(source, first, self.documents.len() + offset).json().to_string());
+            }
+        }
+        for (source, edit) in &delta.edits {
+            let doc = &mut self.documents[self.checks_cache.document_position(source)].1;
+            edit.apply(doc);
+            if let Some(value) = &edit.replacement {
+                delta.capsule_sources.insert(crate::s(&value["id"]).into(), (source.clone(), None));
+                delta.capsules.push((source.clone(), value.clone()));
+            }
+            let shifted = edit.slots.iter().find(|(_, value)| value.is_none()).map(|(&slot,_)| slot);
+            if let Some(first) = shifted {
+                for (i, capsule) in crate::list(&doc["capsules"]).iter().enumerate().skip(first) {
+                    delta.capsules.push((format!("{source}.capsules[{i}]"), capsule.clone()));
+                    delta.capsule_sources.insert(crate::s(&capsule["id"]).into(), (source.clone(), Some(i)));
                 }
             }
-            if !remaining.is_empty() { self.documents.push((format!("{name}.text.{locale}"), serde_json::json!({"schema":"capsuleer/text@1","locale":locale,"entries":remaining}))); }
+            for (&slot, value) in &edit.slots {
+                if let Some(value) = value {
+                    let position = slot - edit.slots.range(..slot).filter(|(_,value)| value.is_none()).count();
+                    if shifted.is_none_or(|first| position < first) {
+                        delta.capsules.push((format!("{source}.capsules[{position}]"), value.clone()));
+                        delta.capsule_sources.insert(crate::s(&value["id"]).into(), (source.clone(), Some(position)));
+                    }
+                }
+            }
         }
-        let revision = self.checks_cache.advance(change.trial, &self.documents, &self.schemas);
+        let mut positions: Vec<_> = removed.iter().map(|name| self.checks_cache.document_position(name)).collect();
+        positions.sort_unstable();
+        if let Some(&first) = positions.first() { delta.sources_from = first; }
+        delta.removed_sources = removed;
+        for position in positions.into_iter().rev() { self.documents.remove(position); }
+        for (source, doc) in &appended {
+            if doc["schema"] == "capsuleer/capsule@1" { delta.capsule(source, None, doc); }
+        }
+        self.documents.extend(appended);
+        let revision = self.checks_cache.advance(change.trial, &self.documents, &self.schemas, &delta);
         self.owner = Arc::new(());
         Ok(revision)
     }
@@ -271,6 +372,27 @@ impl crate::Session {
 mod tests {
     use super::*;
     use crate::{Options, Session};
+    #[test]
+    fn duplicate_document_names_in_checked_state_are_refused() {
+        let mut session = Session::new(&Options::default());
+        assert!(session.check_documents(&[], 0).accepted());
+        let packages: Vec<_> = session.documents.iter().enumerate()
+            .filter(|(_, (_, doc))| doc["schema"] == "capsuleer/package@1").map(|(i, _)| i).collect();
+        let (first, second) = (packages[0], packages[1]);
+        session.documents[first].0 = "duplicate-package.json".into();
+        session.documents[second].0 = session.documents[first].0.clone();
+        assert!(session.save_state(0).unwrap_err().contains("R_DOCUMENT_NAME"));
+        // Forge a checksum-valid old state to exercise restore independently of save's guard.
+        let binding = session.state_binding(0);
+        let mut bytes = b"CAPSTATE\x01".to_vec();
+        binding.encode(&mut bytes); session.schema_index.encode(&mut bytes);
+        session.schemas.encode(&mut bytes); session.documents.encode(&mut bytes);
+        session.checks_cache.save(0, &mut bytes).unwrap();
+        let digest = crate::canonical::sha256(&bytes); bytes.extend_from_slice(digest.as_bytes());
+        let error = Session::restore_state(&bytes, &binding).err().expect("duplicate saved names accepted");
+        assert!(error.contains("R_DOCUMENT_NAME") && error.contains("duplicate-package.json"), "{error}");
+        assert!(error.contains(&format!("positions {first} and {second}")), "{error}");
+    }
     #[test]
     fn binding_changes_and_damaged_states_refuse_without_a_full_check() {
         let mut session = Session::new(&Options::default());

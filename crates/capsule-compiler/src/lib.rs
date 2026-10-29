@@ -6,7 +6,7 @@ mod pattern;
 // trace: ARC-0014 IMP-0010 REQ-0025 BRN-0023 BRN-0039
 #[macro_use]
 mod checkpoint;
-pub use checkpoint::StateBinding;
+pub use checkpoint::{check_document_names, StateBinding};
 // trace: ARC-0011 IMP-0009 REQ-0023
 // trace: IMP-0008 REQ-0025 REQ-0026
 mod resolve;
@@ -530,6 +530,9 @@ impl Session {
     }
     /// The shared start of new and from_documents: the baseline documents and the index, read, then checked.
     fn assemble(schemas: schema::Schemas, read: Vec<Parsed>, index: Result<Value, Diagnostic>, mut errors: Vec<Diagnostic>) -> Self {
+        if let Err(error) = check_document_names(read.iter().map(|document| match document {
+            Ok((name, _)) => name.as_str(), Err(error) => error.path.as_str(),
+        })) { errors.push(error); }
         let mut documents = vec![];
         for document in read {
             match document {
