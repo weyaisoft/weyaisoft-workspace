@@ -36,12 +36,35 @@ test('each placement.display draws its form: full, plain and toolbar draw the bo
   expect(screen.queryByRole('alert')).toBeNull()
 })
 
-test('an icon is the capsule\'s appearance.icon, named by its title', () => {
+test('an icon draws the glyph its appearance.icon names, named by its title and marked as its icon part', () => {
+  const icon = (name?: string) => {
+    const element = within(draw(formsImage(base, name ? { 'forms.icon': { 'appearance.icon': name } } : {})).at('forms.icon')!).getByRole('img')
+    const drawn = { label: element.getAttribute('aria-label'), name: element.dataset.icon, part: [element.dataset.part, element.dataset.partOf],
+      svg: element.innerHTML }
+    cleanup()
+    return drawn
+  }
+  const [capsule, home, settings] = [icon(), icon('home'), icon('settings')]
+  expect([capsule.label, capsule.name, capsule.part]).toEqual(['Shown icon', 'capsule', ['icon', 'forms.icon']])
+  expect([home.name, settings.name]).toEqual(['home', 'settings'])
+  expect(new Set([capsule.svg, home.svg, settings.svg]).size).toBe(3)
+})
+
+test('an icon name outside the set is the capsule\'s own error, never another glyph', () => {
+  quietErrors()
   const { at } = draw(formsImage(base, { 'forms.icon': { 'appearance.icon': 'star' } }))
-  const icon = within(at('forms.icon')!).getByRole('img')
-  expect([icon.getAttribute('aria-label'), icon.dataset.icon]).toEqual(['Shown icon', 'star'])
-  cleanup()
-  expect(within(draw(formsImage(base)).at('forms.icon')!).getByRole('img').dataset.icon).toBe('capsule')
+  expect(within(at('forms.icon')!).queryByRole('img')).toBeNull()
+  expect(within(at('forms.icon')!).getByRole('alert').textContent)
+    .toBe('appearance.icon must be one of capsule, home, settings, help, notes, activity, reference.')
+  expect(screen.getAllByRole('alert')).toHaveLength(1)
+})
+
+test('inline capsules side by side flow as one run of text in their host; the other forms keep their own rows', () => {
+  const { at, container } = draw(formsImage(base))
+  const runs = [...container.querySelectorAll('.capsule-flow')]
+  expect(runs).toHaveLength(1)
+  expect([...runs[0].children].map(element => element.getAttribute('data-capsule-id'))).toEqual(['forms.before', 'forms.inline', 'forms.after'])
+  expect(at('forms.line')!.parentElement!.classList.contains('capsule-host')).toBe(true)
 })
 
 test('the form comes from the resolved setting, type default then own value, never from the capsule\'s id', () => {

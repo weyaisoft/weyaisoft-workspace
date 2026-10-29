@@ -62,8 +62,40 @@ test('at 1440 px all eight forms draw on one page, visible, themed and as their 
     expect([drawn.full.row, drawn.toolbar.row]).toEqual([false, true])
     // line and inline keep to one line of the title size (15 px at line height 1.5).
     for (const form of ['line', 'inline', 'compact', 'control']) expect(drawn[form].headingHeight, form).toBeLessThanOrEqual(23)
+    // inline flows in text: it stays inline, as wide as its own words, on the line it shares with the text either side.
+    const flow = await page.evaluate(() => {
+      const box = id => document.querySelector(`[data-capsule-id="${id}"]`).getBoundingClientRect()
+      const inline = document.querySelector('[data-capsule-id="forms.inline"]')
+      const words = inline.querySelector(':scope > .capsule-heading').getBoundingClientRect()
+      return { display: getComputedStyle(inline).display, width: box('forms.inline').width, words: words.width,
+        host: inline.closest('.capsule-host').getBoundingClientRect().width,
+        tops: ['forms.before', 'forms.inline', 'forms.after'].map(id => Math.round(box(id).top)),
+        lefts: ['forms.before', 'forms.inline', 'forms.after'].map(id => box(id).left) }
+    })
+    expect(['inline', 'inline-block']).toContain(flow.display)
+    expect(flow.width).toBeCloseTo(flow.words, 0)
+    expect(flow.width).toBeLessThan(flow.host / 4)
+    expect(new Set(flow.tops).size).toBe(1)
+    expect(flow.lefts[0]).toBeLessThan(flow.lefts[1])
+    expect(flow.lefts[1]).toBeLessThan(flow.lefts[2])
     expect(await page.evaluate(() => window.capsuleBoxes().length)).toBe(await page.locator('[data-capsule-id]').count())
     expect(errors).toEqual([])
     if (process.env.CAPSULEER_CAPTURE === '1') await page.screenshot({ path: 'screenshots/forms-1440x900.png' })
+  } finally { await page.close() }
+}, 60000)
+
+test('the icon is its capsule\'s icon Design part: its style reaches the glyph', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  try {
+    const styled = formsImage(JSON.parse(await readFile('cas-image.json', 'utf8')),
+      { 'forms.icon': { 'design.parts': { icon: { base: { text_colour: '#ff0000' } } } } })
+    await page.route(`${origin}/__forms__.json`, route => route.fulfill({ json: styled }))
+    await page.goto(`${origin}/?image=/__forms__.json&app=forms.app`)
+    await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+    const glyph = await page.evaluate(() => {
+      const svg = document.querySelector('[data-capsule-id="forms.icon"] [data-part="icon"] svg'), style = getComputedStyle(svg)
+      return [style.color, style.stroke]
+    })
+    expect(glyph).toEqual(['rgb(255, 0, 0)', 'rgb(255, 0, 0)'])
   } finally { await page.close() }
 }, 60000)

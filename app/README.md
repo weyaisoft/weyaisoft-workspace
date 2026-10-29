@@ -91,17 +91,21 @@ boundary, its focus stop and the theme's tokens.
 | `compact` | the framed heading only; the status line comes with the status line ticket |
 | `icon` | a 40 px square with the capsule's icon, named by its title (`role="img"`, `aria-label`); no heading or body |
 | `plain` | heading and body with no frame: no border, background or padding |
-| `inline` | the title as text, with no frame, so it reads as part of the text around it |
+| `inline` | the title as text, with no frame, flowing in its host's text: inline siblings next to each other share one block of text, each as wide as its words |
 | `control` | a single control: the title in a small framed chip as wide as its text |
 | `line` | one line: the title, cut off with an ellipsis, over a rule |
 | `toolbar` | the heading and the body's children laid out in a row that wraps |
 
 Choices where `capsule-type.schema.json` says more than this stage draws:
-- `icon`: no icon set exists yet. Every `appearance.icon` name (`capsule` by default) draws the same capsule
-  glyph and is kept in `data-icon`; a bad name is the capsule's error. Opening as a pop-out comes later.
+- `icon`: version 1 has no icon library (`capsuleer-schemas/README.md`), so `src/forms.tsx` holds a small set of
+  named glyphs, each its own inline SVG drawn in the text colour: `capsule` (the `appearance.icon` default), `home`,
+  `settings`, `help`, `notes`, `activity` and `reference`. The icon draws the glyph its resolved `appearance.icon`
+  names, kept in `data-icon`; any other name is the capsule's own error. The icon is the capsule's `icon` Design
+  part, so `design.parts.icon` styles it. Opening as a pop-out comes later.
 - `compact` and `line`: there is no status line yet, so both show the title.
 - `inline` and `control`: the capsule stays the one focus stop, with no button inside it. A host lays out its
-  children in a grid, so an inline capsule takes its own row until a text host exists to flow it into.
+  children in a grid, so each run of inline children next to each other is drawn as one block of text within it
+  (`capsule-flow`, inside the parent capsule), and the capsules flow in it, not each as a grid row of its own.
 - `toolbar`: the schema mounts a toolbar in its parent's heading row. This stage lays the toolbar's own children
   in a row where it is placed; moving it into the parent's heading is a placement change for later.
 
@@ -111,8 +115,11 @@ outside the eight. The catalogue's default, `full`, also applies to types that d
 of their own (tab, control and cell today); they keep drawing as their renderer draws full.
 
 `src/forms.test.tsx` checks each form on `src/fixtures/forms.ts`: one capsule per form, with two children each,
-under its own app `forms.app`. `src/forms-browser.test.mjs` (run by `npm test`) draws them in the real browser at
-1440 px and checks each one is visible, themed and shaped as its form says. With `CAPSULEER_CAPTURE=1` it saves
+under its own app `forms.app`, and two inline capsules either side of `forms.inline` as the text it flows in. It
+also checks distinct glyphs per icon name and an unknown name's error. `src/forms-browser.test.mjs` (run by
+`npm test`) draws them in the real browser at 1440 px and checks each one is visible, themed and shaped as its form
+says. It also checks that the inline capsule stays inline, as wide as its words, on one line with its neighbours, and
+that `design.parts.icon` colours the glyph. With `CAPSULEER_CAPTURE=1` it saves
 [forms-1440x900.png](screenshots/forms-1440x900.png).
 
 ## Frame: bars, docks and pages

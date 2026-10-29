@@ -5,7 +5,7 @@ import { Component, useEffect, useMemo, useRef, useState, type CSSProperties, ty
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { outerPart, renderers, type Renderer } from './renderers'
 import { designSheet, themeStyle } from './theme'
-import { drawnForm } from './forms'
+import { drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
 import './style.css'
@@ -132,7 +132,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} />
       hosts[host] = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')
         ? <FrameHost image={image} host={host} ids={ids} entries={entries} draw={draw} />
-        : <div className={`capsule-host host-${host}`} data-host={host}>{entries.map(child => draw(child.id, child.form))}</div>
+        : <div className={`capsule-host host-${host}`} data-host={host}>{flowed(image.capsules, entries, child => draw(child.id, child.form))}</div>
     }
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme)
     return <>{design && <style>{design}</style>}

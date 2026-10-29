@@ -36,7 +36,7 @@ export const outerPart = (renderer: string, form: string) =>
 // head and title name the heading's Design parts: the heading itself and the title text inside it. An icon draws only
 // the capsule's icon, named by its title; the other forms draw the heading, and the body only where the form has one.
 function Surface({ view, head, title, children }: { view: RendererView; head?: string; title?: string; children?: ReactNode }) {
-  if (view.form === 'icon') return <Icon name={view.readSetting('appearance.icon')} title={view.title} />
+  if (view.form === 'icon') return <Icon name={view.readSetting('appearance.icon')} title={view.title} part={view.part('icon')} />
   return <><header className="capsule-heading" {...(head && view.part(head))}>
     {title ? <span {...view.part(title)}>{view.title}</span> : view.title}</header>{drawsBody(view.form) && children}</>
 }

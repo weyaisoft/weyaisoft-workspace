@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 ARC-0012 IMP-0012 IMP-0015
 import core from '../../capsuleer-schemas/catalogue/core.json'
+import type { ReactNode } from 'react'
 import { setting, type Capsule } from './image'
 
 // The display forms placement.display chooses from (capsule-type.schema.json describes each one).
@@ -36,10 +37,47 @@ export function drawnForm<F extends string>(capsule: Capsule, frame: F): F | Dis
   return frame === 'full' ? displayForm(capsule) : frame
 }
 
-// No icon set exists yet: every icon name draws the same capsule glyph, and the name is kept in data-icon.
-export function Icon({ name, title }: { name: unknown; title: string }) {
+// Version 1 has no icon library (capsuleer-schemas/README.md), so the engine draws a small set of named glyphs, each
+// in the text colour. capsule is appearance.icon's default.
+const glyphs: Record<string, ReactNode> = {
+  capsule: <rect x="1.5" y="4.5" width="13" height="7" rx="3.5" />,
+  home: <path d="M2 7.5 8 2.5l6 5M3.5 6.5v7h3.5v-4h2v4h3.5v-7" />,
+  settings: <><circle cx="8" cy="8" r="2.5" /><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" /></>,
+  help: <><circle cx="8" cy="8" r="6.5" /><path d="M6 6.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3v.4M8 11.5v.5" /></>,
+  notes: <path d="M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3M5.5 8h5M5.5 10.5h5M5.5 13h3" />,
+  activity: <path d="M1 8.5h3l2-5 4 9 2-4h3" />,
+  reference: <path d="M3 3.5a2 2 0 0 1 2-2h7.5v10H5a2 2 0 0 0-2 2zM3 13.5a2 2 0 0 0 2 2h7.5v-4" />,
+}
+export const iconNames = Object.keys(glyphs)
+
+// The glyph the resolved appearance.icon names, named by the capsule's title and marked as its icon Design part.
+// A name outside the set is the capsule's own error, never another glyph.
+export function Icon({ name, title, part }: { name: unknown; title: string; part: Record<string, string> }) {
   const icon = name ?? 'capsule'
-  if (typeof icon !== 'string' || !/^[a-z][a-z0-9_-]{0,63}$/.test(icon)) throw Error('appearance.icon must be an icon name.')
-  return <span className="capsule-icon" role="img" aria-label={title} data-icon={icon}>
-    <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4.5" width="13" height="7" rx="3.5" /></svg></span>
+  if (typeof icon !== 'string' || !Object.hasOwn(glyphs, icon))
+    throw Error(`appearance.icon must be one of ${iconNames.join(', ')}.`)
+  return <span className="capsule-icon" role="img" aria-label={title} data-icon={icon} {...part}>
+    <svg viewBox="0 0 16 16" aria-hidden="true">{glyphs[icon]}</svg></span>
+}
+
+// Children in the inline form flow in their host's text: each run of them is one block of text, so the host's grid
+// lays out the run, not each capsule as a row of its own.
+export function flowed<E extends { id: string; form: string }>(capsules: Record<string, Capsule>, entries: E[],
+  draw: (entry: E) => ReactNode): ReactNode[] {
+  // A child whose form is bad draws in full, and so outside any run.
+  const inline = (entry: E) => {
+    try { return drawnForm(capsules[entry.id], entry.form) === 'inline' } catch { return false }
+  }
+  const out: ReactNode[] = []
+  let run: E[] = []
+  const close = () => {
+    if (run.length) out.push(<div key={`flow:${run[0].id}`} className="capsule-flow">{run.map(draw)}</div>)
+    run = []
+  }
+  for (const entry of entries) {
+    if (inline(entry)) run.push(entry)
+    else { close(); out.push(draw(entry)) }
+  }
+  close()
+  return out
 }

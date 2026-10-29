@@ -3,7 +3,7 @@
 // trace: REQ-0029 IMP-0015
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import { setting, type AppImage, type Capsule } from './image'
-import { drawsBody, type Display } from './forms'
+import { drawsBody, flowed, type Display } from './forms'
 
 // How a drawn capsule appears: one of the display forms (src/forms.tsx), or a closed bar's rail, strip or hidden
 // (hidden draws only the bar's edge zone). The frame chooses compact for a dock's unchosen tab and a rail's children,
@@ -294,7 +294,7 @@ export function FrameHost({ image, host, ids, entries, draw }: {
   return <div className={`capsule-host host-${host} frame`} data-host={host}>
     {edges.map(edge => <div key={edge} className={`frame-edge edge-${edge}`}>{placed(edge, 'push')}</div>)}
     <div className="frame-main">
-      {entries.filter(e => !bars.has(e.id)).map(e => draw(e.id, e.form))}
+      {flowed(image.capsules, entries.filter(e => !bars.has(e.id)), e => draw(e.id, e.form))}
       {edges.map(edge => <div key={edge} className={`frame-float float-${edge}`}>{placed(edge, 'float')}</div>)}
     </div>
   </div>
