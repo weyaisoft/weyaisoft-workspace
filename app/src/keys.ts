@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
+// trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0028 IMP-0014
 import { object, setting, type AppImage, type Fields } from './image'
 import keymapSchema from '../../capsuleer-schemas/schemas/keymap.schema.json'
 import valueTypesSchema from '../../capsuleer-schemas/schemas/value-types.schema.json'
@@ -113,8 +114,10 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   const consumed = new Set<string>()
   let press: { pointer: number; capsule: string; timer: ReturnType<typeof setTimeout> } | undefined
   let suppressClick = false
-  const drawn = () => [...root.querySelectorAll<HTMLElement>('[data-capsule-id]')].concat(root)
-    .filter(e => elements.get(e.dataset.capsuleId!) === e && e.isConnected && !e.closest('[hidden], [inert]'))
+  // A frame control marked data-focus-stop (a closed bar's edge zone, in its parent's markup) is a Tab stop of its own.
+  const stop = (e: EventTarget | null) => e instanceof HTMLElement && e.hasAttribute('data-focus-stop')
+  const drawn = (stops = false) => [...root.querySelectorAll<HTMLElement>(stops ? '[data-capsule-id], [data-focus-stop]' : '[data-capsule-id]')].concat(root)
+    .filter(e => (stop(e) || elements.get(e.dataset.capsuleId!) === e) && e.isConnected && !e.closest('[hidden], [inert]'))
     .filter(e => { for (let p: HTMLElement | null = e; p; p = p.parentElement) {
       const style = getComputedStyle(p); if (style.display === 'none' || style.visibility === 'hidden') return false
       if (p === root) break
@@ -218,7 +221,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   }
   function focus(event: FocusEvent) {
     const id = owner(event.target)
-    if (id && event.target !== elements.get(id)) { elements.get(id)!.focus(); return }
+    if (id && event.target !== elements.get(id) && !stop(event.target)) { elements.get(id)!.focus(); return }
     if (state.focused !== id) { state.focused = id; cancelPreview(); cancelPress(); rescope() }
     scan()
   }
@@ -274,7 +277,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     }
     history = []; progress.clear()
     if (name === 'tab' && !event.altKey && !event.ctrlKey && !event.metaKey) {
-      const ordered = drawn(), index = ordered.indexOf(doc.activeElement as HTMLElement)
+      const ordered = drawn(true), index = ordered.indexOf(doc.activeElement as HTMLElement)
       if (ordered.length) {
         event.preventDefault()
         ordered[(index < 0 ? (event.shiftKey ? ordered.length - 1 : 0) : (index + (event.shiftKey ? -1 : 1) + ordered.length) % ordered.length)].focus()

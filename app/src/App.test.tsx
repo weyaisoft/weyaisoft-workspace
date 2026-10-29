@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
 // trace: BRN-0026 TST-0011 TST-0020
+// trace: BRN-0017 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0028 IMP-0014 TST-0012
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
@@ -63,7 +64,10 @@ test('placement moves, visibility, order and hosts determine the nested tree', (
 })
 
 test('a page selection shows only that page, while dock siblings remain labelled compact capsules', () => {
-  const fixture = image(capsule('a', 'page'), capsule('b', 'page'), capsule('dock', 'dock', 'b', 'main'),
+  // capc emits the dock type's behaviour.tabs default (on) as the type_default layer.
+  const dock = capsule('dock', 'dock', 'b', 'main')
+  dock.settings['behaviour.tabs'] = { policy: 'on', layers: { type_default: { value: true } } }
+  const fixture = image(capsule('a', 'page'), capsule('b', 'page'), dock,
     capsule('first', 'frame', 'dock', 'tabs'), capsule('second', 'frame', 'dock', 'tabs'),
     capsule('first_body', 'text', 'first', 'children'), capsule('second_body', 'text', 'second', 'children'))
   const { container } = render(<ImageView image={fixture} pageId="b" />)

@@ -57,6 +57,8 @@ jobs:
       - name: Test the app
         if: steps.paths.outputs.app == 'true'
         working-directory: app
+        env:
+          CAPSULEER_CHROME: '1'
         run: npm test
       - name: Check the app in headless Chrome
         if: steps.paths.outputs.app == 'true'

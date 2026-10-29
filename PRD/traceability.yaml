@@ -7439,7 +7439,7 @@ files:
   - id: TST-0011
     reviewed_revision: 4
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes.
-  reviewed_sha256: 94ce5fa9a5a5772e7b8b66f5f897d6cd8ba35a156708afec1dde1ab052e8e6f7
+  reviewed_sha256: 588f530486929568dc9ec8aa88c11b901a3fc32344132701fb8df62248face5d
 - path: .gitignore
   role: support
   mode: inline
@@ -9619,8 +9619,8 @@ files:
 - path: app/README.md
   role: support
   mode: inline
-  reason: Tickets 581, 593 and 641 - Document focus and keys, screen checks, and the CAS frame and default-image
-    rebuild instructions.
+  reason: Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image
+    rebuild, and how bars, docks and page tabs follow their settings.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -9767,7 +9767,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 16da0daa2389544c25a0dfa19afada59b2239e92a05b0499c9003c9403d7d447
+  reviewed_sha256: 996eb6920812d6d7a70950cc4e640b3442cb916f903f5eb9f35d20725aedbd48
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -10277,6 +10277,178 @@ files:
     review_note: Ticket 555 round 3 - Reproduce the ordinary full-corpus capc demo without selecting a
       narrower baseline.
   reviewed_sha256: 174e1074b58f21cf888a58733ef365ce8d12322ae031f0baff76fc76fcbfa6b5
+- path: app/frame-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 643 round 3 - Real-browser regressions for hover bars opening in place and closing on
+    pointer exit.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+      second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
+      app.
+  reviewed_sha256: 6c0bbbd72e6af9c4c04668767165b05b5e2fce4b1176652603035d95c65bc93e
 - path: app/index.html
   role: implementation
   mode: inline
@@ -10640,7 +10812,52 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Screen check verifies placed capsules and injected update responsiveness.
-  reviewed_sha256: 33c41539fd14561e50e95aa4a228e9f609ddf2d054b594c6465b18970db6a6a0
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
+      or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
+      present.
+  reviewed_sha256: 25a37f5c02d995451429210f3b451502cd82b31a1ec55a58dd792a67ff67f858
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -11254,12 +11471,39 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
       text and box-map checks.
-  reviewed_sha256: 7ad6567fde735363b240cb161497ef15fdd27be6a6fe40c04adefe5ebf2e7b0f
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  reviewed_sha256: 201a4c847b3700472cc71991f4ee779e258a8d5ba90d9b88d18c756c5baddfb5
 - path: app/src/App.tsx
   role: implementation
   mode: inline
-  reason: Tickets 581 and 641 - Attach the focus and key controller beside the box map, make drawn capsules
-    focusable, and keep CAS as the default image.
+  reason: Tickets 581, 641 and 643 - Attach the focus and key controller beside the box map, make drawn
+    capsules focusable, keep CAS as the default image, and draw hosts through the frame arrangement.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11394,7 +11638,428 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: c3f06620317c13142f23e738069ae954c84b27ae575f8d8997721a1d809a13c9
+  reviewed_sha256: 86d6606c3e0e250d0a174e416174cac04abb46707fbbee47d94f838625c4adbb
+- path: app/src/fixtures/frame.ts
+  role: test
+  mode: inline
+  reason: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and navigation
+    tabs, three pages, a bar on each edge and a dock.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  reviewed_sha256: 509f01ffe968151299db90468f73f432e0f6c2020a6e68492270d4e71e52d758
+- path: app/src/frame.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push and
+    phone value, dock switching and page switching on the fixture image.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  reviewed_sha256: 7f7b3a1798d132316af3ae9381ad746212f5e6ddf7bc0d8ebe0c539fffcba43e
+- path: app/src/frame.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and phone
+    settings say, docks with one child in full, and page tabs that switch the shown page.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  reviewed_sha256: 7eefd8c2d2d72563113c5b7ee157e968fa17c31e6ea962d54d2c99d5bbad0a84
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -11726,7 +12391,43 @@ files:
     reviewed_revision: 4
     review_note: Ticket 581 - Route focus and keymap triggers from compiled keymap capsules to one recording-only
       dispatch point.
-  reviewed_sha256: 1b94e46e17ec03867516232252fe0b181e66bb9fd4e52e3d61ee44b9aee7022d
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
+      that keeps its focus.
+  reviewed_sha256: 6114e820bfb4018191b0462c93777685b8aeac893904a3004af1bfd476e4b914
 - path: app/src/main.tsx
   role: implementation
   mode: inline
@@ -12446,7 +13147,43 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 581 - Mark the focused capsule with a visible outline.
-  reviewed_sha256: 7817dd162bf2fe12b414f13432bae32db5ff4c4121e0806d6b49102e793efa5b
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  reviewed_sha256: a208400fd7152db7fab1f77169dff6307f84146aeb5aae56120983f9d5f6e4c8
 - path: app/tsconfig.json
   role: support
   mode: manifest
