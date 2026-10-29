@@ -1255,3 +1255,11 @@ entries:
       - The close control is a 24 px icon named by keys.close in the selected locale, then en-GB; "Close" is a last resort for a broken image. Merged as PR 167 (7bc2232) after three rounds - review found an unnamed button when the key was missing, then a hard-coded fallback.
     verification:
       - QA - build, 185 app tests, Help keyboard, focus-return, target-size and 320 px checks, screen check with faults at both widths. The lead inspected app/screenshots/cas-help-1440x900.png.
+  - date: "2026-10-29"
+    task_id: lead_skill_ticket_checks
+    summary: The lead skill adds three checks before a ticket goes out - derived scope, checked claims, one turn's size
+    status: verified
+    changes:
+      - .claude/skills/capsuleer-lead/SKILL.md (Opening a ticket) - scope includes every generated file CI checks for staleness; every factual claim in the Goal carries its evidence; one implement stage is one behaviour and one audit at most two planning items. Each check cites the 2026-10-29 ticket whose round it cost (852, 906, 990, 866, 1059).
+    verification:
+      - Skill text only; validate_traceability.py --base origin/main passed.
