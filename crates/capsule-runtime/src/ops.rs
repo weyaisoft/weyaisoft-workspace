@@ -204,6 +204,7 @@ pub(crate) fn apply(node: &Node, ins: &Ins, state: &mut Option<State>, cx: &Ctx,
                 Some(State::Timer(next)) => next,
                 _ => None,
             };
+            let running = next.is_some();
             let mut overflowed = false;
             // Due when the recorded time reaches the due time; a repeating timer is next due one period after the last
             // due time it passed, so a late evaluation fires once rather than once per missed period.
@@ -221,7 +222,7 @@ pub(crate) fn apply(node: &Node, ins: &Ins, state: &mut Option<State>, cx: &Ctx,
                 _ => Runtime::unknown("the timer isn't due"),
             };
             // start runs a stopped timer, and reset starts a running one's count again.
-            if fired(ins, "start") && next.is_none() || fired(ins, "reset") && next.is_some() {
+            if fired(ins, "start") && next.is_none() || fired(ins, "reset") && running {
                 next = due_at(now, 1);
                 overflowed |= next.is_none();
             }
