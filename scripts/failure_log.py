@@ -22,7 +22,7 @@ from validate_traceability import TraceError, load_yaml, require, safe_path, sch
 
 LOG = "packages/cas/failures.yaml"
 # Rust comments and string literals are blanked before attributes and functions are read.
-RUST_HIDDEN = re.compile(r"""\br(#*)".*?"\1|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\\n])'|//[^\n]*|/\*""", re.S)
+RUST_HIDDEN = re.compile(r"""\bb?r(#*)".*?"\1|(?:\bb)?"(?:\\.|[^"\\])*"|(?:\bb)?'(?:\\.|[^'\\\n])'|//[^\n]*|/\*""", re.S)
 RUST_FN = re.compile(r"((?:#\[[^\]]*\]\s*)+)(?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+([A-Za-z_]\w*)\s*[(<]")
 JS_TOKEN = re.compile(r"""//[^\n]*|/\*.*?\*/|`(?:\\.|[^`\\])*`|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|[A-Za-z_$][\w$]*|\S""", re.S)
 JS_SUFFIXES = {".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx"}
