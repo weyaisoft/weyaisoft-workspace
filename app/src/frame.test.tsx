@@ -1,0 +1,229 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 ARC-0012 IMP-0014 TST-0012
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { ImageView } from './App'
+import { frameImage, pages } from './fixtures/frame'
+
+let width = 1440
+beforeEach(() => { width = 1440; vi.spyOn(window, 'innerWidth', 'get').mockImplementation(() => width) })
+afterEach(() => { cleanup(); vi.restoreAllMocks() })
+
+type Values = Parameters<typeof frameImage>[0]
+function draw(values?: Values, pageId?: string) {
+  const view = render(<ImageView image={frameImage(values)} pageId={pageId} />)
+  const at = (id: string) => view.container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)
+  return { ...view, at }
+}
+const heading = (element: HTMLElement) => element.querySelector<HTMLElement>(':scope > .capsule-heading')!
+const ids = (element: Element, selector = '[data-capsule-id]') => [...element.querySelectorAll(selector)].map(e => e.getAttribute('data-capsule-id'))
+const containerOf = (element: HTMLElement) => element.parentElement!.className
+// Every element the app draws sits inside a capsule's outer element (the app's own included).
+function allTagged(container: HTMLElement) {
+  return [...container.querySelectorAll('*')].every(element => element.closest('[data-capsule-id]'))
+}
+
+test('bars sit on their layout.edge in layout.edge_order at layout.thickness', () => {
+  const { at } = draw()
+  expect(['cas.header', 'cas.bar.top', 'cas.bar.left', 'cas.navigation', 'cas.bar.right', 'cas.bar.bottom'].map(id => at(id)!.dataset.edge))
+    .toEqual(['top', 'top', 'left', 'left', 'right', 'bottom'])
+  const top = at('cas.app')!.querySelector<HTMLElement>('.edge-top')!, left = at('cas.app')!.querySelector<HTMLElement>('.edge-left')!
+  expect([...top.children].map(e => e.getAttribute('data-capsule-id'))).toEqual(['cas.header', 'cas.bar.top'])
+  expect([...left.children].map(e => e.getAttribute('data-capsule-id'))).toEqual(['cas.bar.left', 'cas.navigation'])
+  expect(at('cas.header')!.style.height).toBe('72px')
+  expect(at('cas.navigation')!.style.width).toBe('224px')
+  expect(at('cas.bar.right')!.style.width).toBe('264px')
+  expect(at('cas.bar.bottom')!.style.height).toBe('48px')
+  const moved = draw({ 'cas.bar.left': { 'layout.edge_order': 9 } })
+  expect([...moved.at('cas.app')!.querySelector('.edge-left')!.children].map(e => e.getAttribute('data-capsule-id')))
+    .toEqual(['cas.navigation', 'cas.bar.left'])
+})
+
+test('a resizable bar is resized by dragging its grip within its min and max thickness; a fixed one has no grip', () => {
+  const { at } = draw({ 'cas.bar.left': { 'layout.min_thickness': 100, 'layout.max_thickness': 320 }, 'cas.bar.right': { 'layout.resizable': false } })
+  const grip = at('cas.bar.left')!.querySelector<HTMLElement>('.bar-grip')!
+  fireEvent.mouseDown(grip, { clientX: 200 })
+  fireEvent.mouseMove(window, { clientX: 260 })
+  expect(at('cas.bar.left')!.style.width).toBe('260px')
+  fireEvent.mouseMove(window, { clientX: 900 })
+  expect(at('cas.bar.left')!.style.width).toBe('320px')
+  fireEvent.mouseMove(window, { clientX: 0 })
+  expect(at('cas.bar.left')!.style.width).toBe('100px')
+  fireEvent.mouseUp(window)
+  fireEvent.mouseMove(window, { clientX: 300 })
+  expect(at('cas.bar.left')!.style.width).toBe('100px')
+  cleanup()
+  // A bottom bar grows as its grip moves up.
+  const bottom = draw().at
+  fireEvent.mouseDown(bottom('cas.bar.bottom')!.querySelector('.bar-grip')!, { clientY: 500 })
+  fireEvent.mouseMove(window, { clientY: 450 })
+  expect(bottom('cas.bar.bottom')!.style.height).toBe('98px')
+  fireEvent.mouseUp(window)
+  cleanup()
+  expect(draw({ 'cas.bar.right': { 'layout.resizable': false } }).at('cas.bar.right')!.querySelector('.bar-grip')).toBeNull()
+})
+
+test('behaviour.show: always stays open, slide opens and closes by hand, hover opens under the pointer', () => {
+  const always = draw().at
+  fireEvent.click(heading(always('cas.bar.left')!))
+  expect(always('cas.bar.left')!.dataset.state).toBe('open')
+  expect(always('cas.bar.left.text')!.dataset.form).toBe('full')
+  cleanup()
+  const slide = draw({ 'cas.bar.left': { 'behaviour.show': 'slide' } }).at
+  expect(slide('cas.bar.left')!.dataset).toMatchObject({ state: 'closed', show: 'slide', form: 'rail' })
+  fireEvent.click(heading(slide('cas.bar.left')!))
+  expect(slide('cas.bar.left')!.dataset).toMatchObject({ state: 'open', form: 'full' })
+  fireEvent.click(heading(slide('cas.bar.left')!))
+  expect(slide('cas.bar.left')!.dataset.state).toBe('closed')
+  cleanup()
+  const hover = draw({ 'cas.bar.left': { 'behaviour.show': 'hover' } }).at
+  expect(hover('cas.bar.left')!.dataset.state).toBe('closed')
+  fireEvent.mouseEnter(hover('cas.bar.left')!)
+  expect(hover('cas.bar.left')!.dataset).toMatchObject({ state: 'open', show: 'hover', form: 'full' })
+  fireEvent.mouseLeave(hover('cas.bar.left')!)
+  expect(hover('cas.bar.left')!.dataset.state).toBe('closed')
+})
+
+test('behaviour.opens: by hand toggles on the bar itself only; on selection opens with focus and closes when it leaves', () => {
+  const manual = draw({ 'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.opens': 'manual' } }).at
+  act(() => manual('cas.bar.left.text')!.focus())
+  expect(manual('cas.bar.left')!.dataset.state).toBe('closed')
+  fireEvent.click(manual('cas.bar.left.text')!)
+  expect(manual('cas.bar.left')!.dataset.state).toBe('closed')
+  fireEvent.click(heading(manual('cas.bar.left')!))
+  expect(manual('cas.bar.left')!.dataset.state).toBe('open')
+  cleanup()
+  const selection = draw({ 'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.opens': 'selection' } }).at
+  const child = selection('cas.bar.left.text')!
+  expect(child.dataset.form).toBe('compact')
+  act(() => child.focus())
+  expect(selection('cas.bar.left')!.dataset.state).toBe('open')
+  // The same element stays drawn and focused: opening redraws in place.
+  expect(selection('cas.bar.left.text')).toBe(child)
+  expect(document.activeElement).toBe(child)
+  expect(child.dataset.form).toBe('full')
+  act(() => selection('cas.pages.home')!.focus())
+  expect(selection('cas.bar.left')!.dataset.state).toBe('closed')
+})
+
+test('behaviour.closed: a rail keeps compact children at min thickness, a strip is a thin bare edge, nothing leaves an edge zone', () => {
+  const rail = draw({ 'cas.bar.left': { 'behaviour.show': 'slide', 'layout.min_thickness': 60 } }).at
+  expect(rail('cas.bar.left')!.dataset.form).toBe('rail')
+  expect(rail('cas.bar.left')!.style.width).toBe('60px')
+  expect(rail('cas.bar.left.text')!.dataset.form).toBe('compact')
+  cleanup()
+  const strip = draw({ 'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.closed': 'strip' } }).at
+  expect(strip('cas.bar.left')!.dataset.form).toBe('strip')
+  expect(strip('cas.bar.left')!.style.width).toBe('8px')
+  expect(strip('cas.bar.left.text')).toBeNull()
+  fireEvent.click(strip('cas.bar.left')!)
+  expect(strip('cas.bar.left')!.dataset.state).toBe('open')
+  cleanup()
+  const hidden = draw({ 'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.closed': 'hidden' } })
+  expect(hidden.at('cas.bar.left')).toBeNull()
+  expect(hidden.at('cas.bar.left.text')).toBeNull()
+  const zone = hidden.container.querySelector<HTMLElement>('[data-zone-for="cas.bar.left"]')!
+  expect(zone.className).toContain('zone-left')
+  expect(allTagged(hidden.container)).toBe(true)
+  fireEvent.click(zone)
+  expect(hidden.at('cas.bar.left')!.dataset.state).toBe('open')
+  expect(hidden.container.querySelector('[data-zone-for]')).toBeNull()
+  cleanup()
+  const hovered = draw({ 'cas.bar.right': { 'behaviour.show': 'hover', 'behaviour.closed': 'hidden' } })
+  fireEvent.mouseEnter(hovered.container.querySelector('[data-zone-for="cas.bar.right"]')!)
+  expect(hovered.at('cas.bar.right')!.dataset.state).toBe('open')
+  expect(hovered.at('cas.dock')).not.toBeNull()
+})
+
+test('behaviour.push: push takes space beside the page, float lies over it', () => {
+  const pushed = draw().at
+  expect(containerOf(pushed('cas.bar.right')!)).toContain('edge-right')
+  expect(pushed('cas.bar.right')!.dataset.push).toBe('push')
+  cleanup()
+  const floated = draw({ 'cas.bar.right': { 'behaviour.push': 'float' } }).at
+  expect(containerOf(floated('cas.bar.right')!)).toContain('float-right')
+  expect(floated('cas.bar.right')!.parentElement!.parentElement!.className).toBe('frame-main')
+  expect(floated('cas.bar.right')!.dataset.push).toBe('float')
+})
+
+test('below 700 px placement.phone keeps, hides or moves a bar to the top or bottom; at 375 px', () => {
+  width = 375
+  const phone = draw({ 'cas.bar.left': { 'placement.phone': 'keep' }, 'cas.bar.right': { 'placement.phone': 'hide' },
+    'cas.bar.bottom': { 'placement.phone': 'top' } })
+  expect(phone.at('cas.bar.left')!.dataset.edge).toBe('left')
+  expect(phone.at('cas.bar.right')).toBeNull()
+  expect(phone.at('cas.dock')).toBeNull()
+  expect(phone.container.querySelector('[data-zone-for="cas.bar.right"]')).toBeNull()
+  expect(phone.at('cas.bar.bottom')!.dataset.edge).toBe('top')
+  expect(phone.at('cas.bar.bottom')!.style.height).toBe('48px')
+  expect(phone.at('cas.navigation')!.dataset.edge).toBe('bottom')
+  expect(allTagged(phone.container)).toBe(true)
+  // Widening past 700 px puts them back.
+  width = 1440
+  act(() => { window.dispatchEvent(new Event('resize')) })
+  expect(phone.at('cas.bar.right')!.dataset.edge).toBe('right')
+  expect(phone.at('cas.bar.bottom')!.dataset.edge).toBe('bottom')
+  expect(phone.at('cas.navigation')!.dataset.edge).toBe('left')
+})
+
+test('a dock shows one child in full and the others as tabs; choosing another shows that one instead', () => {
+  const { at } = draw()
+  const forms = () => ['notes', 'activity', 'reference'].map(name => at(`cas.dock.${name}`)!.dataset.form)
+  expect(forms()).toEqual(['full', 'compact', 'compact'])
+  fireEvent.click(at('cas.dock.activity')!)
+  expect(forms()).toEqual(['compact', 'full', 'compact'])
+  expect(at('cas.dock.activity')!.dataset.selected).toBe('true')
+  fireEvent.keyDown(at('cas.dock.reference')!, { key: 'Enter' })
+  expect(forms()).toEqual(['compact', 'compact', 'full'])
+  cleanup()
+  const icons = draw({ 'cas.dock': { 'behaviour.tabs': false } }).at
+  expect(['notes', 'activity', 'reference'].map(name => icons(`cas.dock.${name}`)!.dataset.form)).toEqual(['full', 'icon', 'icon'])
+  fireEvent.click(icons('cas.dock.reference')!)
+  expect(['notes', 'activity', 'reference'].map(name => icons(`cas.dock.${name}`)!.dataset.form)).toEqual(['icon', 'icon', 'full'])
+})
+
+test('header tabs and navigation switch the shown page, and only the selected page is drawn', () => {
+  const { at, container } = draw()
+  const shown = () => pages.filter(page => at(page))
+  expect(shown()).toEqual(['cas.pages.home'])
+  expect(at('cas.header.tab0')!.getAttribute('aria-current')).toBe('page')
+  fireEvent.click(at('cas.header.tab1')!)
+  expect(shown()).toEqual(['cas.pages.settings'])
+  expect(at('cas.pages.settings.text')).not.toBeNull()
+  expect(at('cas.pages.home.text')).toBeNull()
+  expect([at('cas.header.tab1')!.dataset.selected, at('cas.navigation.tab1')!.dataset.selected]).toEqual(['true', 'true'])
+  expect(at('cas.header.tab0')!.dataset.selected).toBe('false')
+  fireEvent.click(at('cas.navigation.tab2')!)
+  expect(shown()).toEqual(['cas.pages.support'])
+  fireEvent.keyDown(at('cas.navigation.tab0')!, { key: ' ' })
+  expect(shown()).toEqual(['cas.pages.home'])
+  expect(ids(container).filter(id => id?.startsWith('cas.pages.'))).toEqual(['cas.pages.home', 'cas.pages.home.text'])
+  cleanup()
+  expect(pages.filter(page => draw(undefined, 'cas.pages.support').at(page))).toEqual(['cas.pages.support'])
+})
+
+test('a tab bound to a record that is not a placed page stays a plain tab', () => {
+  const image = frameImage()
+  image.capsules['cas.header.tab0'].family = { binding: { kind: 'record', key: 'lounge' } }
+  const { container } = render(<ImageView image={image} />)
+  const plain = container.querySelector<HTMLElement>('[data-capsule-id="cas.header.tab0"]')!
+  expect(plain.dataset.selected).toBeUndefined()
+  fireEvent.click(plain)
+  expect(container.querySelector('[data-capsule-id="cas.pages.home"]')).not.toBeNull()
+})
+
+test('a bad bar setting is reported at that bar and the rest of the frame still draws', () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  const { at } = draw({ 'cas.bar.left': { 'behaviour.show': 'sideways' } })
+  expect(at('cas.bar.left')!.querySelector('[role="alert"]')!.textContent).toBe('behaviour.show must be one of always, slide, hover.')
+  expect(screen.getByText('Title cas.bar.right')).not.toBeNull()
+})
+
+test.each([
+  {}, { 'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.closed': 'rail' } },
+  { 'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.closed': 'strip' } },
+  { 'cas.bar.left': { 'behaviour.show': 'hover', 'behaviour.closed': 'hidden' } },
+  { 'cas.bar.right': { 'behaviour.push': 'float' } },
+] as Values[])('every drawn element stays inside a capsule (%o)', values => {
+  const { container } = draw(values)
+  expect(allTagged(container)).toBe(true)
+})

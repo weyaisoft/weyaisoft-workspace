@@ -1,4 +1,4 @@
-<!-- trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0036 ARC-0012 IMP-0012 IMP-0013 TST-0011 TST-0020 -->
+<!-- trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0036 ARC-0012 IMP-0012 IMP-0013 IMP-0014 TST-0011 TST-0012 TST-0020 -->
 # The CAS app
 
 The React and Vite app draws a compiled app image (ARC-0012, IMP-0012). Stage one loads a complete image once;
@@ -29,8 +29,8 @@ or to raw key text. Missing text is an error inside the capsule that requested i
 compiled homes unless their fixed `placement.target` is `capsule-id/host`. Invalid targets show an error at the
 compiled home. Only existing compiled capsules and hosts are accepted. Fixed `placement.shown: false` removes
 a capsule and its subtree, and `placement.order` orders siblings, with id breaking ties. The first placed page
-is shown; `?page=page-id` selects another placed page at load time. A dock shows its first placed child in full
-and its other children as compact labels. Page/tab interaction and persisted selections come later.
+is shown; `?page=page-id` selects another placed page at load time. Bars, docks and page tabs are below;
+persisted selections come later.
 
 Settings resolve the image's fixed catalogue, type and own layers, respecting the compiled off/closed layers.
 Shared, personal and override descriptors are not invented values; subscription-backed layers come later.
@@ -38,6 +38,50 @@ The components draw static labels and host contents, plus declared ports for log
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
 not fabricate rows, series, values or actions. Focus and keys are below; logic, menus, pop-outs, drag and drop,
 resize and theme tokens remain later work.
+
+## Frame: bars, docks and pages
+
+`src/frame.tsx` draws the frame from capsule settings (REQ-0028, IMP-0014). The choices made while the app runs
+(the shown page, open bars, dock choices, dragged thicknesses) live in the view and redraw in place, so focus
+stays where it was. They are not saved yet.
+
+When an app's contents include a bar, the app lays them out as a frame: bars on the edge `layout.edge` names,
+`layout.edge_order` 1 nearest the edge, with pages and other capsules in the main area. A bar's open thickness is
+`layout.thickness` (width on the left and right, height on the top and bottom). With `layout.resizable` an open
+bar has a grip on its inner edge; dragging it changes the thickness between `layout.min_thickness` and
+`layout.max_thickness`.
+
+- `behaviour.show`: `always` is open and never closes; `slide` starts closed and slides between closed and open;
+  `hover` starts closed, opens while the pointer is over it and closes when the pointer leaves.
+- `behaviour.opens` (slide and hover bars): `manual` opens and closes when the bar's own markup (its heading, rail
+  or strip, not a child capsule) is clicked; `selection` opens when focus enters the bar and closes when it leaves.
+- `behaviour.closed`: `rail` keeps the bar at `layout.min_thickness` with its children in compact form; `strip` is
+  an 8 px edge with nothing in it; `hidden` draws nothing of the bar. The app then draws an 8 px edge zone in its
+  own markup: clicking it opens the bar, and for a hover bar so does the pointer entering it.
+- `behaviour.push`: `push` takes space beside the main area; `float` lies over it, open or closed.
+- Below 700 px wide, `placement.phone` applies: `keep` leaves the bar on its edge, `hide` removes it (and its
+  edge zone), and `top` or `bottom` moves it to that edge. Widening the window puts it back.
+
+A dock shows one child in full, the first placed one until another is chosen. With `behaviour.tabs` on (the dock
+type's default), the others are compact tabs; with it off, they are 40 px icons showing the start of their title.
+Clicking one, or Enter or Space on it, shows that one instead.
+
+A tab whose family binds a record whose key is the id of a page placed in the root app switches pages: clicking it
+(or Enter or Space) shows that page, and only the selected page is drawn. Every tab for that page is marked
+selected (`data-selected`, `aria-current="page"`), whether it is in the header or the navigation. A tab bound to any
+other record is a plain tab. A bad bar setting is an error at that bar; the rest of the frame still draws.
+
+Unit tests (`src/frame.test.tsx`) use `src/fixtures/frame.ts`, a small image in the shape of CAS's frame capsules
+built with the same helpers as `App.test.tsx`. jsdom has no layout, so these checks need a real browser:
+- dragging a grip resizes the bar smoothly, and the bar stops at its min and max thickness;
+- a hover bar opens when the pointer reaches its rail, strip or edge zone and closes on leaving; a slide bar
+  animates between its forms;
+- at 375 px wide, bars set to `top` or `bottom` move there, `hide` bars are gone, and the page has no horizontal
+  overflow;
+- floating bars lie over the page without moving it.
+
+The screen check works out its expected capsules without reading bar settings, so an image whose bars start closed,
+hidden or hidden on phones (CAS's `cas.bar.right`) fails it as "expected once, found 0". The demo has no bars.
 
 ## Registry and input contracts
 

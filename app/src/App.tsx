@@ -1,8 +1,9 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 REQ-0036 ARC-0012 IMP-0012 IMP-0014
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { renderers, type Renderer } from './renderers'
 import { attachKeys } from './keys'
+import { arrange, BarGrip, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -76,6 +77,13 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, registry = r
   const elements = useRef(new Map<string, HTMLElement>())
   const roots = Object.entries(image.capsules).filter(([, c]) => c.renderer === 'app' && !c.home).map(([id]) => id).sort()
   const root = appId ?? roots[0]
+  const pages = useMemo(() => [...layout.children.get(root)?.values() ?? []].flat()
+    .filter(id => image.capsules[id].renderer === 'page'), [image, layout, root])
+  const frame = useFrameState(root, pages, pageId)
+  // The drawing components keep their identity while the frame state changes, so choosing a page, tab or bar
+  // redraws in place instead of remounting the tree and losing focus.
+  const Draw = useMemo(() => drawing(image, layout, locale, registry, contracts, elements.current),
+    [image, layout, locale, registry, contracts])
   useEffect(() => {
     const measure = () => measureCapsules(elements.current)
     window.capsuleBoxes = measure
@@ -84,8 +92,13 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, registry = r
   }, [image, root, locale, pageId, registry, contracts])
   if (!root || !roots.includes(root)) return <p role="alert">The image has no matching app capsule.</p>
   if (setting(image.capsules[root], 'placement.shown') === false) return null
+  return <FrameContext.Provider value={frame}><Draw id={root} ancestors={[]} /></FrameContext.Provider>
+}
 
-  function Content({ id, ancestors, compact }: { id: string; ancestors: string[]; compact: boolean }) {
+function drawing(image: AppImage, layout: Scene, locale: string, registry: Record<string, Renderer>,
+  contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
+  function Content({ id, ancestors, form }: { id: string; ancestors: string[]; form: Form }) {
+    const frame = useFrame()
     const capsule = image.capsules[id]
     if (ancestors.includes(id)) throw Error('Placement contains a cycle.')
     if (layout.errors.has(id)) throw Error(layout.errors.get(id))
@@ -98,32 +111,36 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, registry = r
     if (content !== undefined && !object(content)) throw Error('Renderer content must be an object.')
     const inputs = resolveProps(capsule.renderer, contract, content && Object.hasOwn(content, 'props') ? content.props : {})
     if (!Array.isArray(capsule.ports)) throw Error('The compiled ports have not arrived.')
+    if (capsule.renderer === 'bar') barSettings(capsule, frame.phone)
     const hosts: Record<string, ReactNode> = {}
-    if (!compact) for (const [host, ids] of layout.children.get(id) ?? []) {
-      let visible = ids
-      if (capsule.renderer === 'app') {
-        const pages = ids.filter(child => image.capsules[child].renderer === 'page')
-        const chosen = pageId ?? pages[0]
-        if (pageId && !pages.includes(pageId)) throw Error('The selected page is not placed in this app.')
-        visible = ids.filter(child => image.capsules[child].renderer !== 'page' || child === chosen)
-      }
-      if (visible.some(child => child === id || ancestors.includes(child))) throw Error('Placement contains a cycle.')
-      hosts[host] = <div className={`capsule-host host-${host}`} data-host={host}>{visible.map((child, index) =>
-        <Draw key={child} id={child} ancestors={[...ancestors, id]} compact={capsule.renderer === 'dock' && index !== 0} />)}</div>
+    for (const [host, ids] of layout.children.get(id) ?? []) {
+      const entries = arrange(image, id, form, ids, frame)
+      if (entries.some(child => child.id === id || ancestors.includes(child.id))) throw Error('Placement contains a cycle.')
+      const draw = (child: string, childForm: Form) =>
+        <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} />
+      hosts[host] = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')
+        ? <FrameHost image={image} host={host} ids={ids} entries={entries} draw={draw} />
+        : <div className={`capsule-host host-${host}`} data-host={host}>{entries.map(child => draw(child.id, child.form))}</div>
     }
-    return <RendererComponent title={title} inputs={inputs} hosts={hosts} compact={compact}
+    return <RendererComponent title={title} inputs={inputs} hosts={hosts} compact={form !== 'full' && form !== 'rail'}
       readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
       op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding} />
   }
-  function Draw({ id, ancestors, compact = false }: { id: string; ancestors: string[]; compact?: boolean }) {
+  function Draw({ id, ancestors, parent, form = 'full' }: { id: string; ancestors: string[]; parent?: string; form?: Form }) {
+    const frame = useFrame()
     const capsule = image.capsules[id]
-    return <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={compact ? 'compact' : 'full'}
-      tabIndex={0} aria-label={image.text[locale]?.[capsule.text?.title_key]?.text}
-      ref={element => { if (element) elements.current.set(id, element); else elements.current.delete(id) }}>
-      <CapsuleBoundary key={locale} reset={capsule}><Content id={id} ancestors={ancestors} compact={compact} /></CapsuleBoundary>
+    let extra = {}
+    try { extra = frameProps(image, id, form, parent, frame) } catch { /* Content reports the bad setting in place. */ }
+    return <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={form}
+      tabIndex={0} aria-label={image.text[locale]?.[capsule.text?.title_key]?.text} {...extra}
+      ref={element => { if (element) elements.set(id, element); else elements.delete(id) }}>
+      <CapsuleBoundary key={locale} reset={capsule}>
+        <Content id={id} ancestors={ancestors} form={form} />
+        {capsule.renderer === 'bar' && <BarGrip id={id} capsule={capsule} />}
+      </CapsuleBoundary>
     </section>
   }
-  return <Draw id={root} ancestors={[]} />
+  return Draw
 }
 
 const defaultImage = new URL('../demo-image.json', import.meta.url).href

@@ -9737,7 +9737,43 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Documents the injected update workload and frame gate.
-  reviewed_sha256: e650e863e6e65b5776d55ec6e47741c501b6b8536d61f0240b8ed47d0726a84c
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 - Document how bars, docks and page tabs follow their settings, and the real-browser
+      checks the lead runs.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 - Document how bars, docks and page tabs follow their settings, and the real-browser
+      checks the lead runs.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 - Document how bars, docks and page tabs follow their settings, and the real-browser
+      checks the lead runs.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 - Document how bars, docks and page tabs follow their settings, and the real-browser
+      checks the lead runs.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 - Document how bars, docks and page tabs follow their settings, and the real-browser
+      checks the lead runs.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 - Document how bars, docks and page tabs follow their settings, and the real-browser
+      checks the lead runs.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - Document how bars, docks and page tabs follow their settings, and the real-browser
+      checks the lead runs.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 - Document how bars, docks and page tabs follow their settings, and the real-browser
+      checks the lead runs.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 643 - Document how bars, docks and page tabs follow their settings, and the real-browser
+      checks the lead runs.
+  reviewed_sha256: 810fdf93678240a24b9c84dce4a459acc098af278038156971939dbbcdafbbea
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -10798,7 +10834,34 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement,
       text and box-map checks.
-  reviewed_sha256: 7ad6567fde735363b240cb161497ef15fdd27be6a6fe40c04adefe5ebf2e7b0f
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
+  reviewed_sha256: 201a4c847b3700472cc71991f4ee779e258a8d5ba90d9b88d18c756c5baddfb5
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -10905,7 +10968,464 @@ files:
     reviewed_revision: 4
     review_note: Ticket 581 - Attach the focus and key controller beside the box map and make each drawn
       capsule focusable.
-  reviewed_sha256: 6329f25062c766f160b8ad450b3e98addacb15e62116d1140e71d05724c66213
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 - Draw hosts through the frame arrangement, keep drawing components stable
+      so frame choices redraw in place, and report bad bar settings at the bar.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw hosts through the frame arrangement, keep drawing components stable
+      so frame choices redraw in place, and report bad bar settings at the bar.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw hosts through the frame arrangement, keep drawing components stable
+      so frame choices redraw in place, and report bad bar settings at the bar.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw hosts through the frame arrangement, keep drawing components stable
+      so frame choices redraw in place, and report bad bar settings at the bar.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw hosts through the frame arrangement, keep drawing components stable
+      so frame choices redraw in place, and report bad bar settings at the bar.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw hosts through the frame arrangement, keep drawing components stable
+      so frame choices redraw in place, and report bad bar settings at the bar.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw hosts through the frame arrangement, keep drawing components stable
+      so frame choices redraw in place, and report bad bar settings at the bar.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - Draw hosts through the frame arrangement, keep drawing components stable
+      so frame choices redraw in place, and report bad bar settings at the bar.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 - Draw hosts through the frame arrangement, keep drawing components stable
+      so frame choices redraw in place, and report bad bar settings at the bar.
+  reviewed_sha256: 5db0148df92889302cac8a04166812892370c811bf40e6f637639e5c15263303
+- path: app/src/fixtures/frame.ts
+  role: test
+  mode: inline
+  reason: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and navigation
+    tabs, three pages, a bar on each edge and a dock.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
+      navigation tabs, three pages, a bar on each edge and a dock.
+  reviewed_sha256: 509f01ffe968151299db90468f73f432e0f6c2020a6e68492270d4e71e52d758
+- path: app/src/frame.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push and
+    phone value, dock switching and page switching on the fixture image.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
+      and phone value, dock switching and page switching on the fixture image.
+  reviewed_sha256: 0eed64bb8f714dfabfaa2dd4dd68b72ec625b1df711867fe98301bfe8c456b0f
+- path: app/src/frame.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and phone
+    settings say, docks with one child in full, and page tabs that switch the shown page.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and
+      phone settings say, docks with one child in full, and page tabs that switch the shown page.
+  reviewed_sha256: 3976bac0444c82f640827337b8d08dced6d548015212fc54feae2b13902ff62b
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -11957,7 +12477,43 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 581 - Mark the focused capsule with a visible outline.
-  reviewed_sha256: 7817dd162bf2fe12b414f13432bae32db5ff4c4121e0806d6b49102e793efa5b
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 643 - Lay out the frame edges, floating bars, edge zones, rails, strips, dock
+      icons and bar grips.
+  reviewed_sha256: ec4a86fade8291fd2bcd6d587d6addb6ab3d816e878ae42251b6071e7e78b445
 - path: app/tsconfig.json
   role: support
   mode: manifest
