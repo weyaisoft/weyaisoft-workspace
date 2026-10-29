@@ -86,9 +86,15 @@ Round 2 measurements are in `results-native-round2.json`;
 `results-native.json` and `results-native-recheck.json` retain earlier observations.
 Ticket 721's checked-session attempts and the incremental-advance continuation are recorded in
 [results.md](results.md#ticket-721-checked-sessions-2026-10-29). Current observations are in
-`results-checked-session-round2.json`; `native_complete: true` marks a completed host-probe input.
+`results-checked-session-round3.json`; `native_complete: true` marks a completed host-probe input.
+Round 3 was interrupted by a supervisor restart after seven observations; its file is incomplete and must
+not be used for the host probe. The retry needs a fresh complete matrix in a new results file.
+Its `source_normalized_sha256` hashes replace CRLF with LF and preserve every other byte, so they can be
+compared with Git's committed source blobs. Raw source hashes remain available in `source_sha256`.
+The driver checks the normalized hashes again before marking the matrix complete.
 The first complete matrix (`results-checked-session-incremental.json`) and earlier failed observations,
-including `results-checked-session-round1.json`, remain as historical evidence.
+including `results-checked-session-round1.json`, remain as historical evidence. Round 2's retained results
+also describe an earlier measured source; use round 3 for the integrated implementation.
 It builds the release native test harness, generates deterministic `cas-s4` worlds, and runs the reducer logic
 on 2,000, 10,000 and 50,000 capsules, three accepted and three refused calls each.
 The generator's change-ten has `check_only: true`; the saving measurement changes that flag to false.
@@ -112,7 +118,7 @@ The seat does not run this step. Start the existing local build-94 standalone th
 From the repository root, with an unused prefix:
 
 ```powershell
-& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/run-fork.py fork/capsule-store/results-checked-session-round2.json --server http://127.0.0.1:3299 --prefix capsuleer-s4-check --config-path temp/s4-login/cli.toml
+& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/run-fork.py fork/capsule-store/results-checked-session-round3.json --server http://127.0.0.1:3299 --prefix capsuleer-s4-check --config-path temp/s4-login/cli.toml
 ```
 
 The CLI defaults to `E:/Fork/releases/v2.7.0-caphost-build94-r1/bin/spacetimedb-cli.exe`;

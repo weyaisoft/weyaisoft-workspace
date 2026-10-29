@@ -23,8 +23,11 @@ def command(args, **kwargs):
                           text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=True, **kwargs)
 
 
-def digest(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def digest(path, normalize=False):
+    contents = Path(path).read_bytes()
+    if normalize:
+        contents = contents.replace(b'\r\n', b'\n')
+    return hashlib.sha256(contents).hexdigest()
 
 
 def save(path, data):
@@ -166,6 +169,8 @@ def main():
         'rustc': command(['rustc', '-Vv']).stdout.strip(),
         'module_bytes': wasm.stat().st_size, 'module_sha256': digest(wasm), 'harness_sha256': digest(executable),
         'source_sha256': {p.relative_to(ROOT).as_posix(): digest(p) for p in sources},
+        'source_normalization': 'Replace CRLF with LF; preserve every other byte.',
+        'source_normalized_sha256': {p.relative_to(ROOT).as_posix(): digest(p, normalize=True) for p in sources},
         'method': 'Fresh native process and tables per observation, with a primed checked session outside timing. '
                   'Warm calls reuse that session; restart controls discard only the in-memory session before timing. '
                   'Checkpoint serialization and its atomic table write run after the accepted call, as the '
@@ -203,6 +208,10 @@ def main():
                 data['native'].append(row)
                 save(path, data)
                 print(json.dumps({k: row[k] for k in ('size', 'kind', 'mode', 'wall_seconds')}), flush=True)
+        for source in sources:
+            name = source.relative_to(ROOT).as_posix()
+            if digest(source, normalize=True) != data['source_normalized_sha256'][name]:
+                raise RuntimeError(f'Source changed during measurements: {name}')
         data['native_complete'] = True
         data['native_summary'] = [
             {'size': size, 'kind': kind,

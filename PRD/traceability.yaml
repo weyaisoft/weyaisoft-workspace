@@ -71959,7 +71959,8 @@ files:
 - path: fork/capsule-store/measure.py
   role: implementation
   mode: inline
-  reason: S4 native call timing, per-phase heap and sampled RSS with retained observations.
+  reason: S4 native call timing, per-phase heap and sampled RSS with retained observations. Ticket 721
+    round 3 records CRLF-normalized source hashes and refuses completion if measured sources change.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72327,6 +72328,85 @@ files:
     reviewed_revision: 4
     review_note: Ticket 721 - retain the reproduction evidence for the lead's host probe.
   reviewed_sha256: 08eede290e8e1f4093fada6b9f08177abcf7c7f40e5f7b76da812e481524a051
+- path: fork/capsule-store/results-checked-session-round3.json
+  role: support
+  mode: generated
+  reason: Ticket 721 round 3 interrupted warm and restart matrix on the integrated source, bound to raw
+    and CRLF-normalized source hashes; seven observations retained pending a complete retry.
+  generated_from:
+  - fork/capsule-store/measure.py
+  - fork/capsule-store/tests/spike.rs
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/native.rs
+  - fork/capsule-store/Cargo.lock
+  - crates/capsule-compiler/src/checkpoint.rs
+  - crates/capsule-compiler/src/resolve.rs
+  - crates/capsule-compiler/src/incremental.rs
+  - crates/capsule-compiler/src/text.rs
+  - crates/capsule-compiler/src/confidentiality.rs
+  - tools/worldgen/generate.mjs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 721 round 3 - retain measurements bound to the integrated source.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 721 round 3 - compare every measured report with the compiler reference.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 721 round 3 - measure accepted commits and refusals with warm and restored state.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 721 round 3 - measure foreground writes separately from scheduled checkpoint persistence.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 721 round 3 - retain reproducible evidence for the lead's host probe.
+  reviewed_sha256: null
 - path: fork/capsule-store/results-checked-session.json
   role: support
   mode: generated

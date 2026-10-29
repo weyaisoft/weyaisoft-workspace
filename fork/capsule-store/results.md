@@ -254,7 +254,7 @@ commit/refusal invariants passed. Warm medians are from three runs; each restart
 This completed raw file retains that revision's observations. Native times, requested heap and sampled RSS remain
 observations of the native harness, not Fork fuel or Wasm linear-memory measurements.
 
-### Round 2: retain the source-document index
+### Earlier evidence: round 2, retaining the source-document index
 
 Review found that advance still recreated the source-name index on every call. That made a single replacement
 allocate in proportion to the number of standalone source documents, even though the packaged-world target
@@ -293,3 +293,30 @@ For the warm accepted 50,000-capsule calls, checkpoint persistence after commit 
 Requested live heap peaked at 2,224,683,137 bytes; sampled RSS ranged from 2,693,140,480 to 2,694,627,328 bytes.
 Use this round's completed raw file for the lead's host probe. These native measurements establish neither
 Wasm linear-memory use nor Fork reducer fuel compliance.
+
+### Round 3: integrated source, interrupted before completion
+
+The supervisor supplied integrated head `8699d1b14599d0c9bd2f11756898f7ca27135a7b`, whose parents are
+the reviewed `de75a437863fa7922f1a6684fe36583b76e14ae7` and main
+`3fc7828f9918692f408892a93294adc7478d321a`. There are no unresolved conflicts, and the store and compiler
+advance implementation files are unchanged from the reviewed parent.
+
+The [round 3 record](results-checked-session-round3.json), started at `2026-10-29T11:38:32Z`, retains seven
+observations before a supervisor restart stopped the run. It is explicitly marked `native_complete: false`.
+The three 50,000-capsule warm accepted calls took 0.2178723, 0.2257085 and 0.2552019 seconds; their median
+is **0.2257085 seconds**, below the 0.5-second target. The accepted restart control took 5.4565583 seconds.
+The three warm refused calls took 1.1491983, 1.3006051 and 0.9667299 seconds. Each saved observation passed
+the harness's report and transaction checks. The refused restart control and both smaller worlds remain
+unmeasured in this attempt. Preserve this partial evidence and use a new filename for a complete retry.
+
+The driver now records raw source hashes and `source_normalized_sha256`, replacing CRLF with LF while
+preserving every other byte. It rechecks normalized hashes before marking a matrix complete. A small
+local check confirmed that line endings compare equal and content changes remain distinct. The full
+post-run source audit did not run because the matrix was interrupted.
+
+Before interruption, the store's six ordinary tests passed (two measurement/export tests ignored), and
+the offline release Wasm build passed. The artifact is 4,085,426 bytes, SHA-256
+`3c897c30b78758fd8ab39a5f0f9c90c7f2729ce4774fd16339505ddb1517b276`.
+The root Cargo suite and differential, Python suite, trace hash refresh and traceability validation remain
+pending for this integrated attempt. The live Fork probe remains a lead-only open acceptance item;
+these native observations establish neither Wasm memory use nor reducer fuel compliance.
