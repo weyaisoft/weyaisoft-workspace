@@ -11051,7 +11051,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: 29613ce18bca401781bbe9f9745a9341181494881c2f1d4b79b87991dbb31e55
+  reviewed_sha256: bf96912e1ca97b5565a136738c3bb40cb1bfb41e5ae61e3deed68a694494730a
 - path: app/index.html
   role: implementation
   mode: inline
@@ -12259,7 +12259,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: c9c90868d67482949785c0dcfb5f5e1bc6f32f466bfbaebff0a41525d6e4719a
+  reviewed_sha256: a90880675a78613236320b4503d86616dab83d583864b7bfb4573fa533232ce2
 - path: app/screenshots/forms-1440x900.png
   role: test
   mode: generated
@@ -13905,7 +13905,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: 58dd0b6f4853bb40c0f45bbc24b5382359c72a91451d98e58dd5341e9731c7d3
+  reviewed_sha256: cab9bf17b2bf2b485440b7fef04224f3ee00091fe579f2bfd41ba8a503fb8461
 - path: app/src/help.test.tsx
   role: test
   mode: inline
@@ -14024,7 +14024,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: c15403cac0e3dd3177e5b70382a2aec3a9f97a7c59f236583306f83d6f788ec0
+  reviewed_sha256: 68b2fe2f0394a811ea74b7512a0dbe1eaefd9f49ac0a11e3e63abc52e4d50566
 - path: app/src/help.tsx
   role: implementation
   mode: inline
@@ -14139,7 +14139,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: b46a1d12801d0b3a6798080d5a4f5924e94ffc9a3b8d3f99ca1f1627d0af1cd7
+  reviewed_sha256: 20abea3d44f274ac79d60f714acd63808db8c1c91ca1c5163c4ba7f00c2c9c3a
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -69964,7 +69964,8 @@ files:
     shifted positions after deletion; cold initialization and restore still rebuild ephemeral indexes
     once. Round 4 exposes indexed source positions for collision preflight without scanning the world.
     Round 5 builds mutation identities from document structure and updates only touched or shifted members.
-    Ticket 852 registers the shared contrast module.
+    Ticket 852 registers the shared contrast module. Ticket 918 includes text readers in dependency closure
+    before recomputing semantic provenance.
   references:
   - id: ARC-0011
     reviewed_revision: 3
@@ -70160,7 +70161,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 926e61e796afba127c3c0e5d7fecb5a4d8c2572be82de58b83b7cfcaca0143af
+  reviewed_sha256: 6a2860981d5bbb0dc4ebec8f4b676b4dddc085a4a56055a4da389a5978e3f763
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -72207,6 +72208,8 @@ files:
     and edits after source positions shift. Round 4 refuses duplicate packages before a replacement and
     preserves session bytes on generated capsule/text source-name collisions. Round 5 covers alias-shaped
     names in both input orders, member deletion and slot shifts, independent rebuilds and byte-equal restores.
+    Ticket 918 compares text-only and mixed semantic/text edits of a single-secret relay with full reports
+    and verifies that trials preserve the held state.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72320,7 +72323,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 22e82bfba00d7bf2b0bf4db4a928dc92cb476a3bb5e28124822a09665c380781
+  reviewed_sha256: 8010003244c305e23f78abc2e0faf3f218b6c544211bf1c31c9b9822e3b64122
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -73179,7 +73182,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - each program op's results, with unknown and error carried through.
-  reviewed_sha256: a58bf2c5db0fa8e9d42fc65ee3713ef3ff21a8f59d4690872f02874612562240
+  reviewed_sha256: null
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
@@ -73684,7 +73687,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: c84ab06ee6f64885c470d569ab695950cac9e23e1d0f6cb21f4cb2a0ababd8e2
+  reviewed_sha256: null
 - path: crates/capsule-runtime/tests/memory.rs
   role: test
   mode: inline
