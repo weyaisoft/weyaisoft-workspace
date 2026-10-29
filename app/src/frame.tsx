@@ -21,6 +21,7 @@ export interface Frame {
   thickness: Record<string, number>; resize: (bar: string, px: number) => void
   // The bar whose opener just got focus back from a close; its next focus event must not reopen it.
   quiet: { current?: string }
+  close: { current: Record<string, () => void> }
 }
 export const FrameContext = createContext<Frame | undefined>(undefined)
 export function useFrame(): Frame {
@@ -39,6 +40,7 @@ export function useFrameState(root: string, pages: string[], pageId?: string): F
   const [docked, setDocked] = useState<Record<string, string>>({})
   const [thickness, setThickness] = useState<Record<string, number>>({})
   const quiet = useRef<string>()
+  const close = useRef<Record<string, () => void>>({})
   useEffect(() => {
     const measure = () => setPhone(window.innerWidth < phoneWidth)
     window.addEventListener('resize', measure)
@@ -53,7 +55,7 @@ export function useFrameState(root: string, pages: string[], pageId?: string): F
     choosePage: next => setChosen({ from: pageId, page: next }),
     open, setOpen,
     docked, chooseDocked: (dock, child) => setDocked(previous => ({ ...previous, [dock]: child })),
-    thickness, resize: (bar, px) => setThickness(previous => ({ ...previous, [bar]: px })), quiet }
+    thickness, resize: (bar, px) => setThickness(previous => ({ ...previous, [bar]: px })), quiet, close }
 }
 // Takes the quiet mark for this bar, if it is set: the focus event was the one a close gave back to the opener.
 const hushed = (frame: Frame, id: string) => {
@@ -165,8 +167,9 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
     'data-state': open ? 'open' : 'closed', 'data-show': bar.show, 'data-push': bar.push }
   if (bar.show === 'always') return props
   if (bar.opens === 'manual') {
-    props.onClick = clicked(() => frame.setOpen(id, !open))
-    props.onKeyDown = pressed(() => frame.setOpen(id, !open))
+    const toggle = () => { if (open) frame.close.current[id]?.(); else frame.setOpen(id, true) }
+    props.onClick = clicked(toggle)
+    props.onKeyDown = pressed(toggle)
   } else props.onFocus = unconsumed(event => { if (!(event.target === event.currentTarget && hushed(frame, id))) frame.setOpen(id, true) })
   // Every way of closing it (pointer leaving, focus leaving, Escape, the keymap's close action) is the slot's shut().
   return props
@@ -198,6 +201,7 @@ export function BarSlot({ image, id, form, label, children }: { image: AppImage;
       setOpen(id, false)
       return true
     }
+    frame.close.current[id] = shut
     const enter = unconsumed(() => setOpen(id, true)), leave = unconsumed(() => shut())
     const key = unconsumed((event: KeyboardEvent) => { if (event.key === 'Escape' && shut()) event.preventDefault() })
     // The keymap's close action, raised by keys.ts for the key it consumed.
@@ -219,11 +223,12 @@ export function BarSlot({ image, id, form, label, children }: { image: AppImage;
     element.addEventListener('focusout', out)
     window.addEventListener('blur', away)
     return () => {
+      delete frame.close.current[id]
       element.removeEventListener('pointerenter', enter); element.removeEventListener('pointerleave', leave)
       element.removeEventListener('keydown', key); element.removeEventListener('capsule-dispatch', dispatched)
       element.removeEventListener('focusout', out); window.removeEventListener('blur', away)
     }
-  }, [id, show, closed, opens, setOpen])
+  }, [id, show, closed, opens, setOpen, frame.close])
   // After the bar opens from its zone, focus moves into it; after a close that held focus, back to its opener.
   useEffect(() => {
     const want = refocus.current, element = slot.current
