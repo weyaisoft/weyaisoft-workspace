@@ -62,7 +62,7 @@ snapshots and queues, complete budgets, traces/logs and lasting writes remain.
 | Whole-field gating | `app/README.md:37-41` says live values are not connected; half-arrived subscription values cannot yet be tested. | Not met |
 | Revision-keyed rendering | `app/README.md:5,37`; no live revision-keyed subscription renderer was demonstrated. | Not met |
 | Drag and drop | `app/README.md:41` leaves drag and drop for later. Bar resize is a separate implemented interaction. | Not met |
-| Resize | `app/frame-browser.test.mjs:145` and App suite: drag and clamp tests passed on four edges. | Met for tested bars |
+| Resize | `app/frame-browser.test.mjs:118` and App suite: drag and clamp tests passed on four edges. | Met for tested bars |
 | Focus and keyboard routing | `app/src/keys.test.tsx` and `app/frame-browser.test.mjs:321,350`; App passed tests; Screen exercised keyboard traversal. | Met for tested bindings |
 | Menus | `app/README.md:41` leaves menu mechanics for later. | Not met |
 | Pop-outs | `app/README.md:104` leaves opening as a pop-out for later. | Not met |
