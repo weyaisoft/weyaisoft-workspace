@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 25
+revision: 26
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -412,12 +412,12 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0009
-  revision: 4
+  revision: 5
   kind: product_delivery
   title: Emit the app image and source map
   description: Add the compiler's emit phase - the app image of ARC-0011 as canonical JSON with its source map,
     catalogue and schema versions - and the image's own schema.
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0010
@@ -457,7 +457,15 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 4
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 5
+    summary: Ticket 823 audited emission, canonical images, source maps and version bindings, with capability lists handed to IMP-0026.
+  evidence:
+  - path: crates/capsule-compiler/tests/app_image.rs
+    check: cargo test --offline
+    result: pass
+  - path: capsuleer-schemas/app-image.test.mjs
+    check: node capsuleer-schemas/app-image.test.mjs
+    result: pass
 - id: IMP-0010
   revision: 4
   kind: product_delivery
@@ -562,8 +570,8 @@ items:
     review_note: Reviewed REQ-0040 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0009
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0009 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0009 revision 5 (2026-10-29) - emission is implemented with audit evidence; this item's contract is unchanged.
   - id: REQ-0008
     relation: implements
     reviewed_revision: 1
@@ -1264,8 +1272,8 @@ items:
     review_note: Reviewed IMP-0007 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0009
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0009 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed IMP-0009 revision 5 (2026-10-29) - emission is implemented with audit evidence; this item's contract is unchanged.
   - id: REQ-0007
     relation: verifies
     reviewed_revision: 2
@@ -1343,12 +1351,12 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0009
-  revision: 4
+  revision: 5
   kind: acceptance_test
   title: Every op, port, type and schema can be looked up
   description: Tests show every op the capsule schema allows has its ports in the catalogue, the compiler refuses an
     unlisted port and suggests the nearest, and the schema index lists every file in capsuleer-schemas/schemas.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0010
@@ -1381,7 +1389,15 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 4
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 5
+    summary: Ticket 823 verified catalogue op coverage, unknown-port suggestions and schema-index coverage against executed checks.
+  evidence:
+  - path: capsuleer-schemas/validate.mjs
+    check: node capsuleer-schemas/validate.mjs
+    result: pass
+  - path: crates/capsule-compiler/tests/differential.rs
+    check: cargo test --offline
+    result: pass
 - id: TST-0010
   revision: 5
   kind: acceptance_test
@@ -2091,8 +2107,8 @@ items:
     review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0009
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed TST-0009 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 5
+    review_note: Reviewed TST-0009 revision 5 (2026-10-29) - lookup checks are verified with audit evidence; this item's acceptance scope is unchanged.
   - id: TST-0010
     relation: depends_on
     reviewed_revision: 5
