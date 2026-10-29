@@ -7939,7 +7939,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Reviewed ARC-0015 revision 6 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here. needed here.
+      needed here.
   - id: ARC-0016
     reviewed_revision: 3
     review_note: Reviewed ARC-0016 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
@@ -8039,7 +8039,7 @@ files:
   - id: ARC-0020
     reviewed_revision: 3
     review_note: Reviewed ARC-0020 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0033
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -8707,7 +8707,7 @@ files:
   - id: IMP-0008
     reviewed_revision: 4
     review_note: Reviewed IMP-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: IMP-0009
     reviewed_revision: 5
     review_note: Ticket 823 reviewed revision 5 - emission status and evidence changed; the image contract
@@ -8715,7 +8715,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Reviewed IMP-0010 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Reviewed IMP-0011 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -8723,42 +8723,42 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Reviewed IMP-0012 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: IMP-0013
     reviewed_revision: 5
     review_note: Reviewed IMP-0013 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. Revision 5 records status and evidence; the mapped coverage is unchanged.
+      needed here. Revision 5 records status and evidence; the mapped coverage is unchanged.
   - id: IMP-0014
     reviewed_revision: 5
     review_note: Reviewed IMP-0014 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here.
+      needed here.
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Reviewed IMP-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here.
+      needed here.
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Reviewed IMP-0016 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Reviewed IMP-0017 revision 6; this document carries it.
   - id: IMP-0018
     reviewed_revision: 5
     review_note: Reviewed IMP-0018 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here.
+      needed here.
   - id: IMP-0019
     reviewed_revision: 5
     review_note: Reviewed IMP-0019 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here.
+      needed here.
   - id: IMP-0020
     reviewed_revision: 5
     review_note: Reviewed IMP-0020 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here.
+      needed here.
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Reviewed IMP-0021 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0007
     reviewed_revision: 4
     review_note: Reviewed TST-0007 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -8774,42 +8774,42 @@ files:
   - id: TST-0010
     reviewed_revision: 5
     review_note: Reviewed TST-0010 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. Revision 5 records status and evidence; the mapped coverage is unchanged.
+      needed here. Revision 5 records status and evidence; the mapped coverage is unchanged.
   - id: TST-0011
     reviewed_revision: 5
     review_note: Reviewed TST-0011 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. Revision 5 records status and evidence; the mapped coverage is unchanged.
+      needed here. Revision 5 records status and evidence; the mapped coverage is unchanged.
   - id: TST-0012
     reviewed_revision: 5
     review_note: Reviewed TST-0012 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0013
     reviewed_revision: 5
     review_note: Reviewed TST-0013 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0014
     reviewed_revision: 6
     review_note: Reviewed TST-0014 revision 6; this document carries it.
   - id: TST-0015
     reviewed_revision: 5
     review_note: Reviewed TST-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0016
     reviewed_revision: 5
     review_note: Reviewed TST-0016 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0017
     reviewed_revision: 5
     review_note: Reviewed TST-0017 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Reviewed TST-0018 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0019
     reviewed_revision: 5
     review_note: Reviewed TST-0019 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0020
     reviewed_revision: 4
     review_note: Reviewed TST-0020 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -8817,7 +8817,7 @@ files:
   - id: TST-0021
     reviewed_revision: 9
     review_note: Reviewed TST-0021 revision 9 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Origin or requirement of an item added for the CAS plan; reviewed at revision 1.
@@ -8927,7 +8927,7 @@ files:
   - id: IMP-0023
     reviewed_revision: 4
     review_note: Reviewed IMP-0023 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0031
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -8941,7 +8941,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0024
     reviewed_revision: 4
     review_note: Reviewed TST-0024 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -8949,15 +8949,15 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: TST-0027
     reviewed_revision: 4
     review_note: Reviewed TST-0027 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0032
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -8967,21 +8967,21 @@ files:
   - id: IMP-0024
     reviewed_revision: 3
     review_note: Reviewed IMP-0024 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: REQ-0043
     reviewed_revision: 2
     review_note: Reviewed REQ-0043 revision 2; this document carries it.
   - id: TST-0028
     reviewed_revision: 3
     review_note: Reviewed TST-0028 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0034
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: IMP-0025
     reviewed_revision: 3
     review_note: Reviewed IMP-0025 revision 3 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: REQ-0044
     reviewed_revision: 2
     review_note: Reviewed REQ-0044 revision 2; this document carries it.
@@ -9020,11 +9020,11 @@ files:
   - id: TST-0032
     reviewed_revision: 5
     review_note: Reviewed TST-0032 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here.
+      needed here.
   - id: TST-0033
     reviewed_revision: 5
     review_note: Reviewed TST-0033 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here.
+      needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -9077,7 +9077,7 @@ files:
   - id: IMP-0027
     reviewed_revision: 4
     review_note: Reviewed IMP-0027 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
@@ -15533,7 +15533,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
@@ -16956,11 +16956,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -20927,11 +20927,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -21083,11 +21083,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -21224,11 +21224,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -21354,11 +21354,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -21484,11 +21484,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -21702,7 +21702,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -21833,7 +21833,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -21964,7 +21964,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -22095,7 +22095,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -22226,7 +22226,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -22357,7 +22357,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -22488,7 +22488,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -22619,7 +22619,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -22750,7 +22750,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -22881,7 +22881,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -23012,7 +23012,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -23143,7 +23143,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -23274,7 +23274,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -23412,7 +23412,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -23543,7 +23543,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -23674,7 +23674,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -23805,7 +23805,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -23936,7 +23936,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -24067,7 +24067,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -24198,7 +24198,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -24329,7 +24329,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -24460,7 +24460,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -24591,7 +24591,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -24722,7 +24722,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -24853,7 +24853,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -24984,7 +24984,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -25122,7 +25122,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -25253,7 +25253,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -25384,7 +25384,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -25515,7 +25515,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -25656,7 +25656,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: ARC-0012
     reviewed_revision: 3
     review_note: Reviewed ARC-0012 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
@@ -25717,7 +25717,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
@@ -25843,11 +25843,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here. count.
+      needed here. the record in line with this file; no change needed here. count.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -26125,11 +26125,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -26266,11 +26266,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -38091,11 +38091,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -45378,11 +45378,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -49199,11 +49199,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -50016,11 +50016,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -56084,11 +56084,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -57056,11 +57056,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -57212,11 +57212,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -57737,11 +57737,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -58623,7 +58623,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -58763,7 +58763,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Reviewed REQ-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
@@ -59127,11 +59127,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -59943,11 +59943,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -61669,11 +61669,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of ARC-0012; reviewed
@@ -61994,7 +61994,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0023; reviewed against
@@ -62145,11 +62145,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0009; reviewed
@@ -64049,7 +64049,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -64232,11 +64232,11 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here.
+      needed here. the record in line with this file; no change needed here.
   - id: TST-0026
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here. the record in line with this file; no change needed here. look up.
+      needed here. the record in line with this file; no change needed here. look up.
   - id: TST-0008
     reviewed_revision: 4
     review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -65646,7 +65646,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. needed here.
+      needed here.
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
@@ -78726,6 +78726,27 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: cb22d07d4bdd223ab73eef7091ccce09fe700a67ad994a731245b301d943be98
+- path: scripts/tests/test_trace_review_notes.py
+  role: test
+  mode: inline
+  reason: Checks trace map review notes for repeated text.
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Checks the records workflow for repeated review text.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Checks traceability records for repeated review text.
+  - id: BRN-0004
+    reviewed_revision: 1
+    review_note: Checks the records workflow for repeated review text.
+  - id: REQ-0004
+    reviewed_revision: 1
+    review_note: Checks trace map review notes for repeated text.
+  - id: TST-0004
+    reviewed_revision: 3
+    review_note: Checks review notes in the trace map.
+  reviewed_sha256: a69e2e5b16cfebb42732662a9c5ff4dba47cd6ed21369e1d77e2348ddcedf512
 - path: scripts/tests/test_traceability.py
   role: test
   mode: inline
