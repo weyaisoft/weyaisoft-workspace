@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 23
+revision: 24
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -3020,8 +3020,8 @@ items:
     review_note: Fills the matrix's action columns.
   - id: IMP-0028
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0028 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0028 revision 4 (2026-10-29) - status moved to implemented with evidence; action columns remain here.
   - id: ARC-0023
     relation: implements
     reviewed_revision: 2
@@ -3293,14 +3293,14 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0028
-  revision: 3
+  revision: 4
   kind: product_delivery
   title: Generate the capability matrix and its dead-end report
   description: Generate the three views and the dead-end report from capsuleer-schemas with the schema checker,
     add a check that the committed matrix matches what the schemas produce, leaving the action columns to
     IMP-0026, which fills them from the capability lists. The compiler takes over generation with the rest of
     the checker (IMP-0008), and the app map shows it (IMP-0021).
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0010
@@ -3345,7 +3345,15 @@ items:
     summary: The action columns are filled by the semantic commands delivery, which depends on this (Codex on PR 41).
   - revision: 3
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 4
+    summary: Audit the generated matrix, report and documented handovers against the checked code.
+  evidence:
+  - path: capsuleer-schemas/matrix.test.mjs
+    check: node capsuleer-schemas/matrix.test.mjs
+    result: pass
+  - path: crates/capsule-compiler/tests/matrix.rs
+    check: cargo test --offline -p capsule-compiler --test matrix
+    result: pass
 - id: TST-0035
   revision: 3
   kind: acceptance_test
@@ -3391,8 +3399,8 @@ items:
     review_note: Reviewed REQ-0050 revision 2 in the plan audit; no further change needed here.
   - id: IMP-0028
     relation: depends_on
-    reviewed_revision: 3
-    review_note: Reviewed IMP-0028 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 4
+    review_note: Reviewed IMP-0028 revision 4 (2026-10-29) - status moved to implemented with evidence; acceptance scope is unchanged.
   - id: IMP-0026
     relation: depends_on
     reviewed_revision: 5
