@@ -10607,7 +10607,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: b38e23e1ae85989a055e95f40b81848f6e4999edaead8ea84cacd4f7f16570db
+  reviewed_sha256: 75def9111c46cd1de1c7c5c6f4d857ff51a79c383b7688fa4c420a36ee2076b2
 - path: app/index.html
   role: implementation
   mode: inline
@@ -11574,7 +11574,7 @@ files:
   - app/src/renderers.tsx
   - app/src/image.ts
   - app/src/style.css
-  reviewed_sha256: 2ae35a05c4b8eca68555a5292f05b34a0f5ff6cb84fd635df6b2bd7e9f00d5ce
+  reviewed_sha256: 4f0681ffe38e41f5897b2af38a9c64c8be1809d56ac3d9a0afc75ec3600ed327
 - path: app/screenshots/forms-1440x900.png
   role: test
   mode: generated
@@ -14337,7 +14337,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
-  reviewed_sha256: b10f3b83fc6e765b34755b31273dd3c265955119bdc5b8857516a3c224fa282d
+  reviewed_sha256: 2182134cb1867faf1a77fed6ead127912eccdee2c9ada0ce4fc3d07b98760c62
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
