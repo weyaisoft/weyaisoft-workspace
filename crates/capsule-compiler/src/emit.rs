@@ -1,3 +1,4 @@
+// trace: BRN-0008 BRN-0009 BRN-0020 BRN-0039 REQ-0008 REQ-0009 REQ-0015 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022
 // trace: BRN-0025 REQ-0024 ARC-0011 IMP-0009 TST-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 REQ-0023
 // trace: ARC-0009 ARC-0012 BRN-0023
 //! The app image is derived from one checked snapshot; no runtime settings cache or secret values are stored here.
@@ -550,6 +551,11 @@ fn build_inner(
             .cloned()
             .unwrap_or_else(|| source("type", tid, ""));
         let mut out = json!({"declaration":c,"renderer":t["renderer"],"text":expanded_text(w,c,&mut BTreeSet::new())?,"ports":[],"settings":{},"capabilities":[],"source":source("capsule",id,"")});
+        let op = w.op(c);
+        out["execution"] = if op.is_null() { Value::Null } else {
+            let src = if c["logic"]["op"].is_object() { source("capsule", id, "/logic/op") } else { below(&type_src, "/logic") };
+            json!({"op": op, "source": src})
+        };
         if let Some(home) = c["home"]["capsule"].as_str() {
             let mut p = pin(w, home)?;
             p["host"] = c["home"]["host"].clone();

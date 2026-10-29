@@ -88,9 +88,10 @@
     "Capsule": {
       "description": "One capsule: its declaration exactly as written, which the capsule schema itself checks, so every field a schema step adds is carried with no change here; beside it the compiled forms ARC-0011 requires - pinned home and family, expanded text, resolved ports, setting layers, capabilities and its source. Programs, scripts and machines are compiled in their own sections. DeclarationFields says how each capsule field is carried.",
       "type": "object", "additionalProperties": false,
-      "required": ["declaration", "renderer", "text", "ports", "settings", "capabilities", "source"],
+      "required": ["declaration", "execution", "renderer", "text", "ports", "settings", "capabilities", "source"],
       "properties": {
         "declaration": { "description": "The capsule as written at the revision the image was built from. References inside it resolve through the compiled forms and pins, never by its bare ids.", "$ref": "urn:capsuleer:capsule:1" },
+        "execution": { "$ref": "#/$defs/Execution" },
         "renderer": { "description": "The catalogue renderer id that draws it, from its type. The renderer binds to exactly this id (REQ-0023).", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
         "home": {
           "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "host"],
@@ -126,6 +127,14 @@
         "source": { "$ref": "#/$defs/Source" }
       }
     },
+    "Execution": {
+      "description": "The effective operation and its execution limits, resolved from the capsule's own logic.op or its type's logic. Null for a capsule with no operation. The source names the authored op or the type's logic object, including inherited max_effects; the declaration is preserved unchanged.",
+      "oneOf": [
+        { "type": "null" },
+        { "type": "object", "additionalProperties": false, "required": ["op", "source"],
+          "properties": { "op": { "$ref": "urn:capsuleer:capsule:1#/$defs/Op" }, "source": { "$ref": "#/$defs/Source" } } }
+      ]
+    },
     "ResidualReferences": {
       "description": "Where a declaration names a capsule outside the fields compiled with pins (home, family, wires, verdict, finally, flow, machine), and so where capsules.*.pins must pin it. op_params mirrors the references validate.mjs counts when it refuses deleting a capsule still in use: a parameter of the declared logic op, for those ops, and for trigger only when on is button or change. binding_kinds: a binding whose source kind names a capsule. typed: a value read by its value type - each setting value by the setting's value type, each state field's default by its value_type, logic.op.value by logic.op.value_type - names a capsule where the type is a ref to capsule, a menu's link item (kind menu), a keymap target's capsule or menu, or - in a keymap target that sets a setting - wherever the value it sets names one, read by that setting's own value type. The const is the table; app-image.test.mjs checks it against validate.mjs.",
       "const": {
@@ -160,7 +169,7 @@
         "secret": { "description": "As declared; confidentiality remains attached to the capsule and its values." },
         "trace": { "description": "As declared; the recorded run retains its snapshot target, access provenance and secret-use markers." },
         "test": { "description": "As declared; fixed inputs, expected results and stub effect declarations remain isolated test data." },
-        "logic": { "description": "As declared; capsule references inside it are pinned in capsules.*.pins." },
+        "logic": { "description": "As declared; execution carries the effective op and inherited execution limits with their source. Capsule references inside the declaration are pinned in capsules.*.pins." },
         "machine": { "description": "As declared; compiled to machines, with pinned actions and guards and sourced states and transitions." },
         "wires": { "description": "As declared; compiled to the wires of programs, scripts or machines, pinned and sourced." },
         "verdict": { "description": "As declared; compiled to programs.*.verdict, pinned." },
