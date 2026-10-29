@@ -625,7 +625,10 @@ fn build_inner(
             let pol = policy(t, key);
             let own = c["values"].get(key);
             let td = t["defaults"].get(key);
-            if pol == "on" && own.is_none() && td.is_none() {
+            // Only the built-in catalogue ships with readers. Package defaults
+            // need their layers even when the type and capsule supply no value.
+            let package = setting_sources.get(key).is_some_and(|src| src.get("package").is_some());
+            if pol == "on" && own.is_none() && td.is_none() && !package {
                 continue;
             }
             let ds = setting_sources.get(key).cloned().ok_or_else(|| {

@@ -1,5 +1,41 @@
 // trace: BRN-0025 REQ-0024 ARC-0011 IMP-0009 TST-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 REQ-0023
+// trace: BRN-0023 ARC-0012 REQ-0026 TST-0009
 use std::{fs, path::Path, process::Command};
+
+#[test]
+fn package_setting_defaults_are_carried_without_type_or_own_values() {
+    let image: serde_json::Value = serde_json::from_slice(
+        &capsule_compiler::emit(&capsule_compiler::Options::default()).unwrap()).unwrap();
+    let path = "/capsules/observability.program.setting/settings/content.observability.confidential";
+    let setting = image.pointer(path).unwrap_or_else(|| panic!("emitted image is missing {path}"));
+    assert_eq!(setting["policy"], "on");
+    assert_eq!(setting["layers"]["catalogue_default"]["value"], false);
+    assert_eq!(setting["layers"]["catalogue_default"]["source"], serde_json::json!({
+        "package":"observability", "path":"/settings/content.observability.confidential/default"}));
+    assert_eq!(setting["layers"]["type_default"]["empty"], true);
+    assert_eq!(setting["layers"]["own"]["empty"], true);
+    assert_eq!(setting["layers"]["shared"]["store"], "shared");
+    assert_eq!(setting["layers"]["personal"]["closed"], "scope");
+    // A package setting is available to every capsule, including future bindings;
+    // a plain core setting still resolves from the shipped catalogue.
+    for (id, capsule) in image["capsules"].as_object().unwrap() {
+        assert!(capsule["settings"].get("content.observability.confidential").is_some(), "{id}");
+    }
+    assert!(image["capsules"]["observability.program.setting"]["settings"].get("appearance.show_title").is_none());
+
+    let package = serde_json::json!({"schema":"capsuleer/package@1","name":"emitprobe","version":"1.0.0",
+        "publisher":"Emission regression","requires":{"schema_versions":{},"renderers":[]},
+        "settings":[{"id":"content.emitprobe.enabled","group":"content","value_type":{"kind":"bool"},
+            "default":true,"scopes":["personal"],"since":1,
+            "label_key":"setting.observability.confidential.label","help_key":"setting.observability.confidential.help"}]}).to_string();
+    let mut session = capsule_compiler::Session::new(&capsule_compiler::Options::default());
+    let image: serde_json::Value = serde_json::from_slice(&session.emit_documents(&[("another-package",&package)],0).unwrap()).unwrap();
+    let setting = &image["capsules"]["observability.program.setting"]["settings"]["content.emitprobe.enabled"];
+    assert_eq!(setting["layers"]["catalogue_default"], serde_json::json!({"value":true,
+        "source":{"package":"emitprobe","path":"/settings/content.emitprobe.enabled/default"}}));
+    assert_eq!(setting["layers"]["personal"]["store"], "personal");
+}
+
 #[test]
 fn refused_emission_preserves_output() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");

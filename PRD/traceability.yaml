@@ -10118,7 +10118,8 @@ files:
 - path: app/cas-image.json
   role: support
   mode: generated
-  reason: Unedited capc output for the checked CAS frame and the compiler baseline.
+  reason: Ticket 1051 - unedited capc output with package setting defaults. Regeneration also includes
+    the baseline contrast.edges fixture absent from the prior CAS snapshot.
   references:
   - id: REQ-0024
     reviewed_revision: 3
@@ -10304,6 +10305,7 @@ files:
   - capsuleer-schemas/examples/valid/change-set-script.json
   - capsuleer-schemas/examples/valid/change-set-title.json
   - capsuleer-schemas/examples/valid/change-set-trace-snapshot.json
+  - capsuleer-schemas/examples/valid/contrast-edges.json
   - capsuleer-schemas/examples/valid/data-value-types.json
   - capsuleer-schemas/examples/valid/error-handling.json
   - capsuleer-schemas/examples/valid/keymap-tables.json
@@ -10396,12 +10398,12 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 2a8c989dc8c118c5b6115f2f748d3ae5932442782261fb3bf8e5663598a29636
+  reviewed_sha256: 1c76723ca7ea219d1242cdd058baf021d61e678c5da4d49d4897794488430382
 - path: app/demo-image.json
   role: support
   mode: generated
-  reason: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate
-    app.
+  reason: Ticket 1051 - unedited default capc output retains package setting defaults and scopes; existing
+    image fields and declarations are unchanged.
   references:
   - id: REQ-0024
     reviewed_revision: 3
@@ -10568,6 +10570,7 @@ files:
   - capsuleer-schemas/examples/valid/change-set-script.json
   - capsuleer-schemas/examples/valid/change-set-title.json
   - capsuleer-schemas/examples/valid/change-set-trace-snapshot.json
+  - capsuleer-schemas/examples/valid/contrast-edges.json
   - capsuleer-schemas/examples/valid/data-value-types.json
   - capsuleer-schemas/examples/valid/error-handling.json
   - capsuleer-schemas/examples/valid/keymap-tables.json
@@ -10637,7 +10640,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 2b18c3c8a240245cbb47d5118f01bc9e1ca77125feb9e1b3e11f43c776df6988
+  reviewed_sha256: 9792a7efa59488b1f829857d614fc849a1ac9985d7d950cbbeb2504e8ed9b1c5
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -68867,7 +68870,8 @@ files:
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
-  reason: Ticket 395 - use a cache scoped to the finished image's schema check without changing its contents.
+  reason: Ticket 1051 - retain package setting defaults and scope layers that readers cannot recover from
+    their shipped catalogue; keep sparse built-in settings and the finished-image schema cache.
   references:
   - id: BRN-0023
     reviewed_revision: 1
@@ -69027,7 +69031,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: d78dba95b89eaacda1ca56e2281bdad87c43451c6506b93a27c31aea6118f550
+  reviewed_sha256: 6563d1ab1628d5522d7fc9090975bb1ff357b7fcb3f02c7a7c04e9e2236b58f2
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -72093,7 +72097,8 @@ files:
 - path: crates/capsule-compiler/tests/emit.rs
   role: test
   mode: inline
-  reason: Ticket 355 - verify the emit CLI refuses without creating or replacing an image file.
+  reason: Ticket 355 preserves output on refusal. Ticket 1051 reproduces absent package defaults and checks
+    package sources, scopes, future bindings and an unrelated package through the existing image table.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -72199,7 +72204,20 @@ files:
     reviewed_revision: 2
     review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
       compilation, layer contracts and deterministic schema-checked output.
-  reviewed_sha256: b1ef9dadaa27513792a184e8217eaf64c7e2980666d5f7b44ce1f28b260f3464
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1051 - settings required by a program must survive compilation into the image.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1051 - readers consume package defaults and scope layers through existing image
+      metadata.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1051 - preserve lookup metadata for package-defined settings.
+  - id: TST-0009
+    reviewed_revision: 5
+    review_note: Ticket 1051 - regression checks package setting lookup paths and named source entries.
+  reviewed_sha256: 245bf34ac4b06e4c8ae1ba8b2c5b353e8ea154cbd599e359e077c200adbf802b
 - path: crates/capsule-compiler/tests/incremental.rs
   role: test
   mode: inline
