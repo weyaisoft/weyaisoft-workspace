@@ -10396,7 +10396,7 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 2a8c989dc8c118c5b6115f2f748d3ae5932442782261fb3bf8e5663598a29636
+  reviewed_sha256: 05fed3a39cf6d4c9a57796c1225f57cadd03989ffa0ea167cf849eed06d8525c
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -10637,7 +10637,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 2b18c3c8a240245cbb47d5118f01bc9e1ca77125feb9e1b3e11f43c776df6988
+  reviewed_sha256: 5919154cd98b4aac6df248f5a569df3402217d5a1c3a2a3e7a592a59a4c95d0c
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -69027,7 +69027,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: d78dba95b89eaacda1ca56e2281bdad87c43451c6506b93a27c31aea6118f550
+  reviewed_sha256: b5970e529b76b429f6729d581cd32eab9b5245328c1075b2ff3756e354e12b30
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -70859,7 +70859,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 29eb1ec3c1abff8096a66609d499c803c8cdf4c22014bf54c5ec5bcb114e1df6
+  reviewed_sha256: 2a2aa7d852ae6e26e76268818b8949af279f8379a7711704f3887a87e352f42d
 - path: crates/capsule-compiler/tests/contrast.rs
   role: test
   mode: inline
@@ -73074,7 +73074,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 12481c5a205addffcd65847dbb2496c286c1c609b2b664bafc61269a51348d37
+  reviewed_sha256: b83ac61cf4ea9616055acfc20f2e334f37505e254d85fb929f74bba547e373bb
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -73179,7 +73179,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - each program op's results, with unknown and error carried through.
-  reviewed_sha256: e4f62e36f3378d76d77c49fc5d2502582aacec69fe6fe1a6db1e42410401de0e
+  reviewed_sha256: a58bf2c5db0fa8e9d42fc65ee3713ef3ff21a8f59d4690872f02874612562240
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
@@ -73684,7 +73684,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 0e9e94abcf60ac823e8a9f7a5d7fc63300d9231fae5dc7babdfeb01c5175c86e
+  reviewed_sha256: c84ab06ee6f64885c470d569ab695950cac9e23e1d0f6cb21f4cb2a0ababd8e2
 - path: crates/capsule-runtime/tests/memory.rs
   role: test
   mode: inline
@@ -74185,7 +74185,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: ad307d433ca669f6245a2ac420b80c837609ed9024bcb39c5bbfcf4ee97d2e9e
+  reviewed_sha256: cbd402ae0a19fbc3b59215f86e9db9ff451636e5853619d1858797dc3ab9d80a
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -74526,7 +74526,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 30e6263d88469b109a8f17fe68a74ea972c03cb08be442749c550b5685286d2a
+  reviewed_sha256: 176191899bbb7608fca06f89663527e435064072e4426febb90a84fe6f9ed37d
 - path: decisions.yaml
   role: support
   mode: inline
@@ -82808,7 +82808,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 2458a62f8582319d14b174d991d6794682bc597d11ed1126841e3341ff75a07c
+  reviewed_sha256: bcf06bd49ac026631397f9dc245ff3c0ef5d6c4bfb4694a7ceb76498920e94ba
 - path: capsuleer-schemas/examples/app-image/.gitattributes
   role: support
   mode: inline
@@ -83094,6 +83094,73 @@ files:
     review_note: Ticket 823 reviewed revision 5 - emission status and evidence changed; the image contract
       and capability-list handover remain unchanged.
   reviewed_sha256: 1ee4efc5cb5fd4bcce91110933ecbf12014ffd06e318a9b861ed07d58bb32e3e
+- path: capsuleer-schemas/examples/app-image/invalid/package-unit-scale.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a package unit whose scale is not an exact decimal
+    above zero.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 906 - every compiled part maps back to its source, a package unit to its package.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 906 - the refused change leaves every capsule's renderer id as compiled.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 906 - the image's units table holds only exact package units; a bad scale is refused.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 906 - the app-image schema checks each package unit's dimension, scale and source.
+  - id: IMP-0009
+    reviewed_revision: 5
+    review_note: Ticket 906 - a units entry the compiler could not emit is refused by the image schema.
+  reviewed_sha256: 136088093135ee47573a6ad35b0ec1c3c2b1bdf2863814fb6e9370a91722a286
 - path: capsuleer-schemas/examples/app-image/invalid/part-without-source.json
   role: support
   mode: manifest
@@ -84460,6 +84527,74 @@ files:
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   reviewed_sha256: 3ac8bb26d9397d170942ad1e66c27b4ab8af5a1a0e9da10d5b8b4b396f54b0b9
+- path: capsuleer-schemas/examples/app-image/valid/package-units.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. The valid example image of package-acme, emitted by the compiler with
+    the units table of the package units it references.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 906 - every compiled part maps back to its source, a package unit to its package.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 906 - every capsule of the example carries its catalogue renderer id.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 906 - the image a passing world builds, now with the package units it references.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 906 - the image holds a package unit's dimension and scale, so the runtime converts
+      package units.
+  - id: IMP-0009
+    reviewed_revision: 5
+    review_note: Ticket 906 - the compiler emits the referenced package units with their package sources.
+  reviewed_sha256: bb1130ef47c52f44fd446440041ff0d58e231db52434f4926dfa37de73201dac
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest
@@ -84650,7 +84785,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 4200fc35ea98568a5a9d71732d5ca4c6a3953e63d7339ce1d7aa8a3fbf077577
+  reviewed_sha256: 41c12fb76d8acf7d77f92bc3ed7e9d8082e7021c6e1f911356de5b7f181e6d70
 - path: tools/worldgen/README.md
   role: support
   mode: inline

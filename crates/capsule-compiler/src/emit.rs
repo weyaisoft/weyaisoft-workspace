@@ -30,6 +30,22 @@ fn below(src: &Value, path: &str) -> Value {
     v["path"] = json!(format!("{}{path}", s(&src["path"])));
     v
 }
+/// The units a value type names, through its items, values, optionals, fields and cases, as the types phase checks them.
+fn unit_refs(vt: &Value, units: &mut BTreeSet<String>) {
+    if let Some(unit) = vt["unit"].as_str() {
+        units.insert(unit.to_string());
+    }
+    for field in ["item", "value", "of"] {
+        if vt[field].is_object() {
+            unit_refs(&vt[field], units);
+        }
+    }
+    for field in ["fields", "cases"] {
+        for (_, t) in entries(&vt[field]) {
+            unit_refs(t, units);
+        }
+    }
+}
 fn pin(w: &World, id: &str) -> Result<Value, Diagnostic> {
     let c = w.get("capsule", id).ok_or_else(|| {
         error(
@@ -467,6 +483,9 @@ fn build_inner(
     let mut type_sources = BTreeMap::new();
     let mut op_sources = BTreeMap::new();
     let mut text = json!({});
+    // Package units by id, and the units the image's ports, ops and setting values are typed in.
+    let mut package_units = BTreeMap::new();
+    let mut referenced = BTreeSet::new();
     let mut core = 0.0f64;
     let mut catalogue = 0.0f64;
     for (_, doc) in documents {
@@ -506,6 +525,15 @@ fn build_inner(
         }
         if tag == "capsuleer/capsule-type@1" {
             type_sources.insert(s(&doc["id"]).into(), source("type", s(&doc["id"]), ""));
+        }
+        if tag == "capsuleer/package@1" {
+            for u in list(&doc["units"]) {
+                let id = s(&u["id"]);
+                package_units.insert(
+                    id.to_string(),
+                    json!({"dimension":u["dimension"],"scale":u["scale"],"source":source("package",s(&doc["name"]),&format!("/units/{}",esc(id)))}),
+                );
+            }
         }
         let (locale, values, src) = if tag == "capsuleer/text@1" {
             (
@@ -552,6 +580,11 @@ fn build_inner(
             .unwrap_or_else(|| source("type", tid, ""));
         let mut out = json!({"declaration":c,"renderer":t["renderer"],"text":expanded_text(w,c,&mut BTreeSet::new())?,"ports":[],"settings":{},"capabilities":[],"source":source("capsule",id,"")});
         let op = w.op(c);
+        if let Some(unit) = op["unit"].as_str() {
+            referenced.insert(unit.to_string());
+        }
+        unit_refs(&op["value_type"], &mut referenced);
+        unit_refs(&op["result_type"], &mut referenced);
         out["execution"] = if op.is_null() { Value::Null } else {
             let src = if c["logic"]["op"].is_object() { source("capsule", id, "/logic/op") } else { below(&type_src, "/logic") };
             json!({"op": op, "source": src})
@@ -617,6 +650,9 @@ fn build_inner(
             text_order(s(&a["direction"]), s(&b["direction"]))
                 .then_with(|| text_order(s(&a["name"]), s(&b["name"])))
         });
+        for p in &resolved {
+            unit_refs(&p["value_type"], &mut referenced);
+        }
         out["ports"] = json!(resolved);
         // Bulk collection packs the sorted setting map instead of keeping the
         // half-filled B-tree nodes produced by repeated sorted insertion.
@@ -682,6 +718,7 @@ fn build_inner(
                 }
                 for v in layers.as_object().unwrap().values() {
                     if let Some(value) = v.get("value") {
+                        unit_refs(&e.value["value_type"], &mut referenced);
                         typed(
                             w,
                             &e.value["value_type"],
@@ -706,6 +743,14 @@ fn build_inner(
         }
     }
     image["capsules"] = Value::Object(capsules.into_iter().collect());
+    // The package units the image references; core units come with the core version the runtime ships.
+    let units: serde_json::Map<String, Value> = referenced
+        .iter()
+        .filter_map(|id| package_units.get(id).map(|u| (id.clone(), u.clone())))
+        .collect();
+    if !units.is_empty() {
+        image["units"] = Value::Object(units);
+    }
     image["built_against"]["schema_index"] = json!(digest(schemas, &kinds)?);
     let schema = &schemas.docs["urn:capsuleer:app-image:1"];
     let errors = schemas.check_image(schema, &image);
@@ -877,6 +922,7 @@ mod tests {
                 ],
             ),
             ("machines", vec!["state-machines"]),
+            ("package-units", vec!["package-acme", "text.en-GB"]),
         ] {
             let docs = documents(&names);
             let w = world(&docs);
@@ -894,6 +940,8 @@ mod tests {
                 canonical(&expected["built_against"]),
                 "{fixture}: schema dependency digest"
             );
+            // Only the package units the image references; none for an image that references none.
+            assert_eq!(image.get("units"), expected.get("units"), "{fixture}: package units");
             assert_eq!(
                 image["capsules"].as_object().unwrap().len(),
                 expected["capsules"].as_object().unwrap().len()

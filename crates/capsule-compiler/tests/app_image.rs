@@ -14,11 +14,12 @@ use support::*;
 const IMAGE: &str = "urn:capsuleer:app-image:1";
 const CAPSULE: &str = "urn:capsuleer:capsule:1";
 /// Each valid image is built from its world: the catalogue and core with these valid examples.
-const WORLDS: [(&str, &[&str]); 4] = [
+const WORLDS: [(&str, &[&str]); 5] = [
     ("alerts-and-errors.json", &["logic-script", "error-handling", "text.en-GB"]),
     ("damp-and-loop.json", &["program-damp", "rule-gate", "rule-minimum", "cell-family", "cell-humidity", "loop-exits-effects", "text.en-GB"]),
     ("machines.json", &["state-machines"]),
     ("confidential-ports.json", &["observability", "table-rooms", "text.en-GB", "keymap-tables", "menu-tables", "page-rooms", "menu-layout", "menu-place"]),
+    ("package-units.json", &["package-acme", "text.en-GB"]),
 ];
 fn files(image: &str) -> &'static [&'static str] {
     WORLDS.iter().find(|(n, _)| *n == image).unwrap().1
@@ -562,6 +563,7 @@ fn rust_reason(name: &str, expect: &str) -> String {
     match name {
         // The checker names the pattern a value fails, not the value.
         "renderer-id-shape.json" => "capsules.monitor.damp.renderer: does not match".into(),
+        "package-unit-scale.json" => "units.acme-lux.scale: does not match".into(),
         // The closest branch's failure, as the compiler's checker gives it for that branch.
         "setting-missing-layer.json" => "capsules.menus.default.settings.appearance.show_title.layers: missing \"personal\"".into(),
         _ => expect.replace("matches none of", "matches 0 of"),

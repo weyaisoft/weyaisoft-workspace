@@ -21,6 +21,7 @@ const WORLDS = {
   'damp-and-loop.json': ['program-damp', 'rule-gate', 'rule-minimum', 'cell-family', 'cell-humidity', 'loop-exits-effects', 'text.en-GB'],
   'machines.json': ['state-machines'],
   'confidential-ports.json': ['observability', 'table-rooms', 'text.en-GB', 'keymap-tables', 'menu-tables', 'page-rooms', 'menu-layout', 'menu-place'],
+  'package-units.json': ['package-acme', 'text.en-GB'],
 }
 
 // validate.mjs's JSON Schema subset, the same keywords with the same meaning; it doesn't export its checker.
