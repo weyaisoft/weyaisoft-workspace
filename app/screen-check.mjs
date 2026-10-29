@@ -243,8 +243,12 @@ try {
         const controls = [...document.querySelectorAll('[data-capsule-id], [data-focus-stop]')]
           .filter(e => (e.hasAttribute('data-focus-stop') || capsuleIds.includes(e.dataset.capsuleId)) && visible(e)).map(identify).filter(Boolean)
         const bar = element.parentElement?.closest('[data-renderer="bar"][data-show]:not([data-show="always"])')
-        const colour = style.outlineColor
-        return { id, controls, disclosure: !!bar, indicator: (parseFloat(style.outlineWidth) > 0 && style.outlineStyle !== 'none' && colour !== 'transparent' && !/rgba\([^)]*,\s*0\s*\)$/.test(colour)) || style.boxShadow !== 'none' }
+        const colour = style.outlineColor, outline = style.outline, shadow = style.boxShadow
+        const clone = element.cloneNode(false)
+        element.after(clone)
+        const unfocused = getComputedStyle(clone), plainOutline = unfocused.outline, plainShadow = unfocused.boxShadow
+        clone.remove()
+        return { id, controls, disclosure: !!bar, indicator: (parseFloat(style.outlineWidth) > 0 && style.outlineStyle !== 'none' && colour !== 'transparent' && !/rgba\([^)]*,\s*0\s*\)$/.test(colour) && outline !== plainOutline) || (shadow !== 'none' && shadow !== plainShadow) }
       }, capsuleIds)
       if (!state.id) throw Error(`${width}px: keyboard focus escaped the image`)
       if (!state.indicator) throw Error(`${width}px: ${state.id} has no focus indicator`)
@@ -313,6 +317,16 @@ try {
       }
       await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
       if (faults) {
+        const floatBars = page.locator('[data-renderer="bar"][data-push="float"]')
+        const floatBar = await floatBars.count() ? await floatBars.first().getAttribute('data-capsule-id') : null
+        if (floatBar) {
+          await page.locator(`[data-capsule-id="${floatBar}"]`).evaluate(element => element.style.setProperty('outline', 'none', 'important'))
+          let reason = ''
+          try { await keyboard(page, image, width, `${file} floating bar`) } catch (error) { reason = error.message }
+          if (!reason.includes(`${floatBar} has no focus indicator`)) throw Error(`${width}px: failed to catch floating-bar focus fault ${floatBar}: ${reason || 'no error'}`)
+          console.log(`${width}px: caught floating-bar focus fault ${floatBar}: ${reason}`)
+          await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+        }
         let dockTab = forward.order.find(id => image.capsules[id]?.home && image.capsules[image.capsules[id].home.capsule]?.renderer === 'dock')
         if (!dockTab && width === 375) {
           const candidate = Object.entries(image.capsules).find(([, capsule]) => {
