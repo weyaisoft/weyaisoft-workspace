@@ -9108,9 +9108,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 24
-    review_note: Reviewed the matrix audit status and dependent acknowledgements in document revision
-      24.
+    reviewed_revision: 25
+    review_note: Reviewed the pipeline and screen-check evidence and dependent acknowledgements in document revision 25.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
