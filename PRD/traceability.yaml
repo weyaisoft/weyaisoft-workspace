@@ -9715,7 +9715,7 @@ files:
     reviewed_revision: 5
     review_note: Audited the item's clauses against source and commands. Revision 5 records status and
       evidence; the mapped coverage is unchanged.
-  reviewed_sha256: bbb6c5aa359c0fa7a773c2553956c23e26f1215f1c8547a1813b207a1282cff2
+  reviewed_sha256: bf4d392ca20bc612b53d40b6089808029e4dd8d278cc67c16ce7398c3b83bd61
 - path: PRD/research/imp-0020-audit.md
   role: support
   mode: inline
