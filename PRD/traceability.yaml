@@ -85422,7 +85422,9 @@ files:
 - path: scripts/ticket_check.py
   role: implementation
   mode: inline
-  reason: Checks draft ticket scope, size and linked planning items before opening.
+  reason: Checks draft ticket scope, size, linked planning items, a check-only ticket's tracked output,
+    references outside the ticket, host work, unmerged dependencies, the image's producer and in-flight
+    seat branches before opening.
   references:
   - id: BRN-0002
     reviewed_revision: 2
@@ -85436,13 +85438,14 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Implements the lead's draft ticket check.
-  reviewed_sha256: 148569d8553463d2119b97a4e59acac1543770d22ba35c43f4ea614d6bcc4791
+  reviewed_sha256: 28e9ca681ebbbbda643eb070fd3c214b5bf6e701ee5beae0e802ba968942d37d
 - path: scripts/tests/test_ticket_check.py
   role: test
   mode: inline
   reason: Ticket 1070 acceptance tests for the lead's draft-ticket checker - stale generated files against
     the workflow's freshness steps, audit size, linked planning items, the command and the lead skill's
-    sentence.
+    sentence; then the rules-alignment checks (output, outside, host, depends, consumer, overlap and measurement
+    size) against injected git output.
   references:
   - id: BRN-0002
     reviewed_revision: 2
@@ -85462,7 +85465,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1070 - the test artifact for the lead's checker sits under the lead skill's test
       item.
-  reviewed_sha256: 8e3127d2b20e54a53212faf73dc097004241f853e82863184726d12b324cae50
+  reviewed_sha256: b6c7e31dc43df947ae87d943516fa79f145ef4fdadb8a6b5fc9246ae5eee3461
 - path: scripts/tests/test_trace_review_notes.py
   role: test
   mode: inline
