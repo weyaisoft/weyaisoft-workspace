@@ -154,7 +154,7 @@ all the wider planned entry kinds.
 | Refused text entry | Cargo's text probes and Reference refused unresolved/malformed text, with unchanged stores on refusal in Store. No store-specific text-refusal example was isolated. | Holds for checker probes; store-specific example unverified |
 | Valid and refused scoped setting values | `change-set.schema.json:35-45` now defines `set`; `setting_changes.rs` passed 22 tests on 7f190f8, including `system-replacement`, `shared-new`, `personal-new`, `locale-new`, `wrong-type` and `stale-replacement`. `setting-changes.test.mjs` passed 24 tests. | Holds |
 | Valid and refused scoped resets | `change-set.schema.json:46-60` defines `reset`; the same tests passed `reset-existing`, `reset-missing`, `reset-stale`, `reset-missing-person` and `reset-missing-locale` in both checkers. | Holds |
-| Valid and refused global overrides | `change-set.schema.json:35-45` carries override values; the tests passed `override-disabled` and refused `enabled-non-override` in both checkers. | Holds |
+| Valid and refused global overrides | `change-set.schema.json:35-45` carries override values; both checkers accept `override-disabled` (`crates/capsule-compiler/tests/setting-change-cases.json:89`, scope override). The refused `enabled-non-override` case (`setting-change-cases.json:233`) has scope personal (line 240): it shows a non-override can't carry `enabled`, not that an invalid override is refused. The shared fixture has no refused case with scope override. | Valid override holds; refused override unverified |
 | Valid and refused personal state | `change-set.schema.json:35-45` accepts personal-scope values; the tests passed `personal-new` and refused `personal-missing-person` in both checkers. | Holds |
 | Valid and refused type revisions | `change-set.schema.json:15-60` still has only capsule puts, capsule deletions, setting sets and resets; it has no type-revision mutation. | Missing |
 | Valid and refused catalogue revisions | `change-set.schema.json:15-60` still has no catalogue-revision mutation. | Missing |
@@ -199,3 +199,4 @@ their conclusions and report-only gaps are unchanged. This round's validation re
 - TST-0008: add valid and refused change-set entries for type revisions.
 - TST-0008: add valid and refused change-set entries for catalogue revisions.
 - TST-0008: add valid and refused change-set entries for schema revisions.
+- TST-0008: add a refused global-override case (scope override) to the shared setting-change fixture.
