@@ -1360,3 +1360,28 @@ entries:
       - Unclaimed scratch in temp/ went to the housekeeping quarantine, and merged local branches were deleted, through scripts/housekeeping.py.
     verification:
       - validate_traceability.py --base origin/main passed with the new files mapped.
+  - date: '2026-10-30'
+    task_id: project_progress_dashboard
+    summary: Add a live, read-only dashboard for the project plan and tracking records
+    status: verified
+    changes:
+    - Add a loopback-only Python server and a tabbed HTML page covering overview, planning, active work, verification,
+      documents, decisions, lessons and history.
+    - Read every PRD file, root tracking records, the CAS failure log and mapped Markdown guides; preserve recorded
+      statuses rather than inferring completion.
+    - Refresh source changes without losing filters, expanded rows or reader focus; expose missing or malformed sources
+      and disconnected refreshes.
+    - Add launch documentation, desktop preview configuration and BRN-0042 / REQ-0053 / ARC-0025 / IMP-0029 / TST-0037.
+    verification:
+    - node docs/dashboard/dashboard.browser.test.mjs passed 82 assertions on isolated fixtures and real records, including
+      all tabs, source updates, inert source HTML, keyboard/focus behaviour and desktop through 320 px layouts.
+    - python -m unittest scripts.tests.test_docs_dashboard -f passed; native symlink creation is unavailable on this
+      Windows host, with link and reparse guards tested separately.
+    - python -m unittest discover -s scripts/tests -f passed with exit 0 in an isolated copy of the change. The shared-checkout
+      run encountered transient Git merge scratch files; this is tracked as concurrent_merge_scratch_validation.
+    - The required Traceability check is enforced for main and administrators; up-to-date branches are not required
+      (GitHub branch protection API).
+    evidence:
+    - scripts/tests/test_docs_dashboard.py
+    - docs/dashboard/dashboard.browser.test.mjs
+    - docs/dashboard/README.md
