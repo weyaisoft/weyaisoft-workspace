@@ -74739,13 +74739,17 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1152 shares resolved budgets across causal requests, preserves input snapshots,
       and keeps independent arrivals in fresh chains. Round 3 starts emitted and write-started requests
-      at the script run's effective clock.
+      at the script run's effective clock. Ticket 1222 keeps that clock synchronization and filters inherited
+      events and effect completions before the causal request's start. Original recordings and public
+      host-input validation are preserved.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 1152 shares resolved budgets across causal requests, preserves input snapshots,
       and keeps independent arrivals in fresh chains. Round 3 starts emitted and write-started requests
-      at the script run's effective clock.
-  reviewed_sha256: f4b43bb830faffbe9385e37d2371680ef49521fc6ce964e45ec8426847c73bfe
+      at the script run's effective clock. Ticket 1222 covers write notifications after waits and effect
+      completions, including pre-start inherited records and the same request-admission boundary for emitted
+      notifications.
+  reviewed_sha256: db1221ba2a867af52b7dc8408645a2867d7633de03933ca2cd5392f3d6f4b689
 - path: crates/capsule-runtime/src/script.rs
   role: implementation
   mode: inline
@@ -75338,7 +75342,10 @@ files:
       was rejected, with a successful admission control for each limit. Round 2 adds regressions for stateful
       producers advancing once, failed program callees emitting once, explicit fail-rule rereads, and
       clearing cached failures after a set. Ticket 1266 adds for_each memory acceptance tests for a reading
-      body and a body that builds a new value from the item.
+      body and a body that builds a new value from the item. Ticket 1222 tests effective notification clocks
+      after recorded waits and effect completions, both variable-change and state.changed listeners, inherited
+      past events and completions, exact-start events, missing eligible events and unchanged refusal of
+      invalid host recordings. An emitted-request regression reaches the same inherited-record boundary.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -75360,6 +75367,9 @@ files:
       failure replay and recovery after a set invalidates a cached failure. Ticket 1266 checks a for_each
       loop runs at its list plus body cost, fails one byte under, and still charges a value built from
       the item; the implement stage adds the same check for a list read from the script's interface input.
+      Ticket 1222 verifies that notifications start at the unblocking event or completion time without
+      per-step clock readings, retain exact-start and later records, and cannot consume inherited older
+      events. It covers both write listener kinds and emitted requests while preserving host time checks.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -75389,7 +75399,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: f0b41ea76fbf23cc3c26f2a3d743de790d1da4601de461a69892f87bb1aa06bb
+  reviewed_sha256: 17f60492c3882c1b747053aad0fd00eeb35fb8e9048644e3aa8e3ff5f2514e31
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -85666,9 +85676,9 @@ files:
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
-    BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027
-    BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0027 ARC-0009 TST-0010).
+  reason: Ticket 1348 retains regressions for four discovery findings already fixed on main. It extends
+    Rust path-module coverage through release invocation and checks that helper and unexported nested
+    Python classes discover zero tests and cannot close a failure-log entry.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -85748,8 +85758,10 @@ files:
   - id: TST-0010
     reviewed_revision: 5
     review_note: Ticket 749 round 5 covers deferred Python bodies and Rust path aliases, wrong-file identities
-      and ambiguity. Revision 5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 14334b0d00e1b3b15ad59f18987cad70541315b06603ce3b15a3b06ab26e5e19
+      and ambiguity. Revision 5 records status and evidence. Ticket 1348 checks the four historical findings
+      on current main, retaining async and nested Vitest regressions and extending Rust release identity
+      and Python discoverability coverage.
+  reviewed_sha256: 9fa2a4e1ed0a0665b88416c41030b4351ff31c11602d171fb47542bd703a17f6
 - path: scripts/tests/test_cas_help.py
   role: test
   mode: inline
