@@ -72533,6 +72533,145 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 26cff3229431f10050ec6e31ac433857aef9ab087af6d3f439e7bbe1f391d34c
+- path: crates/capsule-runtime/src/queue.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 1148 - admits recorded arrivals and matching emitted triggers into a bounded FIFO waiting
+    queue, with identified queue_full errors.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
+      stay unchanged.
+  reviewed_sha256: c478e62365767a22219b12e97254a3f321c5af72f2b2f933f967ec000ae19bf9
 - path: crates/capsule-runtime/src/script.rs
   role: implementation
   mode: inline
@@ -72705,7 +72844,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Ticket 1146 routes catch exits and runs finally cleanup.
-  reviewed_sha256: bef9c27daa2e4bcc05ce1d0e470835a8d41157edd62368ad9e57a5e017947adb
+  reviewed_sha256: 36c2eca273bd29446a74ebd35f1a10f0f75d041921f90c3987d4b456f5e1105d
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -72715,7 +72854,8 @@ files:
     local resets and shared writes by called scripts. Round 4 adds emitted each-call, failure rollback,
     preserved program error-port API and accepted stateful feedback regressions. Ticket 1146 adds catch
     exits by code and catch-all, unmatched codes, finally on success and failure, failing cleanup and
-    shared writes after a caught failure.
+    shared writes after a caught failure. Ticket 1148 retains queue acceptance and integration tests for
+    eviction identities, zero capacity, FIFO execution, resolved settings and recorded-clock replay.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72916,7 +73056,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 0191b2349db5ee784829899d3b1a1d8e604faab8ed49f54706e8204a0387bfdd
+  reviewed_sha256: 674d52b6501143b0bc92482dc13ebf2d43b513f0a2823f019b17550671d27914
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -74066,7 +74206,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Ticket 1146 loads catch codes and the finally entry for runtime execution.
-  reviewed_sha256: 4414affd73da8f691fc06bf34e855fe471a4ed30b5fae6cd591aa5b3f003c025
+  reviewed_sha256: af79a366a082f4acddd5b2adcb1ddc9acf0934057c3a721e48feba5cfbb58fd3
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
