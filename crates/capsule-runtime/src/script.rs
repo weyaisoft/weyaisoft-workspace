@@ -1,4 +1,5 @@
 // trace: ARC-0011
+// trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 TST-0023
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022
 //! Stage two: a script's run from one of its triggers, step by step along its flow (lib.rs says what it covers).
 use crate::{admit, call_arguments, call_outputs, checked_outputs, interface, natural, ops::Outs, recorded_time, s, value::REFUSED, Emit, Image, Ins, Inputs, PortKey, Refusal, Resolved, Runtime, Session, Stats, Value, Writes};
@@ -184,10 +185,17 @@ impl Session<'_> {
     /// Runs a frame's flow from its trigger. When the flow ends without an error, the rules with no output it hasn't
     /// worked out yet are, so each is worked out once per run of the frame, as a program evaluates each node once.
     fn frame(&mut self, f: &mut Frame, start: &str, w: &mut Walk) -> Result<(), Stop> {
-        match self.flow(f, start, w) {
-            Ok(()) | Err(Stop::Return) => self.outputless(f, w, true),
-            stopped => stopped,
+        let outcome = match self.flow(f, start, w) { Err(Stop::Return) => Ok(()), other => other };
+        let cleanup = self.image.scripts[&f.script].finally.clone();
+        if let Some(entry) = cleanup.filter(|entry| !f.entered.contains(entry)) {
+            let outputs = f.outputs.clone();
+            let result = self.flow(f, &entry, w);
+            f.outputs = outputs;
+            if let Err(Stop::Fail(code, reason)) = result {
+                return Err(Stop::Fail(code, reason));
+            }
         }
+        match outcome { Ok(()) => self.outputless(f, w, true), stopped => stopped }
     }
 
     /// Works out the rules with no output whose steps have all been taken in this frame, or, at its end, every one
@@ -206,15 +214,25 @@ impl Session<'_> {
         let image = self.image;
         let mut step = from.to_string();
         loop {
-            let taken = self.step(f, &step, w);
+            let mut taken = self.step(f, &step, w);
             if matches!(taken, Ok(_) | Err(Stop::Return)) {
-                self.outputless(f, w, false)?;
+                if let Err(error) = self.outputless(f, w, false) { taken = Err(error); }
             }
-            let exit = taken?;
-            match image.scripts[&f.script].edges.iter().find(|(a, e, _)| *a == step && e == exit) {
-                Some((_, _, to)) => step = to.clone(),
-                None => return Ok(()),
-            }
+            let edge = match taken {
+                Ok(exit) => image.scripts[&f.script].edges.iter().find(|(a, e, _, _)| *a == step && e == exit),
+                Err(Stop::Fail(code, reason)) => {
+                    if image.scripts[&f.script].finally.as_ref().is_some_and(|entry| f.entered.contains(entry)) {
+                        return Err(Stop::Fail(code, reason));
+                    }
+                    let catch = image.scripts[&f.script].edges.iter().find(|(a, e, _, codes)| *a == step && e == "catch" && codes.as_ref().is_none_or(|codes| codes.contains(&code)));
+                    if catch.is_none() { return Err(Stop::Fail(code, reason)); }
+                    f.values.insert((step.clone(), "error_code".into()), Runtime::Known(Value::Text(code)));
+                    f.values.insert((step.clone(), "error_reason".into()), Runtime::Known(Value::Text(reason)));
+                    catch
+                }
+                Err(Stop::Return) => return Err(Stop::Return),
+            };
+            match edge { Some((_, _, to, _)) => step = to.clone(), None => return Ok(()) }
         }
     }
 
@@ -395,7 +413,7 @@ impl Session<'_> {
         let image = self.image;
         let op = &image.capsules[id].op;
         let max = natural(&op["max_iterations"]).unwrap_or(0);
-        let body = image.scripts[&f.script].edges.iter().find(|(a, e, _)| a == id && e == "body").map(|e| e.2.as_str());
+        let body = image.scripts[&f.script].edges.iter().find(|(a, e, _, _)| a == id && e == "body").map(|e| e.2.as_str());
         match s(&op["kind"]) {
             "for_each" => {
                 let items = match needed(id, "items", first(ins, "items"))? {
