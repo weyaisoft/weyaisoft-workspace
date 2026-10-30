@@ -170,7 +170,18 @@ active_tasks:
     acceptance_check: Signed off and merged on main - runtime catch and finally (ticket 1146), run queues (1148), timeouts (1150), causal chains (1152), compensation (1154), memory and value-size budgets (1156), fold (1158) and the compressed saved state (1142) with the lead's live 50,000-capsule probe on build 96 passing; also tickets 1083, 1070 and 1144. Each runtime ticket shows its new tests failing on main first.
     evidence:
       - 2026-10-30 01:20 GMT - owner set the goal before bed. The lead opened 1146 and 1148 to run in parallel, with 1150 and 1154 chained after 1146 and 1152 and 1156 after 1148, so no two run in crates/capsule-runtime/src/script.rs at once.
+      - 2026-10-30 05:40 GMT - merged - 1070, 1083, 1144, 1146 and 1148 (changelog tickets_2026_10_30_overnight_merges). 1142 passed review with no findings and is in QA; its live probe on build 97 at fef596d peaked at 1,707,540,480 bytes and its quiet linux-host timing at e841f6b gave a slowest call of 3.6541 s. 1150 is in review round 3, 1152 and 1158 are implementing; 1154 and 1156 wait on 1150 and 1152.
+      - 2026-10-30 05:49 GMT - owner paused new tickets until further notice and asked to be told when everything in flight is merged. In flight then - 1142, 1150, 1152, 1154, 1156, 1158 and 1211 (change-set setting values, opened 05:48, spec claimed by cap-fast). 1211's spec failed at 05:51 with no change - the seat wanted the entry layout agreed first - and the lead parked it under the pause. Correction (owner, 08:14 GMT) - it was in flight when he paused, so it continues: the lead added the set and reset entry layout and retried its spec at 08:14. The test-capsule runner draft (temp/ticket-draft-tests.md) stays unopened.
+      - 2026-10-30 06:20 GMT - merged - 1142 (PR 188, 462beb1), 1150 (a0d02a1) and 1158 (1709225). The lead's live probe on main 462beb1, Fork build 97 at 2 GiB, three runs of 50,000 capsules (temp/fork-probe-97/results-main-462beb1-50000.json) - every load request HTTP 200, each database sealed at sequence 13, peak linear memory 1,700,593,664 bytes, slowest load call 5,934,240 us; accepted change set about 0.12 s, refused about 1.23-1.28 s. 1154's spec was retried after 1150 merged.
     blockers: []
+  - id: roadshow_codex_credits_fallback
+    outcome: The roadshow-progress GPT launcher (codex/codex_agent.py, source E:/Projects/Tycoon, version 0.9.12) starts Codex roles when the plan window is used up but credits remain, instead of falling back to Claude.
+    status: open
+    acceptance_check: With the plan window used up and credits available, codex_agent.py limits reports Codex usable and start runs a Codex role.
+    evidence:
+      - 2026-10-30 09:30 GMT - limits reported "100% used, allowed False, limit reached rate_limit_reached" and refused Codex roles, while owner has about 35k of credits and the InterChat Sol seats were running. agents_config.py codex_out() reads only the plan window (allowed, reached, usedPercent) and ignores credits.
+    blockers:
+      - The mod's source is E:/Projects/Tycoon, outside this repository; the fix belongs there.
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or tickets.
     status: open

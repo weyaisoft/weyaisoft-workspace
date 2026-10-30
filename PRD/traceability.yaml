@@ -3224,7 +3224,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 0b7f1adc31cfe658d181ec488c0c1ab79afc4cc8e30d265ed8b1b38fa509441c
+  reviewed_sha256: ab11e2fe59c62baa7d726eff9c5c9b356ad416463cc110d2d8de8f2c45399de6
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -69716,7 +69716,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c5b8cb4ed2d8ddfdb0b2c3cd6ba81b65982c205cbdba74697db9cf71bbc0a395
+  reviewed_sha256: 4689ef007a08895ae7b8bc6e8e8564a85c5eee5740a8828340ecc9556a0a3246
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -80710,7 +80710,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6661ba11cebf934f830c4a312c32f6b2044a325102440812ac21c3bd2368cbab
+  reviewed_sha256: 63658e57b1889f4c44d1a10de04bf2d69c38405c8459ea92307cf479e2134695
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -84264,7 +84264,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 1129b00b98d0328317bfa1285799402d6a20d055da19c3a01657d966b52b936b
+  reviewed_sha256: 2ec686056f693110e7a0e874be6484e37d230e65398bcae21a06b6e3c6be2b0e
 - path: scripts/session_brief.py
   role: implementation
   mode: inline

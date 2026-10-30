@@ -231,8 +231,9 @@ before starting it. If the brief didn't appear, run the script yourself.
 - Unrelated problems a stage reports get logged (`capsuleer-records`), not fixed inside the ticket.
 - Check fast-moving facts against primary sources before a decision rests on them.
 - Downloads a task owner asked for needs are already approved: fetch them from the source the task points to, keep
-  them in their own folder under `temp/` until checked, and say in one line what came from where. Seats have no
-  network, so when a ticket needs a download, fetch it yourself before the stage starts.
+  them in their own folder under `temp/` until checked, and say in one line what came from where. Seats have had
+  network access since 2026-10-30 (`memory.yaml` → `interchat.seat_network`), so a ticket can ask its seat to fetch
+  a pinned dependency itself. Host access (Fork servers, linux-host bookings, live probes) stays yours.
 
 ## Other teams
 
