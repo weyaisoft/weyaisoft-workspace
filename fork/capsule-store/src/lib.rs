@@ -52,9 +52,11 @@ pub struct World {
     pub documents: u64,
     pub checkpoint_pending: bool,
     pub trials: Vec<u64>,
+    pub load_next: u64,
+    pub load_total: u64,
 }
 impl Default for World {
-    fn default() -> Self { Self { singleton: 0, revision: 0, next_document: 0, ready: false, catalogues: String::new(), documents: 0, checkpoint_pending: false, trials: vec![] } }
+    fn default() -> Self { Self { singleton: 0, revision: 0, next_document: 0, ready: false, catalogues: String::new(), documents: 0, checkpoint_pending: false, trials: vec![], load_next:0, load_total:0 } }
 }
 #[table(accessor = checked_state)]
 #[derive(Clone, Debug, PartialEq)]
@@ -169,67 +171,91 @@ fn split(ordinal: u64, name: String, text: String, out: &mut Rows) -> Result<(),
     out.documents.push(Document { ordinal, name, template:doc.to_string(), active:true });
     Ok(())
 }
-/// Staging is unavailable to apply_change_set until the final batch's complete compiler check accepts it.
+/// Only checked, numbered prefixes are loaded. Sealing changes no compiler verdict.
 pub fn load_world_batch(store: &mut impl Backend, batch: &str, finish: bool) -> Result<(), String> {
-    let mut world = store.world();
+    let world = store.world();
     if world.ready { return Err("the checked world is sealed; use apply_change_set".into()); }
     let input: Value = serde_json::from_str(batch).map_err(|e| format!("invalid load batch: {e}"))?;
+    if input.get("sequence").is_some() { return load_ordered_batch(store, input, finish); }
+    if world.load_total != 0 { return Err("continue the ordered load with its next numbered batch".into()); }
+    // Retain the small, one-call fixture form. Multi-call loaders must declare
+    // their batch count up front, so a missing batch cannot be mistaken for EOF.
+    if !finish || !input.is_array() { return Err("use numbered dependency-complete load batches".into()); }
+    load_ordered_batch(store,json!({"sequence":0,"total":1,"documents":input}),true)
+}
+
+/// Numbered, dependency-complete batches. Transport chunks stage only bytes; the
+/// last chunk checks exactly one complete batch and commits its checked prefix.
+fn load_ordered_batch(store: &mut impl Backend, input: Value, finish: bool) -> Result<(),String> {
+    let mut world = store.world();
+    let sequence = input["sequence"].as_u64().ok_or("load sequence must be an integer")?;
+    let total = input["total"].as_u64().filter(|n| *n > 0).ok_or("load total must be positive")?;
+    if sequence != world.load_next || sequence >= total || (world.load_total != 0 && total != world.load_total) {
+        return Err("load batch is missing, repeated, or belongs to a different batch count".into());
+    }
+    world.load_total = total;
     let mut patch = Patch::default();
     let pending = store.document(world.next_document);
-    if let Some(chunk) = input.as_object() {
-        if chunk.len() != 4 { return Err("chunk requires name, offset, text and last".into()); }
-        let name = chunk.get("name").and_then(Value::as_str).ok_or("chunk name must be a string")?;
-        let offset = chunk.get("offset").and_then(Value::as_u64).ok_or("chunk offset must be a byte count")?;
-        let text = chunk.get("text").and_then(Value::as_str).ok_or("chunk text must be a string")?;
-        let last = chunk.get("last").and_then(Value::as_bool).ok_or("chunk last must be a boolean")?;
-        if text.is_empty() { return Err("chunk text is empty".into()); }
-        let mut document = pending.clone().unwrap_or(Document {
-            ordinal:world.next_document, name:name.into(), template:String::new(), active:true,
-        });
-        if document.name != name || document.template.len() as u64 != offset {
-            return Err("chunk does not continue the pending source at its byte offset".into());
+    let documents = if input.get("text").is_some() {
+        if input.as_object().unwrap().len() != 5 { return Err("load chunk requires sequence, total, offset, text and last".into()); }
+        let offset = input["offset"].as_u64().ok_or("load chunk offset must be a byte count")?;
+        let text = input["text"].as_str().filter(|s| !s.is_empty()).ok_or("load chunk text must not be empty")?;
+        let last = input["last"].as_bool().ok_or("load chunk last must be a boolean")?;
+        let mut row = pending.clone().unwrap_or(Document { ordinal:world.next_document, name:String::new(), template:String::new(), active:false });
+        if row.active || row.template.len() as u64 != offset { return Err("load chunk does not continue its pending batch at the byte offset".into()); }
+        row.template.push_str(text);
+        if pending.is_some() { patch.delete_documents.push(row.ordinal); }
+        if !last {
+            if finish { return Err("cannot seal an incomplete load batch".into()); }
+            patch.rows.documents.push(row); patch.world = world;
+            return store.commit(patch);
         }
-        document.template.push_str(text);
-        if pending.is_some() { patch.delete_documents.push(world.next_document); }
-        if last {
-            split(world.next_document, document.name, document.template, &mut patch.rows)?;
-            world.next_document += 1;
-        } else {
-            if finish { return Err("cannot finish loading an incomplete source".into()); }
-            patch.rows.documents.push(document);
-        }
+        serde_json::from_str(&row.template).map_err(|e| format!("invalid complete load batch: {e}"))?
     } else {
-        if pending.is_some() { return Err("complete the pending source before another batch".into()); }
-        let inputs: Vec<(String,String)> = serde_json::from_value(input).map_err(|e| format!("batch must be [name, text] pairs: {e}"))?;
-        for (name, text) in inputs {
-            split(world.next_document, name, text, &mut patch.rows)?;
+        if input.as_object().unwrap().len() != 3 || pending.is_some() { return Err("complete the pending load chunk before another batch".into()); }
+        input["documents"].clone()
+    };
+    let documents: Vec<(String,String)> = serde_json::from_value(documents).map_err(|e| format!("load documents must be [name,text] pairs: {e}"))?;
+    if documents.is_empty() { return Err("ordered load batch is empty".into()); }
+    if finish != (sequence + 1 == total) { return Err("only the last declared batch can seal the world".into()); }
+    let mut cache = store.take_cache();
+    // Loads keep revision zero. A host-aborted transaction can leave memory one
+    // prefix ahead, so revision alone cannot identify the authoritative session.
+    if cache.0.as_ref().is_some_and(|(revision,session)| *revision != world.revision || session.document_count() as u64 != world.documents) {
+        cache = SessionCache::default();
+    }
+    let result = (|| {
+        if cache.0.is_none() {
+            let session = if world.documents == 0 {
+                Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &[])
+            } else {
+                store.checkpoint().filter(|s| s.store_lock == store_lock())
+                    .ok_or_else(|| "checked load prefix has no compatible saved state".to_string())
+                    .and_then(|s| Session::restore_state(&s.bytes, &expected_binding(&world)))?
+            };
+            cache.0 = Some((world.revision,session));
+        }
+        let checked = cache.0.as_mut().unwrap().1.load_documents(&borrowed(&documents),world.revision);
+        if !checked.accepted() { return Err(report(&checked)); }
+        let (_,session) = cache.0.take().unwrap();
+        for (name,text) in documents {
+            let value: Value = serde_json::from_str(&text).unwrap();
+            if value["schema"] == "capsuleer/change-set@1" { world.trials.push(world.next_document); }
+            split(world.next_document,name,text,&mut patch.rows)?;
             world.next_document += 1;
         }
-    }
-    let names: Vec<_> = (0..=store.world().next_document)
-        .filter(|ordinal| !patch.delete_documents.contains(ordinal))
-        .filter_map(|ordinal| store.document(ordinal)).map(|doc| doc.name)
-        .chain(patch.rows.documents.iter().map(|doc| doc.name.clone())).collect();
-    capsule_compiler::check_document_names(names.iter().map(String::as_str)).map_err(|e| e.json().to_string())?;
-    if finish {
-        let mut rows = store.rows();
-        rows.documents.retain(|d| !patch.delete_documents.contains(&d.ordinal));
-        rows.documents.extend(patch.rows.documents.iter().cloned());
-        rows.capsules.extend(patch.rows.capsules.iter().cloned());
-        rows.text.extend(patch.rows.text.iter().cloned());
-        world.trials = rows.documents.iter().filter(|d| serde_json::from_str::<Value>(&d.template)
-            .is_ok_and(|value| value["schema"] == "capsuleer/change-set@1")).map(|d| d.ordinal).collect();
-        let docs = materialize(rows)?;
-        let mut session = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&docs));
-        let checked = session.check_documents(&[],world.revision);
-        if !checked.accepted() { return Err(report(&checked)); }
-        world.catalogues = session.state_binding(world.revision).catalogues;
+        world.load_next += 1;
         world.documents = world.next_document;
-        patch.checkpoint = Some(checkpoint(&session, world.revision)?);
-        world.ready = true;
-    }
-    patch.world = world;
-    store.commit(patch)
+        world.catalogues = session.state_binding(world.revision).catalogues;
+        world.ready = finish;
+        patch.checkpoint = Some(checkpoint(&session,world.revision)?);
+        patch.world = world.clone();
+        store.commit(patch)?;
+        cache.0 = Some((world.revision,session));
+        Ok(())
+    })();
+    store.put_cache(cache);
+    result
 }
 fn prepare(store: &impl Backend, name: &str, change: &Value) -> Patch {
     let mut patch = Patch { world:store.world(), ..Patch::default() };

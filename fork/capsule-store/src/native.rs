@@ -1,6 +1,91 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 ARC-0014 IMP-0010
 //! Native table model for the same reducer logic, including injected transaction failures.
 use super::*;
+
+/// Plan outside the module, preserving source order (and therefore diagnostic
+/// order and checkpoint bytes). Closing every forward dependency over a range
+/// puts every reference cycle in one batch. A source document is never split.
+pub fn plan_load(documents: &[(String,String)], batch_capsules: usize) -> Result<Vec<Vec<(String,String)>>,String> {
+    if batch_capsules == 0 { return Err("load batch size must be positive".into()); }
+    let mut checked = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(documents));
+    let verdict = checked.check_documents(&[],0);
+    if !verdict.accepted() { return Err(report(&verdict)); }
+    order_load(documents, batch_capsules)
+}
+
+fn order_load(documents: &[(String,String)], batch_capsules: usize) -> Result<Vec<Vec<(String,String)>>,String> {
+    use std::collections::{BTreeSet, HashMap};
+    let parsed: Vec<Value> = documents.iter().map(|(_,text)| serde_json::from_str(text).map_err(|e|e.to_string())).collect::<Result<_,_>>()?;
+    let mut providers: HashMap<String,BTreeSet<usize>> = HashMap::new();
+    for (index, doc) in parsed.iter().enumerate() {
+        let mut declare = |name: &str| { if !name.is_empty() { providers.entry(name.into()).or_default().insert(index); } };
+        for field in ["id", "name"] { if let Some(id) = doc[field].as_str() { declare(id); } }
+        for field in ["capsules", "settings", "types", "units", "events", "effects", "ops", "renderers"] {
+            for value in doc[field].as_array().into_iter().flatten() {
+                for key in ["id", "name"] { if let Some(id) = value[key].as_str() { declare(id); } }
+            }
+        }
+        if doc["schema"] == "capsuleer/package@1" || doc["schema"] == "capsuleer/text@1" {
+            let field = if doc["schema"] == "capsuleer/text@1" { "entries" } else { "text" };
+            for key in doc[field].as_object().into_iter().flat_map(|v|v.keys()) { declare(key); }
+        }
+    }
+    fn references(value: &Value, providers: &HashMap<String,BTreeSet<usize>>, last: &mut usize) {
+        match value {
+            Value::String(name) => if let Some(indices) = providers.get(name) { if let Some(index) = indices.last() { *last = (*last).max(*index); } },
+            Value::Array(items) => for item in items { references(item, providers, last); },
+            Value::Object(items) => for (name,item) in items {
+                if let Some(indices) = providers.get(name) { if let Some(index) = indices.last() { *last = (*last).max(*index); } }
+                references(item, providers, last);
+            },
+            _ => (),
+        }
+    }
+    let mut through: Vec<_> = (0..parsed.len()).collect();
+    for (i,doc) in parsed.iter().enumerate() { references(doc, &providers, &mut through[i]); }
+    let count = |doc: &Value| if doc["schema"] == "capsuleer/capsule@1" { 1 } else { doc["capsules"].as_array().map_or(0,Vec::len) };
+    let mut batches = vec![];
+    let mut start = 0;
+    while start < documents.len() {
+        let (mut end, mut scanned, mut capsules) = (start, start, 0);
+        loop {
+            while scanned <= end {
+                end = end.max(through[scanned]);
+                capsules += count(&parsed[scanned]); scanned += 1;
+            }
+            if end + 1 == documents.len() || capsules + count(&parsed[end+1]) > batch_capsules { break; }
+            end += 1;
+        }
+        batches.push(documents[start..=end].to_vec()); start = end + 1;
+    }
+    Ok(batches)
+}
+
+#[cfg(test)]
+// trace: TST-0008
+mod ordering_tests {
+    use super::*;
+    #[test]
+    fn forward_references_and_cycles_close_before_the_next_batch() {
+        let doc = |id: &str, reference: &str| (format!("{id}.json"),json!({"schema":"capsuleer/capsule@1","id":id,"reference":reference}).to_string());
+        let docs = vec![doc("a","c"),doc("b","a"),doc("c","a"),doc("d","c")];
+        let batches = order_load(&docs,1).unwrap();
+        assert_eq!(batches, vec![docs[..3].to_vec(),docs[3..].to_vec()]);
+        assert_eq!(batches.into_iter().flatten().collect::<Vec<_>>(),docs);
+    }
+
+    #[test]
+    fn setting_keys_at_every_depth_close_over_their_provider() {
+        for keyed in [json!({"values":{"content.later.flag":true}}),
+            json!({"types":[{"defaults":{"content.later.flag":true}}]}),
+            json!({"types":[{"policy":{"content.later.flag":"on"}}]})] {
+            let docs = vec![("setter.json".into(),json!({"schema":"capsuleer/capsule@1","nested":keyed}).to_string()),
+                ("middle.json".into(),json!({"schema":"capsuleer/capsule@1"}).to_string()),
+                ("package.json".into(),json!({"schema":"capsuleer/package@1","settings":[{"id":"content.later.flag"}]}).to_string())];
+            assert_eq!(order_load(&docs,1).unwrap(),vec![docs]);
+        }
+    }
+}
 #[derive(Clone, Default, Debug, PartialEq)]
 pub struct MemoryStore {
     pub documents: BTreeMap<u64,Document>,

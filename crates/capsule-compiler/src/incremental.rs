@@ -88,6 +88,36 @@ pub(super) struct Summary {
 }
 checkpoint_struct!(Summary { revision, packaged, policy, keymaps, used, acceptance, confidentiality, labels });
 impl Summary {
+    pub(super) fn load_packages(&mut self, world: &World, from: usize) {
+        for (index,package) in world.packages.iter().enumerate().skip(from) {
+            for capsule in crate::list(&package.value["capsules"]) {
+                self.packaged.entry(crate::s(&capsule["id"]).into()).or_default().insert(index);
+            }
+        }
+    }
+    pub(super) fn load_units(&mut self, world: &mut World, typed: &types::Typed, schemas: &Schemas, values_from: usize, traces_from: usize) -> bool {
+        world.revision += 1;
+        let w = &*world;
+        let mut errors = vec![];
+        for (i, value) in w.values.iter().enumerate().skip(values_from) {
+            w.record(); access::value_unit(w,value,&mut errors);
+            self.policy.add(&Unit::Value(i),w.recorded());
+        }
+        let labels = self.labels.recording();
+        for (i,e) in w.traces.iter().enumerate().skip(traces_from) {
+            let unit = Unit::Trace(i);
+            w.record(); access::trace_unit(w,&e.value,"",&e.path,&mut errors);
+            self.policy.add(&unit,w.recorded());
+            w.record(); labels.take_reads();
+            acceptance::trace(w,schemas,&typed.ports,&e.value,"",&e.path,&mut errors,&mut BTreeMap::new(),Some(&labels));
+            let mut reads = w.recorded(); reads.extend(labels.take_reads()); self.acceptance.add(&unit,reads);
+            w.record(); labels.take_reads();
+            confidentiality::trace(w,&typed.ports,&labels,&typed.flow,&e.value,"",&e.path,&mut errors);
+            let mut reads = w.recorded(); reads.extend(labels.take_reads()); self.confidentiality.add(&unit,reads);
+        }
+        world.revision -= 1;
+        errors.is_empty()
+    }
     pub(super) fn index_labels(&mut self, world: &World, typed: &types::Typed) { self.labels.index_order(world, &typed.ports); }
     /// Refresh only the units invalidated by the accepted edit. Graph/index
     /// reconstruction computes no verdicts; unchanged units keep their results.
@@ -265,11 +295,20 @@ pub(super) struct Trial<'a> {
     /// from the summarised world.
     changed: &'a BTreeSet<String>,
     labels: OnceCell<(confidentiality::Labels<'a>, BTreeSet<String>)>,
+    loaded_from: Option<(usize,usize)>,
 }
 impl<'a> Trial<'a> {
-    pub(super) fn new(summary: &'a Summary, w: &'a World, typed: &'a types::Typed, prose: bool, touched: &BTreeSet<&str>, changed: &'a BTreeSet<String>) -> Self {
+    pub(super) fn new(summary: &'a Summary, w: &'a World, typed: &'a types::Typed, prose: bool, touched: &BTreeSet<&str>, changed: &'a BTreeSet<String>, loaded_from: Option<(usize,usize)>) -> Self {
         let touched = touched.iter().map(|id| id.to_string()).collect();
-        Trial { summary, w, typed, prose, touched, changed, labels: OnceCell::new() }
+        Trial { summary, w, typed, prose, touched, changed, labels: OnceCell::new(), loaded_from }
+    }
+    fn units(&self, readers: &Readers, nodes: &BTreeSet<String>, values: bool) -> BTreeSet<Unit> {
+        let mut units = readers.rerun(self.changed,nodes);
+        if let Some((value,trace)) = self.loaded_from {
+            if values { units.extend((value..self.w.values.len()).map(Unit::Value)); }
+            units.extend((trace..self.w.traces.len()).map(Unit::Trace));
+        }
+        units
     }
     pub(super) fn prose(&self) -> bool {
         self.prose
@@ -281,6 +320,16 @@ impl<'a> Trial<'a> {
             return true;
         }
         let mut errors = vec![];
+        if self.loaded_from.is_some() {
+            // Catalogue declarations may arrive with a load. Reuse the compiler's
+            // catalogue rules, retaining its complete metadata and only the
+            // capsule units the appended batch can affect.
+            let mut scope = self.w.clone();
+            scope.tables.get_mut("capsule").unwrap().0.retain(|id,_| self.changed.contains(id));
+            let (mut family,mut catalogue) = (vec![],vec![]);
+            evolution::check(&scope,&mut family,&mut catalogue);
+            return family.is_empty() && catalogue.is_empty();
+        }
         for id in &self.touched {
             if let Some(e) = self.w.table("capsule").get(id) {
                 evolution::family_unit(self.w, id, e, &mut errors);
@@ -296,7 +345,7 @@ impl<'a> Trial<'a> {
             return true;
         }
         let (w, mut errors, mut used) = (self.w, vec![], self.summary.used.clone());
-        for unit in self.summary.policy.rerun(self.changed, &BTreeSet::new()) {
+        for unit in self.units(&self.summary.policy, &BTreeSet::new(), true) {
             match unit {
                 Unit::Capsule(id) => {
                     if let Some(keymap) = self.summary.keymaps.get(&id) {
@@ -334,7 +383,7 @@ impl<'a> Trial<'a> {
         let (w, ports) = (self.w, &self.typed.ports);
         let (labels, nodes) = self.labels();
         let (mut errors, mut values) = (vec![], BTreeMap::new());
-        for unit in self.summary.acceptance.rerun(self.changed, nodes) {
+        for unit in self.units(&self.summary.acceptance, nodes, false) {
             match unit {
                 Unit::Capsule(id) => {
                     let Some(e) = w.table("capsule").get(&id) else { continue };
@@ -363,7 +412,7 @@ impl<'a> Trial<'a> {
         let (w, typed) = (self.w, self.typed);
         let (labels, nodes) = self.labels();
         let mut errors = vec![];
-        for unit in self.summary.confidentiality.rerun(self.changed, nodes) {
+        for unit in self.units(&self.summary.confidentiality, nodes, false) {
             match unit {
                 Unit::Capsule(id) => {
                     let Some(e) = w.table("capsule").get(&id) else { continue };
