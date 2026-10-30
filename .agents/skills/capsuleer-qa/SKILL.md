@@ -46,7 +46,7 @@ The gates prove the repository is consistent, not that the ticket's behaviour is
 - try the edges the ticket implies: empty, missing or malformed input, the failure path, a repeat run;
 - where the ticket changes a command or script, run it the way a user would and check its output.
 
-For a time budget, run the budget's own command on its own, best of two (decision `differential_budget_isolated`).
+For a time budget, run the budget's own command on its own, best of two (decision `timing_on_a_quiet_host`).
 Record the host and its load (`nproc`, `cat /proc/loadavg`) beside each run. A pass on linux-host settles the lead's
 faster PC. A miss is an observation, not a fail: report it as 'timing to confirm on a quiet host: lead'.
 

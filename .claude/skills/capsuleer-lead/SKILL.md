@@ -168,7 +168,7 @@ a merge request. Pass only when all of these hold, each checked by you:
    and the planning items. Open the diff only for an item they don't cover, or to check a finding; don't repeat the
    reviewer's read of the whole change. A time budget is judged on a quiet or exclusively booked host, timed on its
    own, best of two, with host and load recorded; a miss under load is an observation, not a fail (decision
-   `differential_budget_isolated`, pattern `time_targets_on_a_quiet_host`).
+   `timing_on_a_quiet_host`).
 2. **Gates pass on the final commit, without rerunning what already passed.** Review and QA run the gates, and the
    pull request's `Traceability` check reruns the traceability validator, the regression tests, `validate.mjs` and
    the capability matrix checks on GitHub. Check that QA's results name the commit you're signing off. Run a check
