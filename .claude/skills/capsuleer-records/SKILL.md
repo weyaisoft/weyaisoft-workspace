@@ -11,7 +11,8 @@ They're also checked: GitHub's required `Traceability` check runs `scripts/valid
 request. So a record change has to be right in two ways: true to what happened, and valid for the checker.
 
 The rules are in `PRD/README.md` (planning items and the file map) and `AGENTS.md` (tracking records). This skill
-turns them into the steps for each kind of change. The lead owns the records; seats don't edit them.
+turns them into the steps for each kind of change. Seats edit PRD items and the file map only as a ticket asks; the
+tracking files (`memory.yaml`, `decisions.yaml`, `patterns.yaml`, `changelog.yaml`) are the lead's alone.
 
 Use the validation Python by its full path, `temp/traceability-venv/Scripts/python.exe` (written `PY` below).
 
