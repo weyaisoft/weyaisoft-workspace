@@ -3149,6 +3149,133 @@ mod byte_budget_review {
     }
 }
 
+// trace: IMP-0011 REQ-0037 TST-0022
+/// Ticket 1266: a for_each pass's item is a share of its items list's charge, as a list op's item is, so a loop costs
+/// its list plus what its body adds. The body compares the item (or, with `builds`, an optional made from it) with
+/// itself and branches on that, ending the pass; the loop then returns.
+mod for_each_bytes {
+    use super::*;
+
+    const SCRIPT: &str = "qa.each";
+    const GO: &str = "qa.each.go";
+    const LOOP: &str = "qa.each.loop";
+    const CHECK: &str = "qa.each.check";
+    const END: &str = "qa.each.end";
+    const ITEMS: [&str; 3] = ["abcdef", "ghijkl", "mnopqr"];
+
+    fn encoded(value: &Json) -> u64 {
+        serde_json::to_vec(value).unwrap().len() as u64
+    }
+
+    fn image(builds: bool) -> Image {
+        image_from(builds,false)
+    }
+
+    /// With `interface`, the loop's list is the script's own items input rather than a const step's out.
+    fn image_from(builds: bool, interface: bool) -> Image {
+        let mut docs = compiler_support::base();
+        let text = json!({"kind":"text","max_bytes":64,"format":"plain"});
+        let list = json!({"kind":"list","item":text,"max_items":3});
+        let compared = if builds { json!({"kind":"optional","of":text}) } else { text.clone() };
+        let mut script = probe(&docs,"script",SCRIPT,json!({"name":"script","max_effects":0}),None);
+        script["flow"] = json!([edge(GO,LOOP),{"from":LOOP,"exit":"body","to":CHECK},{"from":LOOP,"exit":"done","to":END}]);
+        let source = if interface { (SCRIPT,"items") } else { ("qa.each.list","out") };
+        let mut wires = vec![wire(source.0,source.1,LOOP,"items"),wire("qa.each.same","out",CHECK,"when")];
+        if interface {
+            script["ports"] = json!([port("items","in",list.clone())]);
+        }
+        let mut same = probe(&docs,"rule","qa.each.same",json!({"name":"compare","cmp":"eq"}),Some(SCRIPT));
+        same["ports"] = json!([port("a","in",compared.clone()),port("b","in",compared.clone()),port("out","out",json!({"kind":"bool"}))]);
+        let mut each = probe(&docs,"step",LOOP,json!({"name":"loop","kind":"for_each","max_iterations":3}),Some(SCRIPT));
+        each["ports"] = json!([port("items","in",list.clone()),port("item","out",text.clone()),
+            port("index","out",json!({"kind":"int","min":0,"max":99999,"unit":"count"}))]);
+        let mut caps = vec![each,same,
+            probe(&docs,"step",GO,json!({"name":"trigger","on":"call"}),Some(SCRIPT)),
+            probe(&docs,"step",CHECK,json!({"name":"branch"}),Some(SCRIPT)),
+            probe(&docs,"step",END,json!({"name":"return"}),Some(SCRIPT))];
+        if !interface {
+            caps.push(probe(&docs,"rule","qa.each.list",json!({"name":"const","value_type":list,"value":ITEMS}),Some(SCRIPT)));
+        }
+        if builds {
+            caps.push(probe(&docs,"rule","qa.each.wrap",json!({"name":"optional_make","value_type":compared}),Some(SCRIPT)));
+            wires.extend([wire(LOOP,"item","qa.each.wrap","value"),wire("qa.each.wrap","out","qa.each.same","a"),
+                wire("qa.each.wrap","out","qa.each.same","b")]);
+        } else {
+            wires.extend([wire(LOOP,"item","qa.each.same","a"),wire(LOOP,"item","qa.each.same","b")]);
+        }
+        script["wires"] = json!(wires);
+        caps.push(script);
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        compiled(&docs)
+    }
+
+    fn run(image: &Image, memory: u64) -> capsule_runtime::ScriptRun {
+        let inputs = Inputs::new().at(AT).stored("override",SCRIPT,"logic.memory_bytes",json!(memory));
+        Session::new(image,"en-GB").run(SCRIPT,GO,&inputs).unwrap()
+    }
+
+    /// Live at once: the list, one pass's index (a single digit) and that pass's compare result. A pass's item adds
+    /// nothing of its own; each pass's index and result replace the last pass's.
+    fn list_and_body() -> u64 {
+        encoded(&json!(ITEMS)) + encoded(&json!(0)) + encoded(&json!(true))
+    }
+
+    #[test]
+    fn a_loop_whose_list_fits_runs_every_pass_without_charging_its_item_again() {
+        let image = image(false);
+        let budget = list_and_body();
+        assert_eq!(budget,33);
+        // The list fits, but the list plus a copy of its items (52 bytes) would not.
+        assert!(budget < encoded(&json!(ITEMS)) + ITEMS.iter().map(|item| encoded(&json!(item))).sum::<u64>());
+        for memory in [budget + 1, budget] {
+            let result = run(&image,memory);
+            // Main charges each pass's item again on top of the live list: memory_budget at the first pass.
+            assert_eq!(result.failure,None,"{memory}: {:?}",result.failure);
+            assert_eq!(result.steps,steps(&[GO,LOOP,CHECK,CHECK,CHECK,END]));
+        }
+        // What the loop really holds is still bounded: one byte less than the list and the body's values fails.
+        let over = run(&image,budget - 1);
+        assert_eq!(error_code(&over),"memory_budget");
+        assert!(!over.steps.iter().any(|step| step == END));
+    }
+
+    #[test]
+    fn a_body_that_builds_a_new_value_from_the_item_is_still_charged_for_it() {
+        let image = image(true);
+        // The optional made from each pass's item is a new value of the item's size, live with the list.
+        let budget = list_and_body() + encoded(&json!(ITEMS[0]));
+        assert_eq!(budget,41);
+        for memory in [budget + 1, budget] {
+            let result = run(&image,memory);
+            // Main also charges the item itself, needing 49: memory_budget at the first pass.
+            assert_eq!(result.failure,None,"{memory}: {:?}",result.failure);
+            assert_eq!(result.steps,steps(&[GO,LOOP,CHECK,CHECK,CHECK,END]));
+        }
+        // The new value is charged: at what a reading body needs, or one byte under this body's need, it fails.
+        for memory in [list_and_body(), budget - 1] {
+            let over = run(&image,memory);
+            assert_eq!(error_code(&over),"memory_budget","{memory}");
+            assert!(!over.steps.iter().any(|step| step == END));
+        }
+    }
+
+    #[test]
+    fn a_loop_over_the_scripts_own_items_input_shares_that_inputs_charge() {
+        // The interface input is read through the frame's interface ownership, not a step's slot.
+        let image = image_from(false,true);
+        let run = |memory: u64| {
+            let inputs = Inputs::new().at(AT).stored("override",SCRIPT,"logic.memory_bytes",json!(memory))
+                .json(SCRIPT,"items",json!(ITEMS));
+            Session::new(&image,"en-GB").run(SCRIPT,GO,&inputs).unwrap()
+        };
+        let budget = list_and_body();
+        let result = run(budget);
+        assert_eq!(result.failure,None,"{:?}",result.failure);
+        assert_eq!(result.steps,steps(&[GO,LOOP,CHECK,CHECK,CHECK,END]));
+        assert_eq!(error_code(&run(budget - 1)),"memory_budget");
+    }
+}
+
 // trace: IMP-0011 REQ-0039 ARC-0013 TST-0024
 /// Ticket 1271: union and ranges branches take their arm, or default (capsuleer-schemas/README.md, the control-op
 /// forms). Main refuses both forms ("runs in a later stage"), so every case that expects an arm fails there.

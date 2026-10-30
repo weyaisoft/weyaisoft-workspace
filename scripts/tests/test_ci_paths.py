@@ -18,6 +18,10 @@ import ci_paths
 from git_test_support import isolate_git_environment
 
 
+# The test suites run only on the post-merge push to main (owner, 2026-10-30); pull requests run the quick gates.
+AFTER_MERGE = "github.event_name == 'push'"
+SUITES = {"cargo test --offline", "node capsuleer-schemas/validate.mjs", "node capsuleer-schemas/matrix.test.mjs"}
+
 class PathTests(unittest.TestCase):
     def test_records_only_and_empty_changes_skip_compiled_checks(self):
         for paths in ([], ["memory.yaml", "PRD/traceability.yaml"], ["README.md", "scripts/update_trace_hashes.py"]):
@@ -84,6 +88,8 @@ class PathTests(unittest.TestCase):
         self.assertEqual(run.call_args.kwargs["creationflags"], getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
     def test_workflow_keeps_required_job_and_unconditional_python_gates(self):
+        self.assertEqual({step.get("run") for step in yaml.load((ROOT / ".github/workflows/traceability.yml").read_text(
+            encoding="utf-8"), Loader=yaml.BaseLoader)["jobs"]["traceability"]["steps"]} & SUITES, SUITES)
         workflow = yaml.load((ROOT / ".github/workflows/traceability.yml").read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
         self.assertEqual(set(workflow["on"]), {"pull_request", "push"})
         self.assertEqual(workflow["on"]["push"]["branches"], ["main"])
@@ -99,9 +105,14 @@ class PathTests(unittest.TestCase):
             if "uses" in step:
                 self.assertRegex(step["uses"], r"^[^@]+@[0-9a-f]{40}$")
             run = step.get("run", "")
-            if "cargo " in run or (run.startswith("node ") and run != "node screen-check.mjs") or "cas_pipeline.py" in run:
+            # Pull requests run the quick gates; the test suites run only after merge, on main.
+            if run in SUITES:
+                self.assertEqual(step.get("if"), f"{AFTER_MERGE} && steps.paths.outputs.compiled == 'true'")
+            elif "cargo " in run or (run.startswith("node ") and run != "node screen-check.mjs") or "cas_pipeline.py" in run:
                 self.assertEqual(step.get("if"), "steps.paths.outputs.compiled == 'true'")
-            if "validate_traceability.py" in run or "unittest discover" in run or "failure_log.py" in run:
+            if "unittest discover" in run:
+                self.assertEqual(step.get("if"), AFTER_MERGE)
+            if "validate_traceability.py" in run or "failure_log.py" in run:
                 self.assertNotIn("if", step)
             if "validate_traceability.py" in run:
                 self.assertEqual(step["env"]["TRACE_BASE"], selection["env"]["TRACE_BASE"])
@@ -112,7 +123,7 @@ class PathTests(unittest.TestCase):
         app_steps = [step for step in job["steps"] if step.get("run") in app_runs]
         self.assertEqual([step["run"] for step in app_steps], app_runs)
         for step in app_steps:
-            self.assertEqual(step.get("if"), "steps.paths.outputs.app == 'true'")
+            self.assertEqual(step.get("if"), f"{AFTER_MERGE} && steps.paths.outputs.app == 'true'")
             self.assertEqual(step.get("working-directory"), "app")
         self.assertEqual(app_steps[-1]["env"]["CAPSULEER_CHROME"], "1")
         node_setup = next(step for step in job["steps"] if step.get("uses", "").startswith("actions/setup-node@"))
