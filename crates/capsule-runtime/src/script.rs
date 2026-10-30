@@ -257,7 +257,7 @@ impl Session<'_> {
     /// worked out yet are, so each is worked out once per run of the frame, as a program evaluates each node once.
     fn frame(&mut self, f: &mut Frame, start: &str, w: &mut Walk) -> Result<(), Stop> {
         let outcome = match self.flow(f, start, w) { Err(Stop::Return) => Ok(()), other => other };
-        if self.chain_exhausted() { return outcome; }
+        if self.chain_exhausted() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
         let cleanup = self.image.scripts[&f.script].finally.clone();
         if let Some(entry) = cleanup.filter(|entry| !f.entered.contains(entry)) {
             // An expired caller still unwinds every callee's finally path. Suspend only crossed deadlines while
@@ -450,6 +450,7 @@ impl Session<'_> {
         f.working.remove(id);
         f.worked.insert(id.to_string());
         f.values.extend(outs.into_iter().map(|(port, r)| ((id.to_string(), port), r)));
+        if self.chain_exhausted() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
         match failure {
             Some((code, reason)) => Err(Stop::Fail(code, reason)),
             None => Ok(()),

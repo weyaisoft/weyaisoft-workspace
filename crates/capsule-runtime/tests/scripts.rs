@@ -1715,4 +1715,56 @@ mod chain_integration {
         assert_eq!(runs[1].1.outputs["at"],Runtime::Known(Value::Timestamp(AT+500)));
         assert_eq!(runs[2].1.outputs["at"],Runtime::Known(Value::Timestamp(AT+500)));
     }
+
+    #[test]
+    fn a_return_reading_an_exhausted_map_fails_and_rolls_back_shared_writes() {
+        let mut docs = compiler_support::base();
+        let root = "qa.map_return";
+        let variable = "qa.map_value";
+        let (go, put, end, map) = ("qa.map_return.go", "qa.map_return.put", "qa.map_return.end", "qa.map_return.map");
+        let boolean = json!({"kind":"bool"});
+        let items = json!({"kind":"list","item":boolean,"max_items":1});
+        let mut script = probe(&docs,"script",root,json!({"name":"script","max_effects":1}),None);
+        script["ports"] = json!([port("out","out",items.clone())]);
+        script["flow"] = json!([edge(go,put),edge(put,end)]);
+        script["wires"] = json!([wire(map,"out",end,"out")]);
+        let mut set = probe(&docs,"step",put,json!({"name":"set","variable":variable}),Some(root));
+        set["bindings"] = json!([binding("value")]);
+        let mut mapping = probe(&docs,"rule",map,json!({"name":"map","value_type":items,"component":"qa.program","revision":1}),Some(root));
+        mapping["bindings"] = json!([binding("items")]);
+        let mut program = probe(&docs,"program","qa.program",json!({"name":"program","max_effects":0}),None);
+        program["ports"] = json!([port("item","in",boolean.clone()),port("out","out",boolean)]);
+        program["wires"] = json!([wire("qa.program","item","qa.program.first","in"),
+            wire("qa.program.first","out","qa.program.last","in"),wire("qa.program.last","out","qa.program","out")]);
+        let caps = vec![script,set,mapping,program,
+            probe(&docs,"variable",variable,json!({"name":"variable","value_type":{"kind":"bool"},"value":false,"audience":"shared","lifetime":"session"}),None),
+            probe(&docs,"step",go,json!({"name":"trigger","on":"call"}),Some(root)),
+            probe(&docs,"step",end,json!({"name":"return"}),Some(root)),
+            probe(&docs,"rule","qa.program.first",json!({"name":"not"}),Some("qa.program")),
+            probe(&docs,"rule","qa.program.last",json!({"name":"not"}),Some("qa.program"))];
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        let image = compiled(&docs);
+        let inputs = Inputs::new().at(AT).json(put,"value",json!(true)).json(map,"items",json!([true]));
+
+        // Three flow steps and two component nodes fit exactly; the pending write commits on success.
+        let mut session = Session::new(&image,"en-GB");
+        let exact = inputs.clone().stored("override",root,"logic.chain_steps",json!(5));
+        let (runs,overflows) = session.run_with_arrivals(root,go,&exact,1,&[]).unwrap();
+        assert!(overflows.is_empty());
+        assert_eq!(runs.len(),1);
+        assert_eq!(runs[0].1.failure,None);
+        assert_eq!(runs[0].1.outputs["out"],Runtime::Known(Value::List(vec![Value::Bool(true)])));
+        assert_eq!(session.shared(variable),Some(&Runtime::Known(Value::Bool(true))));
+
+        // The last component node would exceed four. Its error-valued map output must abort the return and commit.
+        let mut session = Session::new(&image,"en-GB");
+        let short = inputs.stored("override",root,"logic.chain_steps",json!(4));
+        let (runs,overflows) = session.run_with_arrivals(root,go,&short,1,&[]).unwrap();
+        assert!(overflows.is_empty());
+        assert_eq!(runs.len(),1);
+        assert_eq!(error_code(&runs[0].1),"chain_budget");
+        assert_eq!(runs[0].1.steps,steps(&[go,put,end]));
+        assert!(runs[0].1.outputs.is_empty(),"an exhausted rule must stop the return before publishing outputs");
+        assert_eq!(session.shared(variable),None,"the earlier shared write must remain uncommitted");
+    }
 }

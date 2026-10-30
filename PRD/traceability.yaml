@@ -72950,7 +72950,8 @@ files:
     calls, timeout defaults and system caps, with catch, finally and deterministic replay coverage. Round
     2 accepts recorded package events named by event-trigger refs, with alerts.alert as the regression.
     Ticket 1152 admits steps against the shared chain budget, halts exhaustion without extra cleanup steps,
-    and queues committed-write notifications.
+    and queues committed-write notifications. Round 4 makes chain exhaustion fatal after script rule evaluation
+    and at the frame boundary, including a successful flow return.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73059,7 +73060,8 @@ files:
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Ticket 1152 admits steps against the shared chain budget, halts exhaustion without extra
-      cleanup steps, and queues committed-write notifications.
+      cleanup steps, and queues committed-write notifications. Round 4 prevents a successful flow return
+      from masking exhaustion or committing shared writes.
   - id: REQ-0038
     reviewed_revision: 2
     review_note: Ticket 1150 implements and tests recorded wait, call and effect deadlines, compiler-compatible
@@ -73086,11 +73088,13 @@ files:
       defaults and system caps, coded recovery and replay. Ticket 1152 admits steps against the shared
       chain budget, halts exhaustion without extra cleanup steps, and queues committed-write notifications.
       Round 3 times emits and committed writes by the run's clock after waits and effect completions.
+      Round 4 propagates chain exhaustion from error-valued rule outputs and successful flow returns.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 1152 admits steps against the shared chain budget, halts exhaustion without extra
       cleanup steps, and queues committed-write notifications. Round 3 times emits and committed writes
-      by the run's clock after waits and effect completions.
+      by the run's clock after waits and effect completions. Round 4 propagates chain exhaustion from
+      error-valued rule outputs and successful flow returns.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -73119,7 +73123,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1150 implements and tests recorded wait, call and effect deadlines, compiler-compatible
       defaults and system caps, coded recovery and replay.
-  reviewed_sha256: 5d4fae369a0a130bbbae2d2a5038e3611cacc2f586b3701303b3be445af57b05
+  reviewed_sha256: 3cb9f964422b8a55069ed09a0d4ed5f7776d4c7933b9c0a985042743a2bff005
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -73275,6 +73279,8 @@ files:
     with catch, finally and deterministic replay coverage. Round 2 accepts recorded package events named
     by event-trigger refs, with alerts.alert as the regression. Ticket 1152 covers exhaustion inside the
     last program call, independent program budgets, and no extra catch or finally steps after exhaustion.
+    Round 4 covers a return reading an exhausted map component, exact-budget success, withheld return
+    outputs and rollback of the earlier shared write.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73409,7 +73415,8 @@ files:
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Ticket 1152 covers exhaustion inside the last program call, independent program budgets,
-      and no extra catch or finally steps after exhaustion.
+      and no extra catch or finally steps after exhaustion. Round 4 tests map-return exhaustion and shared-write
+      rollback against an exact-budget success control.
   - id: REQ-0038
     reviewed_revision: 2
     review_note: Ticket 1150 implements and tests recorded wait, call and effect deadlines, compiler-compatible
@@ -73439,12 +73446,14 @@ files:
     review_note: Ticket 1150 implements and tests recorded wait, call and effect deadlines, compiler-compatible
       defaults and system caps, coded recovery and replay. Ticket 1152 covers exhaustion inside the last
       program call, independent program budgets, and no extra catch or finally steps after exhaustion.
-      Round 3 checks that write and emit runs start at the waited event's time.
+      Round 3 checks that write and emit runs start at the waited event's time. Round 4 tests map-return
+      exhaustion and shared-write rollback against an exact-budget success control.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 1152 covers exhaustion inside the last program call, independent program budgets,
       and no extra catch or finally steps after exhaustion. Round 3 checks that write and emit runs start
-      at the waited event's time.
+      at the waited event's time. Round 4 tests map-return exhaustion and shared-write rollback against
+      an exact-budget success control.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -73474,7 +73483,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 92ba2bbb69e552e43fb88789860c7a6110852f3662ef2fbbdbec75b9b7a43cb9
+  reviewed_sha256: 6d4fa0a631c66d43915822d842df99d2a07c82850892565f9153484717f4b4f3
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
