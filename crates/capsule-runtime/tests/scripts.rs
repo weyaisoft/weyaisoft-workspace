@@ -2449,6 +2449,39 @@ mod byte_budget_acceptance {
         assert_eq!(own_steps, steps(&[GO, CALL, recovered, END]));
     }
 
+    fn recovery_rereads_rejected_producer(setting: &str, code: &str) {
+        let mut docs = world(&[json!("x".repeat(128))]);
+        let recovered = "qa.bytes.recovered";
+        let handler = probe(&docs, "step", recovered, json!({"name":"branch"}), Some(SCRIPT));
+        docs.push((recovered.into(), handler));
+        let script = compiler_support::capsule_mut(&mut docs, SCRIPT);
+        script["flow"] = json!([
+            edge(GO, CALL), {"from":CALL,"exit":"then","to":END}, {"from":CALL,"exit":"else","to":END},
+            {"from":CALL,"exit":"catch","codes":[code],"to":recovered},
+            {"from":recovered,"exit":"then","to":END}, {"from":recovered,"exit":"else","to":END}]);
+        script["wires"].as_array_mut().unwrap().push(wire("qa.bytes.compare0", "out", recovered, "when"));
+        let image = compiled(&docs);
+        let success = run(&image, &limit(setting, 512));
+        assert_eq!(success.failure, None);
+        assert_eq!(success.steps, steps(&[GO, CALL, END]));
+
+        // Recovery reads the comparison whose constant was rejected on the first read.
+        // Cached error outputs must not turn that second read into a successful else branch.
+        let rejected = run(&image, &limit(setting, 64));
+        assert_eq!(error_code(&rejected), code);
+        assert_eq!(rejected.steps, steps(&[GO, CALL, recovered]));
+    }
+
+    #[test]
+    fn recovery_retries_a_value_size_rejected_producer() {
+        recovery_rereads_rejected_producer("logic.value_bytes", "value_size");
+    }
+
+    #[test]
+    fn recovery_retries_a_memory_budget_rejected_producer() {
+        recovery_rereads_rejected_producer("logic.memory_bytes", "memory_budget");
+    }
+
     #[test]
     fn byte_budget_errors_run_finally_then_compensate_the_completed_effect() {
         for (setting, code) in [("logic.value_bytes", "value_size"), ("logic.memory_bytes", "memory_budget")] {

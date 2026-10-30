@@ -582,12 +582,15 @@ impl Session<'_> {
         })();
         f.working.remove(id);
         let (outs,failure) = result?;
-        f.worked.insert(id.to_string());
         f.values.extend(outs.into_iter().map(|(port, r)| ((id.to_string(), port), r)));
         if self.chain_exhausted() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
         match failure {
             Some((code, reason)) => Err(Stop::Fail(code, reason)),
-            None => Ok(()),
+            None => {
+                // Recovery must retry a rejected producer, rather than read its cached error outputs.
+                f.worked.insert(id.to_string());
+                Ok(())
+            }
         }
     }
 

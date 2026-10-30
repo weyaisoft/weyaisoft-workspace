@@ -74882,7 +74882,8 @@ files:
       after waits and effect completions. Round 4 propagates chain exhaustion from error-valued rule outputs
       and successful flow returns. Ticket 1156 round 4 admits wired, context-bound and direct inputs through
       shared ownership-aware reads; returns, calls, pending writes and effect requests retain their admitted
-      owners without binding-specific exemptions.
+      owners without binding-specific exemptions. Ticket 1255 marks producers worked only after successful
+      evaluation, so recovery rereads retry byte admission instead of consuming cached budget-error outputs.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -74926,7 +74927,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 5e08fb783086bf856cfcbf2867e011c59a5f69386cfbe0b06e5574afbcd3f750
+  reviewed_sha256: 1df8c5e48c3da1e7ead309b926a7307d7c4468b788a926ce2de2ed60474f38f5
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -75283,7 +75284,9 @@ files:
       and shared-write rollback against an exact-budget success control. Ticket 1156 round 4 adds eleven
       class regressions for context recovery, direct bindings, stored settings and defaults, repeated
       failed reads, program inputs, call returns, queued and emitted requests, waits, pre-step guards
-      and completion-record validation. Existing acceptance assertions are unchanged.
+      and completion-record validation. Existing acceptance assertions are unchanged. Ticket 1255 adds
+      value-size and memory-budget regressions for a catch handler rereading the comparison whose producer
+      was rejected, with a successful admission control for each limit.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -75299,7 +75302,9 @@ files:
       and shared-write rollback against an exact-budget success control. Ticket 1156 round 4 adds ten
       class regressions for context recovery, direct bindings, stored settings and defaults, repeated
       failed reads, program inputs, call returns, queued and emitted requests, waits and completion-record
-      validation. Existing acceptance assertions are unchanged.
+      validation. Existing acceptance assertions are unchanged. Ticket 1255 checks that recovery rereads
+      retain value_size and memory_budget failures instead of silently taking a branch's else exit after
+      rejected producer admission.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -75329,7 +75334,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: dbd15ebf7735199a9f19eaae4c85ec713c9722fecc7a7f722583cdde8ac2164a
+  reviewed_sha256: 59b74d9a7697e5ca292d58328339493834efc4e7c16f297ff1a515c20c92089f
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
