@@ -35,6 +35,153 @@ fn generated(size: usize) -> (PathBuf, Options) {
 }
 
 #[test]
+fn loaded_catalogue_metadata_keeps_full_refusals() {
+    let mut session = Session::new(&Options::default());
+    assert!(session.check_documents(&[],0).accepted());
+    let before = session.save_state(0).unwrap();
+    let bad = json!({"schema":"capsuleer/package@1","name":"loadprobe","version":"1.0.0","publisher":"Load regression",
+        "requires":{"schema_versions":{},"renderers":[]},"units":[{"id":"outside","dimension":"count","scale":"1"}]}).to_string();
+    let expected = report(rebuild_with(&session,&[("load-metadata".into(),bad.clone())]).check_documents(&[],0));
+    assert_eq!(expected["accepted"],false,"{expected}");
+    assert_eq!(report(session.load_documents(&[("load-metadata",&bad)],0)),expected);
+    assert!(session.save_state(0).unwrap() == before);
+}
+
+#[test]
+fn dependency_complete_loads_match_full_state_and_refusals() {
+    for size in [500, 2000] {
+        let (_, options) = generated(size);
+        let mut batched = Session::new(&options);
+        assert!(batched.check_documents(&[], 0).accepted());
+        for path in &options.inputs {
+            let text = fs::read_to_string(path).unwrap();
+            let name = path.display().to_string();
+            let checked = batched.load_documents(&[(&name, &text)], 0);
+            assert!(checked.accepted(), "N={size}: {}", report(checked));
+            let bytes = batched.save_state(0).unwrap();
+            batched = Session::restore_state(&bytes, &batched.state_binding(0)).unwrap();
+        }
+        let mut full = Session::with_world(&options);
+        assert_eq!(report(batched.check_documents(&[],0)), report(full.check_documents(&[],0)));
+        let a = batched.save_state(0).unwrap();
+        let b = full.save_state(0).unwrap();
+        assert!(a == b, "N={size}: state lengths {} / {}, first difference {:?}", a.len(), b.len(), a.iter().zip(&b).position(|(a,b)| a != b));
+        let mut cycles = vec![];
+        for (id,other) in [("loadcycle.a","loadcycle.b"),("loadcycle.b","loadcycle.a")] {
+            let mut c = example("monitor.damp.minimum");
+            c["id"] = json!(id);
+            c["logic"]["op"] = json!({"name":"const","value_type":{"kind":"ref","to":"capsule"},"value":other});
+            c["ports"][0]["value_type"] = json!({"kind":"ref","to":"capsule"});
+            cycles.push((format!("{id}.json"),c.to_string()));
+        }
+        let checked = batched.load_documents(&document_pairs(&cycles),0);
+        assert!(checked.accepted(),"{}",report(checked));
+        let mut source = full.world_documents(); source.extend(cycles);
+        let schemas: Vec<_> = json_paths(&options.root.join("schemas")).into_iter().filter(|p| p.file_name().unwrap() != "index.json")
+            .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(),fs::read_to_string(p).unwrap())).collect();
+        let index = fs::read_to_string(options.root.join("schemas/index.json")).unwrap();
+        let mut rebuilt = Session::from_documents(&document_pairs(&schemas),&index,&document_pairs(&source));
+        assert_eq!(report(batched.check_documents(&[],0)),report(rebuilt.check_documents(&[],0)));
+        assert!(batched.save_state(0).unwrap() == rebuilt.save_state(0).unwrap());
+        let mut bad: Value = serde_json::from_str(&fs::read_to_string(&options.inputs[0]).unwrap()).unwrap();
+        bad["capsules"][0]["type"]["id"] = json!("absent_load_type");
+        let mut prefix = Session::new(&options);
+        assert!(prefix.check_documents(&[],0).accepted());
+        let before = prefix.save_state(0).unwrap();
+        let bad = bad.to_string();
+        let expected = report(rebuild_with(&prefix,&[("bad-load".into(),bad.clone())]).check_documents(&[],0));
+        let actual = report(prefix.load_documents(&[("bad-load", &bad)], 0));
+        assert_eq!(actual, expected);
+        assert!(prefix.save_state(0).unwrap() == before);
+    }
+}
+
+fn rebuild_with(session: &Session, extra: &[(String,String)]) -> Session {
+    let root = Options::default().root;
+    let schemas: Vec<_> = json_paths(&root.join("schemas")).into_iter().filter(|p| p.file_name().unwrap() != "index.json")
+        .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(),fs::read_to_string(p).unwrap())).collect();
+    let index = fs::read_to_string(root.join("schemas/index.json")).unwrap();
+    let mut docs = session.world_documents(); docs.extend_from_slice(extra);
+    Session::from_documents(&document_pairs(&schemas),&index,&document_pairs(&docs))
+}
+
+#[test]
+fn load_audit_refusal_rebuilds_the_previous_prefix() {
+    let options = Options::default();
+    let mut session = Session::new(&options);
+    assert!(session.check_documents(&[],0).accepted());
+    let before = session.save_state(0).unwrap();
+    // This declaration is valid on its own, but collides with a baseline trial's
+    // new-capsule put. Only the post-advance audit sees that trial again.
+    let trial: Value = serde_json::from_str(&fs::read_to_string(options.root.join("examples/valid/change-set-title.json")).unwrap()).unwrap();
+    let mut capsule = trial["put"][0]["capsule"].clone();
+    capsule["text"]["title_key"] = json!("capsule.rooms.main.title");
+    let text = capsule.to_string();
+    let expected = report(rebuild_with(&session,&[("audit-collision".into(),text.clone())]).check_documents(&[],0));
+    assert_eq!(expected["accepted"],false,"{expected}");
+    assert!(expected["refusals"].as_array().unwrap().iter().any(|d| d["code"] == "R_REPLACES_REVISION"));
+    assert_eq!(report(session.load_documents(&[("audit-collision",&text)],0)),expected);
+    assert!(session.save_state(0).unwrap() == before);
+    capsule["id"] = json!("load.after_audit");
+    let text = capsule.to_string();
+    let mut rebuilt = rebuild_with(&session,&[("after-audit".into(),text.clone())]);
+    assert_eq!(report(session.load_documents(&[("after-audit",&text)],0)),report(rebuilt.check_documents(&[],0)));
+    assert!(session.save_state(0).unwrap() == rebuilt.save_state(0).unwrap());
+}
+
+#[test]
+fn contrast_loads_and_replacements_match_full_reports_and_state() {
+    for size in [500,2000] {
+        let (_,options) = generated(size);
+        let mut session = Session::with_world(&options);
+        assert!(session.check_documents(&[],0).accepted());
+        let mut capsule: Value = serde_json::from_str(&fs::read_to_string(options.root.join("examples/valid/contrast-edges.json")).unwrap()).unwrap();
+        capsule["id"] = json!("load.contrast");
+        let core: Value = serde_json::from_str(&fs::read_to_string(options.root.join("catalogue/core.json")).unwrap()).unwrap();
+        let mut ty = core["types"].as_array().unwrap().iter().find(|t| t["id"] == "table").unwrap().clone();
+        ty["schema"] = json!("capsuleer/capsule-type@1"); ty["id"] = json!("loadcontrast");
+        ty["defaults"]["design.parts"] = json!({"title":{"base":{"background":"#ffffff","text_colour":"#000000"}}});
+        let mut theme: Value = serde_json::from_str(&fs::read_to_string(options.root.join("themes/dark.json")).unwrap()).unwrap();
+        theme["id"] = json!("loadcontrast");
+        for (name,doc) in [("type",ty),("capsule",capsule.clone()),("theme",theme)] {
+            let name = format!("load-{name}.json");
+            let mut bad = doc.clone();
+            if name.contains("type") { bad["defaults"]["design.parts"]["title"]["base"]["text_colour"] = json!("#ffffff"); }
+            else if name.contains("capsule") { bad["values"]["design.parts"]["title"]["hover"]["text_colour"] = json!("#ffffff"); }
+            else { bad["tokens"]["text"]["value"] = bad["tokens"]["surface"]["value"].clone(); }
+            let before = session.save_state(0).unwrap();
+            let expected = report(rebuild_with(&session,&[(name.clone(),bad.to_string())]).check_documents(&[],0));
+            assert_eq!(expected["accepted"],false,"N={size}, {name}: {expected}");
+            assert!(expected["refusals"].as_array().unwrap().iter().any(|d| d["code"] == "T_CONTRAST"),"{expected}");
+            assert_eq!(report(session.load_documents(&[(&name,&bad.to_string())],0)),expected);
+            assert!(session.save_state(0).unwrap() == before);
+            let text = doc.to_string();
+            let mut rebuilt = rebuild_with(&session,&[(name.clone(),text.clone())]);
+            assert_eq!(report(session.load_documents(&[(&name,&text)],0)),report(rebuilt.check_documents(&[],0)));
+            assert!(session.save_state(0).unwrap() == rebuilt.save_state(0).unwrap(),"N={size}, {name}");
+            session = Session::restore_state(&session.save_state(0).unwrap(),&session.state_binding(0)).unwrap();
+        }
+        // A local style edit is checked in all themes; refusing it preserves the held state.
+        capsule["revision"] = json!(2);
+        capsule["values"]["design.parts"]["title"]["focus"]["text_colour"] = json!("#ffffff");
+        let edit = change(vec![json!({"capsule":capsule,"replaces_revision":1})],0);
+        let actual = report(session.check_documents(&[("contrast-edit",&edit)],0));
+        assert_eq!(actual,report(session.check_full_documents(&[("contrast-edit",&edit)],0)));
+        assert_eq!(actual["accepted"],false);
+        capsule["values"]["design.parts"]["title"]["focus"]["text_colour"] = json!("#000000");
+        let mut edit: Value = serde_json::from_str(&change(vec![json!({"capsule":capsule,"replaces_revision":1})],0)).unwrap();
+        edit["check_only"] = json!(false);
+        let expected = report(session.check_full_documents(&[("contrast-edit",&edit.to_string())],0));
+        let (actual,token) = session.check_change_set("contrast-edit",&edit.to_string(),0);
+        assert_eq!(report(actual),expected);
+        session.advance(token.unwrap()).unwrap();
+        let mut rebuilt = source_session(&session.world_documents());
+        assert!(rebuilt.check_documents(&[],1).accepted());
+        assert!(session.save_state(1).unwrap() == rebuilt.save_state(1).unwrap());
+    }
+}
+
+#[test]
 fn generated_change_sets_match_full_reports_in_order() {
     for size in [500, 2000] {
         let (output, options) = generated(size);

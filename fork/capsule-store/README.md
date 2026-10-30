@@ -1,21 +1,35 @@
 <!-- trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 ARC-0014 IMP-0010 -->
 # Capsule-store spike S4
 
-This module tests the compiler inside the capsule store's write transaction on Fork build 94.
+This module tests the compiler inside the capsule store's write transaction. The host probe defaults to Fork build 96.
 It stores capsule declarations and locale text, with source-document templates/order and world metadata.
 Schemas are embedded at build time. Scoped setting values, overrides, personal state, image emission and
 production caller authorization belong to later store work.
 
+Accepted load batches check only affected capsules and effective styles against the held session.
+Refusals may check the full prefix to preserve capc's diagnostics. Load timings, including the earlier
+attempts that exceeded the five-second target, are retained in [results](results.md).
+
 The load and write reducers are:
 
-- `load_world_batch(batch, finish)`: `batch` is JSON `[[source_name, document_text], ...]`.
-  Batches stage the generated world. The final batch checks the complete reconstructed world before sealing it.
-  An unsuccessful final batch writes nothing from that batch; earlier staging batches remain unavailable to
-  `apply_change_set`. Loading a sealed world is refused. Use a fresh database for another fixture.
-  Oversized documents use `{ "name": source_name, "offset": utf8_byte_offset, "text": chunk, "last": boolean }`
-  instead. Chunks must be contiguous and keep the same source name. A pending document row holds the original
-  bytes until the last chunk arrives; only then is the document parsed and assigned its original ordinal.
-  Finishing an incomplete source, a wrong offset or an interleaved source is refused without changing staged data.
+- `load_world_batch(batch, finish)`: `batch` is JSON
+  `{ "sequence": zero_based_index, "total": batch_count, "documents": [[source_name, document_text], ...] }`.
+  The native loader plans dependency-complete batches once, outside the module. It preserves source order by
+  closing forward dependencies over contiguous ranges, so cycles stay together. Documents remain indivisible;
+  4096 capsules is the target batch size, not a limit on a dependency component. A full client-side preflight
+  returns capc's report for a refused world before uploading it.
+  Each completed batch checks and advances the retained session at revision zero, and commits its rows and
+  checkpoint together. Missing/repeated batches and an early `finish` are refused. Only the declared final batch
+  sets `finish: true`; sealing performs no whole-world check. Writes stay unavailable until then.
+  For oversized wire bodies, send `{ "sequence": index, "total": count, "offset": utf8_byte_offset,
+  "text": chunk_of_the_encoded_documents_array, "last": boolean }`. Chunks stage bytes until the complete
+  dependency batch can be checked. Wrong offsets, interleaved sequences and incomplete sealing write nothing.
+  A refused batch preserves its preceding checked prefix. A sealed world refuses more loads.
+  Contrast checks only added/replaced capsules and changed type defaults; a new or changed theme checks
+  every applicable part. The work list is private to a trial and is not checkpoint state. The loader avoids
+  copying the whole checked cache for rollback: if the post-advance baseline audit refuses, it rebuilds
+  the known-good preceding prefix on that rare path.
+  Small one-call fixtures may still use `[[source_name, document_text], ...]` with `finish: true`.
 - `apply_change_set(name, change_set)`: `name` is the source label used in compiler diagnostics;
   `change_set` is the original JSON string. The compiler checks before any writes. A refusal returns its complete
   report JSON as the reducer error, with no table changes. A saving call writes every put, delete and locale entry,
@@ -30,7 +44,8 @@ Capsules and text are stored once in the authoritative rows; document templates 
 
 ## State and the current compiler API
 
-The module holds one checked compiler session in memory, keyed by the authoritative world revision. A warm call
+The module holds one checked compiler session in memory, keyed by the authoritative world revision and,
+while loading, the checked source count. A cache ahead of a host-rolled-back prefix is discarded. A warm call
 uses `check_change_set`; an accepted saving call prepares row writes, advances the session, and commits the rows,
 world metadata and a checkpoint request in one transaction. One scheduled reducer persists the latest session
 after commit, coalescing pending revisions. The checkpoint includes the store's separate Cargo.lock. This stores
@@ -46,8 +61,9 @@ A failed write discards the advanced memory cache; the next call restores the pr
 fully checks authoritative rows if the checkpoint predates that state. The revision guard also discards a cache
 ahead of the database if the host aborts the reducer transaction. Native
 transaction snapshots copy only database state and start with an empty memory cache, matching a restart.
-During loading a pending document can still hold unfinished source text. Sealing checks the complete world
-and saves the initial checkpoint atomically. Repeated change labels remain safe: new capsule and locale source
+During loading a pending row can hold unfinished batch bytes. Each accepted prefix has a saved checkpoint;
+after a restart the next batch restores that prefix. An incompatible loading checkpoint refuses rather than
+rechecking the entire prefix in one call. Sealing keeps the last accepted state. Repeated change labels remain safe: new capsule and locale source
 names include `@<accepted-world-revision>`. The store tracks source-document count alongside revision so report
 counts stay equal to a full compiler check after additions and deletions. After the first saving change, baseline
 trial change-set sources are marked inactive, matching `advance` without deleting their historical contents.
@@ -55,7 +71,7 @@ Full-check recovery reconstructs only active sources, so it cannot replay those 
 
 Source names are unique keys. The compiler constructor, checkpoint save/restore and store loader refuse
 duplicates with `R_DOCUMENT_NAME`, naming the source and both zero-based positions. This includes names
-staged in earlier batches or incomplete chunks. Advance checks generated capsule and locale names against
+in earlier accepted batches; chunk bytes are checked once their batch is complete. Advance checks generated capsule and locale names against
 the retained index before changing any source. A collision preserves the checked session and all table rows;
 an ordinary database write failure still discards the advanced cache as described above.
 
@@ -84,10 +100,19 @@ From the repository root, run native measurements with the validation Python:
 
 ```powershell
 & D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/measure.py fork/capsule-store/results-native-reproduction.json
+& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/measure.py fork/capsule-store/results-load-reproduction.json --load-only
 & D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/test_probe.py -f
 ```
 
 Choose a new output filename when reproducing measurements; the driver refuses to overwrite evidence.
+The load driver records each completed call before continuing, including checkpoint persistence and peak live
+Rust heap. It checks 10,000 and 50,000 capsules and stops at the first accepted call taking five seconds or more.
+It also measures a refused final batch, checks its report against a full load and verifies unchanged tables
+and checkpoint bytes. That rare full-prefix fallback has no five-second target; calls over 60 seconds are
+flagged in the record. `--load-refused-only` repeats just those refusal observations.
+Planning and independent full equivalence audits run outside the measured calls. The host probe accepts `--capsules N`
+for one world size and defaults to `E:/Fork/releases/v2.7.0-fabbus-build96-r1/bin/spacetimedb-cli.exe`
+with `--memory-limit-gib 2`. Native timings and heap peaks do not establish Fork fuel or linear-memory use.
 `--warm-accepted-only` runs just the three 50,000-capsule warm accepted calls required after a write-path
 repair. It records `warm_accepted_complete: true` and `native_complete: false`; this limited result is not
 a full matrix or a host-probe input. Omitting the flag retains the full matrix and host-probe workflow.
@@ -126,22 +151,22 @@ Every verified observation is saved before another call starts; a failure stops 
 
 ## Lead-only local Fork probe
 
-The seat does not run this step. Start the existing local build-94 standalone through its normal operator workflow.
+The seat does not run this step. Use the existing local build-96 standalone through its normal operator workflow.
 From the repository root, with an unused prefix:
 
 ```powershell
-& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/run-fork.py fork/capsule-store/results-native-reproduction.json --server http://127.0.0.1:3299 --prefix capsuleer-s4-check --config-path temp/s4-login/cli.toml
+& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/run-fork.py fork/capsule-store/results-load-reproduction.json --capsules 50000 --server http://127.0.0.1:3299 --prefix capsuleer-s4-check --config-path temp/s4-login/cli.toml
 ```
 
-The CLI defaults to `E:/Fork/releases/v2.7.0-caphost-build94-r1/bin/spacetimedb-cli.exe`;
-`--cli` selects another executable, including the coming build with a 2 GiB instance limit.
+The CLI defaults to `E:/Fork/releases/v2.7.0-fabbus-build96-r1/bin/spacetimedb-cli.exe`;
+`--cli` selects another executable.
 The required `--config-path` must contain a login token issued by the selected standalone. Prepare a separate
 CLI configuration for that server through its normal login workflow. The script uses a disposable copy for every
 CLI call, including version, publish and logs, and leaves the supplied file and the operator's normal config intact.
 Never commit that login file or include it in results. An old server's saved login can fail with InvalidSignature.
 
-For build 94, leave `--memory-limit-gib` at its default `1`. Once the new build is live, use its executable with
-`--cli <path-to-new-cli> --memory-limit-gib 2` and a fresh database prefix. The results retain the executable hash,
+Build 95 defaults to `--memory-limit-gib 2`. A build-94 control requires its executable with
+`--cli <path-to-build94-cli> --memory-limit-gib 1` and a fresh database prefix. The results retain the executable hash,
 version and selected limit; the script reports comparisons with both memory limits. This flag records the host's
 limit and does not raise it. The approximately 60 s CPU/fuel budget is unchanged.
 

@@ -166,6 +166,7 @@ impl SourceEdit {
     }
 }
 pub(crate) struct Advance {
+    pub(crate) loading: bool,
     pub(crate) edits: BTreeMap<String, SourceEdit>,
     pub(crate) capsules: Vec<(String, Value)>,
     pub(crate) capsule_sources: BTreeMap<String, (String, Option<usize>)>,
@@ -206,6 +207,87 @@ pub(crate) fn compiler() -> String {
 }
 
 impl crate::Session {
+    /// Held source count, for load transaction guards while the world revision stays fixed.
+    pub fn document_count(&self) -> usize { self.documents.len() }
+
+    /// Append a dependency-complete load batch at the existing world revision.
+    /// Sources retain their original names and package slots. A refusal preserves
+    /// the previously checked world, including its checkpoint bytes.
+    pub fn load_documents(&mut self, inputs: &[(&str, &str)], revision: u64) -> crate::Report {
+        let count = self.documents.len() + inputs.len();
+        if let Err(error) = check_document_names(self.documents.iter().map(|(n,_)| n.as_str()).chain(inputs.iter().map(|(n,_)| *n))) {
+            return crate::stop(vec![error], count);
+        }
+        let parsed: Vec<_> = inputs.iter().map(|(n,t)| crate::parsed(n,t)).collect();
+        if self.checks_cache.revision().is_none() {
+            let read = self.documents.iter().cloned().map(Ok).chain(parsed).collect();
+            let mut candidate = Self::assemble(self.schemas.clone(), read, Ok(self.schema_index.clone()), self.errors.clone());
+            let checked = candidate.check_documents(&[], revision);
+            if checked.accepted() {
+                candidate.checks_cache.index_sources(&candidate.documents);
+                *self = candidate;
+            }
+            return checked;
+        }
+        if self.checks_cache.revision() != Some(revision) {
+            return crate::stop(vec![crate::Diagnostic::new(crate::Phase::Resolve, "R_WORLD_REVISION", "", "",
+                "checked session is bound to another world revision")], count);
+        }
+        self.checks_cache.loading = true;
+        self.checks_cache.capture_trial = true;
+        let checked = self.check_parsed(parsed.clone(), revision);
+        self.checks_cache.loading = false;
+        self.checks_cache.capture_trial = false;
+        let accepted = self.checks_cache.pending.take();
+        if !checked.accepted() {
+            // The full world's baseline trial documents also report this
+            // refusal. Retain capc's complete ordering and multiplicity.
+            let read = self.documents.iter().cloned().map(Ok).chain(parsed).collect();
+            let mut refused = Self::assemble(self.schemas.clone(),read,Ok(self.schema_index.clone()),self.errors.clone());
+            let full = refused.check_documents(&[],revision);
+            if full.accepted() {
+                refused.checks_cache.index_sources(&refused.documents);
+                *self = refused;
+            }
+            return full;
+        }
+        let from = self.documents.len();
+        self.documents.extend(parsed.into_iter().map(Result::unwrap));
+        let mut delta = Advance { loading: true, edits: BTreeMap::new(), capsules: vec![], capsule_sources: BTreeMap::new(),
+            deleted: BTreeSet::new(), text: Value::Null, text_sources: vec![], removed_sources: BTreeSet::new(), sources_from: from };
+        for (name, doc) in &self.documents[from..] {
+            if doc["schema"] == "capsuleer/capsule@1" { delta.capsule(name, None, doc); }
+            for (slot, capsule) in crate::list(&doc["capsules"]).iter().enumerate() { delta.capsule(name, Some(slot), capsule); }
+            let locale = if doc["schema"] == "capsuleer/text@1" { crate::s(&doc["locale"]) } else { "en-GB" };
+            let field = if doc["schema"] == "capsuleer/text@1" { "entries" } else { "text" };
+            if doc["schema"] == "capsuleer/text@1" || doc["schema"] == "capsuleer/package@1" {
+                for (key,_) in crate::entries(&doc[field]) { delta.text_sources.push(((locale.into(),key.clone()),name.clone())); }
+            }
+        }
+        self.checks_cache.advance(accepted.expect("accepted load retained its trial"), &self.documents, &self.schemas, &delta);
+        // Capsule/text appends already extend their indexes during advance. A
+        // new catalogue default or type can change inherited reads of old units.
+        if self.documents[from..].iter().any(|(_,d)| ["capsuleer/core@1","capsuleer/setting-catalogue@1","capsuleer/capsule-type@1"].contains(&crate::s(&d["schema"]))
+            || !crate::list(&d["settings"]).is_empty() || !crate::list(&d["types"]).is_empty()) {
+            self.checks_cache.index_sources(&self.documents);
+        }
+        // Baseline trial documents are evidence, not applied writes. Check them
+        // against the newly accepted prefix using its retained checked state.
+        let audited = self.check_documents(&[], revision);
+        if !audited.accepted() {
+            self.documents.truncate(from);
+            // Recovery is a refused-load path. Rebuild the known-good prefix
+            // here rather than copying every dependency and summary on success.
+            let mut previous = Self::assemble(self.schemas.clone(),self.documents.iter().cloned().map(Ok).collect(),
+                Ok(self.schema_index.clone()),self.errors.clone());
+            assert!(previous.check_documents(&[],revision).accepted(),"previously checked load prefix must remain valid");
+            self.checks_cache = previous.checks_cache;
+            self.checks_cache.index_sources(&self.documents);
+            return audited;
+        }
+        self.owner = Arc::new(());
+        audited
+    }
     /// Compute the expected binding from trusted inputs. Keep it with the world's
     /// revision/configuration record; do not extract an expected binding from an
     /// untrusted state blob. Package capsules/text are world data, not catalogues.
@@ -288,7 +370,7 @@ impl crate::Session {
         if self.checks_cache.revision() != Some(change.trial.base_revision()) { return Err("accepted change belongs to another world revision".into()); }
         let (name, change_set) = change.document;
         let name = format!("{name}@{}", change.trial.base_revision() + 1);
-        let mut delta = Advance { edits: BTreeMap::new(), capsules: vec![], capsule_sources: BTreeMap::new(),
+        let mut delta = Advance { loading: false, edits: BTreeMap::new(), capsules: vec![], capsule_sources: BTreeMap::new(),
             deleted: crate::list(&change_set["delete"]).iter().map(|p| crate::s(&p["id"]).into()).collect(), text: change_set["text"].clone(), text_sources: vec![],
             removed_sources: BTreeSet::new(), sources_from: self.documents.len() };
         let mut removed = self.checks_cache.trial_sources();

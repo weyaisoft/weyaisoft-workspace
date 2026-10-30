@@ -58,6 +58,7 @@ pub(crate) struct CheckCache {
     emit_world: Option<(World, Vec<(String, Value)>)>,
     pub(crate) capture_trial: bool,
     pub(crate) pending: Option<Accepted>,
+    pub(crate) loading: bool,
     source_documents: BTreeMap<String, usize>,
     // Mutation identity comes from source structure, never from diagnostic paths.
     source_capsules: BTreeMap<String, (String, Option<usize>)>,
@@ -152,6 +153,7 @@ impl CheckCache {
         // can change this reverse graph. Index potential names too: stored data may
         // already contain a string naming a capsule this change is about to add.
         let old_world = &previous.held.as_ref().unwrap().1;
+        let loaded_from = (old_world.values.len(),old_world.traces.len(),old_world.packages.len());
         let mut units: BTreeSet<String> = delta.deleted.clone();
         units.extend(delta.capsules.iter().map(|(_,c)| s(&c["id"]).to_string()));
         let direct = units.clone();
@@ -200,7 +202,8 @@ impl CheckCache {
         drop(previous);
         // Source names remain those of the materialised world, rather than the
         // trial envelope; future full and incremental diagnostics then agree.
-        text.advance(&delta.capsules, &delta.deleted, &delta.text);
+        if delta.loading { text = std::mem::take(&mut accepted.world.text); }
+        else { text.advance(&delta.capsules, &delta.deleted, &delta.text); }
         for entry in Arc::make_mut(&mut accepted.world.packages.0) {
             if let Some(edit) = delta.edits.get(&entry.path) { edit.apply(&mut entry.value); }
         }
@@ -209,9 +212,13 @@ impl CheckCache {
                 if entry.path != *path { Arc::make_mut(entry).path = path.clone(); }
             }
         }
-        accepted.world.text = text; accepted.world.changes.clear();
+        accepted.world.text = text;
+        if !delta.loading { accepted.world.changes.clear(); }
         let summary = summary.and_then(|mut summary| {
-            summary.advance(&mut accepted.world, &accepted.typed, schemas, &accepted.changed, accepted.prose).then_some(summary)
+            if delta.loading { summary.load_packages(&accepted.world,loaded_from.2); }
+            let good = summary.advance(&mut accepted.world, &accepted.typed, schemas, &accepted.changed, accepted.prose);
+            let loaded = !delta.loading || summary.load_units(&mut accepted.world,&accepted.typed,schemas,loaded_from.0,loaded_from.1);
+            (good && loaded).then_some(summary)
         });
         *self = Self::accepted(accepted.world, accepted.typed, dependencies, summary);
         self.shortcuts = shortcuts;
@@ -320,6 +327,8 @@ impl<'a> IntoIterator for &'a Packages {
 #[derive(Clone, Default)]
 struct World {
     selected: Option<BTreeSet<String>>,
+    // Trial-only work list; checkpoint state contains the complete checked world.
+    contrast: Option<contrast::Selection>,
     tables: Tables,
     // Prepared once for an immutable checked snapshot, never reused across edits.
     component_children: Option<BTreeMap<String, Vec<String>>>,
@@ -1724,7 +1733,8 @@ pub fn check(
     cache: &mut CheckCache,
 ) -> Vec<Diagnostic> {
     let profile = crate::Profile::new("resolve");
-    let unchanged = documents[baseline_count..].iter().all(|(_, d)| s(&d["schema"]) == "capsuleer/change-set@1");
+    let loading = cache.loading;
+    let unchanged = loading || documents[baseline_count..].iter().all(|(_, d)| s(&d["schema"]) == "capsuleer/change-set@1");
     let reuse_base = unchanged && !(cache.full && !custom);
     let reused = reuse_base && cache.held.as_ref().is_some_and(|(r,_)| *r == revision);
     let mut errors = vec![];
@@ -1774,8 +1784,10 @@ pub fn check(
         }
     }
     } else {
-        if custom { w.changes.clear(); }
-        for (path, doc) in &documents[baseline_count..] { w.add(doc, path, &mut errors); }
+        if custom && !loading { w.changes.clear(); }
+        if !loading {
+            for (path, doc) in &documents[baseline_count..] { w.add(doc, path, &mut errors); }
+        }
     }
     for (path, doc) in documents {
         if s(&doc["schema"]) == "capsuleer/package@1" {
@@ -1849,10 +1861,14 @@ pub fn check(
             *cache.shortcuts.entry(if cache.summary.is_some() { "summary" } else { "summary.refused" }).or_default() += 1;
         }
     }
-    for change in &w.changes {
+    // Loading is an append to the checked world, at its existing revision. It
+    // shares the change-set trial's selected checks and world-wide summaries.
+    let load_change = Entry { path: String::new(), value: json!({"put":[], "delete":[], "text":{}}) };
+    let changes = if loading { std::slice::from_ref(&load_change) } else { &w.changes[..] };
+    for change in changes {
         let d = &change.value;
         let path = &change.path;
-        if integer(&d["base_world_revision"]) != Some(revision as f64) {
+        if !loading && integer(&d["base_world_revision"]) != Some(revision as f64) {
             issue(
                 &mut errors,
                 "R_WORLD_REVISION",
@@ -1869,8 +1885,16 @@ pub fn check(
         // the change set stores records a run on that revision, never an earlier one.
         let mut trial = w.clone();
         trial.component_children = None;
-        trial.revision = revision + 1;
+        trial.revision = revision + u64::from(!loading);
         let mut touched = BTreeSet::new();
+        if loading {
+            for (path, doc) in &documents[baseline_count..] {
+                trial.add(doc, path, &mut errors);
+                trial.text.add(doc, path);
+                if doc["schema"] == "capsuleer/capsule@1" { touched.insert(s(&doc["id"])); }
+                for capsule in list(&doc["capsules"]) { touched.insert(s(&capsule["id"])); }
+            }
+        }
         // Only sound puts reach the trial: one whose capsule isn't a capsule, or fails its shape, is refused by
         // schema checking and the rest of the change set is still checked (validate.mjs's checkChangeSet).
         let sound: Vec<(usize, &Value)> = crate::profiled("trial.schema", || list(&d["put"])
@@ -1980,11 +2004,11 @@ pub fn check(
             trial.tables.get_mut("capsule").unwrap().remove(id);
         }
         trial.prepare_components();
-        trial.text.apply(d, &sound, path, &touched);
+        if !loading { trial.text.apply(d, &sound, path, &touched); }
         let mut resolve_profile = Some(crate::Profile::new("trial.resolve"));
         let mut incremental = ready && !cache.full && sound.len() == list(&d["put"]).len()
             && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty());
-        let mut same_semantics = incremental && list(&d["delete"]).is_empty() && sound.iter().all(|(_, entry)| {
+        let mut same_semantics = !loading && incremental && list(&d["delete"]).is_empty() && sound.iter().all(|(_, entry)| {
             let c = &entry["capsule"];
             w.get("capsule", s(&c["id"])).is_some_and(|old| {
                 let semantic = |v: &Value| v.as_object().unwrap().iter().filter(|(key,_)| !["revision", "text"].contains(&key.as_str()))
@@ -2006,6 +2030,7 @@ pub fn check(
             }
             changed = Some(affected.clone());
             trial.selected = Some(affected);
+            trial.contrast = Some(contrast::Selection::between(&w, &trial, &touched));
         }
         for (i, entry) in list(&d["delete"]).iter().enumerate() {
             let id = s(&entry["id"]);
@@ -2064,7 +2089,8 @@ pub fn check(
                 // reruns only what the change set can change; anything it raises sends that phase to the full check.
                 let stage_two = changed.as_ref().filter(|_| incremental)
                     .zip(cache.summary.as_ref().filter(|summary| summary.revision == revision))
-                    .map(|(changed, summary)| incremental::Trial::new(summary, &trial, &typed, same_semantics, &touched, changed));
+                    .map(|(changed, summary)| incremental::Trial::new(summary, &trial, &typed, same_semantics, &touched, changed,
+                        loading.then_some((w.values.len(),w.traces.len()))));
                 let quick = stage_two.as_ref();
                 // Which way each phase went: its shortcut held, or it fell back to the full phase.
                 let mut taken = vec![if quick.is_some_and(|q| q.prose()) { "prose" } else if quick.is_some() { "units" } else { "full" }];

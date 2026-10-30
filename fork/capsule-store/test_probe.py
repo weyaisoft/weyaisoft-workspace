@@ -64,6 +64,30 @@ class LogTests(unittest.TestCase):
 
 
 class TransportTests(unittest.TestCase):
+    def test_ordered_batches_survive_chunking_and_only_the_last_batch_seals(self):
+        batches = [[('first', '雪🙂' * 800), ('cycle-peer', 'peer')], [('last', 'end')]]
+        rebuilt, pending, offset = [], '', 0
+        calls = list(probe.ordered_load_requests(batches, 400))
+        for index, (wire, finish) in enumerate(calls):
+            self.assertLessEqual(len(probe.request_body([wire, finish])), 400)
+            item = json.loads(wire)
+            self.assertEqual(item['sequence'], len(rebuilt))
+            self.assertEqual(item['total'], len(batches))
+            self.assertEqual(finish, index + 1 == len(calls))
+            if 'documents' in item:
+                self.assertFalse(pending)
+                rebuilt.append(item['documents'])
+            else:
+                self.assertEqual(item['offset'], offset)
+                pending += item['text']
+                offset += len(item['text'].encode('utf-8'))
+                if item['last']:
+                    rebuilt.append(json.loads(pending))
+                    pending, offset = '', 0
+        self.assertEqual(rebuilt, [[list(d) for d in batch] for batch in batches])
+        with self.assertRaises(ValueError):
+            list(probe.ordered_load_requests(batches, 1))
+
     def test_nested_wire_size_and_utf8_offsets_preserve_sources_and_order(self):
         documents = [('small.json', '{}'), ('雪-source.json', ('"\\\n雪🙂' * 1000)), ('last.json', '[]')]
         calls = list(probe.load_requests(documents, 400))
@@ -105,10 +129,11 @@ class TransportTests(unittest.TestCase):
             results.write_text(json.dumps({'native_complete': True}), encoding='utf-8')
             fixture = {'documents': [('source.json', '"\\雪🙂' * 1000)],
                        'accepted': '{}', 'refused': '{}', 'expected': {'refused': {'refusals': ['test']}}}
+            fixture['load_batches'] = [fixture['documents']]
             (root / 'fixture.json').write_text(json.dumps(fixture), encoding='utf-8')
             args = SimpleNamespace(config_path=original, cli=cli_file, results=results,
                                    server='http://127.0.0.1:3299', prefix='test',
-                                   max_load_bytes=400, memory_limit_gib=2)
+                                   max_load_bytes=400, memory_limit_gib=2, capsules=2000)
             cli_calls, loads, accepted = [], [], [True]
 
             def command(arguments, **kwargs):
@@ -137,7 +162,7 @@ class TransportTests(unittest.TestCase):
                 accepted[0] = not accepted[0]
                 return (200, '', {}) if accepted[0] else (530, json.dumps(fixture['expected']['refused']), {})
 
-            with patch.object(probe.native, 'HERE', root), patch.object(probe.native, 'SIZES', (2000,)), \
+            with patch.object(probe.native, 'HERE', root), patch.object(probe.native, 'SIZES', (2000,10000)), \
                  patch.object(probe.native, 'command', side_effect=command), \
                  patch.object(probe.native, 'build_harness', return_value=Path('unused')), \
                  patch.object(probe.native, 'fixture', return_value=root), \
