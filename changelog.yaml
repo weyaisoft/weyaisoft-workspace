@@ -1370,3 +1370,53 @@ entries:
       - InterChat replayed ticket 1211's round-1 implement stage on cap-dev-2 (Claude Opus 5.5 high) from ab/1211-skill-base (0c8c23f), commit e4001a2 on experiment/1211-1-1. The original round 1 (ca5a0d58) failed review (task 1243) because both checkers let a person field on a system value bypass its revision check. In the replay validate.mjs refuses that set ("only a personal value has a person", lead probe 2026-10-30), the compiler has the shared-with-person edge tests, and the run reports 0 differential disagreements. One pair, per decision ab_one_pair_first; the signal is positive, so the skills stay.
     evidence:
       - PRD/research/agent-failure-analysis-2026-10-30.md
+  - date: '2026-10-30'
+    task_id: project_progress_dashboard
+    summary: Add a live, read-only dashboard for the project plan and tracking records
+    status: verified
+    changes:
+    - Add a loopback-only Python server and a tabbed HTML page covering overview, planning, active work, verification,
+      documents, decisions, lessons and history.
+    - Read every PRD file, root tracking records, the CAS failure log and mapped Markdown guides; preserve recorded
+      statuses rather than inferring completion.
+    - Refresh source changes without losing filters, expanded rows or reader focus; expose missing or malformed sources
+      and disconnected refreshes.
+    - Add launch documentation, desktop preview configuration and BRN-0042 / REQ-0053 / ARC-0025 / IMP-0029 / TST-0037.
+    verification:
+    - node docs/dashboard/dashboard.browser.test.mjs passed 82 assertions on isolated fixtures and real records, including
+      all tabs, source updates, inert source HTML, keyboard/focus behaviour and desktop through 320 px layouts.
+    - python -m unittest scripts.tests.test_docs_dashboard -f passed; native symlink creation is unavailable on this
+      Windows host, with link and reparse guards tested separately.
+    - python -m unittest discover -s scripts/tests -f passed with exit 0 in an isolated copy of the change. The shared-checkout
+      run encountered transient Git merge scratch files; this is tracked as concurrent_merge_scratch_validation.
+    - The required Traceability check is enforced for main and administrators; up-to-date branches are not required
+      (GitHub branch protection API).
+    evidence:
+    - scripts/tests/test_docs_dashboard.py
+    - docs/dashboard/dashboard.browser.test.mjs
+    - docs/dashboard/README.md
+  - date: '2026-10-30'
+    task_id: dashboard_dark_charts
+    status: verified
+    summary: Add persistent dark mode and live progress charts to the project dashboard
+    changes:
+    - Add a compact theme toggle, system-theme default and browser-local preference, covering all views and the document
+      reader without a light-theme flash on reload.
+    - Chart current delivery and acceptance-test statuses and verified changelog entries by recorded date. Add exact-count
+      tooltips, keyboard activation, data tables and matching-record links; retain source refresh and read-only behaviour.
+    - Use an exact recorded-date filter for chart drill-down so entries that merely mention a date do not inflate
+      the opened list. Report missing sources and undated entries instead of inventing values.
+    - Extend REQ-0053, ARC-0025, IMP-0029 and TST-0037, preserving earlier evidence and history.
+    verification:
+    - node docs/dashboard/dashboard.browser.test.mjs passed, including both themes across all views and the reader
+      at desktop and 320 px, preference persistence, disabled storage, source updates, exact date filtering, chart
+      counts/tables/bar geometry and forced-colour encoding.
+    - 'The dataviz palette validator passed for #2a78d6 on #ffffff and #4289d2 on #182432; browser checks also passed
+      text/link contrast of at least 4.5:1 and chart-mark contrast of at least 3:1.'
+    - The focused real-data drill-down check opened exactly 32 verified entries recorded on 2026-10-28, excluding
+      an entry that only mentioned that date.
+    - Impact is confined to dashboard HTML/CSS/JavaScript, its browser test and records. The server, schemas, dependencies,
+      app and runtime are unchanged; their test suites were not rerun.
+    evidence:
+    - docs/dashboard/dashboard.browser.test.mjs
+    - docs/dashboard/README.md

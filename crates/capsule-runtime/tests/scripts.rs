@@ -1662,7 +1662,7 @@ mod chain_integration {
     /// The callee sets a shared variable, then its flow ends on a wait for a recorded event. Its emit rule reads the
     /// wait's payload, so it is worked out after that wait, and the write commits after it. Each causal run reports
     /// the time it started at through its clock rule.
-    fn clocked() -> Image {
+    fn clocked_documents() -> Vec<(String, Json)> {
         let mut docs = compiler_support::world(&["state-and-time"]);
         let mut root = probe(&docs,"script",CLOCKED,json!({"name":"script","max_effects":1}),None);
         root["ports"] = json!([port("at","out",json!({"kind":"timestamp"}))]);
@@ -1688,7 +1688,10 @@ mod chain_integration {
             probe(&docs,"step","qa.clocked_child.go",json!({"name":"trigger","on":"call"}),Some("qa.clocked_child")),
             probe(&docs,"step","qa.clocked_child.hold",json!({"name":"wait","event":"lifetimes.finished","timeout_ms":1000}),Some("qa.clocked_child"))];
         docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
-        compiled(&docs)
+        docs
+    }
+    fn clocked() -> Image {
+        compiled(&clocked_documents())
     }
     /// No per-step clock readings: every step reads the root's at, and only the wait moves the run's clock on.
     fn clocked_runs(emits: bool) -> Vec<(usize, capsule_runtime::ScriptRun)> {
@@ -1713,6 +1716,116 @@ mod chain_integration {
         let runs = clocked_runs(true);
         assert_eq!(runs.iter().map(|(_,run)| run.trigger.as_str()).collect::<Vec<_>>(),vec![CLOCKED_GO,"qa.clocked.heard","qa.clocked.changed"]);
         assert_eq!(runs[1].1.outputs["at"],Runtime::Known(Value::Timestamp(AT+500)));
+        assert_eq!(runs[2].1.outputs["at"],Runtime::Known(Value::Timestamp(AT+500)));
+    }
+
+    fn write_notification_waits(effect: bool) {
+        let hold = "qa.clocked_child.hold";
+        let before = "qa.clocked_child.before";
+        let changed = "qa.clocked.changed";
+        let await_change = "qa.clocked.await_change";
+        for generic in [false,true] {
+            let mut docs = clocked_documents();
+            // Isolate write notifications; the original fixture separately checks emits after a wait.
+            docs.retain(|(_,c)| c["id"] != RAISE);
+            let mut prior = probe(&docs,"step",before,
+                json!({"name":"effect","action":"notify","moves_money":false,"needs_approval":false}),Some("qa.clocked_child"));
+            prior["bindings"] = json!([binding("to"),binding("message")]);
+            if effect {
+                let mut completion = prior.clone();
+                completion["id"] = json!(hold);
+                *compiler_support::capsule_mut(&mut docs,hold) = completion;
+            }
+            docs.push((before.into(),prior));
+            let child = compiler_support::capsule_mut(&mut docs,"qa.clocked_child");
+            child["wires"] = json!([]);
+            child["flow"] = json!([edge("qa.clocked_child.go",before),edge(before,PUT),edge(PUT,hold)]);
+            child["logic"]["op"]["max_effects"] = json!(2);
+            compiler_support::capsule_mut(&mut docs,CLOCKED)["logic"]["op"]["max_effects"] = json!(2);
+            if generic {
+                compiler_support::capsule_mut(&mut docs,changed)["logic"]["op"] =
+                    json!({"name":"trigger","on":"event","ref":"state.changed"});
+            }
+            let wait = probe(&docs,"step",await_change,
+                json!({"name":"wait","event":"state.changed","timeout_ms":1000}),Some(CLOCKED));
+            docs.push((await_change.into(),wait));
+            compiler_support::capsule_mut(&mut docs,CLOCKED)["flow"] = json!([
+                edge(CLOCKED_GO,"qa.clocked.call"),edge("qa.clocked.call","qa.clocked.end"),
+                edge(changed,await_change),edge(await_change,"qa.clocked.end"),edge("qa.clocked.heard","qa.clocked.end")]);
+            let image = compiled(&docs);
+            for event_at in [Some(700),Some(500),None] {
+                // No per-step clock. The inherited state.changed record predates the commit-unblocking event.
+                let mut inputs = Inputs::new().at(AT).json(PUT,"value",json!(1))
+                    .recorded_event("state.changed",AT+100,json!({"capsule":VARIABLE,"field":"before"}))
+                    .json(before,"to",json!("ann")).json(before,"message",json!("notice"))
+                    .effect_completed(before,AT+50,json!({}));
+                inputs = if effect {
+                    inputs.json(hold,"to",json!("ann")).json(hold,"message",json!("notice"))
+                        .effect_completed(hold,AT+500,json!({}))
+                } else { inputs.recorded_event("lifetimes.finished",AT+500,json!({"value":false})) };
+                if let Some(offset) = event_at {
+                    inputs = inputs.recorded_event("state.changed",AT+offset,json!({"capsule":VARIABLE,"field":"after"}));
+                }
+                let mut session = Session::new(&image,"en-GB");
+                let (runs,overflows) = session.run_with_arrivals(CLOCKED,CLOCKED_GO,&inputs,1,&[]).unwrap();
+                assert!(overflows.is_empty());
+                assert_eq!(runs.iter().map(|(_,run)| run.trigger.as_str()).collect::<Vec<_>>(),vec![CLOCKED_GO,changed]);
+                assert_eq!(runs[0].1.failure,None);
+                assert_eq!(session.shared(VARIABLE),Some(&Runtime::Known(Value::Int { value:1,unit:Some("count".into()) })));
+                let notification = &runs[1].1;
+                assert_eq!(notification.value(changed,"field"),Some(&text("value")));
+                if event_at.is_some() {
+                    assert_eq!(notification.failure,None);
+                    assert_eq!(notification.outputs["at"],Runtime::Known(Value::Timestamp(AT+500)));
+                    assert_eq!(notification.value(await_change,"field"),Some(&text("after")));
+                } else {
+                    // An older event cannot satisfy this wait, and this recording cannot prove a timeout.
+                    assert_eq!(error_code(notification),"unknown_input");
+                    assert_eq!(notification.steps,steps(&[changed,await_change]));
+                    assert!(notification.value(await_change,"field").is_none());
+                }
+            }
+            // Filtering inherited records must not relax the public host-input boundary.
+            let mut session = Session::new(&image,"en-GB");
+            let invalid = Inputs::new().at(AT+200)
+                .recorded_event("state.changed",AT+100,json!({"capsule":VARIABLE,"field":"before"}));
+            assert_eq!(session.run_with_arrivals(CLOCKED,CLOCKED_GO,&invalid,1,&[]).unwrap_err().code,"R_TIME");
+            assert_eq!(session.shared(VARIABLE),None);
+        }
+    }
+
+    #[test]
+    fn write_notifications_after_event_wait_use_effective_clock() {
+        write_notification_waits(false);
+    }
+
+    #[test]
+    fn write_notifications_after_effect_completion_use_effective_clock() {
+        write_notification_waits(true);
+    }
+
+    #[test]
+    fn emitted_notifications_after_wait_skip_inherited_past_records() {
+        let mut docs = clocked_documents();
+        let heard = "qa.clocked.heard";
+        let await_change = "qa.clocked.await_change";
+        let wait = probe(&docs,"step",await_change,
+            json!({"name":"wait","event":"state.changed","timeout_ms":1000}),Some(CLOCKED));
+        docs.push((await_change.into(),wait));
+        compiler_support::capsule_mut(&mut docs,CLOCKED)["flow"] = json!([
+            edge(CLOCKED_GO,"qa.clocked.call"),edge("qa.clocked.call","qa.clocked.end"),
+            edge("qa.clocked.changed","qa.clocked.end"),edge(heard,await_change),edge(await_change,"qa.clocked.end")]);
+        let image = compiled(&docs);
+        let inputs = Inputs::new().at(AT).json(PUT,"value",json!(1)).json(RAISE,"value",json!(true))
+            .recorded_event("state.changed",AT+100,json!({"capsule":VARIABLE,"field":"before"}))
+            .recorded_event("lifetimes.finished",AT+500,json!({"value":true}))
+            .recorded_event("state.changed",AT+700,json!({"capsule":VARIABLE,"field":"after"}));
+        let (runs,overflows) = Session::new(&image,"en-GB").run_with_arrivals(CLOCKED,CLOCKED_GO,&inputs,1,&[]).unwrap();
+        assert!(overflows.is_empty());
+        assert!(runs.iter().all(|(_,run)| run.failure.is_none()),"{runs:?}");
+        assert_eq!(runs.iter().map(|(_,run)| run.trigger.as_str()).collect::<Vec<_>>(),vec![CLOCKED_GO,heard,"qa.clocked.changed"]);
+        assert_eq!(runs[1].1.outputs["at"],Runtime::Known(Value::Timestamp(AT+500)));
+        assert_eq!(runs[1].1.value(await_change,"field"),Some(&text("after")));
         assert_eq!(runs[2].1.outputs["at"],Runtime::Known(Value::Timestamp(AT+500)));
     }
 
@@ -3146,5 +3259,132 @@ mod byte_budget_review {
                 assert!(run.outputs.is_empty());
             }
         }
+    }
+}
+
+// trace: IMP-0011 REQ-0037 TST-0022
+/// Ticket 1266: a for_each pass's item is a share of its items list's charge, as a list op's item is, so a loop costs
+/// its list plus what its body adds. The body compares the item (or, with `builds`, an optional made from it) with
+/// itself and branches on that, ending the pass; the loop then returns.
+mod for_each_bytes {
+    use super::*;
+
+    const SCRIPT: &str = "qa.each";
+    const GO: &str = "qa.each.go";
+    const LOOP: &str = "qa.each.loop";
+    const CHECK: &str = "qa.each.check";
+    const END: &str = "qa.each.end";
+    const ITEMS: [&str; 3] = ["abcdef", "ghijkl", "mnopqr"];
+
+    fn encoded(value: &Json) -> u64 {
+        serde_json::to_vec(value).unwrap().len() as u64
+    }
+
+    fn image(builds: bool) -> Image {
+        image_from(builds,false)
+    }
+
+    /// With `interface`, the loop's list is the script's own items input rather than a const step's out.
+    fn image_from(builds: bool, interface: bool) -> Image {
+        let mut docs = compiler_support::base();
+        let text = json!({"kind":"text","max_bytes":64,"format":"plain"});
+        let list = json!({"kind":"list","item":text,"max_items":3});
+        let compared = if builds { json!({"kind":"optional","of":text}) } else { text.clone() };
+        let mut script = probe(&docs,"script",SCRIPT,json!({"name":"script","max_effects":0}),None);
+        script["flow"] = json!([edge(GO,LOOP),{"from":LOOP,"exit":"body","to":CHECK},{"from":LOOP,"exit":"done","to":END}]);
+        let source = if interface { (SCRIPT,"items") } else { ("qa.each.list","out") };
+        let mut wires = vec![wire(source.0,source.1,LOOP,"items"),wire("qa.each.same","out",CHECK,"when")];
+        if interface {
+            script["ports"] = json!([port("items","in",list.clone())]);
+        }
+        let mut same = probe(&docs,"rule","qa.each.same",json!({"name":"compare","cmp":"eq"}),Some(SCRIPT));
+        same["ports"] = json!([port("a","in",compared.clone()),port("b","in",compared.clone()),port("out","out",json!({"kind":"bool"}))]);
+        let mut each = probe(&docs,"step",LOOP,json!({"name":"loop","kind":"for_each","max_iterations":3}),Some(SCRIPT));
+        each["ports"] = json!([port("items","in",list.clone()),port("item","out",text.clone()),
+            port("index","out",json!({"kind":"int","min":0,"max":99999,"unit":"count"}))]);
+        let mut caps = vec![each,same,
+            probe(&docs,"step",GO,json!({"name":"trigger","on":"call"}),Some(SCRIPT)),
+            probe(&docs,"step",CHECK,json!({"name":"branch"}),Some(SCRIPT)),
+            probe(&docs,"step",END,json!({"name":"return"}),Some(SCRIPT))];
+        if !interface {
+            caps.push(probe(&docs,"rule","qa.each.list",json!({"name":"const","value_type":list,"value":ITEMS}),Some(SCRIPT)));
+        }
+        if builds {
+            caps.push(probe(&docs,"rule","qa.each.wrap",json!({"name":"optional_make","value_type":compared}),Some(SCRIPT)));
+            wires.extend([wire(LOOP,"item","qa.each.wrap","value"),wire("qa.each.wrap","out","qa.each.same","a"),
+                wire("qa.each.wrap","out","qa.each.same","b")]);
+        } else {
+            wires.extend([wire(LOOP,"item","qa.each.same","a"),wire(LOOP,"item","qa.each.same","b")]);
+        }
+        script["wires"] = json!(wires);
+        caps.push(script);
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        compiled(&docs)
+    }
+
+    fn run(image: &Image, memory: u64) -> capsule_runtime::ScriptRun {
+        let inputs = Inputs::new().at(AT).stored("override",SCRIPT,"logic.memory_bytes",json!(memory));
+        Session::new(image,"en-GB").run(SCRIPT,GO,&inputs).unwrap()
+    }
+
+    /// Live at once: the list, one pass's index (a single digit) and that pass's compare result. A pass's item adds
+    /// nothing of its own; each pass's index and result replace the last pass's.
+    fn list_and_body() -> u64 {
+        encoded(&json!(ITEMS)) + encoded(&json!(0)) + encoded(&json!(true))
+    }
+
+    #[test]
+    fn a_loop_whose_list_fits_runs_every_pass_without_charging_its_item_again() {
+        let image = image(false);
+        let budget = list_and_body();
+        assert_eq!(budget,33);
+        // The list fits, but the list plus a copy of its items (52 bytes) would not.
+        assert!(budget < encoded(&json!(ITEMS)) + ITEMS.iter().map(|item| encoded(&json!(item))).sum::<u64>());
+        for memory in [budget + 1, budget] {
+            let result = run(&image,memory);
+            // Main charges each pass's item again on top of the live list: memory_budget at the first pass.
+            assert_eq!(result.failure,None,"{memory}: {:?}",result.failure);
+            assert_eq!(result.steps,steps(&[GO,LOOP,CHECK,CHECK,CHECK,END]));
+        }
+        // What the loop really holds is still bounded: one byte less than the list and the body's values fails.
+        let over = run(&image,budget - 1);
+        assert_eq!(error_code(&over),"memory_budget");
+        assert!(!over.steps.iter().any(|step| step == END));
+    }
+
+    #[test]
+    fn a_body_that_builds_a_new_value_from_the_item_is_still_charged_for_it() {
+        let image = image(true);
+        // The optional made from each pass's item is a new value of the item's size, live with the list.
+        let budget = list_and_body() + encoded(&json!(ITEMS[0]));
+        assert_eq!(budget,41);
+        for memory in [budget + 1, budget] {
+            let result = run(&image,memory);
+            // Main also charges the item itself, needing 49: memory_budget at the first pass.
+            assert_eq!(result.failure,None,"{memory}: {:?}",result.failure);
+            assert_eq!(result.steps,steps(&[GO,LOOP,CHECK,CHECK,CHECK,END]));
+        }
+        // The new value is charged: at what a reading body needs, or one byte under this body's need, it fails.
+        for memory in [list_and_body(), budget - 1] {
+            let over = run(&image,memory);
+            assert_eq!(error_code(&over),"memory_budget","{memory}");
+            assert!(!over.steps.iter().any(|step| step == END));
+        }
+    }
+
+    #[test]
+    fn a_loop_over_the_scripts_own_items_input_shares_that_inputs_charge() {
+        // The interface input is read through the frame's interface ownership, not a step's slot.
+        let image = image_from(false,true);
+        let run = |memory: u64| {
+            let inputs = Inputs::new().at(AT).stored("override",SCRIPT,"logic.memory_bytes",json!(memory))
+                .json(SCRIPT,"items",json!(ITEMS));
+            Session::new(&image,"en-GB").run(SCRIPT,GO,&inputs).unwrap()
+        };
+        let budget = list_and_body();
+        let result = run(budget);
+        assert_eq!(result.failure,None,"{:?}",result.failure);
+        assert_eq!(result.steps,steps(&[GO,LOOP,CHECK,CHECK,CHECK,END]));
+        assert_eq!(error_code(&run(budget - 1)),"memory_budget");
     }
 }

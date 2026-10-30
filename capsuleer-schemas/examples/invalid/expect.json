@@ -197,6 +197,7 @@
  "schema-index-every-problem.json": "lists nonexistent schema missing.schema.json",
  "secret-read.json": "math's a would read a secret",
  "secret-format.json": "format's args would read a secret",
+ "secret-chosen-source.json": "trace names vaultchoice.report.token_a.out as the source at vaultchoice.report.post.token; only its own port is fixed by the wiring",
  "secret-compare.json": "compare's a would read a secret",
  "secret-convert.json": "convert's value would read a secret",
  "secret-log.json": "trace must redact a secret or derived value",
@@ -358,5 +359,6 @@
  "test-error-exit-unexpected.json": "expected exit of observability.script.open differs from its effect stub",
  "test-signal-input-value.json": "signal tick takes {\"signal\": true}, an occurrence, not a stored value",
  "trace-branch-outcome-secret.json": "trace must redact a secret or derived outcome",
+ "trace-old-unresolved-secret.json": "trace records vault.report.post.token with provenance that no longer resolves, at a step a secret can reach: rewrite or drop the trace",
  "trace-step-after-redacted-outcome.json": "trace must not record observability.branch_script.yes, reached through a redacted outcome"
 }

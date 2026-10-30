@@ -3184,6 +3184,25 @@ files:
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
   reviewed_sha256: f412474c76f573f8ef4438f06f9565f9ef1b502c1047a236f4b19f91125447cf
+- path: .claude/launch.json
+  role: implementation
+  mode: manifest
+  reason: Desktop preview launch configuration; JSON cannot carry trace comments.
+  references:
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0053
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  - id: ARC-0025
+    reviewed_revision: 2
+    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
+      still serves the same dashboard.
+  - id: IMP-0029
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  reviewed_sha256: 79a6cc402d51bed789eeab4ff0ddc183d375605a126ed8d5e78b035a475a2e62
 - path: .claude/settings.json
   role: implementation
   mode: manifest
@@ -3224,7 +3243,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 3d785dda337832d8028cbc5f906800e550e6f6eda847181dd02d9befc54dac23
+  reviewed_sha256: 3a016c45017e8bc22242dcfd9ba530151cf33609ddb9e213d912542ed8f89fc9
 - path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
@@ -7458,7 +7477,7 @@ files:
   - id: TST-0010
     reviewed_revision: 5
     review_note: Ticket 986 makes a stale demo image fail the CI check.
-  reviewed_sha256: 8e28efd009fc42348361bcb445a032c454fc29f17b5d9a760d61adc54482190b
+  reviewed_sha256: b1137fabf085297a5be77ea1e7efc80dcc28e4c2f05265fd1f18c4406383c96b
 - path: .gitignore
   role: support
   mode: inline
@@ -8103,8 +8122,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0003
-    reviewed_revision: 24
-    review_note: Reviewed ARC-0014 revision 4, the incremental store reducer.
+    reviewed_revision: 28
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -8181,7 +8200,17 @@ files:
   - id: ARC-0010
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 05476310b6a79fbb8a790a35214695ef0eb7a6ea944746217f0e7d46a2a55a0d
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
+  - id: REQ-0053
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  - id: ARC-0025
+    reviewed_revision: 2
+    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
+      still serves the same dashboard.
+  reviewed_sha256: 10a7c752edc4fe25843f324e785c876e62b0b0ea333c84f35aff99ab867e3d56
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -8285,8 +8314,8 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: DOC-0001
-    reviewed_revision: 28
-    review_note: Reviewed BRN-0041, file operations for apps built with Capsuleer.
+    reviewed_revision: 29
+    review_note: Reviewed the appended dashboard planning items; existing item contracts are unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -8399,7 +8428,10 @@ files:
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 6d5bbe2ca7f011f6add9ae203f099258309301a2e8ae60ba6ce15144e816f13d
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
+  reviewed_sha256: b367e8f10d6e018721b48b60ae37b5d72724521d845c638efb72a1eedd832f60
 - path: PRD/experiments/clef-decisions.md
   role: support
   mode: inline
@@ -9114,8 +9146,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 26
-    review_note: Reviewed the combined compiler audit and pipeline close-out in document revision 26.
+    reviewed_revision: 30
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -9162,7 +9194,23 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: d216f9595c91f090a88ae52103b867e0b1f5634eec20d9833bdbf1fa783ac328
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
+  - id: REQ-0053
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  - id: ARC-0025
+    reviewed_revision: 2
+    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
+      still serves the same dashboard.
+  - id: IMP-0029
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  - id: TST-0037
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  reviewed_sha256: 37edbab78e92697a0638e80c113dac32fc65e1d0e3ff392b64ef1c418102a550
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -9350,8 +9398,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0002
-    reviewed_revision: 25
-    review_note: Reviewed BRN-0039 and the layout ordering settings.
+    reviewed_revision: 29
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -9482,7 +9530,13 @@ files:
   - id: REQ-0021
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: eb846b81229a5e66300c75bd8ece3106a56d46d2a856279ee646ca158721e2c8
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
+  - id: REQ-0053
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  reviewed_sha256: 43657988f183e65c938c18ef6166da25e2b3d9116d5ce42ad2b372e20db964a6
 - path: PRD/research/agent-failure-analysis-2026-10-30.csv
   role: support
   mode: manifest
@@ -9625,7 +9679,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
       artifact's contract is unchanged.
-  reviewed_sha256: fd5d17d99e88c33badb6bd93974beb9ddad9c3ad9d29cfac58476e3a42f21403
+  reviewed_sha256: a0ac89db2cce6f26cef0e880b110ca410446bc851652c05597b1257d59bf061c
 - path: PRD/research/imp-0013-audit.md
   role: support
   mode: inline
@@ -9715,7 +9769,7 @@ files:
     reviewed_revision: 5
     review_note: Audited the item's clauses against source and commands. Revision 5 records status and
       evidence; the mapped coverage is unchanged.
-  reviewed_sha256: bbb6c5aa359c0fa7a773c2553956c23e26f1215f1c8547a1813b207a1282cff2
+  reviewed_sha256: 2e19cfa5fd21c45101a3f89ea1835eae60ab464c141374c303cb150b4a28079b
 - path: PRD/research/imp-0020-audit.md
   role: support
   mode: inline
@@ -9879,7 +9933,7 @@ files:
     reviewed_revision: 5
     review_note: Audited each acceptance clause against source and observed checks; gaps keep the item
       accepted.
-  reviewed_sha256: ee25e719c9c3e0964354610ea22a28bc912fe3de0b85bac3569204f62de5e174
+  reviewed_sha256: 1007c289a5a7316f05ee39d54b2f6458c19c22f6058bb82300e5267a5d0018ec
 - path: PRD/research/imp-0014-audit.md
   role: support
   mode: inline
@@ -9990,7 +10044,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: ce947b6a50e4c3a39718d1646a47846d955cd17cafe19282c0394a45bb7f70ee
+  reviewed_sha256: 6a1a6c230448211e31ba50744cbc554993ed9c3633e64100469cc9d8b9addca6
 - path: PRD/research/imp-0022-audit.md
   role: support
   mode: inline
@@ -10125,7 +10179,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 91d37c094055072513c7a2a5d64b82a808e27656d714ad115f81fb6e87fa6bae
+  reviewed_sha256: 6b460b7fa6ad312b3fa2560fa7b8c4d0a9ca533e3159efe606a35ba3acfb9aee
 - path: PRD/research/tst-0025-0026-audit.md
   role: support
   mode: inline
@@ -10227,7 +10281,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Audited each effects and observability clause against schema and runtime evidence.
-  reviewed_sha256: a8ce2c0c6472a1207f593b4f0ecc3438315aab560115e555967945f1bae56f16
+  reviewed_sha256: dfc97e1d30709330d0c504d59863bbf8100ae48dd5a688152e7e3b901105e7fd
 - path: PRD/research/imp-0028-audit.md
   role: support
   mode: inline
@@ -10497,7 +10551,7 @@ files:
   - id: TST-0036
     reviewed_revision: 1
     review_note: Reviewed against the runtime and renderer audit evidence and gaps.
-  reviewed_sha256: d596da8f192025ecb2c23f844c7ec37abce4024cff25b7b706b96abc741f628e
+  reviewed_sha256: bf3b238db6d48aa3dc7367749bdb8fc9c792d47ec7d764029421e6ef2cf50a25
 - path: PRD/research/scripting-needs.md
   role: support
   mode: inline
@@ -10645,7 +10699,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Audited clause by clause at schema and runtime level; stays accepted.
-  reviewed_sha256: 0187f18c34fb96aaf7f4b714a9db2514952377e78e0163a40b888cf88a7284a3
+  reviewed_sha256: ec27c7c76fa30f5025b1b0086a5fc453e0f2429e881abc3213f0301d63983070
 - path: PRD/traceability.yaml
   role: planning
   mode: inline
@@ -10738,7 +10792,20 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 30eb9cd33d40c3a6aba7002774158742955c70478d352e28fb89bd38e1512bd5
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Reviewed the dashboard entry point and launch instructions.
+  - id: REQ-0053
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  - id: ARC-0025
+    reviewed_revision: 2
+    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
+      still serves the same dashboard.
+  - id: IMP-0029
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  reviewed_sha256: 69adf83c9565594c9fe5c5383e162d50c0244accc8f83dcb80213819ef594d88
 - path: agents.json
   role: support
   mode: manifest
@@ -12714,7 +12781,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
-  reviewed_sha256: 43c3a011197aa5d97ea94898c32ec8354f978c070678aa3ea2de07e3a5c6ace3
+  reviewed_sha256: 7243ad07749796a33e983f9137a90dfd03acb4bc08a0097ed875f7cc252e3001
 - path: app/screenshots/cas-fold-1440x900.png
   role: test
   mode: generated
@@ -14698,7 +14765,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: d3f66b0f323449071db6e5011a1fc9ee4720cc71b35f45f72cdd052f599a28fe
+  reviewed_sha256: 8697651efd4e7489c1cdfba5f99480339cf1917d8f583118a25d693d4a3cf089
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -15538,7 +15605,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 1158 - the key-scope test raises rename, since fold now folds the frame it targets.
-  reviewed_sha256: 2ded3830bfc38b256dbf8952ced02252ace9f6972397e47635240625005605c7
+  reviewed_sha256: b4f4fb6b98fe3c2beb277c3f65d4f9ca04b8327b2fb34f0e27b616d7998a8903
 - path: app/src/keys.ts
   role: implementation
   mode: inline
@@ -29511,7 +29578,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: f309a6cf88c22037c07dfc9a36497bf81240a774fb28a135e5907417ae379582
+  reviewed_sha256: 10ac5c7550f487db96512b4701e48935e59abee8b02a5920c3522e49529004d9
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -53018,6 +53085,88 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
   reviewed_sha256: d6c3799263ff37acb83f2cd693b72e4891ca8f675e7455ec537e57ba8992f968
+- path: capsuleer-schemas/examples/invalid/secret-chosen-source.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; a selected secret's source is refused even when the handle
+    is withheld (ticket 1350, finding 880).
+  references:
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1350 - provenance is checked alongside the withheld handle.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1350 - a trace record of a chosen secret cannot name which secret arrived.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 1350 - a refused example for the selected-secret provenance path.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  reviewed_sha256: dd78f4879ad71d5512fd53ab8456d7aeb4e37263c821e9a0978096864a895af3
 - path: capsuleer-schemas/examples/invalid/secret-compare.json
   role: test
   mode: manifest
@@ -60259,6 +60408,88 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 87de35b0a1502ce29d99633e1257e85cc3ff94786c183dd8eadf904f4f9648cc
+- path: capsuleer-schemas/examples/invalid/trace-old-unresolved-secret.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; unresolved provenance near a secret is refused before the older-trace
+    relaxation (ticket 1350, finding 882).
+  references:
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1350 - unresolved provenance near a secret fails closed.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1350 - an old trace cannot use a stale source port to bypass handle checks.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 1350 - a refused example for unresolved provenance near a secret.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  reviewed_sha256: fa0fbca9edeb1eadd47212853ece9c134bad8e120e90e898f627b7ce0016e15a
 - path: capsuleer-schemas/examples/invalid/trace-branch-outcome-secret.json
   role: test
   mode: manifest
@@ -69754,7 +69985,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 92a769bd9444c10b9e5a9b230ef0c10596e6bf51c48404a9e7996818a9039a9e
+  reviewed_sha256: null
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -74604,6 +74835,110 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 26cff3229431f10050ec6e31ac433857aef9ab087af6d3f439e7bbe1f391d34c
+- path: crates/capsule-compiler/tests/value_formats.rs
+  role: test
+  mode: inline
+  reason: Ticket 1322 - regression for Codex's PR 72 finding that a valid https uri text value was refused
+    with T_VALUE; checks the setting-value and const-rule paths to the types phase's value check.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of IMP-0010, cited for the uri value-format regression.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of IMP-0010, cited for the uri value-format regression.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 1322 - a valid https uri text value is accepted and malformed ones are refused
+      with T_VALUE.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1322 - a valid https uri text value is accepted and malformed ones are refused
+      with T_VALUE.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 1322 - a valid https uri text value is accepted and malformed ones are refused
+      with T_VALUE.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 1322 - a valid https uri text value is accepted and malformed ones are refused
+      with T_VALUE.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 1322 - a valid https uri text value is accepted and malformed ones are refused
+      with T_VALUE.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1322 - a valid https uri text value is accepted and malformed ones are refused
+      with T_VALUE.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1322 - a requirement IMP-0010 implements, cited for the uri value-format regression.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 1322 - the native types phase checks uri text values with the shared pattern engine.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1322 - the native types phase checks uri text values with the shared pattern engine.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 1322 - the native types phase checks uri text values with the shared pattern engine.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1322 - the native types phase checks uri text values with the shared pattern engine.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 1322 - regression that a valid https uri passes both value paths and malformed
+      ones are refused with T_VALUE; it passes on main 092d011.
+  reviewed_sha256: fe46d2f5577514c191f4dc28bc23f171237242ecb7afb0efb7af536bebc2c2ac
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -74739,13 +75074,17 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1152 shares resolved budgets across causal requests, preserves input snapshots,
       and keeps independent arrivals in fresh chains. Round 3 starts emitted and write-started requests
-      at the script run's effective clock.
+      at the script run's effective clock. Ticket 1222 keeps that clock synchronization and filters inherited
+      events and effect completions before the causal request's start. Original recordings and public
+      host-input validation are preserved.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 1152 shares resolved budgets across causal requests, preserves input snapshots,
       and keeps independent arrivals in fresh chains. Round 3 starts emitted and write-started requests
-      at the script run's effective clock.
-  reviewed_sha256: f4b43bb830faffbe9385e37d2371680ef49521fc6ce964e45ec8426847c73bfe
+      at the script run's effective clock. Ticket 1222 covers write notifications after waits and effect
+      completions, including pre-start inherited records and the same request-admission boundary for emitted
+      notifications.
+  reviewed_sha256: db1221ba2a867af52b7dc8408645a2867d7633de03933ca2cd5392f3d6f4b689
 - path: crates/capsule-runtime/src/script.rs
   role: implementation
   mode: inline
@@ -74766,7 +75105,12 @@ files:
     notifications. Round 4 makes chain exhaustion fatal after script rule evaluation and at the frame
     boundary, including a successful flow return. Ticket 1156 round 4 admits wired, context-bound and
     direct inputs through shared ownership-aware reads; returns, calls, pending writes and effect requests
-    retain their admitted owners without binding-specific exemptions.
+    retain their admitted owners without binding-specific exemptions. Ticket 1266 publishes each for_each
+    pass's item with its items list's admitted owner, as the list ops share their item's charge. Ticket
+    1276 runs timer_start and timer_cancel steps by evaluating the named timer rule with a start or stop
+    signal, through its own op and state. Round 2 reads the timer's other inputs through ordinary snapshot
+    admission and caches the actual timer result, including input, byte-budget and op failures, for recovery
+    rereads.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74885,7 +75229,8 @@ files:
       Round 4 propagates chain exhaustion from error-valued rule outputs and successful flow returns.
       Ticket 1156 round 4 admits wired, context-bound and direct inputs through shared ownership-aware
       reads; returns, calls, pending writes and effect requests retain their admitted owners without binding-specific
-      exemptions.
+      exemptions. Ticket 1266 charges a for_each loop its list plus what its body adds, since each pass's
+      item shares the list's charge.
   - id: REQ-0038
     reviewed_revision: 2
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
@@ -74898,15 +75243,20 @@ files:
   - id: REQ-0040
     reviewed_revision: 3
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
-      sets, calls, returns, effects handed to the host and the step and time budgets.
+      sets, calls, returns, effects handed to the host and the step and time budgets. Ticket 1276 runs
+      timer_start and timer_cancel, which start and stop the script's own timer rule.
   - id: REQ-0041
     reviewed_revision: 3
-    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
-      sets, calls, returns, effects handed to the host and the step and time budgets.
+    review_note: Ticket 1264 - actual step outcomes and one host/stub completion boundary, including compensation
+      and honest unsupported-operation refusals. Isolated test execution reads only declared snapshots
+      and never dispatches effects. Round 2 records each lazy producer attempt, including calls and input
+      admission failures, once; cached rereads retain the original outcome.
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
-      sets, calls, returns, effects handed to the host and the step and time budgets.
+      sets, calls, returns, effects handed to the host and the step and time budgets. Ticket 1266 shares
+      a for_each item's charge through the same ByteOwners admission the list ops use. Ticket 1276 drives
+      timer steps through the timer op's start and stop inputs, with no second copy of its logic.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
@@ -74923,7 +75273,12 @@ files:
       owners without binding-specific exemptions. Ticket 1255 round 2 caches each producer's evaluation
       result, including admission and callee failures. Recovery rereads raise the same failure without
       repeating state changes or emits. Existing set, script-call and loop invalidation clears both successful
-      and failed results.
+      and failed results. Ticket 1266 passes the loop's admitted items owner to each pass, which publishes
+      its item through byte_publish with that owner instead of a fresh charge. Ticket 1276 adds drive_timer,
+      which evaluates a timer_start's or timer_cancel's timer with a start or stop signal, takes its error
+      as the step's, and stops the timer rereading a timer_start's started from an earlier run. Round
+      2 retains other wired and bound timer inputs, preserving stop/reset priority, and caches the same
+      success or failure returned to the command.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -74937,7 +75292,7 @@ files:
       Round 4 propagates chain exhaustion from error-valued rule outputs and successful flow returns.
       Ticket 1156 round 4 admits wired, context-bound and direct inputs through shared ownership-aware
       reads; returns, calls, pending writes and effect requests retain their admitted owners without binding-specific
-      exemptions.
+      exemptions. Ticket 1266 is checked by the for_each_bytes tests in tests/scripts.rs.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -74967,7 +75322,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 34e2946615f4dc42835e3eb28348c92374146017ad7417c075a3079b4571bbf2
+  reviewed_sha256: 7c4da74a1d5665b5003024b93595d349d76f0f9e0bd2b0d33d4d7c9ad4f4f8e1
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -75136,7 +75491,8 @@ files:
     of the earlier shared write. Ticket 1156 round 4 adds eleven class regressions for context recovery,
     direct bindings, stored settings and defaults, repeated failed reads, program inputs, call returns,
     queued and emitted requests, waits, pre-step guards and completion-record validation. Existing acceptance
-    assertions are unchanged.
+    assertions are unchanged. Ticket 1266 specifies that a for_each item shares its list's memory charge
+    while a value the body builds from it is still charged.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -75283,7 +75639,8 @@ files:
       and shared-write rollback against an exact-budget success control. Ticket 1156 round 4 adds ten
       class regressions for context recovery, direct bindings, stored settings and defaults, repeated
       failed reads, program inputs, call returns, queued and emitted requests, waits and completion-record
-      validation. Existing acceptance assertions are unchanged.
+      validation. Existing acceptance assertions are unchanged. Ticket 1266 tests that a for_each loop
+      costs its list plus what its body adds, at the exact limit and one byte under.
   - id: REQ-0038
     reviewed_revision: 2
     review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
@@ -75308,7 +75665,8 @@ files:
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
       a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
-      refused triggers.
+      refused triggers. Ticket 1266 specifies one owner-sharing charge for a for_each item and a list
+      op's item.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
@@ -75328,7 +75686,11 @@ files:
       value-size and memory-budget regressions for a catch handler rereading the comparison whose producer
       was rejected, with a successful admission control for each limit. Round 2 adds regressions for stateful
       producers advancing once, failed program callees emitting once, explicit fail-rule rereads, and
-      clearing cached failures after a set.
+      clearing cached failures after a set. Ticket 1266 adds for_each memory acceptance tests for a reading
+      body and a body that builds a new value from the item. Ticket 1222 tests effective notification clocks
+      after recorded waits and effect completions, both variable-change and state.changed listeners, inherited
+      past events and completions, exact-start events, missing eligible events and unchanged refusal of
+      invalid host recordings. An emitted-request regression reaches the same inherited-record boundary.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -75347,7 +75709,12 @@ files:
       validation. Existing acceptance assertions are unchanged. Ticket 1255 checks that recovery rereads
       retain value_size and memory_budget failures instead of silently taking a branch's else exit after
       rejected producer admission. Round 2 checks stateful counts across runs, single callee emits, explicit
-      failure replay and recovery after a set invalidates a cached failure.
+      failure replay and recovery after a set invalidates a cached failure. Ticket 1266 checks a for_each
+      loop runs at its list plus body cost, fails one byte under, and still charges a value built from
+      the item; the implement stage adds the same check for a list read from the script's interface input.
+      Ticket 1222 verifies that notifications start at the unblocking event or completion time without
+      per-step clock readings, retain exact-start and later records, and cannot consume inherited older
+      events. It covers both write listener kinds and emitted requests while preserving host time checks.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -75377,7 +75744,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 1241360afdf3f5dae6f29632bf649eea71cce6f8f14067273b14dd6bd5c2e43d
+  reviewed_sha256: 17f60492c3882c1b747053aad0fd00eeb35fb8e9048644e3aa8e3ff5f2514e31
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -75599,12 +75966,12 @@ files:
   reason: Tickets 579 and 721 - compare restored trials, accepted chains, byte-equal rebuilt state and
     next reports; round 2 verifies flat replacement allocations across 20 and 2,000 standalone documents
     and edits after source positions shift. Round 4 refuses duplicate packages before a replacement and
-    preserves session bytes on generated capsule/text source-name collisions. Round 5 covers alias-shaped
-    names in both input orders, member deletion and slot shifts, independent rebuilds and byte-equal restores.
-    Ticket 990 compares loaded prefixes, reference cycles, refused metadata and full checkpoints at 500
-    and 2000 capsules, plus contrast metadata, style edits and post-advance audit rollback. Ticket 918
-    compares text-only and mixed semantic/text edits of a single-secret relay and verifies unchanged held
-    state.
+    preserves session bytes on generated capsule/text source-name collisions; it also refuses a load whose
+    source name the held baseline already has. Round 5 covers alias-shaped names in both input orders,
+    member deletion and slot shifts, independent rebuilds and byte-equal restores. Ticket 990 compares
+    loaded prefixes, reference cycles, refused metadata and full checkpoints at 500 and 2000 capsules,
+    plus contrast metadata, style edits and post-advance audit rollback. Ticket 918 compares text-only
+    and mixed semantic/text edits of a single-secret relay and verifies unchanged held state.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -75718,7 +76085,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 693523cad36db47a2142d462e14d82416a6e6544c3b8162bf4e10540a8671722
+  reviewed_sha256: 9ba9c3f1835b239d5af13615856a86e792c85ae6347834fe6d0c0c363f96c515
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -76389,7 +76756,8 @@ files:
     counts synchronous program nodes and propagates chain_budget through callers, preserving independent
     trigger boundaries. Ticket 1156 round 4 centralises admission for every runtime read and produced
     value, carries proven ownership through input collection and call results, retries refused reads,
-    and documents host-owned recordings and control metadata.
+    and documents host-owned recordings and control metadata. Ticket 1276 documents timer_start and timer_cancel
+    steps.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76490,12 +76858,17 @@ files:
   - id: REQ-0040
     reviewed_revision: 3
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+      Ticket 1276 documents that timer_start and timer_cancel start and stop the script's timer.
   - id: REQ-0041
     reviewed_revision: 3
-    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+    review_note: Ticket 1264 - snapshot-only bindings, intercepted emits and actual node outcomes. Isolated
+      test execution reads only declared snapshots and never dispatches effects. Round 2 records program
+      producer outcomes at the evaluator boundary, including failures before node evaluation, without
+      duplicating script producer outcomes.
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+      Ticket 1276 documents timer steps working out their timer rule through its own inputs.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
@@ -76507,6 +76880,7 @@ files:
       chain_budget through callers, preserving independent trigger boundaries. Ticket 1156 round 4 centralises
       admission for every runtime read and produced value, carries proven ownership through input collection
       and call results, retries refused reads, and documents host-owned recordings and control metadata.
+      Ticket 1276 documents the timer steps and the timer's skipped reread of a timer_start's started.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
@@ -76562,7 +76936,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: 5e0eae6e398e7f357a7cdf0e5ba1581b01f504cceb7f26cbf4b41b26d5899a40
+  reviewed_sha256: a2e725f311c1866c050d98dd9bccb28996bbe2493e20252c8daec3cbbcfe947b
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -76668,6 +77042,180 @@ files:
     reviewed_revision: 4
     review_note: Ticket 379 - each program op's results, with unknown and error carried through.
   reviewed_sha256: cbf79938ce5acd7d21141c0881e8dc6b8f95923e08b72227bf448ca3613018b0
+- path: crates/capsule-runtime/src/test.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 1264 - isolated test-capsule execution, snapshot inputs, effect stubs and pass/fail/refused
+    reports. Round 2 shares producer outcome formatting between the script and program evaluators; a successful
+    use reports its declared next exit. Round 3 reports the effects and emits each isolated run actually
+    handed its host, measured rather than written as empty lists.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  reviewed_sha256: 87c53b0ad88aa32718051e367b3d310945ace6bec8bea3c5f8cc8cd77cdf8061
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
@@ -76884,6 +77432,326 @@ files:
       Ticket 1156 measures compact canonical JSON byte lengths, including UTF-8 escapes, structures and
       canonical numeric spelling, for deterministic value and live-memory budgets.
   reviewed_sha256: b7d63b77d6146403901791604ebef37c1fb278b1a39904d9dabf3e7c0fc78189
+- path: crates/capsule-runtime/tests/test_capsules.rs
+  role: test
+  mode: inline
+  reason: Ticket 1264 acceptance tests and regressions for isolated test-capsule execution and stubbed
+    effects. Round 2 covers successful and failing lazy calls, cached success and failure rereads, input-admission
+    failures in both evaluators, and successful program use exits.
+  references:
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1264 - unchanged spec assertions plus signal, compensation, malformed stub, terminal-error
+      and earlier-trigger mismatch regressions. Isolated test execution reads only declared snapshots
+      and never dispatches effects. Round 2 retains these assertions and adds the producer_outcomes regressions
+      for task-1284-finding-1, checking each attempted producer is recorded once.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  reviewed_sha256: 52ff9f8e239edfa0f06ecf1bc9ac417e392bdc6f250ea997b8332a1863902d56
+- path: crates/capsule-runtime/tests/timer_steps.rs
+  role: test
+  mode: inline
+  reason: Ticket 1276 - acceptance tests for timer_start and timer_cancel steps driving their script's
+    timer on the recorded clock, the timer's errors through catch, and the corpus lifetimes.run script.
+    Round 2 retains the spec and adds budget/overflow recovery rereads, wired stop/reset priority, cancellation
+    input errors, and admission failures before timer evaluation.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1276 - timer_start runs and timer_cancel stops the script's timer as its start
+      and stop signals do; cancelled timers never come due on the recorded clock.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1276 - the runtime runs a script's timer steps through its timer rule's state.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1276 specifies timer_start and timer_cancel steps through the timer op's start
+      and stop inputs, with catch for the timer's errors.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1276 checks timers due one duration after a start, cancelled timers never due,
+      restarts after a cancel, a second start on a running repeating timer, and lifetimes.run past its
+      timer_start. Round 2 checks task-1294-finding-1 and task-1294-finding-2 with recovery rereads that
+      retain failures, wired stop/reset priority, and bound/admission errors for both timer commands.
+  reviewed_sha256: f8a8915007e3fd7549129c1d3539d4df7b72f4bed30d0db8342a19ae52eb6595
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline
@@ -77179,6 +78047,115 @@ files:
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   reviewed_sha256: f6357fed3d9e31f950ddfd2810bc6c35625447f97bf3d1a5f3f168d1ecc7bdd3
+- path: crates/capsule-runtime/tests/list_uniqueness.rs
+  role: test
+  mode: inline
+  reason: Ticket 1324 specifies that a unique list's plain-canonical written distinctions survive decimal
+    decoding in written, host-built and nested values, while equal written values still repeat.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Ticket 1324 - this file specifies value-type list uniqueness and plain canonical comparisons.
+  reviewed_sha256: 25f233103318d7ff89deaf2c9c12129c76e24fffe8bb25b54028abda04f163ab
 - path: crates/capsule-runtime/tests/memory.rs
   role: test
   mode: inline
@@ -78039,6 +79016,104 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: d789d3e4d542df1a986f094cf38fd5240f207487d4efecf0078bb3780bb2b015
+- path: docs/dashboard/README.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0042 REQ-0053 ARC-0025 IMP-0029).
+  references:
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0053
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  - id: ARC-0025
+    reviewed_revision: 2
+    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
+      still serves the same dashboard.
+  - id: IMP-0029
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  reviewed_sha256: 49579315cb81cc78dff4f5834784b397987d7016f607561c3fa4485e1d72ce5e
+- path: docs/dashboard/dashboard.browser.test.mjs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0042 REQ-0053 ARC-0025 IMP-0029 TST-0037).
+  references:
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0053
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  - id: ARC-0025
+    reviewed_revision: 2
+    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
+      still serves the same dashboard.
+  - id: IMP-0029
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  - id: TST-0037
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  reviewed_sha256: 1f8104cd8d618b19ac8dcfe537320f07f72c3f24729e24783db245ce1548a08b
+- path: docs/dashboard/dashboard.css
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0042 REQ-0053 ARC-0025 IMP-0029).
+  references:
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0053
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  - id: ARC-0025
+    reviewed_revision: 2
+    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
+      still serves the same dashboard.
+  - id: IMP-0029
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  reviewed_sha256: 30c48ecac8a42743a3fef3681f68c2af4fed2e8202d198d83c63b265dcf8a42a
+- path: docs/dashboard/dashboard.js
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0042 REQ-0053 ARC-0025 IMP-0029).
+  references:
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0053
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  - id: ARC-0025
+    reviewed_revision: 2
+    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
+      still serves the same dashboard.
+  - id: IMP-0029
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  reviewed_sha256: 61ccc611f1f09b188d9832c7c82d71bc8b252bc064e6658eadecb2c19cffac2e
+- path: docs/dashboard/index.html
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0042 REQ-0053 ARC-0025 IMP-0029).
+  references:
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0053
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  - id: ARC-0025
+    reviewed_revision: 2
+    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
+      still serves the same dashboard.
+  - id: IMP-0029
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  reviewed_sha256: 318e6ba5c16c36294b1cc1ee73c89ed6d0d3e4859f17a94b706e3b4f8a55cc5e
 - path: fork/.cargo/config.toml
   role: implementation
   mode: inline
@@ -81124,7 +82199,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 8b0241a8599a8196b1099a7c3780304f6441fb0cd630c0247fa537ea91fa2b67
+  reviewed_sha256: null
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -84015,7 +85090,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6bd9533154ae6ac3d2ea1d193165ee92cf7256c87116550b2fba16f858601200
+  reviewed_sha256: 6489e7c6368fd691ff4f110881130a11dc27c07266de6ec0f383a989e491ff05
 - path: scripts/README.md
   role: support
   mode: inline
@@ -84332,6 +85407,25 @@ files:
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 099af635e037081c60265f8a83e3038cb7a2f3b8f0ade2eed213ff224d6d1067
+- path: scripts/docs_dashboard.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0042 REQ-0053 ARC-0025 IMP-0029).
+  references:
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0053
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  - id: ARC-0025
+    reviewed_revision: 2
+    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
+      still serves the same dashboard.
+  - id: IMP-0029
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  reviewed_sha256: 44ebea32fcbe6676c14008e5b3387aa77232c2396a348d41bfd3093fe0839cd3
 - path: scripts/failure_log.py
   role: implementation
   mode: inline
@@ -84555,7 +85649,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
       Cargo. Revision 5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 76267d50fc25b3197d752d5ea553eeffd958b39793c1db2f19459a20a2a361f0
+  reviewed_sha256: 545804915f44e930dbd99710784396a13bba04d06984404271b86eb5e8831eae
 - path: scripts/housekeeping.py
   role: implementation
   mode: inline
@@ -85299,13 +86393,35 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
       image is.
-  reviewed_sha256: 7f00ed012366b3233927922026e0b6efa7cc3ffce79b38f953d7d7541d4ea5e3
+  reviewed_sha256: 31a83af42c43854c8be64d2cc7ae4029fabced9cf745b2edfb17009d6c8991da
+- path: scripts/tests/test_docs_dashboard.py
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0042 REQ-0053 ARC-0025 IMP-0029 TST-0037).
+  references:
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0053
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  - id: ARC-0025
+    reviewed_revision: 2
+    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
+      still serves the same dashboard.
+  - id: IMP-0029
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  - id: TST-0037
+    reviewed_revision: 4
+    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+  reviewed_sha256: d4dd00da0ff7cfe74eb8bad3f0884b8b28e324a2bc73c660a1a1477c57e77253
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
-    BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027
-    BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0027 ARC-0009 TST-0010).
+  reason: Ticket 1348 retains regressions for four discovery findings already fixed on main. It extends
+    Rust path-module coverage through release invocation and checks that helper and unexported nested
+    Python classes discover zero tests and cannot close a failure-log entry.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -85385,8 +86501,10 @@ files:
   - id: TST-0010
     reviewed_revision: 5
     review_note: Ticket 749 round 5 covers deferred Python bodies and Rust path aliases, wrong-file identities
-      and ambiguity. Revision 5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 14334b0d00e1b3b15ad59f18987cad70541315b06603ce3b15a3b06ab26e5e19
+      and ambiguity. Revision 5 records status and evidence. Ticket 1348 checks the four historical findings
+      on current main, retaining async and nested Vitest regressions and extending Rust release identity
+      and Python discoverability coverage.
+  reviewed_sha256: 9fa2a4e1ed0a0665b88416c41030b4351ff31c11602d171fb47542bd703a17f6
 - path: scripts/tests/test_cas_help.py
   role: test
   mode: inline
@@ -85618,7 +86736,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
       at its refusal. Revision 5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 243baee5f65359b62c2692947c0a83b30516108fb6307fd5d39e29b567bd6ddd
+  reviewed_sha256: 25a1151493c042e59930b69981c905aa39ff67157be52a265c74b0e3977d13ce
 - path: scripts/tests/test_housekeeping.py
   role: test
   mode: inline

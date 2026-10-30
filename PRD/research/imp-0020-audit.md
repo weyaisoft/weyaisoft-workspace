@@ -2,6 +2,8 @@
 # Text, Help, About and manual audit
 
 Date: 2026-10-29. Main commit: `89a7b04c29c98bc618089afd79458126a7e44cd5`.
+Re-audited 2026-10-30 against `eea38d4f994f3ce190b2964499d7025d500b9b2b`: every Partly met, Not met and Not met as written row in all six tables, plus the Help census counts; the Met rows were not rechecked.
+Re-audited 2026-10-30 against `73737725bc56abba5a514302a4a229b529838713`: the two TST-0026 catalogue-refusal rows and their summary/Still open entries; other rows retain their earlier audit baseline.
 The `--impact IMP-0020` result includes IMP-0021, IMP-0027 and the five
 acceptance items below. All five are audited, including the indirect dependencies;
 their presence in the impact result does not make them direct tests of Help.
@@ -42,6 +44,40 @@ Commands run from the repository root unless stated otherwise. Python means
   `cas\.|climate\.|===.*id|id ===|key ===` identified the default-keymap
   special case discussed under TST-0013.
 
+Re-audit commands, run on linux-host (Linux) against `eea38d4f994f3ce190b2964499d7025d500b9b2b`:
+
+- **Census:** the census script below, run with `/usr/bin/python3 -B`, printed image 431 capsules (22 keyed,
+  409 intent, 0 missing), image bars 5 (4, 1, 0), frame 22 (22, 0, 0), frame bars 4 (4, 0, 0), all 25 core type
+  and 22 frame capsule headings, and the same three package types without headings. The authored frame's types
+  are app, bar, dock, page, tab and text: it declares no script or test capsule.
+- **Manual:** `cargo test --offline -p capsule-compiler --test manual`: 3 passed.
+- **Test capsules:** `cargo test --offline -p capsule-runtime --test test_capsules`: 61 passed.
+- **Scripts:** `cargo test --offline -p capsule-runtime --test scripts -- more_effects_than_max_effects
+  an_undeclared_trigger an_emit_in_a_script compensation_keeps_its_own_approval_flag`: 4 passed.
+- **Source search:** `rg -n -i 'about|app.?map|protected|transient|confirmation|restore|run_hidden|keep_running|fold_kept'
+  app/src --glob '!*.test.*' --glob '!fixtures/**'` matched only `app/src/fold.tsx:13` (fold state is
+  session-only; `state.fold_kept` isn't read) and the capsule-ID comment at `app/src/forms.tsx:22`. Still no
+  About, app map, protection, transient, hidden-running or confirmation code.
+- **Not run:** the app's Vitest and browser tests and the screen check: this checkout has no app/node_modules
+  and the seat has no network. Their rows below cite the test source, not a fresh run.
+
+Catalogue-refusal follow-up, run on Windows against `73737725bc56abba5a514302a4a229b529838713`:
+
+- **Compiler:** `cargo test --offline -p capsule-compiler --test differential` passed (1 test, zero
+  disagreements). `crates/capsule-compiler/tests/differential.mjs:794` substitutes absent.event and
+  `crates/capsule-compiler/tests/differential.mjs:795` substitutes absent.action independently;
+  `crates/capsule-compiler/tests/differential.mjs:820` checks each field's R_UNKNOWN_NAME diagnostic.
+- **Runtime probe:** `cargo run --offline --manifest-path <run scratch>/runtime-probe/Cargo.toml`
+  passed. No repository code or test changed. In the damp-and-loop fixture, replacing
+  monitor.damp.minimum with an emit of absent.event, making it monitor.damp's only ordered node, clearing
+  the program's wires/verdict and supplying when = true produced absent.event after Image::load accepted
+  the image. In the default compiler image, replacing alerts.on_alert.tell's declaration and execution
+  action with absent.action, then running alerts.on_alert.start with who = ["ann"] and message =
+  "notice.alert", with alerts.count's value supplied as "10" to reach the effect branch, returned refused
+  with no host effect. Both mutations preserved matching declaration
+  and execution ops. This establishes runtime effect refusal and a remaining runtime emit gap, separately
+  from the compiler's passing catalogue checks.
+
 The manual check used the same sorted capsule inputs as
 `.github/workflows/traceability.yml:107`:
 
@@ -62,11 +98,13 @@ nonblank en-GB entry; intent fallback means the panel can show a nonblank intent
 when no Help key is declared. An unresolved declared key would be an error,
 not a fallback (`app/src/help.tsx:25` and `app/src/help.tsx:30`).
 
+Counts as of the re-audit commit (the original audit counted 430 compiled capsules, 408 by intent fallback):
+
 | Scope | Capsules | Resolved Help keys | Intent fallback | Missing Help content |
 | --- | ---: | ---: | ---: | ---: |
 | Authored CAS frame | 22 | 22 | 0 | 0 |
 | Its bars (included above) | 4 | 4 | 0 | 0 |
-| Complete compiled CAS image | 430 | 22 | 408 | 0 |
+| Complete compiled CAS image | 431 | 22 | 409 | 0 |
 | Its bars (included above) | 5 | 4 | 1 | 0 |
 
 The following command reproduces the census and checks the manual's coverage.
@@ -112,69 +150,69 @@ not every package type in that broader image.
 
 | Clause | Evidence and gap | Verdict |
 | --- | --- | --- |
-| Help capsules for every capsule and bar | The census gives all 22 frame capsules and all 4 frame bars resolved Help keys. `app/src/help.tsx:43` handles the Help action; `app/src/App.tsx:111` opens a shared dialog. App passed `app/help-browser.test.mjs:144` at 1440, 375 and 320 px, with focus return and keyboard/click closing. It exercises a dock tab and binding targets, not every capsule or bar. There is no menu-to-Help demonstration for all of them, as REQ-0034 asks. | Partly met |
-| About from the brand | The source search found no About opening path. `packages/cas/frame/header.title.json:5` declares the title as text; `app/src/renderers.tsx:51` renders text without an About action. No pointer or keyboard About test ran. | Not met |
-| Manual generated from the catalogue | Manual passed; `crates/capsule-compiler/tests/manual.rs:27` checks every current core type. Package type headings are missing as counted above, and no catalogue-mutation probe was run. | Partly met |
+| Help capsules for every capsule and bar | Re-audit: the census still gives all 22 frame capsules and all 4 frame bars resolved Help keys. `app/src/help.tsx:43` handles the Help action; `app/src/App.tsx:113` opens the shared dialog. `app/help-browser.test.mjs:144` covers F1 on a dock tab at 1440, 375 and 320 px (source read, not rerun). Menus still aren't drawn (`app/README.md:338`), so there is no menu-to-Help path for every capsule or bar, as REQ-0034 asks. | Partly met |
+| About from the brand | Re-audit: the source search still finds no About path. `packages/cas/frame/header.title.json:5` declares the title as type text; `app/src/renderers.tsx:65` renders text as a heading with no About action. No About test exists. | Not met |
+| Manual generated from the catalogue | Re-audit: Manual passed (3 tests); `crates/capsule-compiler/tests/manual.rs:27` checks every core type. The three package types above still lack headings, because `crates/capsule-compiler/src/manual.rs:40` enumerates core types only. No catalogue-mutation probe exists. | Partly met |
 | Manual generated from capsules' intent and description | `crates/capsule-compiler/src/manual.rs:54` reads own or expanded family fields and `crates/capsule-compiler/src/manual.rs:56` writes both. Manual passed `manual_covers_catalogue_capsules_and_family_and_checks_bytes`, including inherited header prose. All 22 frame capsule headings are present. | Met |
 
 IMP-0020 remains accepted. Help content is present, but universal menu access,
-About and complete type coverage are not established by this delivery.
+About and complete type coverage are still not established at the re-audit commit.
 
 ## TST-0013: forms, lifecycles and independence from capsule keys
 
 | Clause | Evidence and gap | Verdict |
 | --- | --- | --- |
-| Each form and lifecycle is shown by a CAS capsule | App passed `app/src/forms.test.tsx:19` and the real-browser forms tests. `app/src/fixtures/forms.ts:3` describes their added fixture capsules. Eight display forms are exercised; every planned lifecycle and pop-out/floating form is not demonstrated by the authored CAS frame. | Partly met |
-| Folds persist per person | Source search found no fold persistence; `app/README.md:37` leaves subscription-backed layers for later. No per-person fold/reload test ran. | Not met |
-| Protected capsules cannot be hidden or removed | Source search found no protection enforcement or hide/remove action. Static placement does not demonstrate a refused hide/remove operation. | Not met |
-| Hidden or removed capsules can be restored from the app map | No app-map restore path or test was found. See TST-0019. | Not met |
-| A capsule set to run while hidden keeps running | `app/README.md:5` says the app does not evaluate logic. No browser hidden-running lifecycle test ran. | Not met |
-| A transient capsule is removed when it closes | No transient lifecycle handler or test was found. Removing the shared Help dialog on close does not prove this capsule lifecycle. | Not met |
-| Confirmation preferences persist per person | Source search found no confirmation persistence; no independent-profile or reload test ran. | Not met |
-| Product behaviour does not depend on a capsule key | App passed `app/src/forms.test.tsx:90`, showing form selection follows settings. But `app/src/keys.ts:176` automatically installs the capsule named keymaps.default, and `app/src/keys.ts:179` treats that ID specially. The complete no-key condition is not met. | Not met |
+| Each form and lifecycle is shown by a CAS capsule | Re-audit: `app/src/forms.test.tsx:34` and `app/src/fixtures/forms.ts:3` still show the eight display forms on fixture capsules. Fold is now shown on a CAS capsule: `app/src/forms-browser.test.mjs:165` folds CAS's navigation bar at 1440 and 375 px (ticket 1158; source read, not rerun). Pop-out/floating, transient, protected and hidden-running lifecycles are still not shown by the authored CAS frame. | Partly met |
+| Folds persist per person | Re-audit: folding exists (`app/src/fold.tsx:16`) but its state lasts for the session only (`app/src/fold.tsx:13`); `app/README.md:350` says a reload starts from each folded default and `state.fold_kept` needs the store. `app/src/forms-browser.test.mjs:211` checks survival within a session only. | Not met |
+| Protected capsules cannot be hidden or removed | Re-audit: the source search finds no protection enforcement or hide/remove action. | Not met |
+| Hidden or removed capsules can be restored from the app map | Re-audit: no app-map restore path or test. See TST-0019. | Not met |
+| A capsule set to run while hidden keeps running | Re-audit: `app/README.md:5` still says the app does not evaluate logic; no hidden-running code or test. | Not met |
+| A transient capsule is removed when it closes | Re-audit: no transient lifecycle handler or test. | Not met |
+| Confirmation preferences persist per person | Re-audit: no confirmation persistence or reload test. | Not met |
+| Product behaviour does not depend on a capsule key | Re-audit: `app/src/forms.test.tsx:105` shows form selection follows settings, but `app/src/keys.ts:176` still installs the capsule named keymaps.default and `app/src/keys.ts:179` still treats that ID specially. | Not met |
 
-TST-0013 remains accepted; the tested display forms do not establish the lifecycle clauses.
+TST-0013 remains accepted; display forms and the session-only fold do not establish the other lifecycle clauses.
 
 ## TST-0018: keyed text, Help, About and manual freshness
 
 | Clause | Evidence and gap | Verdict |
 | --- | --- | --- |
-| No text on any CAS screen bypasses a text key | Screen passed and caught injected bare text outside capsules (`app/screen-check.mjs:375`). That is not a check of the origin of every string inside a capsule. `app/src/help.tsx:28` and `app/src/help.tsx:30` still supply literal Help/Intent labels. App tests confirm them; exhaustive key-only text is not established. | Partly met |
-| Every capsule has Help | The census finds Help content for all 430 compiled capsules, including all 5 bars. App passed the explicit-key and intent fallback tests (`app/src/help.test.tsx:20` and `app/src/help.test.tsx:24`). Universal opening from each capsule's menu is not demonstrated; the browser cases cover selected rendered targets. | Partly met |
-| About opens from the brand by pointer | No About action or pointer test was found; the title is rendered as text (`app/src/renderers.tsx:51`). | Not met |
-| About opens from the brand by keyboard | No About action or keyboard test was found. Help's F1 test does not establish About. | Not met |
-| Manual lists every capsule type | Manual and the census prove all 25 core types, but the three package types named above lack type headings. | Partly met |
-| Manual changes when the catalogue changes | `crates/capsule-compiler/src/manual.rs:15` reads the catalogue on each generation; Manual passed its deterministic and stale-byte tests (`crates/capsule-compiler/tests/manual.rs:35`). No test in this run changed the catalogue itself and checked regenerated output. | Partly met |
+| No text on any CAS screen bypasses a text key | Re-audit: the screen check still catches bare text outside capsules (`app/screen-check.mjs:377`), not the origin of every string inside one. `app/src/help.tsx:28` and `app/src/help.tsx:30` still supply literal Help/Intent labels. The new fold control takes its name from `part.fold_toggle` (`app/src/renderers.tsx:51`), so it adds no bare text. | Partly met |
+| Every capsule has Help | Re-audit: the census finds Help content for all 431 compiled capsules, including all 5 bars. `app/src/help.test.tsx:20` and `app/src/help.test.tsx:24` cover the explicit-key and intent fallback. Opening it from each capsule's menu is still not demonstrated; menus aren't drawn (`app/README.md:338`). | Partly met |
+| About opens from the brand by pointer | Re-audit: no About action or pointer test; the title renders as text (`app/src/renderers.tsx:65`). | Not met |
+| About opens from the brand by keyboard | Re-audit: no About action or keyboard test. Help's F1 test does not establish About. | Not met |
+| Manual lists every capsule type | Re-audit: the census proves all 25 core types, but acme.heatmap, reviewchecks.script_type and typed.rule still lack type headings. | Partly met |
+| Manual changes when the catalogue changes | Re-audit: `crates/capsule-compiler/src/manual.rs:15` reads the catalogue on each generation; Manual passed its deterministic and stale-byte tests (`crates/capsule-compiler/tests/manual.rs:35`). No test changes the catalogue and checks the regenerated output. | Partly met |
 
-TST-0018 remains accepted. The keyed close name and existing Help content do not
+TST-0018 remains accepted. The keyed close and fold names and existing Help content do not
 close the About, all-text or complete manual-coverage gaps.
 
 ## TST-0019: the app map
 
-The source search found no app-map implementation or tests. The renderer registry
-(`app/src/renderers.tsx:73`) and the app's rendered root (`app/src/App.tsx:110`)
+The re-audit's source search still finds no app-map implementation or tests. The renderer registry
+(`app/src/renderers.tsx:87`) and the app's rendered root (`app/src/App.tsx:112`)
 provide shell views, not the planned map. No map interaction was executed.
 
 | Clause | Evidence and gap | Verdict |
 | --- | --- | --- |
-| Every compiled capsule and wire appears in the map | No whole-image map or capsule/wire reconciliation is available. | Not met |
-| Search finds any capsule by name or ID | No map search or search-coverage test was found. | Not met |
-| Locate shows the capsule in the shell | No map locate command or focus/placement test was found. | Not met |
-| Restore returns a hidden capsule to its place | No restore action or persistence test was found. | Not met |
-| Zoom shows exactly direct children, exposed ports and internal wires | No nested-map zoom or child/port/wire equality test was found. | Not met |
-| Every leaving wire has a clickable stub that zooms to its other end | No cross-boundary stub interaction or completeness test was found. | Not met |
-| Breadcrumb returns out on nested and cross-boundary examples | No map breadcrumb or corresponding example run was found. | Not met |
+| Every compiled capsule and wire appears in the map | Re-audit: no whole-image map or capsule/wire reconciliation. | Not met |
+| Search finds any capsule by name or ID | Re-audit: no map search or search-coverage test. | Not met |
+| Locate shows the capsule in the shell | Re-audit: no map locate command or focus/placement test. | Not met |
+| Restore returns a hidden capsule to its place | Re-audit: no restore action or persistence test. | Not met |
+| Zoom shows exactly direct children, exposed ports and internal wires | Re-audit: no nested-map zoom or child/port/wire equality test. | Not met |
+| Every leaving wire has a clickable stub that zooms to its other end | Re-audit: no cross-boundary stub interaction or completeness test. | Not met |
+| Breadcrumb returns out on nested and cross-boundary examples | Re-audit: no map breadcrumb or example run. | Not met |
 
-TST-0019 remains accepted. Static shell layout and logic-node rendering are not
+TST-0019 remains accepted. Static shell layout, logic-node rendering and folding are not
 evidence that these map operations work.
 
 ## TST-0021: CAS release acceptance
 
 | Clause | Evidence and gap | Verdict |
 | --- | --- | --- |
-| Every linked acceptance test passes on the release build | This audit still finds gaps in TST-0013, TST-0018, TST-0019 and TST-0026. The commands above do not constitute every linked acceptance test on a release deployment. | Not met |
+| Every linked acceptance test passes on the release build | Re-audit: gaps remain in TST-0013, TST-0018, TST-0019 and TST-0026, and no release-build run of every linked acceptance test exists. | Not met |
 | Screen check passes at 1440 and 375 px | Screen passed all three current CAS pages and the demo at both widths, including fault controls. | Met |
-| owner uses and accepts the shell, with the tested build recorded | No build-specific user acceptance was demonstrated in this audit. Automated local checks cannot provide it. | Not met |
+| owner uses and accepts the shell, with the tested build recorded | Re-audit: no build-specific user acceptance is recorded. Automated local checks cannot provide it. | Not met |
 
 TST-0021 remains accepted; this is a local audit, not release acceptance.
 
@@ -182,25 +220,46 @@ TST-0021 remains accepted; this is a local audit, not release acceptance.
 
 | Clause | Evidence and gap | Verdict |
 | --- | --- | --- |
-| An effect missing from the catalogue is refused | `crates/capsule-runtime/src/script.rs:440` refuses actions outside the shipped set. Scripts passed, but a missing-catalogue-effect case was not isolated in this audit. Exhaustive catalogue refusal is not demonstrated. | Partly met |
-| An emit missing from the catalogue is refused | Scripts passed the trigger validation test (`crates/capsule-runtime/tests/scripts.rs:337`) and the emit test (`crates/capsule-runtime/tests/scripts.rs:588`). Neither establishes the uncatalogued-emit refusal in isolation. | Partly met |
-| Effects outside handler permissions are refused | `crates/capsule-runtime/src/script.rs:12` hands effects to the host without running a handler. No host permission-enforcement test ran. | Not met |
-| Unanswered approval past expiry fails closed | No executed host approval/expiry test; this runtime path hands effects to the host. | Not met |
-| Script past its effect volume stops | Scripts passed `more_effects_than_max_effects_end_the_run_with_a_coded_error` (`crates/capsule-runtime/tests/scripts.rs:289`), including the coded refusal and retained earlier effects. | Met |
-| A forced failure's trace shows where and why | `crates/capsule-runtime/src/lib.rs:36` lists traces as later work. No forced-failure trace was produced. | Not met |
-| Secrets never appear in trace or log | No end-to-end trace/log redaction run was available; runtime traces remain later work. | Not met |
-| Every CAS script has a passing test capsule | Scripts runs example scripts directly. No command reconciled every CAS script with a passing test capsule or executed such a runner. | Partly met |
-| A test capsule never runs a real effect | Runtime effect steps run no handler (`crates/capsule-runtime/src/script.rs:12`), but no executed test-capsule runner establishes effect stubbing. | Partly met |
+| An effect missing from the catalogue is refused | Follow-up: `crates/capsule-compiler/tests/differential.mjs:795` independently substitutes absent.action; `crates/capsule-compiler/tests/differential.mjs:820` requires its R_UNKNOWN_NAME diagnostic. Differential passed with zero disagreements. The runtime also checks the shipped action set (`crates/capsule-runtime/src/script.rs:784`) and returns refused (`crates/capsule-runtime/src/script.rs:787`); the scratch probe above reached that branch and observed refused with no host effect. Package-action support remains a separate limitation (`crates/capsule-runtime/src/lib.rs:64`). | Met |
+| An emit missing from the catalogue is refused | Follow-up: `crates/capsule-compiler/tests/differential.mjs:794` independently substitutes absent.event; `crates/capsule-compiler/tests/differential.mjs:820` requires its R_UNKNOWN_NAME diagnostic. Differential passed with zero disagreements. Runtime dispatch copies the event name without a catalogue lookup (`crates/capsule-runtime/src/ops.rs:111`); the scratch probe above loaded a shape-valid image and observed absent.event being emitted. Compiler refusal is covered; refusal of an uncatalogued emit from a directly loaded image is still missing. | Partly met |
+| Effects outside handler permissions are refused | Re-audit: an effect step still runs no handler (`crates/capsule-runtime/src/script.rs:13`); it hands the action to the host. No host permission enforcement or test. | Not met |
+| Unanswered approval past expiry fails closed | Re-audit: the runtime marks a request's approval need (`crates/capsule-runtime/src/script.rs:809`; `compensation_keeps_its_own_approval_flag` passed) and effects past their recorded timeout fail with timeout (`crates/capsule-runtime/src/script.rs:279`), but no host approval or approval-expiry path or test exists. | Not met |
+| Script past its effect volume stops | Scripts passed `more_effects_than_max_effects_end_the_run_with_a_coded_error` (`crates/capsule-runtime/tests/scripts.rs:512` at the re-audit commit; it passed again), including the coded refusal and retained earlier effects. | Met |
+| A forced failure's trace shows where and why | Re-audit: `crates/capsule-runtime/src/lib.rs:66` still lists traces as later work. | Not met |
+| Secrets never appear in trace or log | Re-audit: traces are still later work (`crates/capsule-runtime/src/lib.rs:66`); no trace/log redaction run exists. | Not met |
+| Every CAS script has a passing test capsule | Re-audit: a test-capsule runner now exists (`Session::run_test`, `crates/capsule-runtime/src/lib.rs:69`; test_capsules passed 61). The authored CAS frame declares no script, but no command reconciles every script in the compiled CAS image with a passing test capsule. | Partly met |
+| A test capsule never runs a real effect | Re-audit: the runner consumes declared stubs before dispatch (`crates/capsule-runtime/src/lib.rs:70`). `stubbed_effect_passes_without_exposing_a_host_request` (`crates/capsule-runtime/tests/test_capsules.rs:101`), `missing_reached_stub_fails_naming_the_effect_without_dispatch` (`crates/capsule-runtime/tests/test_capsules.rs:204`) and `a_called_program_emit_is_stubbed_and_never_enters_the_host_event_queue` (`crates/capsule-runtime/tests/test_capsules.rs:374`) passed. | Met |
 
-TST-0026 remains accepted. Passing runtime script tests do not demonstrate host
-approval, traces or a complete test-capsule runner.
+TST-0026 remains accepted. Compiler catalogue refusals, runtime effect refusal and test-capsule effect
+stubbing are covered. Runtime emit refusal, package effect actions, host approval, permissions, traces
+and per-script test coverage are still open.
 
 ## Status and verification boundary
 
 IMP-0020 and all five audited TST items retain their accepted statuses and
-existing revisions. Each has an unmet or partly met clause above, so none can
+existing revisions. Each still has an unmet or partly met clause above, so none can
 move under the stage rules in PRD/README.md. No implementation.yaml change or
 dependent acknowledgement is needed. No product files, examples or tests changed.
 The gaps are findings for later work, not new requirements or fixes in this ticket.
 Every cited file:line was printed from this checkout and checked against its
 claim. The saved census command was also executed directly from this audit.
+
+## Still open
+
+Most important first; each line is one gap and the planning ID it belongs to.
+
+1. About doesn't exist: no About action from the brand, by pointer or keyboard (IMP-0020, TST-0018).
+2. No app map: no map, search, locate, restore, zoom, wire stubs or breadcrumb (TST-0019).
+3. Help can't be opened from every capsule's menu, because menus aren't drawn (IMP-0020, REQ-0034, TST-0018).
+4. Capsule lifecycles are missing: protected, transient, hidden-running, and restore from the map (TST-0013).
+5. CAS capsules don't demonstrate the forms: the eight display forms are shown only on fixture capsules (`app/src/fixtures/forms.ts:3`, `app/src/forms.test.tsx:34`), and no authored CAS capsule shows the pop-out/floating lifecycle (TST-0013, REQ-0029).
+6. Folds and confirmation preferences aren't kept per person, because the app doesn't read the store (TST-0013, REQ-0029).
+7. Product behaviour depends on the capsule key keymaps.default (`app/src/keys.ts:176`) (TST-0013).
+8. No host effect permissions, approval or approval expiry (TST-0026, REQ-0041).
+9. Runtime traces and secret redaction in traces and logs are later work (TST-0026).
+10. Text keys aren't exhaustive: Help/Intent labels are literals (`app/src/help.tsx:28`), and no check covers text origin inside capsules (TST-0018).
+11. The manual lacks headings for package types (acme.heatmap, reviewchecks.script_type, typed.rule), and no test changes the catalogue and checks the regenerated output (IMP-0020, TST-0018).
+12. A directly loaded image can emit an uncatalogued event at run time (`crates/capsule-runtime/src/ops.rs:111`, reproduced above); compiler refusal is already tested for both events and actions (`crates/capsule-compiler/tests/differential.mjs:794`, `crates/capsule-compiler/tests/differential.mjs:795`) (TST-0026, REQ-0041).
+13. Package effect actions are still refused at run time (`crates/capsule-runtime/src/lib.rs:64`) (TST-0026).
+14. No command checks that every CAS-image script has a passing test capsule (TST-0026).
+15. No release-build run of every linked acceptance test and no recorded user acceptance (TST-0021).

@@ -17,7 +17,9 @@
 //!
 //! Stage two, [`Session::run`]: a script runs from one of its triggers, step by step along its flow (src/script.rs).
 //! A boolean branch takes then only on a known true; a loop makes at most max_iterations passes; set writes a
-//! variable; a use of a script calls it through its call trigger; return gives the outputs. Uses expand `each`
+//! variable; a use of a script calls it through its call trigger; return gives the outputs. timer_start and
+//! timer_cancel work out their timer rule there and then with a signal on its start or stop input; the timer never
+//! rereads a timer_start's started from an earlier run, and readers of its due see that evaluation. Uses expand `each`
 //! over aligned input lists, collecting list outputs. An uncaught program or script call
 //! failure ends the script; program evaluation keeps its value/error-port interface. Stateful wired inputs read
 //! previous values, with the snapshot updated when that script frame ends, as in program evaluation.
@@ -65,10 +67,15 @@
 //! run's start, the store write of shared variables, a program's
 //! max_effects and traces; waking a program when a timer or cycle comes due, which is the run queue's; and zone rules
 //! beyond UTC and fixed Etc/GMT offsets, which the image doesn't pin yet.
+//!
+//! [`Session::run_test`] runs a pinned test capsule in a fresh session, using its inputs and binding snapshots.
+//! Effects and emits consume declared stubs before dispatch; effect outputs use the recorded-completion boundary.
+//! Its JSON report distinguishes pass, named expected/actual mismatches, and refusals naming unsupported steps.
 mod digest;
 mod ops;
 mod queue;
 mod script;
+mod test;
 mod time;
 pub mod value;
 
@@ -859,10 +866,11 @@ pub struct Session<'a> {
     writes: Option<Writes>,
     queue: Option<queue::Queue>,
     bytes: Option<ByteBudget>,
+    test: Option<Box<test::Test>>,
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
-        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None, queue: None, bytes: None }
+        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None, queue: None, bytes: None, test: None }
     }
 
     fn byte_values(&mut self, path: &str, id: &str, outs: &Outs) -> Result<(), (String,String)> {
@@ -896,7 +904,8 @@ impl<'a> Session<'a> {
         let Some(value) = self.bound(c,id,port,interface,inputs) else { return Ok(None); };
         let binding = c.bindings.get(&port.name);
         let context = binding.filter(|(kind,target)| kind == "context" && interface.contains_key(target)).map(|(_,target)| target);
-        let held = if let Some(target) = context { self.read_interface(interface,owners,target)?.1 }
+        let held = if self.test.is_some() { vec![] }
+            else if let Some(target) = context { self.read_interface(interface,owners,target)?.1 }
             else if let Some((_,target)) = binding.filter(|(kind,_)| kind == "variable") {
                 self.variable_owner(path,target)
             } else { vec![] };
@@ -954,6 +963,7 @@ impl<'a> Session<'a> {
         'nodes: for id in &p.order {
             if !self.chain_step() {
                 run.failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
+                self.test_producer_outcome(id,Some(queue::CHAIN_BUDGET));
                 break;
             }
             let c = &image.capsules[id];
@@ -971,7 +981,7 @@ impl<'a> Session<'a> {
                     };
                     match held {
                         Ok(held) => admitted.owners.entry(port.name.clone()).or_default().extend(held),
-                        Err(error) => { run.failure = Some(error); break 'nodes; }
+                        Err(error) => { self.test_producer_outcome(id,Some(&error.0)); run.failure = Some(error); break 'nodes; }
                     }
                     values.push(value);
                 }
@@ -982,7 +992,7 @@ impl<'a> Session<'a> {
                             values.push(value);
                         }
                         Ok(None) => {}
-                        Err(error) => { run.failure = Some(error); break 'nodes; }
+                        Err(error) => { self.test_producer_outcome(id,Some(&error.0)); run.failure = Some(error); break 'nodes; }
                     }
                 }
                 if !values.is_empty() {
@@ -995,6 +1005,7 @@ impl<'a> Session<'a> {
             if self.chain_exhausted() {
                 failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
             }
+            self.test_producer_outcome(id,failure.as_ref().map(|(code,_)| code.as_str()));
             run.ports.extend(outs.into_iter().map(|(port, r)| ((id.clone(), port), r)));
             self.queue_checkpoint(false, stats.nodes);
             if failure.is_some() {
@@ -1088,6 +1099,16 @@ impl<'a> Session<'a> {
             let outs = c.ports.iter().filter(|p| !p.input).map(|p| (p.name.clone(), Runtime::error(&error.0,error.1.clone()))).collect();
             return (outs,Some(error));
         }
+        if fx.emit.is_some() && self.test.is_some() {
+            let emit = fx.emit.take().unwrap();
+            if let Some(budget) = &mut self.bytes {
+                for port in emit.payload.keys() { budget.slots.remove(&format!("{path}@emit{id}:{}#{port}",emits.len())); }
+            }
+            match self.test_response(id) {
+                Ok(reply) => if let Err((code,reason)) = reply.result() { fx.failure = Some((code.into(),reason.into())); },
+                Err(error) => fx.failure = Some(error),
+            }
+        }
         self.queue_emits(inputs, &fx.emit);
         emits.extend(fx.emit);
         (outs, fx.failure)
@@ -1095,7 +1116,14 @@ impl<'a> Session<'a> {
 
     /// A port's value from its binding, or from the host when it has none. A context binding naming an input of the
     /// program's or script's interface reads it there, as the compiler connects it; other context comes from the host.
-    fn bound(&self, c: &Capsule, id: &str, port: &Port, interface: &BTreeMap<String, Runtime>, inputs: &Inputs) -> Option<Runtime> {
+    fn bound(&mut self, c: &Capsule, id: &str, port: &Port, interface: &BTreeMap<String, Runtime>, inputs: &Inputs) -> Option<Runtime> {
+        if c.bindings.contains_key(&port.name) {
+            if let Some(test) = &mut self.test {
+                return Some(test.snapshot(id,&port.name).as_ref().map_or_else(
+                    || Runtime::error(value::REFUSED,format!("missing fixed binding snapshot for {id}#{}",port.name)),
+                    |input| admit(&port.value_type,input)));
+            }
+        }
         let Some((kind, target)) = c.bindings.get(&port.name) else {
             return inputs.port(id, &port.name).map(|i| admit(&port.value_type, i));
         };

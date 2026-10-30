@@ -197,7 +197,7 @@ impl Walk<'_> {
 }
 
 /// Timed recordings are host data too: object fields must exactly match the event or action's ports.
-fn recorded_payload<'a>(ports: impl Iterator<Item = (&'a str, &'a serde_json::Value)>, payload: &serde_json::Value) -> Result<Outs, Refusal> {
+pub(crate) fn recorded_payload<'a>(ports: impl Iterator<Item = (&'a str, &'a serde_json::Value)>, payload: &serde_json::Value) -> Result<Outs, Refusal> {
     let object = payload.as_object().ok_or_else(|| Refusal::new("R_RECORDING", "recorded payload must be an object of ports"))?;
     let mut values = Outs::new();
     for (name, vt) in ports {
@@ -415,6 +415,18 @@ impl Session<'_> {
 
     /// Takes one step, within the run's budgets, and gives the exit it leaves through.
     fn step(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<&'static str, Stop> {
+        let result = self.step_inner(f,id,w);
+        let (exit,code) = match &result {
+            Ok(exit) => (Some(*exit),None),
+            Err(Stop::Return) => (None,None),
+            Err(Stop::Fail(code,_)) => (None,Some(code.as_str())),
+            Err(Stop::Expired(_)) => (None,Some("timeout")),
+        };
+        self.test_outcome(id,exit,code);
+        result
+    }
+
+    fn step_inner(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<&'static str, Stop> {
         let image = self.image;
         w.advance(w.reading(w.taken.len()));
         w.expired()?;
@@ -452,7 +464,11 @@ impl Session<'_> {
             }
             // Only a known true takes then.
             "branch" if op["kind"].is_null() || op["kind"] == "boolean" => Ok(if first(&ins, "when").is_true() { "then" } else { "else" }),
-            "branch" => Err(fail(REFUSED, format!("{id}: a {} branch runs in a later stage", s(&op["kind"])))),
+            "branch" => {
+                let reason = format!("{id}: a {} branch runs in a later stage", s(&op["kind"]));
+                self.test_refuse(id,&reason);
+                Err(fail(REFUSED,reason))
+            },
             "set" => {
                 let variable = s(&op["variable"]);
                 let value = needed(id, "value", first(&ins, "value"))?;
@@ -462,7 +478,7 @@ impl Session<'_> {
                 Ok("next")
             }
             "loop" => {
-                self.repeat(f, id, &ins, w)?;
+                self.repeat(f, id, &read, w)?;
                 Ok("done")
             }
             "effect" => {
@@ -471,6 +487,17 @@ impl Session<'_> {
             }
             "wait" => {
                 self.wait(f, id, w)?;
+                Ok("next")
+            }
+            "timer_start" => {
+                self.drive_timer(f, id, "start", w)?;
+                let outs = Outs::from([("started".into(), Runtime::Known(Value::Signal))]);
+                self.byte_values(&f.path,id,&outs).map_err(|(code,reason)| Stop::Fail(code,reason))?;
+                f.values.extend(outs.into_iter().map(|(port,value)| ((id.into(),port),value)));
+                Ok("next")
+            }
+            "timer_cancel" => {
+                self.drive_timer(f, id, "stop", w)?;
                 Ok("next")
             }
             "use" => {
@@ -496,19 +523,34 @@ impl Session<'_> {
                 let key = s(&op["reason_key"]);
                 Err(fail(s(&op["code"]), image.text(&self.locale, key).unwrap_or(key)))
             }
-            other => Err(fail(REFUSED, format!("{id}: a {other} step runs in a later stage"))),
+            other => {
+                let reason = format!("{id}: a {other} step runs in a later stage");
+                self.test_refuse(id,&reason);
+                Err(fail(REFUSED,reason))
+            },
         }
     }
 
     /// A step's or value's inputs: what its wires bring (from the script's interface, a step's outputs or a value
     /// worked out for it), else its binding, as a program node's are read.
     fn ins(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<crate::ReadInputs, Stop> {
+        self.ins_except(f,id,None,w)
+    }
+
+    /// A command supplies the replaced port itself; every other input follows the ordinary snapshot and
+    /// admission path, including stateful wires and bindings.
+    fn ins_except(&mut self, f: &mut Frame, id: &str, replaced: Option<&str>, w: &mut Walk) -> Result<crate::ReadInputs, Stop> {
         let image = self.image;
         let c = &image.capsules[id];
         let mut read = crate::ReadInputs::default();
-        for port in c.ports.iter().filter(|p| p.input) {
+        for port in c.ports.iter().filter(|p| p.input && Some(p.name.as_str()) != replaced) {
             let mut values = vec![];
             for wire in image.scripts[&f.script].wires.iter().filter(|x| x.to.0 == id && x.to.1 == port.name) {
+                // A timer_start gives its started signal to its own timer when it runs (drive_timer); read again from
+                // an earlier run's values, it would start the timer again after it stops.
+                if image.capsules.get(&wire.from.0).is_some_and(|from| from.op["name"] == "timer_start" && from.op["timer"] == id) {
+                    continue;
+                }
                 w.stats.wires += 1;
                 if c.stateful && wire.from.0 != f.script {
                     if !image.scripts[&f.script].steps.contains(&wire.from.0) {
@@ -589,6 +631,14 @@ impl Session<'_> {
             }
         })();
         f.working.remove(id);
+        // Record the complete attempt, including input reads and lazy calls. Cached rereads above do not
+        // evaluate again; node() leaves outcome capture to its script or program evaluator.
+        let code = match &result {
+            Err(Stop::Fail(code,_)) => Some(code.as_str()),
+            Err(Stop::Expired(_)) => Some("timeout"),
+            _ => None,
+        };
+        self.test_producer_outcome(id,code);
         f.worked.insert(id.to_string(), result.clone());
         result
     }
@@ -600,6 +650,40 @@ impl Session<'_> {
             self.work(f, &id, w)?;
         }
         Ok(())
+    }
+
+    /// A timer_start or timer_cancel step: the timer rule it names takes one evaluation, by its own op and state, with a
+    /// signal on its start or stop input. Values read the timer's outputs from that evaluation for the rest of the
+    /// pass, and an error the timer reports is the step's.
+    fn drive_timer(&mut self, f: &mut Frame, id: &str, input: &str, w: &mut Walk) -> Result<(), Stop> {
+        let image = self.image;
+        let timer = s(&image.capsules[id].op["timer"]);
+        if !image.scripts[&f.script].members.iter().any(|m| m == timer) || image.capsules[timer].op["name"] != "timer" {
+            return Err(fail(REFUSED, format!("{id} names {timer}, which is not a timer rule in {}", f.script)));
+        }
+        let result = (|| {
+            let mut read = self.ins_except(f,timer,Some(input),w)?;
+            read.values.insert(input.into(),vec![Runtime::Known(Value::Signal)]);
+            w.stats.nodes += 1;
+            let (outs, failure) = self.node(timer, &read, &f.interface, &mut f.interface_bytes, w.inputs, &f.path, &mut w.stack, &mut w.stats, &mut w.emits);
+            let error = outs.values().find_map(|r| match r { Runtime::Error { code, reason } => Some((code.clone(), reason.clone())), _ => None });
+            f.values.extend(outs.into_iter().map(|(port, r)| ((timer.to_string(), port), r)));
+            match failure.or(error) {
+                Some((code, reason)) => Err(Stop::Fail(code, reason)),
+                None => Ok(()),
+            }
+        })();
+        // Invalidate readers even when input admission failed, and preserve that failure for every reread.
+        self.forget(f);
+        // Record the attempt as work() does: rereads hit the cache below and never record it.
+        let code = match &result {
+            Err(Stop::Fail(code,_)) => Some(code.as_str()),
+            Err(Stop::Expired(_)) => Some("timeout"),
+            _ => None,
+        };
+        self.test_producer_outcome(timer,code);
+        f.worked.insert(timer.to_string(), result.clone());
+        result
     }
 
     /// Forgets every worked-out value that reads a step's outputs, directly or through other values, so a loop's next
@@ -642,19 +726,21 @@ impl Session<'_> {
 
     /// A loop step: its body once per item (for_each) or until until is a known true after a pass (repeat_until),
     /// never more than max_iterations passes.
-    fn repeat(&mut self, f: &mut Frame, id: &str, ins: &Ins, w: &mut Walk) -> Result<(), Stop> {
+    fn repeat(&mut self, f: &mut Frame, id: &str, read: &crate::ReadInputs, w: &mut Walk) -> Result<(), Stop> {
         let image = self.image;
         let op = &image.capsules[id].op;
         let max = natural(&op["max_iterations"]).unwrap_or(0);
         let body = image.scripts[&f.script].edges.iter().find(|(a, e, _, _)| a == id && e == "body").map(|e| e.2.as_str());
         match s(&op["kind"]) {
             "for_each" => {
-                let items = match needed(id, "items", first(ins, "items"))? {
+                let items = match needed(id, "items", first(&read.values, "items"))? {
                     Value::List(items) => items,
                     v => return Err(fail(REFUSED, format!("{id}.items must be a list, not {}", v.kind()))),
                 };
+                // Each item shares its list's charge, as the list ops' items do.
+                let owners = read.arguments().get("items").cloned().unwrap_or_default();
                 for (i, item) in (0..max).zip(items) {
-                    self.pass(f, id, i, Some(item), body, w)?;
+                    self.pass(f, id, i, Some((item,owners.clone())), body, w)?;
                 }
             }
             "repeat_until" => {
@@ -672,12 +758,14 @@ impl Session<'_> {
         Ok(())
     }
 
-    fn pass(&mut self, f: &mut Frame, id: &str, i: u64, item: Option<Value>, body: Option<&str>, w: &mut Walk) -> Result<(), Stop> {
+    fn pass(&mut self, f: &mut Frame, id: &str, i: u64, item: Option<(Value,Vec<Rc<crate::ValueBytes>>)>, body: Option<&str>, w: &mut Walk) -> Result<(), Stop> {
         let mut outs = Outs::from([("index".into(), Runtime::Known(Value::Int { value: i as i64, unit: Some("count".into()) }))]);
-        if let Some(item) = item {
+        let mut owners = crate::ByteOwners::new();
+        if let Some((item,held)) = item {
             outs.insert("item".into(), Runtime::Known(item));
+            owners.insert("item".into(),held);
         }
-        self.byte_values(&f.path,id,&outs).map_err(|(code,reason)| Stop::Fail(code,reason))?;
+        self.byte_publish(&f.path,id,&outs,owners).map_err(|(code,reason)| Stop::Fail(code,reason))?;
         f.values.extend(outs.into_iter().map(|(port,value)| ((id.into(),port),value)));
         self.forget(f);
         body.map_or(Ok(()), |b| self.flow(f, b, w))
@@ -711,7 +799,10 @@ impl Session<'_> {
 
     fn wait(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<(), Stop> {
         let limit = self.timeout_limit(f, id, "logic.wait_timeout_ms", w.inputs)?;
-        let start = w.now.ok_or_else(|| fail(UNKNOWN_INPUT, "a wait needs recorded time"))?;
+        let start = w.now.ok_or_else(|| {
+            self.test_refuse(id,"a wait needs recorded time");
+            fail(UNKNOWN_INPUT,"a wait needs recorded time")
+        })?;
         let deadline = start + limit;
         let c = &self.image.capsules[id];
         let found = w.inputs.events.iter().enumerate().find(|(i, (event, at, _))|
@@ -733,7 +824,9 @@ impl Session<'_> {
             Err(fail("timeout", format!("{id}: no matching event by its recorded deadline")))
         } else {
             // A finite recording that ends while waiting cannot prove either success or a timeout.
-            Err(fail(UNKNOWN_INPUT, format!("{id}: recording ends before an event or timeout")))
+            let reason = format!("{id}: recording ends before an event or timeout");
+            self.test_refuse(id,&reason);
+            Err(fail(UNKNOWN_INPUT,reason))
         }
     }
 
@@ -745,7 +838,9 @@ impl Session<'_> {
         let limit = self.timeout_limit(f, id, "logic.effect_timeout_ms", w.inputs)?;
         let action = s(&c.op["action"]);
         let Some((handler, approval)) = image.actions.get(action) else {
-            return Err(fail(REFUSED, format!("{id} takes {action}, which isn't a shipped action; package actions run in a later stage")));
+            let reason = format!("{id} takes {action}, which isn't a shipped action; package actions run in a later stage");
+            self.test_refuse(id,&reason);
+            return Err(fail(REFUSED,reason));
         };
         let mut ports = BTreeMap::new();
         for port in c.ports.iter().filter(|p| p.input) {
@@ -768,6 +863,16 @@ impl Session<'_> {
         }
         // The request handler always needs approval; a step can raise its action's need but not lower it.
         let needs_approval = c.op["needs_approval"] == true || *approval || handler == "request";
+        if self.test.is_some() {
+            let result = match self.test_response(id) {
+                Ok(reply) => self.complete_effect(f,id,reply.result(),w),
+                Err((code,reason)) => Err(fail(&code,reason)),
+            };
+            if let Some(budget) = &mut self.bytes {
+                for port in ports.keys() { budget.slots.remove(&format!("{}{request}#{port}",f.path)); }
+            }
+            return result;
+        }
         w.effects.push(crate::Effect { step: id.into(), action: action.into(), handler: handler.clone(), ports, needs_approval,
             compensation_of: w.compensating.clone() });
         if let Some(start) = w.now {
@@ -778,13 +883,7 @@ impl Session<'_> {
                 w.completions_used.insert(i);
                 w.advance(Some((*at).min(deadline + 1)));
                 if *at <= deadline {
-                    let values = recorded_payload(c.ports.iter().filter(|p| !p.input && !matches!(p.name.as_str(), "error_code" | "error_reason")).map(|p| (p.name.as_str(), &p.value_type)), payload)
-                        .map_err(|e| fail(REFUSED, e.message))?;
-                    let produced = self.byte_values(&f.path,id,&values);
-                    if produced.is_ok() { f.values.extend(values.into_iter().map(|(port, value)| ((id.into(), port), value))); }
-                    // A completed action still needs undo when its caller's tighter deadline has just crossed.
-                    self.completed_effect(f, id, w);
-                    produced.map_err(|(code,reason)| Stop::Fail(code,reason))?;
+                    self.complete_effect(f,id,Ok(payload),w)?;
                 }
                 w.expired()?;
                 if *at > deadline { return Err(fail("timeout", format!("{id}: effect completed after its recorded deadline"))); }
@@ -795,6 +894,20 @@ impl Session<'_> {
             }
         }
         Ok(())
+    }
+
+    /// Host recordings and test stubs complete through one admission and compensation boundary. A failed
+    /// response follows ordinary catch/finally flow; only successful completions register an undo.
+    fn complete_effect(&mut self, f: &mut Frame, id: &str, reply: Result<&serde_json::Value,(&str,&str)>, w: &mut Walk) -> Result<(),Stop> {
+        let payload = reply.map_err(|(code,reason)| fail(code,reason))?;
+        let c = &self.image.capsules[id];
+        let values = recorded_payload(c.ports.iter().filter(|p| !p.input && !matches!(p.name.as_str(),"error_code"|"error_reason"))
+            .map(|p| (p.name.as_str(),&p.value_type)),payload).map_err(|e| fail(REFUSED,e.message))?;
+        let produced = self.byte_values(&f.path,id,&values);
+        if produced.is_ok() { f.values.extend(values.into_iter().map(|(port,value)| ((id.into(),port),value))); }
+        // A completed action still needs undo when a caller's tighter deadline has crossed.
+        self.completed_effect(f,id,w);
+        produced.map_err(|(code,reason)| Stop::Fail(code,reason))
     }
 
     /// Charge only arguments with no existing producer, and move their ownership out of the retained-port table.

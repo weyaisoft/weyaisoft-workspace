@@ -113,6 +113,13 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
+  - id: concurrent_merge_scratch_validation
+    outcome: Concurrent Git merge scratch files do not make unrelated traceability checks fail.
+    status: open
+    acceptance_check: Running repository checks beside another merge does not report transient .merge_file_* paths as unmapped artifacts.
+    evidence:
+      - 2026-10-30 - dashboard validation and test_ticket_check.CommandTests.test_ignored_draft_with_real_impact_reports_linked_item encountered changing .merge_file_* names in the shared checkout; dashboard checks were moved to an isolated copy without changing other agents' files.
+    blockers: []
   - id: cas_schema_revision
     outcome: The schema set carries the experiment fixes and the scripting model (IMP-0022, ARC-0018) - op, event, effect, error and gesture catalogues, change sets, run rules, errors, new data types and ops, variable lifetimes, state machines, and trace, log and test capsules - each enforced by validate.mjs with a valid and a refused example.
     status: in_progress

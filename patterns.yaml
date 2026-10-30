@@ -2,6 +2,24 @@
 # Add recurring patterns with id, name, context, approach, and examples.
 version: 1
 patterns:
+  - id: chart_drilldown_matches_aggregation
+    name: Filter chart drill-down by the field used to count it
+    context: Opening source records from a chart grouped by date or status.
+    approach: Use an exact field filter, not full-text search. Test a record whose prose mentions another category or date so the opened list reconciles with the chart count.
+    examples:
+      - The dashboard counted 32 verified entries recorded on 2026-10-28, but text search also found an entry that merely mentioned that date. An explicit recorded-date filter made the bar and opened list agree (2026-10-30).
+  - id: explicit_context_for_multiple_browser_tabs
+    name: Use an explicit browser context for multi-tab tests
+    context: Checking dashboard theme preferences across tabs with Playwright.
+    approach: Create a browser context with browser.newContext(), then open its pages. The convenience browser.newPage() owns a single-page context and refuses another tab.
+    examples:
+      - The dashboard theme-persistence check failed on context.newPage() after starting with browser.newPage(); an explicit context passed reload and second-tab checks (2026-10-30).
+  - id: refresh_replaces_focus_target
+    name: Return focus by stable identity after a live refresh
+    context: A read-only page replaces its background DOM while a source document is open in a dialog.
+    approach: Keep the original opener across nested document navigation. When closing, resolve its stable document path in the refreshed DOM if the original element has been removed.
+    examples:
+      - The dashboard browser check failed after a source edit refreshed the page behind the reader (2026-10-30). docs/dashboard/dashboard.browser.test.mjs --reader-focus covers nested document links, automatic refresh, Escape and focus return.
   - id: traceability_boundary_checks
     name: Validate retained evidence and the complete dependency chain
     context: Implementing the repository traceability validator.
