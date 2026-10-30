@@ -3168,13 +3168,22 @@ mod for_each_bytes {
     }
 
     fn image(builds: bool) -> Image {
+        image_from(builds,false)
+    }
+
+    /// With `interface`, the loop's list is the script's own items input rather than a const step's out.
+    fn image_from(builds: bool, interface: bool) -> Image {
         let mut docs = compiler_support::base();
         let text = json!({"kind":"text","max_bytes":64,"format":"plain"});
         let list = json!({"kind":"list","item":text,"max_items":3});
         let compared = if builds { json!({"kind":"optional","of":text}) } else { text.clone() };
         let mut script = probe(&docs,"script",SCRIPT,json!({"name":"script","max_effects":0}),None);
         script["flow"] = json!([edge(GO,LOOP),{"from":LOOP,"exit":"body","to":CHECK},{"from":LOOP,"exit":"done","to":END}]);
-        let mut wires = vec![wire("qa.each.list","out",LOOP,"items"),wire("qa.each.same","out",CHECK,"when")];
+        let source = if interface { (SCRIPT,"items") } else { ("qa.each.list","out") };
+        let mut wires = vec![wire(source.0,source.1,LOOP,"items"),wire("qa.each.same","out",CHECK,"when")];
+        if interface {
+            script["ports"] = json!([port("items","in",list.clone())]);
+        }
         let mut same = probe(&docs,"rule","qa.each.same",json!({"name":"compare","cmp":"eq"}),Some(SCRIPT));
         same["ports"] = json!([port("a","in",compared.clone()),port("b","in",compared.clone()),port("out","out",json!({"kind":"bool"}))]);
         let mut each = probe(&docs,"step",LOOP,json!({"name":"loop","kind":"for_each","max_iterations":3}),Some(SCRIPT));
@@ -3183,8 +3192,10 @@ mod for_each_bytes {
         let mut caps = vec![each,same,
             probe(&docs,"step",GO,json!({"name":"trigger","on":"call"}),Some(SCRIPT)),
             probe(&docs,"step",CHECK,json!({"name":"branch"}),Some(SCRIPT)),
-            probe(&docs,"step",END,json!({"name":"return"}),Some(SCRIPT)),
-            probe(&docs,"rule","qa.each.list",json!({"name":"const","value_type":list,"value":ITEMS}),Some(SCRIPT))];
+            probe(&docs,"step",END,json!({"name":"return"}),Some(SCRIPT))];
+        if !interface {
+            caps.push(probe(&docs,"rule","qa.each.list",json!({"name":"const","value_type":list,"value":ITEMS}),Some(SCRIPT)));
+        }
         if builds {
             caps.push(probe(&docs,"rule","qa.each.wrap",json!({"name":"optional_make","value_type":compared}),Some(SCRIPT)));
             wires.extend([wire(LOOP,"item","qa.each.wrap","value"),wire("qa.each.wrap","out","qa.each.same","a"),
@@ -3246,5 +3257,21 @@ mod for_each_bytes {
             assert_eq!(error_code(&over),"memory_budget","{memory}");
             assert!(!over.steps.iter().any(|step| step == END));
         }
+    }
+
+    #[test]
+    fn a_loop_over_the_scripts_own_items_input_shares_that_inputs_charge() {
+        // The interface input is read through the frame's interface ownership, not a step's slot.
+        let image = image_from(false,true);
+        let run = |memory: u64| {
+            let inputs = Inputs::new().at(AT).stored("override",SCRIPT,"logic.memory_bytes",json!(memory))
+                .json(SCRIPT,"items",json!(ITEMS));
+            Session::new(&image,"en-GB").run(SCRIPT,GO,&inputs).unwrap()
+        };
+        let budget = list_and_body();
+        let result = run(budget);
+        assert_eq!(result.failure,None,"{:?}",result.failure);
+        assert_eq!(result.steps,steps(&[GO,LOOP,CHECK,CHECK,CHECK,END]));
+        assert_eq!(error_code(&run(budget - 1)),"memory_budget");
     }
 }

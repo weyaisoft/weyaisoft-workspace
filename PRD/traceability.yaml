@@ -74766,7 +74766,8 @@ files:
     notifications. Round 4 makes chain exhaustion fatal after script rule evaluation and at the frame
     boundary, including a successful flow return. Ticket 1156 round 4 admits wired, context-bound and
     direct inputs through shared ownership-aware reads; returns, calls, pending writes and effect requests
-    retain their admitted owners without binding-specific exemptions.
+    retain their admitted owners without binding-specific exemptions. Ticket 1266 publishes each for_each
+    pass's item with its items list's admitted owner, as the list ops share their item's charge.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74885,7 +74886,8 @@ files:
       Round 4 propagates chain exhaustion from error-valued rule outputs and successful flow returns.
       Ticket 1156 round 4 admits wired, context-bound and direct inputs through shared ownership-aware
       reads; returns, calls, pending writes and effect requests retain their admitted owners without binding-specific
-      exemptions.
+      exemptions. Ticket 1266 charges a for_each loop its list plus what its body adds, since each pass's
+      item shares the list's charge.
   - id: REQ-0038
     reviewed_revision: 2
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
@@ -74906,7 +74908,8 @@ files:
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
-      sets, calls, returns, effects handed to the host and the step and time budgets.
+      sets, calls, returns, effects handed to the host and the step and time budgets. Ticket 1266 shares
+      a for_each item's charge through the same ByteOwners admission the list ops use.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
@@ -74923,7 +74926,8 @@ files:
       owners without binding-specific exemptions. Ticket 1255 round 2 caches each producer's evaluation
       result, including admission and callee failures. Recovery rereads raise the same failure without
       repeating state changes or emits. Existing set, script-call and loop invalidation clears both successful
-      and failed results.
+      and failed results. Ticket 1266 passes the loop's admitted items owner to each pass, which publishes
+      its item through byte_publish with that owner instead of a fresh charge.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -74937,7 +74941,7 @@ files:
       Round 4 propagates chain exhaustion from error-valued rule outputs and successful flow returns.
       Ticket 1156 round 4 admits wired, context-bound and direct inputs through shared ownership-aware
       reads; returns, calls, pending writes and effect requests retain their admitted owners without binding-specific
-      exemptions.
+      exemptions. Ticket 1266 is checked by the for_each_bytes tests in tests/scripts.rs.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -74967,7 +74971,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 34e2946615f4dc42835e3eb28348c92374146017ad7417c075a3079b4571bbf2
+  reviewed_sha256: 7f2b61c7a333bd06423384805b26eaade567214dc30aea7b07665f2a1881d1a4
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -75353,7 +75357,7 @@ files:
       rejected producer admission. Round 2 checks stateful counts across runs, single callee emits, explicit
       failure replay and recovery after a set invalidates a cached failure. Ticket 1266 checks a for_each
       loop runs at its list plus body cost, fails one byte under, and still charges a value built from
-      the item.
+      the item; the implement stage adds the same check for a list read from the script's interface input.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -75383,7 +75387,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: b0b9128074fabc7937a7618cd2413219976d6f1d643b4afec1a64d16632610b5
+  reviewed_sha256: f0b41ea76fbf23cc3c26f2a3d743de790d1da4601de461a69892f87bb1aa06bb
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
