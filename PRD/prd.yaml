@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 29
+revision: 31
 document: product_requirements
 status: draft
 title: Product requirements
@@ -1723,7 +1723,7 @@ items:
     summary: Record the encrypted secret store for the connectors release; owner approved it on 2026-10-27.
   evidence: []
 - id: REQ-0053
-  revision: 4
+  revision: 6
   kind: infrastructure_requirement
   title: Show source-backed planning and delivery progress
   description: Provide a read-only HTML page covering all PRD files, root tracking records, project context,
@@ -1738,6 +1738,10 @@ items:
     entries by their recorded date. Charts have exact values on hover and keyboard focus, data tables
     and links to the matching records. Exclude retired items from current-status charts, report undated
     entries separately and unavailable sources as unknown; never reconstruct historical completion states.
+    Put general explanations behind compact question-mark buttons beside their headings. Help must work
+    on hover, keyboard focus and click/tap, stay within the viewport, close on Escape or outside click,
+    and remain open across source refresh. Errors, missing data and active filters remain visible. Source-document
+    content stays unchanged.
   status: verified
   origin_ids:
   - BRN-0042
@@ -1759,6 +1763,12 @@ items:
   - revision: 4
     summary: Verify dark and light themes, persisted preference, chart fidelity, live updates, keyboard
       interaction and narrow layouts in the browser.
+  - revision: 5
+    summary: Move explanatory copy behind heading help at the user's request; retain the earlier dashboard
+      evidence.
+  - revision: 6
+    summary: Verify heading help with hover, keyboard, touch, live refresh, modal layering and narrow
+      layouts in both themes.
   evidence:
   - path: scripts/tests/test_docs_dashboard.py
     check: python -m unittest scripts.tests.test_docs_dashboard -f (passed; native symlink creation unavailable
@@ -1771,4 +1781,8 @@ items:
   - path: docs/dashboard/dashboard.browser.test.mjs
     check: node docs/dashboard/dashboard.browser.test.mjs (passed, including dark mode and live-chart
       acceptance checks)
+    result: pass
+  - path: docs/dashboard/dashboard.browser.test.mjs
+    check: node docs/dashboard/dashboard.browser.test.mjs (passed, including heading-help interaction
+      and layout checks)
     result: pass

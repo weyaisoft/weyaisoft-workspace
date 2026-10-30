@@ -5,14 +5,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Capsuleer · Project atlas</title>
+  <title>Capsuleer · Project status</title>
   <script src="dashboard.js"></script>
   <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <aside class="rail" aria-label="Project navigation">
-    <a class="brand" href="#overview" aria-label="Capsuleer overview"><span class="brand-mark" aria-hidden="true">C</span><span>Capsuleer<small>Project atlas</small></span></a>
+    <a class="brand" href="#overview" aria-label="Capsuleer overview"><span class="brand-mark" aria-hidden="true">C</span><span>Capsuleer<small>Project status</small></span></a>
     <nav id="tabs" aria-label="Project sections" role="tablist" aria-orientation="vertical">
       <button type="button" role="tab" id="tab-overview" aria-controls="main" data-tab="overview" aria-selected="true"><span aria-hidden="true">◫</span>Overview</button>
       <button type="button" role="tab" id="tab-plan" aria-controls="main" data-tab="plan" aria-selected="false" tabindex="-1"><span aria-hidden="true">≡</span>Plan</button>
@@ -21,16 +21,16 @@
       <button type="button" role="tab" id="tab-documents" aria-controls="main" data-tab="documents" aria-selected="false" tabindex="-1"><span aria-hidden="true">▤</span>Documents</button>
       <button type="button" role="tab" id="tab-records" aria-controls="main" data-tab="records" aria-selected="false" tabindex="-1"><span aria-hidden="true">↶</span>Decisions & history</button>
     </nav>
-    <div class="rail-note"><span class="read-only">Read-only view</span><p>The files are the record.<br>Updates appear here automatically.</p><button type="button" class="rail-link" data-document="docs/dashboard/README.md">About this page</button></div>
+    <div class="rail-note"><span class="read-only">Read-only view</span><button type="button" class="rail-link" data-document="docs/dashboard/README.md">About this page</button></div>
   </aside>
   <div class="workspace">
     <header class="topbar"><span id="breadcrumb">Project / Overview</span><div class="sync-tools"><button type="button" id="theme-toggle" class="icon-button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode">☾</button><span id="sync" role="status" aria-live="polite">Connecting…</span><button type="button" id="refresh" class="icon-button" aria-label="Refresh source files" title="Refresh source files">↻</button></div></header>
     <div id="errors" role="alert" hidden></div>
     <main id="main" role="tabpanel" aria-labelledby="tab-overview" tabindex="0"><p class="empty">Reading the project records…</p></main>
-    <footer><span>Capsuleer / Documentation & delivery</span><span>Recorded status, not a live test result</span></footer>
+    <footer><span>Capsuleer / Project status</span></footer>
   </div>
   <dialog id="reader" aria-labelledby="reader-title">
-    <div class="reader-header"><div><h2 id="reader-title">Source document</h2><p id="reader-path"></p></div><button type="button" id="close-reader" class="icon-button" aria-label="Close document">×</button></div>
+    <div class="reader-header"><div><h2 id="reader-title">Source document</h2><p id="reader-path"></p></div><button type="button" id="close-reader" class="icon-button" aria-label="Close document" autofocus>×</button></div>
     <div id="reader-content"></div>
   </dialog>
   <noscript><p class="noscript">This dashboard needs JavaScript to read the local source files. The original documents remain in PRD/ and the root YAML records.</p></noscript>

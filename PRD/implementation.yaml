@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 30
+revision: 32
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -3516,28 +3516,29 @@ items:
     summary: Plan the secrets test; owner approved it on 2026-10-27.
   evidence: []
 - id: IMP-0029
-  revision: 4
+  revision: 6
   kind: infrastructure_delivery
   title: Build the project documentation dashboard
   description: Implement scripts/docs_dashboard.py and docs/dashboard/ with source-backed views, document
     reading, status filtering, cross-record navigation and automatic updates. Document launch, status
     semantics, security boundaries and checks. Keep this repository utility separate from the capsule
     application. Add the persistent theme switch and live status/completion charts in the existing HTML,
-    CSS and JavaScript, preserving the layout, refresh behaviour and read-only server boundary.
+    CSS and JavaScript, preserving the layout, refresh behaviour and read-only server boundary. Move chart,
+    count, release and page explanations into question-mark help controls; retain visible data and warnings.
+    Use the same accessible control in the source reader.
   status: verified
   origin_ids:
   - BRN-0042
   links:
   - id: REQ-0053
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed the passing theme and live-chart browser evidence; no further interface change
-      is needed.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help browser evidence; no further interface change is needed.
   - id: ARC-0025
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme and live-chart contract and its acceptance checks; other
-      repository behaviour is unchanged.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help contract and acceptance checks; source data and server behaviour
+      are unchanged.
   history:
   - revision: 1
     summary: Record the user-requested project documentation dashboard and its acceptance checks.
@@ -3550,6 +3551,12 @@ items:
   - revision: 4
     summary: Verify dark and light themes, persisted preference, chart fidelity, live updates, keyboard
       interaction and narrow layouts in the browser.
+  - revision: 5
+    summary: Move explanatory copy behind heading help at the user's request; retain the earlier dashboard
+      evidence.
+  - revision: 6
+    summary: Verify heading help with hover, keyboard, touch, live refresh, modal layering and narrow
+      layouts in both themes.
   evidence:
   - path: scripts/tests/test_docs_dashboard.py
     check: python -m unittest scripts.tests.test_docs_dashboard -f (passed; native symlink creation unavailable
@@ -3563,8 +3570,12 @@ items:
     check: node docs/dashboard/dashboard.browser.test.mjs (passed, including dark mode and live-chart
       acceptance checks)
     result: pass
+  - path: docs/dashboard/dashboard.browser.test.mjs
+    check: node docs/dashboard/dashboard.browser.test.mjs (passed, including heading-help interaction
+      and layout checks)
+    result: pass
 - id: TST-0037
-  revision: 4
+  revision: 6
   kind: acceptance_test
   title: Verify dashboard source fidelity, updates and responsive interaction
   description: Reconcile every planning item and tracking collection with source YAML and cover the entire
@@ -3576,21 +3587,21 @@ items:
     and disabled browser storage; both themes across all views and the reader at desktop and 320 px; text
     and mark contrast; chart/source reconciliation, dates, undated or empty histories, missing sources,
     live redraw, keyboard/pointer tooltips, drill-down, data-table preservation and long-series horizontal
-    scrolling.
+    scrolling. Check hover, pointer movement into the tooltip, focus, click/tap toggling, Escape and outside-click
+    dismissal. Verify help survives source refresh, stays inside desktop and 320 px viewports in both
+    themes, and appears above the source-reader dialog without closing it on the first Escape.
   status: verified
   origin_ids:
   - BRN-0042
   links:
   - id: REQ-0053
     relation: verifies
-    reviewed_revision: 4
-    review_note: Reviewed the passing theme and live-chart browser evidence; no further interface change
-      is needed.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help browser evidence; no further interface change is needed.
   - id: IMP-0029
     relation: depends_on
-    reviewed_revision: 4
-    review_note: Reviewed the passing theme and live-chart browser evidence; no further interface change
-      is needed.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help browser evidence; no further interface change is needed.
   history:
   - revision: 1
     summary: Record the user-requested project documentation dashboard and its acceptance checks.
@@ -3603,6 +3614,12 @@ items:
   - revision: 4
     summary: Verify dark and light themes, persisted preference, chart fidelity, live updates, keyboard
       interaction and narrow layouts in the browser.
+  - revision: 5
+    summary: Move explanatory copy behind heading help at the user's request; retain the earlier dashboard
+      evidence.
+  - revision: 6
+    summary: Verify heading help with hover, keyboard, touch, live refresh, modal layering and narrow
+      layouts in both themes.
   evidence:
   - path: scripts/tests/test_docs_dashboard.py
     check: python -m unittest scripts.tests.test_docs_dashboard -f (passed; native symlink creation unavailable
@@ -3615,4 +3632,8 @@ items:
   - path: docs/dashboard/dashboard.browser.test.mjs
     check: node docs/dashboard/dashboard.browser.test.mjs (passed, including dark mode and live-chart
       acceptance checks)
+    result: pass
+  - path: docs/dashboard/dashboard.browser.test.mjs
+    check: node docs/dashboard/dashboard.browser.test.mjs (passed, including heading-help interaction
+      and layout checks)
     result: pass

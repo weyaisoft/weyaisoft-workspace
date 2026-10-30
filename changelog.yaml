@@ -1360,6 +1360,16 @@ entries:
       - Unclaimed scratch in temp/ went to the housekeeping quarantine, and merged local branches were deleted, through scripts/housekeeping.py.
     verification:
       - validate_traceability.py --base origin/main passed with the new files mapped.
+  - date: "2026-10-30"
+    task_id: skill_failure_pattern_fixes
+    summary: The developer and reviewer skill fixes for the three largest failure types are kept after a one-pair replay
+    status: verified
+    changes:
+      - The developer skill's done/edges/class result rows and the reviewer skill's matching checks (PR 195, c96d14e), from the analysis of 248 failed stages (PRD/research/agent-failure-analysis-2026-10-30.md).
+    verification:
+      - InterChat replayed ticket 1211's round-1 implement stage on cap-dev-2 (Claude Opus 5.5 high) from ab/1211-skill-base (0c8c23f), commit e4001a2 on experiment/1211-1-1. The original round 1 (ca5a0d58) failed review (task 1243) because both checkers let a person field on a system value bypass its revision check. In the replay validate.mjs refuses that set ("only a personal value has a person", lead probe 2026-10-30), the compiler has the shared-with-person edge tests, and the run reports 0 differential disagreements. One pair, per decision ab_one_pair_first; the signal is positive, so the skills stay.
+    evidence:
+      - PRD/research/agent-failure-analysis-2026-10-30.md
   - date: '2026-10-30'
     task_id: project_progress_dashboard
     summary: Add a live, read-only dashboard for the project plan and tracking records
@@ -1410,3 +1420,71 @@ entries:
     evidence:
     - docs/dashboard/dashboard.browser.test.mjs
     - docs/dashboard/README.md
+  - date: '2026-10-30'
+    task_id: dashboard_plain_copy
+    status: verified
+    summary: Remove dashboard taglines and use plain labels
+    changes:
+    - Apply unslop and humanizer to the authored UI copy. Remove the page taglines, decorative badge and repeated
+      generic task descriptions; use direct names for planning status, active tasks and changelog entries.
+    - Keep source documents, data, status definitions and factual warnings unchanged. Update the guide and title assertion
+      to match the new labels.
+    verification:
+    - node docs/dashboard/dashboard.browser.test.mjs passed 174 assertions, including the new wording checks and existing
+      theme, chart, document-reader and 320 px layout checks.
+    - Unslop preservation, phrase and silhouette checks reported no findings. The short-label, repetition and large-deletion
+      diagnostics were reviewed against the UI context and requested removal of filler; the source diff preserves
+      factual content.
+    evidence:
+    - docs/dashboard/dashboard.browser.test.mjs
+    - scripts/tests/test_docs_dashboard.py
+  - date: '2026-10-30'
+    task_id: dashboard_heading_help
+    status: verified
+    summary: Move dashboard explanations into question-mark help beside headings
+    changes:
+    - Move chart, count, release and page explanations into compact heading-help buttons. Keep errors, missing data,
+      undated entries and active filters visible; leave source-document content unchanged.
+    - Support hover, keyboard focus and click/tap pinning, Escape and outside-click dismissal, viewport-aware placement
+      and help above the source-reader dialog. Preserve open help across source refresh.
+    verification:
+    - node docs/dashboard/dashboard.browser.test.mjs passed 327 assertions, including heading-help behaviour in both
+      themes at desktop and 320 px, touch input, refresh preservation and reader-modal layering.
+    - python -m unittest scripts.tests.test_docs_dashboard -f passed after the tooltip changes (11 tests, one native-symlink
+      test skipped on Windows). The full Python suite passed during the copy correction; subsequent changes are confined
+      to the frontend and its browser checks.
+    evidence:
+    - docs/dashboard/dashboard.browser.test.mjs
+    - scripts/tests/test_docs_dashboard.py
+  - date: "2026-10-30"
+    task_id: ci_pr_quick_gates
+    summary: Pull requests run only the quick gates; the test suites run after merge, on main
+    status: verified
+    changes:
+      - .github/workflows/traceability.yml runs the validator, failure log, build, CAS pipeline and generated-file checks on pull requests. The Python suite, cargo test, validate.mjs, the matrix tests and the app steps run only on pushes to main. Timeout is 15 minutes for a pull request and 60 for a push (PR 204, 25560f3, 18:09 GMT).
+      - The pre-push hook no longer runs the Python suite (scripts/git_hooks.py). The lead skill's gate line says the same.
+      - owner approved the change ("yes for now") after a 90-minute merge wait.
+    verification:
+      - Pull-request checks on GitHub took 30 s (PR 224), 35 s (PR 222) and 1 min 51 s (PR 216).
+      - Cost found the same evening. PR 218 (the dashboard) merged at 20:07 with a test that fails on Python 3.11. No PR check ran the suite, so every push to main failed until PR 224 (3c727ff) fixed the test. Lesson recorded as pattern suites_after_merge_need_watching.
+  - date: "2026-10-30"
+    task_id: tickets_2026_10_30_evening_merges
+    summary: Twenty-one tickets merged between 13:38 and 21:22 GMT - test capsules, timer steps, write-notification clocks, eight Codex findings confirmed fixed, and eight records re-audits
+    status: verified
+    changes:
+      - Runtime - 1255 a rejected producer's reread retries admission (PR 194, a229aba); 1266 a for_each item shares its list's memory charge (PR 199, 092d011); 1264 a test capsule runs in isolation with every effect stubbed (PR 198, 7f190f8); 1222 write notifications use the run's effective clock (PR 197, af10203); 1276 timer_start and timer_cancel drive their script's timer (PR 203, cae2555).
+      - Codex findings already fixed on main, each closed with a regression test only - 1328 (c195f82), 1330 (eea38d4), 1336 (88eec47), 1348 (10c8293), 1322 (4ea89ed), 1324 (7373772), 1334 (bd6e464), 1350 (24cf490). Four more were cancelled as already fixed with an existing test - 1229, 1326, 1332, 1352.
+      - Records re-audits of the 2026-10-29 audits, each keeping its original date and listing what is still open - 1366 compiler (e2bb435), 1368 IMP-0013 (68fb2b2), 1370 IMP-0014 (91b9868), 1372 IMP-0020 (00c50e6), 1374 IMP-0022 (4c705ad), 1376 runtime and renderer (86710f9), 1378 TST-0022/0023 (a85ce4c), 1380 TST-0025/0026 (674f462).
+    verification:
+      - Each passed review, QA and the lead's sign-off on its final head, and merged by ticket merge; merge commits read from origin/main.
+    remaining_work:
+      - 1268 (state machines), 1271 (union and ranges branches) and 1278 (test-capsule recordings) are still in flight. 1303 waits for 1268.
+      - Runtime gaps the re-audits list as still open, among them an uncatalogued emit that the runtime raises instead of refusing (PRD/research/imp-0020-audit.md, Still open 12).
+  - date: "2026-10-30"
+    task_id: records_skill_docs_check
+    summary: The records skill now answers "docs up to date?" by checking the records against main and the board
+    status: verified
+    changes:
+      - .claude/skills/capsuleer-records/SKILL.md (project scope) - the description names the question, and a short "Catching the records up" section says what to compare. owner asked whether a skill covered "docs up to date"; none did, and that evening the records were missing 21 merged tickets.
+    verification:
+      - skill-creator's quick_validate.py - "Skill is valid!".

@@ -27,6 +27,84 @@ function item(id, status, title = `${id} example`) {
 }
 const implementation = (status, testStatus = 'accepted') => `items:\n${item('IMP-0001', status, 'Build the example')}${item('TST-0001', 'verified', 'Verify the example')}${item('IMP-0002', 'retired', 'Retired work')}${item('TST-0002', testStatus, 'Unverified test')}`;
 const initialChangelog = 'entries:\n- date: 2026-10-30\n  summary: Completed example\n  status: verified\n  verification: [Passed]\n';
+async function headingHelpChecks(page, origin) {
+  await page.locator('[data-tab="overview"]').click();
+  check(await page.locator('.chart-description, .release-note, .metric .note').count() === 0, 'Explanations are removed from the page body');
+  const button = page.locator('#help-button-chart-delivery');
+  const popup = page.locator('#help-content-chart-delivery');
+  check(await button.getAttribute('aria-describedby') === 'help-content-chart-delivery', 'Help is associated with its heading button');
+  check(await popup.isHidden(), 'Heading help starts hidden');
+  await button.hover();
+  check(await popup.isVisible(), 'Hover opens heading help');
+  await popup.hover();
+  await page.waitForTimeout(200);
+  check(await popup.isVisible(), 'Help remains readable when the pointer moves over it');
+  await page.mouse.move(1, 1);
+  await popup.waitFor({ state: 'hidden' });
+  await button.focus();
+  check(await popup.isVisible(), 'Keyboard focus opens heading help');
+  await page.keyboard.press('Escape');
+  check(await popup.isHidden() && await button.evaluate(node => node === document.activeElement), 'Escape dismisses help without moving keyboard focus');
+  await button.click();
+  await page.mouse.move(1, 1);
+  await page.waitForTimeout(200);
+  check(await popup.isVisible(), 'Click keeps help open after the pointer leaves');
+  const oldButton = await button.elementHandle();
+  await put('PRD/implementation.yaml', implementation('accepted') + '\n# help refresh\n');
+  await page.waitForFunction(node => !node.isConnected, oldButton);
+  check(await popup.isVisible() && await button.getAttribute('aria-expanded') === 'true', 'Source refresh preserves pinned help');
+  await button.click();
+  check(await popup.isHidden(), 'A second click closes pinned help');
+  await button.click();
+  await page.locator('h1').click();
+  check(await popup.isHidden(), 'Clicking outside closes help');
+  for (const mode of ['light', 'dark']) {
+    if (await page.locator('html').getAttribute('data-theme') !== mode) await page.locator('#theme-toggle').click();
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 760 });
+      for (const tab of ['overview', 'plan', 'work', 'verification', 'documents', 'records']) {
+        await page.locator(`[data-tab="${tab}"]`).click();
+        const ids = await page.locator('#main .help-button').evaluateAll(nodes => nodes.map(node => node.id));
+        check(ids.length > 0, `${tab} has heading help`);
+        for (const id of ids) {
+          const target = page.locator(`[id="${id}"]`);
+          await target.click();
+          const contentId = await target.getAttribute('aria-describedby');
+          const fits = await page.locator(`[id="${contentId}"]`).evaluate(node => {
+            const r = node.getBoundingClientRect();
+            return node.matches(':popover-open') && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+          });
+          check(fits, `${mode} ${id} fits at ${width}px`);
+          await page.keyboard.press('Escape');
+        }
+        await overflow(page, `${mode} ${tab} with heading help at ${width}px`);
+      }
+      await page.locator('[data-tab="documents"]').click();
+      await page.locator('[data-document="PRD/guide.md"]').click();
+      await page.waitForSelector('#reader-content h2');
+      check(await page.locator('.help-popup:popover-open').count() === 0, 'Opening a document does not open help automatically');
+      await page.locator('#help-button-reader').click();
+      check(await page.locator('#help-content-reader').evaluate(node => {
+        const r = node.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return node.matches(':popover-open') && (hit === node || node.contains(hit));
+      }), 'Reader help appears above the modal');
+      await page.keyboard.press('Escape');
+      check(await page.locator('#help-content-reader').isHidden() && await page.locator('#reader').isVisible(), 'Escape closes reader help before closing the reader');
+      await page.keyboard.press('Escape');
+    }
+  }
+  const touchContext = await browser.newContext({ viewport: { width: 320, height: 760 }, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+  const touch = await touchContext.newPage();
+  await touch.goto(origin);
+  await touch.locator('#help-button-chart-delivery').tap();
+  check(await touch.locator('#help-content-chart-delivery').isVisible(), 'Touch opens heading help');
+  await touch.locator('#help-button-chart-delivery').tap();
+  check(await touch.locator('#help-content-chart-delivery').isHidden(), 'A second tap closes heading help');
+  await touchContext.close();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.locator('[data-tab="overview"]').click();
+}
 async function themeAndCharts(page, origin) {
   check(await page.locator('html').getAttribute('data-theme') === 'light', 'Theme initially follows the light system preference');
   await page.locator('#theme-toggle').click();
@@ -182,8 +260,13 @@ try {
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(origin);
   await page.waitForSelector('.metrics');
+  check(await page.title() === 'Capsuleer · Project status', 'Page title names its purpose plainly');
+  check(await page.locator('.page-heading p, .page-tag').count() === 0, 'Page headings contain no taglines or decorative badges');
+  check(await page.getByRole('heading', { name: 'Plan status', exact: true }).count() === 1, 'The plan section uses a descriptive heading');
+  check(!(await page.locator('.compact-list').textContent()).includes('acceptance checks are recorded'), 'Task summaries do not repeat generic filler');
   check((await page.locator('.metric .value').allTextContents()).join('|') === '0 / 1|1 / 2|1|1', 'Counts must exclude accepted and retired implementation');
   if (!readerOnly) await themeAndCharts(page, origin);
+  if (!readerOnly) await headingHelpChecks(page, origin);
   if (!readerOnly) {
   for (const tab of ['overview', 'plan', 'work', 'verification', 'documents', 'records']) {
     await page.locator(`[data-tab="${tab}"]`).click();

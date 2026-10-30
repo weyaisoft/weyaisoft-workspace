@@ -3193,15 +3193,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   reviewed_sha256: 79a6cc402d51bed789eeab4ff0ddc183d375605a126ed8d5e78b035a475a2e62
 - path: .claude/settings.json
   role: implementation
@@ -3756,7 +3756,7 @@ files:
     reviewed_revision: 2
     review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
       points; this file still fits.'
-  reviewed_sha256: d7ae66b23333af43e2131a4a39be8e60cc12f1f0eb59a141d59d9077b2f129d6
+  reviewed_sha256: c4b9a03cbb7e594fd74903bb12ae6f6e4b0c63de4956f3da4fe5a342a895e19b
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/case.yaml
   role: test
   mode: inline
@@ -8122,8 +8122,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0003
-    reviewed_revision: 28
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 30
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -8204,13 +8204,13 @@ files:
     reviewed_revision: 1
     review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
-  reviewed_sha256: 10a7c752edc4fe25843f324e785c876e62b0b0ea333c84f35aff99ab867e3d56
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
+  reviewed_sha256: e2ddd3eb6b15d106513e5ddd05853e9d6f0245278ee403a4da6e8fc50b972856
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -9146,8 +9146,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 30
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 32
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -9198,19 +9198,19 @@ files:
     reviewed_revision: 1
     review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: TST-0037
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: 37edbab78e92697a0638e80c113dac32fc65e1d0e3ff392b64ef1c418102a550
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+  reviewed_sha256: bdfc1c1e521f602c2d4e56cef6ea2c4f5460fd0782fb4e897989cf11311abf14
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -9398,8 +9398,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0002
-    reviewed_revision: 29
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 31
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -9534,9 +9534,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: 43657988f183e65c938c18ef6166da25e2b3d9116d5ce42ad2b372e20db964a6
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+  reviewed_sha256: 930cde93dfc8d587c1c59eaac9edcbb9a45279b2c96a4809367b764034ab721a
 - path: PRD/research/agent-failure-analysis-2026-10-30.csv
   role: support
   mode: manifest
@@ -10796,15 +10796,15 @@ files:
     reviewed_revision: 1
     review_note: Reviewed the dashboard entry point and launch instructions.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   reviewed_sha256: 69adf83c9565594c9fe5c5383e162d50c0244accc8f83dcb80213819ef594d88
 - path: agents.json
   role: support
@@ -70602,7 +70602,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 25fe2f13160c9c347ac806af4b4f65c4c7cf4c7c39901250e0135ecc90992b00
+  reviewed_sha256: 28f3aabfc9770bc27c0a34edcb8b51cdb0b3236437c79a03966e6cedbb422277
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -80146,16 +80146,16 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: 49579315cb81cc78dff4f5834784b397987d7016f607561c3fa4485e1d72ce5e
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+  reviewed_sha256: d51cd64e175f6280861d960c8bdeb91b86155a3c3205f7f7b02d7c7a78422da3
 - path: docs/dashboard/dashboard.browser.test.mjs
   role: test
   mode: inline
@@ -80165,19 +80165,19 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: TST-0037
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: 1f8104cd8d618b19ac8dcfe537320f07f72c3f24729e24783db245ce1548a08b
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+  reviewed_sha256: ed01466d1051c2ca5a5121746fdf69fa4fcbfd58a1197f8c0defa74c74be6a68
 - path: docs/dashboard/dashboard.css
   role: implementation
   mode: inline
@@ -80187,16 +80187,16 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: 30c48ecac8a42743a3fef3681f68c2af4fed2e8202d198d83c63b265dcf8a42a
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+  reviewed_sha256: a26f86f8652525cefa39cdeea032b569b091be21315c5bd4f21e0008d6ef7953
 - path: docs/dashboard/dashboard.js
   role: implementation
   mode: inline
@@ -80206,16 +80206,16 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: 61ccc611f1f09b188d9832c7c82d71bc8b252bc064e6658eadecb2c19cffac2e
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+  reviewed_sha256: 73eb5a5fb35a27bb393fece80005e87b791fcf7214df193f828ac9713c3bfea2
 - path: docs/dashboard/index.html
   role: implementation
   mode: inline
@@ -80225,16 +80225,16 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: 318e6ba5c16c36294b1cc1ee73c89ed6d0d3e4859f17a94b706e3b4f8a55cc5e
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+  reviewed_sha256: 2ffd5f8691291eff45613f279330c7cee2927d22cec4f0071bbe8667057140ef
 - path: fork/.cargo/config.toml
   role: implementation
   mode: inline
@@ -83320,7 +83320,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5f0071d524a6b99411d0fd67eab7ba0c0f9fae43ef2626b6ed095069be84f909
+  reviewed_sha256: 16d5d0e74c83230bbe1b8d3807c8d6cf277076e981c16a39ca6e2ed69ec3cf18
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -86211,7 +86211,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6489e7c6368fd691ff4f110881130a11dc27c07266de6ec0f383a989e491ff05
+  reviewed_sha256: a6b12d9e070bbd12705ffff6650068a477e2ae19c72a7961be4466918e8ea9b0
 - path: scripts/README.md
   role: support
   mode: inline
@@ -86537,15 +86537,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   reviewed_sha256: 44ebea32fcbe6676c14008e5b3387aa77232c2396a348d41bfd3093fe0839cd3
 - path: scripts/failure_log.py
   role: implementation
@@ -87524,19 +87524,19 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: TST-0037
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: d4dd00da0ff7cfe74eb8bad3f0884b8b28e324a2bc73c660a1a1477c57e77253
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+  reviewed_sha256: 3e1f9131d28b658d6de2a7f1489cd5684b0f6ab9a6fd3e6e19a4eaaab964f45c
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline
