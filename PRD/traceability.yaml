@@ -72689,7 +72689,9 @@ files:
     a call, a shared variable across runs, effects in order, max_effects, step and time budgets and refused
     triggers. Round 2 covers repeated increments, variable bindings, transitive wires, branch changes,
     local resets and shared writes by called scripts. Round 4 adds emitted each-call, failure rollback,
-    preserved program error-port API and accepted stateful feedback regressions.
+    preserved program error-port API and accepted stateful feedback regressions. Ticket 1150 adds recorded
+    wait, call and effect timeout acceptance tests, settings and system-limit resolution, deadline boundaries,
+    catch and finally handling, and deterministic replay.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72864,7 +72866,32 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: d51953e5e738a2e99dafcfd34c8826045e4408b826c6be97e8adbf1c9dbf4f01
+  - id: TST-0023
+    reviewed_revision: 5
+    review_note: Ticket 1150 specifies automatic timeout errors for waits, script calls and effects, including
+      setting defaults, tighter system limits, recorded arrivals, recovery and replay.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of TST-0023; ticket 1150 covers its timeout slice.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of TST-0023; ticket 1150 covers its timeout slice.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of TST-0023; ticket 1150 covers its timeout slice.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of TST-0023; ticket 1150 covers its timeout slice.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of TST-0023; ticket 1150 covers its timeout slice.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of TST-0023; ticket 1150 covers its timeout slice.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of TST-0023; ticket 1150 covers its timeout slice.
+  reviewed_sha256: 04947496b08b9417d753a2a51e0c870163716d128d87324f58c5e1d8a1e428d7
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline

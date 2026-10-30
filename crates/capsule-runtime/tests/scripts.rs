@@ -643,3 +643,303 @@ fn whole_number_limits_written_3_0_read_as_3_and_3_5_is_refused() {
     json["capsules"]["loopboth.script"]["declaration"]["logic"]["op"]["max_effects"] = json!(4.0);
     assert!(Image::load(&serde_json::to_vec(&json).unwrap()).is_ok());
 }
+
+// trace: BRN-0017 BRN-0026 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0038 IMP-0011 TST-0023
+// Ticket 1150: recorded timeouts, not wall-clock sleeps. These are acceptance tests, intentionally red before implementation.
+// Expected failures on the base: waits return refused; calls/effects have no failure; timed host inputs hit the
+// recording-API guards; recovery cannot handle the missing timeout; the later-stage note still includes waits.
+mod timeouts {
+    use super::*;
+    use capsule_runtime::ScriptRun;
+
+    const SCRIPT: &str = "qa.timeout";
+    const GO: &str = "qa.timeout.go";
+    const WORK: &str = "qa.timeout.work";
+    const END: &str = "qa.timeout.end";
+    const CHILD_GO: &str = "qa.timeout_child.go";
+    const CHILD_END: &str = "qa.timeout_child.end";
+    const RECOVER: &str = "qa.timeout.recover";
+    const CLEANUP: &str = "qa.timeout.cleanup";
+
+    // Host recording contract: absolute timestamps share Inputs::at's clock. An event carries its catalogued
+    // payload; an effect completion carries the action's output ports (notify has none). Entries are ordered.
+    // The runtime must supply inherent methods with these signatures. Rust prefers those over this test-only
+    // fallback, which makes the spec compile on main and fail explicitly for the missing recording API.
+    #[allow(dead_code)]
+    trait RecordedTimeoutInputs {
+        fn recorded_event(self, event: &str, at: i64, payload: Json) -> Self;
+        fn effect_completed(self, step: &str, at: i64, outputs: Json) -> Self;
+    }
+    impl RecordedTimeoutInputs for Inputs {
+        fn recorded_event(self, _event: &str, _at: i64, _payload: Json) -> Self {
+            panic!("ticket 1150: Inputs::recorded_event must record timed event payloads")
+        }
+        fn effect_completed(self, _step: &str, _at: i64, _outputs: Json) -> Self {
+            panic!("ticket 1150: Inputs::effect_completed must record host completion times")
+        }
+    }
+
+    #[derive(Clone, Copy, Debug)]
+    enum Kind { Wait, Call, Effect }
+    impl Kind {
+        fn setting(self) -> &'static str {
+            match self {
+                Self::Wait => "logic.wait_timeout_ms",
+                Self::Call => "logic.call_timeout_ms",
+                Self::Effect => "logic.effect_timeout_ms",
+            }
+        }
+    }
+
+    // All fixtures go through the real compiler and image loader, including system-limit records. The host
+    // provides the same system records to the runtime, since emitted setting layers point to host stores.
+    fn declarations(kind: Kind, explicit: Option<u64>, own: Option<u64>, system: Option<(&str, u64)>, catch: Option<&str>, finally: bool) -> Vec<(String, Json)> {
+        let mut docs = compiler_support::base();
+        let mut script = probe(&docs, "script", SCRIPT, json!({"name":"script","max_effects":1}), None);
+        script["values"] = json!({"logic.time_budget_ms":60000});
+        let mut op = match kind {
+            Kind::Wait => json!({"name":"wait","event":"gesture.press"}),
+            Kind::Call => json!({"name":"use","component":"qa.timeout_child","revision":1}),
+            Kind::Effect => json!({"name":"effect","action":"notify","moves_money":false,"needs_approval":false}),
+        };
+        if let Some(n) = explicit { op["timeout_ms"] = json!(n); }
+        let mut work = probe(&docs, if matches!(kind, Kind::Call) { "use" } else { "step" }, WORK, op, Some(SCRIPT));
+        if let Some(n) = own { work["values"][kind.setting()] = json!(n); }
+        if matches!(kind, Kind::Effect) { work["bindings"] = json!([binding("to"),binding("message")]); }
+        let mut edges = vec![edge(GO, WORK), edge(WORK, END)];
+        let mut capsules = vec![
+            probe(&docs,"step",GO,json!({"name":"trigger","on":"call"}),Some(SCRIPT)),
+            work,
+            probe(&docs,"step",END,json!({"name":"return"}),Some(SCRIPT)),
+        ];
+        if let Some(code) = catch {
+            let mut caught = json!({"from":WORK,"exit":"catch","to":RECOVER});
+            if code != "*" { caught["codes"] = json!([code]); }
+            edges.push(caught);
+            capsules.push(probe(&docs,"step",RECOVER,json!({"name":"return"}),Some(SCRIPT)));
+        }
+        if finally {
+            script["finally"] = json!(CLEANUP);
+            for step in [GO,WORK,END].into_iter().chain(catch.map(|_| RECOVER)) {
+                edges.push(json!({"from":step,"exit":"finally","to":CLEANUP}));
+            }
+            capsules.push(probe(&docs,"step",CLEANUP,json!({"name":"return"}),Some(SCRIPT)));
+        }
+        script["flow"] = json!(edges);
+        capsules.push(script);
+        if matches!(kind, Kind::Call) {
+            let mut child = probe(&docs,"script","qa.timeout_child",json!({"name":"script","max_effects":0}),None);
+            child["flow"] = json!([edge(CHILD_GO,CHILD_END)]);
+            capsules.extend([child,
+                probe(&docs,"step",CHILD_GO,json!({"name":"trigger","on":"call"}),Some("qa.timeout_child")),
+                probe(&docs,"step",CHILD_END,json!({"name":"return"}),Some("qa.timeout_child"))]);
+        }
+        docs.extend(capsules.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        if let Some((target,n)) = system {
+            docs.push(("timeout-system-value".into(),json!({"schema":"capsuleer/setting-value@1",
+                "capsule":target,"setting":kind.setting(),"scope":"system","value":n,"revision":1,
+                "changed_ms":AT,"changed_by":"builder"})));
+        }
+        docs
+    }
+    fn fixture(kind: Kind, explicit: Option<u64>, own: Option<u64>, system: Option<(&str, u64)>, catch: Option<&str>, finally: bool) -> Image {
+        compiled(&declarations(kind,explicit,own,system,catch,finally))
+    }
+
+    fn inputs(kind: Kind, elapsed: i64) -> Inputs {
+        // The timed operation starts 100 ms into the run. Call duration includes its child steps; a wait/effect
+        // has a recorded horizon after its deadline even when no host event/completion was supplied.
+        let readings = match kind {
+            Kind::Call => vec![AT, AT+100, AT+100, AT+100+elapsed, AT+100+elapsed],
+            _ => vec![AT, AT+100, AT+100+elapsed],
+        };
+        Inputs::new().at(AT).clock(readings).json(WORK,"to",json!("ann")).json(WORK,"message",json!("notice"))
+    }
+    fn run(image: &Image, inputs: &Inputs) -> ScriptRun {
+        Session::new(image,"en-GB").run(SCRIPT,GO,inputs).unwrap()
+    }
+    fn timeout(result: &ScriptRun) {
+        assert_eq!(error_code(result),"timeout","{result:?}");
+        assert!(!result.steps.iter().any(|s| s == END),"timeout must not take next");
+        assert!(result.outputs.is_empty(),"a timed-out call must not publish outputs");
+    }
+
+    #[test]
+    fn wait_past_explicit_deadline_is_timeout_not_refused() {
+        timeout(&run(&fixture(Kind::Wait,Some(10),None,None,None,false),&inputs(Kind::Wait,11)));
+    }
+
+    #[test]
+    fn call_deadline_includes_callee_and_starts_at_call_entry() {
+        let image = fixture(Kind::Call,Some(10),None,None,None,false);
+        timeout(&run(&image,&inputs(Kind::Call,11)));
+        // Equal is not past the timeout; the 100 ms before entering the call must not count against it.
+        for elapsed in [9,10] { assert_eq!(run(&image,&inputs(Kind::Call,elapsed)).failure,None); }
+    }
+
+    #[test]
+    fn an_effect_without_completion_cannot_succeed_past_its_deadline() {
+        timeout(&run(&fixture(Kind::Effect,Some(10),None,None,None,false),&inputs(Kind::Effect,11)));
+    }
+
+    #[test]
+    fn timeout_defaults_come_from_the_steps_setting_for_all_three_kinds() {
+        for (kind,image) in [Kind::Wait,Kind::Call,Kind::Effect]
+            .map(|kind| (kind,fixture(kind,None,Some(10),None,None,false))) {
+            // 11 is well below the catalogue defaults, and proves the own setting was used.
+            timeout(&run(&image,&inputs(kind,11)));
+        }
+    }
+
+    #[test]
+    fn explicit_timeout_wins_over_a_larger_setting_default() {
+        for (kind,image) in [Kind::Wait,Kind::Call,Kind::Effect]
+            .map(|kind| (kind,fixture(kind,Some(10),Some(100),None,None,false))) {
+            timeout(&run(&image,&inputs(kind,11)));
+        }
+    }
+
+    #[test]
+    fn parent_script_timeout_settings_are_inherited_as_the_compiler_resolves_them() {
+        let cases = [Kind::Wait,Kind::Call,Kind::Effect].map(|kind| {
+            let mut docs = declarations(kind,None,None,None,None,false);
+            compiler_support::capsule_mut(&mut docs,SCRIPT)["values"][kind.setting()] = json!(10);
+            (kind,compiled(&docs))
+        });
+        for (kind,image) in cases {
+            timeout(&run(&image,&inputs(kind,11)));
+        }
+    }
+
+    #[test]
+    fn a_wait_without_an_override_uses_the_catalogue_default() {
+        timeout(&run(&fixture(Kind::Wait,None,None,None,None,false),&inputs(Kind::Wait,10001)));
+    }
+
+    #[test]
+    fn a_call_without_an_override_uses_the_catalogue_default() {
+        timeout(&run(&fixture(Kind::Call,None,None,None,None,false),&inputs(Kind::Call,30001)));
+    }
+
+    #[test]
+    fn an_effect_without_an_override_uses_the_catalogue_default() {
+        timeout(&run(&fixture(Kind::Effect,None,None,None,None,false),&inputs(Kind::Effect,30001)));
+    }
+
+    #[test]
+    fn tighter_system_limits_win_for_wait_call_and_effect() {
+        // Emit every case before executing any, so a missing runtime feature cannot hide an invalid fixture.
+        let cases: Vec<_> = [Kind::Wait,Kind::Call,Kind::Effect].into_iter().flat_map(|kind|
+            ["*",SCRIPT,WORK].map(|target| (kind,target,fixture(kind,None,Some(100),Some((target,10)),None,false)))).collect();
+        for (kind,target,image) in cases {
+            let input = inputs(kind,11).stored("system",target,kind.setting(),json!(10));
+            timeout(&run(&image,&input));
+        }
+    }
+
+    #[test]
+    fn a_larger_system_limit_does_not_relax_a_tighter_step_timeout() {
+        for (kind,image) in [Kind::Wait,Kind::Call,Kind::Effect]
+            .map(|kind| (kind,fixture(kind,Some(10),None,Some((SCRIPT,100)),None,false))) {
+            let input = inputs(kind,11).stored("system",SCRIPT,kind.setting(),json!(100));
+            timeout(&run(&image,&input));
+        }
+    }
+
+    #[test]
+    fn the_first_matching_event_just_inside_the_deadline_resumes_the_wait_with_its_payload() {
+        let image = fixture(Kind::Wait,Some(10),None,None,None,false);
+        // The horizon passes the deadline, but the matching event won first. An unrelated event must not wake it.
+        let input = inputs(Kind::Wait,11)
+            .recorded_event("gesture.long_press",AT+101,json!({"capsule":END}))
+            .recorded_event("gesture.press",AT+109,json!({"capsule":GO}));
+        let result = run(&image,&input);
+        assert_eq!(result.failure,None);
+        assert_eq!(result.steps,steps(&[GO,WORK,END]));
+        assert_eq!(result.value(WORK,"capsule"),Some(&Runtime::Known(Value::Ref(GO.into()))));
+    }
+
+    #[test]
+    fn an_event_at_the_deadline_wins_but_a_later_event_does_not() {
+        let image = fixture(Kind::Wait,Some(10),None,None,None,false);
+        timeout(&run(&image,&inputs(Kind::Wait,11).recorded_event("gesture.press",AT+111,json!({"capsule":GO}))));
+        let input = inputs(Kind::Wait,11).recorded_event("gesture.press",AT+110,json!({"capsule":GO}));
+        assert_eq!(run(&image,&input).failure,None);
+    }
+
+    #[test]
+    fn an_event_before_wait_entry_or_of_another_kind_does_not_satisfy_the_wait() {
+        let image = fixture(Kind::Wait,Some(10),None,None,None,false);
+        let input = inputs(Kind::Wait,11)
+            .recorded_event("gesture.press",AT+99,json!({"capsule":GO}))
+            .recorded_event("gesture.long_press",AT+109,json!({"capsule":GO}));
+        timeout(&run(&image,&input));
+    }
+
+    #[test]
+    fn effect_completion_after_the_deadline_fails_and_at_or_before_it_succeeds() {
+        let image = fixture(Kind::Effect,Some(10),None,None,None,false);
+        timeout(&run(&image,&inputs(Kind::Effect,11).effect_completed(WORK,AT+111,json!({}))));
+        for elapsed in [9,10] {
+            let result = run(&image,&inputs(Kind::Effect,11).effect_completed(WORK,AT+100+elapsed,json!({})));
+            assert_eq!(result.failure,None);
+            assert_eq!(result.effects.len(),1);
+            assert!(result.steps.iter().any(|s| s == END));
+        }
+    }
+
+    #[test]
+    fn timeout_catch_handles_each_kind_and_finally_runs_once_after_recovery() {
+        for (kind,image) in [Kind::Wait,Kind::Call,Kind::Effect]
+            .map(|kind| (kind,fixture(kind,Some(10),None,None,Some("timeout"),true))) {
+            let result = run(&image,&inputs(kind,11));
+            assert_eq!(result.failure,None,"{kind:?}: {result:?}");
+            assert!(result.steps.iter().any(|s| s == RECOVER));
+            assert_eq!(result.steps.iter().filter(|s| *s == CLEANUP).count(),1);
+            assert!(!result.steps.iter().any(|s| s == END));
+            assert_eq!(result.steps.last().map(String::as_str),Some(CLEANUP));
+        }
+    }
+
+    #[test]
+    fn a_nonmatching_catch_leaves_timeout_uncaught_and_finally_still_runs_once() {
+        for (kind,image) in [Kind::Wait,Kind::Call,Kind::Effect]
+            .map(|kind| (kind,fixture(kind,Some(10),None,None,Some("refused"),true))) {
+            let result = run(&image,&inputs(kind,11));
+            timeout(&result);
+            assert!(!result.steps.iter().any(|s| s == RECOVER));
+            assert_eq!(result.steps.iter().filter(|s| *s == CLEANUP).count(),1);
+        }
+    }
+
+    #[test]
+    fn catch_all_handles_timeout_without_naming_the_code() {
+        for (kind,image) in [Kind::Wait,Kind::Call,Kind::Effect]
+            .map(|kind| (kind,fixture(kind,Some(10),None,None,Some("*"),false))) {
+            let result = run(&image,&inputs(kind,11));
+            assert_eq!(result.failure,None,"{kind:?}: {result:?}");
+            assert!(result.steps.iter().any(|s| s == RECOVER));
+            assert!(!result.steps.iter().any(|s| s == END));
+        }
+    }
+
+    #[test]
+    fn replaying_recorded_inputs_repeats_the_timeout_and_the_run_result() {
+        for kind in [Kind::Wait,Kind::Call,Kind::Effect] {
+            let image = fixture(kind,Some(10),None,None,None,false);
+            let input = inputs(kind,11);
+            let mut session = Session::new(&image,"en-GB");
+            let first = session.run(SCRIPT,GO,&input).unwrap();
+            timeout(&first);
+            assert_eq!(session.run(SCRIPT,GO,&input).unwrap(),first);
+            assert_eq!(run(&image,&input.clone()),first);
+        }
+    }
+
+    #[test]
+    fn later_stage_note_no_longer_defers_waits() {
+        let source = include_str!("../src/lib.rs");
+        let later = source.split("Left for later stages:").nth(1).unwrap().split("mod digest;").next().unwrap();
+        assert!(!later.contains("waits"),"waits must be documented as implemented");
+    }
+}
