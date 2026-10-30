@@ -10558,7 +10558,7 @@ files:
   - id: TST-0036
     reviewed_revision: 1
     review_note: Reviewed against the runtime and renderer audit evidence and gaps.
-  reviewed_sha256: d596da8f192025ecb2c23f844c7ec37abce4024cff25b7b706b96abc741f628e
+  reviewed_sha256: bf3b238db6d48aa3dc7367749bdb8fc9c792d47ec7d764029421e6ef2cf50a25
 - path: PRD/research/scripting-needs.md
   role: support
   mode: inline
