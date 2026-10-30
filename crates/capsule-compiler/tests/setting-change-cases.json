@@ -1,0 +1,425 @@
+[
+  {
+    "name": "system-replacement",
+    "set": [
+      {
+        "value": {
+          "schema": "capsuleer/setting-value@1",
+          "capsule": "*",
+          "setting": "logic.max_nodes",
+          "scope": "system",
+          "value": 801,
+          "revision": 2,
+          "changed_ms": 1793010000000,
+          "changed_by": "spec"
+        },
+        "replaces_revision": 1
+      }
+    ],
+    "reset": [],
+    "reason": null,
+    "path": "set[0]"
+  },
+  {
+    "name": "shared-new",
+    "set": [
+      {
+        "value": {
+          "schema": "capsuleer/setting-value@1",
+          "capsule": "rooms.main",
+          "setting": "layout.width",
+          "scope": "shared",
+          "value": 900,
+          "revision": 1,
+          "changed_ms": 1793010000000,
+          "changed_by": "spec"
+        },
+        "replaces_revision": null
+      }
+    ],
+    "reset": [],
+    "reason": null,
+    "path": "set[0]"
+  },
+  {
+    "name": "personal-new",
+    "set": [
+      {
+        "value": {
+          "schema": "capsuleer/setting-value@1",
+          "capsule": "rooms.main",
+          "setting": "layout.width",
+          "scope": "personal",
+          "person": "spec",
+          "value": 900,
+          "revision": 1,
+          "changed_ms": 1793010000000,
+          "changed_by": "spec"
+        },
+        "replaces_revision": null
+      }
+    ],
+    "reset": [],
+    "reason": null,
+    "path": "set[0]"
+  },
+  {
+    "name": "locale-new",
+    "set": [
+      {
+        "value": {
+          "schema": "capsuleer/setting-value@1",
+          "capsule": "rooms.main",
+          "setting": "layout.width",
+          "scope": "locale",
+          "value": 900,
+          "revision": 1,
+          "changed_ms": 1793010000000,
+          "changed_by": "spec",
+          "locale": "en-GB"
+        },
+        "replaces_revision": null
+      }
+    ],
+    "reset": [],
+    "reason": null,
+    "path": "set[0]"
+  },
+  {
+    "name": "override-disabled",
+    "set": [
+      {
+        "value": {
+          "schema": "capsuleer/setting-value@1",
+          "capsule": "header",
+          "setting": "appearance.opacity",
+          "scope": "override",
+          "enabled": false,
+          "value": 90,
+          "revision": 4,
+          "changed_ms": 1793010000000,
+          "changed_by": "spec"
+        },
+        "replaces_revision": 3
+      }
+    ],
+    "reset": [],
+    "reason": null,
+    "path": "set[0]"
+  },
+  {
+    "name": "reset-existing",
+    "set": [],
+    "reset": [
+      {
+        "capsule": "rooms.main",
+        "setting": "layout.width",
+        "scope": "personal",
+        "person": "owner",
+        "revision": 1
+      }
+    ],
+    "reason": null,
+    "path": "set[0]"
+  },
+  {
+    "name": "wrong-type",
+    "set": [
+      {
+        "value": {
+          "schema": "capsuleer/setting-value@1",
+          "capsule": "rooms.main",
+          "setting": "layout.width",
+          "scope": "personal",
+          "person": "spec",
+          "value": "wrong",
+          "revision": 1,
+          "changed_ms": 1793010000000,
+          "changed_by": "spec"
+        },
+        "replaces_revision": null
+      }
+    ],
+    "reset": [],
+    "reason": "whole number",
+    "path": "set[0]"
+  },
+  {
+    "name": "out-of-range",
+    "set": [
+      {
+        "value": {
+          "schema": "capsuleer/setting-value@1",
+          "capsule": "rooms.main",
+          "setting": "layout.width",
+          "scope": "personal",
+          "person": "spec",
+          "value": 4001,
+          "revision": 1,
+          "changed_ms": 1793010000000,
+          "changed_by": "spec"
+        },
+        "replaces_revision": null
+      }
+    ],
+    "reset": [],
+    "reason": "outside",
+    "path": "set[0]"
+  },
+  {
+    "name": "locked-setting",
+    "set": [
+      {
+        "value": {
+          "schema": "capsuleer/setting-value@1",
+          "capsule": "climate.app",
+          "setting": "placement.order",
+          "scope": "shared",
+          "value": 1,
+          "revision": 1,
+          "changed_ms": 1793010000000,
+          "changed_by": "spec"
+        },
+        "replaces_revision": null
+      }
+    ],
+    "reset": [],
+    "reason": "locked",
+    "path": "set[0]"
+  },
+  {
+    "name": "personal-missing-person",
+    "set": [
+      {
+        "value": {
+          "schema": "capsuleer/setting-value@1",
+          "capsule": "rooms.main",
+          "setting": "layout.width",
+          "scope": "personal",
+          "value": 900,
+          "revision": 1,
+          "changed_ms": 1793010000000,
+          "changed_by": "spec"
+        },
+        "replaces_revision": null
+      }
+    ],
+    "reset": [],
+    "reason": "person",
+    "path": "set[0]"
+  },
+  {
+    "name": "locale-missing-locale",
+    "set": [
+      {
+        "value": {
+          "schema": "capsuleer/setting-value@1",
+          "capsule": "rooms.main",
+          "setting": "layout.width",
+          "scope": "locale",
+          "value": 900,
+          "revision": 1,
+          "changed_ms": 1793010000000,
+          "changed_by": "spec"
+        },
+        "replaces_revision": null
+      }
+    ],
+    "reset": [],
+    "reason": "locale",
+    "path": "set[0]"
+  },
+  {
+    "name": "enabled-non-override",
+    "set": [
+      {
+        "value": {
+          "schema": "capsuleer/setting-value@1",
+          "capsule": "rooms.main",
+          "setting": "layout.width",
+          "scope": "personal",
+          "person": "spec",
+          "value": 900,
+          "revision": 1,
+          "changed_ms": 1793010000000,
+          "changed_by": "spec",
+          "enabled": false
+        },
+        "replaces_revision": null
+      }
+    ],
+    "reset": [],
+    "reason": "override",
+    "path": "set[0]"
+  },
+  {
+    "name": "stale-replacement",
+    "set": [
+      {
+        "value": {
+          "schema": "capsuleer/setting-value@1",
+          "capsule": "rooms.main",
+          "setting": "layout.width",
+          "scope": "personal",
+          "person": "owner",
+          "value": 900,
+          "revision": 3,
+          "changed_ms": 1793010000000,
+          "changed_by": "spec"
+        },
+        "replaces_revision": 2
+      }
+    ],
+    "reset": [],
+    "reason": "revision",
+    "path": "set[0]"
+  },
+  {
+    "name": "new-revision-not-one",
+    "set": [
+      {
+        "value": {
+          "schema": "capsuleer/setting-value@1",
+          "capsule": "rooms.main",
+          "setting": "layout.width",
+          "scope": "personal",
+          "person": "spec",
+          "value": 900,
+          "revision": 2,
+          "changed_ms": 1793010000000,
+          "changed_by": "spec"
+        },
+        "replaces_revision": null
+      }
+    ],
+    "reset": [],
+    "reason": "revision",
+    "path": "set[0]"
+  },
+  {
+    "name": "reset-missing",
+    "set": [],
+    "reset": [
+      {
+        "capsule": "rooms.main",
+        "setting": "layout.width",
+        "scope": "personal",
+        "person": "nobody",
+        "revision": 1
+      }
+    ],
+    "reason": ["not stored", "no stored", "not found", "does not exist", "missing"],
+    "path": "reset[0]"
+  },
+  {
+    "name": "reset-stale",
+    "set": [],
+    "reset": [
+      {
+        "capsule": "rooms.main",
+        "setting": "layout.width",
+        "scope": "personal",
+        "person": "owner",
+        "revision": 2
+      }
+    ],
+    "reason": "revision",
+    "path": "reset[0]"
+  },
+  {
+    "name": "unknown-capsule",
+    "set": [
+      {
+        "value": {
+          "schema": "capsuleer/setting-value@1",
+          "capsule": "absent.capsule",
+          "setting": "layout.width",
+          "scope": "personal",
+          "person": "spec",
+          "value": 900,
+          "revision": 1,
+          "changed_ms": 1793010000000,
+          "changed_by": "spec"
+        },
+        "replaces_revision": null
+      }
+    ],
+    "reset": [],
+    "reason": "capsule",
+    "path": "set[0]"
+  },
+  {
+    "name": "unknown-setting",
+    "set": [
+      {
+        "value": {
+          "schema": "capsuleer/setting-value@1",
+          "capsule": "rooms.main",
+          "setting": "layout.absent",
+          "scope": "personal",
+          "person": "spec",
+          "value": 900,
+          "revision": 1,
+          "changed_ms": 1793010000000,
+          "changed_by": "spec"
+        },
+        "replaces_revision": null
+      }
+    ],
+    "reset": [],
+    "reason": "setting",
+    "path": "set[0]"
+  },
+  {
+    "name": "replacement-revision-not-next",
+    "set": [
+      {
+        "value": {
+          "schema": "capsuleer/setting-value@1",
+          "capsule": "rooms.main",
+          "setting": "layout.width",
+          "scope": "personal",
+          "person": "owner",
+          "value": 900,
+          "revision": 3,
+          "changed_ms": 1793010000000,
+          "changed_by": "spec"
+        },
+        "replaces_revision": 1
+      }
+    ],
+    "reset": [],
+    "reason": "revision",
+    "path": "set[0]"
+  }
+  ,
+  {
+    "name": "reset-missing-person",
+    "set": [],
+    "reset": [
+      {
+        "capsule": "rooms.main",
+        "setting": "layout.width",
+        "scope": "personal",
+        "revision": 1
+      }
+    ],
+    "reason": "person",
+    "path": "reset[0]"
+  }
+  ,
+  {
+    "name": "reset-missing-locale",
+    "set": [],
+    "reset": [
+      {
+        "capsule": "rooms.main",
+        "setting": "layout.width",
+        "scope": "locale",
+        "revision": 1
+      }
+    ],
+    "reason": "locale",
+    "path": "reset[0]"
+  }
+]
