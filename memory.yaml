@@ -60,7 +60,9 @@ interchat:
       model: claude-opus-5-5
       effort: high
       fallback: gpt-6.1-sol high
-      sandbox: read-only
+      sandbox: worktree
+      roles: [qa, reviewer]
+      note: Worktree since workers revision 1000 (2026-10-30), so it can take spec stages; the developer role was removed in rules revision 999 so it never implements (multi-role seats still wait on owner, parked_proposals_2026_10_28).
       checks: true
       host: linux-host
       brief: Capsuleer QA. Before every turn, read .agents/skills/capsuleer-qa/SKILL.md in your checkout and follow it.
