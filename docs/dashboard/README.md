@@ -35,6 +35,29 @@ Refresh checks on demand. Changed sources update the view without discarding fil
 position. A document open in the reader refreshes too. Tabs support arrow keys, Home and End; Escape closes the
 reader. No source content is treated as executable HTML.
 
+## Dark mode and live charts
+
+The sun/moon button in the top bar switches light and dark mode. The first visit follows the system theme;
+an explicit choice is saved in this browser and survives reloads. If browser storage is disabled, the switch
+still works for the open page. Both themes cover the document reader, controls, status badges and charts.
+
+The overview charts refresh with the source files:
+
+- **Delivery status:** implementation items grouped by their recorded status, excluding retired items.
+- **Acceptance tests:** test items grouped by their recorded status, excluding retired items. Accepted does not
+  mean passed.
+- **Recorded completions:** verified changelog entries grouped by their recorded date. An entry can describe
+  several tasks, so these bars are not task throughput or a release burndown. Only recorded dates are plotted;
+  missing or invalid dates are counted separately, never guessed.
+
+Hover or focus a bar for its exact count. Select it to open the matching records. Each chart also has a data
+table; keyboard users can activate bars with Enter or Space and dismiss tooltips with Escape. Long date series
+scroll inside the chart rather than widening the page. Missing sources show an unavailable state, not zero.
+
+Chart fills use `#2a78d6` on the light `#ffffff` surface and `#4289d2` on the dark `#182432` surface. Both pass the
+dataviz palette validator. Category labels and data tables make values independent of colour; forced-colour
+and printed charts use a hatch pattern.
+
 ## What the numbers mean
 
 Delivery counts include `implemented` and `verified` implementation items and exclude `retired` items from the

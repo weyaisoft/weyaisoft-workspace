@@ -1385,3 +1385,28 @@ entries:
     - scripts/tests/test_docs_dashboard.py
     - docs/dashboard/dashboard.browser.test.mjs
     - docs/dashboard/README.md
+  - date: '2026-10-30'
+    task_id: dashboard_dark_charts
+    status: verified
+    summary: Add persistent dark mode and live progress charts to the project dashboard
+    changes:
+    - Add a compact theme toggle, system-theme default and browser-local preference, covering all views and the document
+      reader without a light-theme flash on reload.
+    - Chart current delivery and acceptance-test statuses and verified changelog entries by recorded date. Add exact-count
+      tooltips, keyboard activation, data tables and matching-record links; retain source refresh and read-only behaviour.
+    - Use an exact recorded-date filter for chart drill-down so entries that merely mention a date do not inflate
+      the opened list. Report missing sources and undated entries instead of inventing values.
+    - Extend REQ-0053, ARC-0025, IMP-0029 and TST-0037, preserving earlier evidence and history.
+    verification:
+    - node docs/dashboard/dashboard.browser.test.mjs passed, including both themes across all views and the reader
+      at desktop and 320 px, preference persistence, disabled storage, source updates, exact date filtering, chart
+      counts/tables/bar geometry and forced-colour encoding.
+    - 'The dataviz palette validator passed for #2a78d6 on #ffffff and #4289d2 on #182432; browser checks also passed
+      text/link contrast of at least 4.5:1 and chart-mark contrast of at least 3:1.'
+    - The focused real-data drill-down check opened exactly 32 verified entries recorded on 2026-10-28, excluding
+      an entry that only mentioned that date.
+    - Impact is confined to dashboard HTML/CSS/JavaScript, its browser test and records. The server, schemas, dependencies,
+      app and runtime are unchanged; their test suites were not rerun.
+    evidence:
+    - docs/dashboard/dashboard.browser.test.mjs
+    - docs/dashboard/README.md

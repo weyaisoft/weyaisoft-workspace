@@ -1,6 +1,32 @@
 // trace: BRN-0042 REQ-0053 ARC-0025 IMP-0029
 'use strict';
 
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+let themePreference = null;
+try { themePreference = localStorage.getItem('capsuleer-theme'); } catch { /* Storage is optional. */ }
+function applyTheme() {
+  const dark = ['light', 'dark'].includes(themePreference) ? themePreference === 'dark' : systemTheme.matches;
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const button = document.getElementById('theme-toggle');
+  if (button) {
+    button.setAttribute('aria-pressed', String(dark));
+    button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    button.textContent = dark ? '☀' : '☾';
+  }
+}
+applyTheme();
+systemTheme.addEventListener('change', applyTheme);
+window.addEventListener('storage', event => {
+  if (event.key === 'capsuleer-theme' || event.key === null) { themePreference = event.newValue; applyTheme(); }
+});
+document.addEventListener('DOMContentLoaded', () => {
+applyTheme();
+document.getElementById('theme-toggle').addEventListener('click', () => {
+  themePreference = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('capsuleer-theme', themePreference); } catch { /* Keep the choice for this page when storage is unavailable. */ }
+  applyTheme();
+});
+
 const $ = (selector, root = document) => root.querySelector(selector);
 const main = $('#main');
 const titles = { overview: 'Overview', plan: 'Plan', work: 'Active work', verification: 'Verification', documents: 'Documents', records: 'Decisions & history' };
@@ -16,7 +42,7 @@ const descriptions = {
 };
 let saved = {};
 try { saved = JSON.parse(sessionStorage.getItem('capsuleer-atlas') || '{}'); } catch { /* Storage can be disabled. */ }
-const state = { tab: 'overview', query: '', status: '', stage: '', record: 'history', folder: '', ...saved };
+const state = { tab: 'overview', query: '', status: '', stage: '', record: 'history', folder: '', recordDate: '', ...saved };
 if (!titles[state.tab]) state.tab = 'overview';
 const expanded = new Set();
 let snapshot = null;
@@ -177,6 +203,127 @@ function genericRow(row, key, title, source, omitted = []) {
 function metric(label, number, note) { return el('div', { class: 'metric' }, el('span', { class: 'value' }, number), el('span', { class: 'label' }, label), el('span', { class: 'note' }, note)); }
 function sourceOK(path) { return !snapshot.errors.some(error => error.path === path); }
 function countOrUnknown(path, count) { return sourceOK(path) ? count : '—'; }
+function svg(tag, attrs = {}, ...children) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, String(value));
+  for (const child of children.flat(Infinity)) node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  return node;
+}
+function chartPanel(id, title, description) {
+  const tooltip = el('div', { id: `tip-${id}`, class: 'chart-tooltip', role: 'tooltip', hidden: '' });
+  return el('section', { class: 'chart-panel', 'data-chart': id, 'aria-labelledby': `chart-title-${id}` },
+    el('h3', { id: `chart-title-${id}` }, title), el('p', { class: 'chart-description' }, description), tooltip);
+}
+function chartTarget(target, panel, value, label, action) {
+  const tooltip = $('.chart-tooltip', panel);
+  target.setAttribute('aria-describedby', tooltip.id);
+  target.setAttribute('aria-label', `${value} ${label}. Open matching records.`);
+  const show = () => { tooltip.replaceChildren(el('strong', {}, value), ' ', label); tooltip.hidden = false; };
+  target.addEventListener('pointerenter', show);
+  target.addEventListener('focus', show);
+  target.addEventListener('pointerleave', () => { if (document.activeElement !== target) tooltip.hidden = true; });
+  target.addEventListener('blur', () => { tooltip.hidden = true; });
+  target.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { tooltip.hidden = true; event.preventDefault(); }
+    if (target.namespaceURI.includes('svg') && ['Enter', ' '].includes(event.key)) { event.preventDefault(); action(); }
+  });
+  target.addEventListener('click', action);
+  return target;
+}
+function chartTable(id, headingText, rows, firstColumn) {
+  const table = el('table', {}, el('caption', {}, headingText),
+    el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, firstColumn), el('th', { scope: 'col' }, 'Count'))),
+    el('tbody', {}, rows.map(row => el('tr', {}, el('th', { scope: 'row' }, row.label), el('td', {}, row.count)))));
+  return details('Data table', el('div', { class: 'chart-table' }, table), `chart-table:${id}`);
+}
+function statusChart(stage, id, title) {
+  const panel = chartPanel(id, title, 'Current status, excluding retired items. Select a bar to read the records.');
+  if (!sourceOK('PRD/implementation.yaml')) {
+    panel.append(el('p', { class: 'notice' }, 'Source unavailable. Status counts are unknown.'));
+    return panel;
+  }
+  const all = planned(stage), rows = active(all);
+  const counts = new Map(['draft', 'accepted', 'implemented', 'verified'].map(status => [status, 0]));
+  rows.forEach(row => counts.set(row.status, (counts.get(row.status) || 0) + 1));
+  const values = [...counts].map(([status, count]) => ({ status, label: statuses[status] || friendly(status), count }));
+  const maximum = Math.max(1, ...values.map(row => row.count));
+  panel.append(el('div', { class: 'chart-scale', 'aria-hidden': 'true' }, el('span', {}, '0'), el('span', {}, `${maximum} items`)));
+  for (const row of values) {
+    const plot = svg('svg', { viewBox: '0 0 100 12', preserveAspectRatio: 'none', 'aria-hidden': 'true', class: 'row-plot' },
+      svg('rect', { x: 0, y: 0, width: 100, height: 12, rx: 4, class: 'chart-track' }),
+      svg('path', { d: horizontalBar(row.count / maximum * 100), class: 'chart-bar' }));
+    const target = el('button', { type: 'button', class: 'chart-row', id: `chart-${id}-${encodeURIComponent(row.status)}`, 'data-status': row.status, 'data-count': row.count },
+      el('span', { class: 'chart-row-label' }, row.label), plot, el('span', { class: 'chart-count' }, row.count));
+    panel.append(chartTarget(target, panel, row.count, `${title.toLowerCase()}: ${row.label.toLowerCase()}`, () => {
+      navigate(stage === 'TST' ? 'verification' : 'plan', { stage: stage === 'TST' ? '' : stage, status: row.status });
+      main.focus({ preventScroll: true });
+    }));
+  }
+  panel.append(el('p', { class: 'chart-note' }, `${rows.length} current items; ${all.length - rows.length} retired excluded.`), chartTable(id, title, values, 'Status'));
+  return panel;
+}
+function horizontalBar(width) {
+  const radius = Math.min(4, width / 2);
+  return width > 0 ? `M0 0 H${width - radius} Q${width} 0 ${width} ${radius} V${12 - radius} Q${width} 12 ${width - radius} 12 H0 Z` : '';
+}
+function completionRows() {
+  const counts = new Map();
+  let undated = 0;
+  for (const entry of collection('entries')) {
+    if (entry.status !== 'verified') continue;
+    const day = entry.date;
+    const parsed = typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T12:00:00Z`) : null;
+    if (!parsed || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== day) { undated++; continue; }
+    counts.set(day, (counts.get(day) || 0) + 1);
+  }
+  return { rows: [...counts].sort(([a], [b]) => a.localeCompare(b)).map(([date, count]) => ({ date, count, label: time(date) })), undated };
+}
+function completionsChart() {
+  const panel = chartPanel('completions', 'Recorded completions', 'Verified changelog entries by recorded date, not individual tasks or a release burndown.');
+  if (!sourceOK('changelog.yaml')) {
+    panel.append(el('p', { class: 'notice' }, 'Changelog unavailable. Historical counts are unknown.'));
+    return panel;
+  }
+  const { rows, undated } = completionRows();
+  const action = row => () => { navigate('records', { record: 'history', recordDate: row.date, status: 'verified' }); main.focus({ preventScroll: true }); };
+  if (!rows.length) panel.append(el('p', { class: 'chart-empty' }, 'No dated, verified entries recorded.'));
+  else if (rows.length === 1) {
+    const row = rows[0];
+    panel.append(chartTarget(el('button', { type: 'button', class: 'single-date date-mark', 'data-date': row.date, 'data-count': row.count, id: `chart-date-${row.date}` },
+      el('strong', {}, row.count), el('span', {}, `verified ${row.count === 1 ? 'entry' : 'entries'}`), el('span', {}, row.label)), panel, row.count, `verified entries on ${row.label}`, action(row)));
+  } else {
+    const maximum = Math.max(...rows.map(row => row.count));
+    const width = Math.max(260, rows.length * 48 + 40), baseline = 138, top = 25, step = (width - 40) / rows.length;
+    const plot = svg('svg', { width, height: 174, viewBox: `0 0 ${width} 174`, class: 'date-plot', role: 'group', 'aria-label': 'Verified changelog entries by date' },
+      svg('line', { x1: 30, x2: width - 5, y1: baseline, y2: baseline, class: 'chart-axis' }),
+      svg('line', { x1: 30, x2: width - 5, y1: top, y2: top, class: 'chart-axis' }),
+      svg('text', { x: 23, y: baseline + 4, 'text-anchor': 'end', class: 'chart-label' }, '0'),
+      svg('text', { x: 23, y: top + 4, 'text-anchor': 'end', class: 'chart-label' }, maximum));
+    rows.forEach((row, index) => {
+      const x = 30 + step * index + step / 2, height = row.count / maximum * (baseline - top), y = baseline - height;
+      const radius = Math.min(4, height / 2);
+      const bar = svg('path', { d: `M${x - 9} ${baseline} V${y + radius} Q${x - 9} ${y} ${x - 9 + radius} ${y} H${x + 9 - radius} Q${x + 9} ${y} ${x + 9} ${y + radius} V${baseline} Z`, class: 'chart-bar' });
+      const label = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }).format(new Date(`${row.date}T12:00:00Z`));
+      const group = svg('g', { tabindex: 0, role: 'button', class: 'chart-mark date-mark', id: `chart-date-${row.date}`, 'data-date': row.date, 'data-count': row.count },
+        svg('rect', { x: x - step / 2 + 2, y: 0, width: step - 4, height: 174, class: 'chart-hit' }), bar,
+        svg('text', { x, y: 160, 'text-anchor': 'middle', class: 'chart-label' }, label));
+      if (row.count === maximum || index === rows.length - 1) group.append(svg('text', { x, y: y - 8, 'text-anchor': 'middle', class: 'chart-label' }, row.count));
+      plot.append(chartTarget(group, panel, row.count, `verified entries on ${row.label}`, action(row)));
+    });
+    panel.append(el('div', { class: 'date-scroll', tabindex: 0, 'aria-label': 'Completion chart; scroll horizontally for all recorded dates' }, plot));
+  }
+  if (undated) panel.append(el('p', { class: 'chart-note' }, `${undated} verified ${undated === 1 ? 'entry has' : 'entries have'} no valid date and ${undated === 1 ? 'is' : 'are'} not plotted.`));
+  if (rows.length) panel.append(el('p', { class: 'chart-note' }, `${time(rows[0].date)} to ${time(rows.at(-1).date)}. Only recorded dates are shown.`));
+  panel.append(chartTable('completions', 'Verified changelog entries by recorded date', rows, 'Recorded date'));
+  return panel;
+}
+function liveCharts() {
+  const patterns = svg('svg', { width: 0, height: 0, class: 'chart-definitions', 'aria-hidden': 'true' },
+    svg('defs', {}, svg('pattern', { id: 'chart-hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+      svg('line', { x1: 0, x2: 0, y1: 0, y2: 6, class: 'chart-hatch' }))));
+  return el('div', { class: 'live-charts', 'aria-label': 'Live progress charts' }, patterns,
+    statusChart('IMP', 'delivery', 'Delivery status'), statusChart('TST', 'tests', 'Acceptance tests'), completionsChart());
+}
 function overview() {
   const delivery = active(planned('IMP'));
   const tests = active(planned('TST'));
@@ -192,6 +339,7 @@ function overview() {
     metric('Acceptance tests verified', countOrUnknown('PRD/implementation.yaml', `${tests.filter(row => row.status === 'verified').length} / ${tests.length}`), 'Recorded evidence, not a fresh test run'),
     metric('Active commitments', countOrUnknown('memory.yaml', tasks.filter(row => row.status !== 'verified').length), 'From the current task record'),
     metric('Completed work entries', countOrUnknown('changelog.yaml', collection('entries').filter(row => row.status === 'verified').length), 'Verified entries in the changelog')));
+  main.append(liveCharts());
   const plan = el('section', {}, heading('From intent to evidence', gotoButton('plan', 'Explore the plan')), el('div', { class: 'stage-list' },
     Object.entries(stages).map(([stage, label]) => {
       const rows = planned(stage);
@@ -275,7 +423,7 @@ function documentsView() {
 function recordsView() {
   const kinds = { history: 'Completed work', decisions: 'Decisions', patterns: 'Lessons', context: 'Project context' };
   main.append(el('div', { class: 'chips', 'aria-label': 'Record collection' }, Object.entries(kinds).map(([key, label]) =>
-    el('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.record === key), onclick: () => { state.record = key; state.query = ''; state.status = ''; persist(); render(); } }, label))));
+    el('button', { class: 'chip', type: 'button', 'aria-pressed': String(state.record === key), onclick: () => { state.record = key; state.query = ''; state.status = ''; state.recordDate = ''; persist(); render(); } }, label))));
   const source = { history: 'changelog.yaml', decisions: 'decisions.yaml', patterns: 'patterns.yaml', context: 'memory.yaml' }[state.record];
   if (state.record === 'context') {
     main.append(toolbar());
@@ -285,7 +433,12 @@ function recordsView() {
   }
   const rows = collection(state.record === 'history' ? 'entries' : state.record);
   main.append(toolbar([], rows));
-  const filtered = rows.map((row, index) => ({ row, index })).filter(({ row }) => matches(row) && statusMatches(row));
+  if (state.record === 'history' && state.recordDate) {
+    main.append(el('p', { class: 'notice date-filter' }, `Recorded on ${time(state.recordDate)}. `,
+      el('button', { type: 'button', class: 'text-button', onclick: () => { state.recordDate = ''; persist(); render(); } }, 'Clear date filter')));
+  }
+  const filtered = rows.map((row, index) => ({ row, index })).filter(({ row }) => matches(row) && statusMatches(row)
+    && (state.record !== 'history' || !state.recordDate || row.date === state.recordDate));
   if (state.record === 'history') filtered.sort((a, b) => String(b.row.date).localeCompare(String(a.row.date)) || b.index - a.index);
   main.append(el('p', { class: 'record-meta' }, `${filtered.length} of ${rows.length} records`));
   main.append(filtered.length ? el('div', { class: 'item-list' }, filtered.map(({ row, index }) => genericRow(row,
@@ -318,7 +471,7 @@ function render() {
 }
 function navigate(tab, fields = {}) {
   if (!titles[tab]) return;
-  Object.assign(state, { tab, query: '', status: '', stage: '', folder: '' }, fields);
+  Object.assign(state, { tab, query: '', status: '', stage: '', folder: '', recordDate: '' }, fields);
   persist();
   history.replaceState(null, '', `#${tab}`);
   render();
@@ -471,3 +624,4 @@ if (titles[initialTab]) state.tab = initialTab;
 refresh();
 setInterval(() => { if (!document.hidden) refresh(); }, 3000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+});
