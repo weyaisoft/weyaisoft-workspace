@@ -288,6 +288,19 @@ test('a built-in hovered wheel preview or sequence belongs to its hovered capsul
   expect(input().raised[1]).toMatchObject({ capsule: 'b', target: act_('help') })
 })
 
+test('a built-in hovered wheel preview is cancelled when pointer movement changes its capsule', () => {
+  const { at } = draw(image(capsule('a'), capsule('b'),
+    keymap('keymaps.default', { trigger: { kind: 'hold_wheel', hold: ['ctrl', 'alt'], preview: true }, target: act_('switch_layout'), scope: 'hovered' })))
+  const release = () => fireEvent.keyUp(document.body, { key: 'Alt', ctrlKey: true })
+  fireEvent.pointerOver(at('a'))
+  fireEvent.wheel(at('a'), { deltaY: 100, ctrlKey: true, altKey: true })
+  expect(input().preview).toMatchObject({ capsule: 'a', steps: 1 })
+  fireEvent.pointerMove(at('b'))
+  expect(input().preview).toBeUndefined()
+  release()
+  expect(input().raised).toEqual([])
+})
+
 test.each(['focused', 'hovered'])('a %s wheel preview stays active while the pointer moves within its using capsule', scope => {
   const frame = own(capsule('frame', 'frame'), 'interaction.keymap', 'keys.frame')
   const { at } = draw(image(frame, capsule('inner', 'text', 'frame', 'children'), capsule('other'),
