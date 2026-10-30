@@ -8,7 +8,7 @@ Commands run from the repository root unless noted:
 - `npm test -- --bail 1` in `app/` passed 185 tests; 2 capture tests were skipped.
 - `node screen-check.mjs --faults cas-image.json demo-image.json` in `app/` exited 0: both images passed at 1440 and 375 px and the injected faults were caught.
 - `node capsuleer-schemas/validate.mjs` exited 0: 22 schemas, 54 valid examples together and the expected refused examples passed.
-- `cargo run --offline -p capsule-compiler --bin capc -- emit --output temp/imp-0014-cas.json` with all sorted `packages/cas/frame/*.json` files exited 0. Comparing parsed JSON with `app/cas-image.json` found them equal; the files were not byte-identical. The screen check used the committed image.
+- `cargo run --offline -p capsule-compiler --bin capc -- emit --output temp/imp-0014-cas.json` with all sorted `packages/cas/frame/*.json` files exited 0. The original Windows comparison found equal parsed JSON but different bytes because of checkout line endings. QA re-emitted the same 23 sorted frame files and found the result byte-identical to `app/cas-image.json` (both SHA-256 hashes began `05fed3a3`). The screen check used the committed image.
 
 “Met” is limited to the cited evidence. “Partly met” records the missing part of a wider claim; an example existing alone is not proof of behavior.
 
