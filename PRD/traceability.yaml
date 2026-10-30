@@ -85304,7 +85304,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
       image is.
-  reviewed_sha256: 7f00ed012366b3233927922026e0b6efa7cc3ffce79b38f953d7d7541d4ea5e3
+  reviewed_sha256: 8801f49e8058050e2ecce6b3210fa54aa3153ed30cb7aec71abbb36275d6da53
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline

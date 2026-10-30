@@ -314,16 +314,18 @@ class CasImageTicketCheckTests(unittest.TestCase):
 
     def test_a_draft_changing_the_cas_frame_must_name_the_cas_image(self):
         import ticket_check
+        from test_ticket_check import FakeGit
 
         def draft(scope):
             return (f"CAS: a frame change\n\nGoal: a change.\nPlanning IDs: BRN-0007\nDone when: 1. It works.\n"
                     f"Scope: {scope}\nTests: python -B -m unittest\n")
-        stale = [f["message"] for f in ticket_check.check(draft("packages/cas/frame/app.json, packages/cas/manual.md."),
-                                                          impact=lambda _: []) if f["kind"] == "stale"]
-        self.assertTrue(any("app/cas-image.json" in m for m in stale), stale)
-        clean = ticket_check.check(draft("packages/cas/frame/app.json, packages/cas/manual.md, app/cas-image.json."),
-                                   impact=lambda _: [])
-        self.assertFalse(any("app/cas-image.json" in f["message"] for f in clean), clean)
+        with patch.object(ticket_check, "run_git", side_effect=AssertionError("live Git must not be used")):
+            stale = [f["message"] for f in ticket_check.check(draft("packages/cas/frame/app.json, packages/cas/manual.md."),
+                                                              impact=lambda _: [], git=FakeGit()) if f["kind"] == "stale"]
+            self.assertTrue(any("app/cas-image.json" in m for m in stale), stale)
+            clean = ticket_check.check(draft("packages/cas/frame/app.json, packages/cas/manual.md, app/cas-image.json."),
+                                       impact=lambda _: [], git=FakeGit())
+            self.assertFalse(any("app/cas-image.json" in f["message"] for f in clean), clean)
 
 
 if __name__ == "__main__":
