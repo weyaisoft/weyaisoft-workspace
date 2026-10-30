@@ -66,6 +66,24 @@ interchat:
       checks: true
       host: linux-host
       brief: Capsuleer QA. Before every turn, read .agents/skills/capsuleer-qa/SKILL.md in your checkout and follow it.
+    - name: cap-qa-2
+      role: qa, reviewer
+      model: claude-opus-5-5
+      effort: high
+      fallback: gpt-6.1-sol high
+      sandbox: worktree
+      checks: true
+      host: linux-host
+      note: Added 2026-10-30 21:51 (workers revision 1067) at owner's request so a second QA could run. Same charter as cap-qa.
+    - name: cap-qa-3
+      role: qa, reviewer
+      model: claude-opus-5-5
+      effort: high
+      fallback: gpt-6.1-sol high
+      sandbox: worktree
+      checks: true
+      host: linux-host
+      note: Added by the lead on 2026-10-30 (revision 1075, team seat admin #2564) so 1271 had a sign-off seat that never touched it. A never-run seat reads busy to delegation until its first turn (InterChat #2610).
     - name: cap-fast
       role: developer
       model: gpt-6.1-terra
@@ -86,7 +104,7 @@ interchat:
   claude_seats: Claude seats run hosted on linux-host with a sandboxed shell and run their own checks (cap-dev-2 since workers revision 203; cap-qa likewise).
   merge_suite: validate_traceability.py only, run by ticket merge on the merged tree (InterChat rules revision 1006, as recorded on 2026-10-30; not rechecked since). The full suites run on GitHub after each push to main (changelog ci_pr_quick_gates).
   seat_network: Since 2026-10-30 01:00 GMT, at owner's request, seats have network access (InterChat Lobby 6282, 6288) - Codex seats in implement and check turns, Claude seats WebFetch and WebSearch, hosted sandboxes allow every domain. Seats can fetch pinned dependencies themselves. Host access (Fork servers, linux-host bookings, live probes) stays the lead's. InterChat ticket 2078 adds a logged broker for pinned packages and read-only PR status.
-  ticket_pause: owner paused new tickets at about 19:30 GMT on 2026-10-30 - finish and merge everything in flight, open nothing new. github-review is parked. At 21:45 GMT still in flight - 1268, 1271 and 1278; 1303 waits for 1268. Everything else from the pause list is merged (changelog tickets_2026_10_30_evening_merges). Hold a merge that overlaps another ticket's running check until InterChat 2568 (finished verdicts kept) is deployed. Tell owner when all are merged; he then restarts the PC.
+  ticket_pause: owner paused new tickets at about 19:30 GMT on 2026-10-30 - finish and merge everything in flight, open nothing new. At 22:55 GMT two remain. 1268 (state machines) is signed off by cap-qa-2 but conflicts with main on GitHub (PRD/traceability.yaml only), so merge round 8 (task 1503) is with a developer seat. 1271 (union and ranges branches) passed QA at 124010c but conflicts with main after 1278. cap-qa-3 was told to fail its sign-off (task 1502) with 'no code fault, merge main first', so a merge round follows. The lead can't sign off either ticket, because it did merge rounds on both; cap-qa-3 has never touched 1268, so it can sign off 1268; for 1271, try ticket_delegate_signoff, and add a fresh seat if every one is refused. Before a sign-off, check the PR merges the way GitHub does (git -c merge.tracemap.driver=false merge-tree origin/main HEAD). After both merge, owner restarts the PC, then the lead works through PRD/implementation.yaml and the audits' Still open lists into tickets (read that plan back to him first).
   gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-27, booking released at 02:49 GMT). Nothing else books a card.
 context:
   - id: method_source

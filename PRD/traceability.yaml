@@ -78557,8 +78557,8 @@ files:
     effects. Round 2 covers successful and failing lazy calls, cached success and failure rereads, input-admission
     failures in both evaluators, and successful program use exits. Ticket 1278 expects cases 0, 2, 14
     and 15 to pass with their recordings, and runs case_2's compensation regressions with its recording
-    and stub timestamps removed. Its merge with ticket 1276 keeps review_4, which has no recording,
-    refused at its wait.
+    and stub timestamps removed. Its merge with ticket 1276 keeps review_4, which has no recording, refused
+    at its wait.
   references:
   - id: BRN-0017
     reviewed_revision: 2
@@ -83320,7 +83320,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 16d5d0e74c83230bbe1b8d3807c8d6cf277076e981c16a39ca6e2ed69ec3cf18
+  reviewed_sha256: 0a8407fd4e7b4cc4495bb909e63e4e3272332eaeaa5ea248bb40b4f855a2eaea
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
