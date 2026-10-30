@@ -1410,3 +1410,39 @@ entries:
     evidence:
     - docs/dashboard/dashboard.browser.test.mjs
     - docs/dashboard/README.md
+  - date: '2026-10-30'
+    task_id: dashboard_plain_copy
+    status: verified
+    summary: Remove dashboard taglines and use plain labels
+    changes:
+    - Apply unslop and humanizer to the authored UI copy. Remove the page taglines, decorative badge and repeated
+      generic task descriptions; use direct names for planning status, active tasks and changelog entries.
+    - Keep source documents, data, status definitions and factual warnings unchanged. Update the guide and title assertion
+      to match the new labels.
+    verification:
+    - node docs/dashboard/dashboard.browser.test.mjs passed 174 assertions, including the new wording checks and existing
+      theme, chart, document-reader and 320 px layout checks.
+    - Unslop preservation, phrase and silhouette checks reported no findings. The short-label, repetition and large-deletion
+      diagnostics were reviewed against the UI context and requested removal of filler; the source diff preserves
+      factual content.
+    evidence:
+    - docs/dashboard/dashboard.browser.test.mjs
+    - scripts/tests/test_docs_dashboard.py
+  - date: '2026-10-30'
+    task_id: dashboard_heading_help
+    status: verified
+    summary: Move dashboard explanations into question-mark help beside headings
+    changes:
+    - Move chart, count, release and page explanations into compact heading-help buttons. Keep errors, missing data,
+      undated entries and active filters visible; leave source-document content unchanged.
+    - Support hover, keyboard focus and click/tap pinning, Escape and outside-click dismissal, viewport-aware placement
+      and help above the source-reader dialog. Preserve open help across source refresh.
+    verification:
+    - node docs/dashboard/dashboard.browser.test.mjs passed 327 assertions, including heading-help behaviour in both
+      themes at desktop and 320 px, touch input, refresh preservation and reader-modal layering.
+    - python -m unittest scripts.tests.test_docs_dashboard -f passed after the tooltip changes (11 tests, one native-symlink
+      test skipped on Windows). The full Python suite passed during the copy correction; subsequent changes are confined
+      to the frontend and its browser checks.
+    evidence:
+    - docs/dashboard/dashboard.browser.test.mjs
+    - scripts/tests/test_docs_dashboard.py
