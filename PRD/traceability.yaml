@@ -74768,7 +74768,8 @@ files:
     direct inputs through shared ownership-aware reads; returns, calls, pending writes and effect requests
     retain their admitted owners without binding-specific exemptions. Ticket 1276 runs timer_start and
     timer_cancel steps by evaluating the named timer rule with a start or stop signal, through its own
-    op and state.
+    op and state. Round 2 reads the timer's other inputs through ordinary snapshot admission and caches
+    the actual timer result, including input, byte-budget and op failures, for recovery rereads.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74929,7 +74930,8 @@ files:
       repeating state changes or emits. Existing set, script-call and loop invalidation clears both successful
       and failed results. Ticket 1276 adds drive_timer, which evaluates a timer_start's or timer_cancel's
       timer with a start or stop signal, takes its error as the step's, and stops the timer rereading
-      a timer_start's started from an earlier run.
+      a timer_start's started from an earlier run. Round 2 retains other wired and bound timer inputs,
+      preserving stop/reset priority, and caches the same success or failure returned to the command.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -74973,7 +74975,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 038dd8cb1ef101b58af9030f0151c8b7d438029b4d4d9e9e22d1d254ef8f9fcb
+  reviewed_sha256: 6614a9a2b81d6b6f41bcab9454f072942c02a6dc56d78f79d11b0afad1eb266a
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -75389,6 +75391,8 @@ files:
   mode: inline
   reason: Ticket 1276 - acceptance tests for timer_start and timer_cancel steps driving their script's
     timer on the recorded clock, the timer's errors through catch, and the corpus lifetimes.run script.
+    Round 2 retains the spec and adds budget/overflow recovery rereads, wired stop/reset priority, cancellation
+    input errors, and admission failures before timer evaluation.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -75525,8 +75529,9 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1276 checks timers due one duration after a start, cancelled timers never due,
       restarts after a cancel, a second start on a running repeating timer, and lifetimes.run past its
-      timer_start.
-  reviewed_sha256: bec5adedca269b7166f871417108c1c2720567fbe64d9f8ddca1ae6d7798745c
+      timer_start. Round 2 checks task-1294-finding-1 and task-1294-finding-2 with recovery rereads that
+      retain failures, wired stop/reset priority, and bound/admission errors for both timer commands.
+  reviewed_sha256: 04e6c43ffc4c42338df10ae416e716857405a0a7f45bcfb5ce46479fc32ce398
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline

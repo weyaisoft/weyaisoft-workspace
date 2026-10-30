@@ -514,10 +514,16 @@ impl Session<'_> {
     /// A step's or value's inputs: what its wires bring (from the script's interface, a step's outputs or a value
     /// worked out for it), else its binding, as a program node's are read.
     fn ins(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<crate::ReadInputs, Stop> {
+        self.ins_except(f,id,None,w)
+    }
+
+    /// A command supplies the replaced port itself; every other input follows the ordinary snapshot and
+    /// admission path, including stateful wires and bindings.
+    fn ins_except(&mut self, f: &mut Frame, id: &str, replaced: Option<&str>, w: &mut Walk) -> Result<crate::ReadInputs, Stop> {
         let image = self.image;
         let c = &image.capsules[id];
         let mut read = crate::ReadInputs::default();
-        for port in c.ports.iter().filter(|p| p.input) {
+        for port in c.ports.iter().filter(|p| p.input && Some(p.name.as_str()) != replaced) {
             let mut values = vec![];
             for wire in image.scripts[&f.script].wires.iter().filter(|x| x.to.0 == id && x.to.1 == port.name) {
                 // A timer_start gives its started signal to its own timer when it runs (drive_timer); read again from
@@ -627,18 +633,22 @@ impl Session<'_> {
         if !image.scripts[&f.script].members.iter().any(|m| m == timer) || image.capsules[timer].op["name"] != "timer" {
             return Err(fail(REFUSED, format!("{id} names {timer}, which is not a timer rule in {}", f.script)));
         }
-        let read = crate::ReadInputs { values: Ins::from([(input.to_string(), vec![Runtime::Known(Value::Signal)])]), ..Default::default() };
-        w.stats.nodes += 1;
-        let (outs, failure) = self.node(timer, &read, &f.interface, &mut f.interface_bytes, w.inputs, &f.path, &mut w.stack, &mut w.stats, &mut w.emits);
-        // The timer reads a timer_start's output, so its readers work out again from this evaluation.
+        let result = (|| {
+            let mut read = self.ins_except(f,timer,Some(input),w)?;
+            read.values.insert(input.into(),vec![Runtime::Known(Value::Signal)]);
+            w.stats.nodes += 1;
+            let (outs, failure) = self.node(timer, &read, &f.interface, &mut f.interface_bytes, w.inputs, &f.path, &mut w.stack, &mut w.stats, &mut w.emits);
+            let error = outs.values().find_map(|r| match r { Runtime::Error { code, reason } => Some((code.clone(), reason.clone())), _ => None });
+            f.values.extend(outs.into_iter().map(|(port, r)| ((timer.to_string(), port), r)));
+            match failure.or(error) {
+                Some((code, reason)) => Err(Stop::Fail(code, reason)),
+                None => Ok(()),
+            }
+        })();
+        // Invalidate readers even when input admission failed, and preserve that failure for every reread.
         self.forget(f);
-        let error = outs.values().find_map(|r| match r { Runtime::Error { code, reason } => Some((code.clone(), reason.clone())), _ => None });
-        f.values.extend(outs.into_iter().map(|(port, r)| ((timer.to_string(), port), r)));
-        f.worked.insert(timer.to_string(), Ok(()));
-        match failure.or(error) {
-            Some((code, reason)) => Err(Stop::Fail(code, reason)),
-            None => Ok(()),
-        }
+        f.worked.insert(timer.to_string(), result.clone());
+        result
     }
 
     /// Forgets every worked-out value that reads a step's outputs, directly or through other values, so a loop's next

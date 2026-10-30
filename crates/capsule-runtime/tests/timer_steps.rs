@@ -174,3 +174,151 @@ fn the_corpus_lifetimes_run_script_runs_past_its_timer_start() {
         "{:?} {:?}", run.steps, run.failure);
     assert!(!matches!(&run.failure, Some(Runtime::Error { reason, .. }) if reason.contains("timer_start")), "{:?}", run.failure);
 }
+
+// Review task-1294-finding-1: recovery rereads must raise the same timer failure, without treating its
+// cached error-valued due port as a successful evaluation.
+fn recovery_timer(command: &str, duration_ms: u64, repeat: bool) -> Image {
+    let mut docs = compiler_support::base();
+    let step = if command == "timer_start" { START } else { CANCEL };
+    let mut script = probe(&docs,"script",SCRIPT,json!({"name":"script","max_effects":0}));
+    script["ports"] = json!([{"name":"due","direction":"out","value_type":{"kind":"signal"}}]);
+    script["flow"] = json!([edge(GO,"next",step),edge(step,"next",END),edge(step,"catch",RECOVER)]);
+    let wires = vec![
+        json!({"from":{"capsule":TIMER,"port":"due"},"to":{"capsule":END,"port":"due"}}),
+        json!({"from":{"capsule":TIMER,"port":"due"},"to":{"capsule":RECOVER,"port":"due"}}),
+        json!({"from":{"capsule":START,"port":"started"},"to":{"capsule":TIMER,"port":"start"}})];
+    if command == "timer_cancel" {
+        // The compiler requires cancellation to follow a successful start in this same flow.
+        script["flow"][0]["to"] = json!(START);
+        script["flow"].as_array_mut().unwrap().push(edge(START,"next",CANCEL));
+        let start = probe(&docs,"step",START,json!({"name":"timer_start","timer":TIMER}));
+        docs.push((START.into(),start));
+    }
+    script["wires"] = json!(wires);
+    let mut timer = probe(&docs,"rule",TIMER,json!({"name":"timer","duration_ms":duration_ms,"repeat":repeat}));
+    timer["bindings"] = json!([binding("reset")]);
+    let caps = [script,timer,
+        probe(&docs,"step",GO,json!({"name":"trigger","on":"call"})),
+        probe(&docs,"step",step,json!({"name":command,"timer":TIMER})),
+        probe(&docs,"step",END,json!({"name":"return"})),
+        probe(&docs,"step",RECOVER,json!({"name":"return"}))];
+    docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+    compiled(&docs)
+}
+
+#[test]
+fn a_catch_rereading_a_budget_rejected_timer_keeps_the_failure() {
+    let image = recovery_timer("timer_start",100,true);
+    for (setting,code) in [("logic.value_bytes","value_size"),("logic.memory_bytes","memory_budget")] {
+        let mut session = Session::new(&image,"en-GB");
+        let warm = session.run(SCRIPT,GO,&Inputs::new().at(AT)).unwrap();
+        assert_eq!(warm.failure,None);
+        let inputs = Inputs::new().at(AT + 100).stored("override",SCRIPT,setting,json!(14));
+        let run = session.run(SCRIPT,GO,&inputs).unwrap();
+        assert_eq!(run.steps,[GO,START,RECOVER].map(String::from));
+        assert!(matches!(&run.failure,Some(Runtime::Error { code: actual,.. }) if actual == code),"{setting}: {:?}",run.failure);
+        assert_eq!(run.value(START,"error_code"),Some(&Runtime::Known(Value::Text(code.into()))));
+    }
+}
+
+#[test]
+fn a_catch_rereading_an_overflowing_timer_keeps_the_failure() {
+    let image = recovery_timer("timer_start",9_007_199_254_740_991,false);
+    let run = Session::new(&image,"en-GB").run(SCRIPT,GO,&Inputs::new().at(AT)).unwrap();
+    assert_eq!(run.steps,[GO,START,RECOVER].map(String::from));
+    assert!(matches!(&run.failure,Some(Runtime::Error { code,.. }) if code == "overflow"),"{:?}",run.failure);
+}
+
+// Review task-1294-finding-2: start/stop commands preserve the timer op's other inputs and priorities.
+fn with_wired_controls(repeat: bool) -> Image {
+    // Extend the source fixture without altering the spec's compiled image or its assertions.
+    let mut docs = compiler_support::base();
+    let mut script = probe(&docs,"script",SCRIPT,json!({"name":"script","max_effects":0}));
+    script["ports"] = json!([
+        {"name":"stop","direction":"in","value_type":{"kind":"signal"}},
+        {"name":"reset","direction":"in","value_type":{"kind":"signal"}},
+        {"name":"due","direction":"out","value_type":{"kind":"signal"}}]);
+    script["flow"] = json!([edge(GO,"next",PICK),edge(PICK,"then",START),edge(PICK,"else",END),
+        edge(START,"next",AGAIN),edge(AGAIN,"then",CANCEL),edge(AGAIN,"else",END),edge(CANCEL,"next",END)]);
+    script["wires"] = json!([
+        {"from":{"capsule":START,"port":"started"},"to":{"capsule":TIMER,"port":"start"}},
+        {"from":{"capsule":SCRIPT,"port":"stop"},"to":{"capsule":TIMER,"port":"stop"}},
+        {"from":{"capsule":SCRIPT,"port":"reset"},"to":{"capsule":TIMER,"port":"reset"}},
+        {"from":{"capsule":TIMER,"port":"due"},"to":{"capsule":END,"port":"due"}}]);
+    let mut pick = probe(&docs,"step",PICK,json!({"name":"branch"}));
+    pick["bindings"] = json!([binding("when")]);
+    let mut again = probe(&docs,"step",AGAIN,json!({"name":"branch"}));
+    again["bindings"] = json!([binding("when")]);
+    let caps = [script,pick,again,
+        probe(&docs,"step",GO,json!({"name":"trigger","on":"call"})),
+        probe(&docs,"step",START,json!({"name":"timer_start","timer":TIMER})),
+        probe(&docs,"step",CANCEL,json!({"name":"timer_cancel","timer":TIMER})),
+        probe(&docs,"step",END,json!({"name":"return"})),
+        probe(&docs,"rule",TIMER,json!({"name":"timer","duration_ms":100,"repeat":repeat}))];
+    docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+    compiled(&docs)
+}
+
+fn control(session: &mut Session, offset: i64, port: &str, cancel: bool) -> ScriptRun {
+    let inputs = Inputs::new().at(AT + offset).json(PICK,"when",json!(true)).json(AGAIN,"when",json!(cancel))
+        .value(SCRIPT,port,Runtime::Known(Value::Signal));
+    let run = session.run(SCRIPT,GO,&inputs).unwrap();
+    assert_eq!(run.failure,None,"{:?}",run.failure);
+    run
+}
+
+#[test]
+fn a_wired_stop_wins_over_the_start_step_even_when_the_timer_is_due() {
+    for repeat in [false,true] {
+        let image = with_wired_controls(repeat);
+        let mut session = Session::new(&image,"en-GB");
+        assert!(!due(&act(&mut session,0,Act::Start)));
+        assert!(!due(&control(&mut session,100,"stop",false)));
+        assert!(!due(&act(&mut session,200,Act::Look)));
+        assert!(!due(&act(&mut session,1000,Act::Look)));
+    }
+}
+
+#[test]
+fn a_wired_reset_beside_start_resets_a_running_timer_and_cancel_still_wins() {
+    for repeat in [false,true] {
+        let image = with_wired_controls(repeat);
+        let mut session = Session::new(&image,"en-GB");
+        assert!(!due(&act(&mut session,0,Act::Start)));
+        assert!(!due(&control(&mut session,50,"reset",false)));
+        assert!(!due(&act(&mut session,100,Act::Look)));
+        assert!(!due(&act(&mut session,149,Act::Look)));
+        assert!(due(&act(&mut session,150,Act::Look)));
+        assert!(!due(&control(&mut session,170,"reset",true)));
+        assert!(!due(&act(&mut session,270,Act::Look)));
+    }
+}
+
+#[test]
+fn cancel_reads_bound_input_errors_and_recovery_rereads_keep_them() {
+    let image = recovery_timer("timer_cancel",100,true);
+    // The start command replaces this input; cancellation must read it as another timer input.
+    let inputs = Inputs::new().at(AT).value(TIMER,"start",Runtime::Error { code:"refused".into(),reason:"recorded start failure".into() });
+    let run = Session::new(&image,"en-GB").run(SCRIPT,GO,&inputs).unwrap();
+    assert_eq!(run.steps,[GO,START,CANCEL,RECOVER].map(String::from));
+    assert!(matches!(&run.failure,Some(Runtime::Error { code,reason }) if code == "refused" && reason == "recorded start failure"),"{:?}",run.failure);
+}
+
+#[test]
+fn input_admission_failures_are_cached_before_evaluating_the_timer() {
+    for (command,input,setting,limit,code) in [
+        ("timer_start","reset","logic.value_bytes",14,"value_size"),
+        ("timer_start","reset","logic.memory_bytes",14,"memory_budget"),
+        // The successful start retains 15 bytes; cancel's separate start-input snapshot would add 15.
+        ("timer_cancel","start","logic.memory_bytes",25,"memory_budget"),
+    ] {
+        let image = recovery_timer(command,100,true);
+        let inputs = Inputs::new().at(AT).value(TIMER,input,Runtime::Known(Value::Signal))
+            .stored("override",SCRIPT,setting,json!(limit));
+        let run = Session::new(&image,"en-GB").run(SCRIPT,GO,&inputs).unwrap();
+        let steps: &[&str] = if command == "timer_start" { &[GO,START,RECOVER] } else { &[GO,START,CANCEL,RECOVER] };
+        assert_eq!(run.steps,steps.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        assert!(matches!(&run.failure,Some(Runtime::Error { code: actual,.. }) if actual == code),"{command} {setting}: {:?}",run.failure);
+        if command == "timer_start" { assert_eq!(run.value(TIMER,"due"),None,"input admission failed before evaluation"); }
+    }
+}
