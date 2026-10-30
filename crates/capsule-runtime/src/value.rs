@@ -13,6 +13,44 @@ pub const PARSE_FAILED: &str = "parse_failed";
 const SCALE: u128 = 1_000_000_000;
 /// 27 whole digits and 9 decimal places, as the Decimal pattern allows.
 const LIMIT: u128 = 1_000_000_000_000_000_000_000_000_000_000_000_000;
+
+/// Length of compact canonical JSON, without allocating an encoded buffer. Object order cannot change its size;
+/// numbers use the image contract's JavaScript spelling (including integral floats, negative zero and exponents).
+pub(crate) fn encoded_len(value: &Value) -> u64 {
+    fn string(s: &str) -> u64 {
+        2 + s.bytes().map(|b| match b {
+            b'"' | b'\\' | 8 | 9 | 10 | 12 | 13 => 2,
+            0..=31 => 6,
+            _ => 1,
+        }).sum::<u64>()
+    }
+    fn number(n: f64) -> u64 {
+        if n == 0.0 { return 1; }
+        let raw = serde_json::to_string(&n.abs()).expect("a value's JSON numbers are finite");
+        let (mantissa, exponent) = raw.split_once('e').map(|(m,e)| (m,e.parse::<i32>().unwrap())).unwrap_or((&raw,0));
+        let point = mantissa.find('.').unwrap_or(mantissa.len()) as i32;
+        let digits = mantissa.replace('.', "");
+        let leading = digits.bytes().take_while(|b| *b == b'0').count();
+        let len = digits[leading..].trim_end_matches('0').len() as i32;
+        let k = point + exponent - leading as i32;
+        let size = if k > 0 && k <= 21 { k.max(len + i32::from(k < len)) }
+            else if k <= 0 && k > -6 { 2 - k + len }
+            else { len + i32::from(len > 1) + 2 + (k - 1).abs().to_string().len() as i32 };
+        size as u64 + u64::from(n < 0.0)
+    }
+    fn json(v: &Json) -> u64 {
+        match v {
+            Json::Null => 4,
+            Json::Bool(b) => if *b { 4 } else { 5 },
+            Json::Number(n) => number(n.as_f64().expect("a value's JSON numbers are finite")),
+            Json::String(s) => string(s),
+            Json::Array(items) => 2 + items.len().saturating_sub(1) as u64 + items.iter().map(json).sum::<u64>(),
+            Json::Object(fields) => 2 + fields.len().saturating_sub(1) as u64
+                + fields.iter().map(|(k,v)| string(k) + 1 + json(v)).sum::<u64>(),
+        }
+    }
+    json(&value.to_json())
+}
 /// JSON integers are JavaScript numbers; beyond this they stop being exact.
 pub(crate) const MAX_SAFE: i64 = 9_007_199_254_740_991;
 

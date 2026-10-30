@@ -74720,9 +74720,15 @@ files:
     2 accepts recorded package events named by event-trigger refs, with alerts.alert as the regression.
     Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails, marks undo
     requests and preserves the terminal failure. Shared frame budgets bound forward effects and undos.
-    Ticket 1152 admits steps against the shared chain budget, halts exhaustion without extra cleanup steps,
-    and queues committed-write notifications. Round 4 makes chain exhaustion fatal after script rule evaluation
-    and at the frame boundary, including a successful flow return.
+    Ticket 1156 enforces byte limits on script values, waits, returns, pending writes and effect requests;
+    catch, finally and compensation keep ordinary coded failures and retained-value ownership. Ticket
+    1156 round 2 charges unowned callee arguments, shares existing producer charges through calls and
+    undo snapshots, and defers catch diagnostic charges until data reads. Ticket 1152 admits steps against
+    the shared chain budget, halts exhaustion without extra cleanup steps, and queues committed-write
+    notifications. Round 4 makes chain exhaustion fatal after script rule evaluation and at the frame
+    boundary, including a successful flow return. Ticket 1156 round 4 admits wired, context-bound and
+    direct inputs through shared ownership-aware reads; returns, calls, pending writes and effect requests
+    retain their admitted owners without binding-specific exemptions.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74830,9 +74836,18 @@ files:
       sets, calls, returns, effects handed to the host and the step and time budgets.
   - id: REQ-0037
     reviewed_revision: 3
-    review_note: Ticket 1152 admits steps against the shared chain budget, halts exhaustion without extra
-      cleanup steps, and queues committed-write notifications. Round 4 prevents a successful flow return
-      from masking exhaustion or committing shared writes.
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets. Ticket 1156 enforces
+      byte limits on script values, waits, returns, pending writes and effect requests; catch, finally
+      and compensation keep ordinary coded failures and retained-value ownership. Ticket 1156 round 2
+      charges unowned callee arguments, shares existing producer charges through calls and undo snapshots,
+      and defers catch diagnostic charges until data reads. Ticket 1152 admits steps against the shared
+      chain budget, halts exhaustion without extra cleanup steps, and queues committed-write notifications.
+      Round 3 times emits and committed writes by the run's clock after waits and effect completions.
+      Round 4 propagates chain exhaustion from error-valued rule outputs and successful flow returns.
+      Ticket 1156 round 4 admits wired, context-bound and direct inputs through shared ownership-aware
+      reads; returns, calls, pending writes and effect requests retain their admitted owners without binding-specific
+      exemptions.
   - id: REQ-0038
     reviewed_revision: 2
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
@@ -74858,16 +74873,30 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
-      and undos. Ticket 1152 admits steps against the shared chain budget, halts exhaustion without extra
-      cleanup steps, and queues committed-write notifications. Round 3 times emits and committed writes
-      by the run's clock after waits and effect completions. Round 4 propagates chain exhaustion from
-      error-valued rule outputs and successful flow returns.
+      and undos. Ticket 1156 enforces byte limits on script values, waits, returns, pending writes and
+      effect requests; catch, finally and compensation keep ordinary coded failures and retained-value
+      ownership. Ticket 1156 round 2 charges unowned callee arguments, shares existing producer charges
+      through calls and undo snapshots, and defers catch diagnostic charges until data reads. Ticket 1152
+      admits steps against the shared chain budget, halts exhaustion without extra cleanup steps, and
+      queues committed-write notifications. Round 3 times emits and committed writes by the run's clock
+      after waits and effect completions. Round 4 propagates chain exhaustion from error-valued rule outputs
+      and successful flow returns. Ticket 1156 round 4 admits wired, context-bound and direct inputs through
+      shared ownership-aware reads; returns, calls, pending writes and effect requests retain their admitted
+      owners without binding-specific exemptions.
   - id: TST-0022
     reviewed_revision: 4
-    review_note: Ticket 1152 admits steps against the shared chain budget, halts exhaustion without extra
-      cleanup steps, and queues committed-write notifications. Round 3 times emits and committed writes
-      by the run's clock after waits and effect completions. Round 4 propagates chain exhaustion from
-      error-valued rule outputs and successful flow returns.
+    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
+      sets, calls, returns, effects handed to the host and the step and time budgets. Ticket 1156 enforces
+      byte limits on script values, waits, returns, pending writes and effect requests; catch, finally
+      and compensation keep ordinary coded failures and retained-value ownership. Ticket 1156 round 2
+      charges unowned callee arguments, shares existing producer charges through calls and undo snapshots,
+      and defers catch diagnostic charges until data reads. Ticket 1152 admits steps against the shared
+      chain budget, halts exhaustion without extra cleanup steps, and queues committed-write notifications.
+      Round 3 times emits and committed writes by the run's clock after waits and effect completions.
+      Round 4 propagates chain exhaustion from error-valued rule outputs and successful flow returns.
+      Ticket 1156 round 4 admits wired, context-bound and direct inputs through shared ownership-aware
+      reads; returns, calls, pending writes and effect requests retain their admitted owners without binding-specific
+      exemptions.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -74897,7 +74926,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 11f233ec78c8192531bdc0d8a168be2c4747c6dc59d61fa2905c94a703af4281
+  reviewed_sha256: 5e08fb783086bf856cfcbf2867e011c59a5f69386cfbe0b06e5574afbcd3f750
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -75054,10 +75083,19 @@ files:
     by event-trigger refs, with alerts.alert as the regression. Ticket 1154 covers compensation after
     finally, reverse completed-effect order, compensation markers and ordered errors, caught-failure suppression,
     cancellation, timeout eligibility, replay and callee snapshots. Nine developer regressions extend
-    the unchanged eighteen acceptance cases. Ticket 1152 covers exhaustion inside the last program call,
-    independent program budgets, and no extra catch or finally steps after exhaustion. Round 4 covers
+    the unchanged eighteen acceptance cases. Ticket 1156 adds byte-budget acceptance tests for canonical
+    JSON boundaries, aggregate live values, setting layers, fresh runs, malformed limits, catch, finally
+    and compensation. Ticket 1156 adds program-call propagation, rejected-payload, retained return and
+    host-request regressions. The compensation acceptance fixture records its prior effect completion
+    as required by ticket 1154; its assertions are unchanged. Ticket 1156 round 2 restores the original
+    Unicode acceptance literals and adds regressions for nested input limits, wired and forwarded aliases,
+    small-limit catches and bounded handler data. Ticket 1152 covers exhaustion inside the last program
+    call, independent program budgets, and no extra catch or finally steps after exhaustion. Round 4 covers
     a return reading an exhausted map component, exact-budget success, withheld return outputs and rollback
-    of the earlier shared write.
+    of the earlier shared write. Ticket 1156 round 4 adds eleven class regressions for context recovery,
+    direct bindings, stored settings and defaults, repeated failed reads, program inputs, call returns,
+    queued and emitted requests, waits, pre-step guards and completion-record validation. Existing acceptance
+    assertions are unchanged.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -75191,9 +75229,20 @@ files:
       refused triggers.
   - id: REQ-0037
     reviewed_revision: 3
-    review_note: Ticket 1152 covers exhaustion inside the last program call, independent program budgets,
-      and no extra catch or finally steps after exhaustion. Round 4 tests map-return exhaustion and shared-write
-      rollback against an exact-budget success control.
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers. Ticket 1156 tests deterministic value and live-memory byte limits, resolved layers
+      and coded recovery. Ticket 1156 adds program-call propagation, rejected-payload, retained return
+      and host-request regressions. The compensation acceptance fixture records its prior effect completion
+      as required by ticket 1154; its assertions are unchanged. Ticket 1156 round 2 restores the original
+      Unicode acceptance literals and adds regressions for nested input limits, wired and forwarded aliases,
+      small-limit catches and bounded handler data. Ticket 1152 covers exhaustion inside the last program
+      call, independent program budgets, and no extra catch or finally steps after exhaustion. Round 3
+      checks that write and emit runs start at the waited event's time. Round 4 tests map-return exhaustion
+      and shared-write rollback against an exact-budget success control. Ticket 1156 round 4 adds ten
+      class regressions for context recovery, direct bindings, stored settings and defaults, repeated
+      failed reads, program inputs, call returns, queued and emitted requests, waits and completion-record
+      validation. Existing acceptance assertions are unchanged.
   - id: REQ-0038
     reviewed_revision: 2
     review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
@@ -75223,16 +75272,34 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
       for caller deadlines, shared budgets, approval flags, cleanup effects, stale state and invalid compensation
-      targets. Ticket 1152 covers exhaustion inside the last program call, independent program budgets,
-      and no extra catch or finally steps after exhaustion. Round 3 checks that write and emit runs start
-      at the waited event's time. Round 4 tests map-return exhaustion and shared-write rollback against
-      an exact-budget success control.
+      targets. Ticket 1156 tests deterministic value and live-memory byte limits, resolved layers and
+      coded recovery. Ticket 1156 adds program-call propagation, rejected-payload, retained return and
+      host-request regressions. The compensation acceptance fixture records its prior effect completion
+      as required by ticket 1154; its assertions are unchanged. Ticket 1156 round 2 restores the original
+      Unicode acceptance literals and adds regressions for nested input limits, wired and forwarded aliases,
+      small-limit catches and bounded handler data. Ticket 1152 covers exhaustion inside the last program
+      call, independent program budgets, and no extra catch or finally steps after exhaustion. Round 3
+      checks that write and emit runs start at the waited event's time. Round 4 tests map-return exhaustion
+      and shared-write rollback against an exact-budget success control. Ticket 1156 round 4 adds eleven
+      class regressions for context recovery, direct bindings, stored settings and defaults, repeated
+      failed reads, program inputs, call returns, queued and emitted requests, waits, pre-step guards
+      and completion-record validation. Existing acceptance assertions are unchanged.
   - id: TST-0022
     reviewed_revision: 4
-    review_note: Ticket 1152 covers exhaustion inside the last program call, independent program budgets,
-      and no extra catch or finally steps after exhaustion. Round 3 checks that write and emit runs start
-      at the waited event's time. Round 4 tests map-return exhaustion and shared-write rollback against
-      an exact-budget success control.
+    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
+      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
+      refused triggers. Ticket 1156 tests deterministic value and live-memory byte limits, resolved layers
+      and coded recovery. Ticket 1156 adds program-call propagation, rejected-payload, retained return
+      and host-request regressions. The compensation acceptance fixture records its prior effect completion
+      as required by ticket 1154; its assertions are unchanged. Ticket 1156 round 2 restores the original
+      Unicode acceptance literals and adds regressions for nested input limits, wired and forwarded aliases,
+      small-limit catches and bounded handler data. Ticket 1152 covers exhaustion inside the last program
+      call, independent program budgets, and no extra catch or finally steps after exhaustion. Round 3
+      checks that write and emit runs start at the waited event's time. Round 4 tests map-return exhaustion
+      and shared-write rollback against an exact-budget success control. Ticket 1156 round 4 adds ten
+      class regressions for context recovery, direct bindings, stored settings and defaults, repeated
+      failed reads, program inputs, call returns, queued and emitted requests, waits and completion-record
+      validation. Existing acceptance assertions are unchanged.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -75262,7 +75329,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 432db7b6f8502df78d530f1dd7d7c6c6dfebd9e57219d8f3240140f6df4097aa
+  reviewed_sha256: dbd15ebf7735199a9f19eaae4c85ec713c9722fecc7a7f722583cdde8ac2164a
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -76267,8 +76334,14 @@ files:
     table. Ticket 1150 adds recorded waits and host completions, bounded script calls, timeout defaults
     and system caps, with catch, finally and deterministic replay coverage. Ticket 1154 documents recorded
     completions, reverse-order compensation after finally, preserved terminal failures and separately
-    ordered undo errors. Ticket 1152 counts synchronous program nodes and propagates chain_budget through
-    callers, preserving independent trigger boundaries.
+    ordered undo errors. Ticket 1156 shares canonical byte accounting across scripts and programs, retains
+    snapshot ownership, and propagates value_size and memory_budget without allocator dependence. Unit
+    regressions cover canonical numeric lengths and pinned/replaced value lifetimes. Ticket 1156 round
+    2 documents callee input ownership and catch diagnostics charged only when read as data. Ticket 1152
+    counts synchronous program nodes and propagates chain_budget through callers, preserving independent
+    trigger boundaries. Ticket 1156 round 4 centralises admission for every runtime read and produced
+    value, carries proven ownership through input collection and call results, retries refused reads,
+    and documents host-owned recordings and control metadata.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76350,8 +76423,15 @@ files:
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
   - id: REQ-0037
     reviewed_revision: 3
-    review_note: Ticket 1152 counts synchronous program nodes and propagates chain_budget through callers,
-      preserving independent trigger boundaries.
+    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+      Ticket 1156 shares canonical byte accounting across scripts and programs, retains snapshot ownership,
+      and propagates value_size and memory_budget without allocator dependence. Unit regressions cover
+      canonical numeric lengths and pinned/replaced value lifetimes. Ticket 1156 round 2 documents callee
+      input ownership and catch diagnostics charged only when read as data. Ticket 1152 counts synchronous
+      program nodes and propagates chain_budget through callers, preserving independent trigger boundaries.
+      Ticket 1156 round 4 centralises admission for every runtime read and produced value, carries proven
+      ownership through input collection and call results, retries refused reads, and documents host-owned
+      recordings and control metadata.
   - id: REQ-0038
     reviewed_revision: 2
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
@@ -76371,12 +76451,25 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
-      preserved terminal failures and separately ordered undo errors. Ticket 1152 counts synchronous program
-      nodes and propagates chain_budget through callers, preserving independent trigger boundaries.
+      preserved terminal failures and separately ordered undo errors. Ticket 1156 shares canonical byte
+      accounting across scripts and programs, retains snapshot ownership, and propagates value_size and
+      memory_budget without allocator dependence. Unit regressions cover canonical numeric lengths and
+      pinned/replaced value lifetimes. Ticket 1156 round 2 documents callee input ownership and catch
+      diagnostics charged only when read as data. Ticket 1152 counts synchronous program nodes and propagates
+      chain_budget through callers, preserving independent trigger boundaries. Ticket 1156 round 4 centralises
+      admission for every runtime read and produced value, carries proven ownership through input collection
+      and call results, retries refused reads, and documents host-owned recordings and control metadata.
   - id: TST-0022
     reviewed_revision: 4
-    review_note: Ticket 1152 counts synchronous program nodes and propagates chain_budget through callers,
-      preserving independent trigger boundaries.
+    review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
+      handing effects to the host. Ticket 1156 shares canonical byte accounting across scripts and programs,
+      retains snapshot ownership, and propagates value_size and memory_budget without allocator dependence.
+      Unit regressions cover canonical numeric lengths and pinned/replaced value lifetimes. Ticket 1156
+      round 2 documents callee input ownership and catch diagnostics charged only when read as data. Ticket
+      1152 counts synchronous program nodes and propagates chain_budget through callers, preserving independent
+      trigger boundaries. Ticket 1156 round 4 centralises admission for every runtime read and produced
+      value, carries proven ownership through input collection and call results, retries refused reads,
+      and documents host-owned recordings and control metadata.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -76421,7 +76514,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: 131bcc12a55b4f2f9cb8c08076268540eceff8fe27802921a750917158f62361
+  reviewed_sha256: 5e0eae6e398e7f357a7cdf0e5ba1581b01f504cceb7f26cbf4b41b26d5899a40
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -76635,7 +76728,9 @@ files:
 - path: crates/capsule-runtime/src/value.rs
   role: implementation
   mode: inline
-  reason: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+  reason: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error. Ticket
+    1156 measures compact canonical JSON byte lengths, including UTF-8 escapes, structures and canonical
+    numeric spelling, for deterministic value and live-memory budgets.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76718,6 +76813,8 @@ files:
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
+      Ticket 1156 measures compact canonical JSON byte lengths, including UTF-8 escapes, structures and
+      canonical numeric spelling, for deterministic value and live-memory budgets.
   - id: REQ-0038
     reviewed_revision: 2
     review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
@@ -76736,7 +76833,9 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - run-time values of every REQ-0039 type, exact decimals, unknown and error.
-  reviewed_sha256: 4a49440ba47e7b1836f81471cdda810c42e55829d36fa6f8de200f56e84946ff
+      Ticket 1156 measures compact canonical JSON byte lengths, including UTF-8 escapes, structures and
+      canonical numeric spelling, for deterministic value and live-memory budgets.
+  reviewed_sha256: b7d63b77d6146403901791604ebef37c1fb278b1a39904d9dabf3e7c0fc78189
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline

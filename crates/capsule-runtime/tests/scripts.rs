@@ -2254,3 +2254,753 @@ mod compensation {
         }
     }
 }
+
+// trace: IMP-0011 REQ-0037 TST-0022
+mod byte_budget_acceptance {
+    use super::*;
+
+    const SCRIPT: &str = "qa.bytes";
+    const GO: &str = "qa.bytes.go";
+    const CALL: &str = "qa.bytes.call";
+    const END: &str = "qa.bytes.end";
+
+    // The catalogue says "encoded size" without specifying an encoding. These tests use the ticket's
+    // fallback: compact canonical JSON in UTF-8, without a Runtime wrapper or allocator overhead.
+    // Strings and lists of strings avoid number spelling and object key order affecting this oracle.
+    fn encoded(value: &Json) -> u64 {
+        serde_json::to_vec(value).unwrap().len() as u64
+    }
+
+    fn world(values: &[Json]) -> Vec<(String, Json)> {
+        let mut docs = compiler_support::base();
+        let mut script = probe(&docs, "script", SCRIPT, json!({"name":"script","max_effects":8}), None);
+        script["flow"] = json!([edge(GO, CALL),
+            {"from":CALL,"exit":"then","to":END}, {"from":CALL,"exit":"else","to":END}]);
+        script["wires"] = json!([wire("qa.bytes.all", "out", CALL, "when")]);
+        let mut capsules = vec![script,
+            probe(&docs, "step", GO, json!({"name":"trigger","on":"call"}), Some(SCRIPT)),
+            probe(&docs, "step", CALL, json!({"name":"branch"}), Some(SCRIPT)),
+            probe(&docs, "step", END, json!({"name":"return"}), Some(SCRIPT)),
+            probe(&docs, "rule", "qa.bytes.all", json!({"name":"all"}), Some(SCRIPT))];
+        let mut wires = vec![wire("qa.bytes.all", "out", CALL, "when")];
+        for (i, value) in values.iter().enumerate() {
+            let id = format!("qa.bytes.value{i}");
+            let compare = format!("qa.bytes.compare{i}");
+            let text = json!({"kind":"text","max_bytes":4096,"format":"plain"});
+            let vt = if value.is_array() { json!({"kind":"list","item":text,"max_items":16}) } else { text };
+            capsules.push(probe(&docs, "rule", &id,
+                json!({"name":"const","value_type":vt,"value":value}), Some(SCRIPT)));
+            let mut cmp = probe(&docs, "rule", &compare, json!({"name":"compare","cmp":"eq"}), Some(SCRIPT));
+            cmp["ports"] = json!([port("a", "in", vt.clone()), port("b", "in", vt), port("out", "out", json!({"kind":"bool"}))]);
+            capsules.push(cmp);
+            wires.extend([wire(&id, "out", &compare, "a"), wire(&id, "out", &compare, "b"),
+                wire(&compare, "out", "qa.bytes.all", "in")]);
+        }
+        capsules[0]["wires"] = json!(wires);
+        // No input payload, script outputs or effects. Retained values are the constants, one known true
+        // per comparison and one known true from all. Wiring aliases do not produce additional values.
+        docs.extend(capsules.into_iter().map(|c| (c["id"].as_str().unwrap().to_string(), c)));
+        docs
+    }
+
+    fn run(image: &Image, inputs: &Inputs) -> capsule_runtime::ScriptRun {
+        Session::new(image, "en-GB").run(SCRIPT, GO, inputs).unwrap()
+    }
+
+    fn limit(setting: &str, bytes: u64) -> Inputs {
+        Inputs::new().at(AT).stored("override", SCRIPT, setting, json!(bytes))
+    }
+
+    #[test]
+    fn value_bytes_counts_json_quotes_utf8_and_escapes_at_the_boundary() {
+        for value in [json!("abcdef"), json!("é🦀"), json!("a\n\"\\")] {
+            let size = encoded(&value);
+            let image = compiled(&world(&[value]));
+            for budget in [size + 1, size] {
+                assert_eq!(run(&image, &limit("logic.value_bytes", budget)).failure, None);
+            }
+            let over = run(&image, &limit("logic.value_bytes", size - 1));
+            // Main returns success: it never reads logic.value_bytes.
+            assert_eq!(error_code(&over), "value_size");
+            assert!(!over.steps.iter().any(|step| step == END));
+        }
+    }
+
+    #[test]
+    fn value_bytes_counts_the_whole_list_including_json_structure() {
+        let value = json!(["ab", "é", "\n"]);
+        let size = encoded(&value);
+        let image = compiled(&world(&[value]));
+        assert_eq!(run(&image, &limit("logic.value_bytes", size)).failure, None);
+        // Every element fits; the complete list is one byte past its budget. Main succeeds.
+        assert_eq!(error_code(&run(&image, &limit("logic.value_bytes", size - 1))), "value_size");
+    }
+
+    #[test]
+    fn memory_bytes_sums_simultaneously_live_values_and_allows_exactly_the_limit() {
+        let values = [json!("abcdef"), json!("1234567")];
+        let total: u64 = values.iter().map(encoded).sum::<u64>() + 3 * encoded(&json!(true));
+        assert_eq!(total, 29);
+        let image = compiled(&world(&values));
+        let inputs = |budget| limit("logic.memory_bytes", budget)
+            .stored("override", SCRIPT, "logic.value_bytes", json!(9));
+        for budget in [total + 1, total] {
+            assert_eq!(run(&image, &inputs(budget)).failure, None);
+        }
+        // Every value fits nine bytes; the two texts and three true values exceed twenty-eight.
+        // Main succeeds because it never reads logic.memory_bytes.
+        let over = run(&image, &inputs(total - 1));
+        assert_eq!(error_code(&over), "memory_budget");
+        assert!(!over.steps.iter().any(|step| step == END));
+    }
+
+    fn setting_layers(setting: &str, code: &str) {
+        let values = [json!("abcdef"), json!("1234567")];
+        let size = if setting == "logic.value_bytes" { 9 } else { 29 };
+        let mut docs = world(&values);
+        compiler_support::capsule_mut(&mut docs, SCRIPT)["values"] = json!({setting:size - 1});
+        let image = compiled(&docs);
+        // Override wins over a lower system value and the capsule's own value; integral floats work too.
+        for budget in [json!(size), json!(size as f64)] {
+            let inputs = Inputs::new().at(AT).stored("system", SCRIPT, setting, json!(size - 1))
+                .stored("override", SCRIPT, setting, budget);
+            assert_eq!(run(&image, &inputs).failure, None);
+        }
+        // A later system layer can also raise the capsule's own limit.
+        assert_eq!(run(&image, &Inputs::new().at(AT).stored("system", SCRIPT, setting, json!(size))).failure, None);
+        // The own value is one byte too small. Main ignores it and succeeds.
+        assert_eq!(error_code(&run(&image, &Inputs::new().at(AT))), code);
+        // Stored limits must be enforced, rather than just the compiled own value.
+        let image = compiled(&world(&values));
+        for store in ["system", "override"] {
+            let inputs = Inputs::new().at(AT).stored(store, SCRIPT, setting, json!(size - 1));
+            assert_eq!(error_code(&run(&image, &inputs)), code, "{store}");
+        }
+    }
+
+    #[test]
+    fn value_bytes_resolves_own_system_and_override_layers() {
+        setting_layers("logic.value_bytes", "value_size");
+    }
+
+    #[test]
+    fn memory_bytes_resolves_own_system_and_override_layers() {
+        setting_layers("logic.memory_bytes", "memory_budget");
+    }
+
+    #[test]
+    fn memory_bytes_starts_fresh_for_independent_runs() {
+        let image = compiled(&world(&[json!("abcdef"), json!("1234567")]));
+        let mut session = Session::new(&image, "en-GB");
+        for _ in 0..2 {
+            let result = session.run(SCRIPT, GO, &limit("logic.memory_bytes", 29)).unwrap();
+            assert_eq!(result.failure, None);
+            assert!(result.steps.iter().any(|step| step == END));
+        }
+        // Previous runs must not accumulate charges; this run rejects a genuinely oversized live set.
+        // Main succeeds here.
+        let over = session.run(SCRIPT, GO, &limit("logic.memory_bytes", 28)).unwrap();
+        assert_eq!(error_code(&over), "memory_budget");
+    }
+
+    #[test]
+    fn byte_limits_reject_fractional_or_out_of_range_setting_values() {
+        let image = compiled(&world(&[json!("abcdef")]));
+        for setting in ["logic.value_bytes", "logic.memory_bytes"] {
+            for value in [json!(3.5), json!(0), json!("64")] {
+                let inputs = Inputs::new().at(AT).stored("override", SCRIPT, setting, value);
+                // Main does not resolve these settings, so it accepts even malformed limits.
+                let refused = Session::new(&image, "en-GB").run(SCRIPT, GO, &inputs).unwrap_err();
+                assert_eq!(refused.code, "R_SETTING");
+            }
+        }
+    }
+
+    fn notification(docs: &[(String, Json)], id: &str) -> Json {
+        let mut effect = probe(docs, "step", id,
+            json!({"name":"effect","action":"notify","moves_money":false,"needs_approval":false}), Some(SCRIPT));
+        effect["bindings"] = json!([binding("to"), binding("message")]);
+        effect
+    }
+
+    fn notice_inputs(setting: &str) -> Inputs {
+        let mut inputs = limit(setting, 64);
+        for id in ["qa.bytes.recovered", "qa.bytes.before", "qa.bytes.cleanup", "qa.bytes.undo"] {
+            inputs = inputs.json(id, "to", json!("ann")).json(id, "message", json!("notice"));
+        }
+        inputs
+    }
+
+    #[test]
+    fn caught_value_size_takes_its_catch_exit_without_failing_the_run() {
+        let mut docs = world(&[json!("x".repeat(128))]);
+        let recovered = "qa.bytes.recovered";
+        compiler_support::capsule_mut(&mut docs, SCRIPT)["flow"] = json!([
+            edge(GO, CALL), {"from":CALL,"exit":"then","to":END}, {"from":CALL,"exit":"else","to":END},
+            {"from":CALL,"exit":"catch","codes":["value_size"],"to":recovered}, edge(recovered, END)]);
+        let effect = notification(&docs, recovered);
+        docs.push((recovered.into(), effect));
+        let image = compiled(&docs);
+        let result = run(&image, &notice_inputs("logic.value_bytes"));
+        assert_eq!(result.failure, None);
+        // Main succeeds via the normal edge, so the required recovery effect is absent.
+        assert_eq!(result.effects.iter().map(|e| e.step.as_str()).collect::<Vec<_>>(), vec![recovered]);
+        let own_steps: Vec<_> = result.steps.iter().filter(|step| step.starts_with("qa.bytes.")).cloned().collect();
+        assert_eq!(own_steps, steps(&[GO, CALL, recovered, END]));
+    }
+
+    #[test]
+    fn byte_budget_errors_run_finally_then_compensate_the_completed_effect() {
+        for (setting, code) in [("logic.value_bytes", "value_size"), ("logic.memory_bytes", "memory_budget")] {
+            let mut docs = world(&[json!("x".repeat(128))]);
+            let (before, cleanup, undo) = ("qa.bytes.before", "qa.bytes.cleanup", "qa.bytes.undo");
+            let mut prior = notification(&docs, before);
+            prior["logic"]["op"]["compensate"] = json!(undo);
+            let effects = [prior, notification(&docs, cleanup), notification(&docs, undo)];
+            docs.extend(effects.into_iter().map(|c| (c["id"].as_str().unwrap().to_string(), c)));
+            let script = compiler_support::capsule_mut(&mut docs, SCRIPT);
+            script["finally"] = json!(cleanup);
+            // The compensation step is reachable only through the completed effect's compensation link.
+            script["flow"] = json!([edge(GO, before), edge(before, CALL),
+                {"from":CALL,"exit":"then","to":END}, {"from":CALL,"exit":"else","to":END},
+                {"from":GO,"exit":"finally","to":cleanup},
+                {"from":before,"exit":"finally","to":cleanup},
+                {"from":CALL,"exit":"finally","to":cleanup},
+                {"from":END,"exit":"finally","to":cleanup}]);
+            let image = compiled(&docs);
+            // Ticket 1154 compensates only effects with recorded successful completions.
+            let result = run(&image, &notice_inputs(setting).effect_completed(before, AT, json!({})));
+            // Main returns success and leaves only the forward effect.
+            assert_eq!(error_code(&result), code);
+            assert_eq!(result.effects.iter().map(|e| e.step.as_str()).collect::<Vec<_>>(), vec![before, cleanup, undo]);
+            assert!(!result.steps.iter().any(|step| step == END));
+        }
+    }
+}
+
+// trace: IMP-0011 REQ-0037 TST-0022
+mod byte_budget_integration {
+    use super::*;
+
+    fn programs() -> Image {
+        let mut docs = compiler_support::base();
+        let text = json!({"kind":"text","max_bytes":64,"format":"plain"});
+        let mut root = probe(&docs,"program","qa.program",json!({"name":"program","max_effects":0}),None);
+        root["ports"] = json!([port("out","out",text.clone())]);
+        root["wires"] = json!([wire("qa.program.call","out","qa.program","out")]);
+        let mut child = probe(&docs,"program","qa.byte_child",json!({"name":"program","max_effects":0}),None);
+        child["ports"] = root["ports"].clone();
+        child["wires"] = json!([wire("qa.byte_child.last","out","qa.byte_child","out")]);
+        let mut caps = vec![root,child,probe(&docs,"use","qa.program.call",
+            json!({"name":"use","component":"qa.byte_child","revision":1}),Some("qa.program"))];
+        for id in ["qa.byte_child.first","qa.byte_child.last"] {
+            let mut value = probe(&docs,"rule",id,json!({"name":"const","value_type":text,"value":"abcdef"}),None);
+            value["home"] = json!({"capsule":"qa.byte_child","host":"nodes"});
+            caps.push(value);
+        }
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        compiled(&docs)
+    }
+
+    #[test]
+    fn a_programs_callee_cannot_reset_memory_or_mask_its_budget_error_with_error_ports() {
+        let image = programs();
+        let input = Inputs::new().stored("override","qa.program","logic.value_bytes",json!(8));
+        let exact = input.clone().stored("override","qa.program","logic.memory_bytes",json!(24));
+        let run = Session::new(&image,"en-GB").evaluate("qa.program",&exact).unwrap();
+        assert_eq!(run.failure,None);
+        assert_eq!(run.outputs["out"],text("abcdef"));
+        let short = input.stored("override","qa.program","logic.memory_bytes",json!(15));
+        let run = Session::new(&image,"en-GB").evaluate("qa.program",&short).unwrap();
+        assert!(matches!(run.failure,Some(Runtime::Error { ref code,.. }) if code == "memory_budget"),"{:?}",run.failure);
+    }
+
+    #[test]
+    fn standalone_program_budgets_start_fresh_and_allow_the_exact_live_size() {
+        let image = programs();
+        let mut session = Session::new(&image,"en-GB");
+        let exact = Inputs::new().stored("override","qa.byte_child","logic.memory_bytes",json!(16));
+        for _ in 0..2 { assert_eq!(session.evaluate("qa.byte_child",&exact).unwrap().failure,None); }
+        let short = exact.stored("override","qa.byte_child","logic.memory_bytes",json!(15));
+        let run = session.evaluate("qa.byte_child",&short).unwrap();
+        assert!(matches!(run.failure,Some(Runtime::Error { ref code,.. }) if code == "memory_budget"));
+        let short = Inputs::new().stored("override","qa.byte_child","logic.value_bytes",json!(7));
+        let run = session.evaluate("qa.byte_child",&short).unwrap();
+        assert!(matches!(run.failure,Some(Runtime::Error { ref code,.. }) if code == "value_size"));
+    }
+
+    #[test]
+    fn an_oversized_trigger_payload_is_rejected_without_retaining_it() {
+        let inputs = alert(&["ann","bob"]).stored("override",ON_ALERT,"logic.value_bytes",json!(8));
+        let result = Session::new(image(),"en-GB").run(ON_ALERT,START,&inputs).unwrap();
+        assert_eq!(error_code(&result),"value_size");
+        assert!(result.value(START,"who").is_none(),"rejected payload must not be retained");
+        assert!(result.effects.is_empty());
+    }
+
+    #[test]
+    fn a_return_from_a_host_binding_is_a_retained_value() {
+        let mut docs = compiler_support::base();
+        let mut root = probe(&docs,"script","qa.return_bytes",json!({"name":"script","max_effects":0}),None);
+        root["ports"] = json!([port("out","out",json!({"kind":"text","max_bytes":64,"format":"plain"}))]);
+        root["flow"] = json!([edge("qa.return_bytes.go","qa.return_bytes.end")]);
+        let mut end = probe(&docs,"step","qa.return_bytes.end",json!({"name":"return"}),Some("qa.return_bytes"));
+        end["bindings"] = json!([binding("out")]);
+        let caps = vec![root,end,probe(&docs,"step","qa.return_bytes.go",json!({"name":"trigger","on":"call"}),Some("qa.return_bytes"))];
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        let image = compiled(&docs);
+        let inputs = Inputs::new().json("qa.return_bytes.end","out",json!("abcdef"));
+        for (limit,succeeds) in [(8,true),(7,false)] {
+            let inputs = inputs.clone().stored("override","qa.return_bytes","logic.memory_bytes",json!(limit));
+            let result = Session::new(&image,"en-GB").run("qa.return_bytes","qa.return_bytes.go",&inputs).unwrap();
+            if succeeds { assert_eq!(result.failure,None); assert_eq!(result.outputs["out"],text("abcdef")); }
+            else { assert_eq!(error_code(&result),"memory_budget"); assert!(result.outputs.is_empty()); }
+        }
+    }
+
+    #[test]
+    fn effect_parameters_are_checked_before_publication_and_count_toward_memory() {
+        let mut docs = compiler_support::base();
+        let mut root = probe(&docs,"script","qa.bytes_effect",json!({"name":"script","max_effects":1}),None);
+        root["flow"] = json!([edge("qa.bytes_effect.go","qa.bytes_effect.tell"),edge("qa.bytes_effect.tell","qa.bytes_effect.end")]);
+        let mut tell = probe(&docs,"step","qa.bytes_effect.tell",json!({"name":"effect","action":"notify","moves_money":false,"needs_approval":false}),Some("qa.bytes_effect"));
+        tell["bindings"] = json!([binding("to"),binding("message")]);
+        let caps = vec![root,tell,
+            probe(&docs,"step","qa.bytes_effect.go",json!({"name":"trigger","on":"call"}),Some("qa.bytes_effect")),
+            probe(&docs,"step","qa.bytes_effect.end",json!({"name":"return"}),Some("qa.bytes_effect"))];
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        let image = compiled(&docs);
+        let input = Inputs::new().at(AT).json("qa.bytes_effect.tell","to",json!("ann"))
+            .json("qa.bytes_effect.tell","message",json!("notice"));
+        let exact = input.clone().stored("override","qa.bytes_effect","logic.memory_bytes",json!(13));
+        assert_eq!(Session::new(&image,"en-GB").run("qa.bytes_effect","qa.bytes_effect.go",&exact).unwrap().effects.len(),1);
+        for (setting,limit,code) in [("logic.memory_bytes",12,"memory_budget"),("logic.value_bytes",7,"value_size")] {
+            let inputs = input.clone().stored("override","qa.bytes_effect",setting,json!(limit));
+            let run = Session::new(&image,"en-GB").run("qa.bytes_effect","qa.bytes_effect.go",&inputs).unwrap();
+            assert_eq!(error_code(&run),code);
+            assert!(run.effects.is_empty());
+        }
+    }
+}
+
+// trace: IMP-0011 REQ-0037 TST-0022
+mod byte_budget_review {
+    use super::*;
+    const PARENT: &str = "qa.byte_parent";
+    const CHILD: &str = "qa.byte_child";
+    const CALL: &str = "qa.byte_parent.call";
+
+    fn argument_documents(wired: bool) -> Vec<(String,Json)> {
+        let mut docs = compiler_support::base();
+        let text = json!({"kind":"text","max_bytes":64,"format":"plain"});
+        let mut parent = probe(&docs,"script",PARENT,json!({"name":"script","max_effects":0}),None);
+        parent["flow"] = json!([edge("qa.byte_parent.go",CALL),edge(CALL,"qa.byte_parent.end")]);
+        let mut child = probe(&docs,"script",CHILD,json!({"name":"script","max_effects":0}),None);
+        child["ports"] = json!([port("item","in",text.clone())]);
+        child["flow"] = json!([edge("qa.byte_child.go","qa.byte_child.end")]);
+        let mut call = probe(&docs,"use",CALL,json!({"name":"use","component":CHILD,"revision":1}),Some(PARENT));
+        if wired { parent["wires"] = json!([wire("qa.byte_parent.value","out",CALL,"item")]); }
+        else { call["bindings"] = json!([binding("item")]); }
+        let mut caps = vec![parent,child,call,
+            probe(&docs,"step","qa.byte_parent.go",json!({"name":"trigger","on":"call"}),Some(PARENT)),
+            probe(&docs,"step","qa.byte_parent.end",json!({"name":"return"}),Some(PARENT)),
+            probe(&docs,"step","qa.byte_child.go",json!({"name":"trigger","on":"call"}),Some(CHILD)),
+            probe(&docs,"step","qa.byte_child.end",json!({"name":"return"}),Some(CHILD))];
+        if wired { caps.push(probe(&docs,"rule","qa.byte_parent.value",json!({"name":"const","value_type":text,"value":"abcdef"}),Some(PARENT))); }
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        docs
+    }
+
+    fn arguments(wired: bool) -> Image { compiled(&argument_documents(wired)) }
+
+    #[test]
+    fn retained_host_argument_spends_the_same_memory_in_a_callee_as_in_a_root() {
+        let image = arguments(false);
+        for (limit,succeeds) in [(8,true),(7,false)] {
+            let direct = Inputs::new().at(AT).json(CHILD,"item",json!("abcdef"))
+                .stored("override",CHILD,"logic.memory_bytes",json!(limit));
+            let direct = Session::new(&image,"en-GB").run(CHILD,"qa.byte_child.go",&direct).unwrap();
+            let nested = Inputs::new().at(AT).json(CALL,"item",json!("abcdef"))
+                .stored("override",PARENT,"logic.memory_bytes",json!(limit));
+            let nested = Session::new(&image,"en-GB").run(PARENT,"qa.byte_parent.go",&nested).unwrap();
+            if succeeds { assert_eq!(direct.failure,None); assert_eq!(nested.failure,None); }
+            else { assert_eq!(error_code(&direct),"memory_budget"); assert_eq!(error_code(&nested),"memory_budget"); }
+        }
+    }
+
+    #[test]
+    fn a_wired_callee_argument_aliases_its_existing_producer_charge() {
+        let image = arguments(true);
+        let inputs = Inputs::new().at(AT).stored("override",PARENT,"logic.memory_bytes",json!(8));
+        let run = Session::new(&image,"en-GB").run(PARENT,"qa.byte_parent.go",&inputs).unwrap();
+        assert_eq!(run.failure,None);
+        assert!(run.steps.iter().any(|s| s == "qa.byte_child.end"));
+    }
+
+    #[test]
+    fn forwarding_an_interface_to_another_callee_keeps_one_charge() {
+        let mut docs = argument_documents(false);
+        compiler_support::capsule_mut(&mut docs,CHILD)["flow"] = json!([
+            edge("qa.byte_child.go","qa.byte_child.forward"),edge("qa.byte_child.forward","qa.byte_child.end")]);
+        let mut forward = probe(&docs,"use","qa.byte_child.forward",json!({"name":"use","component":"qa.byte_leaf","revision":1}),Some(CHILD));
+        forward["bindings"] = json!([{"port":"item","source":{"kind":"context","ref":"item"}}]);
+        let mut leaf = probe(&docs,"script","qa.byte_leaf",json!({"name":"script","max_effects":0}),None);
+        leaf["ports"] = json!([port("item","in",json!({"kind":"text","max_bytes":64,"format":"plain"}))]);
+        leaf["flow"] = json!([edge("qa.byte_leaf.go","qa.byte_leaf.end")]);
+        let caps = vec![forward,leaf,
+            probe(&docs,"step","qa.byte_leaf.go",json!({"name":"trigger","on":"call"}),Some("qa.byte_leaf")),
+            probe(&docs,"step","qa.byte_leaf.end",json!({"name":"return"}),Some("qa.byte_leaf"))];
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        let image = compiled(&docs);
+        let inputs = Inputs::new().at(AT).json(CALL,"item",json!("abcdef"))
+            .stored("override",PARENT,"logic.memory_bytes",json!(8));
+        let run = Session::new(&image,"en-GB").run(PARENT,"qa.byte_parent.go",&inputs).unwrap();
+        assert_eq!(run.failure,None);
+        assert!(run.steps.iter().any(|s| s == "qa.byte_leaf.end"));
+    }
+
+    #[test]
+    fn a_caught_interface_budget_error_does_not_make_returned_input_data_free() {
+        let mut docs = argument_documents(false);
+        let child = compiler_support::capsule_mut(&mut docs,CHILD);
+        child["ports"].as_array_mut().unwrap().push(port("out","out",json!({"kind":"text","max_bytes":64,"format":"plain"})));
+        child["flow"].as_array_mut().unwrap().push(json!({"from":"qa.byte_child.go","exit":"catch","codes":["memory_budget"],"to":"qa.byte_child.end"}));
+        child["wires"] = json!([wire(CHILD,"item","qa.byte_child.end","out")]);
+        let image = compiled(&docs);
+        for (limit,succeeds) in [(8,true),(7,false)] {
+            let inputs = Inputs::new().at(AT).json(CHILD,"item",json!("abcdef"))
+                .stored("override",CHILD,"logic.memory_bytes",json!(limit));
+            let run = Session::new(&image,"en-GB").run(CHILD,"qa.byte_child.go",&inputs).unwrap();
+            if succeeds { assert_eq!(run.failure,None); assert_eq!(run.outputs["out"],text("abcdef")); }
+            else { assert_eq!(error_code(&run),"memory_budget"); assert!(run.outputs.is_empty()); }
+        }
+    }
+
+    #[test]
+    fn context_bound_returns_retry_admission_after_a_caught_interface_error() {
+        let mut docs = argument_documents(false);
+        let child = compiler_support::capsule_mut(&mut docs,CHILD);
+        child["ports"].as_array_mut().unwrap().push(port("out","out",json!({"kind":"text","max_bytes":64,"format":"plain"})));
+        child["flow"].as_array_mut().unwrap().push(json!({"from":"qa.byte_child.go","exit":"catch","codes":["memory_budget","value_size"],"to":"qa.byte_child.end"}));
+        compiler_support::capsule_mut(&mut docs,"qa.byte_child.end")["bindings"] = json!([{"port":"out","source":{"kind":"context","ref":"item"}}]);
+        let image = compiled(&docs);
+        for (setting,code) in [("logic.memory_bytes","memory_budget"),("logic.value_bytes","value_size")] {
+            for (limit,succeeds) in [(8,true),(7,false)] {
+                let inputs = Inputs::new().at(AT).json(CHILD,"item",json!("abcdef"))
+                    .stored("override",CHILD,setting,json!(limit));
+                let run = Session::new(&image,"en-GB").run(CHILD,"qa.byte_child.go",&inputs).unwrap();
+                if succeeds { assert_eq!(run.failure,None); assert_eq!(run.outputs["out"],text("abcdef")); }
+                else { assert_eq!(error_code(&run),code); assert!(run.outputs.is_empty()); }
+            }
+        }
+    }
+
+    fn read_documents(kind: &str, again: bool) -> Vec<(String,Json)> {
+        let mut docs = compiler_support::base();
+        let owner = "qa.byte_reads";
+        let mut root = probe(&docs,"script",owner,json!({"name":"script","max_effects":0}),None);
+        let mut edges = vec![edge("qa.byte_reads.go","qa.byte_reads.read"),
+            json!({"from":"qa.byte_reads.read","exit":"then","to":"qa.byte_reads.end"}),
+            json!({"from":"qa.byte_reads.read","exit":"else","to":"qa.byte_reads.end"})];
+        if again {
+            edges.extend([json!({"from":"qa.byte_reads.read","exit":"catch","codes":["memory_budget","value_size"],"to":"qa.byte_reads.again"}),
+                json!({"from":"qa.byte_reads.again","exit":"then","to":"qa.byte_reads.end"}),
+                json!({"from":"qa.byte_reads.again","exit":"else","to":"qa.byte_reads.end"})]);
+        }
+        root["flow"] = json!(edges);
+        let mut caps = vec![root,
+            probe(&docs,"step","qa.byte_reads.go",json!({"name":"trigger","on":"call"}),Some(owner)),
+            probe(&docs,"step","qa.byte_reads.end",json!({"name":"return"}),Some(owner))];
+        for id in ["qa.byte_reads.read","qa.byte_reads.again"].into_iter().take(if again { 2 } else { 1 }) {
+            let mut step = probe(&docs,"step",id,json!({"name":"branch"}),Some(owner));
+            step["bindings"] = json!([match kind {
+                "setting" => json!({"port":"when","source":{"kind":"setting","ref":"behaviour.foldable"}}),
+                "variable" => json!({"port":"when","source":{"kind":"variable","ref":"qa.byte_flag"}}),
+                _ => binding("when"),
+            }]);
+            caps.push(step);
+        }
+        if kind == "variable" {
+            caps.push(probe(&docs,"variable","qa.byte_flag",json!({"name":"variable","value_type":{"kind":"bool"},"value":true,"audience":"shared","lifetime":"session"}),None));
+        }
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        docs
+    }
+
+    #[test]
+    fn a_pre_step_guard_never_publishes_an_unread_trigger_payload() {
+        let input = alert(&["ann","bob"]).at(AT).clock([AT+2])
+            .stored("override",ON_ALERT,"logic.time_budget_ms",json!(1))
+            .stored("override",ON_ALERT,"logic.value_bytes",json!(8));
+        let result = Session::new(image(),"en-GB").run(ON_ALERT,START,&input).unwrap();
+        assert_eq!(error_code(&result),"time_budget");
+        assert!(result.value(START,"who").is_none());
+    }
+
+    #[test]
+    fn direct_host_inputs_are_admitted_before_a_branch_uses_them() {
+        let image = compiled(&read_documents("host",false));
+        for prebuilt in [false,true] {
+            for (limit,succeeds) in [(4,true),(3,false)] {
+                let input = Inputs::new().at(AT).stored("override","qa.byte_reads","logic.memory_bytes",json!(limit));
+                let input = if prebuilt { input.value("qa.byte_reads.read","when",Runtime::Known(Value::Bool(true))) }
+                    else { input.json("qa.byte_reads.read","when",json!(true)) };
+                let result = Session::new(&image,"en-GB").run("qa.byte_reads","qa.byte_reads.go",&input).unwrap();
+                if succeeds { assert_eq!(result.failure,None); }
+                else { assert_eq!(error_code(&result),"memory_budget"); }
+            }
+        }
+    }
+
+    #[test]
+    fn stored_settings_and_defaults_are_admitted_when_read() {
+        for kind in ["setting","variable"] {
+            let image = compiled(&read_documents(kind,false));
+            for stored in [false,true] {
+                let value = !stored; // true uses four bytes; a stored false uses five.
+                let bytes = if value { 4 } else { 5 };
+                for (limit,succeeds) in [(bytes,true),(bytes-1,false)] {
+                    let mut input = Inputs::new().at(AT).stored("override","qa.byte_reads","logic.memory_bytes",json!(limit));
+                    if stored {
+                        input = if kind == "setting" { input.stored("override","qa.byte_reads.read","behaviour.foldable",json!(value)) }
+                            else { input.json("qa.byte_flag","value",json!(value)) };
+                    }
+                    let result = Session::new(&image,"en-GB").run("qa.byte_reads","qa.byte_reads.go",&input).unwrap();
+                    if succeeds { assert_eq!(result.failure,None,"{kind} {stored}"); }
+                    else { assert_eq!(error_code(&result),"memory_budget","{kind} {stored}"); }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_recovery_read_retries_host_setting_and_variable_admission() {
+        for kind in ["host","setting","variable"] {
+            let image = compiled(&read_documents(kind,true));
+            for (setting,code) in [("logic.memory_bytes","memory_budget"),("logic.value_bytes","value_size")] {
+                let input = Inputs::new().at(AT).json("qa.byte_reads.read","when",json!(true))
+                    .json("qa.byte_reads.again","when",json!(true)).stored("override","qa.byte_reads",setting,json!(3));
+                let result = Session::new(&image,"en-GB").run("qa.byte_reads","qa.byte_reads.go",&input).unwrap();
+                assert_eq!(error_code(&result),code,"{kind}");
+                assert_eq!(result.steps.last().unwrap(),"qa.byte_reads.again");
+            }
+        }
+    }
+
+    #[test]
+    fn program_bindings_use_the_same_admission_boundary() {
+        let mut docs = compiler_support::base();
+        let mut program = probe(&docs,"program","qa.program",json!({"name":"program","max_effects":0}),None);
+        program["ports"] = json!([port("out","out",json!({"kind":"bool"}))]);
+        program["wires"] = json!([wire("qa.byte_not","out","qa.program","out")]);
+        let mut node = probe(&docs,"rule","qa.byte_not",json!({"name":"not"}),Some("qa.program"));
+        node["bindings"] = json!([binding("in")]);
+        docs.extend([program,node].into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        let image = compiled(&docs);
+        for (limit,succeeds) in [(9,true),(8,false)] {
+            let input = Inputs::new().json("qa.byte_not","in",json!(true))
+                .stored("override","qa.program","logic.memory_bytes",json!(limit));
+            let result = Session::new(&image,"en-GB").evaluate("qa.program",&input).unwrap();
+            if succeeds { assert_eq!(result.failure,None); assert_eq!(result.outputs["out"],Runtime::Known(Value::Bool(false))); }
+            else { assert!(matches!(result.failure,Some(Runtime::Error { code,.. }) if code == "memory_budget")); }
+        }
+    }
+
+    #[test]
+    fn callee_returns_keep_the_admitted_argument_owner() {
+        let mut docs = argument_documents(false);
+        let out = port("out","out",json!({"kind":"text","max_bytes":64,"format":"plain"}));
+        compiler_support::capsule_mut(&mut docs,PARENT)["ports"] = json!([out.clone()]);
+        compiler_support::capsule_mut(&mut docs,CHILD)["ports"].as_array_mut().unwrap().push(out);
+        compiler_support::capsule_mut(&mut docs,CHILD)["wires"] = json!([wire(CHILD,"item","qa.byte_child.end","out")]);
+        compiler_support::capsule_mut(&mut docs,PARENT)["wires"] = json!([wire(CALL,"out","qa.byte_parent.end","out")]);
+        let image = compiled(&docs);
+        let input = Inputs::new().at(AT).json(CALL,"item",json!("abcdef"))
+            .stored("override",PARENT,"logic.memory_bytes",json!(8));
+        let result = Session::new(&image,"en-GB").run(PARENT,"qa.byte_parent.go",&input).unwrap();
+        assert_eq!(result.failure,None);
+        assert_eq!(result.outputs["out"],text("abcdef"));
+    }
+
+    #[test]
+    fn queued_requests_admit_their_own_inputs_and_ignore_unread_host_records() {
+        let image = arguments(false);
+        let input = |limit| Inputs::new().at(AT).json(CHILD,"item",json!("abcdef"))
+            .json("qa.unread","value",json!("x".repeat(4096)))
+            .stored("override",CHILD,"logic.memory_bytes",json!(limit))
+            .stored("override",CHILD,"logic.queue_length",json!(2));
+        let replay = || Session::new(&image,"en-GB").run_with_arrivals(CHILD,"qa.byte_child.go",&input(8),1,
+            &[("qa.byte_child.go",input(7)),("qa.byte_child.go",input(8))]).unwrap();
+        let (runs,errors) = replay();
+        assert!(errors.is_empty());
+        assert_eq!(runs.iter().map(|(id,_)| *id).collect::<Vec<_>>(),vec![0,1,2]);
+        assert_eq!(runs[0].1.failure,None);
+        assert_eq!(error_code(&runs[1].1),"memory_budget");
+        assert_eq!(runs[2].1.failure,None);
+        assert_eq!((runs,errors),replay());
+    }
+
+    #[test]
+    fn recorded_wait_payloads_pass_both_byte_limits_before_retention() {
+        let mut docs = compiler_support::base();
+        let owner = "qa.byte_wait";
+        let mut root = probe(&docs,"script",owner,json!({"name":"script","max_effects":0}),None);
+        root["ports"] = json!([port("out","out",json!({"kind":"ref","to":"capsule"}))]);
+        root["flow"] = json!([edge("qa.byte_wait.go","qa.byte_wait.wait"),edge("qa.byte_wait.wait","qa.byte_wait.end")]);
+        root["wires"] = json!([wire("qa.byte_wait.wait","capsule","qa.byte_wait.end","out")]);
+        let caps = [root,
+            probe(&docs,"step","qa.byte_wait.go",json!({"name":"trigger","on":"call"}),Some(owner)),
+            probe(&docs,"step","qa.byte_wait.wait",json!({"name":"wait","event":"gesture.press"}),Some(owner)),
+            probe(&docs,"step","qa.byte_wait.end",json!({"name":"return"}),Some(owner))];
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        let image = compiled(&docs);
+        let bytes = serde_json::to_vec(&json!(owner)).unwrap().len();
+        for (setting,code) in [("logic.memory_bytes","memory_budget"),("logic.value_bytes","value_size")] {
+            for (limit,succeeds) in [(bytes,true),(bytes-1,false)] {
+                let input = Inputs::new().at(AT).recorded_event("gesture.press",AT+1,json!({"capsule":owner}))
+                    .stored("override",owner,setting,json!(limit));
+                let result = Session::new(&image,"en-GB").run(owner,"qa.byte_wait.go",&input).unwrap();
+                if succeeds { assert_eq!(result.failure,None); assert_eq!(result.outputs["out"],Runtime::Known(Value::Ref(owner.into()))); }
+                else { assert_eq!(error_code(&result),code); assert!(result.value("qa.byte_wait.wait","capsule").is_none()); }
+            }
+        }
+    }
+
+    #[test]
+    fn emitted_requests_admit_payloads_and_inherited_bindings_in_the_new_run() {
+        let mut docs = compiler_support::world(&["state-and-time"]);
+        let owner = "qa.byte_signals";
+        let child = "qa.byte_emitter";
+        let mut root = probe(&docs,"script",owner,json!({"name":"script","max_effects":1}),None);
+        root["flow"] = json!([edge("qa.byte_signals.go","qa.byte_signals.choose"),
+            {"from":"qa.byte_signals.choose","exit":"then","to":"qa.byte_signals.call"},
+            {"from":"qa.byte_signals.choose","exit":"else","to":"qa.byte_signals.read"},
+            edge("qa.byte_signals.call","qa.byte_signals.end"),
+            {"from":"qa.byte_signals.read","exit":"then","to":"qa.byte_signals.end"},
+            {"from":"qa.byte_signals.read","exit":"else","to":"qa.byte_signals.end"}]);
+        root["wires"] = json!([wire("qa.byte_signals.go","value","qa.byte_signals.choose","when"),
+            wire("qa.byte_signals.go","value","qa.byte_signals.call","fire")]);
+        let mut callee = probe(&docs,"script",child,json!({"name":"script","max_effects":1}),None);
+        callee["ports"] = json!([port("fire","in",json!({"kind":"bool"}))]);
+        callee["flow"] = json!([edge("qa.byte_emitter.go","qa.byte_emitter.end")]);
+        let mut emit = probe(&docs,"rule","qa.byte_emitter.raise",json!({"name":"emit","event":"lifetimes.finished","needs_approval":false}),Some(child));
+        emit["bindings"] = json!([{"port":"when","source":{"kind":"context","ref":"fire"}},binding("value")]);
+        let mut read = probe(&docs,"step","qa.byte_signals.read",json!({"name":"branch"}),Some(owner));
+        read["bindings"] = json!([binding("when")]);
+        let caps = [root,callee,emit,read,
+            probe(&docs,"step","qa.byte_signals.go",json!({"name":"trigger","on":"event","ref":"lifetimes.finished"}),Some(owner)),
+            probe(&docs,"step","qa.byte_signals.choose",json!({"name":"branch"}),Some(owner)),
+            probe(&docs,"use","qa.byte_signals.call",json!({"name":"use","component":child,"revision":1}),Some(owner)),
+            probe(&docs,"step","qa.byte_signals.end",json!({"name":"return"}),Some(owner)),
+            probe(&docs,"step","qa.byte_emitter.go",json!({"name":"trigger","on":"call"}),Some(child)),
+            probe(&docs,"step","qa.byte_emitter.end",json!({"name":"return"}),Some(child))];
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        let image = compiled(&docs);
+        for (limit,succeeds) in [(10,true),(9,false)] {
+            let input = Inputs::new().at(AT).json("qa.byte_signals.go","value",json!(true))
+                .json("qa.byte_emitter.raise","value",json!(false)).json("qa.byte_signals.read","when",json!(false))
+                .stored("override",owner,"logic.memory_bytes",json!(limit));
+            let replay = || Session::new(&image,"en-GB").run_with_arrivals(owner,"qa.byte_signals.go",&input,1,&[]).unwrap();
+            let (runs,errors) = replay();
+            assert!(errors.is_empty());
+            assert_eq!(runs.len(),2);
+            assert_eq!(runs[0].1.failure,None);
+            if succeeds { assert_eq!(runs[1].1.failure,None); }
+            else { assert_eq!(error_code(&runs[1].1),"memory_budget"); }
+            assert_eq!((runs,errors),replay());
+        }
+    }
+
+    #[test]
+    fn effect_completions_cannot_smuggle_undeclared_value_fields() {
+        let mut docs = compiler_support::base();
+        let owner = "qa.byte_completion";
+        let mut root = probe(&docs,"script",owner,json!({"name":"script","max_effects":1}),None);
+        root["flow"] = json!([edge("qa.byte_completion.go","qa.byte_completion.tell"),edge("qa.byte_completion.tell","qa.byte_completion.end")]);
+        let mut tell = probe(&docs,"step","qa.byte_completion.tell",json!({"name":"effect","action":"notify","moves_money":false,"needs_approval":false}),Some(owner));
+        tell["bindings"] = json!([binding("to"),binding("message")]);
+        let caps = [root,tell,
+            probe(&docs,"step","qa.byte_completion.go",json!({"name":"trigger","on":"call"}),Some(owner)),
+            probe(&docs,"step","qa.byte_completion.end",json!({"name":"return"}),Some(owner))];
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        let image = compiled(&docs);
+        let input = Inputs::new().at(AT).json("qa.byte_completion.tell","to",json!("ann"))
+            .json("qa.byte_completion.tell","message",json!("notice"))
+            .stored("override",owner,"logic.memory_bytes",json!(13));
+        let run = Session::new(&image,"en-GB").run(owner,"qa.byte_completion.go",&input.clone().effect_completed("qa.byte_completion.tell",AT,json!({}))).unwrap();
+        assert_eq!(run.failure,None);
+        let refused = Session::new(&image,"en-GB").run(owner,"qa.byte_completion.go",
+            &input.effect_completed("qa.byte_completion.tell",AT,json!({"data":"abcdef"}))).unwrap_err();
+        assert_eq!(refused.code,"R_RECORDING");
+    }
+
+    fn recovery(mode: &str) -> Image {
+        let mut docs = compiler_support::base();
+        let script = "qa.byte_recovery";
+        let text = json!({"kind":"text","max_bytes":200,"format":"plain"});
+        let mut root = probe(&docs,"script",script,json!({"name":"script","max_effects":0}),None);
+        root["flow"] = json!([edge("qa.byte_recovery.go","qa.byte_recovery.branch"),
+            {"from":"qa.byte_recovery.branch","exit":"then","to":"qa.byte_recovery.end"},
+            {"from":"qa.byte_recovery.branch","exit":"else","to":"qa.byte_recovery.end"},
+            {"from":"qa.byte_recovery.branch","exit":"catch","codes":["value_size","memory_budget"],"to":"qa.byte_recovery.recover"}]);
+        let mut wires = vec![wire("qa.byte_recovery.value","out","qa.byte_recovery.compare","a"),
+            wire("qa.byte_recovery.value","out","qa.byte_recovery.compare","b"),
+            wire("qa.byte_recovery.compare","out","qa.byte_recovery.branch","when")];
+        if mode != "empty" {
+            root["ports"] = json!([port("out","out",text.clone())]);
+            if mode == "metadata" {
+                wires.pop(); // The failing use has error ports, rather than a branch's when input.
+                root["flow"] = json!([edge("qa.byte_recovery.go","qa.byte_recovery.branch"),edge("qa.byte_recovery.branch","qa.byte_recovery.end"),
+                    {"from":"qa.byte_recovery.branch","exit":"catch","codes":["value_size"],"to":"qa.byte_recovery.recover"}]);
+            }
+            wires.push(if mode == "metadata" { wire("qa.byte_recovery.branch","error_reason","qa.byte_recovery.recover","out") }
+                else { wire("qa.byte_recovery.large","out","qa.byte_recovery.recover","out") });
+        }
+        root["wires"] = json!(wires);
+        let mut compare = probe(&docs,"rule","qa.byte_recovery.compare",json!({"name":"compare","cmp":"eq"}),Some(script));
+        compare["ports"] = json!([port("a","in",text.clone()),port("b","in",text.clone()),port("out","out",json!({"kind":"bool"}))]);
+        let mut end = probe(&docs,"step","qa.byte_recovery.end",json!({"name":"return"}),Some(script));
+        if mode != "empty" { end["bindings"] = json!([binding("out")]); }
+        let branch = if mode == "metadata" {
+            probe(&docs,"use","qa.byte_recovery.branch",json!({"name":"use","component":"qa.byte_failure","revision":1}),Some(script))
+        } else { probe(&docs,"step","qa.byte_recovery.branch",json!({"name":"branch"}),Some(script)) };
+        let mut caps = vec![root,compare,end,branch,
+            probe(&docs,"step","qa.byte_recovery.go",json!({"name":"trigger","on":"call"}),Some(script)),
+            probe(&docs,"step","qa.byte_recovery.recover",json!({"name":"return"}),Some(script)),
+            probe(&docs,"rule","qa.byte_recovery.value",json!({"name":"const","value_type":text,"value":"abcdefghi"}),Some(script))];
+        if mode == "large" { caps.push(probe(&docs,"rule","qa.byte_recovery.large",json!({"name":"const","value_type":text,"value":"123456789"}),Some(script))); }
+        if mode == "metadata" {
+            let mut child = probe(&docs,"script","qa.byte_failure",json!({"name":"script","max_effects":0}),None);
+            child["flow"] = json!([edge("qa.byte_failure.go","qa.byte_failure.fail")]);
+            caps.extend([child,probe(&docs,"step","qa.byte_failure.go",json!({"name":"trigger","on":"call"}),Some("qa.byte_failure")),
+                probe(&docs,"step","qa.byte_failure.fail",json!({"name":"fail","code":"value_size","reason_key":"setting.logic.value_bytes.help"}),Some("qa.byte_failure"))]);
+        }
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        compiled(&docs)
+    }
+
+    #[test]
+    fn small_byte_limits_allow_an_empty_catch_handler_to_recover() {
+        let image = recovery("empty");
+        for (setting,limit) in [("logic.value_bytes",8),("logic.memory_bytes",7)] {
+            let inputs = Inputs::new().at(AT).stored("override","qa.byte_recovery",setting,json!(limit));
+            let run = Session::new(&image,"en-GB").run("qa.byte_recovery","qa.byte_recovery.go",&inputs).unwrap();
+            assert_eq!(run.failure,None,"{setting}: {:?}",run.failure);
+            assert_eq!(run.steps,steps(&["qa.byte_recovery.go","qa.byte_recovery.branch","qa.byte_recovery.recover"]));
+        }
+    }
+
+    #[test]
+    fn recovery_still_checks_handler_values_and_metadata_read_as_data() {
+        for mode in ["large","metadata"] {
+            let image = recovery(mode);
+            for (setting,limit,code) in [("logic.value_bytes",8,"value_size"),("logic.memory_bytes",7,"memory_budget")] {
+                let inputs = Inputs::new().at(AT).stored("override","qa.byte_recovery",setting,json!(limit));
+                let run = Session::new(&image,"en-GB").run("qa.byte_recovery","qa.byte_recovery.go",&inputs).unwrap();
+                assert_eq!(error_code(&run),code,"{mode} {setting}");
+                assert_eq!(run.steps.last().unwrap(),"qa.byte_recovery.recover");
+                assert!(run.outputs.is_empty());
+            }
+        }
+    }
+}

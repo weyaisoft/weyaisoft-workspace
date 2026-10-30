@@ -85,7 +85,11 @@ struct Frame {
     /// Where its stateful values keep their state, as a program's nodes do under their path.
     path: String,
     interface: BTreeMap<String, Runtime>,
+    /// Input ownership follows the frame (and undo snapshots); wired arguments share their producer's charge.
+    interface_bytes: BTreeMap<String, Vec<Rc<crate::ValueBytes>>>,
     values: BTreeMap<PortKey, Runtime>,
+    /// Validated host records which have not crossed the run's byte boundary or entered its public values.
+    unread: BTreeMap<PortKey, Runtime>,
     /// The values worked out so far, and those being worked out (a wire back to one of them is an error).
     worked: BTreeSet<String>,
     working: BTreeSet<String>,
@@ -94,6 +98,7 @@ struct Frame {
     /// Per-invocation counters shared with callees and saved undo contexts, so unwinding cannot reset a budget.
     budgets: Vec<Rc<EffectBudget>>,
     outputs: BTreeMap<String, Runtime>,
+    output_bytes: crate::ByteOwners,
     /// The steps taken in this frame, and the rules with no output (an emit) not yet worked out, each with the steps
     /// it reads: no step reads them, so the frame works each out once, when those steps have been taken.
     entered: BTreeSet<String>,
@@ -110,7 +115,7 @@ impl Frame {
             .filter(|m| !sc.steps.contains(*m) && !image.capsules[*m].op.is_null() && image.capsules[*m].ports.iter().all(|p| p.input))
             .map(|m| (m.clone(), read_steps(image, script, m)))
             .collect();
-        Self { script: script.into(), path, interface, values: BTreeMap::new(), worked: BTreeSet::new(), working: BTreeSet::new(), delayed: BTreeSet::new(), budgets, outputs: BTreeMap::new(), entered: BTreeSet::new(), outputless }
+        Self { script: script.into(), path, interface, interface_bytes: BTreeMap::new(), values: BTreeMap::new(), unread: BTreeMap::new(), worked: BTreeSet::new(), working: BTreeSet::new(), delayed: BTreeSet::new(), budgets, outputs: BTreeMap::new(), output_bytes: BTreeMap::new(), entered: BTreeSet::new(), outputless }
     }
     fn effect(&self) -> Result<(), Stop> {
         for budget in &self.budgets {
@@ -132,6 +137,7 @@ struct Undo {
     locals: BTreeMap<String, Runtime>,
     shared: BTreeMap<String, Runtime>,
     stack: Vec<String>,
+    _byte_values: Vec<Rc<crate::ValueBytes>>,
 }
 
 /// The steps a value of a script reads, through its wires and the values between them.
@@ -260,7 +266,8 @@ impl Session<'_> {
         };
         let mut walk = Walk { inputs, taken: vec![], step_budget: limit("logic.step_budget")?, time_budget: limit("logic.time_budget_ms")?, effects: vec![], emits: vec![], stack: vec![script.into()], stats: Stats::default(), now: inputs.at, deadlines: vec![], events_used: BTreeSet::new(), completions_used: BTreeSet::new(), undos: vec![], compensating: None };
         let mut frame = Frame::new(image, script, format!("{script}/"), interface(image, script, inputs), &[]);
-        frame.values.extend(payload);
+        frame.unread = payload;
+        self.bytes = Some(crate::ByteBudget::new(image,script,inputs)?);
         self.writes = Some(Writes { locals: vec![BTreeMap::new()], shared: BTreeMap::new() });
         let stopped = self.frame(&mut frame, trigger, &mut walk).err();
         // Like program evaluation, completed values remain available even when a later step fails.
@@ -280,12 +287,14 @@ impl Session<'_> {
             self.queue_clock(walk.now);
             self.queue_writes(inputs, &changed);
         }
+        self.bytes = None;
         Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures })
     }
 
     /// One nonrecursive pass after every finally path. Normal step/time/effect budgets, signatures, approval flags
     /// and recorded deadlines apply. Failed attempts are separate from the original terminal failure.
     fn compensate(&mut self, root: &mut Frame, w: &mut Walk) -> Vec<(String, Runtime)> {
+        self.clear_byte_failure();
         let mut errors = vec![];
         for mut undo in std::mem::take(&mut w.undos).into_iter().rev() {
             w.compensating = Some(undo.original);
@@ -308,6 +317,7 @@ impl Session<'_> {
                 Ok(_) => None,
             };
             if let Some(error) = error { errors.push((undo.target, error)); }
+            self.clear_byte_failure();
         }
         w.compensating = None;
         errors
@@ -317,8 +327,13 @@ impl Session<'_> {
         if w.compensating.is_some() { return; }
         if let Some(target) = self.image.capsules[id].op["compensate"].as_str() {
             let writes = self.writes.as_ref().expect("a script run keeps its writes");
+            let mut held: Vec<_> = f.values.keys().map(|(id,port)| format!("{}{id}#{port}",f.path)).collect();
+            held.extend(f.interface.keys().map(|port| format!("{}@interface#{port}",f.path)));
+            let pinned = self.bytes.as_ref().map(|budget| budget.slots.iter()
+                .filter(|(key,_)| held.contains(key) || key.starts_with("@write:"))
+                .map(|(_,charge)| charge.clone()).collect()).unwrap_or_default();
             w.undos.push(Undo { original: id.into(), target: target.into(), frame: f.clone(),
-                locals: writes.locals.last().cloned().unwrap_or_default(), shared: writes.shared.clone(), stack: w.stack.clone() });
+                locals: writes.locals.last().cloned().unwrap_or_default(), shared: writes.shared.clone(), stack: w.stack.clone(), _byte_values: pinned });
         }
     }
 
@@ -336,9 +351,11 @@ impl Session<'_> {
                 w.deadlines.retain(|(_, deadline)| w.now.is_none_or(|now| now <= *deadline));
             }
             let outputs = f.outputs.clone();
+            let output_bytes = f.output_bytes.clone();
             let result = self.flow(f, &entry, w);
             w.deadlines = deadlines;
             f.outputs = outputs;
+            f.output_bytes = output_bytes;
             if matches!(result, Err(Stop::Fail(..) | Stop::Expired(_))) {
                 return result;
             }
@@ -371,13 +388,20 @@ impl Session<'_> {
                 Ok(exit) => image.scripts[&f.script].edges.iter().find(|(a, e, _, _)| *a == step && e == exit),
                 Err(Stop::Fail(code, reason)) => {
                     if self.chain_exhausted() { return Err(Stop::Fail(code, reason)); }
+                    self.clear_byte_failure();
                     if image.scripts[&f.script].finally.as_ref().is_some_and(|entry| f.entered.contains(entry)) {
                         return Err(Stop::Fail(code, reason));
                     }
                     let catch = image.scripts[&f.script].edges.iter().find(|(a, e, _, codes)| *a == step && e == "catch" && codes.as_ref().is_none_or(|codes| codes.contains(&code)));
                     if catch.is_none() { return Err(Stop::Fail(code, reason)); }
-                    f.values.insert((step.clone(), "error_code".into()), Runtime::Known(Value::Text(code)));
-                    f.values.insert((step.clone(), "error_reason".into()), Runtime::Known(Value::Text(reason)));
+                    let error = Outs::from([("error_code".into(),Runtime::Known(Value::Text(code))),
+                        ("error_reason".into(),Runtime::Known(Value::Text(reason)))]);
+                    // Dispatch is control flow, even when the diagnostic text exceeds the value budget.
+                    // source() charges these fields if the handler reads them as data.
+                    if let Some(budget) = &mut self.bytes {
+                        for port in error.keys() { budget.slots.remove(&format!("{}{step}#{port}",f.path)); }
+                    }
+                    f.values.extend(error.into_iter().map(|(port,value)| ((step.clone(),port),value)));
                     catch
                 }
                 Err(Stop::Return) => return Err(Stop::Return),
@@ -406,15 +430,31 @@ impl Session<'_> {
         w.taken.push(id.to_string());
         f.entered.insert(id.to_string());
         let op = &image.capsules[id].op;
-        let ins = self.ins(f, id, w)?;
+        let read = self.ins(f, id, w)?;
+        let ins = &read.values;
         self.delayed(f, w)?;
         match s(&op["name"]) {
-            "trigger" => Ok("next"),
+            "trigger" => {
+                if f.budgets.len() == 1 && f.interface_bytes.is_empty() {
+                    f.interface_bytes = self.own_interface(&f.interface,BTreeMap::new())?;
+                }
+                let payload: Outs = f.unread.iter().filter(|((step,_),_)| step == id)
+                    .map(|((_,port),value)| (port.clone(),value.clone())).collect();
+                if let Err((code,reason)) = self.byte_values(&f.path,id,&payload) {
+                    f.values.retain(|(step,_),_| step != id);
+                    return Err(Stop::Fail(code,reason));
+                }
+                f.values.extend(payload.into_iter().map(|(port,value)| ((id.into(),port),value)));
+                f.unread.retain(|(step,_),_| step != id);
+                Ok("next")
+            }
             // Only a known true takes then.
             "branch" if op["kind"].is_null() || op["kind"] == "boolean" => Ok(if first(&ins, "when").is_true() { "then" } else { "else" }),
             "branch" => Err(fail(REFUSED, format!("{id}: a {} branch runs in a later stage", s(&op["kind"])))),
             "set" => {
-                self.set(id, s(&op["variable"]), needed(id, "value", first(&ins, "value"))?)?;
+                let variable = s(&op["variable"]);
+                let value = needed(id, "value", first(&ins, "value"))?;
+                self.set(&f.path, id, variable, value,read.owners.get("value").cloned().unwrap_or_default())?;
                 // Bindings can read variables without wires. Recompute values on their next read after a write.
                 f.worked.clear();
                 Ok("next")
@@ -424,7 +464,7 @@ impl Session<'_> {
                 Ok("done")
             }
             "effect" => {
-                self.effect(f, id, &ins, w)?;
+                self.effect(f, id, &read, w)?;
                 Ok("next")
             }
             "wait" => {
@@ -432,15 +472,19 @@ impl Session<'_> {
                 Ok("next")
             }
             "use" => {
-                let outs = self.call_step(f, id, &ins, w)?;
+                let (outs,owners) = self.call_step(f, id, &read, w)?;
                 // A called script can set shared variables the caller's values read.
                 if image.scripts.contains_key(s(&op["component"])) {
                     f.worked.clear();
                 }
+                self.byte_publish(&f.path,id,&outs,owners).map_err(|(code,reason)| Stop::Fail(code,reason))?;
                 f.values.extend(outs.into_iter().map(|(port, r)| ((id.to_string(), port), r)));
                 Ok("next")
             }
             "return" => {
+                // Every input has passed admission, irrespective of how it was supplied. Retain its ownership
+                // with the returned data across finally and callee unwinding.
+                f.output_bytes = read.arguments();
                 for port in image.capsules[&f.script].ports.iter().filter(|p| !p.input) {
                     f.outputs.insert(port.name.clone(), first(&ins, &port.name));
                 }
@@ -456,10 +500,10 @@ impl Session<'_> {
 
     /// A step's or value's inputs: what its wires bring (from the script's interface, a step's outputs or a value
     /// worked out for it), else its binding, as a program node's are read.
-    fn ins(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<Ins, Stop> {
+    fn ins(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<crate::ReadInputs, Stop> {
         let image = self.image;
         let c = &image.capsules[id];
-        let mut ins = Ins::new();
+        let mut read = crate::ReadInputs::default();
         for port in c.ports.iter().filter(|p| p.input) {
             let mut values = vec![];
             for wire in image.scripts[&f.script].wires.iter().filter(|x| x.to.0 == id && x.to.1 == port.name) {
@@ -468,30 +512,46 @@ impl Session<'_> {
                     if !image.scripts[&f.script].steps.contains(&wire.from.0) {
                         f.delayed.insert(wire.from.0.clone());
                     }
-                    values.push(self.previous.get(&format!("{}{}#{}", f.path, wire.from.0, wire.from.1)).cloned()
-                        .unwrap_or_else(|| Runtime::unknown(format!("{}.{} has no earlier value", wire.from.0, wire.from.1))));
+                    let value = self.previous.get(&format!("{}{}#{}", f.path, wire.from.0, wire.from.1)).cloned()
+                        .unwrap_or_else(|| Runtime::unknown(format!("{}.{} has no earlier value", wire.from.0, wire.from.1)));
+                    let held = self.byte_read(&value,vec![]).map_err(|(code,reason)| Stop::Fail(code,reason))?;
+                    read.owners.entry(port.name.clone()).or_default().extend(held);
+                    values.push(value);
                 } else {
-                    values.push(self.source(f, &wire.from, w)?);
+                    let (value,held) = self.source(f, &wire.from, w)?;
+                    read.owners.entry(port.name.clone()).or_default().extend(held);
+                    values.push(value);
                 }
             }
             if values.is_empty() || port.many {
-                values.extend(self.bound(c, id, port, &f.interface, w.inputs));
+                if let Some((value,held)) = self.read_bound(c,id,port,&f.interface,&mut f.interface_bytes,w.inputs,&f.path)
+                    .map_err(|(code,reason)| Stop::Fail(code,reason))? {
+                    read.owners.entry(port.name.clone()).or_default().extend(held);
+                    values.push(value);
+                }
             }
             if !values.is_empty() {
-                ins.insert(port.name.clone(), values);
+                read.values.insert(port.name.clone(), values);
             }
         }
-        Ok(ins)
+        Ok(read)
     }
 
-    fn source(&mut self, f: &mut Frame, from: &PortKey, w: &mut Walk) -> Result<Runtime, Stop> {
+    fn source(&mut self, f: &mut Frame, from: &PortKey, w: &mut Walk) -> Result<(Runtime,Vec<Rc<crate::ValueBytes>>), Stop> {
         if from.0 == f.script {
-            return Ok(f.interface.get(&from.1).cloned().unwrap_or_else(|| Runtime::unknown(format!("interface input {} not given", from.1))));
+            return self.read_interface(&f.interface,&mut f.interface_bytes,&from.1).map_err(|(code,reason)| Stop::Fail(code,reason));
         }
         if !self.image.scripts[&f.script].steps.contains(&from.0) {
             self.work(f, &from.0, w)?;
         }
-        Ok(f.values.get(from).cloned().unwrap_or_else(|| Runtime::unknown(format!("{}.{} has no value yet in this run", from.0, from.1))))
+        let value = f.values.get(from).or_else(|| f.unread.get(from)).cloned()
+            .unwrap_or_else(|| Runtime::unknown(format!("{}.{} has no value yet in this run", from.0, from.1)));
+        let held = self.byte_read(&value,self.byte_owner(&f.path,&from.0,&from.1)).map_err(|(code,reason)| Stop::Fail(code,reason))?;
+        if let (Some(budget),Some(owner)) = (&mut self.bytes,held.first()) {
+            budget.slots.insert(format!("{}{}#{}",f.path,from.0,from.1),owner.clone());
+        }
+        if f.unread.remove(from).is_some() { f.values.insert(from.clone(),value.clone()); }
+        Ok((value,held))
     }
 
     /// Works out a rule, cell, variable or use the steps read, as a program's node is worked out, until a set or
@@ -507,16 +567,21 @@ impl Session<'_> {
             }
             return Ok(());
         }
-        let ins = self.ins(f, id, w)?;
-        w.stats.nodes += 1;
-        // Rules left for the flow's end can emit after its last wait.
-        self.queue_clock(w.now);
-        let (outs, failure) = if c.op["name"] == "use" {
-            (self.call_step(f, id, &ins, w)?, None)
-        } else {
-            self.node(id, &ins, &f.interface, w.inputs, &f.path, &mut w.stack, &mut w.stats, &mut w.emits)
-        };
+        let result = (|| {
+            let read = self.ins(f, id, w)?;
+            w.stats.nodes += 1;
+            // Rules left for the flow's end can emit after its last wait.
+            self.queue_clock(w.now);
+            if c.op["name"] == "use" {
+                let (outs,owners) = self.call_step(f, id, &read, w)?;
+                self.byte_publish(&f.path,id,&outs,owners).map_err(|(code,reason)| Stop::Fail(code,reason))?;
+                Ok((outs,None))
+            } else {
+                Ok(self.node(id, &read, &f.interface, &mut f.interface_bytes, w.inputs, &f.path, &mut w.stack, &mut w.stats, &mut w.emits))
+            }
+        })();
         f.working.remove(id);
+        let (outs,failure) = result?;
         f.worked.insert(id.to_string());
         f.values.extend(outs.into_iter().map(|(port, r)| ((id.to_string(), port), r)));
         if self.chain_exhausted() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
@@ -556,15 +621,19 @@ impl Session<'_> {
 
     /// A set step: its variable takes the value, for the rest of the run (a local one) or once the run ends without
     /// an error (a shared one).
-    fn set(&mut self, id: &str, variable: &str, v: Value) -> Result<(), Stop> {
+    fn set(&mut self, path: &str, id: &str, variable: &str, v: Value, owners: Vec<Rc<crate::ValueBytes>>) -> Result<(), Stop> {
         let Some(var) = self.image.capsules.get(variable).filter(|c| c.op["name"] == "variable") else {
             return Err(fail(REFUSED, format!("{id} sets {variable}, which is not a variable in the image")));
         };
         if let Err(fault) = v.held(&var.op["value_type"]) {
             return Err(fail(fault.code, format!("{id}.value doesn't match {variable}'s type: {}", fault.reason)));
         }
+        let shared = var.op["audience"] == "shared";
+        let scope = if shared { "shared" } else { path };
+        self.byte_publish("",&format!("@write:{scope}:{variable}"),&Outs::from([("value".into(),Runtime::Known(v.clone()))]),crate::ByteOwners::from([("value".into(),owners)]))
+            .map_err(|(code,reason)| Stop::Fail(code,reason))?;
         let writes = self.writes.as_mut().expect("a script run keeps its writes");
-        let to = if var.op["audience"] == "shared" { &mut writes.shared } else { writes.locals.last_mut().expect("a running script has its locals") };
+        let to = if shared { &mut writes.shared } else { writes.locals.last_mut().expect("a running script has its locals") };
         to.insert(variable.into(), Runtime::Known(v));
         Ok(())
     }
@@ -591,7 +660,7 @@ impl Session<'_> {
                     self.pass(f, id, i, None, body, w)?;
                     let condition = self.ins(f, id, w)?;
                     self.delayed(f, w)?;
-                    if first(&condition, "until").is_true() {
+                    if first(&condition.values, "until").is_true() {
                         break;
                     }
                 }
@@ -602,10 +671,12 @@ impl Session<'_> {
     }
 
     fn pass(&mut self, f: &mut Frame, id: &str, i: u64, item: Option<Value>, body: Option<&str>, w: &mut Walk) -> Result<(), Stop> {
-        f.values.insert((id.into(), "index".into()), Runtime::Known(Value::Int { value: i as i64, unit: Some("count".into()) }));
+        let mut outs = Outs::from([("index".into(), Runtime::Known(Value::Int { value: i as i64, unit: Some("count".into()) }))]);
         if let Some(item) = item {
-            f.values.insert((id.into(), "item".into()), Runtime::Known(item));
+            outs.insert("item".into(), Runtime::Known(item));
         }
+        self.byte_values(&f.path,id,&outs).map_err(|(code,reason)| Stop::Fail(code,reason))?;
+        f.values.extend(outs.into_iter().map(|(port,value)| ((id.into(),port),value)));
         self.forget(f);
         body.map_or(Ok(()), |b| self.flow(f, b, w))
     }
@@ -649,6 +720,7 @@ impl Session<'_> {
             w.events_used.insert(i);
             w.advance(Some(*at));
             w.expired()?;
+            self.byte_values(&f.path,id,&values).map_err(|(code,reason)| Stop::Fail(code,reason))?;
             f.values.extend(values.into_iter().map(|(port, value)| ((id.into(), port), value)));
             return Ok(());
         }
@@ -664,7 +736,8 @@ impl Session<'_> {
     }
 
     /// An effect step asks the host for an action, then reads its recorded completion when provided.
-    fn effect(&mut self, f: &mut Frame, id: &str, ins: &Ins, w: &mut Walk) -> Result<(), Stop> {
+    fn effect(&mut self, f: &mut Frame, id: &str, read: &crate::ReadInputs, w: &mut Walk) -> Result<(), Stop> {
+        let ins = &read.values;
         let image = self.image;
         let c = &image.capsules[id];
         let limit = self.timeout_limit(f, id, "logic.effect_timeout_ms", w.inputs)?;
@@ -680,7 +753,14 @@ impl Session<'_> {
             }
             ports.insert(port.name.clone(), r);
         }
-        f.effect()?;
+        let request = format!("@effect{}",w.effects.len());
+        self.byte_publish(&f.path,&request,&ports,read.arguments()).map_err(|(code,reason)| Stop::Fail(code,reason))?;
+        if let Err(error) = f.effect() {
+            if let Some(budget) = &mut self.bytes {
+                for port in ports.keys() { budget.slots.remove(&format!("{}{request}#{port}",f.path)); }
+            }
+            return Err(error);
+        }
         for port in c.ports.iter().filter(|p| !p.input) {
             f.values.insert((id.into(), port.name.clone()), Runtime::unknown("the host takes the effect after the run"));
         }
@@ -698,9 +778,11 @@ impl Session<'_> {
                 if *at <= deadline {
                     let values = recorded_payload(c.ports.iter().filter(|p| !p.input && !matches!(p.name.as_str(), "error_code" | "error_reason")).map(|p| (p.name.as_str(), &p.value_type)), payload)
                         .map_err(|e| fail(REFUSED, e.message))?;
-                    f.values.extend(values.into_iter().map(|(port, value)| ((id.into(), port), value)));
+                    let produced = self.byte_values(&f.path,id,&values);
+                    if produced.is_ok() { f.values.extend(values.into_iter().map(|(port, value)| ((id.into(), port), value))); }
                     // A completed action still needs undo when its caller's tighter deadline has just crossed.
                     self.completed_effect(f, id, w);
+                    produced.map_err(|(code,reason)| Stop::Fail(code,reason))?;
                 }
                 w.expired()?;
                 if *at > deadline { return Err(fail("timeout", format!("{id}: effect completed after its recorded deadline"))); }
@@ -713,9 +795,15 @@ impl Session<'_> {
         Ok(())
     }
 
+    /// Charge only arguments with no existing producer, and move their ownership out of the retained-port table.
+    fn own_interface(&mut self, interface: &Outs, aliases: crate::ByteOwners) -> Result<crate::ByteOwners,Stop> {
+        self.byte_owned(interface,aliases).map_err(|(code,reason)| Stop::Fail(code,reason))
+    }
+
     /// A use step: a script it calls runs from its call trigger with the use's inputs as its interface; a program it
     /// uses runs as evaluate runs one.
-    fn call_step(&mut self, f: &mut Frame, id: &str, ins: &Ins, w: &mut Walk) -> Result<Outs, Stop> {
+    fn call_step(&mut self, f: &mut Frame, id: &str, read: &crate::ReadInputs, w: &mut Walk) -> Result<(Outs,crate::ByteOwners), Stop> {
+        let ins = &read.values;
         let image = self.image;
         let c = &image.capsules[id];
         let component = s(&c.op["component"]);
@@ -736,12 +824,16 @@ impl Session<'_> {
         }
         let result = (|| {
             let mut results = vec![];
+            let mut held = crate::ByteOwners::new();
             for (i, interface) in arguments.into_iter().enumerate() {
                 let path = if c.op["each"] == true { format!("{}{id}#{i}/", f.path) } else { format!("{}{id}/", f.path) };
-                results.push(self.flow_call_one(f, component, path, interface, w)?);
+                let held_inputs = self.own_interface(&interface,read.arguments())?;
+                let (outputs,bytes) = self.flow_call_one(f, component, path, (interface,held_inputs), w)?;
+                results.push(outputs);
+                if c.op["each"] != true { held = bytes; }
                 w.expired()?;
             }
-            Ok(checked_outputs(c, id, &call_outputs(c, target, results, None)))
+            Ok((checked_outputs(c, id, &call_outputs(c, target, results, None)),held))
         })();
         if timed { w.deadlines.pop(); }
         match result {
@@ -751,28 +843,34 @@ impl Session<'_> {
     }
 
     /// Flow calls propagate a callee's structured failure; value/error ports remain the program evaluator's API.
-    fn flow_call_one(&mut self, f: &mut Frame, component: &str, path: String, interface: BTreeMap<String, Runtime>, w: &mut Walk) -> Result<Outs, Stop> {
+    fn flow_call_one(&mut self, f: &mut Frame, component: &str, path: String, arguments: (Outs,crate::ByteOwners), w: &mut Walk) -> Result<(Outs,crate::ByteOwners), Stop> {
         let image = self.image;
+        let (interface,interface_bytes) = arguments;
         if image.programs.contains_key(component) {
-            let run = self.enter(component, path, &interface, w.inputs, &mut w.stack, &mut w.stats, &mut w.emits);
+            let run = self.enter(component, path, &interface, interface_bytes.clone(), w.inputs, &mut w.stack, &mut w.stats, &mut w.emits);
             return match run.failure {
                 Some((code, reason)) => Err(Stop::Fail(code, reason)),
-                None => Ok(run.outputs),
+                None => Ok((run.outputs,run.output_bytes)),
             };
         }
         let Some(start) = image.triggers(component).into_iter().find(|t| image.capsules[*t].op["on"] == "call") else {
             return Err(fail(REFUSED, format!("{component} has no call trigger")));
         };
         let mut callee = Frame::new(image, component, path, interface, &f.budgets);
+        callee.interface_bytes = interface_bytes;
         w.stack.push(component.into());
         self.writes.as_mut().expect("a script run keeps its writes").locals.push(BTreeMap::new());
         let stopped = self.frame(&mut callee, start, w);
         self.remember(&callee.path, &callee.values);
         self.writes.as_mut().expect("a script run keeps its writes").locals.pop();
+        if let Some(budget) = &mut self.bytes {
+            let scope = format!("@write:{}:",callee.path);
+            budget.slots.retain(|key,_| !key.starts_with(&scope));
+        }
         w.stack.pop();
         if matches!(stopped, Err(Stop::Fail(..) | Stop::Expired(_))) {
-            return stopped.map(|_| Outs::new());
+            return stopped.map(|_| (Outs::new(),crate::ByteOwners::new()));
         }
-        Ok(callee.outputs)
+        Ok((callee.outputs,callee.output_bytes))
     }
 }
