@@ -75687,10 +75687,11 @@ files:
       was rejected, with a successful admission control for each limit. Round 2 adds regressions for stateful
       producers advancing once, failed program callees emitting once, explicit fail-rule rereads, and
       clearing cached failures after a set. Ticket 1266 adds for_each memory acceptance tests for a reading
-      body and a body that builds a new value from the item. Ticket 1222 tests effective notification clocks
-      after recorded waits and effect completions, both variable-change and state.changed listeners, inherited
-      past events and completions, exact-start events, missing eligible events and unchanged refusal of
-      invalid host recordings. An emitted-request regression reaches the same inherited-record boundary.
+      body and a body that builds a new value from the item. Ticket 1222 tests effective notification
+      clocks after recorded waits and effect completions, both variable-change and state.changed listeners,
+      inherited past events and completions, exact-start events, missing eligible events and unchanged
+      refusal of invalid host recordings. An emitted-request regression reaches the same inherited-record
+      boundary.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -86415,7 +86416,7 @@ files:
   - id: TST-0037
     reviewed_revision: 4
     review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: d4dd00da0ff7cfe74eb8bad3f0884b8b28e324a2bc73c660a1a1477c57e77253
+  reviewed_sha256: 583d57cc836481edbf3f346d2701c80e0481dc22fb55ed1c6728c7a322f555dd
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline
