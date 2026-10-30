@@ -72845,6 +72845,146 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1146 routes catch exits and runs finally cleanup.
   reviewed_sha256: 36c2eca273bd29446a74ebd35f1a10f0f75d041921f90c3987d4b456f5e1105d
+- path: crates/capsule-runtime/tests/chains.rs
+  role: test
+  mode: inline
+  reason: Ticket 1152 - failing acceptance tests for causal-chain run and step limits, committed-write
+    triggers, independent arrivals, recorded replay, resolved settings, input inheritance and bounded
+    self-triggering probes. Production code is unchanged.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  reviewed_sha256: 50d36c6737912cb700525d15732762a269abd9fba6fd0c462962f4a77c21bcaa
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
