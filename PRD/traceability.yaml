@@ -74766,7 +74766,9 @@ files:
     notifications. Round 4 makes chain exhaustion fatal after script rule evaluation and at the frame
     boundary, including a successful flow return. Ticket 1156 round 4 admits wired, context-bound and
     direct inputs through shared ownership-aware reads; returns, calls, pending writes and effect requests
-    retain their admitted owners without binding-specific exemptions.
+    retain their admitted owners without binding-specific exemptions. Ticket 1276 runs timer_start and
+    timer_cancel steps by evaluating the named timer rule with a start or stop signal, through its own
+    op and state.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74898,7 +74900,8 @@ files:
   - id: REQ-0040
     reviewed_revision: 3
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
-      sets, calls, returns, effects handed to the host and the step and time budgets.
+      sets, calls, returns, effects handed to the host and the step and time budgets. Ticket 1276 runs
+      timer_start and timer_cancel, which start and stop the script's own timer rule.
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -74906,7 +74909,8 @@ files:
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
-      sets, calls, returns, effects handed to the host and the step and time budgets.
+      sets, calls, returns, effects handed to the host and the step and time budgets. Ticket 1276 drives
+      timer steps through the timer op's start and stop inputs, with no second copy of its logic.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
@@ -74923,7 +74927,9 @@ files:
       owners without binding-specific exemptions. Ticket 1255 round 2 caches each producer's evaluation
       result, including admission and callee failures. Recovery rereads raise the same failure without
       repeating state changes or emits. Existing set, script-call and loop invalidation clears both successful
-      and failed results.
+      and failed results. Ticket 1276 adds drive_timer, which evaluates a timer_start's or timer_cancel's
+      timer with a start or stop signal, takes its error as the step's, and stops the timer rereading
+      a timer_start's started from an earlier run.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -74967,7 +74973,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 34e2946615f4dc42835e3eb28348c92374146017ad7417c075a3079b4571bbf2
+  reviewed_sha256: 038dd8cb1ef101b58af9030f0151c8b7d438029b4d4d9e9e22d1d254ef8f9fcb
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -76532,7 +76538,8 @@ files:
     counts synchronous program nodes and propagates chain_budget through callers, preserving independent
     trigger boundaries. Ticket 1156 round 4 centralises admission for every runtime read and produced
     value, carries proven ownership through input collection and call results, retries refused reads,
-    and documents host-owned recordings and control metadata.
+    and documents host-owned recordings and control metadata. Ticket 1276 documents timer_start and timer_cancel
+    steps.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76633,12 +76640,14 @@ files:
   - id: REQ-0040
     reviewed_revision: 3
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+      Ticket 1276 documents that timer_start and timer_cancel start and stop the script's timer.
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+      Ticket 1276 documents timer steps working out their timer rule through its own inputs.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
@@ -76650,6 +76659,7 @@ files:
       chain_budget through callers, preserving independent trigger boundaries. Ticket 1156 round 4 centralises
       admission for every runtime read and produced value, carries proven ownership through input collection
       and call results, retries refused reads, and documents host-owned recordings and control metadata.
+      Ticket 1276 documents the timer steps and the timer's skipped reread of a timer_start's started.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
@@ -76705,7 +76715,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: 5e0eae6e398e7f357a7cdf0e5ba1581b01f504cceb7f26cbf4b41b26d5899a40
+  reviewed_sha256: df2416cdf3a21dee9c0ab6fe89668763ad19d66eb6fbca8b44338658c0475ced
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline

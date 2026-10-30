@@ -473,6 +473,17 @@ impl Session<'_> {
                 self.wait(f, id, w)?;
                 Ok("next")
             }
+            "timer_start" => {
+                self.drive_timer(f, id, "start", w)?;
+                let outs = Outs::from([("started".into(), Runtime::Known(Value::Signal))]);
+                self.byte_values(&f.path,id,&outs).map_err(|(code,reason)| Stop::Fail(code,reason))?;
+                f.values.extend(outs.into_iter().map(|(port,value)| ((id.into(),port),value)));
+                Ok("next")
+            }
+            "timer_cancel" => {
+                self.drive_timer(f, id, "stop", w)?;
+                Ok("next")
+            }
             "use" => {
                 let (outs,owners) = self.call_step(f, id, &read, w)?;
                 // A called script can set shared variables the caller's values read.
@@ -509,6 +520,11 @@ impl Session<'_> {
         for port in c.ports.iter().filter(|p| p.input) {
             let mut values = vec![];
             for wire in image.scripts[&f.script].wires.iter().filter(|x| x.to.0 == id && x.to.1 == port.name) {
+                // A timer_start gives its started signal to its own timer when it runs (drive_timer); read again from
+                // an earlier run's values, it would start the timer again after it stops.
+                if image.capsules.get(&wire.from.0).is_some_and(|from| from.op["name"] == "timer_start" && from.op["timer"] == id) {
+                    continue;
+                }
                 w.stats.wires += 1;
                 if c.stateful && wire.from.0 != f.script {
                     if !image.scripts[&f.script].steps.contains(&wire.from.0) {
@@ -600,6 +616,29 @@ impl Session<'_> {
             self.work(f, &id, w)?;
         }
         Ok(())
+    }
+
+    /// A timer_start or timer_cancel step: the timer rule it names takes one evaluation, by its own op and state, with a
+    /// signal on its start or stop input. Values read the timer's outputs from that evaluation for the rest of the
+    /// pass, and an error the timer reports is the step's.
+    fn drive_timer(&mut self, f: &mut Frame, id: &str, input: &str, w: &mut Walk) -> Result<(), Stop> {
+        let image = self.image;
+        let timer = s(&image.capsules[id].op["timer"]);
+        if !image.scripts[&f.script].members.iter().any(|m| m == timer) || image.capsules[timer].op["name"] != "timer" {
+            return Err(fail(REFUSED, format!("{id} names {timer}, which is not a timer rule in {}", f.script)));
+        }
+        let read = crate::ReadInputs { values: Ins::from([(input.to_string(), vec![Runtime::Known(Value::Signal)])]), ..Default::default() };
+        w.stats.nodes += 1;
+        let (outs, failure) = self.node(timer, &read, &f.interface, &mut f.interface_bytes, w.inputs, &f.path, &mut w.stack, &mut w.stats, &mut w.emits);
+        // The timer reads a timer_start's output, so its readers work out again from this evaluation.
+        self.forget(f);
+        let error = outs.values().find_map(|r| match r { Runtime::Error { code, reason } => Some((code.clone(), reason.clone())), _ => None });
+        f.values.extend(outs.into_iter().map(|(port, r)| ((timer.to_string(), port), r)));
+        f.worked.insert(timer.to_string(), Ok(()));
+        match failure.or(error) {
+            Some((code, reason)) => Err(Stop::Fail(code, reason)),
+            None => Ok(()),
+        }
     }
 
     /// Forgets every worked-out value that reads a step's outputs, directly or through other values, so a loop's next
