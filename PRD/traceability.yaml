@@ -69246,6 +69246,8 @@ files:
     Ticket 852 includes contrast.rs in the compiler fingerprint so contrast rule changes invalidate saved
     checked state. Ticket 990 appends checked dependency batches at the existing revision and preserves
     refused-prefix bytes. Exposes the source count for a loading cache guard at the unchanged world revision.
+    Ticket 1142 adds test-only checksum-valid raw-v1 format refusal and repaired-checksum malformed, truncated
+    and trailing-stream safety cases.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -69373,7 +69375,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
-  reviewed_sha256: ce5363dff10422467c4d2fa9d1eb3f6d0fd34c37bf47141b9acfbe6c0df4cdf0
+  reviewed_sha256: 6297d011a993c4958924ec982845a3f28fed1d8618e1980e5ba3cd1e39b85410
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -72260,7 +72262,9 @@ files:
 - path: crates/capsule-compiler/tests/state_memory.rs
   role: test
   mode: inline
-  reason: Ticket 579 - Measure restore, first check and advance with per-call native memory peaks.
+  reason: Ticket 579 - Measure restore, first check and advance with per-call native memory peaks. Ticket
+    1142 adds save timing and saved-byte counts, plus acceptance tests for compressed deterministic round
+    trips and bounded individual allocations during streaming save and restore.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72346,7 +72350,7 @@ files:
   - id: TST-0007
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
-  reviewed_sha256: 3477440df5cc70e3a4448f36b1d3727f13ba7a250dc517954078dbb9fb211602
+  reviewed_sha256: 0956ef25513c46e4e8f95a2ee2018c5a47243f3777608fda9e0abc8f3d636c20
 - path: crates/capsule-compiler/tests/support/mod.rs
   role: test
   mode: inline
@@ -77980,7 +77984,9 @@ files:
     chains against independent table documents and byte-equal full-world checkpoints in both input orders.
     Ticket 990 verifies ordered loading, cycles, missing batches, restart, rollback and per-call load
     measurements. Round 2 covers a later package setting referenced as a values key, with an intervening
-    capsule document, full-check acceptance and byte-equal sealed state.
+    capsule document, full-check acceptance and byte-equal sealed state. Ticket 1142 adds compressed store
+    checkpoints, restart/full-load byte equality and refused-batch preservation; the release load harness
+    records saved-byte counts and checks the requested 1900 MiB heap target.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -78066,7 +78072,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
-  reviewed_sha256: 3c0d77daca9100b41c2fef12ddce24bb4fe6807cc42188256c667452886a3e46
+  reviewed_sha256: 2cd0b4b5f01040d595dcab94c818b6e0f59e4fffa10999ff8a418c6e288fbae5
 - path: fork/vendor
   role: support
   mode: vendored

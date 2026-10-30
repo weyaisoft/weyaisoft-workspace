@@ -454,6 +454,49 @@ impl crate::Session {
 mod tests {
     use super::*;
     use crate::{Options, Session};
+    /// Ticket 1142, done 1: a checksum-valid raw-v1 state must get a format refusal, never be decoded as deflate.
+    /// Expected red before implementation: the current reader successfully restores this legacy state.
+    #[test]
+    fn legacy_raw_checkpoint_is_refused_with_a_format_message() {
+        let mut session = Session::new(&Options::default());
+        assert!(session.check_documents(&[], 0).accepted());
+        let binding = session.state_binding(0);
+        let mut legacy = b"CAPSTATE\x01".to_vec();
+        binding.encode(&mut legacy);
+        session.schema_index.encode(&mut legacy);
+        session.schemas.encode(&mut legacy);
+        session.documents.encode(&mut legacy);
+        session.checks_cache.save(0, &mut legacy).unwrap();
+        let digest = crate::canonical::sha256(&legacy);
+        legacy.extend_from_slice(digest.as_bytes());
+        let error = Session::restore_state(&legacy, &binding).err()
+            .expect("raw-v1 checked state was accepted; bump the format before adding compression");
+        assert!(error.contains("format"), "legacy state needs a clear format refusal: {error}");
+    }
+
+    /// Ticket 1142: repair the outer checksum so malformed/truncated streams and trailing data reach the decoder.
+    /// This safety edge already passes for raw v1 and must keep passing after the codec changes.
+    #[test]
+    fn checksum_valid_malformed_streams_are_refused_without_panicking() {
+        let mut session = Session::new(&Options::default());
+        assert!(session.check_documents(&[], 0).accepted());
+        let binding = session.state_binding(0);
+        let bytes = session.save_state(0).unwrap();
+        for case in ["invalid", "truncated", "trailing"] {
+            let mut damaged = bytes[..bytes.len() - 64].to_vec();
+            match case {
+                "invalid" => damaged[9..].fill(0xff),
+                "truncated" => { damaged.pop(); },
+                _ => damaged.extend_from_slice(b"unexpected trailing state"),
+            }
+            let digest = crate::canonical::sha256(&damaged);
+            damaged.extend_from_slice(digest.as_bytes());
+            let result = std::panic::catch_unwind(|| Session::restore_state(&damaged, &binding));
+            assert!(result.is_ok(), "{case} checkpoint panicked instead of refusing");
+            assert!(result.unwrap().is_err(), "{case} checkpoint was accepted with a valid outer checksum");
+        }
+    }
+
     #[test]
     fn duplicate_document_names_in_checked_state_are_refused() {
         let mut session = Session::new(&Options::default());
