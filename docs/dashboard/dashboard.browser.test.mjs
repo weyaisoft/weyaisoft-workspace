@@ -1,7 +1,7 @@
 // trace: BRN-0042 REQ-0053 ARC-0025 IMP-0029 TST-0037
 // Isolated browser acceptance checks. Does not edit the repository's source records.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
@@ -12,11 +12,15 @@ import { chromium } from '../../app/node_modules/playwright-core/index.mjs';
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const python = join(root, 'temp/traceability-venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python');
 assert(existsSync(python), 'Create the documented traceability validation environment first.');
-const fixture = await mkdtemp(join(root, 'temp/dashboard-browser-'));
 const servers = [];
 let browser;
 let checks = 0;
 const readerOnly = process.argv.includes('--reader-focus');
+const positionOnly = process.argv.includes('--tooltip-position');
+const refIndex = process.argv.indexOf('--assets-ref');
+const assetsRef = refIndex < 0 ? null : process.argv[refIndex + 1];
+assert(refIndex < 0 || (positionOnly && /^[a-f0-9]{40}$/.test(assetsRef || '')), '--assets-ref requires --tooltip-position and a full commit SHA');
+const fixture = await mkdtemp(join(root, 'temp/dashboard-browser-'));
 const check = (condition, message) => { assert(condition, message); checks++; };
 async function put(path, text) {
   await mkdir(resolve(fixture, path, '..'), { recursive: true });
@@ -27,6 +31,109 @@ function item(id, status, title = `${id} example`) {
 }
 const implementation = (status, testStatus = 'accepted') => `items:\n${item('IMP-0001', status, 'Build the example')}${item('TST-0001', 'verified', 'Verify the example')}${item('IMP-0002', 'retired', 'Retired work')}${item('TST-0002', testStatus, 'Unverified test')}`;
 const initialChangelog = 'entries:\n- date: 2026-10-30\n  summary: Completed example\n  status: verified\n  verification: [Passed]\n';
+async function tooltipGeometryChecks(page) {
+  const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  async function near(popupSelector, anchorSelector, label, pointer = null) {
+    const result = await page.evaluate(({ popupSelector, anchorSelector, pointer }) => {
+      const popup = document.querySelector(popupSelector);
+      const r = popup.getBoundingClientRect();
+      const a = pointer ? { left: pointer.x, right: pointer.x, top: pointer.y, bottom: pointer.y } : document.querySelector(anchorSelector).getBoundingClientRect();
+      const view = visualViewport;
+      const left = view?.offsetLeft || 0, top = view?.offsetTop || 0;
+      const right = left + (view?.width || innerWidth), bottom = top + (view?.height || innerHeight);
+      const centre = (a.left + a.right) / 2;
+      const canCentre = centre - r.width / 2 >= left + 12 && centre + r.width / 2 <= right - 12;
+      const aboveGap = a.top - r.bottom, belowGap = r.top - a.bottom;
+      const roomAbove = a.top - r.height - 8 >= top + 12;
+      return { open: popup.matches(':popover-open'), aboveGap, belowGap,
+        centred: !canCentre || Math.abs(r.left + r.width / 2 - centre) < 1.5,
+        pointsAtAnchor: pointer ? centre >= r.left - 1 && centre <= r.right + 1 : Math.min(r.right, a.right) > Math.max(r.left, a.left),
+        beside: Math.abs((roomAbove ? aboveGap : belowGap) - 8) < 1.5,
+        fits: r.left >= left && r.top >= top && r.right <= right + 1 && r.bottom <= bottom + 1,
+        anchor: { left: a.left, right: a.right, top: a.top, bottom: a.bottom }, popup: r.toJSON() };
+    }, { popupSelector, anchorSelector, pointer });
+    check(result.open && result.centred && result.pointsAtAnchor && result.beside && result.fits, `${label}: ${JSON.stringify(result)}`);
+  }
+  await put('changelog.yaml', JSON.stringify({ entries: [
+    { date: '2026-10-29', status: 'verified', summary: 'Earlier entry' },
+    { date: '2026-10-30', status: 'verified', summary: 'Current entry' },
+  ] }));
+  await page.waitForSelector('svg .date-mark');
+  for (const theme of ['light', 'dark']) {
+    if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('#theme-toggle').click();
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 1000 });
+      for (const zoom of [1, 1.25, .8, 2]) {
+        await page.evaluate(zoom => { document.body.style.zoom = String(zoom); }, zoom);
+        await page.locator('#help-button-chart-delivery').evaluate(node => node.scrollIntoView({ block: 'center', inline: 'nearest' }));
+        await page.locator('#help-button-chart-delivery').click();
+        await near('#help-content-chart-delivery', '#help-button-chart-delivery', `${theme} help at ${width}px / ${zoom}`);
+        await page.evaluate(() => window.scrollBy(0, 60));
+        await settle();
+        await near('#help-content-chart-delivery', '#help-button-chart-delivery', 'Help remains attached after scrolling');
+        await page.keyboard.press('Escape');
+        const target = page.locator('#chart-delivery-accepted');
+        await target.scrollIntoViewIfNeeded();
+        await target.evaluate(node => node.addEventListener('pointermove', event => { window.testTooltipPointer = { x: event.clientX, y: event.clientY }; }));
+        const box = await target.boundingBox();
+        await page.mouse.move(box.x + box.width * .7, box.y + box.height / 2);
+        const point = await page.evaluate(() => window.testTooltipPointer);
+        await near('#tip-delivery', null, 'Bar tooltip follows the actual pointer', point);
+        await page.mouse.move(1, 1);
+        await target.focus();
+        await near('#tip-delivery', '#chart-delivery-accepted .chart-bar', 'Keyboard tooltip stays beside the bar');
+        await page.keyboard.press('Escape');
+        const date = page.locator('#chart-date-2026-10-29');
+        await date.scrollIntoViewIfNeeded();
+        await date.focus();
+        await near('#tip-completions', '#chart-date-2026-10-29 .chart-bar', 'Date tooltip stays beside the bar');
+        await page.keyboard.press('Escape');
+      }
+    }
+  }
+  await page.evaluate(() => { document.body.style.zoom = '1'; });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.locator('#help-button-chart-delivery').click();
+  await page.evaluate(() => { document.body.style.zoom = '1.25'; });
+  await settle();
+  await near('#help-content-chart-delivery', '#help-button-chart-delivery', 'Open help follows a scale change');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => Object.defineProperty(document.querySelector('#help-content-chart-delivery'), 'currentCSSZoom', { value: undefined, configurable: true }));
+  await page.locator('#help-button-chart-delivery').click();
+  await near('#help-content-chart-delivery', '#help-button-chart-delivery', 'Measured-scale fallback keeps the tooltip attached');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => { delete document.querySelector('#help-content-chart-delivery').currentCSSZoom; document.body.style.zoom = '1'; });
+  await page.setViewportSize({ width: 1440, height: 400 });
+  await page.locator('#help-button-chart-delivery').click();
+  await page.evaluate(() => { const r = document.querySelector('#help-button-chart-delivery').getBoundingClientRect(); window.scrollBy(0, r.top - 16); });
+  await settle();
+  await near('#help-content-chart-delivery', '#help-button-chart-delivery', 'Help flips below an icon at the top edge');
+  await page.evaluate(() => { const r = document.querySelector('#help-button-chart-delivery').getBoundingClientRect(); window.scrollBy(0, r.bottom + 20); });
+  await settle();
+  check(await page.locator('#help-content-chart-delivery').isHidden(), 'Help closes when its icon scrolls out of view');
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1.5 });
+  await page.locator('#theme-toggle').focus();
+  await page.locator('#help-button-chart-delivery').focus();
+  await near('#help-content-chart-delivery', '#help-button-chart-delivery', 'Help fits the zoomed visual viewport');
+  await page.keyboard.press('Escape');
+  await session.send('Emulation.setPageScaleFactor', { pageScaleFactor: 1 });
+  await session.detach();
+  await page.locator('[data-tab="documents"]').click();
+  await page.locator('[data-document="PRD/guide.md"]').click();
+  await page.waitForSelector('#reader-content h2');
+  await page.evaluate(() => { document.body.style.zoom = '1.25'; });
+  await page.locator('#help-button-reader').click();
+  await near('#help-content-reader', '#help-button-reader', 'Reader help remains attached inside a scaled dialog');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => { document.body.style.zoom = '1'; });
+  await page.locator('[data-tab="overview"]').click();
+  await put('changelog.yaml', initialChangelog);
+  await page.waitForFunction(() => document.querySelectorAll('.date-mark').length === 1);
+}
 async function headingHelpChecks(page, origin) {
   await page.locator('[data-tab="overview"]').click();
   check(await page.locator('.chart-description, .release-note, .metric .note').count() === 0, 'Explanations are removed from the page body');
@@ -258,14 +365,25 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  if (assetsRef) {
+    for (const name of ['dashboard.js', 'dashboard.css']) {
+      const body = execFileSync('git', ['show', `${assetsRef}:docs/dashboard/${name}`], { cwd: root, windowsHide: true });
+      await page.route(`**/${name}`, route => route.fulfill({ body, contentType: name.endsWith('.js') ? 'text/javascript' : 'text/css' }));
+    }
+  }
   await page.goto(origin);
   await page.waitForSelector('.metrics');
+  if (positionOnly) {
+    await tooltipGeometryChecks(page);
+    check(errors.length === 0, `No geometry-check browser exceptions: ${errors.join('; ')}`);
+  } else {
   check(await page.title() === 'Capsuleer · Project status', 'Page title names its purpose plainly');
   check(await page.locator('.page-heading p, .page-tag').count() === 0, 'Page headings contain no taglines or decorative badges');
   check(await page.getByRole('heading', { name: 'Plan status', exact: true }).count() === 1, 'The plan section uses a descriptive heading');
   check(!(await page.locator('.compact-list').textContent()).includes('acceptance checks are recorded'), 'Task summaries do not repeat generic filler');
   check((await page.locator('.metric .value').allTextContents()).join('|') === '0 / 1|1 / 2|1|1', 'Counts must exclude accepted and retired implementation');
   if (!readerOnly) await themeAndCharts(page, origin);
+  if (!readerOnly) await tooltipGeometryChecks(page);
   if (!readerOnly) await headingHelpChecks(page, origin);
   if (!readerOnly) {
   for (const tab of ['overview', 'plan', 'work', 'verification', 'documents', 'records']) {
@@ -394,7 +512,8 @@ try {
   await page.screenshot({ path: join(root, 'temp/dashboard-mobile.png'), fullPage: true });
   check(errors.length === 0, `Real records cause no browser exceptions: ${errors.join('; ')}`);
   }
-  console.log(`PASS: ${checks} browser assertions${readerOnly ? ' (focused reader check)' : '; fixture updates, errors, source security, real records and responsive layouts'}.`);
+  }
+  console.log(`PASS: ${checks} browser assertions${positionOnly ? ' (tooltip geometry)' : readerOnly ? ' (focused reader check)' : '; fixture updates, errors, source security, real records and responsive layouts'}.`);
 } finally {
   await browser?.close();
   for (const server of servers) {

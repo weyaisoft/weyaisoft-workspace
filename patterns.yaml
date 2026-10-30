@@ -276,6 +276,7 @@ patterns:
     approach: Compare the page's full rectangle with its no-bar baseline and require positive bar/page intersection on both axes. Check the assertion against a deliberately displaced bar; matching x and width alone cannot prove an overlay.
     examples:
       - 2026-10-29 - ticket 693 round 1 passed its float tests with the bar entirely below the page. Review's displaced-bar probe exposed the missing vertical assertion. Round 2 compared full rectangles and overlap on both axes, and independent review and QA confirmed the same probe now fails (PR 134, 9528638).
+      - 2026-10-30 - dashboard tooltip checks proved only that popups stayed inside the viewport. They missed the gap and alignment to the icon or bar, and CSS scaling displaced a help popup. Test the full trigger-to-popup geometry under scaling and scrolling; check the test against the original code.
   - id: schema_changes_include_generated_bindings
     name: Include generated bindings in schema-change scope
     context: A ticket changes a schema listed in capsuleer-schemas/schemas/index.json.
