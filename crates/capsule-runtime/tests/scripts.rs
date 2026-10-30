@@ -1936,4 +1936,144 @@ mod compensation {
         let note = source.split("Left for later stages:").nth(1).unwrap().split("mod digest;").next().unwrap();
         assert!(!note.contains("compensation"),"ticket 1154 must drop compensation from the later-stage note");
     }
+
+    // Developer regressions reuse the acceptance fixtures; the eighteen spec cases above are unchanged.
+    mod integration {
+        use super::*;
+
+        fn caller(docs: &mut Vec<(String,Json)>, timeout: Option<u64>) {
+            let owner = "qa.parent";
+            let mut parent = probe(docs,"script",owner,json!({"name":"script","max_effects":16}),None);
+            parent["finally"] = json!("qa.parent.cleanup");
+            parent["flow"] = json!([edge("qa.parent.go","qa.parent.call"),edge("qa.parent.call","qa.parent.end"),
+                {"from":"qa.parent.go","exit":"finally","to":"qa.parent.cleanup"},
+                {"from":"qa.parent.call","exit":"finally","to":"qa.parent.cleanup"},
+                {"from":"qa.parent.end","exit":"finally","to":"qa.parent.cleanup"}]);
+            let mut op = json!({"name":"use","component":SCRIPT,"revision":1});
+            if let Some(n) = timeout { op["timeout_ms"] = json!(n); }
+            let end = if timeout.is_some() { json!({"name":"return"}) }
+                else { json!({"name":"fail","code":"refused","reason_key":"capsule.menus.default.title"}) };
+            let capsules = [parent,
+                probe(docs,"step","qa.parent.go",json!({"name":"trigger","on":"call"}),Some(owner)),
+                probe(docs,"use","qa.parent.call",op,Some(owner)),
+                probe(docs,"step","qa.parent.end",end,Some(owner)),
+                probe(docs,"step","qa.parent.cleanup",json!({"name":"return"}),Some(owner))];
+            docs.extend(capsules.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        }
+
+        // Exercise runtime budgets/ownership below what the compiler would allow, as existing image-admission
+        // regressions do: keep the declaration and its compiled execution metadata in agreement.
+        fn edited_image(docs: &[(String,Json)], id: &str, field: &str, value: Json) -> Image {
+            let mut image: Json = serde_json::from_slice(&compiler_support::emit(docs).unwrap()).unwrap();
+            image["capsules"][id]["declaration"]["logic"]["op"][field] = value.clone();
+            image["capsules"][id]["execution"]["op"][field] = value;
+            Image::load(&serde_json::to_vec(&image).unwrap()).unwrap()
+        }
+
+        #[test]
+        fn a_completion_that_crosses_the_callers_deadline_still_needs_undo() {
+            let mut docs = declarations(false,false,true,"success");
+            caller(&mut docs,Some(10));
+            let image = compiled(&docs);
+            let input = recording(&[],&[(A,5),(B,20),(UNDO_B,21),(UNDO_A,22)]);
+            let result = Session::new(&image,"en-GB").run("qa.parent","qa.parent.go",&input).unwrap();
+            assert_eq!(error_code(&result),"timeout");
+            assert_eq!(effects(&result),vec![A,B,UNDO_B,UNDO_A]);
+            let at = result.steps.iter().position(|s| s == "qa.parent.cleanup").unwrap();
+            assert_eq!(result.steps[at+1..],steps(&[UNDO_B,UNDO_A]));
+            undo_error(&result,&[]);
+        }
+
+        #[test]
+        fn compensations_share_the_forward_frames_effect_budget() {
+            let image = edited_image(&declarations(false,false,true,"refused"),SCRIPT,"max_effects",json!(3));
+            let result = Session::new(&image,"en-GB").run(SCRIPT,GO,&inputs()).unwrap();
+            assert_eq!(error_code(&result),"refused");
+            assert_eq!(effects(&result),vec![A,B,UNDO_B]);
+            undo_error(&result,&[(UNDO_A,"refused")]);
+            assert!(matches!(&result.compensation_failures()[0].1,Runtime::Error { reason,.. } if reason.contains("max_effects of 3")));
+        }
+
+        #[test]
+        fn callee_compensations_also_spend_the_callers_effect_budget() {
+            let mut docs = declarations(false,false,true,"success");
+            caller(&mut docs,None);
+            let image = edited_image(&docs,"qa.parent","max_effects",json!(3));
+            let result = Session::new(&image,"en-GB").run("qa.parent","qa.parent.go",&inputs()).unwrap();
+            assert_eq!(error_code(&result),"refused");
+            assert_eq!(effects(&result),vec![A,B,UNDO_B]);
+            undo_error(&result,&[(UNDO_A,"refused")]);
+            assert!(matches!(&result.compensation_failures()[0].1,Runtime::Error { reason,.. } if reason.contains("qa.parent")));
+        }
+
+        #[test]
+        fn exhausted_run_step_budget_is_reported_for_each_unattemptable_undo() {
+            let input = inputs().stored("override",SCRIPT,"logic.step_budget",json!(5));
+            let result = run(&declarations(false,false,true,"refused"),&input);
+            assert_eq!(error_code(&result),"refused");
+            assert_eq!(result.steps,steps(&[GO,A,B,FINISH,CLEANUP]));
+            assert_eq!(effects(&result),vec![A,B]);
+            undo_error(&result,&[(UNDO_B,"step_budget"),(UNDO_A,"step_budget")]);
+        }
+
+        #[test]
+        fn compensation_keeps_its_own_approval_flag() {
+            let mut docs = declarations(false,false,true,"refused");
+            compiler_support::capsule_mut(&mut docs,UNDO_A)["logic"]["op"]["needs_approval"] = json!(true);
+            let result = run(&docs,&inputs());
+            assert_eq!(effects(&result),vec![A,B,UNDO_B,UNDO_A]);
+            assert!(!result.effects[2].needs_approval);
+            assert!(result.effects[3].needs_approval);
+            assert_eq!(result.effects[3].compensation_of(),Some(A));
+        }
+
+        #[test]
+        fn completed_finally_effects_join_the_reverse_completion_order() {
+            let mut docs = declarations(false,false,true,"refused");
+            compiler_support::capsule_mut(&mut docs,SCRIPT)["logic"]["op"]["max_effects"] = json!(16);
+            let cleanup = compiler_support::capsule_mut(&mut docs,CLEANUP);
+            cleanup["logic"]["op"] = json!({"name":"effect","action":"notify","moves_money":false,"needs_approval":false,"compensate":UNDO_B});
+            cleanup["bindings"] = json!([binding("to"),binding("message")]);
+            let input = recording(&[],&[(A,1),(B,2),(CLEANUP,3),(UNDO_B,4),(UNDO_B,5),(UNDO_A,6)])
+                .json(CLEANUP,"to",json!("cleanup")).json(CLEANUP,"message",json!("finished"));
+            let result = run(&docs,&input);
+            assert_eq!(error_code(&result),"refused");
+            assert_eq!(effects(&result),vec![A,B,CLEANUP,UNDO_B,UNDO_B,UNDO_A]);
+            marked(&result,&[None,None,None,Some(CLEANUP),Some(B),Some(A)]);
+            undo_error(&result,&[]);
+        }
+
+        #[test]
+        fn unrecorded_requests_and_later_runs_do_not_inherit_old_undos() {
+            let image = compiled(&declarations(false,false,true,"refused"));
+            let mut session = Session::new(&image,"en-GB");
+            for recorded in [false,true,false] {
+                let input = if recorded { inputs() } else { recording(&[],&[]) };
+                let result = session.run(SCRIPT,GO,&input).unwrap();
+                assert_eq!(error_code(&result),"refused");
+                assert_eq!(effects(&result),if recorded { vec![A,B,UNDO_B,UNDO_A] } else { vec![A,B] });
+                undo_error(&result,&[]);
+            }
+        }
+
+        #[test]
+        fn compensation_does_not_recursively_compensate_its_own_requests() {
+            let mut docs = declarations(false,false,true,"refused");
+            compiler_support::capsule_mut(&mut docs,UNDO_A)["logic"]["op"]["compensate"] = json!(UNDO_B);
+            let result = run(&docs,&inputs());
+            assert_eq!(effects(&result),vec![A,B,UNDO_B,UNDO_A]);
+            marked(&result,&[None,None,Some(B),Some(A)]);
+            undo_error(&result,&[]);
+        }
+
+        #[test]
+        fn a_non_effect_compensation_target_fails_closed_without_running_its_flow() {
+            let image = edited_image(&declarations(false,false,true,"refused"),A,"compensate",json!(GO));
+            let result = Session::new(&image,"en-GB").run(SCRIPT,GO,&inputs()).unwrap();
+            assert_eq!(error_code(&result),"refused");
+            assert_eq!(effects(&result),vec![A,B,UNDO_B]);
+            undo_error(&result,&[(GO,"refused")]);
+            assert_eq!(result.steps.iter().filter(|s| *s == GO).count(),1);
+        }
+    }
 }

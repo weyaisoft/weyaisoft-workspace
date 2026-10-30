@@ -72946,6 +72946,8 @@ files:
     wires from previous frame values. Ticket 1150 adds recorded waits and host completions, bounded script
     calls, timeout defaults and system caps, with catch, finally and deterministic replay coverage. Round
     2 accepts recorded package events named by event-trigger refs, with alerts.alert as the regression.
+    Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails, marks undo
+    requests and preserves the terminal failure. Shared frame budgets bound forward effects and undos.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73057,8 +73059,9 @@ files:
       sets, calls, returns, effects handed to the host and the step and time budgets.
   - id: REQ-0038
     reviewed_revision: 2
-    review_note: Ticket 1150 implements and tests recorded wait, call and effect deadlines, compiler-compatible
-      defaults and system caps, coded recovery and replay.
+    review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
+      marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
+      and undos.
   - id: REQ-0039
     reviewed_revision: 2
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -73077,8 +73080,9 @@ files:
       sets, calls, returns, effects handed to the host and the step and time budgets.
   - id: IMP-0011
     reviewed_revision: 4
-    review_note: Ticket 1150 implements and tests recorded wait, call and effect deadlines, compiler-compatible
-      defaults and system caps, coded recovery and replay.
+    review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
+      marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
+      and undos.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -73109,9 +73113,10 @@ files:
     review_note: Origin of the error-handling acceptance test.
   - id: TST-0023
     reviewed_revision: 5
-    review_note: Ticket 1150 implements and tests recorded wait, call and effect deadlines, compiler-compatible
-      defaults and system caps, coded recovery and replay.
-  reviewed_sha256: 7d41df4365e96c27ab1578c4000fc18ce2bd7d411fdc84d5107e16ec96b77c12
+    review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
+      marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
+      and undos.
+  reviewed_sha256: 098325b433e4c27fe362465bba6ac5df69e9b54005d2b5ef3cda0ef1115ecc11
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -73125,9 +73130,10 @@ files:
     eviction identities, zero capacity, FIFO execution, resolved settings and recorded-clock replay. Ticket
     1150 adds recorded waits and host completions, bounded script calls, timeout defaults and system caps,
     with catch, finally and deterministic replay coverage. Round 2 accepts recorded package events named
-    by event-trigger refs, with alerts.alert as the regression. Ticket 1154 specifies compensation after
+    by event-trigger refs, with alerts.alert as the regression. Ticket 1154 covers compensation after
     finally, reverse completed-effect order, compensation markers and ordered errors, caught-failure suppression,
-    cancellation, timeout eligibility, replay and callee snapshots.
+    cancellation, timeout eligibility, replay and callee snapshots. Nine developer regressions extend
+    the unchanged eighteen acceptance cases.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73266,9 +73272,9 @@ files:
       refused triggers.
   - id: REQ-0038
     reviewed_revision: 2
-    review_note: Ticket 1154 adds failing compensation acceptance tests. The terminal failure is preserved;
-      ordered compensation errors are separate, remaining undos continue, and caught runs do not compensate.
-      Production code is unchanged.
+    review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
+      for caller deadlines, shared budgets, approval flags, cleanup effects, stale state and invalid compensation
+      targets.
   - id: REQ-0039
     reviewed_revision: 2
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -73291,9 +73297,9 @@ files:
       refused triggers.
   - id: IMP-0011
     reviewed_revision: 4
-    review_note: Ticket 1154 adds failing compensation acceptance tests. The terminal failure is preserved;
-      ordered compensation errors are separate, remaining undos continue, and caught runs do not compensate.
-      Production code is unchanged.
+    review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
+      for caller deadlines, shared budgets, approval flags, cleanup effects, stale state and invalid compensation
+      targets.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -73304,9 +73310,9 @@ files:
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   - id: TST-0023
     reviewed_revision: 5
-    review_note: Ticket 1154 adds failing compensation acceptance tests. The terminal failure is preserved;
-      ordered compensation errors are separate, remaining undos continue, and caught runs do not compensate.
-      Production code is unchanged.
+    review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
+      for caller deadlines, shared budgets, approval flags, cleanup effects, stale state and invalid compensation
+      targets.
   - id: BRN-0017
     reviewed_revision: 2
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
@@ -73328,7 +73334,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 6fc049f8e3ad0a1184e13861bc2ead917d2fcf92e9b9a1ebfd5f85c17b0f9f7b
+  reviewed_sha256: 0716960f19eaf0a0ecd1952c04a48c03fec8816c79cb9707f348fe34d782c9fe
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -74331,7 +74337,9 @@ files:
     733 round 4 shares use argument/output handling and previous-value updates with script evaluation.
     Ticket 1051 round 2 resolves shared package defaults and tests typed defaults carried only in that
     table. Ticket 1150 adds recorded waits and host completions, bounded script calls, timeout defaults
-    and system caps, with catch, finally and deterministic replay coverage.
+    and system caps, with catch, finally and deterministic replay coverage. Ticket 1154 documents recorded
+    completions, reverse-order compensation after finally, preserved terminal failures and separately
+    ordered undo errors.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74416,8 +74424,8 @@ files:
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
   - id: REQ-0038
     reviewed_revision: 2
-    review_note: Ticket 1150 implements and tests recorded wait, call and effect deadlines, compiler-compatible
-      defaults and system caps, coded recovery and replay.
+    review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
+      preserved terminal failures and separately ordered undo errors.
   - id: REQ-0039
     reviewed_revision: 2
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
@@ -74432,8 +74440,8 @@ files:
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
   - id: IMP-0011
     reviewed_revision: 4
-    review_note: Ticket 1150 implements and tests recorded wait, call and effect deadlines, compiler-compatible
-      defaults and system caps, coded recovery and replay.
+    review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
+      preserved terminal failures and separately ordered undo errors.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
@@ -74480,9 +74488,9 @@ files:
     review_note: Origin of the error-handling acceptance test.
   - id: TST-0023
     reviewed_revision: 5
-    review_note: Ticket 1150 implements and tests recorded wait, call and effect deadlines, compiler-compatible
-      defaults and system caps, coded recovery and replay.
-  reviewed_sha256: eb51f00cc87b68419c78dc12decc31e6368d66c657be7991009acf0647b7b6c2
+    review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
+      preserved terminal failures and separately ordered undo errors.
+  reviewed_sha256: 5e4bfc4ee81a35eb9431a0369f452f8d24088a7e3676f020ecc85d7784c1eb84
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
