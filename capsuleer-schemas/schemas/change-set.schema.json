@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:capsuleer:change-set:1",
   "title": "Capsuleer change set",
-  "description": "Checks capsule puts, deletions and locale text together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).",
+  "description": "Checks capsule puts, deletions, locale text, stored setting values and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).",
   "type": "object", "additionalProperties": false,
   "required": ["schema", "id", "made_by", "intent", "base_world_revision", "check_only", "put", "delete", "text"],
   "properties": {
@@ -29,6 +29,32 @@
         "properties": {
           "id": { "$ref": "urn:capsuleer:capsule:1#/properties/id" },
           "revision": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "set": {
+      "description": "Stored setting values to add or replace. A global override is a value with scope override; enabled false switches it off and keeps its value.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["value", "replaces_revision"],
+        "properties": {
+          "value": { "$ref": "urn:capsuleer:setting-value:1" },
+          "replaces_revision": { "description": "Null when this capsule, setting and scope (and person or locale) has no stored value yet; otherwise the stored value's revision. The value's own revision is then 1, or exactly one more.", "type": ["integer", "null"], "minimum": 1 }
+        }
+      }
+    },
+    "reset": {
+      "description": "Stored setting values to remove, each named by its address and the revision it removes.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["capsule", "setting", "scope", "revision"],
+        "properties": {
+          "capsule": { "$ref": "urn:capsuleer:setting-value:1#/properties/capsule" },
+          "setting": { "$ref": "urn:capsuleer:setting-value:1#/properties/setting" },
+          "scope": { "$ref": "urn:capsuleer:setting-value:1#/properties/scope" },
+          "person": { "$ref": "urn:capsuleer:setting-value:1#/properties/person" },
+          "locale": { "$ref": "urn:capsuleer:setting-value:1#/properties/locale" },
+          "revision": { "description": "The stored value's revision; a different one is stale.", "type": "integer", "minimum": 1 }
         }
       }
     },

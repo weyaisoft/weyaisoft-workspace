@@ -1,0 +1,24 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "cs.reset_stale",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Refuse a reset that names an obsolete revision.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [],
+  "delete": [],
+  "text": {},
+  "set": [],
+  "reset": [
+    {
+      "capsule": "rooms.main",
+      "setting": "layout.width",
+      "scope": "personal",
+      "person": "owner",
+      "revision": 2
+    }
+  ]
+}

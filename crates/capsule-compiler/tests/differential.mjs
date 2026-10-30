@@ -104,6 +104,8 @@ function isResolve(error, world) {
     /menu capsule .* does not exist|capsule \S+ does not exist/,
     /renames to unknown setting|retypes to unknown type/,
     /expected world revision .*current revision|capsule \S+ (?:occurs more than once in put\/delete|replaces revision .*current revision|deletes revision .*current revision|has stored revision .*expected|is still used by)/,
+    /setting value \S+ (?:occurs more than once in set\/reset|replaces revision .*current revision|has revision .*expected|has no stored value to reset|resets revision .*current revision)/,
+    /a (?:personal|locale) reset needs its |unchecked: the put of capsule \S+ was refused/,
   ].some(pattern => pattern.exec(message)?.index === 0)) return true
   // These compound reference diagnostics also cover later-phase constraints.
   // Select the missing identity case only; an existing target's ports/flow are deferred.

@@ -17168,7 +17168,8 @@ files:
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+      stays in IMP-0011. Ticket 1211 adds stored setting values and resets to change sets, checked by
+      both checkers.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -17196,11 +17197,13 @@ files:
   - id: ARC-0018
     reviewed_revision: 4
     review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
-      public, leaking and omitted-presence controls pass.
+      public, leaking and omitted-presence controls pass. Ticket 1211 adds stored setting values and resets
+      to change sets, checked by both checkers.
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
-      public, leaking and omitted-presence controls pass.
+      public, leaking and omitted-presence controls pass. Ticket 1211 adds stored setting values and resets
+      to change sets, checked by both checkers.
   - id: TST-0009
     reviewed_revision: 5
     review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
@@ -17254,7 +17257,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
       needed here. the record in line with this file; no change needed here. worlds; saving is outside
-      this slice.
+      this slice. Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
   - id: BRN-0026
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
@@ -17345,7 +17348,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: bbaa0cc47370ff158b8947875bdbea854b8bf5121e22404ee43c6f33c08ba8c2
+  reviewed_sha256: 3f76fcedfbd849fa316cf46f9f8840944a4eafff59f3d7a18ca0b9c276afb1c7
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -18330,6 +18333,351 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0008; reviewed
       against revision 1.
   reviewed_sha256: 97bdf87a8ba6710ef0e4bae4e56d2f846181d693c638320b9f665613955e9530
+- path: capsuleer-schemas/examples/invalid/change-set-reset-missing.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for change-set checks of stored setting values and resets (ticket 1211); persistence
+    belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  reviewed_sha256: e0ba838cda630c823bd9f3c16b85365fe26c17225325916ff980fd4db2dfd204
+- path: capsuleer-schemas/examples/invalid/change-set-reset-no-locale.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for change-set checks of stored setting values and resets (ticket 1211); persistence
+    belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  reviewed_sha256: 42b751fa9bf7907d09a485deefa64374ae5e30f0cc4fb143ae410bef22f694e6
+- path: capsuleer-schemas/examples/invalid/change-set-reset-stale.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for change-set checks of stored setting values and resets (ticket 1211); persistence
+    belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  reviewed_sha256: d0e08bf317b56a59c1ba0077dfbcae0fb27d4fcaf463a347d09a9b3d7b1c724a
 - path: capsuleer-schemas/examples/invalid/change-set-revision-lower.json
   role: test
   mode: manifest
@@ -18534,6 +18882,926 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0008; reviewed
       against revision 1.
   reviewed_sha256: 227c0ea2010eb79b047cba574fb4b11adc46feac821707b6c47dee185750b91a
+- path: capsuleer-schemas/examples/invalid/change-set-setting-enabled.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for change-set checks of stored setting values and resets (ticket 1211); persistence
+    belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  reviewed_sha256: c31b976b20fe460273f78a084bf0ac7082b376fc00e8967d899ddedeb549ea85
+- path: capsuleer-schemas/examples/invalid/change-set-setting-locked.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for change-set checks of stored setting values and resets (ticket 1211); persistence
+    belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  reviewed_sha256: b5a0931c18b2166c201cc623d3ea1959abcb1c0bed1e352959940816e542bb4c
+- path: capsuleer-schemas/examples/invalid/change-set-setting-no-person.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for change-set checks of stored setting values and resets (ticket 1211); persistence
+    belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  reviewed_sha256: 66642567b20d14c9149abe430bb3922f10528c1b44e6a46a0159a68ee5f0d166
+- path: capsuleer-schemas/examples/invalid/change-set-setting-out-of-range.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for change-set checks of stored setting values and resets (ticket 1211); persistence
+    belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  reviewed_sha256: 5eb09ff5870579ea5935d629e3030fa87569b7a4cd2863469e13c96a36d65c48
+- path: capsuleer-schemas/examples/invalid/change-set-setting-stale.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for change-set checks of stored setting values and resets (ticket 1211); persistence
+    belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  reviewed_sha256: 0b83a10d76da58566bf00556e6562ca058635a9401fa043d2920e55a575c6b6b
+- path: capsuleer-schemas/examples/invalid/change-set-setting-unknown-capsule.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for change-set checks of stored setting values and resets (ticket 1211); persistence
+    belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  reviewed_sha256: fd3eb703b620bd7086d61e038f7c39139f51c8be6aba66e27aed8cf8ac4f9e40
+- path: capsuleer-schemas/examples/invalid/change-set-setting-unknown-setting.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for change-set checks of stored setting values and resets (ticket 1211); persistence
+    belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  reviewed_sha256: eeccf29b450244b7840a459530a14bc23ffd377c268c338d827322878e5fb906
+- path: capsuleer-schemas/examples/invalid/change-set-setting-wrong-type.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for change-set checks of stored setting values and resets (ticket 1211); persistence
+    belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  reviewed_sha256: 9299d11283776ae6c2786444ce0fabdc39155da19e93c4eb4e83a7e6c017e904
 - path: capsuleer-schemas/examples/invalid/change-set-stale.json
   role: test
   mode: manifest
@@ -27995,7 +29263,8 @@ files:
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+      stays in IMP-0011. Ticket 1211 adds stored setting values and resets to change sets, checked by
+      both checkers.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -28023,11 +29292,13 @@ files:
   - id: ARC-0018
     reviewed_revision: 4
     review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
+      retention and execution remain IMP-0011. Ticket 1211 adds stored setting values and resets to change
+      sets, checked by both checkers.
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
+      retention and execution remain IMP-0011. Ticket 1211 adds stored setting values and resets to change
+      sets, checked by both checkers.
   - id: TST-0009
     reviewed_revision: 5
     review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
@@ -28085,7 +29356,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
       needed here. the record in line with this file; no change needed here. worlds; saving is outside
-      this slice.
+      this slice. Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -28202,7 +29473,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 9d1aac1392a322745fa557f31fd37b38abf48ec549480f44678d8f8d3aeaae45
+  reviewed_sha256: f309a6cf88c22037c07dfc9a36497bf81240a774fb28a135e5907417ae379582
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -60564,6 +61835,121 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0008; reviewed
       against revision 1.
   reviewed_sha256: 164123488d1e25f36f43f6b049701efd97ad3e985c081648b5636b680edb1282
+- path: capsuleer-schemas/examples/valid/change-set-setting-scopes.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for change-set checks of stored setting values and resets (ticket 1211); persistence
+    belongs to the store.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
+      checkers.
+  reviewed_sha256: 08d5d3efead3be47e3bb97236b0ecf4c6addcaf5c939670d1ae28d64ec7d6af6
 - path: capsuleer-schemas/examples/valid/change-set-title.json
   role: test
   mode: manifest
@@ -65775,15 +67161,15 @@ files:
   - id: ARC-0018
     reviewed_revision: 4
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
+      timer tests. Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
+      timer tests. Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
+      timer tests. Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
@@ -65831,7 +67217,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - keep the passing WCAG boundary fixture in the matrix generator's source
       inventory.
-  reviewed_sha256: 6e97427fd7c6acd9ab68a8dc031f91ba9087b27f979e269d2317de1a26def7b2
+  reviewed_sha256: f901622f77730f09ff0320ebd8f3515be4d11f93d9822843953fe4e10e97891f
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -66427,6 +67813,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed ARC-0018 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here. worlds; saving is outside this slice.
+      Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
@@ -66467,10 +67854,12 @@ files:
     reviewed_revision: 4
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here. worlds; saving is outside this slice.
+      Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Reviewed REQ-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here. worlds; saving is outside this slice.
+      Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 30 checks whole change sets, stale revisions, deletion users and unchanged input
@@ -66499,7 +67888,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
       needed here. the record in line with this file; no change needed here. worlds; saving is outside
-      this slice.
+      this slice. Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
   - id: BRN-0010
     reviewed_revision: 1
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0008; reviewed
@@ -66532,7 +67921,7 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0008; reviewed
       against revision 1.
-  reviewed_sha256: 8ad52c7aebe0e13678dde24a68a986c272434a18947174e5873cbcc4acbc9cc9
+  reviewed_sha256: 4c97d7edea95e5e0588f8982594bd41dd421c41e6eaaf475a5ab6afd0267f7ed
 - path: capsuleer-schemas/schemas/core.schema.json
   role: implementation
   mode: manifest
@@ -68117,7 +69506,8 @@ files:
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
+      stays in IMP-0011. Ticket 1211 adds stored setting values and resets to change sets, checked by
+      both checkers.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -68145,11 +69535,13 @@ files:
   - id: ARC-0018
     reviewed_revision: 4
     review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
-      public, leaking and omitted-presence controls pass.
+      public, leaking and omitted-presence controls pass. Ticket 1211 adds stored setting values and resets
+      to change sets, checked by both checkers.
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
-      public, leaking and omitted-presence controls pass.
+      public, leaking and omitted-presence controls pass. Ticket 1211 adds stored setting values and resets
+      to change sets, checked by both checkers.
   - id: TST-0009
     reviewed_revision: 5
     review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
@@ -68203,7 +69595,7 @@ files:
     reviewed_revision: 4
     review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
       needed here. the record in line with this file; no change needed here. worlds; saving is outside
-      this slice.
+      this slice. Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
   - id: BRN-0017
     reviewed_revision: 2
     review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
@@ -68305,7 +69697,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 39d24bb318e4655a9677729509ffcc5c39c6500f88da455e2b3de9dd31c84138
+  reviewed_sha256: 5f232df533ccb9be724e0fdfededef2f352f6a180714477bc445b709acc9ff7c
 - path: changelog.yaml
   role: support
   mode: inline
@@ -71208,11 +72600,13 @@ files:
   - id: IMP-0008
     reviewed_revision: 4
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions.
+      and catalogue name suggestions. Ticket 1211 adds stored setting values and resets to change sets,
+      checked by both checkers.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions.
+      and catalogue name suggestions. Ticket 1211 adds stored setting values and resets to change sets,
+      checked by both checkers.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
@@ -71289,7 +72683,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 22834f428842c4a747db391131fe3bb5460b10d2d4dd7b5bedee7dd4300eb4e6
+  reviewed_sha256: d4cd691302a763f00bf123c8c2467ede1d5c5903133903dcf6c174785364d9b6
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -72232,11 +73626,13 @@ files:
   - id: IMP-0008
     reviewed_revision: 4
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions.
+      and catalogue name suggestions. Ticket 1211 adds stored setting values and resets to change sets,
+      checked by both checkers.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions.
+      and catalogue name suggestions. Ticket 1211 adds stored setting values and resets to change sets,
+      checked by both checkers.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
@@ -72244,7 +73640,8 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions.
+      and catalogue name suggestions. Ticket 1211 adds stored setting values and resets to change sets,
+      checked by both checkers.
   - id: BRN-0023
     reviewed_revision: 1
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
@@ -72309,7 +73706,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 1f3ece8adc12fef957eef4e0c50c30c7415ae833073fb566caae9304dc6e3129
+  reviewed_sha256: fd5b38d63d7d8fb1a665b862eea34c8182c7239498d972d2785152aa6a25b006
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -75847,7 +77244,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: eca2c982e1ca6fcddca9e289f47174f67560c0806220ebfcf3871f30365fcc83
+  reviewed_sha256: a6e3517bac26767a4d69b7a9ff6be39a2558d8cdf46777b50cf5bd4232987972
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -76188,7 +77585,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: fd198bff426047aff006948ba1f6c973fbaba49d226554237eaa5ea83f353d7c
+  reviewed_sha256: 88deea6351beb20d638b5bee5dacabbde0eb4cc2255498c02496850d7b7d63db
 - path: decisions.yaml
   role: support
   mode: inline

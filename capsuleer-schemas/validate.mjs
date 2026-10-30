@@ -2044,6 +2044,38 @@ function checkChangeSet(world, doc, label) {
       errs.push(`${path}: capsule ${entry.id} deletes revision ${entry.revision}, current revision ${current}`)
     trial.capsules.delete(entry.id)
   }
+  // Stored setting values follow put's revision rule: replaces_revision names the stored revision (null for none) and the
+  // value's own revision is one more. The trial's value checks then name each set entry by its path. An entry for a
+  // capsule whose put failed its shape is unchecked, as that capsule never reaches the trial.
+  const refused = new Set(doc.put.filter((entry, i) => !validPuts.some(v => v.i === i)).map(entry => entry.capsule?.id))
+  const addressOf = v => JSON.stringify([v.capsule, v.setting, v.scope, v.person ?? null, v.locale ?? null])
+  const stored = new Map(world.values.map(({ doc: v }) => [addressOf(v), v.revision])), addressed = new Set()
+  const unchecked = (v, path) => refused.has(v.capsule) && errs.push(`${path}: unchecked: the put of capsule ${v.capsule} was refused`)
+  // Each address once per change set; its stored value leaves the trial, and a set entry's value takes its place.
+  const settle = (v, path) => {
+    const key = addressOf(v)
+    if (addressed.has(key)) errs.push(`${path}: setting value ${v.capsule}/${v.setting} occurs more than once in set/reset`)
+    addressed.add(key)
+    trial.values = trial.values.filter(item => addressOf(item.doc) !== key)
+    return stored.get(key) ?? null
+  }
+  for (const [i, entry] of (doc.set ?? []).entries()) {
+    const path = `${label}.set[${i}]`, v = entry.value, name = `${v.capsule}/${v.setting}`
+    if (unchecked(v, path)) continue
+    const current = settle(v, path), next = (entry.replaces_revision ?? 0) + 1
+    if (entry.replaces_revision !== current)
+      errs.push(`${path}: setting value ${name} replaces revision ${entry.replaces_revision}, current revision ${current}`)
+    if (v.revision !== next) errs.push(`${path}.value.revision: setting value ${name} has revision ${v.revision}, expected ${next}`)
+    trial.values.push({ doc: v, label: `${path}.value` })
+  }
+  for (const [i, entry] of (doc.reset ?? []).entries()) {
+    const path = `${label}.reset[${i}]`, field = { personal: 'person', locale: 'locale' }[entry.scope], name = `${entry.capsule}/${entry.setting}`
+    if (field && !entry[field]) { errs.push(`${path}: a ${entry.scope} reset needs its ${field}`); continue }
+    if (unchecked(entry, path)) continue
+    const current = settle(entry, path)
+    if (current === null) errs.push(`${path}: setting value ${name} has no stored value to reset`)
+    else if (entry.revision !== current) errs.push(`${path}: setting value ${name} resets revision ${entry.revision}, current revision ${current}`)
+  }
   trial.keys = trial.keys.filter(k => !touched.has(k.capsule))
   for (const { entry, i } of validPuts) collectKeys(trial, entry.capsule, `${label}.put[${i}].capsule`)
   for (const [locale, entries] of Object.entries(doc.text)) {
