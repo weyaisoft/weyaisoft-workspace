@@ -14698,7 +14698,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: d3f66b0f323449071db6e5011a1fc9ee4720cc71b35f45f72cdd052f599a28fe
+  reviewed_sha256: 3c879a1301216b7b0f6fa768119cdc401fa89adde2e02f2f9a6bc50dd03791be
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
