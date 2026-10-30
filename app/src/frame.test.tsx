@@ -157,6 +157,44 @@ test('behaviour.closed: a rail keeps compact children at min thickness, a strip 
   expect(slot.querySelector('[data-zone-for="cas.bar.right"]')).not.toBeNull()
 })
 
+test('a hidden manual bar returns focus to its zone when Enter or Space closes it', () => {
+  const hidden = draw({
+    'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.opens': 'manual', 'behaviour.closed': 'hidden' },
+  })
+  const zone = () => hidden.container.querySelector<HTMLElement>('[data-zone-for="cas.bar.left"]')!
+  const section = () => hidden.at('cas.bar.left')!
+
+  act(() => zone().focus())
+  expect(section().dataset.state).toBe('open')
+  expect(document.activeElement).toBe(section())
+  fireEvent.keyDown(section(), { key: 'Enter' })
+  expect(section()).toBeNull()
+  expect(document.activeElement).toBe(zone())
+
+  fireEvent.keyDown(zone(), { key: ' ' })
+  expect(section().dataset.state).toBe('open')
+  expect(document.activeElement).toBe(section())
+  fireEvent.keyDown(section(), { key: ' ' })
+  expect(section()).toBeNull()
+  expect(document.activeElement).toBe(zone())
+})
+
+test('a hidden manual bar returns focus to its zone when a focused section is clicked closed', () => {
+  const hidden = draw({
+    'cas.bar.left': { 'behaviour.show': 'slide', 'behaviour.opens': 'manual', 'behaviour.closed': 'hidden' },
+  })
+  const zone = hidden.container.querySelector<HTMLElement>('[data-zone-for="cas.bar.left"]')!
+  act(() => zone.focus())
+  const section = hidden.at('cas.bar.left')!
+  expect(section.dataset.state).toBe('open')
+  act(() => section.querySelector<HTMLElement>('.capsule-heading')!.focus())
+  fireEvent.click(section.querySelector<HTMLElement>('.capsule-heading')!)
+  expect(hidden.at('cas.bar.left')).toBeNull()
+  expect(document.activeElement).toBe(
+    hidden.container.querySelector<HTMLElement>('[data-zone-for="cas.bar.left"]'),
+  )
+})
+
 test('behaviour.push: push takes space beside the page, float lies over it', () => {
   const pushed = draw().at
   expect(containerOf(pushed('cas.bar.right')!)).toContain('edge-right')
