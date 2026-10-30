@@ -2,6 +2,7 @@
 """CI routing and real Git diffs, including deleted and renamed source paths."""
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -198,6 +199,130 @@ class GitDiffTests(unittest.TestCase):
         result = self.cli("missing-ref")
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
+
+
+# trace: BRN-0007 REQ-0023 ARC-0012 IMP-0012 IMP-0013 TST-0010
+# Ticket 1144: CI checks app/cas-image.json is current, as it does the demo image.
+WORKFLOW = ROOT / ".github/workflows/traceability.yml"
+CAS_STEP, DEMO_STEP = "Check the CAS image is current", "Check the demo image is current"
+STALE = "CAS image is stale; run node packages/cas/emit.mjs"
+
+
+def workflow_steps():
+    workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    return [step for job in workflow["jobs"].values() for step in job["steps"]]
+
+
+def emit_arguments(frame):
+    # packages/cas/emit.mjs line 10: capc's arguments, with every frame JSON file in sorted order.
+    files = sorted(name for name in os.listdir(frame) if name.endswith(".json"))
+    return ["run", "--offline", "-p", "capsule-compiler", "--bin", "capc", "--", "emit", "--output"], \
+        [f"packages/cas/frame/{name}" for name in files]
+
+
+class CasImageStepTests(unittest.TestCase):
+    def step(self):
+        steps = workflow_steps()
+        names = [step.get("name") for step in steps]
+        self.assertIn(CAS_STEP, names, "the workflow checks the CAS image")
+        return steps, names
+
+    def test_the_cas_step_follows_the_demo_step_under_the_same_condition(self):
+        # Done 1. Fails today: no step named "Check the CAS image is current".
+        steps, names = self.step()
+        demo, cas = names.index(DEMO_STEP), names.index(CAS_STEP)
+        self.assertEqual(cas, demo + 1, "right after the demo step")
+        self.assertEqual(steps[cas].get("if"), steps[demo]["if"])
+        self.assertEqual(steps[cas].get("if"), "steps.paths.outputs.compiled == 'true'")
+        self.assertIn(STALE, steps[cas]["run"])
+
+    @unittest.skipUnless(shutil.which("bash"), "the step's run script needs bash")
+    def test_the_step_passes_on_a_current_image_and_fails_on_a_stale_one(self):
+        # Done 1 and 4, run as CI runs it, with a stand-in cargo that records its arguments and writes a chosen image:
+        # the arguments are emit.mjs's, the output goes to a scratch path, the committed image is never rewritten, a
+        # matching image passes and a one-byte change fails with the stale message. Fails today: no such step.
+        run = self.step()[0][self.step()[1].index(CAS_STEP)]["run"]
+        (ROOT / "temp").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / "temp") as folder:
+            repo, runner, stub = Path(folder) / "repo", Path(folder) / "runner", Path(folder) / "bin"
+            for part in ("packages/cas/frame", "app"):
+                (repo / part).mkdir(parents=True)
+            runner.mkdir(); stub.mkdir()
+            shutil.copy2(ROOT / "packages/cas/emit.mjs", repo / "packages/cas/emit.mjs")
+            for name in os.listdir(ROOT / "packages/cas/frame"):
+                shutil.copy2(ROOT / "packages/cas/frame" / name, repo / "packages/cas/frame" / name)
+            committed = (ROOT / "app/cas-image.json").read_bytes()
+            (repo / "app/cas-image.json").write_bytes(committed)
+            stale = bytearray(committed); stale[-2] = ord(" ") if stale[-2] != ord(" ") else ord("\t")
+            (Path(folder) / "current.json").write_bytes(committed)
+            (Path(folder) / "stale.json").write_bytes(bytes(stale))
+            cargo = stub / "cargo"
+            cargo.write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$@" > "$STUB_ARGS"\n'
+                             'while [ "$#" -gt 0 ]; do if [ "$1" = --output ]; then cp "$STUB_IMAGE" "$2"; fi; shift; done\n',
+                             encoding="utf-8", newline="\n")
+            cargo.chmod(0o755)
+            prefix, files = emit_arguments(repo / "packages/cas/frame")
+            for image, passes in (("current.json", True), ("stale.json", False)):
+                with self.subTest(image=image):
+                    args = Path(folder) / "args.txt"
+                    env = dict(os.environ, PATH=f"{stub}{os.pathsep}{os.environ['PATH']}", RUNNER_TEMP=str(runner),
+                               STUB_ARGS=str(args), STUB_IMAGE=str(Path(folder) / image))
+                    result = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", run], cwd=repo, env=env,
+                                            capture_output=True, text=True, creationflags=ci_paths.HIDDEN, timeout=120)
+                    self.assertEqual(result.returncode == 0, passes, result.stdout + result.stderr)
+                    if not passes:
+                        self.assertIn(STALE, result.stdout + result.stderr)
+                    called = args.read_text(encoding="utf-8").splitlines()
+                    at = called.index("--output")
+                    self.assertEqual(called[:at + 1], prefix)
+                    self.assertEqual(called[at + 2:], files, "the frame files emit.mjs passes, in its order")
+                    self.assertNotEqual(Path(called[at + 1]).resolve(), (repo / "app/cas-image.json").resolve(),
+                                        "the check emits to a scratch path")
+                    self.assertEqual((repo / "app/cas-image.json").read_bytes(), committed, "the check never rewrites the image")
+
+
+class CasImagePathTests(unittest.TestCase):
+    def test_generated_images_select_compiled_checks(self):
+        for path in ("app/cas-image.json", "app/demo-image.json"):
+            with self.subTest(path=path):
+                self.assertTrue(ci_paths.needs_compiled_checks([path]))
+
+    def test_changes_that_can_stale_the_cas_image_select_the_step(self):
+        # Done 2: the CAS step runs under compiled, so these must select it. Already true today (ci_paths.py:24-27);
+        # kept as a guard so a narrower filter can't skip the CAS check.
+        for path in ("packages/cas/frame/app.json", "packages/cas/emit.mjs", "crates/capsule-compiler/src/emit.rs",
+                     "capsuleer-schemas/examples/valid/contrast-edges.json", "capsuleer-schemas/catalogue/core.json",
+                     ".github/workflows/traceability.yml"):
+            with self.subTest(path=path):
+                self.assertTrue(ci_paths.needs_compiled_checks([path]))
+
+    def test_the_cas_failure_log_alone_still_skips_it(self):
+        # The failure log is a record and no input to the image. Already true today.
+        self.assertFalse(ci_paths.needs_compiled_checks(["packages/cas/failures.yaml"]))
+
+
+class CasImageTicketCheckTests(unittest.TestCase):
+    # Done 3. Needs ticket 1070's scripts/ticket_check.py; fails today with ModuleNotFoundError, then on the missing row.
+    def test_the_generated_files_table_has_the_cas_row(self):
+        import ticket_check
+        rows = [row for row in ticket_check.GENERATED if row["step"] == CAS_STEP]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["outputs"], ["app/cas-image.json"])
+        for pattern in ("packages/cas/**", "crates/capsule-compiler/src/emit.rs"):
+            self.assertIn(pattern, rows[0]["inputs"])
+
+    def test_a_draft_changing_the_cas_frame_must_name_the_cas_image(self):
+        import ticket_check
+
+        def draft(scope):
+            return (f"CAS: a frame change\n\nGoal: a change.\nPlanning IDs: BRN-0007\nDone when: 1. It works.\n"
+                    f"Scope: {scope}\nTests: python -B -m unittest\n")
+        stale = [f["message"] for f in ticket_check.check(draft("packages/cas/frame/app.json, packages/cas/manual.md."),
+                                                          impact=lambda _: []) if f["kind"] == "stale"]
+        self.assertTrue(any("app/cas-image.json" in m for m in stale), stale)
+        clean = ticket_check.check(draft("packages/cas/frame/app.json, packages/cas/manual.md, app/cas-image.json."),
+                                   impact=lambda _: [])
+        self.assertFalse(any("app/cas-image.json" in f["message"] for f in clean), clean)
 
 
 if __name__ == "__main__":

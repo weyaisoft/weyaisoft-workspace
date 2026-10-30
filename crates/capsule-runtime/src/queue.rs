@@ -1,0 +1,185 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 IMP-0011 TST-0022
+//! Recorded arrivals for one capsule. Only the active request executes; waiting requests never enter recursively.
+use crate::{admit, natural, recorded_time, s, Emit, Evaluation, Inputs, Refusal, Resolved, Runtime, ScriptRun, Session};
+use std::collections::VecDeque;
+
+/// Completion order and overflow order, each identifying its request. Request 0 is the initial run, host arrivals
+/// are numbered from 1, and matching emitted events follow those host IDs in emission/trigger order.
+pub type QueueBatch<T> = Result<(Vec<(usize, T)>, Vec<(usize, Runtime)>), Refusal>;
+
+#[derive(Clone, Copy)]
+enum Policy { DropOldest, DropNewest, Refuse }
+struct Request {
+    id: usize,
+    trigger: String,
+    inputs: Inputs,
+}
+pub(crate) struct Queue {
+    owner: String,
+    script: bool,
+    capacity: usize,
+    policy: Policy,
+    waiting: VecDeque<Request>,
+    arrivals: Option<(usize, Vec<Request>)>,
+    overflows: Vec<(usize, Runtime)>,
+    next_id: usize,
+    now: Option<i64>,
+}
+impl Queue {
+    fn offer(&mut self, request: Request) {
+        if self.waiting.len() < self.capacity {
+            self.waiting.push_back(request);
+            return;
+        }
+        let evicted = match self.policy {
+            Policy::DropOldest if self.capacity != 0 => self.waiting.pop_front(),
+            Policy::DropNewest if self.capacity != 0 => self.waiting.pop_back(),
+            _ => None,
+        };
+        let dropped = match evicted {
+            Some(dropped) => { self.waiting.push_back(request); dropped }
+            None => request,
+        };
+        let action = match self.policy { Policy::Refuse => "refused", _ => "dropped" };
+        // Runtime reasons are clipped to 200 characters. Put the trigger first so even a 160-character ID is
+        // retained in full; the separate request ID remains available if the rest of the reason is clipped.
+        self.overflows.push((dropped.id, Runtime::error("queue_full",
+            format!("trigger {} was {action} (request {})", dropped.trigger, dropped.id))));
+    }
+}
+
+impl Session<'_> {
+    /// Executes request 0 and admits all recorded host arrivals just after its `after_step`th executed step
+    /// (callee steps count too). While busy, queue settings are resolved from the active request's input snapshot;
+    /// each surviving request runs with its own inputs and becomes the next settings snapshot. Matching event
+    /// triggers in this script are also queued when it emits. Other scripts' events remain in the emit result.
+    /// `run` remains the single-run primitive; this method is the scheduling entry point.
+    pub fn run_with_arrivals(&mut self, script: &str, trigger: &str, inputs: &Inputs,
+        after_step: usize, arrivals: &[(&str, Inputs)]) -> QueueBatch<ScriptRun> {
+        let arrivals = arrivals.iter().enumerate().map(|(i, (trigger, inputs))|
+            Request { id: i + 1, trigger: (*trigger).into(), inputs: inputs.clone() }).collect();
+        self.queued(script, true, trigger, inputs, after_step, arrivals,
+            |session, trigger, inputs| session.run(script, trigger, inputs))
+    }
+
+    /// Program counterpart of `run_with_arrivals`: the arrival checkpoint counts evaluated nodes, including
+    /// called programs. A program's request/overflow trigger name is its program ID.
+    pub fn evaluate_with_arrivals(&mut self, program: &str, inputs: &Inputs,
+        after_node: usize, arrivals: &[Inputs]) -> QueueBatch<Evaluation> {
+        let arrivals = arrivals.iter().enumerate().map(|(i, inputs)|
+            Request { id: i + 1, trigger: program.into(), inputs: inputs.clone() }).collect();
+        self.queued(program, false, program, inputs, after_node, arrivals,
+            |session, _, inputs| session.evaluate(program, inputs))
+    }
+
+    fn queue_settings(&self, owner: &str, inputs: &Inputs) -> Result<(usize, Policy), Refusal> {
+        let setting = |id: &str| -> Result<serde_json::Value, Refusal> {
+            Ok(match self.image.setting(owner, id, inputs)? {
+                Resolved::Value { value, .. } => value,
+                Resolved::Off => self.image.settings[id]["default"].clone(),
+            })
+        };
+        let capacity = natural(&setting("logic.queue_length")?)
+            .filter(|n| *n <= 4096).ok_or_else(|| Refusal::new("R_SETTING", "logic.queue_length must be a whole number from 0 to 4096"))?;
+        let policy = match setting("logic.queue_policy")?.as_str() {
+            Some("drop_oldest") => Policy::DropOldest,
+            Some("drop_newest") => Policy::DropNewest,
+            Some("refuse") => Policy::Refuse,
+            _ => return Err(Refusal::new("R_SETTING", "unknown logic.queue_policy")),
+        };
+        Ok((capacity as usize, policy))
+    }
+
+    // Validate even requests a full queue will drop, before any execution mutates the Session. Existing run-time
+    // value admission is used here too; malformed recorded time or trigger payloads cannot hide behind eviction.
+    fn queue_validate(&self, owner: &str, script: bool, trigger: &str, inputs: &Inputs) -> Result<(), Refusal> {
+        recorded_time(inputs)?;
+        self.queue_settings(owner, inputs)?;
+        if !script { return Ok(()); }
+        if !self.image.triggers(owner).contains(&trigger) {
+            return Err(Refusal::new("R_TRIGGER", format!("script {owner} declares no trigger {trigger}")));
+        }
+        for port in self.image.ports(trigger).iter().filter(|p| !p.input) {
+            let input = inputs.port(trigger, &port.name)
+                .ok_or_else(|| Refusal::new("R_TRIGGER", format!("{trigger}'s payload has no {}", port.name)))?;
+            if let Runtime::Error { code, reason } = admit(&port.value_type, input) {
+                return Err(Refusal { value_code: Some(code.clone()),
+                    ..Refusal::new("R_TRIGGER", format!("{trigger}'s payload {}: {code}: {reason}", port.name)) });
+            }
+        }
+        Ok(())
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn queued<T>(&mut self, owner: &str, script: bool, trigger: &str, inputs: &Inputs, after: usize,
+        arrivals: Vec<Request>, execute: impl Fn(&mut Self, &str, &Inputs) -> Result<T, Refusal>) -> QueueBatch<T> {
+        if self.queue.is_some() {
+            return Err(Refusal::new("R_QUEUE", "a scheduled run cannot enter another scheduler"));
+        }
+        if !(if script { self.image.scripts.contains_key(owner) } else { self.image.programs.contains_key(owner) }) {
+            return Err(Refusal::new(if script { "R_SCRIPT" } else { "R_PROGRAM" }, format!("no scheduled capsule {owner} in the image")));
+        }
+        if after == 0 && !arrivals.is_empty() {
+            return Err(Refusal::new("R_QUEUE", "arrivals must follow an executed step or node"));
+        }
+        self.queue_validate(owner, script, trigger, inputs)?;
+        for request in &arrivals { self.queue_validate(owner, script, &request.trigger, &request.inputs)?; }
+        let (capacity, policy) = self.queue_settings(owner, inputs)?;
+        let next_id = arrivals.len() + 1;
+        self.queue = Some(Queue { owner: owner.into(), script, capacity, policy, waiting: VecDeque::new(),
+            arrivals: (!arrivals.is_empty()).then_some((after, arrivals)), overflows: vec![], next_id, now: inputs.at });
+        let result = (|| {
+            let mut completed = vec![];
+            let mut active = Request { id: 0, trigger: trigger.into(), inputs: inputs.clone() };
+            loop {
+                let (capacity, policy) = self.queue_settings(owner, &active.inputs)?;
+                let queue = self.queue.as_mut().unwrap();
+                queue.capacity = capacity;
+                queue.policy = policy;
+                queue.now = active.inputs.at;
+                completed.push((active.id, execute(self, &active.trigger, &active.inputs)?));
+                let queue = self.queue.as_mut().unwrap();
+                if queue.arrivals.is_some() {
+                    return Err(Refusal::new("R_QUEUE", "the active run ended before the recorded arrival checkpoint"));
+                }
+                match queue.waiting.pop_front() {
+                    Some(next) => active = next,
+                    None => return Ok(completed),
+                }
+            }
+        })();
+        let queue = self.queue.take().unwrap();
+        result.map(|completed| (completed, queue.overflows))
+    }
+
+    pub(crate) fn queue_time(&mut self, script: bool, inputs: &Inputs, index: usize) {
+        if let Some(queue) = self.queue.as_mut().filter(|q| q.script == script) {
+            queue.now = inputs.clock.get(index).or(inputs.clock.last()).copied().or(inputs.at);
+        }
+    }
+    pub(crate) fn queue_checkpoint(&mut self, script: bool, count: usize) {
+        if let Some(queue) = self.queue.as_mut().filter(|q| q.script == script) {
+            if queue.arrivals.as_ref().is_some_and(|(after, _)| count >= *after) {
+                for request in queue.arrivals.take().unwrap().1 { queue.offer(request); }
+            }
+        }
+    }
+    pub(crate) fn queue_emits(&mut self, inputs: &Inputs, emits: &Option<Emit>) {
+        let Some(queue) = self.queue.as_mut().filter(|q| q.script) else { return; };
+        if let Some(emit) = emits {
+            for trigger in self.image.triggers(&queue.owner) {
+                let op = &self.image.capsules[trigger].op;
+                if op["on"] != "event" || s(&op["ref"]) != emit.event { continue; }
+                let mut next = inputs.clone();
+                next.at = queue.now;
+                next.clock.clear();
+                for (port, value) in &emit.payload {
+                    next = next.value(trigger, port, value.clone());
+                }
+                let request = Request { id: queue.next_id, trigger: trigger.into(), inputs: next };
+                queue.next_id += 1;
+                queue.offer(request);
+            }
+        }
+    }
+}

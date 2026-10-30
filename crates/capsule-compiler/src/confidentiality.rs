@@ -483,7 +483,7 @@ struct Contribution {
     nodes: Vec<u32>,
 }
 impl Codec for Contribution {
-    fn encode(&self, out: &mut Vec<u8>) { self.edges.encode(out); self.marks.encode(out); }
+    fn encode(&self, out: &mut dyn crate::checkpoint::Sink) { self.edges.encode(out); self.marks.encode(out); }
     fn decode(input: &mut Reader<'_>) -> Result<Self, String> {
         Ok(Self { edges: Codec::decode(input)?, marks: Codec::decode(input)?, nodes: vec![] })
     }
@@ -526,7 +526,7 @@ pub(super) struct LabelBase {
     free: Vec<u32>,
 }
 impl Codec for LabelBase {
-    fn encode(&self, out: &mut Vec<u8>) {
+    fn encode(&self, out: &mut dyn crate::checkpoint::Sink) {
         // Stable runtime node numbers avoid rebasing the graph on every edit.
         // Only serialization renumbers by the full rebuild's encounter order.
         let mut remap = HashMap::new();
