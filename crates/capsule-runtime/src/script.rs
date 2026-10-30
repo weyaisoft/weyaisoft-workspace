@@ -197,7 +197,7 @@ impl Walk<'_> {
 }
 
 /// Timed recordings are host data too: object fields must exactly match the event or action's ports.
-fn recorded_payload<'a>(ports: impl Iterator<Item = (&'a str, &'a serde_json::Value)>, payload: &serde_json::Value) -> Result<Outs, Refusal> {
+pub(crate) fn recorded_payload<'a>(ports: impl Iterator<Item = (&'a str, &'a serde_json::Value)>, payload: &serde_json::Value) -> Result<Outs, Refusal> {
     let object = payload.as_object().ok_or_else(|| Refusal::new("R_RECORDING", "recorded payload must be an object of ports"))?;
     let mut values = Outs::new();
     for (name, vt) in ports {
@@ -415,6 +415,18 @@ impl Session<'_> {
 
     /// Takes one step, within the run's budgets, and gives the exit it leaves through.
     fn step(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<&'static str, Stop> {
+        let result = self.step_inner(f,id,w);
+        let (exit,code) = match &result {
+            Ok(exit) => (Some(*exit),None),
+            Err(Stop::Return) => (None,None),
+            Err(Stop::Fail(code,_)) => (None,Some(code.as_str())),
+            Err(Stop::Expired(_)) => (None,Some("timeout")),
+        };
+        self.test_outcome(id,exit,code);
+        result
+    }
+
+    fn step_inner(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<&'static str, Stop> {
         let image = self.image;
         w.advance(w.reading(w.taken.len()));
         w.expired()?;
@@ -452,7 +464,11 @@ impl Session<'_> {
             }
             // Only a known true takes then.
             "branch" if op["kind"].is_null() || op["kind"] == "boolean" => Ok(if first(&ins, "when").is_true() { "then" } else { "else" }),
-            "branch" => Err(fail(REFUSED, format!("{id}: a {} branch runs in a later stage", s(&op["kind"])))),
+            "branch" => {
+                let reason = format!("{id}: a {} branch runs in a later stage", s(&op["kind"]));
+                self.test_refuse(id,&reason);
+                Err(fail(REFUSED,reason))
+            },
             "set" => {
                 let variable = s(&op["variable"]);
                 let value = needed(id, "value", first(&ins, "value"))?;
@@ -507,7 +523,11 @@ impl Session<'_> {
                 let key = s(&op["reason_key"]);
                 Err(fail(s(&op["code"]), image.text(&self.locale, key).unwrap_or(key)))
             }
-            other => Err(fail(REFUSED, format!("{id}: a {other} step runs in a later stage"))),
+            other => {
+                let reason = format!("{id}: a {other} step runs in a later stage");
+                self.test_refuse(id,&reason);
+                Err(fail(REFUSED,reason))
+            },
         }
     }
 
@@ -611,6 +631,14 @@ impl Session<'_> {
             }
         })();
         f.working.remove(id);
+        // Record the complete attempt, including input reads and lazy calls. Cached rereads above do not
+        // evaluate again; node() leaves outcome capture to its script or program evaluator.
+        let code = match &result {
+            Err(Stop::Fail(code,_)) => Some(code.as_str()),
+            Err(Stop::Expired(_)) => Some("timeout"),
+            _ => None,
+        };
+        self.test_producer_outcome(id,code);
         f.worked.insert(id.to_string(), result.clone());
         result
     }
@@ -764,7 +792,10 @@ impl Session<'_> {
 
     fn wait(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<(), Stop> {
         let limit = self.timeout_limit(f, id, "logic.wait_timeout_ms", w.inputs)?;
-        let start = w.now.ok_or_else(|| fail(UNKNOWN_INPUT, "a wait needs recorded time"))?;
+        let start = w.now.ok_or_else(|| {
+            self.test_refuse(id,"a wait needs recorded time");
+            fail(UNKNOWN_INPUT,"a wait needs recorded time")
+        })?;
         let deadline = start + limit;
         let c = &self.image.capsules[id];
         let found = w.inputs.events.iter().enumerate().find(|(i, (event, at, _))|
@@ -786,7 +817,9 @@ impl Session<'_> {
             Err(fail("timeout", format!("{id}: no matching event by its recorded deadline")))
         } else {
             // A finite recording that ends while waiting cannot prove either success or a timeout.
-            Err(fail(UNKNOWN_INPUT, format!("{id}: recording ends before an event or timeout")))
+            let reason = format!("{id}: recording ends before an event or timeout");
+            self.test_refuse(id,&reason);
+            Err(fail(UNKNOWN_INPUT,reason))
         }
     }
 
@@ -798,7 +831,9 @@ impl Session<'_> {
         let limit = self.timeout_limit(f, id, "logic.effect_timeout_ms", w.inputs)?;
         let action = s(&c.op["action"]);
         let Some((handler, approval)) = image.actions.get(action) else {
-            return Err(fail(REFUSED, format!("{id} takes {action}, which isn't a shipped action; package actions run in a later stage")));
+            let reason = format!("{id} takes {action}, which isn't a shipped action; package actions run in a later stage");
+            self.test_refuse(id,&reason);
+            return Err(fail(REFUSED,reason));
         };
         let mut ports = BTreeMap::new();
         for port in c.ports.iter().filter(|p| p.input) {
@@ -821,6 +856,16 @@ impl Session<'_> {
         }
         // The request handler always needs approval; a step can raise its action's need but not lower it.
         let needs_approval = c.op["needs_approval"] == true || *approval || handler == "request";
+        if self.test.is_some() {
+            let result = match self.test_response(id) {
+                Ok(reply) => self.complete_effect(f,id,reply.result(),w),
+                Err((code,reason)) => Err(fail(&code,reason)),
+            };
+            if let Some(budget) = &mut self.bytes {
+                for port in ports.keys() { budget.slots.remove(&format!("{}{request}#{port}",f.path)); }
+            }
+            return result;
+        }
         w.effects.push(crate::Effect { step: id.into(), action: action.into(), handler: handler.clone(), ports, needs_approval,
             compensation_of: w.compensating.clone() });
         if let Some(start) = w.now {
@@ -831,13 +876,7 @@ impl Session<'_> {
                 w.completions_used.insert(i);
                 w.advance(Some((*at).min(deadline + 1)));
                 if *at <= deadline {
-                    let values = recorded_payload(c.ports.iter().filter(|p| !p.input && !matches!(p.name.as_str(), "error_code" | "error_reason")).map(|p| (p.name.as_str(), &p.value_type)), payload)
-                        .map_err(|e| fail(REFUSED, e.message))?;
-                    let produced = self.byte_values(&f.path,id,&values);
-                    if produced.is_ok() { f.values.extend(values.into_iter().map(|(port, value)| ((id.into(), port), value))); }
-                    // A completed action still needs undo when its caller's tighter deadline has just crossed.
-                    self.completed_effect(f, id, w);
-                    produced.map_err(|(code,reason)| Stop::Fail(code,reason))?;
+                    self.complete_effect(f,id,Ok(payload),w)?;
                 }
                 w.expired()?;
                 if *at > deadline { return Err(fail("timeout", format!("{id}: effect completed after its recorded deadline"))); }
@@ -848,6 +887,20 @@ impl Session<'_> {
             }
         }
         Ok(())
+    }
+
+    /// Host recordings and test stubs complete through one admission and compensation boundary. A failed
+    /// response follows ordinary catch/finally flow; only successful completions register an undo.
+    fn complete_effect(&mut self, f: &mut Frame, id: &str, reply: Result<&serde_json::Value,(&str,&str)>, w: &mut Walk) -> Result<(),Stop> {
+        let payload = reply.map_err(|(code,reason)| fail(code,reason))?;
+        let c = &self.image.capsules[id];
+        let values = recorded_payload(c.ports.iter().filter(|p| !p.input && !matches!(p.name.as_str(),"error_code"|"error_reason"))
+            .map(|p| (p.name.as_str(),&p.value_type)),payload).map_err(|e| fail(REFUSED,e.message))?;
+        let produced = self.byte_values(&f.path,id,&values);
+        if produced.is_ok() { f.values.extend(values.into_iter().map(|(port,value)| ((id.into(),port),value))); }
+        // A completed action still needs undo when a caller's tighter deadline has crossed.
+        self.completed_effect(f,id,w);
+        produced.map_err(|(code,reason)| Stop::Fail(code,reason))
     }
 
     /// Charge only arguments with no existing producer, and move their ownership out of the retained-port table.

@@ -74908,8 +74908,10 @@ files:
       timer_start and timer_cancel, which start and stop the script's own timer rule.
   - id: REQ-0041
     reviewed_revision: 3
-    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
-      sets, calls, returns, effects handed to the host and the step and time budgets.
+    review_note: Ticket 1264 - actual step outcomes and one host/stub completion boundary, including compensation
+      and honest unsupported-operation refusals. Isolated test execution reads only declared snapshots
+      and never dispatches effects. Round 2 records each lazy producer attempt, including calls and input
+      admission failures, once; cached rereads retain the original outcome.
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -74981,7 +74983,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: f45038b43c6cd252032b02e088c897a73ac402a1933100bdf4fdb305a52b3289
+  reviewed_sha256: 476a1f662e64f1308474c85504ae02ebd91ed00c2a6b3483911a45041b197b01
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -75398,152 +75400,6 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
   reviewed_sha256: f0b41ea76fbf23cc3c26f2a3d743de790d1da4601de461a69892f87bb1aa06bb
-- path: crates/capsule-runtime/tests/timer_steps.rs
-  role: test
-  mode: inline
-  reason: Ticket 1276 - acceptance tests for timer_start and timer_cancel steps driving their script's
-    timer on the recorded clock, the timer's errors through catch, and the corpus lifetimes.run script.
-    Round 2 retains the spec and adds budget/overflow recovery rereads, wired stop/reset priority, cancellation
-    input errors, and admission failures before timer evaluation.
-  references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
-  - id: REQ-0008
-    reviewed_revision: 1
-    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
-      tests.
-  - id: REQ-0009
-    reviewed_revision: 1
-    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
-      tests.
-  - id: REQ-0010
-    reviewed_revision: 2
-    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
-      tests.
-  - id: REQ-0015
-    reviewed_revision: 1
-    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
-      tests.
-  - id: REQ-0024
-    reviewed_revision: 3
-    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
-      tests.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
-      tests.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
-      tests.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
-      tests.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 1276 - timer_start runs and timer_cancel stops the script's timer as its start
-      and stop signals do; cancelled timers never come due on the recorded clock.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
-      tests.
-  - id: ARC-0013
-    reviewed_revision: 4
-    review_note: Ticket 1276 - the runtime runs a script's timer steps through its timer rule's state.
-  - id: IMP-0011
-    reviewed_revision: 4
-    review_note: Ticket 1276 specifies timer_start and timer_cancel steps through the timer op's start
-      and stop inputs, with catch for the timer's errors.
-  - id: TST-0025
-    reviewed_revision: 5
-    review_note: Ticket 1276 checks timers due one duration after a start, cancelled timers never due,
-      restarts after a cancel, a second start on a running repeating timer, and lifetimes.run past its
-      timer_start. Round 2 checks task-1294-finding-1 and task-1294-finding-2 with recovery rereads that
-      retain failures, wired stop/reset priority, and bound/admission errors for both timer commands.
-  reviewed_sha256: 04e6c43ffc4c42338df10ae416e716857405a0a7f45bcfb5ce46479fc32ce398
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -76660,7 +76516,10 @@ files:
       Ticket 1276 documents that timer_start and timer_cancel start and stop the script's timer.
   - id: REQ-0041
     reviewed_revision: 3
-    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+    review_note: Ticket 1264 - snapshot-only bindings, intercepted emits and actual node outcomes. Isolated
+      test execution reads only declared snapshots and never dispatches effects. Round 2 records program
+      producer outcomes at the evaluator boundary, including failures before node evaluation, without
+      duplicating script producer outcomes.
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
@@ -76732,7 +76591,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: df2416cdf3a21dee9c0ab6fe89668763ad19d66eb6fbca8b44338658c0475ced
+  reviewed_sha256: a2e725f311c1866c050d98dd9bccb28996bbe2493e20252c8daec3cbbcfe947b
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -76838,6 +76697,180 @@ files:
     reviewed_revision: 4
     review_note: Ticket 379 - each program op's results, with unknown and error carried through.
   reviewed_sha256: cbf79938ce5acd7d21141c0881e8dc6b8f95923e08b72227bf448ca3613018b0
+- path: crates/capsule-runtime/src/test.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 1264 - isolated test-capsule execution, snapshot inputs, effect stubs and pass/fail/refused
+    reports. Round 2 shares producer outcome formatting between the script and program evaluators; a successful
+    use reports its declared next exit. Round 3 reports the effects and emits each isolated run actually
+    handed its host, measured rather than written as empty lists.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  reviewed_sha256: 87c53b0ad88aa32718051e367b3d310945ace6bec8bea3c5f8cc8cd77cdf8061
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
@@ -77054,6 +77087,326 @@ files:
       Ticket 1156 measures compact canonical JSON byte lengths, including UTF-8 escapes, structures and
       canonical numeric spelling, for deterministic value and live-memory budgets.
   reviewed_sha256: b7d63b77d6146403901791604ebef37c1fb278b1a39904d9dabf3e7c0fc78189
+- path: crates/capsule-runtime/tests/test_capsules.rs
+  role: test
+  mode: inline
+  reason: Ticket 1264 acceptance tests and regressions for isolated test-capsule execution and stubbed
+    effects. Round 2 covers successful and failing lazy calls, cached success and failure rereads, input-admission
+    failures in both evaluators, and successful program use exits.
+  references:
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1264 - unchanged spec assertions plus signal, compensation, malformed stub, terminal-error
+      and earlier-trigger mismatch regressions. Isolated test execution reads only declared snapshots
+      and never dispatches effects. Round 2 retains these assertions and adds the producer_outcomes regressions
+      for task-1284-finding-1, checking each attempted producer is recorded once.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  reviewed_sha256: 52ff9f8e239edfa0f06ecf1bc9ac417e392bdc6f250ea997b8332a1863902d56
+- path: crates/capsule-runtime/tests/timer_steps.rs
+  role: test
+  mode: inline
+  reason: Ticket 1276 - acceptance tests for timer_start and timer_cancel steps driving their script's
+    timer on the recorded clock, the timer's errors through catch, and the corpus lifetimes.run script.
+    Round 2 retains the spec and adds budget/overflow recovery rereads, wired stop/reset priority, cancellation
+    input errors, and admission failures before timer evaluation.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1276 - timer_start runs and timer_cancel stops the script's timer as its start
+      and stop signals do; cancelled timers never come due on the recorded clock.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1276 - the runtime runs a script's timer steps through its timer rule's state.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1276 specifies timer_start and timer_cancel steps through the timer op's start
+      and stop inputs, with catch for the timer's errors.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1276 checks timers due one duration after a start, cancelled timers never due,
+      restarts after a cancel, a second start on a running repeating timer, and lifetimes.run past its
+      timer_start. Round 2 checks task-1294-finding-1 and task-1294-finding-2 with recovery rereads that
+      retain failures, wired stop/reset priority, and bound/admission errors for both timer commands.
+  reviewed_sha256: 04e6c43ffc4c42338df10ae416e716857405a0a7f45bcfb5ce46479fc32ce398
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline
