@@ -74679,6 +74679,110 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 26cff3229431f10050ec6e31ac433857aef9ab087af6d3f439e7bbe1f391d34c
+- path: crates/capsule-compiler/tests/value_formats.rs
+  role: test
+  mode: inline
+  reason: Ticket 1322 - regression for Codex's PR 72 finding that a valid https uri text value was refused
+    with T_VALUE; checks the setting-value and const-rule paths to the types phase's value check.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of IMP-0010, cited for the uri value-format regression.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of TST-0007, cited for the uri value-format regression.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1322 - an origin of IMP-0010, cited for the uri value-format regression.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 1322 - a valid https uri text value is accepted and malformed ones are refused
+      with T_VALUE.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1322 - a valid https uri text value is accepted and malformed ones are refused
+      with T_VALUE.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 1322 - a valid https uri text value is accepted and malformed ones are refused
+      with T_VALUE.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 1322 - a valid https uri text value is accepted and malformed ones are refused
+      with T_VALUE.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 1322 - a valid https uri text value is accepted and malformed ones are refused
+      with T_VALUE.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1322 - a valid https uri text value is accepted and malformed ones are refused
+      with T_VALUE.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1322 - a requirement IMP-0010 implements, cited for the uri value-format regression.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 1322 - the native types phase checks uri text values with the shared pattern engine.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1322 - the native types phase checks uri text values with the shared pattern engine.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 1322 - the native types phase checks uri text values with the shared pattern engine.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1322 - the native types phase checks uri text values with the shared pattern engine.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 1322 - regression that a valid https uri passes both value paths and malformed
+      ones are refused with T_VALUE; it passes on main 092d011.
+  reviewed_sha256: fe46d2f5577514c191f4dc28bc23f171237242ecb7afb0efb7af536bebc2c2ac
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
