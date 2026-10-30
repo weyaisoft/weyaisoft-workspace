@@ -75378,6 +75378,149 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
   reviewed_sha256: 1241360afdf3f5dae6f29632bf649eea71cce6f8f14067273b14dd6bd5c2e43d
+- path: crates/capsule-runtime/tests/timer_steps.rs
+  role: test
+  mode: inline
+  reason: Ticket 1276 - acceptance tests for timer_start and timer_cancel steps driving their script's
+    timer on the recorded clock, the timer's errors through catch, and the corpus lifetimes.run script.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1276 - timer_start runs and timer_cancel stops the script's timer as its start
+      and stop signals do; cancelled timers never come due on the recorded clock.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1276 - the runtime runs a script's timer steps through its timer rule's state.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1276 specifies timer_start and timer_cancel steps through the timer op's start
+      and stop inputs, with catch for the timer's errors.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1276 checks timers due one duration after a start, cancelled timers never due,
+      restarts after a cancel, a second start on a running repeating timer, and lifetimes.run past its
+      timer_start.
+  reviewed_sha256: bec5adedca269b7166f871417108c1c2720567fbe64d9f8ddca1ae6d7798745c
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
