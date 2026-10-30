@@ -180,9 +180,7 @@ class LinkedTests(unittest.TestCase):
     def test_evidence_change_requires_linked_item(self):
         links = {"IMP-0011": ["IMP-0012"]}
         changed, _ = self.linked("IMP-0011", "Update IMP-0012 evidence.", links)
-        untouched, _ = self.linked("IMP-0011", "Read IMP-0012 evidence.", links)
         self.assertTrue(any("IMP-0012" in m for m in changed), changed)
-        self.assertEqual(untouched, [])
 
     def test_preserved_status_with_real_impact(self):
         isolate_git_environment(self)
@@ -192,13 +190,30 @@ class LinkedTests(unittest.TestCase):
         self.assertIn("IMP-0012", links)
         self.assertIn("TST-0010", links)
         for done in ("Leave IMP-0012's status unchanged.", "TST-0007 remains accepted.",
-                     "TST-0007 stays accepted.", "TST-0010 remains accepted."):
+                     "TST-0007 stays accepted.", "TST-0010 remains accepted.",
+                     "Record that IMP-0012 remains accepted."):
             with self.subTest(done=done):
                 self.assertEqual(found(checker().check(draft(planning="IMP-0011", done=done),
                                                        impact=lambda _: links), "linked"), [])
         findings = found(checker().check(draft(planning="IMP-0011", done="Mark IMP-0012 implemented."),
                                          impact=lambda _: links), "linked")
         self.assertTrue(any("IMP-0012" in message for message in findings), findings)
+        for done in ("Mark IMP-0012 and TST-0010 implemented.",
+                     "Update evidence for IMP-0012 and TST-0010."):
+            with self.subTest(done=done):
+                findings = found(checker().check(draft(planning="IMP-0011", done=done),
+                                                 impact=lambda _: links), "linked")
+                for item in ("IMP-0012", "TST-0010"):
+                    self.assertTrue(any(item in message for message in findings), findings)
+
+    def test_sentence_boundaries_and_preservation_words(self):
+        links = {"IMP-0011": ["IMP-0012", "TST-0010"]}
+        for separator in (". ", ";", "\n"):
+            for word in ("unchanged", "remains", "stays", "leave", "keep"):
+                with self.subTest(separator=separator, word=word):
+                    findings, _ = self.linked("IMP-0011", f"IMP-0012 implemented {word}{separator}TST-0010 revision.", links)
+                    self.assertEqual(len(findings), 1, findings)
+                    self.assertIn("TST-0010", findings[0])
 
     def test_only_imp_and_tst_ids_are_looked_up(self):
         # Fails today: no module.

@@ -74,14 +74,13 @@ def check(text, impact=None):
     linked = set()
     for item in targets:
         linked.update(impact(item))
-    # Associate changes with the IDs in the same sentence or list item.
-    for clause in re.split(r"[\n;]|(?<=[.!?])\s+|\b(?:and|but)\b", values["done when"], flags=re.I):
-        transition = re.search(r"\b(?:change\w*|updat\w*|revis\w*|rais\w*|advanc\w*|mov\w*|"
-                               r"mark\w*|set\w*|becom\w*|promot\w*|record\w*|add\w*)\b", clause, re.I)
-        subject = re.search(r"\b(?:status|revision|revisions|revis\w*|evidence|verified|accepted|implemented|retired|draft)\b",
-                            clause, re.I)
-        if transition and subject and not re.search(r"\bunchanged\b", clause, re.I):
-            for item in sorted(set(ID.findall(clause)) & linked - ids):
+    # Check each sentence as a whole so a transition applies to every ID it names.
+    for sentence in re.split(r"[\n;]|(?<=\.)\s+", values["done when"]):
+        transition = re.search(r"\b(?:implemented|verified|retired|revision|evidence|history)\b", sentence, re.I)
+        preserved = re.search(r"\b(?:unchanged|remains|stays|leave|keep)\b", sentence, re.I)
+        if transition and not preserved:
+            for item in sorted(item for item in set(ID.findall(sentence)) & linked - ids
+                               if item.startswith(("IMP-", "TST-"))):
                 findings.append({"kind": "linked", "message": f"Planning IDs missing linked item {item} changed in Done when"})
     return findings
 
