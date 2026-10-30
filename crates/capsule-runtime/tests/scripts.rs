@@ -866,3 +866,131 @@ fn whole_number_limits_written_3_0_read_as_3_and_3_5_is_refused() {
     json["capsules"]["loopboth.script"]["declaration"]["logic"]["op"]["max_effects"] = json!(4.0);
     assert!(Image::load(&serde_json::to_vec(&json).unwrap()).is_ok());
 }
+
+// trace: BRN-0030 REQ-0037 IMP-0011 TST-0022
+mod queue_integration {
+    use super::*;
+
+    fn emitting_script() -> Image {
+        let mut docs = compiler_support::world(&["state-and-time"]);
+        let script = "qa.signals";
+        let mut root = probe(&docs,"script",script,json!({"name":"script","max_effects":1}),None);
+        root["flow"] = json!([edge("qa.signals.go","qa.signals.call"),edge("qa.signals.call","qa.signals.end")]);
+        root["ports"] = json!([port("at","out",json!({"kind":"timestamp"}))]);
+        root["wires"] = json!([wire("qa.signals.go","value","qa.signals.call","fire"),
+            wire("qa.signals.clock","out","qa.signals.end","at")]);
+        // The compiler forbids direct self-retriggering. A called script can legitimately emit the event its
+        // caller listens to; the queued payload is false, so the second run emits nothing and the chain ends.
+        let child = "qa.signal_child";
+        let mut callee = probe(&docs,"script",child,json!({"name":"script","max_effects":1}),None);
+        callee["ports"] = json!([port("fire","in",json!({"kind":"bool"}))]);
+        callee["flow"] = json!([edge("qa.signal_child.go","qa.signal_child.end")]);
+        let mut raise = probe(&docs,"rule","qa.signal_child.raise",json!({"name":"emit","event":"lifetimes.finished","needs_approval":false}),Some(child));
+        raise["bindings"] = json!([{"port":"when","source":{"kind":"context","ref":"fire"}},binding("value")]);
+        let capsules = [root,raise,callee,
+            probe(&docs,"use","qa.signals.call",json!({"name":"use","component":child,"revision":1}),Some(script)),
+            probe(&docs,"step","qa.signal_child.go",json!({"name":"trigger","on":"call"}),Some(child)),
+            probe(&docs,"step","qa.signal_child.end",json!({"name":"return"}),Some(child)),
+            probe(&docs,"step","qa.signals.go",json!({"name":"trigger","on":"event","ref":"lifetimes.finished"}),Some(script)),
+            probe(&docs,"step","qa.signals.end",json!({"name":"return"}),Some(script)),
+            probe(&docs,"rule","qa.signals.clock",json!({"name":"clock"}),Some(script))];
+        docs.extend(capsules.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        compiled(&docs)
+    }
+    fn signal_inputs(capacity: usize, policy: &str) -> Inputs {
+        Inputs::new().at(AT).clock([AT+10,AT+20,AT+30,AT+40,AT+50]).json("qa.signals.go","value",json!(true))
+            .json("qa.signal_child.raise","value",json!(false))
+            .stored("override","qa.signals","logic.queue_length",json!(capacity))
+            .stored("override","qa.signals","logic.queue_policy",json!(policy))
+    }
+
+    #[test]
+    fn a_scripts_own_emit_waits_for_completion_and_keeps_its_recorded_time_on_replay() {
+        let image = emitting_script();
+        let input = signal_inputs(1,"refuse");
+        let replay = || Session::new(&image,"en-GB").run_with_arrivals("qa.signals","qa.signals.go",&input,1,&[]).unwrap();
+        let batch = replay();
+        assert!(batch.1.is_empty());
+        assert_eq!(batch.0.iter().map(|(id,_)| *id).collect::<Vec<_>>(),vec![0,1]);
+        for (_,run) in &batch.0 {
+            assert_eq!(run.failure,None);
+            assert_eq!(run.steps,steps(&["qa.signals.go","qa.signals.call","qa.signal_child.go","qa.signal_child.end","qa.signals.end"]));
+        }
+        assert_eq!(batch.0[0].1.emits.len(),1);
+        assert!(batch.0[1].1.emits.is_empty());
+        assert_eq!(batch.0[0].1.outputs["at"],Runtime::Known(Value::Timestamp(AT)));
+        assert_eq!(batch.0[1].1.outputs["at"],Runtime::Known(Value::Timestamp(AT+30)));
+        assert_eq!(batch,replay());
+    }
+
+    #[test]
+    fn self_emits_at_zero_capacity_report_queue_full_under_every_policy() {
+        let image = emitting_script();
+        for policy in ["drop_oldest","drop_newest","refuse"] {
+            let (runs,errors) = Session::new(&image,"en-GB")
+                .run_with_arrivals("qa.signals","qa.signals.go",&signal_inputs(0,policy),1,&[]).unwrap();
+            assert_eq!(runs.len(),1);
+            assert_eq!(errors.len(),1);
+            assert_eq!(errors[0].0,1);
+            assert!(matches!(&errors[0].1,Runtime::Error { code,reason } if code == "queue_full" && reason.contains("qa.signals.go")));
+        }
+    }
+
+    #[test]
+    fn admission_uses_the_active_capsules_resolved_settings() {
+        let initial = alert(&["active"]).stored("override",ON_ALERT,"logic.queue_length",json!(0));
+        let arrival = alert(&["incoming"]).stored("override",ON_ALERT,"logic.queue_length",json!(64));
+        let (runs,errors) = Session::new(image(),"en-GB").run_with_arrivals(ON_ALERT,START,&initial,2,&[(START,arrival)]).unwrap();
+        assert_eq!(runs.len(),1);
+        assert_eq!(errors.len(),1);
+        assert_eq!(errors[0].0,1);
+    }
+
+    #[test]
+    fn malformed_arrivals_are_rejected_even_if_capacity_is_zero_before_any_shared_write() {
+        let initial = alert(&["active"]).stored("override",ON_ALERT,"logic.queue_length",json!(0));
+        let cases = [
+            (START,alert(&["incoming"]).clock([AT-1]),"R_TIME"),
+            (START,alert(&["incoming"]).json(START,"who",json!(42)),"R_TRIGGER"),
+            ("alerts.log.start",alert(&["incoming"]),"R_TRIGGER"),
+            (START,alert(&["incoming"]).stored("override",ON_ALERT,"logic.queue_policy",json!("unknown")),"R_SETTING"),
+            (START,alert(&["incoming"]).stored("override",ON_ALERT,"logic.queue_length",json!(1.5)),"R_SETTING"),
+        ];
+        for (trigger,input,code) in cases {
+            let mut session = Session::new(image(),"en-GB");
+            assert_eq!(session.run_with_arrivals(ON_ALERT,START,&initial,2,&[(trigger,input)]).unwrap_err().code,code);
+            assert_eq!(session.shared("alerts.count"),None);
+        }
+    }
+
+    #[test]
+    fn an_execution_refusal_releases_the_scheduler_for_the_next_batch() {
+        let mut session = Session::new(image(),"en-GB");
+        let bad = alert(&["active"]).stored("override",ON_ALERT,"logic.step_budget",json!(1.5));
+        assert_eq!(session.run_with_arrivals(ON_ALERT,START,&bad,1,&[]).unwrap_err().code,"R_SETTING");
+        let (runs,errors) = session.run_with_arrivals(ON_ALERT,START,&alert(&["active"]),1,&[]).unwrap();
+        assert!(runs[0].1.failure.is_none());
+        assert!(errors.is_empty());
+    }
+
+    #[test]
+    fn overflow_reasons_keep_the_whole_trigger_id_when_ids_reach_the_schema_limit() {
+        let mut docs = compiler_support::base();
+        let owner = format!("qa.{}","x".repeat(157));
+        let trigger = format!("qa.{}","y".repeat(157));
+        let mut script = probe(&docs,"script",&owner,json!({"name":"script","max_effects":0}),None);
+        script["values"] = json!({"logic.queue_length":0});
+        script["flow"] = json!([edge("qa.initial","qa.end"),edge(&trigger,"qa.end")]);
+        let capsules = [script,
+            probe(&docs,"step","qa.initial",json!({"name":"trigger","on":"call"}),Some(&owner)),
+            probe(&docs,"step",&trigger,json!({"name":"trigger","on":"call"}),Some(&owner)),
+            probe(&docs,"step","qa.end",json!({"name":"return"}),Some(&owner))];
+        docs.extend(capsules.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        let image = compiled(&docs);
+        let input = Inputs::new().at(AT);
+        let (_,errors) = Session::new(&image,"en-GB")
+            .run_with_arrivals(&owner,"qa.initial",&input,1,&[(&trigger,input.clone())]).unwrap();
+        assert_eq!(errors.len(),1);
+        assert!(matches!(&errors[0].1,Runtime::Error { code,reason } if code == "queue_full" && reason.contains(&trigger)),"{errors:?}");
+    }
+}
