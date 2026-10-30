@@ -10108,6 +10108,129 @@ files:
     review_note: Reviewed REQ-0025 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 95aaaffeed3468e9b559cd7ecf58b552a59af67854f2fd520daa4773521e0b3a
+- path: PRD/research/tst-0022-0023-audit.md
+  role: support
+  mode: inline
+  reason: Clause-by-clause audit of the run-budget and error-handling acceptance tests.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the audited items.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the audited items.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the audited items.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the audited items.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of the audited items.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: One of the requirements IMP-0022 implements, kept in view for the schema clauses.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: One of the requirements IMP-0022 implements, kept in view for the schema clauses.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: The requirement TST-0022 verifies; its clauses give the audit row titles.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: The requirement TST-0023 verifies; its clauses give the audit row titles.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: One of the requirements IMP-0022 implements, kept in view for the schema clauses.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: One of the requirements IMP-0022 implements, kept in view for the schema clauses.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: One of the requirements IMP-0022 implements, kept in view for the schema clauses.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: One of the requirements IMP-0022 implements, kept in view for the schema clauses.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: The schema revision both tests depend on; its audit deferred these two tests.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Audited clause by clause at schema and runtime level; stays accepted.
+  - id: TST-0023
+    reviewed_revision: 5
+    review_note: Audited clause by clause at schema and runtime level; stays accepted.
+  reviewed_sha256: eeec1226be1c1c0931effdd9c615628c6637b466c2bc937a2fb60ba2cf670944
 - path: PRD/traceability.yaml
   role: planning
   mode: inline
