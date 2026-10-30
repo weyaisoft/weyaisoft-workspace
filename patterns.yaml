@@ -278,3 +278,9 @@ patterns:
     examples:
       - 2026-10-29 - ticket 740's first attempt correctly changed no status and ended "changed no files", losing its clause tables. The retry wrote PRD/research/imp-0013-audit.md and passed.
       - 2026-10-29 - ticket 793's first attempt stopped on "Shift+Tab skips the dock". The lead's rule (reverse walk equals forward order) was wrong for a bar that opens on focus. The rule was corrected and the seat told to commit as it goes.
+  - id: time_targets_on_a_quiet_host
+    name: Judge a timing target on a quiet or exclusively booked host, never a busy one
+    context: QA or sign-off checks a time budget (a per-call target, the differential's 50 s) while seats build and test on the same PC.
+    approach: Time it on its own, best of two (decision differential_budget_isolated). Book linux-host exclusively, or wait for this PC to go quiet, and record the host and its load beside each run. A pass on a slower quiet host also settles a faster one. A miss measured under load is an observation, not a failure.
+    examples:
+      - 2026-10-29 - the lead failed ticket 990's QA on two busy-host runs (CPU 49-68 percent, slowest calls 5.09 s and 5.04 s against 5 s) and asked for a redesign. owner pointed out the test wasn't fair. On an exclusively booked linux-host, lower spec than the lead's PC, the slowest call took 4.02 s and 4.04 s, and the fail was withdrawn.
