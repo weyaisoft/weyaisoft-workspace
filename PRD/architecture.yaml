@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 26
+revision: 28
 document: architecture
 status: draft
 title: Architecture
@@ -1201,7 +1201,7 @@ items:
     summary: Sketch the secret store for the connectors release; owner approved it on 2026-10-27.
   evidence: []
 - id: ARC-0025
-  revision: 1
+  revision: 2
   kind: infrastructure_component
   title: Serve a local read-only document atlas from repository records
   description: A Python standard-library HTTP server, with the existing PyYAML dependency, binds only
@@ -1211,17 +1211,23 @@ items:
     policy protect local data. Browser DOM construction treats all source text as data. Fingerprinted
     snapshots refresh visible views, preserving filters, open rows and scroll. Missing or invalid sources
     stay visibly unknown. No product runtime, external services, new dependencies or source writes are
-    involved.
+    involved. Apply a browser-local theme preference before paint, with semantic colour tokens and a system-theme
+    default. Render dependency-free DOM/SVG charts from the same snapshots as the page, with one count
+    series, labelled axes, keyboard tooltips, record drill-down and data tables. Aggregate only verified
+    changelog entries with valid recorded dates; use no history store or invented time series.
   status: accepted
   origin_ids:
   - BRN-0042
   links:
   - id: REQ-0053
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed the verified dashboard status and passing source/browser evidence; the interface
-      and scope are unchanged.
+    reviewed_revision: 4
+    review_note: Reviewed the passing theme and live-chart browser evidence; no further interface change
+      is needed.
   history:
   - revision: 1
     summary: Record the user-requested project documentation dashboard and its acceptance checks.
+  - revision: 2
+    summary: Extend the dashboard at the user's request with persistent dark mode and source-backed live
+      charts; retain the earlier dashboard evidence.
   evidence: []

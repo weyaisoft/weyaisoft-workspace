@@ -4,10 +4,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <title>Capsuleer · Project atlas</title>
+  <script src="dashboard.js"></script>
   <link rel="stylesheet" href="dashboard.css">
-  <script src="dashboard.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -24,7 +24,7 @@
     <div class="rail-note"><span class="read-only">Read-only view</span><p>The files are the record.<br>Updates appear here automatically.</p><button type="button" class="rail-link" data-document="docs/dashboard/README.md">About this page</button></div>
   </aside>
   <div class="workspace">
-    <header class="topbar"><span id="breadcrumb">Project / Overview</span><div class="sync-tools"><span id="sync" role="status" aria-live="polite">Connecting…</span><button type="button" id="refresh" class="icon-button" aria-label="Refresh source files" title="Refresh source files">↻</button></div></header>
+    <header class="topbar"><span id="breadcrumb">Project / Overview</span><div class="sync-tools"><button type="button" id="theme-toggle" class="icon-button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode">☾</button><span id="sync" role="status" aria-live="polite">Connecting…</span><button type="button" id="refresh" class="icon-button" aria-label="Refresh source files" title="Refresh source files">↻</button></div></header>
     <div id="errors" role="alert" hidden></div>
     <main id="main" role="tabpanel" aria-labelledby="tab-overview" tabindex="0"><p class="empty">Reading the project records…</p></main>
     <footer><span>Capsuleer / Documentation & delivery</span><span>Recorded status, not a live test result</span></footer>
