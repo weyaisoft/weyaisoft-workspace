@@ -3756,7 +3756,7 @@ files:
     reviewed_revision: 2
     review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
       points; this file still fits.'
-  reviewed_sha256: d7ae66b23333af43e2131a4a39be8e60cc12f1f0eb59a141d59d9077b2f129d6
+  reviewed_sha256: c4b9a03cbb7e594fd74903bb12ae6f6e4b0c63de4956f3da4fe5a342a895e19b
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/case.yaml
   role: test
   mode: inline
@@ -69985,7 +69985,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: null
+  reviewed_sha256: 9cf3981b207cbad37bae25ccfa0ec4cdd9f7bd000377aabcc24f60658455bc18
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -75687,10 +75687,11 @@ files:
       was rejected, with a successful admission control for each limit. Round 2 adds regressions for stateful
       producers advancing once, failed program callees emitting once, explicit fail-rule rereads, and
       clearing cached failures after a set. Ticket 1266 adds for_each memory acceptance tests for a reading
-      body and a body that builds a new value from the item. Ticket 1222 tests effective notification clocks
-      after recorded waits and effect completions, both variable-change and state.changed listeners, inherited
-      past events and completions, exact-start events, missing eligible events and unchanged refusal of
-      invalid host recordings. An emitted-request regression reaches the same inherited-record boundary.
+      body and a body that builds a new value from the item. Ticket 1222 tests effective notification
+      clocks after recorded waits and effect completions, both variable-change and state.changed listeners,
+      inherited past events and completions, exact-start events, missing eligible events and unchanged
+      refusal of invalid host recordings. An emitted-request regression reaches the same inherited-record
+      boundary.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -82199,7 +82200,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: null
+  reviewed_sha256: 16d5d0e74c83230bbe1b8d3807c8d6cf277076e981c16a39ca6e2ed69ec3cf18
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -85090,7 +85091,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6489e7c6368fd691ff4f110881130a11dc27c07266de6ec0f383a989e491ff05
+  reviewed_sha256: b34aa7bc1ef827dcfad4000873abb946b545dd6be706ea97376013fac0f0d6fd
 - path: scripts/README.md
   role: support
   mode: inline
