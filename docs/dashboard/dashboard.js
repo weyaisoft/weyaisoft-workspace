@@ -109,19 +109,49 @@ function closeHelp() {
   button?.setAttribute('aria-expanded', 'false');
   openHelp = null;
 }
+function placeTooltip(popup, anchor) {
+  const view = window.visualViewport;
+  const x = view?.offsetLeft || 0, y = view?.offsetTop || 0;
+  const width = view?.width || innerWidth, height = view?.height || innerHeight;
+  if (width <= 24 || height <= 24 || anchor.bottom < y || anchor.top > y + height || anchor.right < x || anchor.left > x + width) return false;
+  const cssWidth = parseFloat(getComputedStyle(popup).width);
+  const zoom = popup.currentCSSZoom || (cssWidth > 0 ? popup.getBoundingClientRect().width / cssWidth : 1);
+  popup.style.maxWidth = `${Math.min(340, (width - 24) / zoom)}px`;
+  popup.style.maxHeight = `${(height - 24) / zoom}px`;
+  const box = popup.getBoundingClientRect();
+  const left = Math.max(x + 12, Math.min((anchor.left + anchor.right - box.width) / 2, x + width - box.width - 12));
+  const above = anchor.top - box.height - 8;
+  const top = above >= y + 12 ? above : anchor.bottom + 8;
+  // Top-layer fixed positioning starts at the viewport origin, but CSS zoom still scales its offsets.
+  popup.style.left = `${left / zoom}px`;
+  popup.style.top = `${Math.max(y + 12, Math.min(top, y + height - box.height - 12)) / zoom}px`;
+  return true;
+}
 function positionHelp() {
   const { button, popup } = helpElements();
   if (!button || !popup?.matches(':popover-open')) return;
-  const anchor = button.getBoundingClientRect();
-  if (anchor.bottom < 0 || anchor.top > innerHeight) { closeHelp(); return; }
-  const box = popup.getBoundingClientRect();
-  const left = Math.max(12, Math.min(anchor.left, innerWidth - box.width - 12));
-  const below = anchor.bottom + 6;
-  const top = below + box.height <= innerHeight - 12 ? below : anchor.top - box.height - 6;
-  popup.style.left = `${left}px`;
-  popup.style.top = `${Math.max(12, Math.min(top, innerHeight - box.height - 12))}px`;
+  if (!placeTooltip(popup, button.getBoundingClientRect())) closeHelp();
 }
+let activeChartTip = null;
+function closeChartTip(target = null) {
+  if (!activeChartTip || (target && activeChartTip.target !== target)) return;
+  if (activeChartTip.popup.matches(':popover-open')) activeChartTip.popup.hidePopover();
+  activeChartTip = null;
+}
+function positionChartTip() {
+  if (!activeChartTip) return;
+  const { target, popup, point } = activeChartTip;
+  if (!target.isConnected) { closeChartTip(); return; }
+  const bounds = target.getBoundingClientRect();
+  if (point && (point.x < bounds.left || point.x > bounds.right || point.y < bounds.top || point.y > bounds.bottom)) { closeChartTip(); return; }
+  const bar = target.querySelector('.chart-bar')?.getBoundingClientRect();
+  const anchor = point ? { left: point.x, right: point.x, top: point.y, bottom: point.y }
+    : bar?.width && bar?.height ? bar : bounds;
+  if (!placeTooltip(popup, anchor)) closeChartTip();
+}
+function positionTooltips() { positionHelp(); positionChartTip(); }
 function showHelp(key, pinned = false) {
+  closeChartTip();
   clearTimeout(helpCloseTimer);
   const same = openHelp?.key === key;
   const keepPinned = same && openHelp.pinned;
@@ -275,7 +305,7 @@ function svg(tag, attrs = {}, ...children) {
   return node;
 }
 function chartPanel(id, title, description) {
-  const tooltip = el('div', { id: `tip-${id}`, class: 'chart-tooltip', role: 'tooltip', hidden: '' });
+  const tooltip = el('div', { id: `tip-${id}`, class: 'chart-tooltip', role: 'tooltip', popover: 'manual' });
   return el('section', { class: 'chart-panel', 'data-chart': id, 'aria-labelledby': `chart-title-${id}` },
     headingLabel('h3', title, description, `chart-${id}`, { id: `chart-title-${id}` }), tooltip);
 }
@@ -283,13 +313,23 @@ function chartTarget(target, panel, value, label, action) {
   const tooltip = $('.chart-tooltip', panel);
   target.setAttribute('aria-describedby', tooltip.id);
   target.setAttribute('aria-label', `${value} ${label}. Open matching records.`);
-  const show = () => { tooltip.replaceChildren(el('strong', {}, value), ' ', label); tooltip.hidden = false; };
+  const show = event => {
+    const pointer = event?.type.startsWith('pointer');
+    if (activeChartTip?.target !== target) {
+      closeChartTip();
+      tooltip.replaceChildren(el('strong', {}, value), ' ', label);
+    }
+    activeChartTip = { target, popup: tooltip, point: pointer ? { x: event.clientX, y: event.clientY } : null };
+    if (!tooltip.matches(':popover-open')) tooltip.showPopover();
+    positionChartTip();
+  };
   target.addEventListener('pointerenter', show);
+  target.addEventListener('pointermove', show);
   target.addEventListener('focus', show);
-  target.addEventListener('pointerleave', () => { if (document.activeElement !== target) tooltip.hidden = true; });
-  target.addEventListener('blur', () => { tooltip.hidden = true; });
+  target.addEventListener('pointerleave', () => { if (document.activeElement === target) show(); else closeChartTip(target); });
+  target.addEventListener('blur', () => closeChartTip(target));
   target.addEventListener('keydown', event => {
-    if (event.key === 'Escape') { tooltip.hidden = true; event.preventDefault(); }
+    if (event.key === 'Escape') { closeChartTip(target); event.preventDefault(); }
     if (target.namespaceURI.includes('svg') && ['Enter', ' '].includes(event.key)) { event.preventDefault(); action(); }
   });
   target.addEventListener('click', action);
@@ -510,6 +550,7 @@ function recordsView() {
 }
 function render() {
   if (!snapshot) return;
+  closeChartTip();
   const focus = document.activeElement;
   const focusId = focus?.id;
   let start = null, end = null;
@@ -535,6 +576,7 @@ function render() {
 }
 function navigate(tab, fields = {}) {
   if (!titles[tab]) return;
+  closeChartTip();
   closeHelp();
   Object.assign(state, { tab, query: '', status: '', stage: '', folder: '', recordDate: '' }, fields);
   persist();
@@ -597,6 +639,7 @@ async function openDocument(path, quiet = false) {
   const request = ++readerRequest;
   const scroll = dialog.scrollTop;
   if (!quiet) {
+    closeChartTip();
     closeHelp();
     if (!dialog.open) readerOpener = document.activeElement;
     readerPath = path;
@@ -651,7 +694,7 @@ async function refresh() {
   } finally {
     inFlight = false;
     $('#refresh').disabled = false;
-    positionHelp();
+    positionTooltips();
   }
 }
 
@@ -662,8 +705,13 @@ document.addEventListener('pointerdown', event => {
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && openHelp) { event.preventDefault(); event.stopPropagation(); closeHelp(); }
 }, true);
-window.addEventListener('resize', positionHelp);
-document.addEventListener('scroll', positionHelp, true);
+window.addEventListener('resize', positionTooltips);
+document.addEventListener('scroll', positionTooltips, true);
+window.visualViewport?.addEventListener('resize', positionTooltips);
+window.visualViewport?.addEventListener('scroll', positionTooltips);
+const tooltipResize = new ResizeObserver(positionTooltips);
+tooltipResize.observe(document.documentElement);
+tooltipResize.observe(document.body);
 
 document.addEventListener('click', event => {
   const tab = event.target.closest('[data-tab]');

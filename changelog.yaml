@@ -1488,3 +1488,26 @@ entries:
       - .claude/skills/capsuleer-records/SKILL.md (project scope) - the description names the question, and a short "Catching the records up" section says what to compare. owner asked whether a skill covered "docs up to date"; none did, and that evening the records were missing 21 merged tickets.
     verification:
       - skill-creator's quick_validate.py - "Skill is valid!".
+  - date: '2026-10-30'
+    task_id: dashboard_tooltip_position
+    status: verified
+    summary: Keep dashboard tooltips beside their icons and chart values
+    changes:
+    - Use one viewport-based positioner for heading help and chart values. Centre help above its icon and flip below
+      when needed; position chart values beside the pointer or focused bar instead of at the card bottom.
+    - Convert viewport coordinates to the popup's CSS scale, fit the visible viewport and reposition on scrolling,
+      resizing and scale changes. Close help when its icon leaves the view.
+    - Replace bounds-only checks with gap, alignment and trigger-overlap assertions. Earlier heading-help checks did
+      not prove correct positioning.
+    verification:
+    - node docs/dashboard/dashboard.browser.test.mjs --tooltip-position passed 87 assertions; the full browser check
+      passed 413 assertions.
+    - Geometry checks cover CSS scales of 80%, 100%, 125% and 200%, both themes, desktop and 320 px widths, scrolling,
+      edge flipping, a zoomed visual viewport, the scale-measurement fallback and the source-reader dialog.
+    - Original assets at 1e4ae06930bb491419093291967deb6ca7171d64 fail the new geometry assertion when tested with
+      --tooltip-position --assets-ref 1e4ae06930bb491419093291967deb6ca7171d64.
+    - The live Browser pane measured the heading tooltip centred on its icon with an approximately 8 px gap. No backend,
+      dependency or capsule-runtime changes were needed.
+    evidence:
+    - docs/dashboard/dashboard.browser.test.mjs
+    - docs/dashboard/README.md
