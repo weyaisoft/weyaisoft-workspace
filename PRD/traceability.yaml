@@ -86415,7 +86415,7 @@ files:
   - id: TST-0037
     reviewed_revision: 4
     review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: d4dd00da0ff7cfe74eb8bad3f0884b8b28e324a2bc73c660a1a1477c57e77253
+  reviewed_sha256: 583d57cc836481edbf3f346d2701c80e0481dc22fb55ed1c6728c7a322f555dd
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline

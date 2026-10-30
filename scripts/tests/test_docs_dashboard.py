@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import http.client
+import stat
 import json
 from pathlib import Path
 import tempfile
@@ -120,7 +121,7 @@ class DashboardTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Linked sources"):
                 self.repo.path("README.md")
         with patch("scripts.docs_dashboard.stat.FILE_ATTRIBUTE_REPARSE_POINT", 1024, create=True), \
-                patch.object(Path, "lstat", return_value=SimpleNamespace(st_file_attributes=1024)):
+                patch.object(Path, "lstat", return_value=SimpleNamespace(st_file_attributes=1024, st_mode=stat.S_IFREG)):
             with self.assertRaisesRegex(ValueError, "Linked sources"):
                 self.repo.path("README.md")
 
