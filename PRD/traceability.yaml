@@ -74520,6 +74520,506 @@ files:
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
   reviewed_sha256: 0956ef25513c46e4e8f95a2ee2018c5a47243f3777608fda9e0abc8f3d636c20
+- path: crates/capsule-compiler/tests/test-recording-cases.json
+  role: test
+  mode: manifest
+  reason: Ticket 1278 - shared test-capsule recording cases for both checkers; JSON cannot carry inline
+    trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  reviewed_sha256: 6864807fd294dfbb8c109b758a26d47869433631a249ef0c9ae479f251f7972e
+- path: crates/capsule-compiler/tests/test_recordings.rs
+  role: test
+  mode: inline
+  reason: Ticket 1278 - the compiler checks test-capsule recordings on the cases validate.mjs also checks.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  reviewed_sha256: c1ff35fc32f73467b3f7554f6d23568fca71cf7eabb30edc53b6a97e52523be4
+- path: capsuleer-schemas/test-recordings.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1278 - validate.mjs checks test-capsule recordings on the cases the compiler also checks.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  reviewed_sha256: 2cb5938dc0e9c69a2c1cac7bc8310f4ef5c3ffdb8dfee4b856f2ee9238d65a3f
+- path: crates/capsule-runtime/tests/test_recordings.rs
+  role: test
+  mode: inline
+  reason: Ticket 1278 - the test-capsule runner reads a recording's start, clock, events and stub completion
+    times.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  reviewed_sha256: 46d11fc0af7d523246e504d8a057f40deec725da34959ab72d8d9a73fc6c27dc
 - path: crates/capsule-compiler/tests/support/mod.rs
   role: test
   mode: inline
@@ -77078,7 +77578,9 @@ files:
   mode: inline
   reason: Ticket 1264 acceptance tests and regressions for isolated test-capsule execution and stubbed
     effects. Round 2 covers successful and failing lazy calls, cached success and failure rereads, input-admission
-    failures in both evaluators, and successful program use exits.
+    failures in both evaluators, and successful program use exits. Ticket 1278 expects cases 0, 2, 14
+    and 15 to pass with their recordings, and runs case_2's compensation regressions with its recording
+    removed.
   references:
   - id: BRN-0017
     reviewed_revision: 2
@@ -77246,7 +77748,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
       output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
-  reviewed_sha256: 814558034f7ddb71a8254b791537ab26aae43ef5d7eef7b4b3e5775657c8a2cf
+  reviewed_sha256: 3bd418e8e6621b91dd6ef83fa3a7cdf469110155248554854f7ed19935e0e730
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline

@@ -1,0 +1,125 @@
+[
+  {
+    "name": "full-recording",
+    "recording": {"at": 1793059200000, "clock": [1793059200000, 1793059200001, 1793059200002],
+      "events": [{"event": "gesture.press", "at": 1793059200003, "payload": {"capsule": "errorcases.s"}}]},
+    "stub_at": {"errorcases.s.work": 1793059200001, "errorcases.s.undo": 1793059200004},
+    "reason": null
+  },
+  {
+    "name": "times-equal-to-the-start",
+    "recording": {"at": 1793059200000, "clock": [1793059200000, 1793059200000],
+      "events": [{"event": "gesture.press", "at": 1793059200000, "payload": {"capsule": "errorcases.s"}}]},
+    "stub_at": {"errorcases.s.work": 1793059200000},
+    "reason": null
+  },
+  {
+    "name": "start-only",
+    "recording": {"at": 1793059200000, "events": []},
+    "stub_at": {},
+    "reason": null
+  },
+  {
+    "name": "largest-safe-times",
+    "recording": {"at": 9007199254740990, "clock": [9007199254740991],
+      "events": [{"event": "gesture.press", "at": 9007199254740991, "payload": {"capsule": "errorcases.s"}}]},
+    "stub_at": {"errorcases.s.work": 9007199254740991},
+    "reason": null
+  },
+  {
+    "name": "no-recording",
+    "recording": null,
+    "stub_at": {},
+    "reason": null
+  },
+  {
+    "name": "uncatalogued-event",
+    "recording": {"at": 1793059200000,
+      "events": [{"event": "gesture.tap", "at": 1793059200003, "payload": {"capsule": "errorcases.s"}}]},
+    "stub_at": {},
+    "reason": ["gesture.tap"],
+    "path": "recording"
+  },
+  {
+    "name": "payload-wrong-type",
+    "recording": {"at": 1793059200000,
+      "events": [{"event": "gesture.press", "at": 1793059200003, "payload": {"capsule": 5}}]},
+    "stub_at": {},
+    "reason": ["payload"],
+    "path": "recording"
+  },
+  {
+    "name": "payload-missing-port",
+    "recording": {"at": 1793059200000,
+      "events": [{"event": "gesture.press", "at": 1793059200003, "payload": {}}]},
+    "stub_at": {},
+    "reason": ["payload"],
+    "path": "recording"
+  },
+  {
+    "name": "payload-extra-port",
+    "recording": {"at": 1793059200000,
+      "events": [{"event": "gesture.press", "at": 1793059200003, "payload": {"capsule": "errorcases.s", "extra": true}}]},
+    "stub_at": {},
+    "reason": ["payload"],
+    "path": "recording"
+  },
+  {
+    "name": "event-before-start",
+    "recording": {"at": 1793059200000,
+      "events": [{"event": "gesture.press", "at": 1793059199999, "payload": {"capsule": "errorcases.s"}}]},
+    "stub_at": {},
+    "reason": ["before"],
+    "path": "recording"
+  },
+  {
+    "name": "clock-before-start",
+    "recording": {"at": 1793059200000, "clock": [1793059199999], "events": []},
+    "stub_at": {},
+    "reason": ["before"],
+    "path": "recording"
+  },
+  {
+    "name": "stub-completion-before-start",
+    "recording": {"at": 1793059200000, "events": []},
+    "stub_at": {"errorcases.s.work": 1793059199999},
+    "reason": ["before"],
+    "path": "responses"
+  },
+  {
+    "name": "stub-completion-without-recording",
+    "recording": null,
+    "stub_at": {"errorcases.s.work": 1793059200000},
+    "reason": ["recording"],
+    "path": "responses"
+  },
+  {
+    "name": "clock-backwards",
+    "recording": {"at": 1793059200000, "clock": [1793059200005, 1793059200004], "events": []},
+    "stub_at": {},
+    "reason": ["backwards"],
+    "path": "recording"
+  },
+  {
+    "name": "start-past-the-safe-range",
+    "recording": {"at": 9007199254740992, "events": []},
+    "stub_at": {},
+    "reason": ["9007199254740991"],
+    "path": "recording"
+  },
+  {
+    "name": "event-time-past-the-safe-range",
+    "recording": {"at": 1793059200000,
+      "events": [{"event": "gesture.press", "at": 9007199254740992, "payload": {"capsule": "errorcases.s"}}]},
+    "stub_at": {},
+    "reason": ["9007199254740991"],
+    "path": "recording"
+  },
+  {
+    "name": "fractional-start",
+    "recording": {"at": 1793059200000.5, "events": []},
+    "stub_at": {},
+    "reason": ["integer", "whole"],
+    "path": "recording"
+  }
+]
