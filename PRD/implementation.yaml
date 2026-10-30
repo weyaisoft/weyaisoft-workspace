@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 28
+revision: 30
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -3516,33 +3516,40 @@ items:
     summary: Plan the secrets test; owner approved it on 2026-10-27.
   evidence: []
 - id: IMP-0029
-  revision: 2
+  revision: 4
   kind: infrastructure_delivery
   title: Build the project documentation dashboard
   description: Implement scripts/docs_dashboard.py and docs/dashboard/ with source-backed views, document
     reading, status filtering, cross-record navigation and automatic updates. Document launch, status
     semantics, security boundaries and checks. Keep this repository utility separate from the capsule
-    application.
+    application. Add the persistent theme switch and live status/completion charts in the existing HTML,
+    CSS and JavaScript, preserving the layout, refresh behaviour and read-only server boundary.
   status: verified
   origin_ids:
   - BRN-0042
   links:
   - id: REQ-0053
     relation: implements
-    reviewed_revision: 2
-    review_note: Reviewed the verified dashboard status and passing source/browser evidence; the interface
-      and scope are unchanged.
+    reviewed_revision: 4
+    review_note: Reviewed the passing theme and live-chart browser evidence; no further interface change
+      is needed.
   - id: ARC-0025
     relation: implements
-    reviewed_revision: 1
-    review_note: 'Reviewed the dashboard contract: source-backed, read-only views with explicit status
-      and refresh behaviour.'
+    reviewed_revision: 2
+    review_note: Reviewed the dashboard theme and live-chart contract and its acceptance checks; other
+      repository behaviour is unchanged.
   history:
   - revision: 1
     summary: Record the user-requested project documentation dashboard and its acceptance checks.
   - revision: 2
     summary: Verify the source-backed dashboard with HTTP/source tests and real-browser checks; record
       the Windows native-symlink test limitation.
+  - revision: 3
+    summary: Extend the dashboard at the user's request with persistent dark mode and source-backed live
+      charts; retain the earlier dashboard evidence.
+  - revision: 4
+    summary: Verify dark and light themes, persisted preference, chart fidelity, live updates, keyboard
+      interaction and narrow layouts in the browser.
   evidence:
   - path: scripts/tests/test_docs_dashboard.py
     check: python -m unittest scripts.tests.test_docs_dashboard -f (passed; native symlink creation unavailable
@@ -3552,8 +3559,12 @@ items:
     check: node docs/dashboard/dashboard.browser.test.mjs (82 browser assertions passed on fixtures and
       real records, desktop through 320 px)
     result: pass
+  - path: docs/dashboard/dashboard.browser.test.mjs
+    check: node docs/dashboard/dashboard.browser.test.mjs (passed, including dark mode and live-chart
+      acceptance checks)
+    result: pass
 - id: TST-0037
-  revision: 2
+  revision: 4
   kind: acceptance_test
   title: Verify dashboard source fidelity, updates and responsive interaction
   description: Reconcile every planning item and tracking collection with source YAML and cover the entire
@@ -3561,27 +3572,37 @@ items:
     HTTP routes, traversal and symlink refusal. In a browser, test all tabs, filters, expand/collapse,
     linked records, source reading, inert source HTML, automatic status and document changes, refresh
     failure and recovery, keyboard/focus behaviour and desktop through 320 px layouts. Run against isolated
-    fixtures and the real records without editing the real records.
+    fixtures and the real records without editing the real records. Check theme persistence, system defaults
+    and disabled browser storage; both themes across all views and the reader at desktop and 320 px; text
+    and mark contrast; chart/source reconciliation, dates, undated or empty histories, missing sources,
+    live redraw, keyboard/pointer tooltips, drill-down, data-table preservation and long-series horizontal
+    scrolling.
   status: verified
   origin_ids:
   - BRN-0042
   links:
   - id: REQ-0053
     relation: verifies
-    reviewed_revision: 2
-    review_note: Reviewed the verified dashboard status and passing source/browser evidence; the interface
-      and scope are unchanged.
+    reviewed_revision: 4
+    review_note: Reviewed the passing theme and live-chart browser evidence; no further interface change
+      is needed.
   - id: IMP-0029
     relation: depends_on
-    reviewed_revision: 2
-    review_note: Reviewed the verified dashboard status and passing source/browser evidence; the interface
-      and scope are unchanged.
+    reviewed_revision: 4
+    review_note: Reviewed the passing theme and live-chart browser evidence; no further interface change
+      is needed.
   history:
   - revision: 1
     summary: Record the user-requested project documentation dashboard and its acceptance checks.
   - revision: 2
     summary: Verify the source-backed dashboard with HTTP/source tests and real-browser checks; record
       the Windows native-symlink test limitation.
+  - revision: 3
+    summary: Extend the dashboard at the user's request with persistent dark mode and source-backed live
+      charts; retain the earlier dashboard evidence.
+  - revision: 4
+    summary: Verify dark and light themes, persisted preference, chart fidelity, live updates, keyboard
+      interaction and narrow layouts in the browser.
   evidence:
   - path: scripts/tests/test_docs_dashboard.py
     check: python -m unittest scripts.tests.test_docs_dashboard -f (passed; native symlink creation unavailable
@@ -3590,4 +3611,8 @@ items:
   - path: docs/dashboard/dashboard.browser.test.mjs
     check: node docs/dashboard/dashboard.browser.test.mjs (82 browser assertions passed on fixtures and
       real records, desktop through 320 px)
+    result: pass
+  - path: docs/dashboard/dashboard.browser.test.mjs
+    check: node docs/dashboard/dashboard.browser.test.mjs (passed, including dark mode and live-chart
+      acceptance checks)
     result: pass

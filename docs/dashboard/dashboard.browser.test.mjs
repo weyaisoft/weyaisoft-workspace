@@ -25,7 +25,122 @@ async function put(path, text) {
 function item(id, status, title = `${id} example`) {
   return `- id: ${id}\n  title: '${title}'\n  description: 'A source-linked example with Unicode: café.'\n  status: ${status}\n  revision: 1\n  links: []\n  history: []\n  evidence: []\n`;
 }
-const implementation = status => `items:\n${item('IMP-0001', status, 'Build the example')}${item('TST-0001', 'verified', 'Verify the example')}${item('IMP-0002', 'retired', 'Retired work')}${item('TST-0002', 'accepted', 'Unverified test')}`;
+const implementation = (status, testStatus = 'accepted') => `items:\n${item('IMP-0001', status, 'Build the example')}${item('TST-0001', 'verified', 'Verify the example')}${item('IMP-0002', 'retired', 'Retired work')}${item('TST-0002', testStatus, 'Unverified test')}`;
+const initialChangelog = 'entries:\n- date: 2026-10-30\n  summary: Completed example\n  status: verified\n  verification: [Passed]\n';
+async function themeAndCharts(page, origin) {
+  check(await page.locator('html').getAttribute('data-theme') === 'light', 'Theme initially follows the light system preference');
+  await page.locator('#theme-toggle').click();
+  check(await page.locator('html').getAttribute('data-theme') === 'dark', 'Theme toggle enables dark mode');
+  await page.reload();
+  await page.waitForSelector('.live-charts');
+  check(await page.locator('#theme-toggle').getAttribute('aria-pressed') === 'true', 'Dark choice survives reload');
+  const other = await page.context().newPage();
+  await other.goto(origin);
+  check(await other.locator('html').getAttribute('data-theme') === 'dark', 'Dark choice persists across tabs');
+  await other.close();
+  const statusCounts = async chart => page.locator(`[data-chart="${chart}"] .chart-row`).evaluateAll(rows => Object.fromEntries(rows.map(row => [row.dataset.status, Number(row.dataset.count)])));
+  check(JSON.stringify(await statusCounts('delivery')) === JSON.stringify({ draft: 0, accepted: 1, implemented: 0, verified: 0 }), 'Delivery chart preserves status and excludes retired items');
+  check((await statusCounts('tests')).verified === 1, 'Test chart counts only the verified test');
+  await page.locator('#chart-delivery-accepted').focus();
+  check(await page.locator('#tip-delivery').isVisible(), 'Keyboard focus opens the exact-count tooltip');
+  check((await page.locator('#tip-delivery').textContent()).includes('1'), 'Tooltip count agrees with the source');
+  await page.keyboard.press('Escape');
+  check(await page.locator('#tip-delivery').isHidden(), 'Escape dismisses a chart tooltip');
+  await page.locator('#chart-delivery-accepted').hover();
+  check(await page.locator('#tip-delivery').isVisible(), 'Pointer hover opens the same tooltip');
+  await page.locator('#chart-delivery-accepted').click();
+  check(await page.locator('#filter-stage').inputValue() === 'IMP' && await page.locator('#filter-status').inputValue() === 'accepted', 'Delivery bar opens the matching stage and status');
+  await page.locator('[data-tab="overview"]').click();
+  await page.locator('[data-chart="tests"] details > summary').click();
+  await put('PRD/implementation.yaml', implementation('implemented', 'verified'));
+  await page.waitForFunction(() => document.querySelector('#chart-tests-verified')?.dataset.count === '2');
+  check((await statusCounts('delivery')).implemented === 1, 'Live source edits redraw delivery counts');
+  check(await page.locator('[data-chart="tests"] details').getAttribute('open') !== null, 'Live chart updates preserve the data-table expansion');
+  check(await page.locator('html').getAttribute('data-theme') === 'dark', 'Source refresh preserves the selected theme');
+  await page.locator('#chart-tests-verified').click();
+  check(await page.locator('#filter-status').inputValue() === 'verified' && await page.locator('details.record').count() === 2, 'Test bar opens exactly the verified tests');
+  await page.locator('[data-tab="overview"]').click();
+  const dated = (date, status = 'verified') => ({ date, status, summary: `Work on ${date}` });
+  await put('changelog.yaml', JSON.stringify({ entries: [dated('2026-10-29'), dated('2026-10-29'), dated('2026-10-30'), { ...dated('2026-10-28'), summary: 'Mentions 2026-10-29, but was recorded on another date' }, dated('2026-10-27', 'accepted'), dated('2026-02-31'), { status: 'verified', summary: 'Undated work' }] }));
+  await page.waitForSelector('[data-chart="completions"] svg .date-mark');
+  const dates = await page.locator('.date-mark').evaluateAll(rows => Object.fromEntries(rows.map(row => [row.dataset.date, Number(row.dataset.count)])));
+  check(JSON.stringify(dates) === JSON.stringify({ '2026-10-28': 1, '2026-10-29': 2, '2026-10-30': 1 }), 'Completion bars count verified entries by valid recorded date only');
+  check((await page.locator('[data-chart="completions"]').textContent()).includes('2 verified entries have no valid date'), 'Undated and impossible dates are reported, not guessed');
+  await page.locator('#chart-date-2026-10-29').focus();
+  check(await page.locator('#tip-completions').isVisible(), 'Date chart has keyboard tooltips');
+  await page.keyboard.press('Enter');
+  check((await page.locator('.date-filter').textContent()).includes('29 Oct 2026') && await page.locator('details.record').count() === 2, 'Date bar filters the actual recorded date, not dates mentioned in prose');
+  await page.getByRole('button', { name: 'Clear date filter' }).click();
+  check(await page.locator('details.record').count() === 6, 'The explicit recorded-date filter can be cleared');
+  await page.locator('[data-tab="overview"]').click();
+  for (const theme of ['light', 'dark']) {
+    if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('#theme-toggle').click();
+    const contrast = await page.evaluate(() => {
+      const css = getComputedStyle(document.documentElement);
+      const luminance = hex => {
+        const values = hex.trim().replace('#', '');
+        const expanded = values.length === 3 ? [...values].map(c => c + c).join('') : values;
+        const channels = expanded.match(/../g).map(x => parseInt(x, 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+        return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
+      };
+      const ratio = (a, b) => { const values = [luminance(css.getPropertyValue(a)), luminance(css.getPropertyValue(b))].sort((a, b) => b - a); return (values[0] + .05) / (values[1] + .05); };
+      return { text: ratio('--ink', '--paper'), muted: ratio('--muted', '--paper'), link: ratio('--blue', '--paper'), mark: ratio('--chart-fill', '--paper') };
+    });
+    check(contrast.text >= 4.5 && contrast.muted >= 4.5 && contrast.link >= 4.5 && contrast.mark >= 3, `${theme}: text and chart marks meet contrast requirements`);
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 1000 });
+      for (const tab of ['overview', 'plan', 'work', 'verification', 'documents', 'records']) {
+        await page.locator(`[data-tab="${tab}"]`).click();
+        await overflow(page, `${theme} ${tab} at ${width}px`);
+        check(await page.locator('html').getAttribute('data-theme') === theme, `${tab} preserves ${theme} mode`);
+      }
+      await page.locator('[data-tab="documents"]').click();
+      await page.locator('[data-document="PRD/guide.md"]').click();
+      await page.waitForSelector('#reader-content h2');
+      check(await page.locator('#reader').evaluate(node => getComputedStyle(node).backgroundColor === getComputedStyle(document.querySelector('.doc-card')).backgroundColor), `${theme} reader uses the themed paper surface`);
+      await overflow(page, `${theme} reader at ${width}px`);
+      await page.keyboard.press('Escape');
+    }
+  }
+  await page.setViewportSize({ width: 320, height: 1000 });
+  await page.locator('[data-tab="overview"]').click();
+  await put('changelog.yaml', JSON.stringify({ entries: Array.from({ length: 12 }, (_, i) => dated(`2026-01-${String(i + 1).padStart(2, '0')}`)) }));
+  await page.waitForFunction(() => document.querySelectorAll('.date-mark').length === 12);
+  check(await page.locator('.date-scroll').evaluate(node => node.scrollWidth > node.clientWidth), 'Long date series scroll within the chart without dropping dates');
+  await overflow(page, 'Long date series at 320px');
+  await page.emulateMedia({ forcedColors: 'active' });
+  check(await page.locator('.chart-bar').first().evaluate(node => getComputedStyle(node).fill.includes('chart-hatch')), 'Forced-colour charts retain their hatch encoding');
+  await page.emulateMedia({ forcedColors: 'none' });
+  await rm(join(fixture, 'PRD/implementation.yaml'));
+  await page.waitForFunction(() => document.querySelector('[data-chart="delivery"]')?.textContent.includes('Source unavailable'));
+  check(await page.locator('.chart-row').count() === 0, 'Missing planning source does not become zero-valued bars');
+  await put('PRD/implementation.yaml', 'items: []\n');
+  await put('changelog.yaml', 'entries: []\n');
+  await page.waitForFunction(() => document.querySelector('.chart-empty')?.textContent.includes('No dated'));
+  check(await page.locator('.date-mark').count() === 0, 'Empty history has no invented data points');
+  check((await statusCounts('delivery')).verified === 0, 'Known empty source has zero counts');
+  await put('PRD/implementation.yaml', implementation('accepted'));
+  await put('changelog.yaml', initialChangelog);
+  await page.waitForFunction(() => document.querySelector('#chart-delivery-accepted')?.dataset.count === '1' && document.querySelectorAll('.date-mark').length === 1);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  const systemContext = await browser.newContext({ colorScheme: 'dark' });
+  const systemPage = await systemContext.newPage();
+  await systemPage.goto(origin);
+  await systemPage.waitForSelector('.live-charts');
+  check(await systemPage.locator('html').getAttribute('data-theme') === 'dark', 'First visit honours a dark system preference');
+  await systemPage.emulateMedia({ colorScheme: 'light' });
+  await systemPage.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+  check(await systemPage.locator('html').getAttribute('data-theme') === 'light', 'System theme changes apply before an explicit choice');
+  await systemContext.close();
+  const blockedContext = await browser.newContext({ colorScheme: 'dark' });
+  await blockedContext.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('Blocked', 'SecurityError'); } }));
+  const blockedPage = await blockedContext.newPage();
+  await blockedPage.goto(origin);
+  await blockedPage.waitForSelector('.live-charts');
+  await blockedPage.locator('#theme-toggle').click();
+  check(await blockedPage.locator('html').getAttribute('data-theme') === 'light', 'Theme toggle still works when persistent storage is unavailable');
+  await blockedContext.close();
+}
 async function start(repo) {
   const child = spawn(python, [join(root, 'scripts/docs_dashboard.py'), '--root', repo, '--port', '0'], { cwd: root, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
   servers.push(child);
@@ -61,12 +176,14 @@ try {
   await put('PRD/guide.md', '# A readable guide\n\n- [x] Checked item\n- [ ] Open item\n\n[Root guide](../README.md)\n\n<script>window.injected=true</script>\n\n[Bad link](javascript:alert(1))\n\n| Field | Value |\n| --- | --- |\n| Source | YAML |\n');
   const origin = await start(fixture);
   browser = await chromium.launch({ headless: true, ...(process.env.CAPSULEER_BROWSER ? { executablePath: process.env.CAPSULEER_BROWSER } : process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) });
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: 'light' });
+  const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(origin);
   await page.waitForSelector('.metrics');
   check((await page.locator('.metric .value').allTextContents()).join('|') === '0 / 1|1 / 2|1|1', 'Counts must exclude accepted and retired implementation');
+  if (!readerOnly) await themeAndCharts(page, origin);
   if (!readerOnly) {
   for (const tab of ['overview', 'plan', 'work', 'verification', 'documents', 'records']) {
     await page.locator(`[data-tab="${tab}"]`).click();
@@ -145,7 +262,35 @@ try {
   await page.goto(live);
   await page.waitForSelector('.metrics');
   check(await page.locator('#errors').isHidden(), 'Real repository sources load without errors');
-  await page.screenshot({ path: join(root, 'temp/dashboard-desktop.png'), fullPage: true });
+  const chartProblems = await page.evaluate(async () => {
+    const source = await (await fetch('/api/snapshot')).json();
+    const problems = [];
+    for (const [chart, stage] of [['delivery', 'IMP'], ['tests', 'TST']]) {
+      const rows = [...document.querySelectorAll(`[data-chart="${chart}"] .chart-row`)];
+      const counts = rows.map(row => source.items.filter(item => item.stage === stage && item.status === row.dataset.status && item.status !== 'retired').length);
+      const maximum = Math.max(1, ...counts);
+      rows.forEach((row, index) => {
+        if (Number(row.dataset.count) !== counts[index]) problems.push(`${chart}: source count differs`);
+        if (Math.abs(row.querySelector('.chart-bar').getBBox().width - counts[index] / maximum * 100) > .01) problems.push(`${chart}: drawn bar differs`);
+      });
+      const table = [...document.querySelectorAll(`[data-chart="${chart}"] tbody td`)].map(cell => Number(cell.textContent));
+      if (JSON.stringify(table) !== JSON.stringify(counts)) problems.push(`${chart}: data table differs`);
+    }
+    const marks = [...document.querySelectorAll('[data-chart="completions"] .date-mark')];
+    const counts = marks.map(mark => source.collections.entries.filter(entry => entry.status === 'verified' && entry.date === mark.dataset.date).length);
+    const maximum = Math.max(1, ...counts);
+    marks.forEach((mark, index) => {
+      if (Number(mark.dataset.count) !== counts[index]) problems.push('completions: source count differs');
+      const bar = mark.querySelector('.chart-bar');
+      if (bar && Math.abs(bar.getBBox().height - counts[index] / maximum * 113) > .01) problems.push('completions: drawn bar differs');
+    });
+    return problems;
+  });
+  check(chartProblems.length === 0, `Real chart counts, tables and geometry reconcile: ${chartProblems.join('; ')}`);
+  await page.screenshot({ path: join(root, 'temp/dashboard-desktop.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: join(root, 'temp/dashboard-light.png') });
+  await page.locator('#theme-toggle').click();
+  await page.screenshot({ path: join(root, 'temp/dashboard-dark.png'), animations: 'disabled' });
   for (const tab of ['plan', 'work', 'verification', 'documents', 'records']) {
     await page.locator(`[data-tab="${tab}"]`).click();
     await page.getByRole('button', { name: 'Expand shown', exact: true }).click();
