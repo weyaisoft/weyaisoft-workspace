@@ -2,6 +2,12 @@
 # Add recurring patterns with id, name, context, approach, and examples.
 version: 1
 patterns:
+  - id: refresh_replaces_focus_target
+    name: Return focus by stable identity after a live refresh
+    context: A read-only page replaces its background DOM while a source document is open in a dialog.
+    approach: Keep the original opener across nested document navigation. When closing, resolve its stable document path in the refreshed DOM if the original element has been removed.
+    examples:
+      - The dashboard browser check failed after a source edit refreshed the page behind the reader (2026-10-30). docs/dashboard/dashboard.browser.test.mjs --reader-focus covers nested document links, automatic refresh, Escape and focus return.
   - id: traceability_boundary_checks
     name: Validate retained evidence and the complete dependency chain
     context: Implementing the repository traceability validator.
