@@ -675,6 +675,13 @@ impl Session<'_> {
         })();
         // Invalidate readers even when input admission failed, and preserve that failure for every reread.
         self.forget(f);
+        // Record the attempt as work() does: rereads hit the cache below and never record it.
+        let code = match &result {
+            Err(Stop::Fail(code,_)) => Some(code.as_str()),
+            Err(Stop::Expired(_)) => Some("timeout"),
+            _ => None,
+        };
+        self.test_producer_outcome(timer,code);
         f.worked.insert(timer.to_string(), result.clone());
         result
     }

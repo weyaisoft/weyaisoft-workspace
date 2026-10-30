@@ -322,3 +322,61 @@ fn input_admission_failures_are_cached_before_evaluating_the_timer() {
         if command == "timer_start" { assert_eq!(run.value(TIMER,"due"),None,"input admission failed before evaluation"); }
     }
 }
+
+// Review task-1441-finding-1: a test capsule records the timer each command evaluates, on success and on failure,
+// as it records any other producer; without it the timer's expected exit reads not_run.
+const CASE: &str = "qa.tick_case";
+/// go, timer_start, then timer_cancel when `cancel`, then the return. With `timer_code` the timer's bound reset input
+/// is a signal past the script's 14-byte logic.value_bytes, so its evaluation fails at input admission.
+fn timer_case(cancel: bool, timer_code: Option<&str>) -> Image {
+    let mut docs = compiler_support::base();
+    let mut script = probe(&docs, "script", SCRIPT, json!({"name":"script","max_effects":0}));
+    let mut timer = probe(&docs, "rule", TIMER, json!({"name":"timer","duration_ms":100,"repeat":false}));
+    let mut bindings = vec![];
+    if timer_code.is_some() {
+        script["values"] = json!({"logic.value_bytes":14});
+        timer["bindings"] = json!([binding("reset")]);
+        bindings.push(json!({"capsule":TIMER,"port":"reset","signal":true}));
+    }
+    let mut flow = vec![edge(GO,"next",START)];
+    let mut caps = vec![probe(&docs, "step", GO, json!({"name":"trigger","on":"call"})),
+        probe(&docs, "step", START, json!({"name":"timer_start","timer":TIMER})),
+        probe(&docs, "step", END, json!({"name":"return"})), timer];
+    if cancel {
+        flow.extend([edge(START,"next",CANCEL), edge(CANCEL,"next",END)]);
+        caps.push(probe(&docs, "step", CANCEL, json!({"name":"timer_cancel","timer":TIMER})));
+    } else {
+        flow.push(edge(START,"next",END));
+    }
+    script["flow"] = json!(flow);
+    script["wires"] = json!([{"from":{"capsule":START,"port":"started"},"to":{"capsule":TIMER,"port":"start"}}]);
+    let mut exits = vec![json!({"capsule":GO,"exit":"next"}), json!({"capsule":TIMER,"exit":null,"error_code":timer_code})];
+    if timer_code.is_none() {
+        exits.push(json!({"capsule":START,"exit":"next"}));
+        if cancel { exits.push(json!({"capsule":CANCEL,"exit":"next"})); }
+    }
+    let mut expect = json!({"outputs":{},"exits":exits});
+    if let Some(code) = timer_code { expect["error_code"] = json!(code); }
+    let mut case = compiler_support::probe_capsule(&docs, "test", CASE, None, None);
+    case["test"] = json!({"target":{"capsule":SCRIPT,"revision":1},"mode":"isolated","inputs":{},"bindings":bindings,
+        "triggers":[{"capsule":GO,"payload":{}}],"expect":expect,"effects":{"mode":"stub","responses":[]}});
+    caps.extend([script, case]);
+    docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(), c)));
+    compiled(&docs)
+}
+
+#[test]
+fn a_test_capsule_records_the_timer_each_command_evaluates() {
+    for cancel in [false, true] {
+        let r = Session::new(&timer_case(cancel, None), "en-GB").run_test(CASE);
+        assert_eq!(r["status"], "pass", "cancel {cancel}: {r}");
+        assert_eq!(r["mismatches"], json!([]), "cancel {cancel}: {r}");
+        let timer: Vec<_> = r["runs"][0]["exits"].as_array().unwrap().iter().filter(|e| e["capsule"] == TIMER).collect();
+        assert_eq!(timer.len(), if cancel { 2 } else { 1 }, "one outcome per command: {r}");
+    }
+    // A failed evaluation is recorded with its code, once.
+    let r = Session::new(&timer_case(false, Some("value_size")), "en-GB").run_test(CASE);
+    assert_eq!(r["status"], "pass", "{r}");
+    let timer: Vec<_> = r["runs"][0]["exits"].as_array().unwrap().iter().filter(|e| e["capsule"] == TIMER).collect();
+    assert_eq!(timer, [&json!({"capsule":TIMER,"exit":null,"error_code":"value_size"})], "{r}");
+}

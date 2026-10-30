@@ -75062,7 +75062,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 476a1f662e64f1308474c85504ae02ebd91ed00c2a6b3483911a45041b197b01
+  reviewed_sha256: 7c4da74a1d5665b5003024b93595d349d76f0f9e0bd2b0d33d4d7c9ad4f4f8e1
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -77491,7 +77491,7 @@ files:
       restarts after a cancel, a second start on a running repeating timer, and lifetimes.run past its
       timer_start. Round 2 checks task-1294-finding-1 and task-1294-finding-2 with recovery rereads that
       retain failures, wired stop/reset priority, and bound/admission errors for both timer commands.
-  reviewed_sha256: 04e6c43ffc4c42338df10ae416e716857405a0a7f45bcfb5ce46479fc32ce398
+  reviewed_sha256: f8a8915007e3fd7549129c1d3539d4df7b72f4bed30d0db8342a19ae52eb6595
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline
