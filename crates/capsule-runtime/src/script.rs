@@ -195,7 +195,11 @@ impl Session<'_> {
             } else {
                 // Package event definitions aren't a separate image table. A loaded wait or event trigger carries
                 // their compiler-resolved payload ports, which provide the same host boundary.
-                let listener = image.capsules.values().find(|c| matches!(s(&c.op["name"]), "wait" | "trigger") && c.op["event"] == *event)
+                let listener = image.capsules.values().find(|c| match s(&c.op["name"]) {
+                    "wait" => c.op["event"] == *event,
+                    "trigger" if c.op["on"] == "event" => c.op["ref"] == *event,
+                    _ => false,
+                })
                     .ok_or_else(|| Refusal::new("R_RECORDING", format!("unknown recorded event {event}")))?;
                 recorded_payload(listener.ports.iter().filter(|p| !p.input && !matches!(p.name.as_str(), "error_code" | "error_reason")).map(|p| (p.name.as_str(), &p.value_type)), payload)?;
             }

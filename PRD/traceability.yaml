@@ -72541,7 +72541,8 @@ files:
     after sets and script calls so variable bindings and transitive wire readers see current local and
     shared values. Round 4 shares scalar/each call boundaries, propagates callee failures and reads stateful
     wires from previous frame values. Ticket 1150 adds recorded waits and host completions, bounded script
-    calls, timeout defaults and system caps, with catch, finally and deterministic replay coverage.
+    calls, timeout defaults and system caps, with catch, finally and deterministic replay coverage. Round
+    2 accepts recorded package events named by event-trigger refs, with alerts.alert as the regression.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72707,7 +72708,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1150 implements and tests recorded wait, call and effect deadlines, compiler-compatible
       defaults and system caps, coded recovery and replay.
-  reviewed_sha256: fd30d4b5c656533ace6ebefdb4a31394553f5aaf851eb3402fe80f21e357fac0
+  reviewed_sha256: 5eeb1a18eac3222d541d58479d2d37f4e87935ebee3a6e3c1674b7c6de14da5c
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -72719,6 +72720,7 @@ files:
     exits by code and catch-all, unmatched codes, finally on success and failure, failing cleanup and
     shared writes after a caught failure. Ticket 1150 adds recorded waits and host completions, bounded
     script calls, timeout defaults and system caps, with catch, finally and deterministic replay coverage.
+    Round 2 accepts recorded package events named by event-trigger refs, with alerts.alert as the regression.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72917,7 +72919,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 774ee0c9704e0c8748ec0ba54d02ceff3c0e678cdfb42a1d972ae012d872f49b
+  reviewed_sha256: bec43404aba6e6c480f681e5375a7d76b2845fb4178c11efe1235348ab8952a0
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline

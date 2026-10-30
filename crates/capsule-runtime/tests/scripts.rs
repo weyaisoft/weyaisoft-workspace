@@ -1099,6 +1099,17 @@ mod timeouts {
         let input = inputs(Kind::Effect,0).recorded_event("gesture.press",AT+111,json!({"capsule":GO}));
         timeout(&run(&image,&input));
     }
+
+    #[test]
+    fn recorded_package_events_with_only_an_event_trigger_are_accepted() {
+        // alerts.alert is a package event listened to by alerts.on_alert.start, with no wait listener.
+        let input = alert(&["ann"]);
+        let control = Session::new(image(),"en-GB").run(ON_ALERT,START,&input).unwrap();
+        assert_eq!(control.failure,None);
+        let recorded = input.recorded_event("alerts.alert",AT,json!({"who":["bob"]}));
+        let result = Session::new(image(),"en-GB").run(ON_ALERT,START,&recorded).unwrap();
+        assert_eq!(result,control,"an unused, valid recording must not change the run");
+    }
 }
 // error-handling.json's errorcases.s: go, work (an open_capsule effect), call, wait, then a branch to fail (refused,
 // caught by a catch exit to recover) or success. Every step has a finally exit to cleanup, its finally entry.
