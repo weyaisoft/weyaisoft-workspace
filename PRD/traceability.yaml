@@ -70602,7 +70602,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 28f3aabfc9770bc27c0a34edcb8b51cdb0b3236437c79a03966e6cedbb422277
+  reviewed_sha256: 79ed386d5e96f3afac03bc8ddf9e3ee1ec74817a8986e48cc6ce36888b12d162
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -80155,7 +80155,7 @@ files:
   - id: IMP-0029
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
-  reviewed_sha256: d51cd64e175f6280861d960c8bdeb91b86155a3c3205f7f7b02d7c7a78422da3
+  reviewed_sha256: 80610285694bb40c6b2e391703cc7fb2cdf752e32c4a3667c6a42dc6137e5ea5
 - path: docs/dashboard/dashboard.browser.test.mjs
   role: test
   mode: inline
@@ -80177,7 +80177,7 @@ files:
   - id: TST-0037
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
-  reviewed_sha256: ed01466d1051c2ca5a5121746fdf69fa4fcbfd58a1197f8c0defa74c74be6a68
+  reviewed_sha256: 880c2da9d993430a64151a7c852f145c960d40068fd59d1eceac921b52b53f23
 - path: docs/dashboard/dashboard.css
   role: implementation
   mode: inline
@@ -80196,7 +80196,7 @@ files:
   - id: IMP-0029
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
-  reviewed_sha256: a26f86f8652525cefa39cdeea032b569b091be21315c5bd4f21e0008d6ef7953
+  reviewed_sha256: e062e3a1935498c8bd0ae11a1000cc8cafb0777fe34a495b408fab57e47e7e8c
 - path: docs/dashboard/dashboard.js
   role: implementation
   mode: inline
@@ -80215,7 +80215,7 @@ files:
   - id: IMP-0029
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
-  reviewed_sha256: 73eb5a5fb35a27bb393fece80005e87b791fcf7214df193f828ac9713c3bfea2
+  reviewed_sha256: 13cc821c768d5857dd3800aea908328e9b6cecee6b44c07ccd8169aea7217cf0
 - path: docs/dashboard/index.html
   role: implementation
   mode: inline
@@ -86211,7 +86211,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: a6b12d9e070bbd12705ffff6650068a477e2ae19c72a7961be4466918e8ea9b0
+  reviewed_sha256: 6234cabbf8ca1ca3e62171e412d7f9449976e601aef4bca6abe53b7bc68e2866
 - path: scripts/README.md
   role: support
   mode: inline

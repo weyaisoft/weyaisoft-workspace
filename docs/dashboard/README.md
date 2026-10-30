@@ -62,7 +62,9 @@ and printed charts use a hatch pattern.
 
 The `?` beside a heading explains the section or count. Hover or focus it to read the help, or click/tap to keep
 it open. Click/tap again, press Escape or click outside to dismiss it. Open help stays attached to its heading
-when the source files refresh. The tooltips fit narrow screens and appear above the document reader.
+when the source files refresh. Help is centred above its icon, with a small gap, and flips below when there
+isn't room above. Chart values appear beside the pointer or focused bar. Positioning accounts for page scaling,
+scrolling and the visible viewport; tooltips also stay above the document reader.
 
 Explanations stay in these tooltips. Errors, missing sources, undated entries and active filters stay visible.
 
@@ -96,4 +98,10 @@ source edits, errors and narrow layouts, then stops its own servers. It never ch
 
 ```bash
 node docs/dashboard/dashboard.browser.test.mjs
+```
+
+To run the tooltip geometry regression on its own:
+
+```bash
+node docs/dashboard/dashboard.browser.test.mjs --tooltip-position
 ```
