@@ -89,6 +89,7 @@ function isResolve(error, world) {
     /binding reads unknown setting|binding reads .*which is not a variable/,
     /unknown op |unknown trigger kind|trigger names unknown event|trigger button .* does not exist/,
     /(?:wait|debounce|throttle|emit) names unknown event|effect names unknown action|secret names unknown effect action|fail names unknown error code|catch names unknown error code/,
+    /recording event \S+ is uncatalogued/,
     /use names unknown component|use names .*which is not a program or script|use pins .*revision/,
     /(?:map|filter|reduce|group) requires a program component|(?:map|filter|reduce|group) pins a future component revision/,
     /set names .*which is not a variable|change trigger names unknown variable/,
@@ -144,7 +145,7 @@ function isTypes(error, world) {
   if (/^setting /.test(label) && / default| depends_on /.test(label)) return true
   if (/^type /.test(label) && / default /.test(label)) return true
   if (/^value /.test(label) && !/^(unknown |setting allows |a personal |a locale |only an override |setting is )/.test(message)) return true
-  if (/^test /.test(label) && (/\) (inputs|expected outputs|trigger |stub |binding )/.test(label) || /^signal .* takes|^signal marker requires|^fixed signal binding requires|^undeclared (in|out) port/.test(message))) return true
+  if (/^test /.test(label) && (/\) (inputs|expected outputs|trigger |stub |binding |recording event \S+ payload)/.test(label) || /^signal .* takes|^signal marker requires|^fixed signal binding requires|^undeclared (in|out) port|^missing fixed input|^recording event payload:/.test(message))) return true
   if (/^trace /.test(label) && (/\) [a-z][a-z0-9_.-]+\.[a-z][a-z0-9_-]*/.test(label) || /^trace names undeclared|^trace value source has unknown or mismatched type|^trace records \S+ with provenance that no longer resolves, at a step a secret can reach/.test(message))) return true
   if (/^capsule /.test(label)) {
     if (/\) (const|variable)(\.|\[|$)|\) state_fields\.\S+ default|\) range\[|\) timeout_ms$| effective op/.test(label)) return true
@@ -223,6 +224,8 @@ function isPolicy(error) {
 function isAcceptance(error) {
   const message = error.slice(error.indexOf(': ') + 2)
   return [
+    /^clock readings must not go backwards|^event time \S+ is before the start/,
+    /^a stub completion time requires|^stub completion \S+ is before/,
     /^fixed binding (?:must name|is declared twice)|^missing fixed binding /,
     /^expected verdict requires|^fixed trigger (?:must belong|is declared twice)/,
     /^script test requires|^program test cannot|^test requires an output/,
