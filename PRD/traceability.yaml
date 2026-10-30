@@ -72931,12 +72931,14 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 1152 shares resolved budgets across causal requests, preserves input snapshots,
-      and keeps independent arrivals in fresh chains.
+      and keeps independent arrivals in fresh chains. Round 3 starts emitted and write-started requests
+      at the script run's effective clock.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 1152 shares resolved budgets across causal requests, preserves input snapshots,
-      and keeps independent arrivals in fresh chains.
-  reviewed_sha256: ecca4b95e82e771e5bef219152d47ebb4646bbbb21bd80371bf5599592e97216
+      and keeps independent arrivals in fresh chains. Round 3 starts emitted and write-started requests
+      at the script run's effective clock.
+  reviewed_sha256: f4b43bb830faffbe9385e37d2371680ef49521fc6ce964e45ec8426847c73bfe
 - path: crates/capsule-runtime/src/script.rs
   role: implementation
   mode: inline
@@ -73083,10 +73085,12 @@ files:
     review_note: Ticket 1150 implements and tests recorded wait, call and effect deadlines, compiler-compatible
       defaults and system caps, coded recovery and replay. Ticket 1152 admits steps against the shared
       chain budget, halts exhaustion without extra cleanup steps, and queues committed-write notifications.
+      Round 3 times emits and committed writes by the run's clock after waits and effect completions.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 1152 admits steps against the shared chain budget, halts exhaustion without extra
-      cleanup steps, and queues committed-write notifications.
+      cleanup steps, and queues committed-write notifications. Round 3 times emits and committed writes
+      by the run's clock after waits and effect completions.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -73115,7 +73119,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1150 implements and tests recorded wait, call and effect deadlines, compiler-compatible
       defaults and system caps, coded recovery and replay.
-  reviewed_sha256: 08e30221169134ce429b151ed9fb339ab655a618d913e37dc8c29b124c9ea6a2
+  reviewed_sha256: 5d4fae369a0a130bbbae2d2a5038e3611cacc2f586b3701303b3be445af57b05
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -73435,10 +73439,12 @@ files:
     review_note: Ticket 1150 implements and tests recorded wait, call and effect deadlines, compiler-compatible
       defaults and system caps, coded recovery and replay. Ticket 1152 covers exhaustion inside the last
       program call, independent program budgets, and no extra catch or finally steps after exhaustion.
+      Round 3 checks that write and emit runs start at the waited event's time.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 1152 covers exhaustion inside the last program call, independent program budgets,
-      and no extra catch or finally steps after exhaustion.
+      and no extra catch or finally steps after exhaustion. Round 3 checks that write and emit runs start
+      at the waited event's time.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -73468,7 +73474,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 5ba6dced3df6ca3757d6e4792eec08d3ddd28acd0ea2ad88fffc6fea2a22bf9b
+  reviewed_sha256: 92ba2bbb69e552e43fb88789860c7a6110852f3662ef2fbbdbec75b9b7a43cb9
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline

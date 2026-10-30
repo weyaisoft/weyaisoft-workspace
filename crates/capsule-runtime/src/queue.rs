@@ -210,6 +210,13 @@ impl Session<'_> {
             queue.now = inputs.clock.get(index).or(inputs.clock.last()).copied().or(inputs.at);
         }
     }
+    /// A script's emits and committed writes start their runs at its effective clock, which waits and effect
+    /// completions advance past the step readings; a causal run cannot start before the event that allowed it.
+    pub(crate) fn queue_clock(&mut self, now: Option<i64>) {
+        if let Some(queue) = self.queue.as_mut().filter(|q| q.script) {
+            queue.now = now;
+        }
+    }
     pub(crate) fn queue_checkpoint(&mut self, script: bool, count: usize) {
         if let Some(queue) = self.queue.as_mut().filter(|q| q.script == script) {
             if queue.arrivals.as_ref().is_some_and(|(after, _)| count >= *after) {

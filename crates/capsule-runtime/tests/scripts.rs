@@ -1652,4 +1652,67 @@ mod chain_integration {
         assert_eq!(error_code(&runs[0].1),"chain_budget");
         assert_eq!(runs[0].1.steps,steps(&[GO,BRANCH]));
     }
+
+    const CLOCKED: &str = "qa.clocked";
+    const CLOCKED_GO: &str = "qa.clocked.go";
+    const PUT: &str = "qa.clocked_child.put";
+    const RAISE: &str = "qa.clocked_child.raise";
+    const VARIABLE: &str = "qa.clocked_value";
+
+    /// The callee sets a shared variable, then its flow ends on a wait for a recorded event. Its emit rule reads the
+    /// wait's payload, so it is worked out after that wait, and the write commits after it. Each causal run reports
+    /// the time it started at through its clock rule.
+    fn clocked() -> Image {
+        let mut docs = compiler_support::world(&["state-and-time"]);
+        let mut root = probe(&docs,"script",CLOCKED,json!({"name":"script","max_effects":1}),None);
+        root["ports"] = json!([port("at","out",json!({"kind":"timestamp"}))]);
+        root["wires"] = json!([wire("qa.clocked.clock","out","qa.clocked.end","at")]);
+        root["flow"] = json!([edge(CLOCKED_GO,"qa.clocked.call"),edge("qa.clocked.call","qa.clocked.end"),
+            edge("qa.clocked.changed","qa.clocked.end"),edge("qa.clocked.heard","qa.clocked.end")]);
+        let mut child = probe(&docs,"script","qa.clocked_child",json!({"name":"script","max_effects":1}),None);
+        child["flow"] = json!([edge("qa.clocked_child.go",PUT),edge(PUT,"qa.clocked_child.hold")]);
+        child["wires"] = json!([wire("qa.clocked_child.hold","value",RAISE,"when")]);
+        let mut put = probe(&docs,"step",PUT,json!({"name":"set","variable":VARIABLE}),Some("qa.clocked_child"));
+        put["bindings"] = json!([binding("value")]);
+        let mut raise = probe(&docs,"rule",RAISE,json!({"name":"emit","event":"lifetimes.finished","needs_approval":false}),Some("qa.clocked_child"));
+        raise["bindings"] = json!([binding("value")]);
+        let caps = vec![root,child,put,raise,
+            probe(&docs,"variable",VARIABLE,json!({"name":"variable","value_type":{"kind":"int","min":0,"max":10,"unit":"count"},
+                "value":0,"audience":"shared","lifetime":"session"}),None),
+            probe(&docs,"step",CLOCKED_GO,json!({"name":"trigger","on":"call"}),Some(CLOCKED)),
+            probe(&docs,"use","qa.clocked.call",json!({"name":"use","component":"qa.clocked_child","revision":1}),Some(CLOCKED)),
+            probe(&docs,"step","qa.clocked.end",json!({"name":"return"}),Some(CLOCKED)),
+            probe(&docs,"step","qa.clocked.changed",json!({"name":"trigger","on":"change","source":"variable","ref":VARIABLE}),Some(CLOCKED)),
+            probe(&docs,"step","qa.clocked.heard",json!({"name":"trigger","on":"event","ref":"lifetimes.finished"}),Some(CLOCKED)),
+            probe(&docs,"rule","qa.clocked.clock",json!({"name":"clock"}),Some(CLOCKED)),
+            probe(&docs,"step","qa.clocked_child.go",json!({"name":"trigger","on":"call"}),Some("qa.clocked_child")),
+            probe(&docs,"step","qa.clocked_child.hold",json!({"name":"wait","event":"lifetimes.finished","timeout_ms":1000}),Some("qa.clocked_child"))];
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        compiled(&docs)
+    }
+    /// No per-step clock readings: every step reads the root's at, and only the wait moves the run's clock on.
+    fn clocked_runs(emits: bool) -> Vec<(usize, capsule_runtime::ScriptRun)> {
+        let inputs = Inputs::new().at(AT).json(PUT,"value",json!(1)).json(RAISE,"value",json!(true))
+            .recorded_event("lifetimes.finished",AT+500,json!({"value":emits}));
+        let (runs,overflows) = Session::new(&clocked(),"en-GB").run_with_arrivals(CLOCKED,CLOCKED_GO,&inputs,1,&[]).unwrap();
+        assert!(overflows.is_empty());
+        assert!(runs.iter().all(|(_,run)| run.failure.is_none()),"{runs:?}");
+        assert_eq!(runs[0].1.outputs["at"],Runtime::Known(Value::Timestamp(AT)));
+        runs
+    }
+
+    #[test]
+    fn review_write_notification_cannot_start_before_the_event_that_unblocked_commit() {
+        let runs = clocked_runs(false);
+        assert_eq!(runs.iter().map(|(_,run)| run.trigger.as_str()).collect::<Vec<_>>(),vec![CLOCKED_GO,"qa.clocked.changed"]);
+        assert_eq!(runs[1].1.outputs["at"],Runtime::Known(Value::Timestamp(AT+500)));
+    }
+
+    #[test]
+    fn an_emit_after_a_wait_starts_its_run_at_the_waited_event() {
+        let runs = clocked_runs(true);
+        assert_eq!(runs.iter().map(|(_,run)| run.trigger.as_str()).collect::<Vec<_>>(),vec![CLOCKED_GO,"qa.clocked.heard","qa.clocked.changed"]);
+        assert_eq!(runs[1].1.outputs["at"],Runtime::Known(Value::Timestamp(AT+500)));
+        assert_eq!(runs[2].1.outputs["at"],Runtime::Known(Value::Timestamp(AT+500)));
+    }
 }

@@ -247,6 +247,7 @@ impl Session<'_> {
         if failure.is_none() {
             let changed: Vec<String> = writes.shared.keys().cloned().collect();
             self.shared.extend(writes.shared);
+            self.queue_clock(walk.now);
             self.queue_writes(inputs, &changed);
         }
         Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure })
@@ -331,7 +332,7 @@ impl Session<'_> {
                 return Err(fail(TIME_BUDGET, format!("the run was at {} ms on its recorded clock, past its time budget of {} ms", now - start, w.time_budget)));
             }
         }
-        self.queue_time(true, w.inputs, w.taken.len());
+        self.queue_clock(w.now);
         if !self.chain_step() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
         w.taken.push(id.to_string());
         f.entered.insert(id.to_string());
@@ -439,6 +440,8 @@ impl Session<'_> {
         }
         let ins = self.ins(f, id, w)?;
         w.stats.nodes += 1;
+        // Rules left for the flow's end can emit after its last wait.
+        self.queue_clock(w.now);
         let (outs, failure) = if c.op["name"] == "use" {
             (self.call_step(f, id, &ins, w)?, None)
         } else {
