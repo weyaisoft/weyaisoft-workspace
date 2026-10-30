@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 use std::ops::{Deref, DerefMut, Index};
-use crate::checkpoint::{Codec, Reader};
+use crate::checkpoint::{Codec, Reader, Sink};
 const EVENT_WAITS: &[&str] = &["wait", "debounce", "throttle"];
 const LIST_CALLS: &[&str] = &["map", "filter", "reduce", "group"];
 #[path = "types.rs"]
@@ -128,7 +128,7 @@ impl CheckCache {
             evolved: evolution::Cache::accepted(r), policy: access::Cache::accepted(r), acceptance: acceptance::Cache::accepted(r),
             confidentiality: confidentiality::Cache::accepted(r), summary, ..Self::default() }
     }
-    pub(crate) fn save(&self, revision: u64, out: &mut Vec<u8>) -> Result<(), String> {
+    pub(crate) fn save(&self, revision: u64, out: &mut dyn Sink) -> Result<(), String> {
         let world = &self.held.as_ref().filter(|(r,_)| *r == revision).ok_or("no checked world at this revision; run a full check")?.1;
         let typed = self.typed.saved(revision).ok_or("world has no accepted type state")?;
         let dependencies = &self.dependencies.as_ref().filter(|(r,_)| *r == revision).ok_or("world has no dependency state")?.1;
@@ -347,7 +347,7 @@ struct World {
     reads: std::cell::RefCell<BTreeSet<String>>,
 }
 impl Codec for World {
-    fn encode(&self, out: &mut Vec<u8>) {
+    fn encode(&self, out: &mut dyn Sink) {
         self.tables.encode(out); self.component_children.encode(out);
         self.values.encode(out); self.migrations.encode(out); self.changes.encode(out); self.traces.encode(out);
         self.themes.encode(out); self.revision.encode(out); self.text.encode(out);

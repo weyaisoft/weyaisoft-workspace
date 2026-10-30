@@ -7636,7 +7636,7 @@ files:
     reviewed_revision: 1
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
-  reviewed_sha256: 61bab2221562c022ee21a1ef10ea85f77acd74c341a94202e626711b042240ca
+  reviewed_sha256: 872c9a6ad043f0287a67b49fe281f60baaf14dd0809ff1c77f2619c8a1067c03
 - path: Cargo.toml
   role: implementation
   mode: inline
@@ -68670,7 +68670,28 @@ files:
     reviewed_revision: 1
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
-  reviewed_sha256: e9eb6e59595a51d31f22eb909d08fd097577cd0fc3bd207417e9fa0eef61f988
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1142 - the vendored miniz_oxide dependency deflates the checked state the Fork
+      store keeps.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1142 - adds miniz_oxide 0.8.9 (with-alloc only) for the streamed, compressed checked
+      state.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1142 - compressed checked state keeps a 50,000-capsule load within the Fork's
+      memory.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1142 - an origin of IMP-0010, cited with the checkpoint compression dependency.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1142 - an origin of ARC-0014, cited with the checkpoint compression dependency.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1142 - an origin of IMP-0010, cited with the checkpoint compression dependency.
+  reviewed_sha256: 90397ad87e08a4dc26a9705952518de0fbc9f907ac2145629e1b653b361da63d
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
@@ -69375,7 +69396,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
-  reviewed_sha256: 6297d011a993c4958924ec982845a3f28fed1d8618e1980e5ba3cd1e39b85410
+  reviewed_sha256: 0f44293ed0caff9a36ad79f45755bb39caac43add2d0991f3818921e3cd06fa4
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -69479,7 +69500,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: 298663e8ee362c181fc6fe77d052c51ed017dcd1d0d62fa1859d985f1f4e0878
+  reviewed_sha256: 3ccffaa999f9c8ed28b29c8e9efb6109c560674b8b2aedf1c3d9888a475fa1cf
 - path: crates/capsule-compiler/src/contrast.rs
   role: implementation
   mode: inline
@@ -69988,7 +70009,7 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
-  reviewed_sha256: 2587933bdc32eebaf020b42dc42fd1fbb23860485ca602613301dec79ac33a34
+  reviewed_sha256: a6d9346d4d700904776e675eb5bbc13b1491662db8d14936e91cb3a4c5de1a45
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
@@ -70927,7 +70948,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 8d0e6d9ea88d64a848c82eef437dc7d750f231a961aa427baba2644c685558a9
+  reviewed_sha256: 22834f428842c4a747db391131fe3bb5460b10d2d4dd7b5bedee7dd4300eb4e6
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -71123,7 +71144,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 1f550727d53d78de263fdd6ada45dfaef752a79f041e2a946b1bc1cda2fa05e5
+  reviewed_sha256: f857d045202eb1b610b804401c3029da076ba75178ce216704454b4090c71e98
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -71258,7 +71279,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 117c484db3c8e8606f98aad765e79d85d958a3feafd8bda66a356fb7b6ad421c
+  reviewed_sha256: 5803b7ea7ba032aa4aaab893456d97de0fee21a0c061b3d64a71fbf332ac410e
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
@@ -75496,7 +75517,7 @@ files:
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 550 - S4 module lock adds the already vendored serde_json dependency.
-  reviewed_sha256: 60a90d16865b874a6e42948ff3ef978828d76ae046b264d8f056a4e37996ff14
+  reviewed_sha256: 066b4a6302f29711a9321837457f7e26627918b8f849e0f0c1c7d01d957f6716
 - path: fork/capsule-store/Cargo.toml
   role: implementation
   mode: inline
@@ -77416,7 +77437,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: 6a3967c5891992ebb399839701b4b682de8146685ba98de13351de4a34dc5fc1
+  reviewed_sha256: f14fef8d4e73f6ec46cf7a72e74bde9020e3a63f26d2617f45637086c027b24e
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline

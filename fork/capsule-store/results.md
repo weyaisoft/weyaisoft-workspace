@@ -672,3 +672,90 @@ original inputs, source hashes and per-call observations above remain unchanged.
 No code or batch-size change was made for this round. The lead will run the
 50,000-capsule accepted-load QA on a quiet host, best of two with CPU load
 recorded; this seat has not recorded a new isolated run or a live Fork probe.
+
+## Ticket 1142: compressed, streamed checked state
+
+The checked state is now format 2: `CAPSTATE\x02`, then a raw deflate stream (miniz_oxide 0.8.9, level 1), then the
+SHA-256 of both. `Session::save_state` encodes straight into the deflate stream and `restore_state` decodes straight
+from the inflate stream, so neither holds the raw state in one buffer. A format-1 state is refused as an unsupported
+format. `MemoryStore` and the `checked_state` table keep only these compressed bytes.
+
+### Host and method
+
+All runs were on `linux-host`, in the hosted seat's tool container: 16 logical CPUs and a cgroup cap of 2 GiB of RAM
+(`memory.max` 2,147,483,648) plus 2 GiB of swap. The load column is the host's 1-minute load average before and
+after each run. Builds are release (`cargo 1.96.1`). The world is `tools/worldgen/generate.mjs 50000 … cas-s4`,
+with the 4,096-capsule target batch. Base: `763d6a9` with this ticket's working changes.
+
+The container cap distorts timings here. Once the process's resident memory nears 2 GiB, it swaps, and calls slow
+down by 5-30 times. That isn't the code: heap counts are identical from run to run. So time on this host is
+judged only for calls that stay below the cap, and the 5 s target needs a rerun on a host without a 2 GiB cap.
+
+### Load calls at 50,000 capsules
+
+| Sequence | Loaded capsules | Run 1 (s) | Run 2 (s) | Peak live heap (bytes) | Compressed state (bytes) | Earlier raw-format peak (bytes) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 409 | 0.264507 | 0.280 | 69,240,331 | 458,298 | 73,572,817 |
+| 1 | 4,505 | 1.547846 | 1.543 | 268,413,162 | 3,239,189 | 286,993,375 |
+| 2 | 8,601 | 1.711430 | 1.701 | 419,196,413 | 5,980,735 | 516,917,240 |
+| 3 | 12,697 | 1.890001 | 1.905 | 605,216,909 | 8,719,104 | 772,166,218 |
+| 4 | 16,793 | 2.024315 | 2.382 | 783,887,484 | 11,462,883 | 1,006,068,378 |
+| 5 | 20,889 | 2.201413 | 2.221 | 965,265,105 | 14,200,742 | 1,280,996,674 |
+| 6 | 24,985 | 2.388219 | 2.416 | 1,155,012,580 | 16,942,106 | 1,565,124,161 |
+| 7 | 29,081 | 2.582747 | 2.577 | 1,344,690,681 | 19,669,120 | 1,753,754,991 |
+| 8 | 33,177 | 2.710220 | 2.747 | 1,533,373,793 | 22,401,904 | 1,938,522,801 |
+| 9 | 37,273 | 2.868141 | 2.884 | 1,719,070,778 | 25,149,831 | 2,121,897,332 |
+| 10 | 41,369 | 14.725783 (swapping) | 25.383 (swapping) | 1,925,589,657 | 27,890,210 | 2,489,616,616 |
+| 11 | 45,465 | 28.008 (swapping) | - | 2,107,666,771 | 30,655,333 | 2,858,925,401 |
+| 12 | 49,561 | 49.684 (swapping) | - | 2,290,039,468 | 33,417,086 | 3,060,791,916 |
+| 13 | 50,000 | 96.650 (swapping) | - | 2,371,071,421 | 33,703,398 | 3,073,432,022 |
+
+- Run 1: 02:05:20Z-02:06:51Z, load 1.54 before, 1.12 after.
+- Run 2: 02:24:33Z-02:26:34Z, load 0.42 before, 1.14 after.
+- Both runs used the unchanged harness, which stops at the first call over 5 s, so they end at sequence 10. Their peaks
+  are identical.
+- Sequences 11-13 come from a third run: a scratch copy of the harness with the two assertions removed and one extra
+  save after each call, outside the call's timing. It accepted every batch and passed the full audit
+  (`S4_LOAD_VERIFIED`). Its calls 0-9 matched runs 1 and 2 to within about 0.1 s, and its peaks for sequences
+  0-10 to within about 0.1 MB. A separate diagnostic overlapped its last two calls, so their times are not clean
+  either way.
+- The earlier raw-format peaks are the completed run above, recorded on windows-host.
+
+Results against the targets:
+
+- **Slowest accepted call below the cap:** 2.884 s at sequence 9, best of two 2.868141 s. The raw-format run took
+  3.7696145 s there. Sequences 10-13 couldn't be judged on this host. The 5 s target still needs a quiet-host run
+  without a 2 GiB container.
+- **Peak live heap:** under the 1,900 MiB (1,992,294,400-byte) target up to sequence 10. It is over from sequence 11.
+  At 50,000 capsules the peak is 2,371,071,421 bytes (2,261 MiB), 702,360,601 bytes below the raw format's
+  3,073,432,022, but 378,777,021 bytes over the target.
+
+What remains is the session, not the saved state. The scratch run measured live heap between calls. After the last
+call the process holds 1,865,766,677 bytes: the checked session, the store's tables and the harness's input batches.
+That is already 1,779 MiB. The last call's peak is about 505 MB above it. A save on the loaded session, including
+its 33.7 MB result, peaks 149,949,706 bytes above it; the rest is the load check and advance. Getting under 1,900 MiB at 50,000 needs
+smaller session or check memory, which this ticket leaves out of scope. Linear memory in the Fork doesn't shrink, so
+the live probe on build 96 may still trap near the end of a 50,000-capsule load.
+
+### Cost of compression
+
+Measured on the session after sequence 9 (37,273 capsules), the largest point that stays below the cap, best of two
+(02:26:40Z-02:28:12Z, load 1.05 before, 1.01 after; scratch diagnostics, not shipped):
+
+| Step | Seconds | Bytes |
+|---|---:|---:|
+| Encode the state without compression (counted, not kept) | 0.282163 | 227,558,944 |
+| `save_state` (encode through deflate) | 0.702637 | 25,166,748 |
+| Inflate only, discarding the output | 0.148487 | 227,558,944 |
+| `restore_state` (inflate and decode) | 2.298296 | - |
+
+- On save, compression costs about 0.42 s at this size, a 9.0:1 ratio. The saved bytes are identical after a
+  restore and save.
+- On restore, inflating costs about 0.15 s of the 2.30 s; the rest is decoding and rebuilding indexes.
+- The save's own transient is 111,462,520 bytes at sequence 9 and 149,949,706 at 50,000. The raw format's save at
+  sequence 9 added 549,299,334 bytes: its 181,326,431-byte buffer and its growth.
+- At 50,000 capsules, scaling linearly by state size (33,703,398 / 25,166,748 bytes) gives about 0.56 s for deflate
+  and 0.20 s for inflate. These are estimates; on this host, timing at 50,000 is swap-bound.
+
+The raw format at sequence 9 on this host also swapped: its call took 24.6 s and peaked at 2,107,730,397 bytes. So
+no like-for-like raw timing exists here. The comparison above is with the raw format's windows-host run.
