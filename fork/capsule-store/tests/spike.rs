@@ -69,6 +69,49 @@ fn loaded(world:&Path)->MemoryStore {
     store
 }
 
+fn repetitive_text() -> (String, String) {
+    let entries: serde_json::Map<String, Value> = (0..4096)
+        .map(|i| (format!("store.streaming.e{i}"), json!("x".repeat(1024)))).collect();
+    ("streaming-text.json".into(), json!({"schema":"capsuleer/text@1","locale":"en-GB","entries":entries}).to_string())
+}
+
+/// Ticket 1142, done 2-3: raw checkpoints fail the size assertion. Both load paths must keep the same compressed bytes.
+#[test]
+fn batched_and_full_loads_keep_only_the_same_compressed_checkpoint() {
+    let mut docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(), t.to_string())).collect();
+    let extra = repetitive_text();
+    let mut store = MemoryStore::default();
+    load_world_batch(&mut store, &json!({"sequence":0,"total":2,"documents":docs}).to_string(), false).unwrap();
+    store.cache = SessionCache::default();
+    load_world_batch(&mut store, &json!({"sequence":1,"total":2,"documents":[extra.clone()]}).to_string(), true).unwrap();
+    docs.push(extra);
+    let mut full = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&docs));
+    assert!(full.check_documents(&[], 0).accepted());
+    let bytes = &store.checked.as_ref().unwrap().bytes;
+    assert_eq!(*bytes, full.save_state(0).unwrap(), "store and compiler must use the same encoder");
+    let restored = Session::restore_state(bytes, &full.state_binding(0)).unwrap();
+    assert_eq!(restored.world_documents(), full.world_documents());
+    assert!(bytes.len() < 4096 * 1024 / 2,
+        "MemoryStore retained {} bytes for repetitive text; keep only the compressed checkpoint", bytes.len());
+}
+
+/// Ticket 1142, done 2-3: the refusal preserves every table and saved byte; raw storage still fails.
+#[test]
+fn a_refused_batch_preserves_the_compressed_checkpoint_and_tables() {
+    let mut docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)| (n.to_string(), t.to_string())).collect();
+    let extra = repetitive_text();
+    docs.push(extra.clone());
+    let mut store = MemoryStore::default();
+    load_world_batch(&mut store, &json!({"sequence":0,"total":2,"documents":docs}).to_string(), false).unwrap();
+    store.cache = SessionCache::default();
+    let before = store.clone();
+    let duplicate = ("duplicate-text.json", extra.1);
+    assert!(load_world_batch(&mut store, &json!({"sequence":1,"total":2,"documents":[duplicate]}).to_string(), true).is_err());
+    assert_eq!(store, before, "refusal must not change the tables or saved checkpoint");
+    let bytes = &store.checked.as_ref().unwrap().bytes;
+    assert!(bytes.len() < 4096 * 1024 / 2, "the unchanged saved checkpoint must be compressed, got {} bytes", bytes.len());
+}
+
 #[test]
 fn setting_keys_pull_the_declaring_package_into_the_load_batch() {
     let mut docs: Vec<_> = embedded::BASELINE.iter().map(|(n,t)|(n.to_string(),t.to_string())).collect();
@@ -531,6 +574,7 @@ fn chunked_loading_preserves_named_documents_and_refuses_bad_continuations() {
 #[test]
 #[ignore]
 fn measure_load_calls() {
+    assert!(!cfg!(debug_assertions), "measure load calls in release mode");
     let world = PathBuf::from(std::env::var("S4_WORLD").unwrap());
     let refused = std::env::var("S4_LOAD_REFUSED").as_deref() == Ok("1");
     let batch_capsules: usize = std::env::var("S4_LOAD_BATCH_CAPSULES").unwrap_or_else(|_| "4096".into()).parse().unwrap();
@@ -549,10 +593,13 @@ fn measure_load_calls() {
         let row = json!({"sequence":sequence,"total":plan.len(),"batch_capsules_target":batch_capsules,
             "capsules_in_batch":store.capsules.len()-prior_capsules,
             "loaded_capsules":store.capsules.len(),"documents_in_batch":batch.len(),"seconds":seconds,
-            "peak_live_heap_bytes":peak,"accepted":result.is_ok()});
+            "peak_live_heap_bytes":peak,"compressed_state_bytes":store.checked.as_ref().map(|s|s.bytes.len()),
+            "accepted":result.is_ok()});
         if !refused { println!("S4_LOAD\t{row}"); std::io::stdout().flush().unwrap(); }
         result.unwrap();
         assert!(seconds < 5.0,"load call {sequence} took {seconds}s, exceeding the 5s native target");
+        // The peak is an observation, not a target (lead, ticket 1142): it counts this process's tables and input
+        // batches, which the Fork keeps in the host, outside the module's 2 GiB.
     }
     if refused {
         let mut bad = serde_json::from_str::<Value>(embedded::BASELINE.iter()

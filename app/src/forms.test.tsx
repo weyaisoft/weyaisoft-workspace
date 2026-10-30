@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 ARC-0012 IMP-0012 IMP-0015 TST-0013
+// trace: ARC-0015
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
@@ -9,6 +10,20 @@ import { frameImage } from './fixtures/frame'
 import demo from '../demo-image.json'
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
+
+// Ticket 1158: documentation-only acceptance, separate from the Chrome lifecycle. Expected on main: no fold_kept limit.
+test('README records that per-person fold state needs the store', async () => {
+  // Typed in place, as the other tests import node:crypto: the app has no Node type declarations for tsc -b.
+  const { readFile } = await vi.importActual<{ readFile: (path: string, encoding: 'utf8') => Promise<string> }>('node:fs/promises')
+  const readme = await readFile('README.md', 'utf8')
+  expect(readme).toMatch(/fold_kept/i)
+  expect(readme).toMatch(/fold[^\n]*(?:store|persist)|(?:store|persist)[^\n]*fold/i)
+  const limit = readme.split(/\n\s*\n/).find((paragraph: string) => paragraph.includes('state.fold_kept'))
+  expect(limit).toMatch(/session/i)
+  expect(limit).toMatch(/store/i)
+  expect(limit).toMatch(/not|later|future|needs|requires|unavailable/i)
+})
+
 const base = demo as unknown as AppImage
 function draw(image: AppImage) {
   const view = render(<ImageView image={image} appId="forms.app" />)

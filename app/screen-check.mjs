@@ -1,5 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0036 ARC-0012 IMP-0013 IMP-0014 TST-0011 TST-0012 TST-0020
-// trace: REQ-0029 REQ-0032 IMP-0012 IMP-0015 TST-0016
+// trace: REQ-0029 REQ-0032 ARC-0015 IMP-0012 IMP-0015 TST-0016
 // Run from app/: node screen-check.mjs [--faults] [image.json ...]
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
@@ -212,7 +212,9 @@ try {
       await page.keyboard.press(reverse ? 'Shift+Tab' : 'Tab')
       const state = await page.evaluate(capsuleIds => {
         const element = document.activeElement, style = getComputedStyle(element)
-        const identify = e => e.getAttribute('data-capsule-id') ?? (e.hasAttribute('data-zone-for') ? `zone:${e.getAttribute('data-zone-for')}` : null)
+        // A focus stop is a capsule, a closed bar's edge zone or a capsule's fold control (src/fold.tsx).
+        const identify = e => e.getAttribute('data-capsule-id') ?? (e.hasAttribute('data-zone-for') ? `zone:${e.getAttribute('data-zone-for')}` :
+          e.classList.contains('fold-toggle') ? `fold:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` : null)
         const id = identify(element)
         const visible = e => {
           let r = e.getBoundingClientRect(), left = r.left, right = r.right, top = r.top, bottom = r.bottom, opacity = 1
