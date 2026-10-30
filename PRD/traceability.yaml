@@ -77189,6 +77189,115 @@ files:
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   reviewed_sha256: f6357fed3d9e31f950ddfd2810bc6c35625447f97bf3d1a5f3f168d1ecc7bdd3
+- path: crates/capsule-runtime/tests/list_uniqueness.rs
+  role: test
+  mode: inline
+  reason: Ticket 1324 specifies that a unique list's plain-canonical written distinctions survive decimal
+    decoding in written, host-built and nested values, while equal written values still repeat.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1324 - runtime value checking preserves plain-canonical list uniqueness.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Ticket 1324 - this file specifies value-type list uniqueness and plain canonical comparisons.
+  reviewed_sha256: 25f233103318d7ff89deaf2c9c12129c76e24fffe8bb25b54028abda04f163ab
 - path: crates/capsule-runtime/tests/memory.rs
   role: test
   mode: inline
