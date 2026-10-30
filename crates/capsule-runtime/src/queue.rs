@@ -66,6 +66,8 @@ impl Session<'_> {
     /// (callee steps count too). While busy, queue settings are resolved from the active request's input snapshot;
     /// each surviving request runs with its own inputs and becomes the next settings snapshot. Matching event
     /// triggers in this script are also queued when it emits. Other scripts' events remain in the emit result.
+    /// Causal requests inherit events and effect completions at or after their effective start time;
+    /// the originating run's recording remains intact.
     /// `run` remains the single-run primitive; this method is the scheduling entry point.
     pub fn run_with_arrivals(&mut self, script: &str, trigger: &str, inputs: &Inputs,
         after_step: usize, arrivals: &[(&str, Inputs)]) -> QueueBatch<ScriptRun> {
@@ -251,6 +253,12 @@ impl Session<'_> {
                 let mut next = inputs.clone();
                 next.at = queue.now;
                 next.clock.clear();
+                // The originating run keeps its full recording. A causal request inherits only records
+                // at or after its effective start, as required by the timed-input admission boundary.
+                if let Some(start) = next.at {
+                    next.events.retain(|(_,at,_)| *at >= start);
+                    next.completions.retain(|(_,at,_)| *at >= start);
+                }
                 for (port, value) in payload {
                     next = next.value(trigger, port, value.clone());
                 }

@@ -2,6 +2,8 @@
 // @vitest-environment node
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { runInNewContext } from 'node:vm'
 import { performance } from 'node:perf_hooks'
 import { measureFrames, checkFrameResult, withDeadline } from './screen-check.mjs'
@@ -39,3 +41,10 @@ test('a frozen browser is stopped by the host deadline', async () => {
   await assert.rejects(withDeadline(sample, () => start, 200), /responsiveness: page stalled \(no frames for \d+ ms\)/)
   assert.ok(performance.now() - start < 2000)
 })
+
+test('a floating bar with only its decorative shadow fails the focus check', async () => {
+  const { stdout, stderr } = await promisify(execFile)(process.execPath, ['screen-check.mjs', '--faults', 'cas-image.json'], { windowsHide: true })
+  assert.doesNotMatch(stderr, /failed to catch|error/i)
+  assert.match(stdout, /1440px: caught floating-bar focus fault cas\.bar\.bottom/)
+  assert.match(stdout, /375px: caught floating-bar focus fault cas\.bar\.bottom/)
+}, 120000)
