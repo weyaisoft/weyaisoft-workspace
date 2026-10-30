@@ -12,6 +12,7 @@ The interface these tests expect:
 - Run as `python -B scripts/ticket_check.py DRAFT.md`: prints its findings and exits non-zero if there are any.
 """
 import importlib
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -23,6 +24,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts/tests"))
+from git_test_support import isolate_git_environment
+from unittest.mock import patch
+
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
@@ -93,6 +98,12 @@ class StaleTests(unittest.TestCase):
             self.assertTrue(any(output in m for m in stale), (output, stale))
         self.assertEqual(found(self.check("capsuleer-schemas/schemas/, crates/capsule-types/."), "stale"), [])
         self.assertEqual(found(self.check("capsuleer-schemas/schemas-other/."), "stale"), [])
+
+    def test_existing_directories_without_trailing_slashes(self):
+        stale = found(self.check("capsuleer-schemas/schemas, PRD/traceability.yaml."), "stale")
+        for output in ("crates/capsule-types/src/generated.rs", "crates/capsule-types/ts/capsuleer-types.ts"):
+            self.assertTrue(any(output in m for m in stale), (output, stale))
+        self.assertEqual(found(self.check("capsuleer-schemas/schemas, crates/capsule-types."), "stale"), [])
 
     def test_emit_without_the_demo_image_and_the_frame_without_the_manual(self):
         # The other two freshness steps. Fails today: no module.
@@ -165,6 +176,29 @@ class LinkedTests(unittest.TestCase):
     def test_implemented_status_change_requires_linked_item(self):
         linked, _ = self.linked("IMP-0011", "Mark IMP-0012 implemented.", {"IMP-0011": ["IMP-0012"]})
         self.assertTrue(any("IMP-0012" in m for m in linked), linked)
+
+    def test_evidence_change_requires_linked_item(self):
+        links = {"IMP-0011": ["IMP-0012"]}
+        changed, _ = self.linked("IMP-0011", "Update IMP-0012 evidence.", links)
+        untouched, _ = self.linked("IMP-0011", "Read IMP-0012 evidence.", links)
+        self.assertTrue(any("IMP-0012" in m for m in changed), changed)
+        self.assertEqual(untouched, [])
+
+    def test_preserved_status_with_real_impact(self):
+        isolate_git_environment(self)
+        self.enterContext(patch.dict(os.environ, {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory",
+                                                  "GIT_CONFIG_VALUE_0": ROOT.as_posix()}))
+        links = checker().validator_impact("IMP-0011")
+        self.assertIn("IMP-0012", links)
+        self.assertIn("TST-0010", links)
+        for done in ("Leave IMP-0012's status unchanged.", "TST-0007 remains accepted.",
+                     "TST-0007 stays accepted.", "TST-0010 remains accepted."):
+            with self.subTest(done=done):
+                self.assertEqual(found(checker().check(draft(planning="IMP-0011", done=done),
+                                                       impact=lambda _: links), "linked"), [])
+        findings = found(checker().check(draft(planning="IMP-0011", done="Mark IMP-0012 implemented."),
+                                         impact=lambda _: links), "linked")
+        self.assertTrue(any("IMP-0012" in message for message in findings), findings)
 
     def test_only_imp_and_tst_ids_are_looked_up(self):
         # Fails today: no module.

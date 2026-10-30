@@ -55,6 +55,7 @@ def check(text, impact=None):
             raise ValueError(f"Missing or empty {name.title()} section")
     scope = re.split(r"\bout of scope\s*:", values["scope"], maxsplit=1, flags=re.I)[0]
     paths = [p.rstrip(".") for p in PATH.findall(scope)]
+    paths = [p.rstrip("/") + "/" if (ROOT / p).is_dir() else p for p in paths]
     findings = []
     missing = set()
     for row in GENERATED:
@@ -74,8 +75,12 @@ def check(text, impact=None):
     for item in targets:
         linked.update(impact(item))
     # Associate changes with the IDs in the same sentence or list item.
-    for clause in re.split(r"[\n;]|(?<=[.!?])\s+", values["done when"]):
-        if re.search(r"\b(status|revision|revisions|revise[ds]?|verified|accepted|implemented|retired)\b", clause, re.I):
+    for clause in re.split(r"[\n;]|(?<=[.!?])\s+|\b(?:and|but)\b", values["done when"], flags=re.I):
+        transition = re.search(r"\b(?:change\w*|updat\w*|revis\w*|rais\w*|advanc\w*|mov\w*|"
+                               r"mark\w*|set\w*|becom\w*|promot\w*|record\w*|add\w*)\b", clause, re.I)
+        subject = re.search(r"\b(?:status|revision|revisions|revis\w*|evidence|verified|accepted|implemented|retired|draft)\b",
+                            clause, re.I)
+        if transition and subject and not re.search(r"\bunchanged\b", clause, re.I):
             for item in sorted(set(ID.findall(clause)) & linked - ids):
                 findings.append({"kind": "linked", "message": f"Planning IDs missing linked item {item} changed in Done when"})
     return findings
