@@ -76884,6 +76884,176 @@ files:
       Ticket 1156 measures compact canonical JSON byte lengths, including UTF-8 escapes, structures and
       canonical numeric spelling, for deterministic value and live-memory budgets.
   reviewed_sha256: b7d63b77d6146403901791604ebef37c1fb278b1a39904d9dabf3e7c0fc78189
+- path: crates/capsule-runtime/tests/test_capsules.rs
+  role: test
+  mode: inline
+  reason: Ticket 1264 failing acceptance tests for isolated test-capsule execution; no runner implementation.
+  references:
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  reviewed_sha256: a09ffe4c12f0ed42a2454f68e1481f44bfbfc074803caa621423e693e5709548
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline
