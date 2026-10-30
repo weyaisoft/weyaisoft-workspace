@@ -3224,7 +3224,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 3d785dda337832d8028cbc5f906800e550e6f6eda847181dd02d9befc54dac23
+  reviewed_sha256: 3a016c45017e8bc22242dcfd9ba530151cf33609ddb9e213d912542ed8f89fc9
 - path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
@@ -7458,7 +7458,7 @@ files:
   - id: TST-0010
     reviewed_revision: 5
     review_note: Ticket 986 makes a stale demo image fail the CI check.
-  reviewed_sha256: 8e28efd009fc42348361bcb445a032c454fc29f17b5d9a760d61adc54482190b
+  reviewed_sha256: b1137fabf085297a5be77ea1e7efc80dcc28e4c2f05265fd1f18c4406383c96b
 - path: .gitignore
   role: support
   mode: inline
@@ -84555,7 +84555,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
       Cargo. Revision 5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 76267d50fc25b3197d752d5ea553eeffd958b39793c1db2f19459a20a2a361f0
+  reviewed_sha256: 545804915f44e930dbd99710784396a13bba04d06984404271b86eb5e8831eae
 - path: scripts/housekeeping.py
   role: implementation
   mode: inline
@@ -85299,7 +85299,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
       image is.
-  reviewed_sha256: 7f00ed012366b3233927922026e0b6efa7cc3ffce79b38f953d7d7541d4ea5e3
+  reviewed_sha256: 31a83af42c43854c8be64d2cc7ae4029fabced9cf745b2edfb17009d6c8991da
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline
@@ -85618,7 +85618,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
       at its refusal. Revision 5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 243baee5f65359b62c2692947c0a83b30516108fb6307fd5d39e29b567bd6ddd
+  reviewed_sha256: 25a1151493c042e59930b69981c905aa39ff67157be52a265c74b0e3977d13ce
 - path: scripts/tests/test_housekeeping.py
   role: test
   mode: inline
