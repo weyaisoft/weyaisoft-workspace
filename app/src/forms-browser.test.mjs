@@ -160,6 +160,36 @@ test('a routed fold action toggles only its target capsule', async () => {
   } finally { await page.close() }
 }, 60000)
 
+// Ticket 1158 review round 1: a bar drawn in full folds too. CAS's navigation bar resolves behaviour.foldable true and
+// names its heading bar_head, not head; the fold action hides its three tabs and its heading has one fold control.
+for (const width of [1440, 375]) test(`CAS's navigation bar folds by the fold action and its control at ${width}px`, async () => {
+  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  try {
+    await page.goto(origin)
+    await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+    const bar = page.locator('[data-capsule-id="cas.navigation"]')
+    const tabs = () => Promise.all(['home', 'settings', 'help'].map(tab => page.locator(`[data-capsule-id="cas.navigation.${tab}"]`).isVisible()))
+    const control = bar.locator(':scope > .capsule-heading > .fold-toggle')
+    expect(await bar.getAttribute('data-form')).toBe('full')
+    expect(await tabs()).toEqual([true, true, true])
+    expect(await control.count()).toBe(1)
+    // It keeps its place: its edge, and the side it is fixed to (a phone moves CAS's navigation to the bottom edge,
+    // where the bar fits its content, so folding shortens it towards that edge).
+    const place = () => bar.evaluate(element => {
+      const box = element.getBoundingClientRect(), edge = element.dataset.edge
+      return { edge, side: { top: box.top, bottom: box.bottom, left: box.left, right: box.right }[edge] }
+    })
+    const before = await place()
+    await raiseFold(page, 'cas.navigation')
+    await expect.poll(tabs).toEqual([false, false, false])
+    expect(await control.count()).toBe(1)
+    expect(await control.getAttribute('aria-expanded')).toBe('false')
+    expect(await place()).toEqual(before)
+    await control.click()
+    await expect.poll(tabs).toEqual([true, true, true])
+  } finally { await page.close() }
+}, 60000)
+
 for (const width of [1440, 375]) test(`non-foldable capsules have no fold control and ignore fold actions at ${width}px`, async () => {
   const page = await openFoldPage(width, { foldable: false, folded: true })
   const errors = []

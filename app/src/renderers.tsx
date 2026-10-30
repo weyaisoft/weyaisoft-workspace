@@ -39,12 +39,13 @@ export const outerPart = (renderer: string, form: string) =>
 
 // head and title name the heading's Design parts: the heading itself and the title text inside it. An icon draws only
 // the capsule's icon, named by its title; the other forms draw the heading, and the body only where the form has one.
-// A foldable capsule with a head part and a body, drawn in full, has a fold control (its type's fold_toggle part) in its
-// heading; folded, it draws only the heading, in the same place. The control is named by part.fold_toggle in the
-// locale's text table; a table without it draws no control rather than make a name up, and the fold action still works.
+// A foldable capsule with a heading part (head, or a bar's bar_head) and a body, drawn in full, has a fold control (its
+// type's fold_toggle part) in its heading; folded, it draws only the heading, in the same place. The control is named by
+// part.fold_toggle in the locale's text table; a table without it draws no control rather than make a name up, and the
+// fold action still works.
 function Surface({ view, head, title, children }: { view: RendererView; head?: string; title?: string; children?: ReactNode }) {
   if (view.form === 'icon') return <Icon name={view.readSetting('appearance.icon')} title={view.title} part={view.part('icon')} />
-  const folds = head === 'head' && children !== undefined && view.form === 'full' && view.fold !== undefined
+  const folds = head !== undefined && children !== undefined && view.form === 'full' && view.fold !== undefined
   const folded = folds && view.folded === true
   let name: string | undefined
   if (folds) try { name = view.word('part.fold_toggle') } catch { name = undefined }

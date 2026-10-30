@@ -10920,7 +10920,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: 33c83d06b499940e7276d73d938c41ffb1c2a286f0c38163e09001b046c5c5ee
+  reviewed_sha256: 3998c1b585eace56b468ad961f5ee265a904a73f7c06f2e824b9ef4b35cbb91e
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -12789,7 +12789,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the fold items exercised by ticket 1158.
-  reviewed_sha256: 1fc11bcdf88097ff3d75c96a9fdbffeb64a6a68a813a7452f4438dee5efe2ad3
+  reviewed_sha256: 38f7d5382f8ad4901c3f591f3705d5f07c49be86c78070fe19d6a286f9334918
 - path: app/screenshots/cas-frame-1440x900.png
   role: test
   mode: generated
@@ -14211,7 +14211,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
       themed and shaped as each form says.
-  reviewed_sha256: 9a92a0d924c5514d5d8fd10d4721f82f850dc69a7f9e0bf30b63582282f38b9b
+  reviewed_sha256: 43c81912f20791f2e026856a159107f631af15c5748bda3c52dc3e9db8cb79d4
 - path: app/src/forms.test.tsx
   role: test
   mode: inline
@@ -16102,7 +16102,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1158 - a foldable capsule's heading carries its fold control, and a folded capsule
       draws only its heading.
-  reviewed_sha256: 956b070e7e90b1df9d3cbeef115b0ca6f3268fd38591268d60f37a78d0360989
+  reviewed_sha256: d02021b5b84551b380cce83f1d52f51527ff139e2dd0d2166a2f8ea700611a24
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -16495,7 +16495,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 850 - the browser verifies reduced motion and normal motion.
-  reviewed_sha256: a252fc4ca91943946e6e1c79163407309e97349598c14c47c89f4979193c1790
+  reviewed_sha256: 27edb2d3e9244e9fcd9feadbec1c4920698a99d2cc67b204c9cc926390f6faec
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
