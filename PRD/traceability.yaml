@@ -10288,7 +10288,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Audited each effects and observability clause against schema and runtime evidence.
-  reviewed_sha256: 017859212e3b8f7013875e3a17ba01bf77918c13a15a9a1dc53863fde0913720
+  reviewed_sha256: c8460985593f763a6b7fc7f247771edb6722d1d279b76c63105f1b2269d52aae
 - path: PRD/research/imp-0028-audit.md
   role: support
   mode: inline
