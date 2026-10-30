@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 pub(crate) struct Reply {
     pub outputs: Json,
     pub error: Option<String>,
+    pub at: Option<i64>,
 }
 impl Reply {
     pub fn result(&self) -> Result<&Json, (&str, &str)> {
@@ -126,9 +127,20 @@ impl Session<'_> {
             }
             if let Err(e) = crate::script::recorded_payload(c.ports.iter().filter(|p| !p.input && !matches!(p.name.as_str(),"error_code"|"error_reason"))
                 .map(|p| (p.name.as_str(),&p.value_type)),&response["outputs"]) { return refused(id,e.message); }
-            if test.responses.insert(id.into(),Reply { outputs: response["outputs"].clone(), error }).is_some() { return refused(id,"duplicate effect stub"); }
+            let at = response["at"].as_i64();
+            if test.responses.insert(id.into(),Reply { outputs: response["outputs"].clone(), error, at }).is_some() { return refused(id,"duplicate effect stub"); }
         }
         let mut inputs = Inputs::new();
+        if let Some(recording) = declaration.get("recording").filter(|r| !r.is_null()) {
+            let Some(at) = recording["at"].as_i64() else { return refused(target,"test recording needs the run's start time (at)"); };
+            inputs = inputs.at(at);
+            if let Some(clock) = recording["clock"].as_array() {
+                inputs = inputs.clock(clock.iter().map(|v| v.as_i64().unwrap_or(at)));
+            }
+            for event in crate::list(&recording["events"]) {
+                inputs = inputs.recorded_event(&s(&event["event"]), event["at"].as_i64().unwrap_or(at), event["payload"].clone());
+            }
+        }
         for (port,value) in crate::entries(&declaration["inputs"]) {
             let Some(p) = image.ports(target).iter().find(|p| p.input && p.name == *port) else { return refused(target,format!("unknown interface input {port}")); };
             inputs.ports.insert((target.into(),port.clone()),input(&p.value_type,value));

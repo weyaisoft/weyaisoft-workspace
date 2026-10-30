@@ -22,9 +22,11 @@ fn probe(docs: &[(String, Value)], case: &Value) -> Value {
     let mut capsule = docs.iter().find_map(|(_, d)| d["capsules"].as_array().and_then(|l| l.iter().find(|c| c["id"] == "scriptchecks.case_2")))
         .expect("script-tests.json has case_2").clone();
     capsule["id"] = json!("spec.timed_case");
-    if !case["recording"].is_null() { capsule["test"]["recording"] = case["recording"].clone(); }
+    if case["recording"].is_null() { capsule["test"].as_object_mut().unwrap().remove("recording"); }
+    else { capsule["test"]["recording"] = case["recording"].clone(); }
     for response in capsule["test"]["effects"]["responses"].as_array_mut().unwrap() {
         if let Some(at) = case["stub_at"].get(response["capsule"].as_str().unwrap()) { response["at"] = at.clone(); }
+        else { response.as_object_mut().unwrap().remove("at"); }
     }
     json!({"schema":"capsuleer/change-set@1","id":"spec.timed","made_by":{"kind":"agent","id":"builder"},
         "intent":"Check a test capsule's recording.","base_world_revision":0,"check_only":true,

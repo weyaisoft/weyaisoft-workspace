@@ -1402,6 +1402,17 @@ impl World {
                 );
             }
         }
+        if let Some(recording) = test.get("recording") {
+            for (i, record) in list(&recording["events"]).iter().enumerate() {
+                self.need(
+                    errors,
+                    "event",
+                    s(&record["event"]),
+                    cap,
+                    &format!("{path}.recording.events[{i}].event"),
+                );
+            }
+        }
         self.result_refs(&test["expect"], cap, &format!("{path}.expect"), errors);
         for (i, result) in list(&test["expect"]["exits"]).iter().enumerate() {
             let id = s(&result["capsule"]);

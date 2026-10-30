@@ -933,6 +933,12 @@ storing a payload; the marker is refused on value ports. A signal port elsewhere
 test is fixed the same way: a fixed input, trigger payload, expected output or stub
 output on a signal port is the occurrence `{"signal": true}` (`SignalOccurrence` in
 [test.schema.json](schemas/test.schema.json)), and a stored value there is refused.
+A test that replays a run declares `recording` with the run's start time, one clock
+reading per step, and the events that arrived; each effect stub response may name when
+its completion arrived. All times are whole milliseconds since 1970 within JavaScript's
+safe integer range, at or after the start, and clock readings never go backwards. Events
+use the catalogue's event id, time and payload types. The test runner feeds this
+recording to the same runtime inputs that a host replay uses.
 A required signal interface input must occur. Expectations name typed outputs,
 program verdicts, step exits or catalogued error codes. A run that stops with an
 error expects the step's exit as `null` with its `error_code`. A stubbed step's

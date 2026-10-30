@@ -18,9 +18,11 @@ const base = scriptTests.capsules.find(c => c.id === 'scriptchecks.case_2')
 function probe(c) {
   const capsule = structuredClone(base)
   capsule.id = 'spec.timed_case'
-  if (c.recording !== null) capsule.test.recording = structuredClone(c.recording)
+  if (c.recording === null) delete capsule.test.recording
+  else capsule.test.recording = structuredClone(c.recording)
   for (const response of capsule.test.effects.responses) {
     if (c.stub_at[response.capsule] !== undefined) response.at = c.stub_at[response.capsule]
+    else delete response.at
   }
   return { schema: 'capsuleer/change-set@1', id: 'spec.timed', made_by: { kind: 'agent', id: 'builder' },
     intent: "Check a test capsule's recording.", base_world_revision: 0, check_only: true,

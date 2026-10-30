@@ -11242,7 +11242,7 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: c19d4107600fe906e93bf7e497888a2d3b1cd39e21b296a4bed1c161a80e08e0
+  reviewed_sha256: 40fa72f1776f9bd9276a190167030cd60de5362bef420f6342aff5d61f29b292
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -11484,7 +11484,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 7acc78afcb2f0211c01fa9322be76dbeb41a2fe86322ea8273417b2b7806e74b
+  reviewed_sha256: 12347e53b6bd11d535e6298d3459f0ce5e0a96aa3e7e40a4642fae05a00cf88e
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -17386,7 +17386,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 3f76fcedfbd849fa316cf46f9f8840944a4eafff59f3d7a18ca0b9c276afb1c7
+  reviewed_sha256: 2695cd921abbc61cf8246106de8daeb65683a22d61476ccbbf7bb052ff81d8f0
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -29511,7 +29511,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: f309a6cf88c22037c07dfc9a36497bf81240a774fb28a135e5907417ae379582
+  reviewed_sha256: 64f327e26e4a03bc40c7e523ce924dc6fc69c67a6b5d86712a8ce1c3ab8e9a58
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -60065,6 +60065,172 @@ files:
     review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
       against revision 5.
   reviewed_sha256: 44e458cefd4057851ac01ec663323f8bae7ac48dd066634e6c7402610c9b48ff
+- path: capsuleer-schemas/examples/invalid/test-recording-clock-backwards.json
+  role: test
+  mode: manifest
+  reason: JSON fixture refusing a backwards recorded clock; JSON has no native comments.
+  references:
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  reviewed_sha256: 813dd3fbb9ae7af94b16fc799a0351d7acaa53540c286534ea602efc70227f45
+- path: capsuleer-schemas/examples/invalid/test-recording-event-before-start.json
+  role: test
+  mode: manifest
+  reason: JSON fixture refusing a recorded event before the run start; JSON has no native comments.
+  references:
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  reviewed_sha256: 9519da8220ab57938ec5ac54170cd98b01c5e0f2a747f483445b966c768afa1b
+- path: capsuleer-schemas/examples/invalid/test-recording-payload-type.json
+  role: test
+  mode: manifest
+  reason: JSON fixture refusing a recording payload that mismatches the event catalogue; JSON has no native
+    comments.
+  references:
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  reviewed_sha256: aae3904c92840787c01d75451df2b77736ec0ac2d52c6bb4b6ca8c8ac8c1054f
+- path: capsuleer-schemas/examples/invalid/test-recording-time-out-of-range.json
+  role: test
+  mode: manifest
+  reason: JSON fixture refusing a recorded time past the safe integer range; JSON has no native comments.
+  references:
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  reviewed_sha256: f32c7c8f722b607663bc33ccfb4a3081c963263f64948a1ed818682381887fe7
+- path: capsuleer-schemas/examples/invalid/test-recording-uncatalogued-event.json
+  role: test
+  mode: manifest
+  reason: JSON fixture refusing an uncatalogued recorded event; JSON has no native comments.
+  references:
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  reviewed_sha256: 4df55cc053e5e2fb7ab2d37cfece3c03fe7761cc3889fd5a29bcd0b1a62cac75
 - path: capsuleer-schemas/examples/invalid/test-signal-input-value.json
   role: test
   mode: manifest
@@ -64352,7 +64518,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 8ecec948b5d0d2f3859b5db167b2f035eb865ee5605f805fecd5d5007d66c7f2
+  reviewed_sha256: 1a3a240350c16c8e445412e4a4889218795b2c821c1579402624bcd83bf9acbb
 - path: capsuleer-schemas/examples/valid/secret-setting-value.json
   role: test
   mode: manifest
@@ -69121,7 +69287,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 04d1546375b011aa13e0233baa5ae181dabefa29eb6a0db97b47a2edf085f698
+  reviewed_sha256: a2461db406a14fab3886340d36d919e3b77c8c18274df0e612a5ba910e95f6f1
 - path: capsuleer-schemas/schemas/text.schema.json
   role: support
   mode: manifest
@@ -69736,7 +69902,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: ac43db62792e06bc95b345fd61652e03fd7309e980a83ad8365339db1fd2298b
+  reviewed_sha256: 2e3d5c0bd635420b7017214559b1f82be31f1d1ccae8115efd4c6fc7ae79f38d
 - path: changelog.yaml
   role: support
   mode: inline
@@ -70752,7 +70918,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental acceptance units.
-  reviewed_sha256: 0711066aafbd07b735e4c2e00de6a6a2cadf25c4ff2e8cc1307f5b1bd99dbd9d
+  reviewed_sha256: bca971990db4455324cfe4c2434c8d1583563fa394f729bd4315a77a691a60f9
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -71781,7 +71947,7 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
-  reviewed_sha256: a6d9346d4d700904776e675eb5bbc13b1491662db8d14936e91cb3a4c5de1a45
+  reviewed_sha256: 645ccae226161bff5dceaa461f68803d568baed0cf4c8cf9e5354c250a9ae068
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
@@ -72723,7 +72889,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: cd8eeac3b14a753900dad0206cb727830b062857d0814d01b40c5a5626d32921
+  reviewed_sha256: a849ac191907a75b529550ffaf3dfc217e4a4d7eca5098d57300b14c86b57bcf
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -73240,7 +73406,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: bfa3f561aeba75c67e5d1ea3394c66b337c588f363977001c7a4f5b679dbc0c9
+  reviewed_sha256: 476df49d0ea2aa0427631bb52a36cd627b80e5998bc0212edf1242060f36873d
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -73746,7 +73912,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: fd5b38d63d7d8fb1a665b862eea34c8182c7239498d972d2785152aa6a25b006
+  reviewed_sha256: dc2e805e09597f53a87e5041ad7bf7b003114203cff7e5ee835fdeeef045f88b
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -74766,7 +74932,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  reviewed_sha256: c1ff35fc32f73467b3f7554f6d23568fca71cf7eabb30edc53b6a97e52523be4
+  reviewed_sha256: 257eda2aab531da79bc414b125c9ebc2bdee2fd10d1e40d29ef49155c72a17c7
 - path: capsuleer-schemas/test-recordings.test.mjs
   role: test
   mode: inline
@@ -74889,7 +75055,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  reviewed_sha256: 2cb5938dc0e9c69a2c1cac7bc8310f4ef5c3ffdb8dfee4b856f2ee9238d65a3f
+  reviewed_sha256: 424e172b834db3d102ccb551fd9f4d49280c144a5e39335a56ef45216a483d5b
 - path: crates/capsule-runtime/tests/test_recordings.rs
   role: test
   mode: inline
@@ -75473,7 +75639,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 8cc4cb591c1f9abc3f1a36a472b01d95e6b2283eae637fedf44d4ba88010cfea
+  reviewed_sha256: a01857166e3eb4b96af17cf52ccb57ae4ad1dccd194fb5d665858a5d32daf9fc
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -77356,7 +77522,7 @@ files:
     review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
       every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
       dispatch.
-  reviewed_sha256: 87c53b0ad88aa32718051e367b3d310945ace6bec8bea3c5f8cc8cd77cdf8061
+  reviewed_sha256: 2d28ac969155138617769dbdbcaf80eb1accbd8746414e52f56edfb71f76f7ba
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
@@ -78544,7 +78710,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: a6e3517bac26767a4d69b7a9ff6be39a2558d8cdf46777b50cf5bd4232987972
+  reviewed_sha256: e53a235493b2c986f5c1c4d7586997c7c25b9a77c92cb89407b75b56c8e05af4
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -78885,7 +79051,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 88deea6351beb20d638b5bee5dacabbde0eb4cc2255498c02496850d7b7d63db
+  reviewed_sha256: 5cf2bdcfb98aa66057b71e859c9d1712411282e8cf6c5efc123250e0ac38abaf
 - path: decisions.yaml
   role: support
   mode: inline

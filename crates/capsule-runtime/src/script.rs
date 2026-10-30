@@ -809,7 +809,21 @@ impl Session<'_> {
         let needs_approval = c.op["needs_approval"] == true || *approval || handler == "request";
         if self.test.is_some() {
             let result = match self.test_response(id) {
-                Ok(reply) => self.complete_effect(f,id,reply.result(),w),
+                Ok(reply) => {
+                    let at = reply.at.filter(|_| w.now.is_some());
+                    if let Some(at) = at {
+                        let deadline = w.now.unwrap() + limit;
+                        w.advance(Some(at.min(deadline + 1)));
+                        if at > deadline {
+                            if let Some(budget) = &mut self.bytes {
+                                for port in ports.keys() { budget.slots.remove(&format!("{}{request}#{port}",f.path)); }
+                            }
+                            w.expired()?;
+                            return Err(fail("timeout", format!("{id}: effect completed after its recorded deadline")));
+                        }
+                    }
+                    self.complete_effect(f,id,reply.result(),w)
+                },
                 Err((code,reason)) => Err(fail(&code,reason)),
             };
             if let Some(budget) = &mut self.bytes {

@@ -22,6 +22,7 @@ fn issue(
         "X_TEST_TRIGGER" => "Name a trigger directly owned by the target script; programs cannot fire script triggers.",
         "X_TEST_EXPECTATION" => "Declare at least one output, exit, error or program verdict expectation.",
         "X_TEST_STUB_RESULT" => "Make the expected exit and error match the effect's declared stub response.",
+        "X_TEST_RECORDING" => "Record catalogued events with the right payload, and keep every recorded time at or after the run's start and in order.",
         "X_TRACE_OLD_SHAPE" => "Redact the changed port value or both outcome fields, or rewrite the trace against the current snapshot.",
         "X_TRACE_LOG" => "Record the level and message key declared by the step's log operation.",
         "X_TRACE_OP" => "Record the step's effective operation from the loaded snapshot.",
@@ -91,7 +92,14 @@ fn result(
     }
     // Error-code lookup is already performed by resolve on every sound result.
 }
-pub(super) fn test(w: &World, ports: &types::Ports, c: &Value, path: &str, errors: &mut Vec<Diagnostic>) {
+pub(super) fn test(
+    w: &World,
+    schemas: &Schemas,
+    ports: &types::Ports,
+    c: &Value,
+    path: &str,
+    errors: &mut Vec<Diagnostic>,
+) {
     let id = s(&c["id"]);
     let t = &c["test"];
     let root = s(&t["target"]["capsule"]);
@@ -100,6 +108,35 @@ pub(super) fn test(w: &World, ports: &types::Ports, c: &Value, path: &str, error
     };
     let nodes = w.component_nodes(root);
     let mut bindings = BTreeSet::new();
+    if let Some(recording) = t.get("recording") {
+        let recording_path = format!("{path}.recording");
+        let mut last = recording["at"].as_i64().unwrap_or(0);
+        for (i, reading) in list(&recording["clock"]).iter().enumerate() {
+            let at = reading.as_i64().unwrap_or(last);
+            if at < last {
+                issue(
+                    errors,
+                    "X_TEST_RECORDING",
+                    id,
+                    &format!("{recording_path}.clock[{i}]"),
+                    format!("clock readings must not go backwards: {at} is before {last}"),
+                );
+            }
+            last = at;
+        }
+        for (i, record) in list(&recording["events"]).iter().enumerate() {
+            let event_path = format!("{recording_path}.events[{i}]");
+            if record["at"].as_i64().is_some_and(|at| at < last.min(recording["at"].as_i64().unwrap_or(0))) {
+                issue(
+                    errors,
+                    "X_TEST_RECORDING",
+                    id,
+                    &format!("{event_path}.at"),
+                    format!("event time is before the start {}", recording["at"]),
+                );
+            }
+        }
+    }
     for (i, b) in list(&t["bindings"]).iter().enumerate() {
         let node = s(&b["capsule"]);
         let port = s(&b["port"]);
@@ -268,6 +305,28 @@ pub(super) fn test(w: &World, ports: &types::Ports, c: &Value, path: &str, error
                 &at,
                 "effect stub is declared twice",
             );
+        }
+        if let Some(recorded_at) = stub.get("at").filter(|at| !at.is_null()) {
+            let at_path = format!("{at}.at");
+            if t.get("recording").filter(|r| !r.is_null()).is_none() {
+                issue(
+                    errors,
+                    "X_TEST_RECORDING",
+                    id,
+                    &at_path,
+                    "a stub completion time requires the run recording",
+                );
+            } else if let Some(recording) = t.get("recording").and_then(|r| r["at"].as_i64()) {
+                if recorded_at.as_i64().is_some_and(|at| at < recording) {
+                    issue(
+                        errors,
+                        "X_TEST_RECORDING",
+                        id,
+                        &at_path,
+                        format!("stub completion {recorded_at} is before the start {recording}"),
+                    );
+                }
+            }
         }
         result(w, node, stub, id, &at, errors);
     }
@@ -438,7 +497,7 @@ pub(super) fn check<'a>(
 ) {
     for e in w.table("capsule").values() {
         if e.value["test"].is_object() {
-            test(w, ports, &e.value, &format!("{}.test", e.path), errors);
+            test(w, schemas, ports, &e.value, &format!("{}.test", e.path), errors);
         }
     }
     let mut values = BTreeMap::new();
@@ -537,14 +596,15 @@ mod tests {
     fn fixed_controls_expectations_and_effect_stubs() {
         let (w, ports) = world();
         let c = fixed();
+        let schemas = Schemas::default();
         let mut errors = vec![];
-        test(&w, &ports, &c, "test.test", &mut errors);
+        test(&w, &schemas, &ports, &c, "test.test", &mut errors);
         assert!(errors.is_empty(), "{errors:?}");
         let mut bad = c.clone();
         bad["test"]["bindings"] = json!([]);
         bad["test"]["triggers"] = json!([]);
         bad["test"]["effects"]["responses"] = json!([]);
-        test(&w, &ports, &bad, "test.test", &mut errors);
+        test(&w, &schemas, &ports, &bad, "test.test", &mut errors);
         for code in [
             "X_TEST_BINDING_MISSING",
             "X_TEST_TRIGGER",
@@ -568,14 +628,14 @@ mod tests {
             .unwrap()
             .push(c["test"]["effects"]["responses"][0].clone());
         errors.clear();
-        test(&w, &ports, &bad, "test.test", &mut errors);
+        test(&w, &schemas, &ports, &bad, "test.test", &mut errors);
         for code in ["X_TEST_DUPLICATE", "X_TEST_STUB_RESULT", "X_TEST_VERDICT"] {
             assert!(errors.iter().any(|e| e.code == code), "{code}");
         }
         let mut bad = c.clone();
         bad["test"]["expect"] = json!({});
         errors.clear();
-        test(&w, &ports, &bad, "test.test", &mut errors);
+        test(&w, &schemas, &ports, &bad, "test.test", &mut errors);
         assert!(errors.iter().any(|e| e.code == "X_TEST_EXPECTATION"));
         assert!(errors
             .iter()

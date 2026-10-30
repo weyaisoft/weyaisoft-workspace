@@ -185,6 +185,10 @@ export namespace test {
     bindings: Array<TestBindingsItem>;
     target: TestTarget;
     mode: TestMode;
+    /**
+     * The recording this test replays: the run's start, optional per-step clock readings and the events that arrived. Times are whole ms since 1970, no event is before the start, and clock readings never go backwards.
+     */
+    recording?: TestRecording;
     inputs: Record<string, unknown>;
     triggers: Array<TestTriggersItem>;
     expect: TestExpect;
@@ -212,6 +216,26 @@ export namespace test {
   }
 
   export type TestMode = "isolated";
+
+  /**
+   * The recording this test replays: the run's start, optional per-step clock readings and the events that arrived. Times are whole ms since 1970, no event is before the start, and clock readings never go backwards.
+   */
+  export interface TestRecording {
+    at: Timestamp;
+    clock?: Array<Timestamp>;
+    events: Array<TestRecordingEventsItem>;
+  }
+
+  /**
+   * Whole milliseconds since 1970, within JavaScript's safe integer range.
+   */
+  export type Timestamp = number;
+
+  export interface TestRecordingEventsItem {
+    event: value_types.DottedId;
+    at: Timestamp;
+    payload: Record<string, unknown>;
+  }
 
   export interface TestTriggersItem {
     capsule: value_types.DottedId;
@@ -246,6 +270,7 @@ export namespace test {
 
   export interface TestEffectsResponsesItem {
     capsule: value_types.DottedId;
+    at?: Timestamp;
     outputs: Record<string, unknown>;
     exit: value_types.Token | null;
     error_code: value_types.Token | null;
