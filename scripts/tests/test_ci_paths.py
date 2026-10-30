@@ -282,6 +282,11 @@ class CasImageStepTests(unittest.TestCase):
 
 
 class CasImagePathTests(unittest.TestCase):
+    def test_generated_images_select_compiled_checks(self):
+        for path in ("app/cas-image.json", "app/demo-image.json"):
+            with self.subTest(path=path):
+                self.assertTrue(ci_paths.needs_compiled_checks([path]))
+
     def test_changes_that_can_stale_the_cas_image_select_the_step(self):
         # Done 2: the CAS step runs under compiled, so these must select it. Already true today (ci_paths.py:24-27);
         # kept as a guard so a narrower filter can't skip the CAS check.
