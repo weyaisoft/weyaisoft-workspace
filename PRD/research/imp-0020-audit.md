@@ -233,12 +233,13 @@ Most important first; each line is one gap and the planning ID it belongs to.
 2. No app map: no map, search, locate, restore, zoom, wire stubs or breadcrumb (TST-0019).
 3. Help can't be opened from every capsule's menu, because menus aren't drawn (IMP-0020, REQ-0034, TST-0018).
 4. Capsule lifecycles are missing: protected, transient, hidden-running, and restore from the map (TST-0013).
-5. Folds and confirmation preferences aren't kept per person, because the app doesn't read the store (TST-0013, REQ-0029).
-6. Product behaviour depends on the capsule key keymaps.default (`app/src/keys.ts:176`) (TST-0013).
-7. No host effect permissions, approval or approval expiry (TST-0026, REQ-0041).
-8. Runtime traces and secret redaction in traces and logs are later work (TST-0026).
-9. Text keys aren't exhaustive: Help/Intent labels are literals (`app/src/help.tsx:28`), and no check covers text origin inside capsules (TST-0018).
-10. The manual lacks headings for package types (acme.heatmap, reviewchecks.script_type, typed.rule), and no test changes the catalogue and checks the regenerated output (IMP-0020, TST-0018).
-11. No isolated tests for refusing an uncatalogued effect or emit (TST-0026).
-12. No command checks that every CAS-image script has a passing test capsule (TST-0026).
-13. No release-build run of every linked acceptance test and no recorded user acceptance (TST-0021).
+5. CAS capsules don't demonstrate the forms: the eight display forms are shown only on fixture capsules (`app/src/fixtures/forms.ts:3`, `app/src/forms.test.tsx:34`), and no authored CAS capsule shows the pop-out/floating lifecycle (TST-0013, REQ-0029).
+6. Folds and confirmation preferences aren't kept per person, because the app doesn't read the store (TST-0013, REQ-0029).
+7. Product behaviour depends on the capsule key keymaps.default (`app/src/keys.ts:176`) (TST-0013).
+8. No host effect permissions, approval or approval expiry (TST-0026, REQ-0041).
+9. Runtime traces and secret redaction in traces and logs are later work (TST-0026).
+10. Text keys aren't exhaustive: Help/Intent labels are literals (`app/src/help.tsx:28`), and no check covers text origin inside capsules (TST-0018).
+11. The manual lacks headings for package types (acme.heatmap, reviewchecks.script_type, typed.rule), and no test changes the catalogue and checks the regenerated output (IMP-0020, TST-0018).
+12. No isolated tests for refusing an uncatalogued effect or emit, and package effect actions are still refused at run time (`crates/capsule-runtime/src/lib.rs:64`) (TST-0026).
+13. No command checks that every CAS-image script has a passing test capsule (TST-0026).
+14. No release-build run of every linked acceptance test and no recorded user acceptance (TST-0021).

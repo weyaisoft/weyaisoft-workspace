@@ -9940,7 +9940,7 @@ files:
     reviewed_revision: 5
     review_note: Audited each acceptance clause against source and observed checks; gaps keep the item
       accepted.
-  reviewed_sha256: 0bd1efd36e96662243203c5b3e8787c8c52b55b2562376700902f2ef93ed5ba1
+  reviewed_sha256: bcefd2aa6b6adce29bfb473f124a746990ff35b811ad325c3909bd86bc9614bd
 - path: PRD/research/imp-0014-audit.md
   role: support
   mode: inline
