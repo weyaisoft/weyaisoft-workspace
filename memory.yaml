@@ -84,7 +84,7 @@ interchat:
   claude_seats: Claude seats run hosted on linux-host with a sandboxed shell and run their own checks (cap-dev-2 since workers revision 203; cap-qa likewise).
   merge_suite: D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f (runs in the main checkout on ticket merge; needs that venv, see PRD/README.md).
   seat_network: Since 2026-10-30 01:00 GMT, at owner's request, seats have network access (InterChat Lobby 6282, 6288) - Codex seats in implement and check turns, Claude seats WebFetch and WebSearch, hosted sandboxes allow every domain. Seats can fetch pinned dependencies themselves. Host access (Fork servers, linux-host bookings, live probes) stays the lead's. InterChat ticket 2078 adds a logged broker for pinned packages and read-only PR status.
-  ticket_pause: owner paused new tickets on 2026-10-30 at 05:49 GMT, until further notice. Tickets already open keep going; nothing new is opened while this stands. Record here when he lifts it. github-review is parked (2026-10-30, after 1255 merged as a229aba) so the Codex filer offers nothing to seats; activate it when the pause lifts (InterChat, Lobby 6629).
+  ticket_pause: owner paused new tickets on 2026-10-30 at 05:49 GMT and lifted the pause the same afternoon, after PR 196 merged. github-review was reactivated then (it had been parked so the Codex filer offered nothing to seats).
   gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-27, booking released at 02:49 GMT). Nothing else books a card.
 context:
   - id: method_source
@@ -181,8 +181,8 @@ active_tasks:
     evidence:
       - 2026-10-30 - analysis of 248 failed stages in PRD/research/agent-failure-analysis-2026-10-30.md (with its .csv); skill changes on branch skills/failure-pattern-fixes (39ad3f3), carried into rules/alignment-2026-10-30.
       - 2026-10-30 - the skill changes merged with the rules alignment in PR 195 (c96d14e) before their replay, which waits on InterChat #2301; that ordering breaks ab_one_pair_first, so the replay decides whether they stay.
-    blockers:
-      - InterChat #2301 (ticket replay command) going live.
+      - 2026-10-30 afternoon - InterChat's replay tool (their ticket 2301) merged; the lead started the replay of 1211 round 1 on cap-dev-2 from 0c8c23f (branch experiment/1211-1-1). Its result comes back as one mail.
+    blockers: []
   - id: runtime_followups_after_pause
     outcome: Two follow-ups from the overnight runtime tickets get tickets once new tickets resume.
     status: open
@@ -190,8 +190,8 @@ active_tasks:
     evidence:
       - A script loop charges each item again on top of its still-live list (crates/capsule-runtime/src/script.rs:673-679) while map, filter, reduce and group share the list's charge (lib.rs:1243); it errs safe but can refuse a run that fits (1156's review and QA).
       - The differential took 48.35 s best of two on linux-host at 1211's head, about 1.6 s under its 50 s budget (1211's QA); the lead's PC took 36.79 s.
-    blockers:
-      - owner's ticket pause.
+      - 2026-10-30 - the pause lifted; the loop charge is ticket 1266. The lead opened no ticket for the differential - its 50 s budget is timed on the lead's PC (decision differential_budget), where it took 36.79 s - and put that to owner.
+    blockers: []
   - id: housekeeping_cross_drive_quarantine
     outcome: scripts/housekeeping.py quarantines folders with deep paths (npm caches in temp/) without failing.
     status: open
