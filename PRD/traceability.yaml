@@ -15538,7 +15538,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 1158 - the key-scope test raises rename, since fold now folds the frame it targets.
-  reviewed_sha256: 2ded3830bfc38b256dbf8952ced02252ace9f6972397e47635240625005605c7
+  reviewed_sha256: b4f4fb6b98fe3c2beb277c3f65d4f9ca04b8327b2fb34f0e27b616d7998a8903
 - path: app/src/keys.ts
   role: implementation
   mode: inline
