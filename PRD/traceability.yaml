@@ -73125,7 +73125,9 @@ files:
     eviction identities, zero capacity, FIFO execution, resolved settings and recorded-clock replay. Ticket
     1150 adds recorded waits and host completions, bounded script calls, timeout defaults and system caps,
     with catch, finally and deterministic replay coverage. Round 2 accepts recorded package events named
-    by event-trigger refs, with alerts.alert as the regression.
+    by event-trigger refs, with alerts.alert as the regression. Ticket 1154 specifies compensation after
+    finally, reverse completed-effect order, compensation markers and ordered errors, caught-failure suppression,
+    cancellation, timeout eligibility, replay and callee snapshots.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73264,8 +73266,9 @@ files:
       refused triggers.
   - id: REQ-0038
     reviewed_revision: 2
-    review_note: Ticket 1150 implements and tests recorded wait, call and effect deadlines, compiler-compatible
-      defaults and system caps, coded recovery and replay.
+    review_note: Ticket 1154 adds failing compensation acceptance tests. The terminal failure is preserved;
+      ordered compensation errors are separate, remaining undos continue, and caught runs do not compensate.
+      Production code is unchanged.
   - id: REQ-0039
     reviewed_revision: 2
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -73288,8 +73291,9 @@ files:
       refused triggers.
   - id: IMP-0011
     reviewed_revision: 4
-    review_note: Ticket 1150 implements and tests recorded wait, call and effect deadlines, compiler-compatible
-      defaults and system caps, coded recovery and replay.
+    review_note: Ticket 1154 adds failing compensation acceptance tests. The terminal failure is preserved;
+      ordered compensation errors are separate, remaining undos continue, and caught runs do not compensate.
+      Production code is unchanged.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -73300,9 +73304,9 @@ files:
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   - id: TST-0023
     reviewed_revision: 5
-    review_note: Ticket 1146 catch and finally tests retained. Ticket 1150 keeps all twenty spec cases
-      unchanged and adds malformed recording, consumption, preemption, nested cleanup and type default
-      regressions.
+    review_note: Ticket 1154 adds failing compensation acceptance tests. The terminal failure is preserved;
+      ordered compensation errors are separate, remaining undos continue, and caught runs do not compensate.
+      Production code is unchanged.
   - id: BRN-0017
     reviewed_revision: 2
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
@@ -73324,7 +73328,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 695f76ceae1028434eaeb14e6630c944fd5eb037ef505edd574262b918cca235
+  reviewed_sha256: 6fc049f8e3ad0a1184e13861bc2ead917d2fcf92e9b9a1ebfd5f85c17b0f9f7b
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
