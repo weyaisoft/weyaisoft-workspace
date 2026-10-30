@@ -77,6 +77,13 @@ fn input(ty: &Json, value: &Json) -> Input {
     if ty["kind"] == "signal" && value == &json!({"signal":true}) { Input::Value(Runtime::Known(Value::Signal)) }
     else { Input::Json(value.clone()) }
 }
+/// What a run handed its host: its effect requests and raised events, as a report lists them. An isolated run answers
+/// both from stubs before they reach the run's lists, so a report that lists any shows a request escaped the stubs.
+fn dispatched(effects: &[crate::Effect], emits: &[crate::Emit]) -> (Vec<Json>, Vec<Json>) {
+    (effects.iter().map(|e| json!({"step":e.step,"action":e.action,"handler":e.handler,"ports":outputs(&e.ports),
+        "needs_approval":e.needs_approval,"compensation_of":e.compensation_of})).collect(),
+     emits.iter().map(|e| json!({"capsule":e.capsule,"event":e.event,"payload":outputs(&e.payload)})).collect())
+}
 fn refused(step: &str, reason: impl Into<String>) -> Json {
     json!({"status":"refused","refusal":{"step":step,"reason":reason.into()},"runs":[],"mismatches":[],"stubbed":[],"effects":[],"emits":[]})
 }
@@ -84,8 +91,9 @@ fn refused(step: &str, reason: impl Into<String>) -> Json {
 impl Session<'_> {
     /// Execute an image's test declaration in a fresh session. No caller inputs, stored setting layers, state,
     /// shared writes or queue enter or leave it. Reports use declared JSON values, with pass/fail/refused status,
-    /// named expected/actual mismatches, and ordered runs, step outcomes and consumed stubs. Host request lists
-    /// are empty: reached effects and emits are intercepted before their dispatch boundary.
+    /// named expected/actual mismatches, and ordered runs, step outcomes and consumed stubs. Its effects and emits
+    /// are what every run actually handed its host; stubs answer reached effects and emits before that boundary, so
+    /// both stay empty unless a request escapes them.
     pub fn run_test(&mut self, test_capsule: &str) -> Json {
         let image = self.image;
         let declaration = &image.json["capsules"][test_capsule]["declaration"]["test"];
@@ -131,6 +139,7 @@ impl Session<'_> {
         isolated.test = Some(Box::new(test));
         let mut runs = vec![];
         let mut completed = vec![];
+        let (mut effects, mut emits) = (vec![], vec![]);
         let count = if script { triggers.len() } else { 1 };
         for index in 0..count {
             let first_outcome = isolated.test.as_ref().unwrap().outcomes.len();
@@ -147,11 +156,15 @@ impl Session<'_> {
                     }
                 }
                 isolated.run(target,trigger,&supplied).map(|run| {
+                    let (requests,events) = dispatched(&run.effects,&run.emits);
+                    effects.extend(requests);
+                    emits.extend(events);
                     runs.push(json!({"trigger":trigger,"steps":run.steps,"outputs":outputs(&run.outputs)}));
                     (run.outputs,None,run.failure)
                 })
             } else {
                 isolated.evaluate(target,&inputs).map(|run| {
+                    emits.extend(dispatched(&[],&run.emits).1);
                     runs.push(json!({"trigger":null,"steps":[],"outputs":outputs(&run.outputs)}));
                     (run.outputs,run.verdict,run.failure)
                 })
@@ -176,7 +189,7 @@ impl Session<'_> {
             test.compare_exits(&declaration["expect"]);
         }
         let status = if !test.mismatches.is_empty() { "fail" } else if test.refusal.is_some() { "refused" } else { "pass" };
-        json!({"status":status,"refusal":test.refusal,"mismatches":test.mismatches,"runs":runs,"stubbed":test.stubbed,"effects":[],"emits":[]})
+        json!({"status":status,"refusal":test.refusal,"mismatches":test.mismatches,"runs":runs,"stubbed":test.stubbed,"effects":effects,"emits":emits})
     }
 
     pub(crate) fn test_refuse(&mut self, id: &str, reason: &str) {
@@ -198,5 +211,36 @@ impl Session<'_> {
         };
         test.stubbed.push(id.into());
         Ok(reply)
+    }
+}
+
+#[cfg(test)]
+mod dispatch_tests {
+    use super::*;
+
+    /// A report's effects and emits are measured from the runs (review finding task-1295-finding-1), not written as
+    /// empty lists: the same script's requests are listed when it runs for a host, and none escape its stubs in a test.
+    #[test]
+    fn reports_list_what_runs_hand_their_host() {
+        let bytes = capsule_compiler::emit(&capsule_compiler::Options::default()).unwrap();
+        let image = crate::Image::load(&bytes).unwrap();
+        let (script, trigger, tell) = ("alerts.on_alert", "alerts.on_alert.start", "alerts.on_alert.tell");
+        let inputs = Inputs::new().at(1_793_059_200_000).json(trigger, "who", json!(["ann", "bob"]))
+            .json(tell, "message", json!("notice.alert")).json("alerts.count", "value", json!("10"));
+        let run = Session::new(&image, "en-GB").run(script, trigger, &inputs).unwrap();
+        assert_eq!(run.failure, None);
+        let (effects, _) = dispatched(&run.effects, &run.emits);
+        assert_eq!(effects.iter().map(|e| (e["step"].clone(), e["action"].clone(), e["ports"]["to"].clone())).collect::<Vec<_>>(),
+            ["ann", "bob"].map(|who| (json!(tell), json!("notify"), json!(who))));
+        let emit = crate::Emit { capsule: "qa.raise".into(), event: "lifetimes.finished".into(),
+            payload: Outs::from([("value".into(), Runtime::Known(Value::Bool(true)))]) };
+        assert_eq!(dispatched(&[], &[emit]).1, [json!({"capsule":"qa.raise","event":"lifetimes.finished","payload":{"value":true}})]);
+
+        // A corpus test that reaches a notify effect answers it from its stub, so nothing reaches the report's lists.
+        let report = Session::new(&image, "en-GB").run_test("scriptchecks.case_9");
+        assert_eq!(report["status"], "pass", "{report}");
+        assert_eq!(report["stubbed"], json!(["typeops.callee.notice"]), "{report}");
+        assert_eq!(report["effects"], json!([]), "{report}");
+        assert_eq!(report["emits"], json!([]), "{report}");
     }
 }

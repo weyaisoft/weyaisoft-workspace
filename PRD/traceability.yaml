@@ -76678,7 +76678,8 @@ files:
   mode: inline
   reason: Ticket 1264 - isolated test-capsule execution, snapshot inputs, effect stubs and pass/fail/refused
     reports. Round 2 shares producer outcome formatting between the script and program evaluators; a successful
-    use reports its declared next exit.
+    use reports its declared next exit. Round 3 reports the effects and emits each isolated run actually
+    handed its host, measured rather than written as empty lists.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76845,7 +76846,7 @@ files:
     review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
       every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
       dispatch.
-  reviewed_sha256: db173ef766203af31e1f6714c5177d69d009ce4786c4fece54d2955cca4d09c6
+  reviewed_sha256: 87c53b0ad88aa32718051e367b3d310945ace6bec8bea3c5f8cc8cd77cdf8061
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
