@@ -11,7 +11,7 @@ use super::{acceptance, access, confidentiality, evolution, types, World};
 use crate::schema::Schemas;
 use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet};
-use crate::checkpoint::{Codec, Reader};
+use crate::checkpoint::{Codec, Reader, Sink};
 
 /// A world-wide check: every check of one capsule in a phase, or one stored value or trace document.
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -21,7 +21,7 @@ enum Unit {
     Trace(usize),
 }
 impl Codec for Unit {
-    fn encode(&self, out: &mut Vec<u8>) { match self {
+    fn encode(&self, out: &mut dyn Sink) { match self {
         Self::Capsule(id) => { 0u64.encode(out); id.encode(out); }
         Self::Value(i) => { 1u64.encode(out); i.encode(out); }
         Self::Trace(i) => { 2u64.encode(out); i.encode(out); }
@@ -35,7 +35,7 @@ impl Codec for Unit {
 #[derive(Clone, Default)]
 struct Readers(BTreeMap<String, Vec<Unit>>, BTreeMap<Unit, BTreeSet<String>>);
 impl Codec for Readers {
-    fn encode(&self, out: &mut Vec<u8>) { self.0.encode(out); }
+    fn encode(&self, out: &mut dyn Sink) { self.0.encode(out); }
     fn decode(input: &mut Reader<'_>) -> Result<Self, String> {
         let readers: BTreeMap<String, Vec<Unit>> = Codec::decode(input)?;
         let mut units: BTreeMap<Unit, BTreeSet<String>> = BTreeMap::new();

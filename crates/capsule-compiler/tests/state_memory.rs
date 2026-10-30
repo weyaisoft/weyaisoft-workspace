@@ -6,24 +6,88 @@ use std::{alloc::{GlobalAlloc, Layout, System}, fs, io::Write, path::Path, proce
     sync::{Arc, atomic::{AtomicBool, AtomicUsize, Ordering}}, time::{Duration, Instant}};
 
 struct Allocator;
+// Ticket 1142: observe this test thread only; fixture construction and other tests are excluded.
+thread_local! { static LARGEST: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) }; }
+fn observe_allocation(n: usize) {
+    let _ = LARGEST.try_with(|largest| {
+        if let Some(before) = largest.get() { largest.set(Some(before.max(n))); }
+    });
+}
 static LIVE: AtomicUsize = AtomicUsize::new(0);
 static PEAK: AtomicUsize = AtomicUsize::new(0);
 fn added(n: usize) { let live = LIVE.fetch_add(n, Ordering::Relaxed) + n; PEAK.fetch_max(live, Ordering::Relaxed); }
 unsafe impl GlobalAlloc for Allocator {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
-        let p = System.alloc(layout); if !p.is_null() { added(layout.size()); } p
+        let p = System.alloc(layout); if !p.is_null() { observe_allocation(layout.size()); added(layout.size()); } p
     }
     unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
-        let p = System.alloc_zeroed(layout); if !p.is_null() { added(layout.size()); } p
+        let p = System.alloc_zeroed(layout); if !p.is_null() { observe_allocation(layout.size()); added(layout.size()); } p
     }
     unsafe fn dealloc(&self, p: *mut u8, layout: Layout) { LIVE.fetch_sub(layout.size(), Ordering::Relaxed); System.dealloc(p, layout); }
     unsafe fn realloc(&self, p: *mut u8, layout: Layout, n: usize) -> *mut u8 {
         let next = System.realloc(p, layout, n);
-        if !next.is_null() { LIVE.fetch_sub(layout.size(), Ordering::Relaxed); added(n); } next
+        if !next.is_null() { observe_allocation(n); LIVE.fetch_sub(layout.size(), Ordering::Relaxed); added(n); } next
     }
 }
 #[global_allocator]
 static ALLOCATOR: Allocator = Allocator;
+
+const TEXT_BYTES: usize = 4096 * 1024;
+fn compressible_session() -> Session {
+    let entries: serde_json::Map<String, Value> = (0..4096)
+        .map(|i| (format!("checkpoint.streaming.e{i}"), json!("x".repeat(1024)))).collect();
+    let text = json!({"schema":"capsuleer/text@1","locale":"en-GB","entries":entries}).to_string();
+    let mut session = Session::new(&Options::default());
+    assert!(session.check_documents(&[], 0).accepted());
+    let checked = session.load_documents(&[("streaming-text.json", &text)], 0);
+    assert!(checked.accepted(), "{}", report(checked));
+    // Populate the compiler/environment fingerprint cache before measuring the codec.
+    session.state_binding(0);
+    session
+}
+fn largest_allocation<T>(operation: impl FnOnce() -> T) -> (T, usize) {
+    LARGEST.with(|largest| largest.set(Some(0)));
+    let result = operation();
+    let largest = LARGEST.with(|largest| largest.replace(None).unwrap());
+    (result, largest)
+}
+
+/// Done 1-2: raw v1 fails the size assertion. Repetitive text must compress, round-trip and re-encode identically.
+#[test]
+fn checked_state_is_compressed_and_round_trips_deterministically() {
+    let session = compressible_session();
+    let bytes = session.save_state(0).unwrap();
+    assert!(bytes.len() < TEXT_BYTES / 2,
+        "checkpoint contains {} bytes for {TEXT_BYTES} bytes of repetitive text; compressed state required", bytes.len());
+    assert!(!bytes.starts_with(b"CAPSTATE\x01"), "compressed state needs a new format version");
+    let restored = Session::restore_state(&bytes, &session.state_binding(0)).unwrap();
+    assert_eq!(restored.world_documents(), session.world_documents());
+    assert_eq!(restored.save_state(0).unwrap(), bytes);
+}
+
+/// Done 1: compress-after-encode still fails even if its final saved bytes are small.
+#[test]
+fn saving_checked_state_never_allocates_a_raw_state_sized_buffer() {
+    let session = compressible_session();
+    let (bytes, largest) = largest_allocation(|| session.save_state(0).unwrap());
+    assert!(largest < TEXT_BYTES / 2,
+        "save requested a {largest}-byte buffer for {TEXT_BYTES} bytes of small text entries; encode into the deflate sink");
+    assert!(bytes.len() < TEXT_BYTES / 2, "the retained checkpoint must also be compressed");
+}
+
+/// Done 1: inflate-to-Vec-then-decode fails; individual text values are only 1024 bytes.
+#[test]
+fn restoring_checked_state_never_allocates_a_raw_state_sized_buffer() {
+    let session = compressible_session();
+    let binding = session.state_binding(0);
+    let bytes = session.save_state(0).unwrap();
+    let expected = session.world_documents();
+    drop(session);
+    let (restored, largest) = largest_allocation(|| Session::restore_state(&bytes, &binding).unwrap());
+    assert!(largest < TEXT_BYTES / 2,
+        "restore requested a {largest}-byte buffer for {TEXT_BYTES} bytes of small text entries; decode from the inflate stream");
+    assert_eq!(restored.world_documents(), expected);
+}
 
 #[cfg(windows)]
 fn resident_bytes() -> usize {
@@ -93,7 +157,8 @@ fn state_phase_timings() {
     let expected = report(original.check_full_documents(&[("change-ten", &change)], 0));
     assert_eq!(expected["accepted"], true, "{expected}");
     let binding = original.state_binding(0);
-    let bytes = original.save_state(0).unwrap();
+    let bytes = measured(size, run, "save", || original.save_state(0).unwrap());
+    println!("state-size\t{}", json!({"capsules":size,"run":run,"compressed_state_bytes":bytes.len()}));
     fs::write(directory.join("state.bin"), &bytes).unwrap();
     drop(original);
     let mut restored = measured(size, run, "restore", || Session::restore_state(&bytes, &binding).unwrap());

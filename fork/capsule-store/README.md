@@ -1,7 +1,7 @@
 <!-- trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 ARC-0014 IMP-0010 -->
 # Capsule-store spike S4
 
-This module tests the compiler inside the capsule store's write transaction. The host probe defaults to Fork build 96.
+This module tests the compiler inside the capsule store's write transaction. The host probe defaults to Fork build 97.
 It stores capsule declarations and locale text, with source-document templates/order and world metadata.
 Schemas are embedded at build time. Scoped setting values, overrides, personal state, image emission and
 production caller authorization belong to later store work.
@@ -111,7 +111,7 @@ It also measures a refused final batch, checks its report against a full load an
 and checkpoint bytes. That rare full-prefix fallback has no five-second target; calls over 60 seconds are
 flagged in the record. `--load-refused-only` repeats just those refusal observations.
 Planning and independent full equivalence audits run outside the measured calls. The host probe accepts `--capsules N`
-for one world size and defaults to `E:/Fork/releases/v2.7.0-fabbus-build96-r1/bin/spacetimedb-cli.exe`
+for one world size and defaults to `E:/Fork/releases/v2.7.0-stopfast-build97-r1/bin/spacetimedb-cli.exe`
 with `--memory-limit-gib 2`. Native timings and heap peaks do not establish Fork fuel or linear-memory use.
 `--warm-accepted-only` runs just the three 50,000-capsule warm accepted calls required after a write-path
 repair. It records `warm_accepted_complete: true` and `native_complete: false`; this limited result is not
@@ -151,14 +151,14 @@ Every verified observation is saved before another call starts; a failure stops 
 
 ## Lead-only local Fork probe
 
-The seat does not run this step. Use the existing local build-96 standalone through its normal operator workflow.
+The seat does not run this step. Use the existing local build-97 standalone through its normal operator workflow.
 From the repository root, with an unused prefix:
 
 ```powershell
 & D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B fork/capsule-store/run-fork.py fork/capsule-store/results-load-reproduction.json --capsules 50000 --server http://127.0.0.1:3299 --prefix capsuleer-s4-check --config-path temp/s4-login/cli.toml
 ```
 
-The CLI defaults to `E:/Fork/releases/v2.7.0-fabbus-build96-r1/bin/spacetimedb-cli.exe`;
+The CLI defaults to `E:/Fork/releases/v2.7.0-stopfast-build97-r1/bin/spacetimedb-cli.exe`;
 `--cli` selects another executable.
 The required `--config-path` must contain a login token issued by the selected standalone. Prepare a separate
 CLI configuration for that server through its normal login workflow. The script uses a disposable copy for every
