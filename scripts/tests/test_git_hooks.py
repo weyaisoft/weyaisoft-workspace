@@ -270,7 +270,6 @@ class RepoTests(unittest.TestCase):
         self.assertEqual(checks, [
             [sys.executable, "-B", "scripts/validate_traceability.py", "--base", "origin/main"],
             [sys.executable, "-B", "scripts/failure_log.py"],
-            [sys.executable, "-B", "-m", "unittest", "discover", "-s", "scripts/tests", "-f"],
             [sys.executable, "-B", "scripts/cas_pipeline.py"],
         ])
 
