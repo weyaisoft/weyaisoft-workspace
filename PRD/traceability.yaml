@@ -75870,7 +75870,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: c1c7cdb2ff9fa1e0e4cd51415306533bffd3ad210e5443adc6b222809cea3718
+  reviewed_sha256: 47f60c7e0bb7ce50f1f0ba8223eb577dd826f808bd47519ed1502d556053e15a
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -77615,7 +77615,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: f14fef8d4e73f6ec46cf7a72e74bde9020e3a63f26d2617f45637086c027b24e
+  reviewed_sha256: a7cd4f0f5cbadae47eb9d5c10e719794412e5bac0ade3f5c1f1f0f8eee9b5127
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline
@@ -77703,7 +77703,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 lead-only build-94 probe, preserved databases and appended timer and
       memory evidence.
-  reviewed_sha256: 8f9951861a3dce218f4972e73aa2f4f3b3705aafaefb5cb83ad0d1ca3ba649e9
+  reviewed_sha256: 4af7bd924c02e0ac3643c70a863ff4a5bcb709a525087b36a5c8574db3012330
 - path: fork/capsule-store/src/lib.rs
   role: implementation
   mode: inline
@@ -78271,7 +78271,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
-  reviewed_sha256: 2cd0b4b5f01040d595dcab94c818b6e0f59e4fffa10999ff8a418c6e288fbae5
+  reviewed_sha256: c42187831e834426c803aa207c4c6794ba38c1e05effa4338d4c1b2e99e30243
 - path: fork/vendor
   role: support
   mode: vendored

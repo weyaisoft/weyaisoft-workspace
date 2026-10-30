@@ -598,7 +598,8 @@ fn measure_load_calls() {
         if !refused { println!("S4_LOAD\t{row}"); std::io::stdout().flush().unwrap(); }
         result.unwrap();
         assert!(seconds < 5.0,"load call {sequence} took {seconds}s, exceeding the 5s native target");
-        assert!(peak < 1_992_294_400,"load call {sequence} peaked at {peak} live heap bytes, exceeding the 1900 MiB target");
+        // The peak is an observation, not a target (lead, ticket 1142): it counts this process's tables and input
+        // batches, which the Fork keeps in the host, outside the module's 2 GiB.
     }
     if refused {
         let mut bad = serde_json::from_str::<Value>(embedded::BASELINE.iter()

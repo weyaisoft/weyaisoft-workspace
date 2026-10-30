@@ -726,16 +726,32 @@ Results against the targets:
 - **Slowest accepted call below the cap:** 2.884 s at sequence 9, best of two 2.868141 s. The raw-format run took
   3.7696145 s there. Sequences 10-13 couldn't be judged on this host. The 5 s target still needs a quiet-host run
   without a 2 GiB container.
-- **Peak live heap:** under the 1,900 MiB (1,992,294,400-byte) target up to sequence 10. It is over from sequence 11.
-  At 50,000 capsules the peak is 2,371,071,421 bytes (2,261 MiB), 702,360,601 bytes below the raw format's
-  3,073,432,022, but 378,777,021 bytes over the target.
+- **Peak live heap (an observation, not a target):** at 50,000 capsules it is 2,371,071,421 bytes (2,261 MiB),
+  702,360,601 bytes below the raw format's 3,073,432,022. The lead withdrew the native 1,900 MiB target: this peak
+  counts the harness's tables and input batches in the same process, which the Fork keeps in the host, outside the
+  module's 2 GiB. `measure_load_calls` now records the peak and asserts only the 5 s call time. The live probe
+  below settles memory.
 
-What remains is the session, not the saved state. The scratch run measured live heap between calls. After the last
-call the process holds 1,865,766,677 bytes: the checked session, the store's tables and the harness's input batches.
-That is already 1,779 MiB. The last call's peak is about 505 MB above it. A save on the loaded session, including
-its 33.7 MB result, peaks 149,949,706 bytes above it; the rest is the load check and advance. Getting under 1,900 MiB at 50,000 needs
-smaller session or check memory, which this ticket leaves out of scope. Linear memory in the Fork doesn't shrink, so
-the live probe on build 96 may still trap near the end of a 50,000-capsule load.
+The scratch run also measured live heap between calls. After the last call the process holds 1,865,766,677 bytes:
+the checked session, the store's tables and the harness's input batches. The last call's peak is about 505 MB above
+that. A save on the loaded session, including its 33.7 MB result, peaks 149,949,706 bytes above it; the rest is the
+load check and advance.
+
+### Live probe on Fork build 97 (lead)
+
+The lead's observations, quoted here; the raw file is the lead's `temp/fork-probe-97/results-1142-b97-50000.json`.
+Code: `fef596d` (this ticket's saved work). Fork build 97 (CLI commit `98be9c8e1`), a fresh standalone on
+127.0.0.1:3297 at 2 GiB per instance, `run-fork.py --capsules 50000`, three runs, 2026-10-30 03:39-03:45 GMT.
+
+- Every load call returned HTTP 200, and all three databases sealed (sequence 13, finish true). Build 96 had trapped
+  at batch 10 with `rust_oom` on the raw format.
+- Peak linear memory: 1,707,540,480 bytes in every run.
+- Slowest load call inside the Fork: 8,397,969 µs (run 2, batch 12). The slowest call per run was 8.40 s, 8.40 s
+  and 7.42 s. These are in-Fork times; the native 5 s target applies to the native harness.
+- After the load: an accepted change set took 0.137-0.167 s in total, a refused one 1.655-1.808 s.
+- Module: 4,328,292 bytes, SHA-256 `99164d57…` (as quoted).
+
+`run-fork.py` now defaults to build 97's CLI, `E:/Fork/releases/v2.7.0-stopfast-build97-r1/bin/spacetimedb-cli.exe`.
 
 ### Cost of compression
 
