@@ -54,7 +54,7 @@ Three checks before it goes out. Each one cost a whole round on 2026-10-29 when 
   items, and an implement stage covers one behaviour. Split anything bigger before sending it. Ticket 1059's
   six-item audit ran out of time.
 
-Run `D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B scripts/ticket_check.py DRAFT.md` on every draft and fix its findings before `ticket add`.
+Run `D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B scripts/ticket_check.py temp/ticket-draft.md` on every draft saved under the ignored `temp/` directory and fix its findings before `ticket add`.
 
 If a `patterns.yaml` entry or a decision bears on the work, cite its `id` in the ticket: the stages see only the
 ticket, so that's how a recorded lesson reaches them. Keep one ticket to one reviewable change. Split anything a reviewer couldn't hold in their head. Add a requirement

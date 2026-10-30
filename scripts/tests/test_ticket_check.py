@@ -247,6 +247,20 @@ class CommandTests(unittest.TestCase):
         self.assertIn("Scope", result.stdout + result.stderr)
         self.assertNotIn("Traceback", result.stderr)
 
+    def test_ignored_draft_with_real_impact_reports_linked_item(self):
+        isolate_git_environment(self)
+        self.enterContext(patch.dict(os.environ, {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory",
+                                                  "GIT_CONFIG_VALUE_0": ROOT.as_posix()}))
+        with tempfile.TemporaryDirectory(dir=ROOT / "temp") as folder:
+            path = Path(folder) / "ticket-draft.md"
+            path.write_text(draft(planning="IMP-0011", done="Mark IMP-0012 implemented."), encoding="utf-8")
+            result = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/ticket_check.py"), str(path)],
+                                    capture_output=True, text=True, cwd=ROOT, creationflags=HIDDEN, timeout=120)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("linked:", result.stdout)
+        self.assertIn("IMP-0012", result.stdout)
+        self.assertNotIn("Impact check", result.stderr)
+
 
 class SkillTests(unittest.TestCase):
     def test_opening_a_ticket_says_to_run_the_checker_before_ticket_add(self):

@@ -3224,7 +3224,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 464f3f8bed4ee3836751c0635996764b52f887873a5fff3f987fbdb331b1604f
+  reviewed_sha256: 0b7f1adc31cfe658d181ec488c0c1ab79afc4cc8e30d265ed8b1b38fa509441c
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -82501,7 +82501,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1070 - the test artifact for the lead's checker sits under the lead skill's test
       item.
-  reviewed_sha256: 62bb159f5e8c1f195590ccec659349275b2dfe29ccf5285e5bf6370dcd39821f
+  reviewed_sha256: 5f7b69627d9e4fed4b9a6a2508203cfda78d4f96a9330f2510d36896c6ed54a0
 - path: scripts/tests/test_trace_review_notes.py
   role: test
   mode: inline
