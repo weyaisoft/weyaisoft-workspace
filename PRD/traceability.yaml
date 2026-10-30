@@ -10558,7 +10558,7 @@ files:
   - id: TST-0036
     reviewed_revision: 1
     review_note: Reviewed against the runtime and renderer audit evidence and gaps.
-  reviewed_sha256: d596da8f192025ecb2c23f844c7ec37abce4024cff25b7b706b96abc741f628e
+  reviewed_sha256: bf3b238db6d48aa3dc7367749bdb8fc9c792d47ec7d764029421e6ef2cf50a25
 - path: PRD/research/scripting-needs.md
   role: support
   mode: inline
@@ -29586,7 +29586,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: f309a6cf88c22037c07dfc9a36497bf81240a774fb28a135e5907417ae379582
+  reviewed_sha256: 10ac5c7550f487db96512b4701e48935e59abee8b02a5920c3522e49529004d9
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -53093,6 +53093,88 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
   reviewed_sha256: d6c3799263ff37acb83f2cd693b72e4891ca8f675e7455ec537e57ba8992f968
+- path: capsuleer-schemas/examples/invalid/secret-chosen-source.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; a selected secret's source is refused even when the handle
+    is withheld (ticket 1350, finding 880).
+  references:
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1350 - provenance is checked alongside the withheld handle.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1350 - a trace record of a chosen secret cannot name which secret arrived.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 1350 - a refused example for the selected-secret provenance path.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's selected-secret example.
+  reviewed_sha256: dd78f4879ad71d5512fd53ab8456d7aeb4e37263c821e9a0978096864a895af3
 - path: capsuleer-schemas/examples/invalid/secret-compare.json
   role: test
   mode: manifest
@@ -60334,6 +60416,88 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 87de35b0a1502ce29d99633e1257e85cc3ff94786c183dd8eadf904f4f9648cc
+- path: capsuleer-schemas/examples/invalid/trace-old-unresolved-secret.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; unresolved provenance near a secret is refused before the older-trace
+    relaxation (ticket 1350, finding 882).
+  references:
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1350 - unresolved provenance near a secret fails closed.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1350 - an old trace cannot use a stale source port to bypass handle checks.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Ticket 1350 - a refused example for unresolved provenance near a secret.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0036 and REQ-0051; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0036; reviewed for ticket 1350's unresolved-provenance example.
+  reviewed_sha256: fa0fbca9edeb1eadd47212853ece9c134bad8e120e90e898f627b7ce0016e15a
 - path: capsuleer-schemas/examples/invalid/trace-branch-outcome-secret.json
   role: test
   mode: manifest
@@ -75800,12 +75964,12 @@ files:
   reason: Tickets 579 and 721 - compare restored trials, accepted chains, byte-equal rebuilt state and
     next reports; round 2 verifies flat replacement allocations across 20 and 2,000 standalone documents
     and edits after source positions shift. Round 4 refuses duplicate packages before a replacement and
-    preserves session bytes on generated capsule/text source-name collisions. Round 5 covers alias-shaped
-    names in both input orders, member deletion and slot shifts, independent rebuilds and byte-equal restores.
-    Ticket 990 compares loaded prefixes, reference cycles, refused metadata and full checkpoints at 500
-    and 2000 capsules, plus contrast metadata, style edits and post-advance audit rollback. Ticket 918
-    compares text-only and mixed semantic/text edits of a single-secret relay and verifies unchanged held
-    state.
+    preserves session bytes on generated capsule/text source-name collisions; it also refuses a load whose
+    source name the held baseline already has. Round 5 covers alias-shaped names in both input orders,
+    member deletion and slot shifts, independent rebuilds and byte-equal restores. Ticket 990 compares
+    loaded prefixes, reference cycles, refused metadata and full checkpoints at 500 and 2000 capsules,
+    plus contrast metadata, style edits and post-advance audit rollback. Ticket 918 compares text-only
+    and mixed semantic/text edits of a single-secret relay and verifies unchanged held state.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -75919,7 +76083,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 693523cad36db47a2142d462e14d82416a6e6544c3b8162bf4e10540a8671722
+  reviewed_sha256: 9ba9c3f1835b239d5af13615856a86e792c85ae6347834fe6d0c0c363f96c515
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline

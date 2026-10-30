@@ -497,6 +497,23 @@ fn duplicate_package_source_names_refuse_before_a_replacement() {
 }
 
 #[test]
+fn load_documents_refuses_a_name_the_baseline_already_holds() {
+    let documents = Session::new(&Options::default()).world_documents();
+    let mut session = source_session(&documents);
+    assert!(session.check_documents(&[], 0).accepted());
+    let before = session.save_state(0).unwrap();
+    let first = documents.first().unwrap();
+    let checked = session.load_documents(&[(&first.0, &first.1)], 0);
+    assert!(!checked.accepted(), "load_documents accepted a duplicate source name");
+    let refusal = checked.refusals.iter().find(|d| d.code == "R_DOCUMENT_NAME").unwrap();
+    assert_eq!(refusal.path, first.0);
+    assert!(refusal.message.contains("positions 0 and "), "{}", refusal.message);
+    assert_eq!(session.world_documents(), documents);
+    assert_eq!(session.save_state(0).unwrap(), before);
+    assert!(session.check_full_documents(&[], 0).accepted());
+}
+
+#[test]
 fn generated_source_name_collisions_leave_the_checked_session_unchanged() {
     for suffix in ["put[1].capsule", "text.fr-FR"] {
         let name = format!("collision@1.{suffix}");
