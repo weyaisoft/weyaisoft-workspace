@@ -75108,6 +75108,177 @@ files:
     review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
       inputs and independent-trigger boundaries through the merged queue interface.
   reviewed_sha256: 50d36c6737912cb700525d15732762a269abd9fba6fd0c462962f4a77c21bcaa
+- path: crates/capsule-runtime/tests/machines.rs
+  role: test
+  mode: inline
+  reason: 'Ticket 1268 acceptance tests for state machines run by a Session: the four CAS machines, transition
+    priority, guarded cycles, rollback and budgets.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  reviewed_sha256: 1a5a7109ce83c7c759ec75d914db6634d86c8ccf49cb12e95c3fe9075e16b1b0
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline

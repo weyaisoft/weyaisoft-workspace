@@ -1,0 +1,367 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0025
+//! Ticket 1268 acceptance tests: a Session runs the image's state machines (capsuleer-schemas/README.md, "State
+//! machines"). Production code is unchanged; on main every test fails at the missing API below.
+//!
+//! Contract the runtime must supply as inherent Session methods (Rust prefers them over the test-only fallback):
+//! - `start_machine(machine, &Inputs) -> Result<MachineRun, Refusal>` enters the initial state and runs its entry
+//!   actions in order. `machine_event(machine, event, &Inputs) -> Result<MachineRun, Refusal>` dispatches one event.
+//!   The machine's current state and local variables live in the Session between calls.
+//! - Inputs carry the event's context the way host context reaches any capsule: per capsule and port (a guard's
+//!   `input` rule, a record_make's bound ports, an effect's bound parameters), plus the recorded clock and settings.
+//! - `MachineRun` has public fields `state: String` (the state after the call; the state before it when the call
+//!   failed), `transitions: Vec<(String, String)>` (from, to) in dispatch order, `actions: Vec<String>` (entry and
+//!   exit action capsules invoked, in order), `effects: Vec<Effect>` (host requests, as a script's effect steps make
+//!   them), `failure: Option<Runtime>` (the coded error), and `variables: BTreeMap<String, Runtime>` (the machine's
+//!   local variables after the call; their values before it when the call failed).
+//! - A malformed call is a Refusal, not a run: an unknown machine, an uncatalogued event, an event before start.
+//!
+//! Note for the lead: under done line 2 the same event is checked again from the new state. The CAS bar and layout
+//! machines use gesture.press in both directions, so with their guard true a press cycles until step_budget and they
+//! can never return to hidden or compact. The tests below encode that rule as written (fixture gap, out of scope).
+use capsule_runtime::{Effect, Image, Inputs, Refusal, Runtime, Session, Value};
+use serde_json::{json, Value as Json};
+use std::collections::BTreeMap;
+use std::sync::OnceLock;
+#[path = "../../capsule-compiler/tests/support/mod.rs"]
+mod compiler_support;
+
+const AT: i64 = 1_793_059_200_000;
+const PRESS: &str = "gesture.press";
+const LONG_PRESS: &str = "gesture.long_press";
+const DRAG: &str = "gesture.drag";
+
+/// The test-only stand-in for the runtime's result type; field names are the contract above.
+#[allow(dead_code)]
+struct PendingMachineRun {
+    state: String,
+    transitions: Vec<(String, String)>,
+    actions: Vec<String>,
+    effects: Vec<Effect>,
+    failure: Option<Runtime>,
+    variables: BTreeMap<String, Runtime>,
+}
+#[allow(dead_code)]
+trait MissingMachineApi {
+    fn start_machine(&mut self, machine: &str, inputs: &Inputs) -> Result<PendingMachineRun, Refusal>;
+    fn machine_event(&mut self, machine: &str, event: &str, inputs: &Inputs) -> Result<PendingMachineRun, Refusal>;
+}
+impl MissingMachineApi for Session<'_> {
+    fn start_machine(&mut self, _: &str, _: &Inputs) -> Result<PendingMachineRun, Refusal> {
+        panic!("ticket 1268: Session::start_machine is missing")
+    }
+    fn machine_event(&mut self, _: &str, _: &str, _: &Inputs) -> Result<PendingMachineRun, Refusal> {
+        panic!("ticket 1268: Session::machine_event is missing")
+    }
+}
+
+/// The valid corpus image, as tests/scripts.rs emits it: state-machines.json carries the four CAS machines.
+fn corpus() -> &'static Image {
+    static IMAGE: OnceLock<Image> = OnceLock::new();
+    IMAGE.get_or_init(|| Image::load(&capsule_compiler::emit(&capsule_compiler::Options::default()).expect("the valid corpus emits")).unwrap())
+}
+/// state-machines.json alone, changed and compiled through the real checker.
+fn machines(change: impl FnOnce(&mut Vec<(String, Json)>)) -> Image {
+    let mut docs = compiler_support::world(&["state-machines"]);
+    change(&mut docs);
+    let bytes = compiler_support::emit(&docs).unwrap_or_else(|r| panic!("invalid machine fixture: {:?}", compiler_support::reasons(&r)));
+    Image::load(&bytes).unwrap()
+}
+fn machine(docs: &mut [(String, Json)], id: &str) -> Json {
+    compiler_support::capsule_mut(docs, id)["machine"].clone()
+}
+fn set_machine(docs: &mut [(String, Json)], id: &str, m: Json) {
+    compiler_support::capsule_mut(docs, id)["machine"] = m;
+}
+fn known(v: Json) -> Option<Json> {
+    Some(json!({"state":"known","value":v}))
+}
+fn at() -> Inputs {
+    Inputs::new().at(AT)
+}
+fn guard(machine: &str, allowed: bool) -> Inputs {
+    at().json(&format!("{machine}.allowed"), "out", json!(allowed))
+}
+fn pairs(list: &[(&str, &str)]) -> Vec<(String, String)> {
+    list.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect()
+}
+fn ids(list: &[&str]) -> Vec<String> {
+    list.iter().map(|s| s.to_string()).collect()
+}
+// Macros, not functions: the field types are the runtime's once it exists, and the stand-in's on main.
+macro_rules! var {
+    ($run:expr, $id:expr) => { $run.variables.get($id).map(|r: &Runtime| r.to_json()) };
+}
+macro_rules! code {
+    ($run:expr) => { match &$run.failure { Some(Runtime::Error { code, .. }) => code.clone(), other => format!("{other:?}") } };
+}
+
+#[test]
+fn popout_starts_docked_opens_on_long_press_and_returns_on_a_guarded_press() {
+    let (m, value, open) = ("casmachines.popout", "casmachines.popout.value", "casmachines.popout.open");
+    let mut session = Session::new(corpus(), "en-GB");
+    let start = session.start_machine(m, &at()).unwrap();
+    assert_eq!(start.failure, None);
+    assert_eq!(start.state, "docked");
+    assert_eq!(start.actions, ids(&["casmachines.popout.reset"]), "initial entry runs when the machine starts");
+    assert!(start.transitions.is_empty() && start.effects.is_empty());
+    assert_eq!(var!(start, value), known(json!("docked")));
+
+    // Entry actions run in order: apply sets the local mode, then open asks the host for open_capsule.
+    let open_inputs = at().json(open, "capsule", json!(m));
+    let opened = session.machine_event(m, LONG_PRESS, &open_inputs).unwrap();
+    assert_eq!(opened.failure, None);
+    assert_eq!(opened.state, "floating");
+    assert_eq!(opened.transitions, pairs(&[("docked", "floating")]));
+    assert_eq!(opened.actions, ids(&["casmachines.popout.apply", open]));
+    assert_eq!(opened.effects.len(), 1);
+    assert_eq!(opened.effects[0].step, open);
+    assert_eq!(opened.effects[0].action, "open_capsule");
+    assert_eq!(opened.effects[0].ports["capsule"], Runtime::Known(Value::Ref(m.into())));
+    assert_eq!(var!(opened, value), known(json!("floating")));
+    assert_eq!(session.shared(value), None, "a machine's local variable is not a shared variable");
+
+    // A guard selects only on a known true: unknown and false leave state, variables and the host untouched.
+    for inputs in [at(), guard(m, false)] {
+        let stay = session.machine_event(m, PRESS, &inputs).unwrap();
+        assert_eq!(stay.failure, None);
+        assert_eq!(stay.state, "floating");
+        assert!(stay.transitions.is_empty() && stay.actions.is_empty() && stay.effects.is_empty());
+        assert_eq!(var!(stay, value), known(json!("floating")));
+    }
+
+    // Exit actions run before the state changes, then the target's entry actions.
+    let back = session.machine_event(m, PRESS, &guard(m, true)).unwrap();
+    assert_eq!(back.failure, None);
+    assert_eq!(back.state, "docked");
+    assert_eq!(back.transitions, pairs(&[("floating", "docked")]));
+    assert_eq!(back.actions, ids(&["casmachines.popout.reset", "casmachines.popout.reset"]));
+    assert_eq!(var!(back, value), known(json!("docked")));
+}
+
+#[test]
+fn drag_release_applies_the_event_delta_and_a_guarded_press_resets_it() {
+    let (m, value, next) = ("casmachines.drag", "casmachines.drag.value", "casmachines.drag.next");
+    let mut session = Session::new(corpus(), "en-GB");
+    let start = session.start_machine(m, &at()).unwrap();
+    assert_eq!(start.state, "ready");
+    assert_eq!(var!(start, value), known(json!({"x":0,"y":0})));
+
+    let placed = session.machine_event(m, DRAG, &at().json(next, "x", json!(12)).json(next, "y", json!(-7))).unwrap();
+    assert_eq!(placed.failure, None);
+    assert_eq!(placed.state, "placed");
+    assert_eq!(placed.transitions, pairs(&[("ready", "placed")]));
+    assert_eq!(placed.actions, ids(&["casmachines.drag.apply"]));
+    assert_eq!(var!(placed, value), known(json!({"x":12,"y":-7})));
+
+    // gesture.drag has no transition from placed: a second release changes nothing.
+    let again = session.machine_event(m, DRAG, &at().json(next, "x", json!(1)).json(next, "y", json!(1))).unwrap();
+    assert_eq!(again.state, "placed");
+    assert!(again.transitions.is_empty() && again.actions.is_empty());
+    assert_eq!(var!(again, value), known(json!({"x":12,"y":-7})));
+
+    let reset = session.machine_event(m, PRESS, &guard(m, true)).unwrap();
+    assert_eq!(reset.failure, None);
+    assert_eq!(reset.state, "ready");
+    assert_eq!(reset.actions, ids(&["casmachines.drag.reset", "casmachines.drag.reset"]));
+    assert_eq!(var!(reset, value), known(json!({"x":0,"y":0})));
+}
+
+/// The bar and layout machines toggle on gesture.press both ways. After the unguarded press the same event is
+/// checked again from the new state, where the guarded transition back qualifies only on a known true.
+fn toggle(m: &str, off: &str, on: &str) {
+    let value = format!("{m}.value");
+    let mut session = Session::new(corpus(), "en-GB");
+    let start = session.start_machine(m, &at()).unwrap();
+    assert_eq!(start.state, off);
+    assert_eq!(var!(start, &value), known(json!(off)));
+
+    let shown = session.machine_event(m, PRESS, &at()).unwrap();
+    assert_eq!(shown.failure, None);
+    assert_eq!(shown.state, on);
+    assert_eq!(shown.transitions, pairs(&[(off, on)]), "the re-check from {on} finds no known-true guard");
+    assert_eq!(shown.actions, ids(&[&format!("{m}.apply")]));
+    assert_eq!(var!(shown, &value), known(json!(on)));
+
+    let kept = session.machine_event(m, PRESS, &guard(m, false)).unwrap();
+    assert_eq!(kept.failure, None);
+    assert_eq!(kept.state, on);
+    assert!(kept.transitions.is_empty() && kept.actions.is_empty());
+
+    // With the guard true, on -> off -> on -> off is a guarded cycle: the third transition exceeds
+    // max_steps_per_event (2), the event fails and the machine stays where it was.
+    let cycled = session.machine_event(m, PRESS, &guard(m, true)).unwrap();
+    assert_eq!(code!(cycled), "step_budget");
+    assert_eq!(cycled.state, on);
+    assert_eq!(var!(cycled, &value), known(json!(on)));
+
+    let after = session.machine_event(m, PRESS, &guard(m, false)).unwrap();
+    assert_eq!(after.failure, None);
+    assert_eq!(after.state, on, "a failed event leaves the machine in the state it was in");
+}
+
+#[test]
+fn bar_shows_on_press_and_a_guarded_cycle_fails_with_step_budget() {
+    toggle("casmachines.bar", "hidden", "visible");
+}
+
+#[test]
+fn layout_switches_to_full_and_a_guarded_cycle_fails_with_step_budget() {
+    toggle("casmachines.layout", "compact", "full");
+}
+
+#[test]
+fn the_highest_priority_eligible_transition_wins() {
+    let pinned = |guarded: bool| machines(|docs| {
+        let mut m = machine(docs, "casmachines.popout");
+        m["states"].as_array_mut().unwrap().push(json!({"name":"pinned","entry":[],"exit":[]}));
+        let mut higher = json!({"from":"docked","to":"pinned","event":LONG_PRESS,"priority":20});
+        if guarded { higher["guard"] = json!({"capsule":"casmachines.popout.allowed","port":"out"}); }
+        m["transitions"].as_array_mut().unwrap().push(higher);
+        set_machine(docs, "casmachines.popout", m);
+    });
+    let m = "casmachines.popout";
+    let open = at().json("casmachines.popout.open", "capsule", json!(m));
+
+    // Two unguarded transitions for one state and event, differing only in priority: 20 beats 10.
+    let image = pinned(false);
+    let mut session = Session::new(&image, "en-GB");
+    session.start_machine(m, &at()).unwrap();
+    let run = session.machine_event(m, LONG_PRESS, &open).unwrap();
+    assert_eq!(run.failure, None);
+    assert_eq!(run.state, "pinned");
+    assert_eq!(run.transitions, pairs(&[("docked", "pinned")]));
+    assert!(run.actions.is_empty() && run.effects.is_empty(), "the lower-priority transition's entry actions never run");
+
+    // A higher-priority transition whose guard isn't a known true is not eligible: the next one runs.
+    let image = pinned(true);
+    for (inputs, state) in [(open.clone(), "floating"), (open.clone().json("casmachines.popout.allowed", "out", json!(false)), "floating"),
+        (open.clone().json("casmachines.popout.allowed", "out", json!(true)), "pinned")] {
+        let mut session = Session::new(&image, "en-GB");
+        session.start_machine(m, &at()).unwrap();
+        let run = session.machine_event(m, LONG_PRESS, &inputs).unwrap();
+        assert_eq!(run.failure, None);
+        assert_eq!(run.state, state);
+    }
+}
+
+#[test]
+fn max_steps_per_event_allows_exactly_its_limit_and_fails_one_more() {
+    // compact -press-> full -press-> wide: the guarded full -> compact (priority 20) isn't eligible without a known
+    // true, so the re-check takes full -> wide (priority 10). Two transitions in one event.
+    let chained = |limit: u64| machines(|docs| {
+        let mut m = machine(docs, "casmachines.layout");
+        m["states"].as_array_mut().unwrap().push(json!({"name":"wide","entry":[],"exit":[]}));
+        m["transitions"].as_array_mut().unwrap().push(json!({"from":"full","to":"wide","event":PRESS,"priority":10}));
+        m["max_steps_per_event"] = json!(limit);
+        set_machine(docs, "casmachines.layout", m);
+    });
+    let (m, value) = ("casmachines.layout", "casmachines.layout.value");
+    let image = chained(2);
+    let mut session = Session::new(&image, "en-GB");
+    session.start_machine(m, &at()).unwrap();
+    let run = session.machine_event(m, PRESS, &at()).unwrap();
+    assert_eq!(run.failure, None);
+    assert_eq!(run.state, "wide");
+    assert_eq!(run.transitions, pairs(&[("compact", "full"), ("full", "wide")]));
+    // full's entry applies "full", then leaving full runs its exit reset.
+    assert_eq!(run.actions, ids(&["casmachines.layout.apply", "casmachines.layout.reset"]));
+    assert_eq!(var!(run, value), known(json!("compact")));
+
+    let image = chained(1);
+    let mut session = Session::new(&image, "en-GB");
+    session.start_machine(m, &at()).unwrap();
+    let run = session.machine_event(m, PRESS, &at()).unwrap();
+    assert_eq!(code!(run), "step_budget");
+    assert_eq!(run.state, "compact", "the event is rolled back to the state before it");
+    assert_eq!(var!(run, value), known(json!("compact")));
+}
+
+#[test]
+fn an_event_with_no_eligible_transition_changes_nothing() {
+    let (m, value) = ("casmachines.popout", "casmachines.popout.value");
+    let mut session = Session::new(corpus(), "en-GB");
+    session.start_machine(m, &at()).unwrap();
+    // gesture.drag is catalogued but popout has no transition for it; gesture.press from docked has none either.
+    for event in [DRAG, PRESS] {
+        let run = session.machine_event(m, event, &guard(m, true)).unwrap();
+        assert_eq!(run.failure, None, "{event}");
+        assert_eq!(run.state, "docked", "{event}");
+        assert!(run.transitions.is_empty() && run.actions.is_empty() && run.effects.is_empty(), "{event}");
+        assert_eq!(var!(run, value), known(json!("docked")), "{event}");
+    }
+}
+
+#[test]
+fn a_failing_action_rolls_the_event_back() {
+    let (m, value) = ("casmachines.popout", "casmachines.popout.value");
+    let mut session = Session::new(corpus(), "en-GB");
+    session.start_machine(m, &at()).unwrap();
+    // apply sets "floating", then open fails: its required capsule parameter has no value.
+    let failed = session.machine_event(m, LONG_PRESS, &at()).unwrap();
+    assert_eq!(code!(failed), "unknown_input");
+    assert_eq!(failed.state, "docked");
+    assert_eq!(var!(failed, value), known(json!("docked")), "the earlier entry action's write is rolled back");
+    // The machine is intact: the same event with its context succeeds.
+    let ok = session.machine_event(m, LONG_PRESS, &at().json("casmachines.popout.open", "capsule", json!(m))).unwrap();
+    assert_eq!(ok.failure, None);
+    assert_eq!(ok.state, "floating");
+
+    // A refused value in a set action rolls back too: x is outside the record field's limits.
+    let (d, next) = ("casmachines.drag", "casmachines.drag.next");
+    session.start_machine(d, &at()).unwrap();
+    let bad = session.machine_event(d, DRAG, &at().json(next, "x", json!(100_001)).json(next, "y", json!(0))).unwrap();
+    assert!(matches!(bad.failure, Some(Runtime::Error { .. })), "{:?}", bad.failure);
+    assert_eq!(bad.state, "ready");
+    assert_eq!(var!(bad, "casmachines.drag.value"), known(json!({"x":0,"y":0})));
+}
+
+#[test]
+fn dispatches_and_actions_count_against_the_run_step_budget() {
+    // long_press from docked costs one dispatch and two entry actions: three steps. Guards and the rules feeding an
+    // action are worked out, as a script's are, without taking steps.
+    let m = "casmachines.popout";
+    for (budget, ok) in [(3, true), (2, false)] {
+        let mut session = Session::new(corpus(), "en-GB");
+        let limit = |inputs: Inputs| inputs.stored("override", m, "logic.step_budget", json!(budget));
+        let start = session.start_machine(m, &limit(at())).unwrap();
+        assert_eq!(start.failure, None, "initial entry takes one step");
+        let run = session.machine_event(m, LONG_PRESS, &limit(at().json("casmachines.popout.open", "capsule", json!(m)))).unwrap();
+        if ok {
+            assert_eq!(run.failure, None);
+            assert_eq!(run.state, "floating");
+        } else {
+            assert_eq!(code!(run), "step_budget");
+            assert_eq!(run.state, "docked");
+            assert_eq!(var!(run, "casmachines.popout.value"), known(json!("docked")));
+        }
+    }
+}
+
+#[test]
+fn malformed_calls_are_refused_not_run() {
+    let m = "casmachines.popout";
+    let mut session = Session::new(corpus(), "en-GB");
+    let before_start = session.machine_event(m, PRESS, &at()).err().expect("an event before start is refused");
+    assert!(before_start.code.starts_with("R_"), "{}", before_start.code);
+    assert!(session.start_machine("casmachines.absent", &at()).err().is_some(), "an unknown machine is refused");
+    assert!(session.start_machine("alerts.on_alert", &at()).err().is_some(), "a script is not a machine");
+    session.start_machine(m, &at()).unwrap();
+    let unknown = session.machine_event(m, "gesture.not_catalogued", &at()).err().expect("an uncatalogued event is refused");
+    assert!(unknown.message.contains("gesture.not_catalogued"), "{}", unknown.message);
+    // A refused call leaves the machine where it was.
+    let run = session.machine_event(m, PRESS, &at()).unwrap();
+    assert_eq!(run.state, "docked");
+}
+
+#[test]
+fn each_session_keeps_its_own_machine_state() {
+    let m = "casmachines.bar";
+    let mut first = Session::new(corpus(), "en-GB");
+    let mut second = Session::new(corpus(), "en-GB");
+    first.start_machine(m, &at()).unwrap();
+    second.start_machine(m, &at()).unwrap();
+    assert_eq!(first.machine_event(m, PRESS, &at()).unwrap().state, "visible");
+    let other = second.machine_event(m, PRESS, &guard(m, false)).unwrap();
+    assert_eq!(other.state, "visible", "the second session starts from its own hidden state");
+    assert_eq!(other.transitions, pairs(&[("hidden", "visible")]));
+}
