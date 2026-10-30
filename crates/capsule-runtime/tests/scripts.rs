@@ -1,9 +1,9 @@
 // trace: ARC-0011
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022 TST-0023
 //! Script runs (runtime stage two) on the valid corpus's image, emitted as tests/corpus.rs emits it: logic-script.json's
 //! alerts.on_alert (a shared count, a branch, a loop of notify effects and a call of alerts.log), loop-exits-effects.json's
-//! loopboth.script (a repeat_until loop whose body and done exits reach one effect) and logic-variables-select.json's
-//! climate.guard program.
+//! loopboth.script (a repeat_until loop whose body and done exits reach one effect), logic-variables-select.json's
+//! climate.guard program and error-handling.json's errorcases.s (catch exits by code and a finally entry).
 use capsule_runtime::{Decimal, Image, Inputs, Runtime, Session, Value};
 use serde_json::{json, Value as Json};
 use std::sync::OnceLock;
@@ -993,4 +993,133 @@ mod queue_integration {
         assert_eq!(errors.len(),1);
         assert!(matches!(&errors[0].1,Runtime::Error { code,reason } if code == "queue_full" && reason.contains(&trigger)),"{errors:?}");
     }
+}
+// error-handling.json's errorcases.s: go, work (an open_capsule effect), call, wait, then a branch to fail (refused,
+// caught by a catch exit to recover) or success. Every step has a finally exit to cleanup, its finally entry.
+const S: &str = "errorcases.s";
+const GO: &str = "errorcases.s.go";
+const WORK: &str = "errorcases.s.work";
+const BRANCH: &str = "errorcases.s.branch";
+const FAIL: &str = "errorcases.s.fail";
+const SUCCESS: &str = "errorcases.s.success";
+const RECOVER: &str = "errorcases.s.recover";
+const CLEANUP: &str = "errorcases.s.cleanup";
+
+fn op<'j>(json: &'j mut Json, id: &str) -> &'j mut Json {
+    &mut json["capsules"][id]["declaration"]["logic"]["op"]
+}
+/// errorcases.s with its go step leading straight to its branch, past the call and wait (their timeouts are another
+/// ticket's), then changed further.
+fn error_handling(change: impl FnOnce(&mut Json)) -> Image {
+    changed(|json| {
+        for e in json["scripts"][S]["edges"].as_array_mut().unwrap() {
+            if e["from"]["capsule"] == GO && e["exit"] == "next" {
+                e["to"]["capsule"] = json!(BRANCH);
+            }
+        }
+        change(json);
+    })
+}
+/// The fail step's catch exit to recover.
+fn fail_catch(json: &mut Json) -> &mut Json {
+    json["scripts"][S]["edges"].as_array_mut().unwrap().iter_mut().find(|e| e["from"]["capsule"] == FAIL && e["exit"] == "catch").unwrap()
+}
+/// The branch's when: true takes the fail step, false the success return.
+fn branch(fails: bool) -> Inputs {
+    Inputs::new().at(AT).json(BRANCH, "when", json!(fails))
+}
+
+#[test]
+fn a_coded_failure_takes_the_catch_exit_whose_codes_include_it_and_the_run_succeeds() {
+    // The example's own refused, and a code that is the second of two a catch exit lists.
+    for (code, codes) in [("refused", json!(["refused"])), ("not_approved", json!(["approval_expired", "not_approved"]))] {
+        let image = error_handling(|json| {
+            op(json, FAIL)["code"] = json!(code);
+            fail_catch(json)["codes"] = codes;
+        });
+        let run = Session::new(&image, "en-GB").run(S, GO, &branch(true)).unwrap();
+        assert_eq!(run.failure, None, "{code}");
+        assert_eq!(run.steps, steps(&[GO, BRANCH, FAIL, RECOVER, CLEANUP]), "{code}");
+    }
+}
+
+#[test]
+fn a_catch_exit_without_codes_catches_every_error() {
+    for code in ["cancelled", "div_by_zero"] {
+        let image = error_handling(|json| {
+            op(json, FAIL)["code"] = json!(code);
+            fail_catch(json).as_object_mut().unwrap().remove("codes");
+        });
+        let run = Session::new(&image, "en-GB").run(S, GO, &branch(true)).unwrap();
+        assert_eq!(run.failure, None, "{code}");
+        assert_eq!(run.steps, steps(&[GO, BRANCH, FAIL, RECOVER, CLEANUP]), "{code}");
+    }
+}
+
+#[test]
+fn a_code_no_catch_exit_of_its_step_lists_ends_the_run_with_it_after_finally() {
+    // not_approved is caught from work, but not from fail, whose catch exit lists refused only.
+    let image = error_handling(|json| op(json, FAIL)["code"] = json!("not_approved"));
+    let run = Session::new(&image, "en-GB").run(S, GO, &branch(true)).unwrap();
+    assert_eq!(error_code(&run), "not_approved");
+    assert_eq!(run.steps, steps(&[GO, BRANCH, FAIL, CLEANUP]));
+}
+
+#[test]
+fn finally_runs_when_the_run_completes_and_it_still_succeeds() {
+    let run = Session::new(&error_handling(|_| ()), "en-GB").run(S, GO, &branch(false)).unwrap();
+    assert_eq!(run.failure, None);
+    assert_eq!(run.steps, steps(&[GO, BRANCH, SUCCESS, CLEANUP]));
+}
+
+#[test]
+fn finally_runs_after_an_uncaught_failure_and_the_run_keeps_its_code() {
+    // The example as written: work's capsule isn't given, which no catch exit of work lists (they catch the approval
+    // codes), so cleanup runs and the run ends with unknown_input, before any effect.
+    let run = Session::new(image(), "en-GB").run(S, GO, &Inputs::new().at(AT)).unwrap();
+    assert_eq!(error_code(&run), "unknown_input");
+    assert_eq!(run.steps, steps(&[GO, WORK, CLEANUP]));
+    assert!(run.effects.is_empty());
+}
+
+#[test]
+fn a_failing_cleanup_ends_the_run_with_its_own_code_once() {
+    let failing = |json: &mut Json| *op(json, CLEANUP) = json!({"name":"fail", "code":"cancelled", "reason_key":"errorcases.reason.cancelled"});
+    // After success, after a caught failure and in place of an uncaught failure's code; cleanup isn't run again.
+    let image = error_handling(failing);
+    for (fails, path) in [(false, steps(&[GO, BRANCH, SUCCESS, CLEANUP])), (true, steps(&[GO, BRANCH, FAIL, RECOVER, CLEANUP]))] {
+        let run = Session::new(&image, "en-GB").run(S, GO, &branch(fails)).unwrap();
+        assert_eq!(error_code(&run), "cancelled", "{fails}");
+        assert_eq!(run.steps, path, "{fails}");
+    }
+    let image = error_handling(|json| {
+        failing(json);
+        op(json, FAIL)["code"] = json!("not_approved");
+    });
+    let run = Session::new(&image, "en-GB").run(S, GO, &branch(true)).unwrap();
+    assert_eq!(error_code(&run), "cancelled");
+    assert_eq!(run.steps, steps(&[GO, BRANCH, FAIL, CLEANUP]));
+}
+
+#[test]
+fn a_caught_failure_the_script_finishes_counts_as_success_and_keeps_its_shared_writes() {
+    // alerts.log fails, so the use of it fails after bump has set the shared count; a catch exit leads on to end.
+    let changes = |caught: bool| changed(|json| {
+        *op(json, "alerts.log.end") = json!({"name":"fail", "code":"refused", "reason_key":"errorcases.reason.refused"});
+        if caught {
+            json["scripts"][ON_ALERT]["edges"].as_array_mut().unwrap().push(json!({
+                "from":{"capsule":"alerts.on_alert.log", "revision":1}, "exit":"catch", "to":{"capsule":"alerts.on_alert.end", "revision":1},
+                "source":{"capsule":ON_ALERT, "path":"/flow/7"}
+            }));
+        }
+    });
+    let (uncaught, caught) = (changes(false), changes(true));
+    let mut session = Session::new(&uncaught, "en-GB");
+    assert_eq!(error_code(&session.run(ON_ALERT, START, &alert(&["ann"])).unwrap()), "refused");
+    assert_eq!(session.shared("alerts.count"), None);
+    let mut session = Session::new(&caught, "en-GB");
+    let run = session.run(ON_ALERT, START, &alert(&["ann"])).unwrap();
+    assert_eq!(run.failure, None);
+    assert_eq!(run.steps, steps(&[START, "alerts.on_alert.bump", "alerts.on_alert.big", "alerts.on_alert.log", "alerts.log.start", "alerts.log.end", "alerts.on_alert.end"]));
+    assert_eq!(session.shared("alerts.count"), Some(&count("1")));
 }

@@ -7458,7 +7458,7 @@ files:
   - id: TST-0010
     reviewed_revision: 5
     review_note: Ticket 986 makes a stale demo image fail the CI check.
-  reviewed_sha256: 6d8dcab8b8541591f2142a969687e71f507a03477b3dc3b7e0ea65709671321e
+  reviewed_sha256: 8e28efd009fc42348361bcb445a032c454fc29f17b5d9a760d61adc54482190b
 - path: .gitignore
   role: support
   mode: inline
@@ -72820,7 +72820,31 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 14ebf0bfc26651444b55a3831dc7bbb9ca55113800b34528fb372487beb80e69
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: TST-0023
+    reviewed_revision: 5
+    review_note: Ticket 1146 routes catch exits and runs finally cleanup.
+  reviewed_sha256: 36c2eca273bd29446a74ebd35f1a10f0f75d041921f90c3987d4b456f5e1105d
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -72828,9 +72852,10 @@ files:
     a call, a shared variable across runs, effects in order, max_effects, step and time budgets and refused
     triggers. Round 2 covers repeated increments, variable bindings, transitive wires, branch changes,
     local resets and shared writes by called scripts. Round 4 adds emitted each-call, failure rollback,
-    preserved program error-port API and accepted stateful feedback regressions. Ticket 1148 adds red
-    queue acceptance cases for clarified eviction identities, all zero-capacity policies, FIFO script/program
-    execution, resolved settings, recorded-clock replay and draining after a failed queued run.
+    preserved program error-port API and accepted stateful feedback regressions. Ticket 1146 adds catch
+    exits by code and catch-all, unmatched codes, finally on success and failure, failing cleanup and
+    shared writes after a caught failure. Ticket 1148 retains queue acceptance and integration tests for
+    eviction identities, zero capacity, FIFO execution, resolved settings and recorded-clock replay.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73005,7 +73030,33 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: c772ae2365a99f27faae5161ed7cd7630977f4c651b4078a6ae5512c0329f840
+  - id: TST-0023
+    reviewed_revision: 5
+    review_note: Ticket 1146 - errorcases.s runs take a catch exit by its codes or none, end with an unmatched
+      code, run finally on success and after an uncaught failure, end with a failing cleanup's code, and
+      a caught failure keeps shared writes; rollback, timeouts and compensation remain other tickets'.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
+  reviewed_sha256: 674d52b6501143b0bc92482dc13ebf2d43b513f0a2823f019b17550671d27914
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -74131,7 +74182,31 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1051 round 2 - bound inputs, scopes and shared typed-default schema dependencies
       are covered together.
-  reviewed_sha256: 8f89db3ee957ac03c0f85a83bad9349da64ab08ef231b8437269902f173b2b21
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: TST-0023
+    reviewed_revision: 5
+    review_note: Ticket 1146 loads catch codes and the finally entry for runtime execution.
+  reviewed_sha256: af79a366a082f4acddd5b2adcb1ddc9acf0934057c3a721e48feba5cfbb58fd3
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -81625,7 +81700,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 43ce28ee6b47e24269e142332a71f0ffa0d9325c49ffd8b2868888e7c58a79e7
+  reviewed_sha256: 099af635e037081c60265f8a83e3038cb7a2f3b8f0ade2eed213ff224d6d1067
 - path: scripts/failure_log.py
   role: implementation
   mode: inline
@@ -82589,7 +82664,11 @@ files:
     reviewed_revision: 5
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 0b5189fc4b066d77bd534240b22484bb6beb96df68f950653eb77d116c360ef5
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
+      image is.
+  reviewed_sha256: ca9badd1db0fb0d35e43a2bf6ed003cfffcc7aa40c9e1720c8c4ee78e79f5d53
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline
@@ -83041,7 +83120,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Implements the lead's draft ticket check.
-  reviewed_sha256: 1350239290195365e534a15f8d5f47fd7f44e68850073a7c4f8a05216f2c5e8c
+  reviewed_sha256: 148569d8553463d2119b97a4e59acac1543770d22ba35c43f4ea614d6bcc4791
 - path: scripts/tests/test_ticket_check.py
   role: test
   mode: inline

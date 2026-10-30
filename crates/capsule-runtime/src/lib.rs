@@ -1,4 +1,5 @@
 // trace: ARC-0011 REQ-0023 REQ-0026 ARC-0012 IMP-0009 TST-0009
+// trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 TST-0023
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022
 //! The logic runtime, stages one and two (ARC-0013): reads an app image - its only input - evaluates its programs and
 //! runs its scripts.
@@ -33,7 +34,7 @@
 //! [`Session::run_with_arrivals`] and [`Session::evaluate_with_arrivals`] admit recorded arrivals at execution
 //! checkpoints and run the surviving queue FIFO. Matching emits of a running script use the same queue;
 //! overflow reports queue_full for the trigger dropped or refused, including when nothing may wait.
-//! Left for later stages: catch, finally and compensation (an uncaught failure ends the run), waits, union and
+//! Left for later stages: compensation, waits, union and
 //! ranges branches and package effect actions (each ends the run with refused); snapshots taken at a
 //! run's start, causal chains, the store write of shared variables, memory and value-size budgets, a program's
 //! max_effects and traces; waking a program when a timer or cycle comes due, which is the run queue's; and zone rules
@@ -112,8 +113,9 @@ struct Script {
     members: Vec<String>,
     /// The ones in its flow: triggers and every step a flow edge leaves or enters.
     steps: BTreeSet<String>,
-    /// Flow edges: from step, exit, to step.
-    edges: Vec<(String, String, String)>,
+    /// Flow edges: from step, exit, to step, and optional catch codes.
+    edges: Vec<(String, String, String, Option<Vec<String>>)>,
+    finally: Option<String>,
     wires: Vec<Wire>,
 }
 
@@ -273,11 +275,16 @@ impl Image {
                     return Err(bad(format!("its flow leads through {stray}, which isn't one of its steps")));
                 }
                 steps.extend([from.clone(), to.clone()]);
-                edges.push((from, s(&e["exit"]).to_string(), to));
+                let codes = e["codes"].as_array().map(|codes| codes.iter().map(|code| s(code).to_string()).collect());
+                edges.push((from, s(&e["exit"]).to_string(), to, codes));
+            }
+            let finally = sc["finally"]["capsule"].as_str().map(str::to_string);
+            if finally.as_ref().is_some_and(|entry| !members.contains(entry)) {
+                return Err(bad("its finally entry isn't one of its steps".into()));
             }
             let end = |v: &Json, member_input: bool, interface_input: bool| wire_end(&capsules, id, &members, v, member_input, interface_input).map_err(bad);
             let wires = list(&sc["wires"]).iter().map(|w| Ok(Wire { from: end(&w["from"], false, true)?, to: end(&w["to"], true, false)? })).collect::<Result<Vec<_>, Refusal>>()?;
-            scripts.insert(id.clone(), Script { members, steps, edges, wires });
+            scripts.insert(id.clone(), Script { members, steps, edges, finally, wires });
         }
         let actions = list(&core["effects"]).iter().map(|a| (s(&a["id"]).to_string(), (s(&a["handler"]).to_string(), a["needs_approval"] == true))).collect();
         Ok(Self { json, capsules, programs, scripts, actions, units, settings: settings.clone() })
