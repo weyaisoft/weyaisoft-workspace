@@ -46,12 +46,19 @@
 //! their event payload and recorded emission time replacing the trigger payload and clock readings.
 //! Byte budgets use compact canonical JSON's UTF-8 length of each known Value, without a Runtime wrapper or
 //! allocator overhead. Unknown/error states and unread catch diagnostics are control metadata; error_code and
-//! error_reason take a normal value charge when a handler reads them as data. Live values are retained producer
-//! ports (including the session's new snapshots), pending writes and host requests; wires and diagnostic copies
-//! alias their producer. Call interfaces own uncharged host arguments and share wired arguments' charges;
-//! ownership follows returned values and undo snapshots. Replacing a port releases its old charge unless a
-//! snapshot holds it. The root's resolved logic.value_bytes and logic.memory_bytes apply across all callees,
-//! and start fresh for each run.
+//! error_reason take a normal value charge when a handler reads them as data. ByteBudget::admit is the shared
+//! boundary for interface, wire and binding reads, call arguments, recorded payloads and produced values. A read
+//! carries its proven ownership, or takes a new charge; a refused read retains nothing and recovery retries it.
+//! Live values include current inputs, retained producer ports (including the session's new snapshots), pending
+//! writes and host requests. Wires, context bindings, call boundaries and diagnostic copies share their source's
+//! charge. Input ownership ends with its operation unless a return, stored result or undo snapshot keeps it.
+//! Replacing a port releases its old charge unless another owner holds it. The root's resolved logic.value_bytes
+//! and logic.memory_bytes apply across all callees, and start fresh for each run.
+//! Host Inputs and queued recordings remain host-owned: only values read by an active run enter its budget.
+//! Trigger records stay unread until admitted, so a pre-step failure cannot publish unchecked payload values.
+//! This includes stored settings/defaults, variable/state values and delayed wires. Recorded event payloads and
+//! effect output ports are admitted before retention; today's shipped actions have no output ports and refuse
+//! nonempty completion records. Budget settings, clock readings and scheduler counters are control metadata.
 //! Rejected values are never retained. value_size and memory_budget take ordinary catch, finally and undo paths.
 //! Left for later stages: union and
 //! ranges branches and package effect actions (each ends the run with refused); snapshots taken at a
@@ -622,6 +629,7 @@ impl Evaluation {
 
 #[derive(Default)]
 struct Run {
+    output_bytes: ByteOwners,
     ports: BTreeMap<PortKey, Runtime>,
     outputs: BTreeMap<String, Runtime>,
     emits: Vec<Emit>,
@@ -710,6 +718,17 @@ struct Writes {
 
 /// Logical value ownership, independent of Rust clones and allocator layouts. Undo snapshots share these charges.
 struct ValueBytes { size: u64, live: std::rc::Rc<std::cell::Cell<u64>> }
+type ByteOwners = BTreeMap<String, Vec<std::rc::Rc<ValueBytes>>>;
+#[derive(Default)]
+struct ReadInputs { values: Ins, owners: ByteOwners }
+impl ReadInputs {
+    fn arguments(&self) -> ByteOwners {
+        // Calls, returns and host requests take the first value of each port, as the op boundary does.
+        self.owners.iter().filter(|(port,_)| self.values.get(*port).and_then(|values| values.first())
+                .is_some_and(|value| matches!(value,Runtime::Known(_))))
+            .map(|(port,held)| (port.clone(),held.first().cloned().into_iter().collect())).collect()
+    }
+}
 impl Drop for ValueBytes {
     fn drop(&mut self) { self.live.set(self.live.get() - self.size); }
 }
@@ -732,27 +751,47 @@ impl ByteBudget {
         Ok(Self { value: limit("logic.value_bytes")?, memory: limit("logic.memory_bytes")?,
             live: Default::default(), slots: BTreeMap::new(), failure: None })
     }
-    fn publish(&mut self, path: &str, id: &str, outs: &Outs) -> Result<(), (String,String)> {
+    /// The single admission boundary for reads and produced values. Only proven owners may be shared.
+    /// A refused admission retains nothing, so recovery always retries this check.
+    fn admit(&mut self, values: &Outs, aliases: ByteOwners, replacing: &[String]) -> Result<ByteOwners, (String,String)> {
         let mut sizes = vec![];
-        for (port,r) in outs {
+        for (port,r) in values {
             let size = match r { Runtime::Known(v) => value::encoded_len(v), _ => 0 };
             if size > self.value { return self.fail("value_size"); }
-            sizes.push((format!("{path}{id}#{port}"),size));
+            let owner = aliases.get(port).filter(|held| held.len() == 1)
+                .and_then(|held| held.first()).filter(|held| std::rc::Rc::ptr_eq(&held.live,&self.live)).cloned();
+            sizes.push((port.clone(),size,owner));
         }
-        let released: u64 = sizes.iter().filter_map(|(key,_)| self.slots.get(key))
-            .filter(|held| std::rc::Rc::strong_count(held) == 1).map(|held| held.size).sum();
-        let added: u64 = sizes.iter().map(|(_,size)| *size).sum();
+        let mut removed = BTreeMap::new();
+        for held in replacing.iter().filter_map(|key| self.slots.get(key)) {
+            let entry = removed.entry(std::rc::Rc::as_ptr(held) as usize).or_insert((held,0));
+            entry.1 += 1;
+        }
+        let released: u64 = removed.values().filter(|(held,n)| std::rc::Rc::strong_count(held) == *n).map(|(held,_)| held.size).sum();
+        let added: u64 = sizes.iter().filter(|(_,_,owner)| owner.is_none()).map(|(_,size,_)| *size).sum();
         if self.live.get() - released + added > self.memory { return self.fail("memory_budget"); }
-        for (key,size) in sizes {
-            self.slots.remove(&key);
-            if size != 0 {
+        Ok(sizes.into_iter().map(|(port,size,owner)| {
+            let held = if size == 0 { vec![] } else { vec![owner.unwrap_or_else(|| {
                 self.live.set(self.live.get() + size);
-                self.slots.insert(key, std::rc::Rc::new(ValueBytes { size, live: self.live.clone() }));
-            }
+                std::rc::Rc::new(ValueBytes { size, live: self.live.clone() })
+            })] };
+            (port,held)
+        }).collect())
+    }
+    fn publish_owned(&mut self, path: &str, id: &str, outs: &Outs, aliases: ByteOwners) -> Result<(), (String,String)> {
+        let keys = outs.keys().map(|port| format!("{path}{id}#{port}")).collect::<Vec<_>>();
+        let owners = self.admit(outs,aliases,&keys)?;
+        for (port,held) in owners {
+            let key = format!("{path}{id}#{port}");
+            self.slots.remove(&key);
+            if let Some(owner) = held.into_iter().next() { self.slots.insert(key,owner); }
         }
         Ok(())
     }
-    fn fail(&mut self, code: &str) -> Result<(), (String,String)> {
+    fn publish(&mut self, path: &str, id: &str, outs: &Outs) -> Result<(), (String,String)> {
+        self.publish_owned(path,id,outs,ByteOwners::new())
+    }
+    fn fail<T>(&mut self, code: &str) -> Result<T, (String,String)> {
         let error = (code.into(), format!("{code}: encoded byte limit exceeded"));
         self.failure = Some(error.clone());
         Err(error)
@@ -763,6 +802,26 @@ impl ByteBudget {
 #[cfg(test)]
 mod byte_budget_tests {
     use super::*;
+
+    #[test]
+    fn admission_retries_refusals_and_never_reuses_another_runs_owner() {
+        let make = |memory| ByteBudget { value: 32, memory, live: Default::default(), slots: BTreeMap::new(), failure: None };
+        let values = Outs::from([("value".into(),Runtime::Known(Value::Text("abcdef".into())))]);
+        let mut budget = make(7);
+        for _ in 0..2 {
+            assert_eq!(budget.admit(&values,ByteOwners::new(),&[]).err().unwrap().0,"memory_budget");
+            assert_eq!(budget.live.get(),0);
+        }
+        budget.memory = 8;
+        let owner = budget.admit(&values,ByteOwners::new(),&[]).unwrap();
+        let shared = budget.admit(&values,owner.clone(),&[]).unwrap();
+        assert_eq!(budget.live.get(),8,"a read shares its existing charge");
+        let mut next = make(7);
+        assert_eq!(next.admit(&values,shared,&[]).err().unwrap().0,"memory_budget");
+        assert_eq!(next.live.get(),0);
+        drop(owner);
+        assert_eq!(budget.live.get(),0);
+    }
 
     #[test]
     fn canonical_byte_lengths_normalise_numeric_spelling_inside_structured_values() {
@@ -810,13 +869,39 @@ impl<'a> Session<'a> {
         self.bytes.as_mut().map_or(Ok(()), |budget| budget.publish(path,id,outs))
     }
     fn byte_failure(&self) -> Option<(String,String)> { self.bytes.as_ref().and_then(|b| b.failure.clone()) }
-    fn byte_inputs(&mut self, ins: &Ins) -> Result<(), (String,String)> {
-        if let Some(budget) = &mut self.bytes {
-            if ins.values().flatten().any(|r| matches!(r, Runtime::Known(v) if value::encoded_len(v) > budget.value)) {
-                return budget.fail("value_size");
-            }
-        }
-        Ok(())
+    fn byte_owned(&mut self, values: &Outs, owners: ByteOwners) -> Result<ByteOwners,(String,String)> {
+        self.bytes.as_mut().map_or(Ok(ByteOwners::new()), |budget| budget.admit(values,owners,&[]))
+    }
+    fn byte_read(&mut self, value: &Runtime, owners: Vec<std::rc::Rc<ValueBytes>>) -> Result<Vec<std::rc::Rc<ValueBytes>>,(String,String)> {
+        let mut owned = self.byte_owned(&Outs::from([("value".into(),value.clone())]),ByteOwners::from([("value".into(),owners)]))?;
+        Ok(owned.remove("value").unwrap_or_default())
+    }
+    fn byte_owner(&self, path: &str, id: &str, port: &str) -> Vec<std::rc::Rc<ValueBytes>> {
+        self.bytes.as_ref().and_then(|budget| budget.slots.get(&format!("{path}{id}#{port}"))).cloned().into_iter().collect()
+    }
+    fn variable_owner(&self, path: &str, id: &str) -> Vec<std::rc::Rc<ValueBytes>> {
+        let scope = if self.image.capsules[id].op["audience"] == "shared" { "shared" } else { path };
+        self.byte_owner("",&format!("@write:{scope}:{id}"),"value")
+    }
+    fn byte_publish(&mut self, path: &str, id: &str, values: &Outs, owners: ByteOwners) -> Result<(),(String,String)> {
+        self.bytes.as_mut().map_or(Ok(()),|budget| budget.publish_owned(path,id,values,owners))
+    }
+    fn read_interface(&mut self, values: &Outs, owners: &mut ByteOwners, port: &str) -> Result<(Runtime,Vec<std::rc::Rc<ValueBytes>>),(String,String)> {
+        let value = values.get(port).cloned().unwrap_or_else(|| Runtime::unknown(format!("interface input {port} not given")));
+        let held = self.byte_read(&value,owners.get(port).cloned().unwrap_or_default())?;
+        owners.insert(port.into(),held.clone());
+        Ok((value,held))
+    }
+    fn read_bound(&mut self, c: &Capsule, id: &str, port: &Port, interface: &Outs, owners: &mut ByteOwners, inputs: &Inputs, path: &str) -> Result<Option<(Runtime,Vec<std::rc::Rc<ValueBytes>>)>,(String,String)> {
+        let Some(value) = self.bound(c,id,port,interface,inputs) else { return Ok(None); };
+        let binding = c.bindings.get(&port.name);
+        let context = binding.filter(|(kind,target)| kind == "context" && interface.contains_key(target)).map(|(_,target)| target);
+        let held = if let Some(target) = context { self.read_interface(interface,owners,target)?.1 }
+            else if let Some((_,target)) = binding.filter(|(kind,_)| kind == "variable") {
+                self.variable_owner(path,target)
+            } else { vec![] };
+        let held = self.byte_read(&value,held)?;
+        Ok(Some((value,held)))
     }
     fn clear_byte_failure(&mut self) { if let Some(budget) = &mut self.bytes { budget.failure = None; } }
 
@@ -833,8 +918,8 @@ impl<'a> Session<'a> {
         let interface = interface(image, program, inputs);
         let mut stats = Stats::default();
         let path = format!("{program}/");
-        let run = match self.byte_values(&path,"@interface",&interface) {
-            Ok(()) => self.program(program, &path, &interface, inputs, &mut vec![program.to_string()], &mut stats),
+        let run = match self.byte_owned(&interface,ByteOwners::new()) {
+            Ok(mut owners) => self.program(program, &path, &interface, &mut owners, inputs, &mut vec![program.to_string()], &mut stats),
             Err(error) => Run { failure: Some(error), ..Run::default() },
         };
         self.bytes = None;
@@ -845,7 +930,7 @@ impl<'a> Session<'a> {
         Ok(Evaluation { program: program.into(), values: run.ports, outputs: run.outputs, verdict, emits: run.emits, failure, nodes: stats.nodes, wires: stats.wires })
     }
 
-    fn program(&mut self, program: &str, path: &str, interface: &BTreeMap<String, Runtime>, inputs: &Inputs, stack: &mut Vec<String>, stats: &mut Stats) -> Run {
+    fn program(&mut self, program: &str, path: &str, interface: &BTreeMap<String, Runtime>, interface_bytes: &mut ByteOwners, inputs: &Inputs, stack: &mut Vec<String>, stats: &mut Stats) -> Run {
         let image = self.image;
         let p = &image.programs[program];
         let mut run = Run::default();
@@ -866,29 +951,47 @@ impl<'a> Session<'a> {
                 previous.get(&format!("{path}{}#{}", from.0, from.1)).cloned().unwrap_or_else(|| Runtime::unknown(format!("{}.{} has no earlier value", from.0, from.1)))
             }
         };
-        for id in &p.order {
+        'nodes: for id in &p.order {
             if !self.chain_step() {
                 run.failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
                 break;
             }
             let c = &image.capsules[id];
-            let mut ins = Ins::new();
+            let mut admitted = ReadInputs::default();
             for port in c.ports.iter().filter(|p| p.input) {
                 let mut values = vec![];
                 for w in p.wires.iter().filter(|w| w.to.0 == *id && w.to.1 == port.name) {
                     stats.wires += 1;
-                    values.push(read(&run, &self.previous, &w.from, c.stateful));
+                    let value = read(&run, &self.previous, &w.from, c.stateful);
+                    let held = if w.from.0 == program {
+                        self.read_interface(interface,interface_bytes,&w.from.1).map(|(_,held)| held)
+                    } else {
+                        let owner = if c.stateful { vec![] } else { self.byte_owner(path,&w.from.0,&w.from.1) };
+                        self.byte_read(&value,owner)
+                    };
+                    match held {
+                        Ok(held) => admitted.owners.entry(port.name.clone()).or_default().extend(held),
+                        Err(error) => { run.failure = Some(error); break 'nodes; }
+                    }
+                    values.push(value);
                 }
                 if values.is_empty() || port.many {
-                    values.extend(self.bound(c, id, port, interface, inputs));
+                    match self.read_bound(c,id,port,interface,interface_bytes,inputs,path) {
+                        Ok(Some((value,held))) => {
+                            admitted.owners.entry(port.name.clone()).or_default().extend(held);
+                            values.push(value);
+                        }
+                        Ok(None) => {}
+                        Err(error) => { run.failure = Some(error); break 'nodes; }
+                    }
                 }
                 if !values.is_empty() {
-                    ins.insert(port.name.clone(), values);
+                    admitted.values.insert(port.name.clone(), values);
                 }
             }
             stats.nodes += 1;
             self.queue_time(false, inputs, stats.nodes - 1);
-            let (outs, mut failure) = self.node(id, &ins, interface, inputs, path, stack, stats, &mut run.emits);
+            let (outs, mut failure) = self.node(id, &admitted, interface, interface_bytes, inputs, path, stack, stats, &mut run.emits);
             if self.chain_exhausted() {
                 failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
             }
@@ -902,10 +1005,19 @@ impl<'a> Session<'a> {
         }
         for w in p.wires.iter().filter(|w| w.to.0 == program) {
             stats.wires += 1;
-            let r = match &run.failure {
+            let mut r = match &run.failure {
                 Some((code, reason)) => Runtime::error(code, reason.clone()),
                 None => read(&run, &self.previous, &w.from, false),
             };
+            if run.failure.is_none() {
+                let held = if w.from.0 == program {
+                    self.read_interface(interface,interface_bytes,&w.from.1).map(|(_,held)| held)
+                } else { self.byte_read(&r,self.byte_owner(path,&w.from.0,&w.from.1)) };
+                match held {
+                    Ok(held) => { run.output_bytes.insert(w.to.1.clone(),held); }
+                    Err(error) => { r = Runtime::error(&error.0,error.1.clone()); run.failure = Some(error); }
+                }
+            }
             run.outputs.insert(w.to.1.clone(), r);
         }
         self.remember(path, &run.ports);
@@ -921,24 +1033,35 @@ impl<'a> Session<'a> {
     /// Works out one node of a program or script from its inputs, by its op (the capsule's own logic.op, else its
     /// type's, as Image::load resolved it): every output checked against its port, and the failure a fail rule raised.
     #[allow(clippy::too_many_arguments)]
-    fn node(&mut self, id: &str, ins: &Ins, interface: &BTreeMap<String, Runtime>, inputs: &Inputs, path: &str, stack: &mut Vec<String>, stats: &mut Stats, emits: &mut Vec<Emit>) -> (Outs, Option<(String, String)>) {
+    fn node(&mut self, id: &str, read: &ReadInputs, interface: &BTreeMap<String, Runtime>, interface_bytes: &mut ByteOwners, inputs: &Inputs, path: &str, stack: &mut Vec<String>, stats: &mut Stats, emits: &mut Vec<Emit>) -> (Outs, Option<(String, String)>) {
+        let ins = &read.values;
         let image = self.image;
         let c = &image.capsules[id];
         let name = s(&c.op["name"]);
         let mut fx = Effects::default();
         let node = Node { id, revision: c.revision, op: &c.op, ports: &c.ports };
-        if let Err(error) = self.byte_inputs(ins) {
-            let outs = c.ports.iter().filter(|p| !p.input).map(|p| (p.name.clone(), Runtime::error(&error.0,error.1.clone()))).collect();
-            return (outs,Some(error));
-        }
+        let mut aliases = ByteOwners::new();
         let outs: Outs = match name {
-            "" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), self.bound(c, id, port, interface, inputs).unwrap_or_else(|| Runtime::unknown(format!("{id}.{} has no bound value", port.name))))).collect(),
+            "" | "input" => c.ports.iter().filter(|p| !p.input).map(|port| {
+                let value = match self.read_bound(c,id,port,interface,interface_bytes,inputs,path) {
+                    Ok(Some((value,held))) => { aliases.insert(port.name.clone(),held); value }
+                    Ok(None) => Runtime::unknown(format!("{id}.{} has no bound value",port.name)),
+                    Err((code,reason)) => Runtime::error(&code,reason),
+                };
+                (port.name.clone(),value)
+            }).collect(),
             // An input's output takes its declared setting or variable binding; the host gives it only when it has none.
-            "input" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), self.bound(c, id, port, interface, inputs).unwrap_or_else(|| Runtime::unknown(format!("input {id} not given"))))).collect(),
-            "variable" => Outs::from([("value".to_string(), self.variable(id, inputs))]),
+            "variable" => {
+                aliases.insert("value".into(),self.variable_owner(path,id));
+                Outs::from([("value".to_string(), self.variable(id, inputs))])
+            },
             "state_get" => Outs::from([("out".to_string(), self.state_field(s(&c.op["capsule"]), s(&c.op["field"]), inputs))]),
-            "use" => self.call(c, id, ins, inputs, path, stack, stats, emits),
-            "map" | "filter" | "reduce" | "group" => self.list_op(c, id, ins, inputs, path, stack, stats, emits),
+            "use" => {
+                let (outputs,owners) = self.call(c, id, read, inputs, path, stack, stats, emits);
+                aliases = owners;
+                outputs
+            },
+            "map" | "filter" | "reduce" | "group" => self.list_op(c, id, read, inputs, path, stack, stats, emits),
             "program" | "script" | "state_machine" => c.ports.iter().filter(|p| !p.input).map(|port| (port.name.clone(), Runtime::unknown(format!("a {name} runs only through a use")))).collect(),
             _ => {
                 let cx = Ctx { image, locale: &self.locale, at: inputs.at };
@@ -952,9 +1075,9 @@ impl<'a> Session<'a> {
         };
         let outs = checked_outputs(c, id, &outs);
         // A callee's budget failure must survive the use's ordinary error ports and list-op error values.
-        let checked = self.byte_failure().map_or_else(|| self.byte_values(path,id,&outs),Err);
+        let checked = self.byte_failure().map_or_else(|| self.byte_publish(path,id,&outs,aliases),Err);
         let payloads = if checked.is_ok() { fx.emit.iter().enumerate().try_for_each(|(i,emit)|
-            self.byte_values(path,&format!("@emit{id}:{}",emits.len()+i),&emit.payload)) } else { Ok(()) };
+            self.byte_publish(path,&format!("@emit{id}:{}",emits.len()+i),&emit.payload,read.arguments())) } else { Ok(()) };
         if let Some(error) = self.byte_failure().or_else(|| checked.err()).or_else(|| payloads.err()) {
             if let Some(budget) = &mut self.bytes {
                 for port in outs.keys() { budget.slots.remove(&format!("{path}{id}#{port}")); }
@@ -1052,41 +1175,48 @@ impl<'a> Session<'a> {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn enter(&mut self, component: &str, path: String, interface: &BTreeMap<String, Runtime>, inputs: &Inputs, stack: &mut Vec<String>, stats: &mut Stats, emits: &mut Vec<Emit>) -> Run {
+    fn enter(&mut self, component: &str, path: String, interface: &BTreeMap<String, Runtime>, owners: ByteOwners, inputs: &Inputs, stack: &mut Vec<String>, stats: &mut Stats, emits: &mut Vec<Emit>) -> Run {
         stack.push(component.into());
-        let mut run = self.program(component, &path, interface, inputs, stack, stats);
+        let mut run = match self.byte_owned(interface,owners) {
+            Ok(mut held) => self.program(component, &path, interface, &mut held, inputs, stack, stats),
+            Err(error) => Run { failure: Some(error), ..Run::default() },
+        };
         stack.pop();
         emits.append(&mut run.emits);
         run
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn call(&mut self, c: &Capsule, id: &str, ins: &Ins, inputs: &Inputs, path: &str, stack: &mut Vec<String>, stats: &mut Stats, emits: &mut Vec<Emit>) -> Outs {
+    fn call(&mut self, c: &Capsule, id: &str, read: &ReadInputs, inputs: &Inputs, path: &str, stack: &mut Vec<String>, stats: &mut Stats, emits: &mut Vec<Emit>) -> (Outs,ByteOwners) {
+        let ins = &read.values;
         let every = |r: Runtime| c.ports.iter().filter(|p| !p.input).map(|p| (p.name.clone(), r.clone())).collect::<Outs>();
         let component = match self.component(c, stack) {
             Ok(x) => x,
-            Err(r) => return every(r),
+            Err(r) => return (every(r),ByteOwners::new()),
         };
         let image = self.image;
         let arguments = match call_arguments(c, &image.capsules[&component], ins) {
             Ok(args) => args,
-            Err(r) => return every(r),
+            Err(r) => return (every(r),ByteOwners::new()),
         };
         let mut results = vec![];
         let mut failure = None;
+        let mut owners = ByteOwners::new();
         for (i, interface) in arguments.into_iter().enumerate() {
             let path = if c.op["each"] == true { format!("{path}{id}#{i}/") } else { format!("{path}{id}/") };
-            let run = self.enter(&component, path, &interface, inputs, stack, stats, emits);
+            let run = self.enter(&component, path, &interface, read.arguments(), inputs, stack, stats, emits);
             failure = failure.or(run.failure);
+            if c.op["each"] != true { owners = run.output_bytes; }
             results.push(run.outputs);
             if self.byte_failure().is_some() { break; }
         }
-        call_outputs(c, &image.capsules[&component], results, failure)
+        (call_outputs(c, &image.capsules[&component], results, failure),owners)
     }
 
     /// map, filter, reduce and group: the component runs once per item, in order, through item (and accumulator) to out.
     #[allow(clippy::too_many_arguments)]
-    fn list_op(&mut self, c: &Capsule, id: &str, ins: &Ins, inputs: &Inputs, path: &str, stack: &mut Vec<String>, stats: &mut Stats, emits: &mut Vec<Emit>) -> Outs {
+    fn list_op(&mut self, c: &Capsule, id: &str, read: &ReadInputs, inputs: &Inputs, path: &str, stack: &mut Vec<String>, stats: &mut Stats, emits: &mut Vec<Emit>) -> Outs {
+        let ins = &read.values;
         let name = s(&c.op["name"]);
         let result = (|| -> Result<Value, Runtime> {
             let component = self.component(c, stack)?;
@@ -1103,12 +1233,17 @@ impl<'a> Session<'a> {
                 _ => None,
             };
             let (mut kept, mut groups) = (vec![], BTreeMap::<String, Vec<Value>>::new());
+            let arguments = read.arguments();
+            let mut accumulator_bytes = arguments.get("initial").cloned().unwrap_or_default();
             for (i, item) in items.into_iter().enumerate() {
                 let mut interface = BTreeMap::from([("item".to_string(), Runtime::Known(item.clone()))]);
                 if let Some(a) = &acc {
                     interface.insert("accumulator".into(), Runtime::Known(a.clone()));
                 }
-                let run = self.enter(&component, format!("{path}{id}#{i}/"), &interface, inputs, stack, stats, emits);
+                let owners = ByteOwners::from([("item".into(),arguments.get("items").cloned().unwrap_or_default()),
+                    ("accumulator".into(),accumulator_bytes)]);
+                let run = self.enter(&component, format!("{path}{id}#{i}/"), &interface, owners, inputs, stack, stats, emits);
+                accumulator_bytes = run.output_bytes.get("out").cloned().unwrap_or_default();
                 if let Some((code, reason)) = run.failure {
                     return Err(Runtime::error(&code, reason));
                 }
