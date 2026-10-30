@@ -373,6 +373,31 @@ fn each_session_keeps_its_own_machine_state() {
 // Implementation regressions (ticket 1268 round 1), beside the spec's acceptance cases.
 
 #[test]
+fn unmatched_event_obeys_dispatch_time_budget() {
+    let m = "casmachines.popout";
+    let mut session = Session::new(corpus(), "en-GB");
+    session.start_machine(m, &at()).unwrap();
+    let inputs = at().clock([AT + 2]).stored("override", m, "logic.time_budget_ms", json!(1));
+    let run = session.machine_event(m, PRESS, &inputs).unwrap();
+    assert_eq!(code!(run), "time_budget");
+    assert_eq!(run.state, "docked");
+    assert_eq!(var!(run, "casmachines.popout.value"), known(json!("docked")));
+}
+
+#[test]
+fn false_guard_event_obeys_dispatch_time_budget() {
+    let m = "casmachines.popout";
+    let mut session = Session::new(corpus(), "en-GB");
+    session.start_machine(m, &at()).unwrap();
+    session.machine_event(m, LONG_PRESS, &at().json("casmachines.popout.open", "capsule", json!(m))).unwrap();
+    let inputs = guard(m, false).clock([AT + 2]).stored("override", m, "logic.time_budget_ms", json!(1));
+    let run = session.machine_event(m, PRESS, &inputs).unwrap();
+    assert_eq!(code!(run), "time_budget");
+    assert_eq!(run.state, "floating");
+    assert_eq!(var!(run, "casmachines.popout.value"), known(json!("floating")));
+}
+
+#[test]
 fn a_rule_action_is_worked_out_and_takes_a_step() {
     // popout's floating entry also runs its const rule `zero`, worked out as a program node is.
     let image = machines(|docs| {

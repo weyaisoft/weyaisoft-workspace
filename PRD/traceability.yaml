@@ -74810,7 +74810,7 @@ files:
     review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
       by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
       and rollback.'
-  reviewed_sha256: 3dcfa5c1d29476b227b2d04a0390300a4a944d6b9952aab00e2d9dfc032d90a4
+  reviewed_sha256: 648610df3056b61a960c00447c8c188232c2dcbdce1fed703e9bc491effc9ecf
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -75497,7 +75497,7 @@ files:
       1 applies the lead''s correction (one transition per event): bar and layout toggle one step with
       the guard true, and the exact-limit case becomes an at-most-one-transition case; adds rule-action
       and shared-write regressions.'
-  reviewed_sha256: 3ba26abc5dd43d85f24fd9addd8ba0ac71be1312abc963b0e3bd22b3bfc9d0cf
+  reviewed_sha256: 14a1514dc20a393fdc741eb4d260475d3f44e3a64126ced563d66e1f11e15869
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline

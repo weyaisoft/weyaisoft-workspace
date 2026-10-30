@@ -191,6 +191,7 @@ impl Session<'_> {
         transitions: &mut Vec<(String, String)>, actions: &mut Vec<String>) -> Result<(), Stop> {
         let image = self.image;
         let m = &image.machines[id];
+        self.take(f, &format!("{id}#{event}"), w)?;
         let mut candidates: Vec<&Transition> = m.transitions.iter().filter(|t| t.from == *state && t.event == event).collect();
         candidates.sort_by_key(|t| std::cmp::Reverse(t.priority));
         for t in candidates {
@@ -199,8 +200,6 @@ impl Session<'_> {
                 Some(port) => self.source(f, port, w)?.0.is_true(),
             };
             if !eligible { continue; }
-            // The dispatch takes a step of its own, before the actions it runs.
-            self.take(f, &format!("{id}#{}->{}", t.from, t.to), w)?;
             for action in &m.states[&t.from].1 {
                 self.act(f, action, w, actions)?;
             }
