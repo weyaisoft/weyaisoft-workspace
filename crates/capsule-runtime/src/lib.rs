@@ -1,4 +1,4 @@
-// trace: ARC-0011
+// trace: ARC-0011 REQ-0023 REQ-0026 ARC-0012 IMP-0009 TST-0009
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022
 //! The logic runtime, stages one and two (ARC-0013): reads an app image - its only input - evaluates its programs and
 //! runs its scripts.
@@ -310,13 +310,15 @@ impl Image {
 
     /// Resolves one setting of one capsule through its ordered layers: catalogue default, type default, own value,
     /// then the shared, personal and override stores as its scopes and policy allow; each later layer holding a value
-    /// replaces the one below. A setting the image doesn't list resolves plainly from the shipped catalogue.
+    /// replaces the one below. An unlisted setting uses the image's package table or the shipped catalogue.
     pub fn setting(&self, capsule: &str, id: &str, stores: &dyn Stores) -> Result<Resolved, Refusal> {
         let c = self.json["capsules"].get(capsule).ok_or_else(|| Refusal::new("R_SETTING", format!("no capsule {capsule} in the image")))?;
-        let def = self.settings.get(id);
+        let package = self.json["settings"].get(id);
+        let def = package.map(|entry| &entry["definition"]).or_else(|| self.settings.get(id));
         let layers: Vec<(&'static str, Json)> = match c["settings"].get(id) {
             Some(listed) if listed["policy"] == "off" => return Ok(Resolved::Off),
             Some(listed) => LAYERS.iter().map(|l| (*l, listed["layers"][*l].clone())).collect(),
+            None if package.is_some() => LAYERS.iter().map(|l| (*l, package.unwrap()["layers"][*l].clone())).collect(),
             None => {
                 let def = def.ok_or_else(|| Refusal::new("R_SETTING", format!("{id} is neither listed for {capsule} nor in the shipped setting catalogue")))?;
                 let scopes = list(&def["scopes"]);
@@ -345,8 +347,7 @@ impl Image {
                         Runtime::Error { code, reason } => return Err(Refusal { value_code: Some(code.clone()), ..bad(format!("{code}: {reason}")) }),
                         Runtime::Unknown(reason) => return Err(bad(reason)),
                     },
-                    // A package's setting has no value type in the image or the shipped catalogue, so a stored value
-                    // for it can't be checked and isn't taken; the image's own layers were checked by the compiler.
+                    // Legacy images can list a package setting without carrying its definition.
                     None if stored => return Err(bad("its value type isn't in the image, so a stored value can't be checked".into())),
                     None => {}
                 }
@@ -354,6 +355,45 @@ impl Image {
             }
         }
         resolved.ok_or_else(|| Refusal::new("R_SETTING", format!("{capsule} {id} has no value in any layer")))
+    }
+}
+
+#[cfg(test)]
+#[path = "../../capsule-compiler/tests/support/mod.rs"]
+mod package_setting_world;
+#[cfg(test)]
+mod package_setting_tests {
+    use super::*;
+    #[test]
+    fn package_only_typed_defaults_keep_the_schema_digest() {
+        let mut docs = package_setting_world::world(&["rule-minimum","text.en-GB"]);
+        let core = &mut docs.iter_mut().find(|(_,d)| d["schema"] == "capsuleer/core@1").unwrap().1;
+        for c in core["capsules"].as_array_mut().unwrap() { c.as_object_mut().unwrap().remove("values"); }
+        package_setting_world::capsule_mut(&mut docs,"monitor.damp.minimum").as_object_mut().unwrap().remove("home");
+        docs.push(("typed-package".into(),json!({"schema":"capsuleer/package@1","name":"typedprobe","version":"1.0.0",
+            "publisher":"test","requires":{"schema_versions":{},"renderers":[]},"settings":[{
+                "id":"interaction.typedprobe.keys","group":"interaction","value_type":{"kind":"keymap"},
+                "default":{"bindings":[]},"scopes":["personal"],"label_key":"capsule.monitor.damp.minimum.title","since":1}]})));
+        let bytes = package_setting_world::emit(&docs).unwrap();
+        Image::load(&bytes).unwrap();
+    }
+    #[test]
+    fn emitted_package_setting_defaults_reach_the_bound_input() {
+        let bytes = capsule_compiler::emit(&capsule_compiler::Options::default()).unwrap();
+        let image = Image::load(&bytes).unwrap();
+        let capsule = "observability.program.setting";
+        let setting = "content.observability.confidential";
+        assert!(!image.listed_settings(capsule).contains(&setting));
+        assert_eq!(image.setting(capsule,setting,&Inputs::new()).unwrap(),
+            Resolved::Value { value:json!(false),layer:"catalogue_default" });
+        let result = Session::new(&image,"en-GB").evaluate("observability.program",&Inputs::new()).unwrap();
+        assert_eq!(result.value(capsule,"out").unwrap().to_json(),json!({"state":"known","value":false}));
+        let stored = Inputs::new().stored("shared",capsule,setting,json!(true));
+        assert_eq!(image.setting(capsule,setting,&stored).unwrap(),Resolved::Value { value:json!(true),layer:"shared" });
+        assert!(image.setting(capsule,setting,&Inputs::new().stored("shared",capsule,setting,json!("bad"))).is_err());
+        // Personal scope is closed for this package setting.
+        assert_eq!(image.setting(capsule,setting,&Inputs::new().stored("personal",capsule,setting,json!(true))).unwrap(),
+            Resolved::Value { value:json!(false),layer:"catalogue_default" });
     }
 }
 

@@ -1,6 +1,7 @@
 // @vitest-environment node
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012 TST-0011 TST-0020
 import { expect, test } from 'vitest'
+// trace: REQ-0024 REQ-0026 ARC-0011 IMP-0009 TST-0009
 import { imageKinds, installedSchemas, kindSchemas, schemaDigests, schemaIds } from './schema-digest'
 import { readImage, type AppImage, type Fields } from './image'
 import alerts from '../../capsuleer-schemas/examples/app-image/valid/alerts-and-errors.json'
@@ -14,6 +15,29 @@ const value = { bindings: [] }, keymap = { kind: 'keymap' }
 const state = (value_type: Fields, defaultValue: unknown) => sample({ state_fields: { example: { value_type, default: defaultValue } } })
 const envelope = (image: AppImage, schema_index: string) => ({ ...alerts, ...image,
   built_against: { ...alerts.built_against, schema_index } })
+
+test('a shared package default contributes its exact schema dependency', async () => {
+  const image = { ...sample(), settings: { 'interaction.probe.keys': {
+    definition: { value_type: keymap, default: value }, layers: { catalogue_default: { value } },
+  } } } as unknown as AppImage
+  expect(imageKinds(image)).toEqual(new Set(['keymap']))
+  const expected = await schemaDigests(state(keymap, value))
+  expect(await schemaDigests(image)).toEqual(expected)
+  expect(expected.size).toBe(1)
+  await expect(readImage(envelope(image, [...expected][0]))).resolves.toBeDefined()
+  const [withoutKeymap] = await schemaDigests(sample())
+  await expect(readImage(envelope(image, withoutKeymap))).rejects.toThrow('schema digests differ')
+})
+
+test.each(['capsule layer', 'keymap target'])('package definitions type a %s value', async location => {
+  const type = { kind: 'optional', of: { kind: 'menu' } }, menu = { items: [] }, id = 'content.probe.menu'
+  const image = location === 'capsule layer' ? sample({}, { [id]: { layers: { own: { value: menu } } } })
+    : state(keymap, { bindings: [{ target: { kind: 'setting', setting: id, value: menu } }] })
+  Object.assign(image, { settings: { [id]: { definition: { value_type: type, default: null },
+    layers: { catalogue_default: { value: null } } } } })
+  expect(imageKinds(image)).toEqual(new Set(location === 'capsule layer' ? ['optional', 'menu'] : ['keymap', 'optional', 'menu']))
+  expect((await schemaDigests(image)).size).toBe(1)
+})
 
 test('ordinary capc output with package settings loads without blocking its core app', async () => {
   expect(Object.hasOwn(demo.capsules['acme.heatmap.main'].declaration.values, 'content.acme.zoom')).toBe(true)

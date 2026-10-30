@@ -473,6 +473,9 @@ pub mod app_image {
         /// What the image was compiled against. The runtime refuses an image whose catalogue or core version differs from its own.
         #[serde(rename = "built_against")]
         pub built_against: AppImageBuiltAgainst,
+        /// Package-defined settings keyed by setting id, each definition and its default layers carried once. Omitted when there are none. Capsule settings stay sparse: absent entries use this table, or the shipped catalogue for core settings.
+        #[serde(rename = "settings", default, deserialize_with = "crate::present")]
+        pub settings: Option<std::collections::BTreeMap<String, PackageSetting>>,
         /// Every capsule in the world, keyed by id, at the revision the image was built from, with family members expanded.
         #[serde(rename = "capsules")]
         pub capsules: std::collections::BTreeMap<String, Capsule>,
@@ -517,50 +520,42 @@ pub mod app_image {
         pub schema_index: String,
     }
 
-    /// One capsule: its declaration exactly as written, which the capsule schema itself checks, so every field a schema step adds is carried with no change here; beside it the compiled forms ARC-0011 requires - pinned home and family, expanded text, resolved ports, setting layers, capabilities and its source. Programs, scripts and machines are compiled in their own sections. DeclarationFields says how each capsule field is carried.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
-    pub struct Capsule {
-        /// The capsule as written at the revision the image was built from. References inside it resolve through the compiled forms and pins, never by its bare ids.
-        #[serde(rename = "declaration")]
-        pub declaration: super::capsule::Capsule,
-        #[serde(rename = "execution")]
-        pub execution: Execution,
-        /// The catalogue renderer id that draws it, from its type. The renderer binds to exactly this id (REQ-0023).
-        #[serde(rename = "renderer")]
-        pub renderer: super::value_types::Token,
-        #[serde(rename = "home", default, deserialize_with = "crate::present")]
-        pub home: Option<CapsuleHome>,
-        /// A family member, expanded: the fields it takes from its family capsule are copied into it and listed in provides, each found at the same path in the family capsule.
-        #[serde(rename = "family", default, deserialize_with = "crate::present")]
-        pub family: Option<CapsuleFamily>,
-        /// As in the capsule, with a family member's intent and description filled in.
-        #[serde(rename = "text")]
-        pub text: super::capsule::CapsuleText,
-        /// Every port, resolved from the op's signature, the type and the capsule's own declarations; sorted by direction (in before out), then name.
-        #[serde(rename = "ports")]
-        pub ports: Vec<Port>,
-        /// Every capsule reference inside the declaration that no compiled form pins, keyed by the pointer to it in this entry (/declaration/...), with the capsule and the revision the image was built from. A reference is a field whose declared meaning is a capsule, as ResidualReferences lists - never a string that merely equals a capsule id, such as prose. Every such reference has a pin, and every pin is such a reference.
-        #[serde(rename = "pins", default, deserialize_with = "crate::present")]
-        pub pins: Option<std::collections::BTreeMap<String, Pin>>,
-        /// Keyed by setting id. Lists every setting the type turns off, locks or hides, and every setting with a type default or an own value. Any other setting resolves plainly: policy on, the catalogue default, no type default or own value, and the stored layers its scopes allow.
-        #[serde(rename = "settings")]
-        pub settings: std::collections::BTreeMap<String, Setting>,
-        /// The capsule's capability list (ARC-0022), sorted; empty until capability lists exist (IMP-0026).
-        #[serde(rename = "capabilities")]
-        pub capabilities: Vec<super::value_types::DottedId>,
+    pub struct PackageSetting {
+        #[serde(rename = "definition")]
+        pub definition: super::setting_definition::SettingDefinition,
+        #[serde(rename = "layers")]
+        pub layers: Layers,
         #[serde(rename = "source")]
         pub source: Source,
     }
 
-    /// The effective operation and its execution limits, resolved from the capsule's own logic.op or its type's logic. Null for a capsule with no operation. The source names the authored op or the type's logic object, including inherited max_effects; the declaration is preserved unchanged.
-    pub type Execution = Option<ExecutionOp>;
-
+    /// All six layers, always, for a setting that is on or hidden. A layer is closed only where the setting's scopes don't allow it.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
-    pub struct ExecutionOp {
-        #[serde(rename = "op")]
-        pub op: super::capsule::Op,
+    pub struct Layers {
+        #[serde(rename = "catalogue_default")]
+        pub catalogue_default: Fixed,
+        #[serde(rename = "type_default")]
+        pub type_default: LayersTypeDefault,
+        #[serde(rename = "own")]
+        pub own: LayersOwn,
+        /// The everyone-wide store: system, shared or locale, as the setting's scopes say.
+        #[serde(rename = "shared")]
+        pub shared: LayersShared,
+        #[serde(rename = "personal")]
+        pub personal: LayersPersonal,
+        #[serde(rename = "global_override")]
+        pub global_override: LayersGlobalOverride,
+    }
+
+    /// A value compiled into the image.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Fixed {
+        #[serde(rename = "value")]
+        pub value: serde_json::Value,
         #[serde(rename = "source")]
         pub source: Source,
     }
@@ -638,6 +633,154 @@ pub mod app_image {
     }
 
     pub type Locale = String;
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum LayersTypeDefault {
+        Fixed(Fixed),
+        Empty(Empty),
+    }
+
+    /// Nothing at this layer.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Empty {
+        #[serde(rename = "empty")]
+        pub empty: EmptyEmpty,
+    }
+
+    json_const!(
+        EmptyEmpty = r#"true"#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum LayersOwn {
+        Fixed(Fixed),
+        Empty(Empty),
+    }
+
+    /// The everyone-wide store: system, shared or locale, as the setting's scopes say.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum LayersShared {
+        ClosedByScope(ClosedByScope),
+        SystemSharedLocale(LayersSharedSystemSharedLocale),
+    }
+
+    /// This layer can't hold a value: the setting's scopes don't allow it.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ClosedByScope {
+        #[serde(rename = "closed")]
+        pub closed: ClosedByScopeClosed,
+        #[serde(rename = "source")]
+        pub source: Source,
+    }
+
+    json_const!(
+        ClosedByScopeClosed = r#""scope""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct LayersSharedSystemSharedLocale {
+        #[serde(rename = "store")]
+        pub store: LayersSharedSystemSharedLocaleStore,
+        #[serde(rename = "source")]
+        pub source: Source,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum LayersSharedSystemSharedLocaleStore {
+        #[serde(rename = "system")]
+        System,
+        #[serde(rename = "shared")]
+        Shared,
+        #[serde(rename = "locale")]
+        Locale,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum LayersPersonal {
+        ClosedByScope(ClosedByScope),
+        Personal(LayersPersonalPersonal),
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct LayersPersonalPersonal {
+        #[serde(rename = "store")]
+        pub store: LayersPersonalPersonalStore,
+        #[serde(rename = "source")]
+        pub source: Source,
+    }
+
+    json_const!(
+        LayersPersonalPersonalStore = r#""personal""#
+    );
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct LayersGlobalOverride {
+        #[serde(rename = "store")]
+        pub store: LayersGlobalOverrideStore,
+        #[serde(rename = "source")]
+        pub source: Source,
+    }
+
+    json_const!(
+        LayersGlobalOverrideStore = r#""override""#
+    );
+
+    /// One capsule: its declaration exactly as written, which the capsule schema itself checks, so every field a schema step adds is carried with no change here; beside it the compiled forms ARC-0011 requires - pinned home and family, expanded text, resolved ports, setting layers, capabilities and its source. Programs, scripts and machines are compiled in their own sections. DeclarationFields says how each capsule field is carried.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct Capsule {
+        /// The capsule as written at the revision the image was built from. References inside it resolve through the compiled forms and pins, never by its bare ids.
+        #[serde(rename = "declaration")]
+        pub declaration: super::capsule::Capsule,
+        #[serde(rename = "execution")]
+        pub execution: Execution,
+        /// The catalogue renderer id that draws it, from its type. The renderer binds to exactly this id (REQ-0023).
+        #[serde(rename = "renderer")]
+        pub renderer: super::value_types::Token,
+        #[serde(rename = "home", default, deserialize_with = "crate::present")]
+        pub home: Option<CapsuleHome>,
+        /// A family member, expanded: the fields it takes from its family capsule are copied into it and listed in provides, each found at the same path in the family capsule.
+        #[serde(rename = "family", default, deserialize_with = "crate::present")]
+        pub family: Option<CapsuleFamily>,
+        /// As in the capsule, with a family member's intent and description filled in.
+        #[serde(rename = "text")]
+        pub text: super::capsule::CapsuleText,
+        /// Every port, resolved from the op's signature, the type and the capsule's own declarations; sorted by direction (in before out), then name.
+        #[serde(rename = "ports")]
+        pub ports: Vec<Port>,
+        /// Every capsule reference inside the declaration that no compiled form pins, keyed by the pointer to it in this entry (/declaration/...), with the capsule and the revision the image was built from. A reference is a field whose declared meaning is a capsule, as ResidualReferences lists - never a string that merely equals a capsule id, such as prose. Every such reference has a pin, and every pin is such a reference.
+        #[serde(rename = "pins", default, deserialize_with = "crate::present")]
+        pub pins: Option<std::collections::BTreeMap<String, Pin>>,
+        /// Keyed by setting id. Lists every setting the type turns off, locks or hides, and every setting with a type default or an own value. Any other setting resolves plainly: policy on, the catalogue default, no type default or own value, and the stored layers its scopes allow.
+        #[serde(rename = "settings")]
+        pub settings: std::collections::BTreeMap<String, Setting>,
+        /// The capsule's capability list (ARC-0022), sorted; empty until capability lists exist (IMP-0026).
+        #[serde(rename = "capabilities")]
+        pub capabilities: Vec<super::value_types::DottedId>,
+        #[serde(rename = "source")]
+        pub source: Source,
+    }
+
+    /// The effective operation and its execution limits, resolved from the capsule's own logic.op or its type's logic. Null for a capsule with no operation. The source names the authored op or the type's logic object, including inherited max_effects; the declaration is preserved unchanged.
+    pub type Execution = Option<ExecutionOp>;
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ExecutionOp {
+        #[serde(rename = "op")]
+        pub op: super::capsule::Op,
+        #[serde(rename = "source")]
+        pub source: Source,
+    }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -741,135 +884,6 @@ pub mod app_image {
         #[serde(rename = "hidden")]
         Hidden,
     }
-
-    /// All six layers, always, for a setting that is on or hidden. A layer is closed only where the setting's scopes don't allow it.
-    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-    #[serde(deny_unknown_fields)]
-    pub struct Layers {
-        #[serde(rename = "catalogue_default")]
-        pub catalogue_default: Fixed,
-        #[serde(rename = "type_default")]
-        pub type_default: LayersTypeDefault,
-        #[serde(rename = "own")]
-        pub own: LayersOwn,
-        /// The everyone-wide store: system, shared or locale, as the setting's scopes say.
-        #[serde(rename = "shared")]
-        pub shared: LayersShared,
-        #[serde(rename = "personal")]
-        pub personal: LayersPersonal,
-        #[serde(rename = "global_override")]
-        pub global_override: LayersGlobalOverride,
-    }
-
-    /// A value compiled into the image.
-    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-    #[serde(deny_unknown_fields)]
-    pub struct Fixed {
-        #[serde(rename = "value")]
-        pub value: serde_json::Value,
-        #[serde(rename = "source")]
-        pub source: Source,
-    }
-
-    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-    #[serde(untagged)]
-    pub enum LayersTypeDefault {
-        Fixed(Fixed),
-        Empty(Empty),
-    }
-
-    /// Nothing at this layer.
-    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-    #[serde(deny_unknown_fields)]
-    pub struct Empty {
-        #[serde(rename = "empty")]
-        pub empty: EmptyEmpty,
-    }
-
-    json_const!(
-        EmptyEmpty = r#"true"#
-    );
-
-    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-    #[serde(untagged)]
-    pub enum LayersOwn {
-        Fixed(Fixed),
-        Empty(Empty),
-    }
-
-    /// The everyone-wide store: system, shared or locale, as the setting's scopes say.
-    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-    #[serde(untagged)]
-    pub enum LayersShared {
-        ClosedByScope(ClosedByScope),
-        SystemSharedLocale(LayersSharedSystemSharedLocale),
-    }
-
-    /// This layer can't hold a value: the setting's scopes don't allow it.
-    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-    #[serde(deny_unknown_fields)]
-    pub struct ClosedByScope {
-        #[serde(rename = "closed")]
-        pub closed: ClosedByScopeClosed,
-        #[serde(rename = "source")]
-        pub source: Source,
-    }
-
-    json_const!(
-        ClosedByScopeClosed = r#""scope""#
-    );
-
-    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-    #[serde(deny_unknown_fields)]
-    pub struct LayersSharedSystemSharedLocale {
-        #[serde(rename = "store")]
-        pub store: LayersSharedSystemSharedLocaleStore,
-        #[serde(rename = "source")]
-        pub source: Source,
-    }
-
-    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
-    pub enum LayersSharedSystemSharedLocaleStore {
-        #[serde(rename = "system")]
-        System,
-        #[serde(rename = "shared")]
-        Shared,
-        #[serde(rename = "locale")]
-        Locale,
-    }
-
-    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-    #[serde(untagged)]
-    pub enum LayersPersonal {
-        ClosedByScope(ClosedByScope),
-        Personal(LayersPersonalPersonal),
-    }
-
-    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-    #[serde(deny_unknown_fields)]
-    pub struct LayersPersonalPersonal {
-        #[serde(rename = "store")]
-        pub store: LayersPersonalPersonalStore,
-        #[serde(rename = "source")]
-        pub source: Source,
-    }
-
-    json_const!(
-        LayersPersonalPersonalStore = r#""personal""#
-    );
-
-    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-    #[serde(deny_unknown_fields)]
-    pub struct LayersGlobalOverride {
-        #[serde(rename = "store")]
-        pub store: LayersGlobalOverrideStore,
-        #[serde(rename = "source")]
-        pub source: Source,
-    }
-
-    json_const!(
-        LayersGlobalOverrideStore = r#""override""#
-    );
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -4921,14 +4935,6 @@ pub mod value_types {
     /// A stable machine name: lower case, digits, underscore and hyphen, starting with a letter.
     pub type Token = String;
 
-    /// A port's value type: any value type, or the opaque secret type, which only ports carry.
-    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
-    #[serde(untagged)]
-    pub enum PortType {
-        ValueType(ValueType),
-        SecretType(SecretType),
-    }
-
     /// A value type descriptor. kind selects the shape. Value types compare in canonical form: object keys are sorted at every level, arrays keep their order, and fields equal to their documented default are treated as absent, including in nested descriptors. Omitted list unique equals unique: false; omitted interval with_best equals with_best: false. Ordinary data values use plain canonical form for const, enum, uniqueItems and list unique checks: every field remains significant, even when a record resembles a descriptor.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(untagged)]
@@ -5362,6 +5368,14 @@ pub mod value_types {
     json_const!(
         KeymapTypeKind = r#""keymap""#
     );
+
+    /// A port's value type: any value type, or the opaque secret type, which only ports carry.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum PortType {
+        ValueType(ValueType),
+        SecretType(SecretType),
+    }
 
     /// An opaque secret: a secret capsule's handle, never its value. Only a port can carry one (PortType); no setting, state field, variable, constant or other stored value can, so nothing in a record can hold a secret's value. Logic passes it on unchanged to an effect input declared to take a secret of the same purpose; any op that would read, format, compare, convert, log or put it into text is refused. Records keep only its handle and revision.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]

@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
 /// <reference types="vite/client" />
+// trace: REQ-0024 ARC-0011 IMP-0009
 import index from '../../capsuleer-schemas/schemas/index.json'
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import { object, type AppImage, type Fields } from './image'
@@ -19,12 +20,14 @@ const settingTypes = new Map(catalogue.settings.map(entry => [entry.id, entry.va
 
 // Mirrors app-image.schema.json: only declared typed values add kind dependencies. In particular,
 // metadata inside ordinary record data is not another declaration, and absent optional values add nothing.
-function dependencies(image: Pick<AppImage, 'capsules'>): { kinds: Set<string>; unknownSettingValues: boolean } {
+function dependencies(image: Pick<AppImage, 'capsules' | 'settings'>): { kinds: Set<string>; unknownSettingValues: boolean } {
+  const types: ReadonlyMap<string, unknown> = image.settings ? new Map<string, unknown>([...settingTypes,
+    ...Object.entries(image.settings).map(([id, entry]) => [id, entry.definition.value_type] as const)]) : settingTypes
   const kinds = new Set<string>()
   let unknownSettingValues = false
   const settingValue = (id: string, value: unknown): void => {
     if (value === undefined || value === null) return
-    const type = settingTypes.get(id)
+    const type = types.get(id)
     if (type) walk(type, value)
     else unknownSettingValues = true
   }
@@ -48,19 +51,24 @@ function dependencies(image: Pick<AppImage, 'capsules'>): { kinds: Set<string>; 
       }
     }
   }
+  const layers = (table: Record<string, { layers?: object }>): void => {
+    for (const [id, entry] of Object.entries(table)) for (const layer of Object.values(entry.layers ?? {}))
+      if (object(layer) && Object.hasOwn(layer, 'value')) settingValue(id, layer.value)
+  }
+  for (const entry of Object.values(image.settings ?? {})) walk(entry.definition.value_type, entry.definition.default)
+  layers(image.settings ?? {})
   for (const entry of Object.values(image.capsules)) {
     const declaration: Fields = entry.declaration
     if (object(declaration.values)) for (const [id, value] of Object.entries(declaration.values)) settingValue(id, value)
     if (object(declaration.state_fields)) for (const field of Object.values(declaration.state_fields))
       if (object(field)) walk(field.value_type, field.default)
     if (object(declaration.logic) && object(declaration.logic.op)) walk(declaration.logic.op.value_type, declaration.logic.op.value)
-    for (const [id, setting] of Object.entries(entry.settings ?? {})) for (const layer of Object.values(setting.layers ?? {}))
-      if (Object.hasOwn(layer, 'value')) settingValue(id, layer.value)
+    layers(entry.settings ?? {})
   }
   return { kinds, unknownSettingValues }
 }
 
-export function imageKinds(image: Pick<AppImage, 'capsules'>): Set<string> {
+export function imageKinds(image: Pick<AppImage, 'capsules' | 'settings'>): Set<string> {
   return dependencies(image).kinds
 }
 
@@ -85,9 +93,9 @@ export function schemaIds(kinds: Set<string>, schemas = installedSchemas, valueS
   return [...reached].sort()
 }
 
-export async function schemaDigests(image: Pick<AppImage, 'capsules'>): Promise<Set<string>> {
+export async function schemaDigests(image: Pick<AppImage, 'capsules' | 'settings'>): Promise<Set<string>> {
   const { kinds, unknownSettingValues } = dependencies(image), candidates = [kinds]
-  // Package setting definitions are not embedded in the image. Their values can add any subset
+  // Legacy images may omit package setting definitions. Those values can add any subset
   // of the kind-specific roots, without removing known dependencies. Enumerate those closures:
   // a matching digest still names only this reader's indexed schema versions. Never infer a
   // package value's type from its shape. capc owns validation of the values themselves.
