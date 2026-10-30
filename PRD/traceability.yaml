@@ -72689,7 +72689,10 @@ files:
     a call, a shared variable across runs, effects in order, max_effects, step and time budgets and refused
     triggers. Round 2 covers repeated increments, variable bindings, transitive wires, branch changes,
     local resets and shared writes by called scripts. Round 4 adds emitted each-call, failure rollback,
-    preserved program error-port API and accepted stateful feedback regressions.
+    preserved program error-port API and accepted stateful feedback regressions. Ticket 1156 adds failing
+    byte-budget acceptance tests for canonical JSON boundaries, aggregate live script values, setting
+    layers, fresh run accounting, invalid limits, caught value_size, finally and compensation (IMP-0011,
+    REQ-0037, TST-0022).
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72864,7 +72867,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: d51953e5e738a2e99dafcfd34c8826045e4408b826c6be97e8adbf1c9dbf4f01
+  reviewed_sha256: 3855bd29316f1d72d9e2949f9ac7dd3c7f81bfcfcb5cf18bdc7f34c1324bb3b6
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline

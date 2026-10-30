@@ -643,3 +643,225 @@ fn whole_number_limits_written_3_0_read_as_3_and_3_5_is_refused() {
     json["capsules"]["loopboth.script"]["declaration"]["logic"]["op"]["max_effects"] = json!(4.0);
     assert!(Image::load(&serde_json::to_vec(&json).unwrap()).is_ok());
 }
+
+// trace: IMP-0011 REQ-0037 TST-0022
+mod byte_budget_acceptance {
+    use super::*;
+
+    const SCRIPT: &str = "qa.bytes";
+    const GO: &str = "qa.bytes.go";
+    const CALL: &str = "qa.bytes.call";
+    const END: &str = "qa.bytes.end";
+
+    // The catalogue says "encoded size" without specifying an encoding. These tests use the ticket's
+    // fallback: compact canonical JSON in UTF-8, without a Runtime wrapper or allocator overhead.
+    // Strings and lists of strings avoid number spelling and object key order affecting this oracle.
+    fn encoded(value: &Json) -> u64 {
+        serde_json::to_vec(value).unwrap().len() as u64
+    }
+
+    fn world(values: &[Json]) -> Vec<(String, Json)> {
+        let mut docs = compiler_support::base();
+        let mut script = probe(&docs, "script", SCRIPT, json!({"name":"script","max_effects":8}), None);
+        script["flow"] = json!([edge(GO, CALL),
+            {"from":CALL,"exit":"then","to":END}, {"from":CALL,"exit":"else","to":END}]);
+        script["wires"] = json!([wire("qa.bytes.all", "out", CALL, "when")]);
+        let mut capsules = vec![script,
+            probe(&docs, "step", GO, json!({"name":"trigger","on":"call"}), Some(SCRIPT)),
+            probe(&docs, "step", CALL, json!({"name":"branch"}), Some(SCRIPT)),
+            probe(&docs, "step", END, json!({"name":"return"}), Some(SCRIPT)),
+            probe(&docs, "rule", "qa.bytes.all", json!({"name":"all"}), Some(SCRIPT))];
+        let mut wires = vec![wire("qa.bytes.all", "out", CALL, "when")];
+        for (i, value) in values.iter().enumerate() {
+            let id = format!("qa.bytes.value{i}");
+            let compare = format!("qa.bytes.compare{i}");
+            let text = json!({"kind":"text","max_bytes":4096,"format":"plain"});
+            let vt = if value.is_array() { json!({"kind":"list","item":text,"max_items":16}) } else { text };
+            capsules.push(probe(&docs, "rule", &id,
+                json!({"name":"const","value_type":vt,"value":value}), Some(SCRIPT)));
+            let mut cmp = probe(&docs, "rule", &compare, json!({"name":"compare","cmp":"eq"}), Some(SCRIPT));
+            cmp["ports"] = json!([port("a", "in", vt.clone()), port("b", "in", vt), port("out", "out", json!({"kind":"bool"}))]);
+            capsules.push(cmp);
+            wires.extend([wire(&id, "out", &compare, "a"), wire(&id, "out", &compare, "b"),
+                wire(&compare, "out", "qa.bytes.all", "in")]);
+        }
+        capsules[0]["wires"] = json!(wires);
+        // No input payload, script outputs or effects. Retained values are the constants, one known true
+        // per comparison and one known true from all. Wiring aliases do not produce additional values.
+        docs.extend(capsules.into_iter().map(|c| (c["id"].as_str().unwrap().to_string(), c)));
+        docs
+    }
+
+    fn run(image: &Image, inputs: &Inputs) -> capsule_runtime::ScriptRun {
+        Session::new(image, "en-GB").run(SCRIPT, GO, inputs).unwrap()
+    }
+
+    fn limit(setting: &str, bytes: u64) -> Inputs {
+        Inputs::new().at(AT).stored("override", SCRIPT, setting, json!(bytes))
+    }
+
+    #[test]
+    fn value_bytes_counts_json_quotes_utf8_and_escapes_at_the_boundary() {
+        for value in [json!("abcdef"), json!("é🦀"), json!("a\n\"\\")] {
+            let size = encoded(&value);
+            let image = compiled(&world(&[value]));
+            for budget in [size + 1, size] {
+                assert_eq!(run(&image, &limit("logic.value_bytes", budget)).failure, None);
+            }
+            let over = run(&image, &limit("logic.value_bytes", size - 1));
+            // Main returns success: it never reads logic.value_bytes.
+            assert_eq!(error_code(&over), "value_size");
+            assert!(!over.steps.iter().any(|step| step == END));
+        }
+    }
+
+    #[test]
+    fn value_bytes_counts_the_whole_list_including_json_structure() {
+        let value = json!(["ab", "é", "\n"]);
+        let size = encoded(&value);
+        let image = compiled(&world(&[value]));
+        assert_eq!(run(&image, &limit("logic.value_bytes", size)).failure, None);
+        // Every element fits; the complete list is one byte past its budget. Main succeeds.
+        assert_eq!(error_code(&run(&image, &limit("logic.value_bytes", size - 1))), "value_size");
+    }
+
+    #[test]
+    fn memory_bytes_sums_simultaneously_live_values_and_allows_exactly_the_limit() {
+        let values = [json!("abcdef"), json!("1234567")];
+        let total: u64 = values.iter().map(encoded).sum::<u64>() + 3 * encoded(&json!(true));
+        assert_eq!(total, 29);
+        let image = compiled(&world(&values));
+        let inputs = |budget| limit("logic.memory_bytes", budget)
+            .stored("override", SCRIPT, "logic.value_bytes", json!(9));
+        for budget in [total + 1, total] {
+            assert_eq!(run(&image, &inputs(budget)).failure, None);
+        }
+        // Every value fits nine bytes; the two texts and three true values exceed twenty-eight.
+        // Main succeeds because it never reads logic.memory_bytes.
+        let over = run(&image, &inputs(total - 1));
+        assert_eq!(error_code(&over), "memory_budget");
+        assert!(!over.steps.iter().any(|step| step == END));
+    }
+
+    fn setting_layers(setting: &str, code: &str) {
+        let values = [json!("abcdef"), json!("1234567")];
+        let size = if setting == "logic.value_bytes" { 9 } else { 29 };
+        let mut docs = world(&values);
+        compiler_support::capsule_mut(&mut docs, SCRIPT)["values"] = json!({setting:size - 1});
+        let image = compiled(&docs);
+        // Override wins over a lower system value and the capsule's own value; integral floats work too.
+        for budget in [json!(size), json!(size as f64)] {
+            let inputs = Inputs::new().at(AT).stored("system", SCRIPT, setting, json!(size - 1))
+                .stored("override", SCRIPT, setting, budget);
+            assert_eq!(run(&image, &inputs).failure, None);
+        }
+        // A later system layer can also raise the capsule's own limit.
+        assert_eq!(run(&image, &Inputs::new().at(AT).stored("system", SCRIPT, setting, json!(size))).failure, None);
+        // The own value is one byte too small. Main ignores it and succeeds.
+        assert_eq!(error_code(&run(&image, &Inputs::new().at(AT))), code);
+        // Stored limits must be enforced, rather than just the compiled own value.
+        let image = compiled(&world(&values));
+        for store in ["system", "override"] {
+            let inputs = Inputs::new().at(AT).stored(store, SCRIPT, setting, json!(size - 1));
+            assert_eq!(error_code(&run(&image, &inputs)), code, "{store}");
+        }
+    }
+
+    #[test]
+    fn value_bytes_resolves_own_system_and_override_layers() {
+        setting_layers("logic.value_bytes", "value_size");
+    }
+
+    #[test]
+    fn memory_bytes_resolves_own_system_and_override_layers() {
+        setting_layers("logic.memory_bytes", "memory_budget");
+    }
+
+    #[test]
+    fn memory_bytes_starts_fresh_for_independent_runs() {
+        let image = compiled(&world(&[json!("abcdef"), json!("1234567")]));
+        let mut session = Session::new(&image, "en-GB");
+        for _ in 0..2 {
+            let result = session.run(SCRIPT, GO, &limit("logic.memory_bytes", 29)).unwrap();
+            assert_eq!(result.failure, None);
+            assert!(result.steps.iter().any(|step| step == END));
+        }
+        // Previous runs must not accumulate charges; this run rejects a genuinely oversized live set.
+        // Main succeeds here.
+        let over = session.run(SCRIPT, GO, &limit("logic.memory_bytes", 28)).unwrap();
+        assert_eq!(error_code(&over), "memory_budget");
+    }
+
+    #[test]
+    fn byte_limits_reject_fractional_or_out_of_range_setting_values() {
+        let image = compiled(&world(&[json!("abcdef")]));
+        for setting in ["logic.value_bytes", "logic.memory_bytes"] {
+            for value in [json!(3.5), json!(0), json!("64")] {
+                let inputs = Inputs::new().at(AT).stored("override", SCRIPT, setting, value);
+                // Main does not resolve these settings, so it accepts even malformed limits.
+                let refused = Session::new(&image, "en-GB").run(SCRIPT, GO, &inputs).unwrap_err();
+                assert_eq!(refused.code, "R_SETTING");
+            }
+        }
+    }
+
+    fn notification(docs: &[(String, Json)], id: &str) -> Json {
+        let mut effect = probe(docs, "step", id,
+            json!({"name":"effect","action":"notify","moves_money":false,"needs_approval":false}), Some(SCRIPT));
+        effect["bindings"] = json!([binding("to"), binding("message")]);
+        effect
+    }
+
+    fn notice_inputs(setting: &str) -> Inputs {
+        let mut inputs = limit(setting, 64);
+        for id in ["qa.bytes.recovered", "qa.bytes.before", "qa.bytes.cleanup", "qa.bytes.undo"] {
+            inputs = inputs.json(id, "to", json!("ann")).json(id, "message", json!("notice"));
+        }
+        inputs
+    }
+
+    #[test]
+    fn caught_value_size_takes_its_catch_exit_without_failing_the_run() {
+        let mut docs = world(&[json!("x".repeat(128))]);
+        let recovered = "qa.bytes.recovered";
+        compiler_support::capsule_mut(&mut docs, SCRIPT)["flow"] = json!([
+            edge(GO, CALL), {"from":CALL,"exit":"then","to":END}, {"from":CALL,"exit":"else","to":END},
+            {"from":CALL,"exit":"catch","codes":["value_size"],"to":recovered}, edge(recovered, END)]);
+        let effect = notification(&docs, recovered);
+        docs.push((recovered.into(), effect));
+        let image = compiled(&docs);
+        let result = run(&image, &notice_inputs("logic.value_bytes"));
+        assert_eq!(result.failure, None);
+        // Main succeeds via the normal edge, so the required recovery effect is absent.
+        assert_eq!(result.effects.iter().map(|e| e.step.as_str()).collect::<Vec<_>>(), vec![recovered]);
+        let own_steps: Vec<_> = result.steps.iter().filter(|step| step.starts_with("qa.bytes.")).cloned().collect();
+        assert_eq!(own_steps, steps(&[GO, CALL, recovered, END]));
+    }
+
+    #[test]
+    fn byte_budget_errors_run_finally_then_compensate_the_completed_effect() {
+        for (setting, code) in [("logic.value_bytes", "value_size"), ("logic.memory_bytes", "memory_budget")] {
+            let mut docs = world(&[json!("x".repeat(128))]);
+            let (before, cleanup, undo) = ("qa.bytes.before", "qa.bytes.cleanup", "qa.bytes.undo");
+            let mut prior = notification(&docs, before);
+            prior["logic"]["op"]["compensate"] = json!(undo);
+            let effects = [prior, notification(&docs, cleanup), notification(&docs, undo)];
+            docs.extend(effects.into_iter().map(|c| (c["id"].as_str().unwrap().to_string(), c)));
+            let script = compiler_support::capsule_mut(&mut docs, SCRIPT);
+            script["finally"] = json!(cleanup);
+            // The compensation step is reachable only through the completed effect's compensation link.
+            script["flow"] = json!([edge(GO, before), edge(before, CALL),
+                {"from":CALL,"exit":"then","to":END}, {"from":CALL,"exit":"else","to":END},
+                {"from":GO,"exit":"finally","to":cleanup},
+                {"from":before,"exit":"finally","to":cleanup},
+                {"from":CALL,"exit":"finally","to":cleanup},
+                {"from":END,"exit":"finally","to":cleanup}]);
+            let image = compiled(&docs);
+            let result = run(&image, &notice_inputs(setting));
+            // Main returns success and leaves only the forward effect.
+            assert_eq!(error_code(&result), code);
+            assert_eq!(result.effects.iter().map(|e| e.step.as_str()).collect::<Vec<_>>(), vec![before, cleanup, undo]);
+            assert!(!result.steps.iter().any(|step| step == END));
+        }
+    }
+}
