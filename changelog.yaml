@@ -1291,3 +1291,13 @@ entries:
       - Each passed review, QA and the lead's sign-off on its final head; the runtime tickets showed their new tests failing on main first.
     remaining_work:
       - 1083's runtime gaps (machines, lifetimes, traces, test capsules) need tickets once the overnight runtime chain drains.
+  - date: "2026-10-30"
+    task_id: trace_reading_ab_1152
+    summary: A one-pair test of making a developer read the plan trace before building found no gain on ticket 1152
+    status: verified
+    changes:
+      - Replayed 1152's implement stage from its spec commit 4a29f35 as two local Opus sub-agents (not InterChat seats). Arm A had the ticket as written and was stopped before committing, with its code complete. Arm B first read each Planning ID and its linked items back to the brainstorm, quoting what the ticket must satisfy and the cases it implies (241,480 tokens, 24 minutes).
+    verification:
+      - The known fault (a run whose chain runs out inside a map rule still succeeds and commits, caught at the lead's sign-off) was tested with the regression from 926e2e1. It failed on both arms with "expected a coded error, got None"; the exact-budget control passed on both. B quoted REQ-0037's "never changes a result silently" but still missed the case. Neither arm read later commits.
+    remaining_work:
+      - One pair, and not on an InterChat seat, so the setup differs from cap-dev's original run. Per owner, a seat-behaviour experiment runs on an InterChat seat next time. Not adopted.
