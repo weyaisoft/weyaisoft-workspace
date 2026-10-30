@@ -77755,7 +77755,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: a7cd4f0f5cbadae47eb9d5c10e719794412e5bac0ade3f5c1f1f0f8eee9b5127
+  reviewed_sha256: ff54fc058ea20ce50f18879de702fb98d22f628418974e59d3126a77ad28bf5d
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline

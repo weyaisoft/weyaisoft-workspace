@@ -723,9 +723,9 @@ judged only for calls that stay below the cap, and the 5 s target needs a rerun 
 
 Results against the targets:
 
-- **Slowest accepted call below the cap:** 2.884 s at sequence 9, best of two 2.868141 s. The raw-format run took
-  3.7696145 s there. Sequences 10-13 couldn't be judged on this host. The 5 s target still needs a quiet-host run
-  without a 2 GiB container.
+- **Slowest accepted call (the 5 s target):** met. On the lead's quiet, uncapped run below, every one of the 14
+  calls at 50,000 was accepted; the slowest took 3.6708 s (run 1, sequence 12), best of two 3.6541 s. The seat runs
+  above stop at sequence 10 only because the 2 GiB container swaps.
 - **Peak live heap (an observation, not a target):** at 50,000 capsules it is 2,371,071,421 bytes (2,261 MiB),
   702,360,601 bytes below the raw format's 3,073,432,022. The lead withdrew the native 1,900 MiB target: this peak
   counts the harness's tables and input batches in the same process, which the Fork keeps in the host, outside the
@@ -736,6 +736,38 @@ The scratch run also measured live heap between calls. After the last call the p
 the checked session, the store's tables and the harness's input batches. The last call's peak is about 505 MB above
 that. A save on the loaded session, including its 33.7 MB result, peaks 149,949,706 bytes above it; the rest is the
 load check and advance.
+
+### Load calls at 50,000 capsules on a quiet, uncapped host (lead)
+
+The lead's run, quoted here: `measure_load_calls --ignored`, release, at `e841f6b`, on the world from
+`generate.mjs 50000 … cas-s4` with the 4,096-capsule batch target, in the team's pinned Rust image
+(sha256 `6ce0d824…`). Host: `linux-host` (AMD Ryzen 7 5800X, 16 threads, 45 GiB RAM, 28 GiB available), booked
+exclusively, with no memory cap on the container.
+
+- Run 1: 05:02:34Z-05:03:50Z, load 1.78 at start and 1.24 at end.
+- Run 2: 05:03:50Z-05:05:05Z, load 1.24 at start and 1.34 at end.
+- Both runs accepted all 14 calls, passed the full audit (`S4_LOAD_VERIFIED`) and ended `test ok`. Peak heap and
+  compressed size were identical in both runs.
+
+| Sequence | Run 1 (s) | Run 2 (s) | Peak live heap (bytes) | Compressed state (bytes) |
+|---:|---:|---:|---:|---:|
+| 0 | 0.2287 | 0.2266 | 68,773,389 | 456,256 |
+| 1 | 1.4583 | 1.4560 | 265,966,478 | 3,218,794 |
+| 2 | 1.6350 | 1.6516 | 414,429,436 | 5,945,945 |
+| 3 | 1.8380 | 1.8535 | 597,916,333 | 8,672,108 |
+| 4 | 2.0138 | 1.9972 | 774,515,228 | 11,386,584 |
+| 5 | 2.1353 | 2.1241 | 953,821,585 | 14,109,836 |
+| 6 | 2.3397 | 2.3373 | 1,138,526,810 | 16,852,807 |
+| 7 | 2.4928 | 2.4980 | 1,325,395,327 | 19,562,229 |
+| 8 | 2.6418 | 2.6498 | 1,511,287,191 | 22,272,070 |
+| 9 | 2.8275 | 2.8336 | 1,694,168,480 | 24,997,907 |
+| 10 | 3.1634 | 3.1535 | 1,897,794,959 | 27,709,768 |
+| 11 | 3.4027 | 3.4140 | 2,076,971,517 | 30,454,882 |
+| 12 | 3.6708 | 3.6541 | 2,256,506,374 | 33,196,459 |
+| 13 | 2.2897 | 2.3026 | 2,336,515,271 | 33,489,470 |
+
+The slowest accepted call is 3.6708 s (run 1, sequence 12), best of two 3.6541 s: under the 5 s target. The peak
+live heap is an observation (see above).
 
 ### Live probe on Fork build 97 (lead)
 
@@ -770,8 +802,11 @@ Measured on the session after sequence 9 (37,273 capsules), the largest point th
 - On restore, inflating costs about 0.15 s of the 2.30 s; the rest is decoding and rebuilding indexes.
 - The save's own transient is 111,462,520 bytes at sequence 9 and 149,949,706 at 50,000. The raw format's save at
   sequence 9 added 549,299,334 bytes: its 181,326,431-byte buffer and its growth.
-- At 50,000 capsules, scaling linearly by state size (33,703,398 / 25,166,748 bytes) gives about 0.56 s for deflate
-  and 0.20 s for inflate. These are estimates; on this host, timing at 50,000 is swap-bound.
+- At 50,000 capsules the cost is shown by the per-call totals of the lead's uncapped run, not by a separate split:
+  each call's time includes its compressed save and table commit. Against the raw-format record in
+  [results-load-round1-final.json](results-load-round1-final.json) (same world and batches), sequence 12 took
+  4.7838 s raw and 3.65-3.67 s compressed, and sequence 13 took 3.4827 s raw and 2.29-2.30 s compressed.
+  Compression made the load faster, not slower.
 
 The raw format at sequence 9 on this host also swapped: its call took 24.6 s and peaked at 2,107,730,397 bytes. So
 no like-for-like raw timing exists here. The comparison above is with the raw format's windows-host run.
