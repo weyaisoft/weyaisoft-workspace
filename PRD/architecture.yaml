@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 ARC-0011 ARC-0012 ARC-0013 ARC-0014 ARC-0015 ARC-0016 ARC-0017 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0025 BRN-0027 BRN-0022 BRN-0024 BRN-0028 BRN-0023 BRN-0017 BRN-0026 BRN-0011 BRN-0030 ARC-0018 ARC-0019 BRN-0031 BRN-0032 ARC-0020 BRN-0033 ARC-0021 BRN-0034 ARC-0022 BRN-0035 BRN-0010 BRN-0015 BRN-0016 BRN-0019 BRN-0008 BRN-0009 BRN-0020 BRN-0036 ARC-0023 BRN-0012 BRN-0038 ARC-0024 BRN-0039 DOC-0003
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0013 BRN-0018 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 ARC-0007 ARC-0008 ARC-0009 ARC-0010 ARC-0011 ARC-0012 ARC-0013 ARC-0014 ARC-0015 ARC-0016 ARC-0017 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0025 BRN-0027 BRN-0022 BRN-0024 BRN-0028 BRN-0023 BRN-0017 BRN-0026 BRN-0011 BRN-0030 ARC-0018 ARC-0019 BRN-0031 BRN-0032 ARC-0020 BRN-0033 ARC-0021 BRN-0034 ARC-0022 BRN-0035 BRN-0010 BRN-0015 BRN-0016 BRN-0019 BRN-0008 BRN-0009 BRN-0020 BRN-0036 ARC-0023 BRN-0012 BRN-0038 ARC-0024 BRN-0039 DOC-0003 BRN-0042 REQ-0053 ARC-0025
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 24
+revision: 26
 document: architecture
 status: draft
 title: Architecture
@@ -1199,4 +1199,29 @@ items:
   history:
   - revision: 1
     summary: Sketch the secret store for the connectors release; owner approved it on 2026-10-27.
+  evidence: []
+- id: ARC-0025
+  revision: 1
+  kind: infrastructure_component
+  title: Serve a local read-only document atlas from repository records
+  description: A Python standard-library HTTP server, with the existing PyYAML dependency, binds only
+    to loopback and serves fixed HTML/CSS/JavaScript assets. It reads structured planning and tracking
+    sources and inventories PRD files plus mapped public Markdown guides. An allowlisted document endpoint
+    refuses traversal and linked files; same-origin Host and Origin checks and a restrictive content security
+    policy protect local data. Browser DOM construction treats all source text as data. Fingerprinted
+    snapshots refresh visible views, preserving filters, open rows and scroll. Missing or invalid sources
+    stay visibly unknown. No product runtime, external services, new dependencies or source writes are
+    involved.
+  status: accepted
+  origin_ids:
+  - BRN-0042
+  links:
+  - id: REQ-0053
+    relation: implements
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and passing source/browser evidence; the interface
+      and scope are unchanged.
+  history:
+  - revision: 1
+    summary: Record the user-requested project documentation dashboard and its acceptance checks.
   evidence: []

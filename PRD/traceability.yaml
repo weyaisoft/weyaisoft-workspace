@@ -3184,6 +3184,26 @@ files:
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
   reviewed_sha256: f412474c76f573f8ef4438f06f9565f9ef1b502c1047a236f4b19f91125447cf
+- path: .claude/launch.json
+  role: implementation
+  mode: manifest
+  reason: Desktop preview launch configuration; JSON cannot carry trace comments.
+  references:
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0053
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  - id: ARC-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0029
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  reviewed_sha256: 79a6cc402d51bed789eeab4ff0ddc183d375605a126ed8d5e78b035a475a2e62
 - path: .claude/settings.json
   role: implementation
   mode: manifest
@@ -8103,8 +8123,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0003
-    reviewed_revision: 24
-    review_note: Reviewed ARC-0014 revision 4, the incremental store reducer.
+    reviewed_revision: 26
+    review_note: Reviewed the dashboard status, evidence and dependent-link updates; other planning items
+      are unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -8181,7 +8202,17 @@ files:
   - id: ARC-0010
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 05476310b6a79fbb8a790a35214695ef0eb7a6ea944746217f0e7d46a2a55a0d
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
+  - id: REQ-0053
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  - id: ARC-0025
+    reviewed_revision: 1
+    review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
+  reviewed_sha256: 909c326cb689137d1c9b1d0eb49e20ecc0ee32015d4a9a906f8b91bb748ea62e
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -8285,8 +8316,8 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: DOC-0001
-    reviewed_revision: 28
-    review_note: Reviewed BRN-0041, file operations for apps built with Capsuleer.
+    reviewed_revision: 29
+    review_note: Reviewed the appended dashboard planning items; existing item contracts are unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -8399,7 +8430,10 @@ files:
   - id: BRN-0022
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: 6d5bbe2ca7f011f6add9ae203f099258309301a2e8ae60ba6ce15144e816f13d
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
+  reviewed_sha256: b367e8f10d6e018721b48b60ae37b5d72724521d845c638efb72a1eedd832f60
 - path: PRD/experiments/clef-decisions.md
   role: support
   mode: inline
@@ -9114,8 +9148,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 26
-    review_note: Reviewed the combined compiler audit and pipeline close-out in document revision 26.
+    reviewed_revision: 28
+    review_note: Reviewed the dashboard status, evidence and dependent-link updates; other planning items
+      are unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -9162,7 +9197,25 @@ files:
   - id: TST-0006
     reviewed_revision: 1
     review_note: Reviewed against the Git hook acceptance test.
-  reviewed_sha256: d216f9595c91f090a88ae52103b867e0b1f5634eec20d9833bdbf1fa783ac328
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
+  - id: REQ-0053
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  - id: ARC-0025
+    reviewed_revision: 1
+    review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
+  - id: IMP-0029
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  - id: TST-0037
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  reviewed_sha256: 55863b7469c24fb888e27b4ffff74a81a9e471a779eef860910ade4a63b20d82
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -9350,8 +9403,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0002
-    reviewed_revision: 25
-    review_note: Reviewed BRN-0039 and the layout ordering settings.
+    reviewed_revision: 27
+    review_note: Reviewed the dashboard status, evidence and dependent-link updates; other planning items
+      are unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -9482,7 +9536,14 @@ files:
   - id: REQ-0021
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
-  reviewed_sha256: eb846b81229a5e66300c75bd8ece3106a56d46d2a856279ee646ca158721e2c8
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
+  - id: REQ-0053
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  reviewed_sha256: 3720b2f5675c91a13fddb62d1446641442510fc86091944c114bff0e25bdfd21
 - path: PRD/research/agent-failure-analysis-2026-10-30.csv
   role: support
   mode: manifest
@@ -9625,7 +9686,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
       artifact's contract is unchanged.
-  reviewed_sha256: fd5d17d99e88c33badb6bd93974beb9ddad9c3ad9d29cfac58476e3a42f21403
+  reviewed_sha256: a0ac89db2cce6f26cef0e880b110ca410446bc851652c05597b1257d59bf061c
 - path: PRD/research/imp-0013-audit.md
   role: support
   mode: inline
@@ -10738,7 +10799,21 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 30eb9cd33d40c3a6aba7002774158742955c70478d352e28fb89bd38e1512bd5
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Reviewed the dashboard entry point and launch instructions.
+  - id: REQ-0053
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  - id: ARC-0025
+    reviewed_revision: 1
+    review_note: Reviewed the dashboard entry point and launch instructions.
+  - id: IMP-0029
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  reviewed_sha256: 69adf83c9565594c9fe5c5383e162d50c0244accc8f83dcb80213819ef594d88
 - path: agents.json
   role: support
   mode: manifest
@@ -69754,7 +69829,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d4dd08a46e59e763f8c363a0d459fa5444d0adbf13da12e399186de7faab562e
+  reviewed_sha256: add3d6d2fccf8d03e568616e8a4e0890d3309da335d46f01a3536b6afb2b12ea
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -78572,6 +78647,110 @@ files:
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
   reviewed_sha256: d789d3e4d542df1a986f094cf38fd5240f207487d4efecf0078bb3780bb2b015
+- path: docs/dashboard/README.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0042 REQ-0053 ARC-0025 IMP-0029).
+  references:
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0053
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  - id: ARC-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0029
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  reviewed_sha256: e885647be2075e750bb6c2680107d3dc76e3373ff7c4077cc7d52d031954c989
+- path: docs/dashboard/dashboard.browser.test.mjs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0042 REQ-0053 ARC-0025 IMP-0029 TST-0037).
+  references:
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0053
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  - id: ARC-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0029
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  - id: TST-0037
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  reviewed_sha256: ddc21f4e447730eaa24538b861d7f0dcbedbe96ac91f7cba43c99da075a3e13c
+- path: docs/dashboard/dashboard.css
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0042 REQ-0053 ARC-0025 IMP-0029).
+  references:
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0053
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  - id: ARC-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0029
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  reviewed_sha256: 16b5e9de01c96e66fc28cf2ed8c0d26fbad840d075cb14cba43927b7b0038c8d
+- path: docs/dashboard/dashboard.js
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0042 REQ-0053 ARC-0025 IMP-0029).
+  references:
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0053
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  - id: ARC-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0029
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  reviewed_sha256: 3b30018b2febddcc136d3c23d94dc0bbd47b3ab11e0d78d886a5efea45e406dd
+- path: docs/dashboard/index.html
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0042 REQ-0053 ARC-0025 IMP-0029).
+  references:
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0053
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  - id: ARC-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0029
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  reviewed_sha256: d06e1644029ae43b15045f0ea59128f74dba73a7a29348e7e295dd39c4a3b2f4
 - path: fork/.cargo/config.toml
   role: implementation
   mode: inline
@@ -81657,7 +81836,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 223a9692d3b19c85d3e3c9437e93288aefaf3c42f6a2b66c1fb3f1ade91cbb58
+  reviewed_sha256: 5f0071d524a6b99411d0fd67eab7ba0c0f9fae43ef2626b6ed095069be84f909
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -84548,7 +84727,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6bd9533154ae6ac3d2ea1d193165ee92cf7256c87116550b2fba16f858601200
+  reviewed_sha256: 1b807aa6d0bd6effbd68e712fc5b2a0abba57c283f792b28d278b35530db3e60
 - path: scripts/README.md
   role: support
   mode: inline
@@ -84865,6 +85044,26 @@ files:
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 099af635e037081c60265f8a83e3038cb7a2f3b8f0ade2eed213ff224d6d1067
+- path: scripts/docs_dashboard.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0042 REQ-0053 ARC-0025 IMP-0029).
+  references:
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0053
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  - id: ARC-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0029
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  reviewed_sha256: 44ebea32fcbe6676c14008e5b3387aa77232c2396a348d41bfd3093fe0839cd3
 - path: scripts/failure_log.py
   role: implementation
   mode: inline
@@ -85833,6 +86032,30 @@ files:
     review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
       image is.
   reviewed_sha256: 31a83af42c43854c8be64d2cc7ae4029fabced9cf745b2edfb17009d6c8991da
+- path: scripts/tests/test_docs_dashboard.py
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0042 REQ-0053 ARC-0025 IMP-0029 TST-0037).
+  references:
+  - id: BRN-0042
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0053
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  - id: ARC-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: IMP-0029
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  - id: TST-0037
+    reviewed_revision: 2
+    review_note: Reviewed the verified dashboard status and source/browser evidence; this file still serves
+      the same contract.
+  reviewed_sha256: d4dd00da0ff7cfe74eb8bad3f0884b8b28e324a2bc73c660a1a1477c57e77253
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline

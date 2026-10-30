@@ -1,4 +1,4 @@
-<!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 -->
+<!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0042 REQ-0053 ARC-0025 IMP-0029 -->
 # Capsuleer
 
 Capsuleer's product purpose has not been recorded yet. Planning starts in [`PRD/`](PRD/README.md).
@@ -14,6 +14,12 @@ Capsuleer's product purpose has not been recorded yet. Planning starts in [`PRD/
 - `scripts/`: the traceability validator, hash refresh and their tests.
 - `templates/`: schemas and reusable templates.
 - `temp/`: ignored scratch space.
+
+## Project dashboard
+
+Run `temp/traceability-venv/Scripts/python.exe scripts/docs_dashboard.py` and open
+<http://127.0.0.1:8766> for the live, read-only [project dashboard](docs/dashboard/README.md).
+It brings the plan, active work, verification, documents and project history together, refreshing from source files.
 
 ## Checks
 
