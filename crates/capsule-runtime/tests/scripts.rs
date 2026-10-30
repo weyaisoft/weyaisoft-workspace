@@ -2449,6 +2449,150 @@ mod byte_budget_acceptance {
         assert_eq!(own_steps, steps(&[GO, CALL, recovered, END]));
     }
 
+    fn recovery_world(code: &str) -> Vec<(String, Json)> {
+        let mut docs = world(&[json!("x".repeat(128))]);
+        let recovered = "qa.bytes.recovered";
+        let handler = probe(&docs, "step", recovered, json!({"name":"branch"}), Some(SCRIPT));
+        docs.push((recovered.into(), handler));
+        let script = compiler_support::capsule_mut(&mut docs, SCRIPT);
+        script["flow"] = json!([
+            edge(GO, CALL), {"from":CALL,"exit":"then","to":END}, {"from":CALL,"exit":"else","to":END},
+            {"from":CALL,"exit":"catch","codes":[code],"to":recovered},
+            {"from":recovered,"exit":"then","to":END}, {"from":recovered,"exit":"else","to":END}]);
+        script["wires"].as_array_mut().unwrap().push(wire("qa.bytes.compare0", "out", recovered, "when"));
+        docs
+    }
+
+    fn recovery_rereads_rejected_producer(setting: &str, code: &str) {
+        let image = compiled(&recovery_world(code));
+        let success = run(&image, &limit(setting, 512));
+        assert_eq!(success.failure, None);
+        assert_eq!(success.steps, steps(&[GO, CALL, END]));
+
+        // Recovery reads the comparison whose constant was rejected on the first read.
+        // Cached error outputs must not turn that second read into a successful else branch.
+        let rejected = run(&image, &limit(setting, 64));
+        assert_eq!(error_code(&rejected), code);
+        assert_eq!(rejected.steps, steps(&[GO, CALL, "qa.bytes.recovered"]));
+    }
+
+    #[test]
+    fn recovery_retries_a_value_size_rejected_producer() {
+        recovery_rereads_rejected_producer("logic.value_bytes", "value_size");
+    }
+
+    #[test]
+    fn recovery_retries_a_memory_budget_rejected_producer() {
+        recovery_rereads_rejected_producer("logic.memory_bytes", "memory_budget");
+    }
+
+    #[test]
+    fn recovery_preserves_a_rejected_stateful_producers_single_advance() {
+        let mut docs = recovery_world("memory_budget");
+        let producer = "qa.bytes.value0";
+        let mut window = probe(&docs, "rule", producer,
+            json!({"name":"count_in_window","window_ms":1000}), Some(SCRIPT));
+        window["bindings"] = json!([binding("in")]);
+        *compiler_support::capsule_mut(&mut docs, producer) = window;
+        let ty = json!({"kind":"decimal","unit":"count"});
+        compiler_support::capsule_mut(&mut docs, "qa.bytes.compare0")["ports"] = json!([
+            port("a","in",ty.clone()), port("b","in",ty), port("out","out",json!({"kind":"bool"}))]);
+        let image = compiled(&docs);
+        let mut session = Session::new(&image, "en-GB");
+        // The signal fits, but retaining the count beside it exceeds the memory budget.
+        let inputs = limit("logic.memory_bytes", encoded(&json!({"signal":true})))
+            .value(producer, "in", Runtime::Known(Value::Signal));
+        let rejected = session.run(SCRIPT, GO, &inputs).unwrap();
+        assert_eq!(error_code(&rejected), "memory_budget");
+        assert_eq!(rejected.steps, steps(&[GO, CALL, "qa.bytes.recovered"]));
+        // No new signal: rereading during recovery must not have added a second window entry.
+        let later = session.run(SCRIPT, GO, &Inputs::new().at(AT + 1)).unwrap();
+        assert_eq!(later.failure, None);
+        assert_eq!(later.value(producer, "out"), Some(&count("1")));
+    }
+
+    #[test]
+    fn recovery_preserves_a_failed_program_callees_single_emit() {
+        let mut docs = recovery_world("value_size");
+        docs.push(("examples/valid/state-and-time.json".into(), compiler_support::read("examples/valid/state-and-time.json")));
+        let component = "qa.program";
+        let emit = "qa.program.a_emit";
+        let large = "qa.program.z_value";
+        let ty = json!({"kind":"text","max_bytes":4096,"format":"plain"});
+        let mut program = probe(&docs, "program", component, json!({"name":"program","max_effects":1}), None);
+        program["ports"] = json!([port("out","out",ty.clone())]);
+        program["wires"] = json!([wire(large,"out",component,"out")]);
+        let mut raise = probe(&docs, "rule", emit,
+            json!({"name":"emit","event":"lifetimes.finished","needs_approval":false}), Some(component));
+        raise["bindings"] = json!([binding("when"),binding("value")]);
+        let value = probe(&docs, "rule", large,
+            json!({"name":"const","value_type":ty,"value":"x".repeat(128)}), Some(component));
+        let call = probe(&docs, "use", "qa.bytes.value0",
+            json!({"name":"use","component":component,"revision":1}), Some(SCRIPT));
+        *compiler_support::capsule_mut(&mut docs, "qa.bytes.value0") = call;
+        docs.extend([program,raise,value].into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        let image = compiled(&docs);
+        let inputs = limit("logic.value_bytes",64).json(emit,"when",json!(true)).json(emit,"value",json!(true));
+        let rejected = run(&image, &inputs);
+        assert_eq!(error_code(&rejected), "value_size");
+        assert_eq!(rejected.steps, steps(&[GO, CALL, "qa.bytes.recovered"]));
+        assert_eq!(rejected.emits.iter().map(|e| e.capsule.as_str()).collect::<Vec<_>>(), vec![emit]);
+    }
+
+    #[test]
+    fn recovery_replays_an_explicit_fail_rules_failure() {
+        let mut docs = recovery_world("refused");
+        let producer = "qa.bytes.value0";
+        let failure = probe(&docs, "rule", producer,
+            json!({"name":"fail","code":"refused","reason_key":"capsule.menus.default.title"}), Some(SCRIPT));
+        *compiler_support::capsule_mut(&mut docs, producer) = failure;
+        let ty = json!({"kind":"text","max_bytes":64,"format":"token"});
+        compiler_support::capsule_mut(&mut docs, "qa.bytes.compare0")["ports"] = json!([
+            port("a","in",ty.clone()), port("b","in",ty), port("out","out",json!({"kind":"bool"}))]);
+        for wire in compiler_support::capsule_mut(&mut docs, SCRIPT)["wires"].as_array_mut().unwrap() {
+            if wire["from"]["capsule"] == producer { wire["from"]["port"] = json!("error_code"); }
+        }
+        let rejected = run(&compiled(&docs), &Inputs::new().at(AT));
+        assert_eq!(error_code(&rejected), "refused");
+        assert_eq!(rejected.steps, steps(&[GO, CALL, "qa.bytes.recovered"]));
+        assert_eq!(rejected.value(producer, "error_code"), Some(&text("refused")));
+    }
+
+    #[test]
+    fn recovery_invalidates_a_cached_failure_after_a_set() {
+        let mut docs = recovery_world("value_size");
+        let producer = "qa.bytes.value0";
+        let source = "qa.bytes.source";
+        let recovered = "qa.bytes.recovered";
+        let again = "qa.bytes.again";
+        let ty = json!({"kind":"text","max_bytes":4096,"format":"plain"});
+        let variable = probe(&docs, "variable", source,
+            json!({"name":"variable","value_type":ty,"value":"x".repeat(128),"audience":"shared","lifetime":"session"}), None);
+        let mut input = probe(&docs, "rule", producer, json!({"name":"fallback"}), Some(SCRIPT));
+        input["ports"] = json!([port("value","in",ty.clone()),port("otherwise","in",ty.clone()),port("out","out",ty)]);
+        input["bindings"] = json!([{"port":"value","source":{"kind":"variable","ref":source}},
+            {"port":"otherwise","source":{"kind":"variable","ref":source}}]);
+        *compiler_support::capsule_mut(&mut docs, producer) = input;
+        let mut set = probe(&docs, "step", recovered, json!({"name":"set","variable":source}), Some(SCRIPT));
+        set["bindings"] = json!([binding("value")]);
+        *compiler_support::capsule_mut(&mut docs, recovered) = set;
+        let branch = probe(&docs, "step", again, json!({"name":"branch"}), Some(SCRIPT));
+        docs.extend([variable,branch].into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        let script = compiler_support::capsule_mut(&mut docs, SCRIPT);
+        script["flow"] = json!([edge(GO,CALL), {"from":CALL,"exit":"then","to":END}, {"from":CALL,"exit":"else","to":END},
+            {"from":CALL,"exit":"catch","codes":["value_size"],"to":recovered}, edge(recovered,again),
+            {"from":again,"exit":"then","to":END}, {"from":again,"exit":"else","to":END}]);
+        script["wires"].as_array_mut().unwrap().pop();
+        script["wires"].as_array_mut().unwrap().push(wire("qa.bytes.compare0","out",again,"when"));
+        let image = compiled(&docs);
+        let mut session = Session::new(&image, "en-GB");
+        let result = session.run(SCRIPT, GO, &limit("logic.value_bytes",64).json(recovered,"value",json!("ok"))).unwrap();
+        assert_eq!(result.failure, None);
+        assert_eq!(result.steps, steps(&[GO,CALL,recovered,again,END]));
+        assert_eq!(result.value(producer,"out"), Some(&text("ok")));
+        assert_eq!(session.shared(source), Some(&text("ok")));
+    }
+
     #[test]
     fn byte_budget_errors_run_finally_then_compensate_the_completed_effect() {
         for (setting, code) in [("logic.value_bytes", "value_size"), ("logic.memory_bytes", "memory_budget")] {
