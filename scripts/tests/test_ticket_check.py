@@ -5,9 +5,11 @@ The interface these tests expect:
 - ticket_check.GENERATED: one table, a sequence of rows, each a mapping with "step" (the exact name of a freshness
   step in .github/workflows/traceability.yml), "inputs" (glob patterns of the files that can make it stale) and
   "outputs" (the generated files that step checks).
-- ticket_check.check(text, impact=None) -> list of findings, each a mapping with "kind" ("stale", "size" or
-  "linked") and a human-readable "message" naming the file or planning ID it is about. `impact` is a callable from a
-  planning ID to the IDs linked to it; None means the validator's --impact.
+- ticket_check.check(text, impact=None, git=None) -> list of findings, each a mapping with "kind" ("stale", "size",
+  "linked", "output", "outside", "host", "depends", "consumer", "overlap", or "note" for how the check ran) and a
+  human-readable "message" naming the file or planning ID it is about. `impact` is a callable from a planning ID to
+  the IDs linked to it; None means the validator's --impact. `git` is a callable taking git's arguments and returning
+  its output (raising ValueError on failure); None runs git hidden in the repository.
 - The draft's first non-empty line is its title (a leading Markdown "#" is ignored); then the lead skill's sections.
 - Run as `python -B scripts/ticket_check.py DRAFT.md`: prints its findings and exits non-zero if there are any.
 """
@@ -37,13 +39,40 @@ def checker():
 
 
 def draft(title="Store: one change", planning="BRN-0007, REQ-0024", done="1. It works.",
-          scope="scripts/example.py, PRD/traceability.yaml. Out of scope: everything else.", tests="python -B -m unittest"):
-    return (f"{title}\n\nGoal: a change.\nPlanning IDs: {planning}\nDone when: {done}\nScope: {scope}\n"
-            f"Tests: {tests}\nTraceability: map every changed file, refresh hashes, the validator passes.\n")
+          scope="scripts/example.py, PRD/traceability.yaml. Out of scope: everything else.", tests="python -B -m unittest",
+          goal="a change.", extra=""):
+    return (f"{title}\n\nGoal: {goal}\nPlanning IDs: {planning}\nDone when: {done}\nScope: {scope}\n"
+            f"Tests: {tests}\nTraceability: map every changed file, refresh hashes, the validator passes.\n{extra}")
 
 
 def no_links(_id):
     return []
+
+
+def no_git(*_args):
+    return ""
+
+
+class FakeGit:
+    """Answers the checker's git calls from fixed data: merged ticket numbers and unmerged seat branches' files."""
+
+    def __init__(self, merged=(), branches=None, offline=False):
+        self.merged, self.branches, self.offline, self.calls = set(merged), branches or {}, offline, []
+
+    def __call__(self, *args):
+        self.calls.append(args)
+        if args[0] == "fetch":
+            if self.offline:
+                raise ValueError("git fetch origin failed: could not resolve host")
+            return ""
+        if args[0] == "log":
+            grep = args[args.index("--grep") + 1]
+            return "b50610f\n" if any(grep == f"/ticket-{n}$" for n in self.merged) else ""
+        if args[0] == "for-each-ref":
+            return "".join(f"{branch}\n" for branch in self.branches)
+        if args[0] == "diff":
+            return "".join(f"{path}\n" for path in self.branches[args[-1].split("...", 1)[1]])
+        raise AssertionError(f"unexpected git call {args}")
 
 
 def found(findings, kind):
@@ -76,7 +105,7 @@ class GeneratedTableTests(unittest.TestCase):
 
 class StaleTests(unittest.TestCase):
     def check(self, scope):
-        return checker().check(draft(scope=scope), impact=no_links)
+        return checker().check(draft(scope=scope), impact=no_links, git=no_git)
 
     def test_an_example_without_the_matrix_report_is_reported(self):
         # Ticket 852's miss: an example changed, the matrix report wasn't in scope. Fails today: no module.
@@ -131,7 +160,7 @@ class StaleTests(unittest.TestCase):
 
 class SizeTests(unittest.TestCase):
     def size(self, title, planning):
-        return found(checker().check(draft(title=title, planning=planning), impact=no_links), "size")
+        return found(checker().check(draft(title=title, planning=planning), impact=no_links, git=no_git), "size")
 
     def test_an_audit_of_more_than_two_items_is_too_big(self):
         # Ticket 1059's miss: a six-item audit. Fails today: no module.
@@ -154,7 +183,7 @@ class LinkedTests(unittest.TestCase):
             calls.append(item)
             return links.get(item, [])
 
-        findings = checker().check(draft(planning=planning, done=done), impact=impact)
+        findings = checker().check(draft(planning=planning, done=done), impact=impact, git=no_git)
         return found(findings, "linked"), calls
 
     def test_a_linked_item_the_done_line_changes_must_be_a_planning_id(self):
@@ -194,15 +223,15 @@ class LinkedTests(unittest.TestCase):
                      "Record that IMP-0012 remains accepted."):
             with self.subTest(done=done):
                 self.assertEqual(found(checker().check(draft(planning="IMP-0011", done=done),
-                                                       impact=lambda _: links), "linked"), [])
+                                                       impact=lambda _: links, git=no_git), "linked"), [])
         findings = found(checker().check(draft(planning="IMP-0011", done="Mark IMP-0012 implemented."),
-                                         impact=lambda _: links), "linked")
+                                         impact=lambda _: links, git=no_git), "linked")
         self.assertTrue(any("IMP-0012" in message for message in findings), findings)
         for done in ("Mark IMP-0012 and TST-0010 implemented.",
                      "Update evidence for IMP-0012 and TST-0010."):
             with self.subTest(done=done):
                 findings = found(checker().check(draft(planning="IMP-0011", done=done),
-                                                 impact=lambda _: links), "linked")
+                                                 impact=lambda _: links, git=no_git), "linked")
                 for item in ("IMP-0012", "TST-0010"):
                     self.assertTrue(any(item in message for message in findings), findings)
 
@@ -219,6 +248,142 @@ class LinkedTests(unittest.TestCase):
         # Fails today: no module.
         _, calls = self.linked("BRN-0025, REQ-0024, ARC-0011, IMP-0009, TST-0007", "1. It works.", {})
         self.assertEqual(sorted(set(calls)), ["IMP-0009", "TST-0007"])
+
+
+def kinds(text, kind, git=no_git):
+    return found(checker().check(text, impact=no_links, git=git), kind)
+
+
+class OutputTests(unittest.TestCase):
+    # Failure type 3: a check-only turn that changes no file fails and loses its findings.
+    def test_a_check_only_title_without_a_tracked_output_is_reported(self):
+        for title, extra in (("Records: check IMP-0022", ""), ("Compiler: audit the emitter", ""),
+                             ("Runtime: measure the call time", "Output: temp/timings.md\n")):
+            with self.subTest(title=title):
+                messages = kinds(draft(title=title, extra=extra), "output")
+                self.assertEqual(len(messages), 1, messages)
+                self.assertIn("check_only_ticket_writes_a_file", messages[0])
+
+    def test_a_tracked_output_or_a_change_title_is_not_reported(self):
+        self.assertEqual(kinds(draft(title="Records: check IMP-0022", extra="Output: PRD/research/imp-0022-audit.md\n"),
+                               "output"), [])
+        self.assertEqual(kinds(draft(title="Store: one change"), "output"), [])
+        # The change-set draft's title: a code change whose title only mentions checkers.
+        self.assertEqual(kinds(draft(title="Change sets: carry setting values, checked by both checkers"), "output"), [])
+
+
+class OutsideTests(unittest.TestCase):
+    # Failure type 6: stages see only the ticket, never the mail, Lobby or the lead's temp/.
+    def test_references_outside_the_ticket_are_reported(self):
+        for field, value in (("goal", "do what owner asked, see the thread."), ("done", "1. Per the mail, it works."),
+                             ("tests", "the cases in temp/cases.md"), ("goal", "as message #6282 says."),
+                             ("done", "1. As Lobby 6288 agreed.")):
+            with self.subTest(value=value):
+                messages = kinds(draft(**{field: value}), "outside")
+                self.assertEqual(len(messages), 1, messages)
+                self.assertIn("paste what it needs into the ticket", messages[0])
+
+    def test_a_self_contained_ticket_is_not_reported(self):
+        self.assertEqual(kinds(draft(goal="see the schema in capsuleer-schemas/README.md.",
+                                     done="1. The message names its entry.", tests="python -B -m unittest"), "outside"), [])
+        # Scope and Notes may mention temp/ (the lead's own drafts), only Goal, Done when and Tests reach the seat's work.
+        self.assertEqual(kinds(draft(scope="scripts/example.py. Out of scope: temp/x.md."), "outside"), [])
+
+
+class HostTests(unittest.TestCase):
+    # Failure type 7: seats have network but no host access (memory.yaml interchat.seat_network).
+    def test_host_work_in_done_or_tests_is_reported(self):
+        for field, value in (("done", "1. Best of two on linux-host under 50 s."), ("tests", "a live probe of the Fork host"),
+                             ("done", "1. Time it on the booked card.")):
+            with self.subTest(value=value):
+                messages = kinds(draft(**{field: value}), "host")
+                self.assertEqual(len(messages), 1, messages)
+                self.assertIn("interchat.seat_network", messages[0])
+
+    def test_seat_work_is_not_reported(self):
+        self.assertEqual(kinds(draft(done="1. cargo test passes.", tests="cargo test -p capsule-runtime",
+                                     goal="the lead times it on linux-host at sign-off."), "host"), [])
+
+
+class DependsTests(unittest.TestCase):
+    # Failure type 10: a ticket built on work that hasn't merged.
+    def test_an_unmerged_ticket_it_builds_on_is_reported(self):
+        git = FakeGit(merged={"1156"})
+        messages = kinds(draft(extra="Builds on: ticket 1156, ticket 1211\n"), "depends", git)
+        self.assertEqual(messages, ["ticket 1211 isn't merged on origin/main"])
+        self.assertIn(("log", "origin/main", "--merges", "-E", "--grep", "/ticket-1211$", "--format=%h"), git.calls)
+        self.assertEqual(git.calls[0], ("fetch", "origin"))
+
+    def test_merged_tickets_or_none_are_not_reported(self):
+        self.assertEqual(kinds(draft(extra="Builds on: ticket 1156\n"), "depends", FakeGit(merged={"1156"})), [])
+        self.assertEqual(kinds(draft(extra="Builds on: none\n"), "depends", FakeGit()), [])
+
+    def test_an_offline_fetch_is_said_and_the_check_still_runs(self):
+        findings = checker().check(draft(extra="Builds on: ticket 1211\n"), impact=no_links, git=FakeGit(offline=True))
+        self.assertTrue(any("fetch" in m for m in found(findings, "note")), findings)
+        self.assertEqual(found(findings, "depends"), ["ticket 1211 isn't merged on origin/main"])
+
+    def test_the_real_merge_subject_matches_and_a_prefix_does_not(self):
+        # Merge subjects read "Merge pull request #191 from weyaisoft/seat/cap-dev/ticket-1156" (b50610f on main).
+        isolate_git_environment(self)
+        self.enterContext(patch.dict(os.environ, {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory",
+                                                  "GIT_CONFIG_VALUE_0": ROOT.as_posix()}))
+        log = checker().run_git
+        self.assertTrue(log("log", "origin/main", "--merges", "-E", "--grep", "/ticket-1156$", "--format=%h").strip())
+        self.assertFalse(log("log", "origin/main", "--merges", "-E", "--grep", "/ticket-115$", "--format=%h").strip())
+
+
+class ConsumerTests(unittest.TestCase):
+    # Failure type 14: a consumer of the app image changed without the emitter that produces it.
+    DONE = "1. The runtime reads the new image field."
+
+    def test_a_consumer_without_its_producer_is_reported(self):
+        for scope in ("crates/capsule-runtime/src/lib.rs, PRD/traceability.yaml.",
+                      "app/src/image.ts, crates/capsule-compiler/src/emit.rs."):
+            with self.subTest(scope=scope):
+                self.assertEqual(kinds(draft(done=self.DONE, scope=scope), "consumer"),
+                                 ["the image's producer is out of scope"])
+
+    def test_the_producer_in_scope_or_ruled_out_is_not_reported(self):
+        both = "crates/capsule-compiler/src/emit.rs, capsuleer-schemas/schemas/app-image.schema.json"
+        for scope in (f"crates/capsule-runtime/src/lib.rs, {both}.",
+                      "app/src/image.ts. Out of scope: emit (the image already carries the field)."):
+            with self.subTest(scope=scope):
+                self.assertEqual(kinds(draft(done=self.DONE, scope=scope), "consumer"), [])
+        self.assertEqual(kinds(draft(done="1. Calls return their error code.",
+                                     scope="crates/capsule-runtime/src/lib.rs."), "consumer"), [])
+
+
+class OverlapTests(unittest.TestCase):
+    # Failure type 10: two tickets in flight on the same files, neither knowing of the other.
+    BRANCHES = {"origin/seat/cap-dev-2/ticket-379": ["PRD/traceability.yaml", "crates/capsule-runtime/src/lib.rs",
+                                                     "crates/capsule-runtime/tests/corpus.rs"]}
+
+    def test_an_unnamed_seat_branch_touching_the_scope_is_reported(self):
+        messages = kinds(draft(scope="crates/capsule-runtime/, PRD/traceability.yaml."), "overlap",
+                         FakeGit(branches=self.BRANCHES))
+        self.assertEqual(messages, ["ticket 379 touches crates/capsule-runtime/src/lib.rs, "
+                                    "crates/capsule-runtime/tests/corpus.rs; name it in Scope with what it adds"])
+
+    def test_a_named_or_disjoint_branch_is_not_reported(self):
+        git = FakeGit(branches=self.BRANCHES)
+        self.assertEqual(kinds(draft(scope="crates/capsule-runtime/src/lib.rs (ticket 379 adds digest; keep it)."),
+                               "overlap", git), [])
+        self.assertEqual(kinds(draft(scope="scripts/example.py, PRD/traceability.yaml."), "overlap", git), [])
+        self.assertEqual(kinds(draft(scope="crates/capsule-runtime/src/lib.rs (ticket 3790)."), "overlap", git)[:1],
+                         ["ticket 379 touches crates/capsule-runtime/src/lib.rs; name it in Scope with what it adds"])
+
+
+class MoreSizeTests(unittest.TestCase):
+    def test_an_audit_title_counts_as_a_records_audit(self):
+        planning = "IMP-0007, IMP-0008, TST-0007"
+        self.assertTrue(kinds(draft(title="Compiler: audit the emitter items", planning=planning), "size"))
+        self.assertEqual(kinds(draft(title="Compiler: auditing helper", planning=planning), "size"), [])
+
+    def test_more_than_one_measurement_is_too_big(self):
+        done = "1. Measure the call time, best of two.\n2. The median frame time is under 16 ms.\n3. Tests pass."
+        self.assertEqual(kinds(draft(done=done), "size"), ["more than one measurement in one ticket; split it"])
+        self.assertEqual(kinds(draft(done="1. Measure the call time, best of two.\n2. Tests pass."), "size"), [])
 
 
 class CommandTests(unittest.TestCase):
