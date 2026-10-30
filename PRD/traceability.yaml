@@ -10394,7 +10394,7 @@ files:
   - id: TST-0023
     reviewed_revision: 5
     review_note: Audited clause by clause at schema and runtime level; stays accepted.
-  reviewed_sha256: eeec1226be1c1c0931effdd9c615628c6637b466c2bc937a2fb60ba2cf670944
+  reviewed_sha256: 0187f18c34fb96aaf7f4b714a9db2514952377e78e0163a40b888cf88a7284a3
 - path: PRD/traceability.yaml
   role: planning
   mode: inline
