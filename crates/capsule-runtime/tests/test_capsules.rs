@@ -472,15 +472,22 @@ fn successful_stub_completion_registers_its_compensator() {
 /// The corpus image with one test capsule's recording removed (ticket 1278), so it runs as ticket 1264's tests did.
 fn without_recording(test: &str) -> Image {
     let mut json = emitted(&compiler_support::corpus());
-    if let Some(declaration) = json["capsules"][test]["declaration"]["test"].as_object_mut() { declaration.remove("recording"); }
+    remove_recording(&mut json["capsules"][test]["declaration"]["test"]);
     load(&json)
+}
+
+fn remove_recording(declaration: &mut Json) {
+    declaration.as_object_mut().unwrap().remove("recording");
+    for response in declaration["effects"]["responses"].as_array_mut().unwrap() {
+        response.as_object_mut().unwrap().remove("at");
+    }
 }
 
 #[test]
 fn a_missing_compensation_stub_fails_even_after_an_unsupported_wait() {
     // As above, without case_2's recording (ticket 1278): with it the run succeeds and reaches no compensation.
     let mut json = emitted(&compiler_support::corpus());
-    if let Some(declaration) = json["capsules"]["scriptchecks.case_2"]["declaration"]["test"].as_object_mut() { declaration.remove("recording"); }
+    remove_recording(&mut json["capsules"]["scriptchecks.case_2"]["declaration"]["test"]);
     json["capsules"]["scriptchecks.case_2"]["declaration"]["test"]["effects"]["responses"]
         .as_array_mut().unwrap().retain(|r| r["capsule"] != "errorcases.s.undo");
     let image = load(&json);

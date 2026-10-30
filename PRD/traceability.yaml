@@ -17461,7 +17461,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 2695cd921abbc61cf8246106de8daeb65683a22d61476ccbbf7bb052ff81d8f0
+  reviewed_sha256: 354e85d458287eb6c14671d201fdfab666c2e940cf6b570ff87249a343861bbe
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -60145,66 +60145,246 @@ files:
   mode: manifest
   reason: JSON fixture refusing a backwards recorded clock; JSON has no native comments.
   references:
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
-  - id: BRN-0013
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: ARC-0018
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: IMP-0022
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: TST-0026
     reviewed_revision: 5
-    review_note: Mapped when the file was added; reviewed against revision 5.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   reviewed_sha256: 813dd3fbb9ae7af94b16fc799a0351d7acaa53540c286534ea602efc70227f45
 - path: capsuleer-schemas/examples/invalid/test-recording-event-before-start.json
   role: test
   mode: manifest
   reason: JSON fixture refusing a recorded event before the run start; JSON has no native comments.
   references:
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: ARC-0018
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: IMP-0022
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: TST-0026
     reviewed_revision: 5
-    review_note: Mapped when the file was added; reviewed against revision 5.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   reviewed_sha256: 9519da8220ab57938ec5ac54170cd98b01c5e0f2a747f483445b966c768afa1b
 - path: capsuleer-schemas/examples/invalid/test-recording-payload-type.json
   role: test
@@ -60212,99 +60392,369 @@ files:
   reason: JSON fixture refusing a recording payload that mismatches the event catalogue; JSON has no native
     comments.
   references:
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: ARC-0018
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: IMP-0022
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: TST-0026
     reviewed_revision: 5
-    review_note: Mapped when the file was added; reviewed against revision 5.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   reviewed_sha256: aae3904c92840787c01d75451df2b77736ec0ac2d52c6bb4b6ca8c8ac8c1054f
 - path: capsuleer-schemas/examples/invalid/test-recording-time-out-of-range.json
   role: test
   mode: manifest
   reason: JSON fixture refusing a recorded time past the safe integer range; JSON has no native comments.
   references:
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: ARC-0018
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: IMP-0022
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: TST-0026
     reviewed_revision: 5
-    review_note: Mapped when the file was added; reviewed against revision 5.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   reviewed_sha256: f32c7c8f722b607663bc33ccfb4a3081c963263f64948a1ed818682381887fe7
 - path: capsuleer-schemas/examples/invalid/test-recording-uncatalogued-event.json
   role: test
   mode: manifest
   reason: JSON fixture refusing an uncatalogued recorded event; JSON has no native comments.
   references:
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Mapped when the file was added; reviewed against revision 3.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 1278 - the recording fixture rests on the schema set origin; reviewed against revision 1.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: ARC-0018
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: IMP-0022
     reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   - id: TST-0026
     reviewed_revision: 5
-    review_note: Mapped when the file was added; reviewed against revision 5.
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
   reviewed_sha256: 4df55cc053e5e2fb7ab2d37cfece3c03fe7761cc3889fd5a29bcd0b1a62cac75
 - path: capsuleer-schemas/examples/invalid/test-signal-input-value.json
   role: test
@@ -64593,7 +65043,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 1a3a240350c16c8e445412e4a4889218795b2c821c1579402624bcd83bf9acbb
+  reviewed_sha256: 7c0a28305b6d1d6a15a9c1e9fdbc3954cd2739d395446179f504e5178b5d6a73
 - path: capsuleer-schemas/examples/valid/secret-setting-value.json
   role: test
   mode: manifest
@@ -70993,7 +71443,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental acceptance units.
-  reviewed_sha256: bca971990db4455324cfe4c2434c8d1583563fa394f729bd4315a77a691a60f9
+  reviewed_sha256: af7405376bcaf77cd0973c63e5eba2d5285ea6f0a6c87aca826e9bc2c3278ab8
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -72022,7 +72472,7 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
-  reviewed_sha256: 645ccae226161bff5dceaa461f68803d568baed0cf4c8cf9e5354c250a9ae068
+  reviewed_sha256: a6d9346d4d700904776e675eb5bbc13b1491662db8d14936e91cb3a4c5de1a45
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
@@ -73481,7 +73931,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 476df49d0ea2aa0427631bb52a36cd627b80e5998bc0212edf1242060f36873d
+  reviewed_sha256: 0ee1f6edfe1ba8e283a757070fe7944ccdb7b64e7aa17b9ab117ae4bfd9a958e
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -74764,8 +75214,8 @@ files:
 - path: crates/capsule-compiler/tests/test-recording-cases.json
   role: test
   mode: manifest
-  reason: Ticket 1278 - shared test-capsule recording cases for both checkers; JSON cannot carry inline
-    trace comments.
+  reason: Ticket 1278 - shared recording checks, including whole-number spellings and safe clock and stub
+    boundaries. JSON cannot carry inline trace comments.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74884,7 +75334,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  reviewed_sha256: 6864807fd294dfbb8c109b758a26d47869433631a249ef0c9ae479f251f7972e
+  reviewed_sha256: 633d0bcef9fe7384c685a1ef91e0d6eb88513eb945037cb6f9f3082200930ce2
 - path: crates/capsule-compiler/tests/test_recordings.rs
   role: test
   mode: inline
@@ -75134,8 +75584,8 @@ files:
 - path: crates/capsule-runtime/tests/test_recordings.rs
   role: test
   mode: inline
-  reason: Ticket 1278 - the test-capsule runner reads a recording's start, clock, events and stub completion
-    times.
+  reason: Ticket 1278 - the runner reads start, clock, event and completion times, including whole-number
+    spellings, chronological replay, completion eligibility and timeout boundaries.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -75260,7 +75710,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
-  reviewed_sha256: 46d11fc0af7d523246e504d8a057f40deec725da34959ab72d8d9a73fc6c27dc
+  reviewed_sha256: 40c30e4cfa2257d5927b28b4ed33796cab16294b046a8ceaf5b672d35f9814b4
 - path: crates/capsule-compiler/tests/support/mod.rs
   role: test
   mode: inline
@@ -75718,7 +76168,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: a01857166e3eb4b96af17cf52ccb57ae4ad1dccd194fb5d665858a5d32daf9fc
+  reviewed_sha256: 62058ef8c6cbe6c5b31c542a26759b0b737fcbf85496d9c440a6008787d46d57
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -76083,10 +76533,11 @@ files:
       was rejected, with a successful admission control for each limit. Round 2 adds regressions for stateful
       producers advancing once, failed program callees emitting once, explicit fail-rule rereads, and
       clearing cached failures after a set. Ticket 1266 adds for_each memory acceptance tests for a reading
-      body and a body that builds a new value from the item. Ticket 1222 tests effective notification clocks
-      after recorded waits and effect completions, both variable-change and state.changed listeners, inherited
-      past events and completions, exact-start events, missing eligible events and unchanged refusal of
-      invalid host recordings. An emitted-request regression reaches the same inherited-record boundary.
+      body and a body that builds a new value from the item. Ticket 1222 tests effective notification
+      clocks after recorded waits and effect completions, both variable-change and state.changed listeners,
+      inherited past events and completions, exact-start events, missing eligible events and unchanged
+      refusal of invalid host recordings. An emitted-request regression reaches the same inherited-record
+      boundary.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -77607,7 +78058,7 @@ files:
     review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
       every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
       dispatch.
-  reviewed_sha256: 2d28ac969155138617769dbdbcaf80eb1accbd8746414e52f56edfb71f76f7ba
+  reviewed_sha256: 652f29a42e8d50c0aeeeda62d42fceffd1c5a2c73eca2297c5b21e4a11540dca
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
@@ -77831,7 +78282,7 @@ files:
     effects. Round 2 covers successful and failing lazy calls, cached success and failure rereads, input-admission
     failures in both evaluators, and successful program use exits. Ticket 1278 expects cases 0, 2, 14
     and 15 to pass with their recordings, and runs case_2's compensation regressions with its recording
-    removed.
+    and stub timestamps removed.
   references:
   - id: BRN-0017
     reviewed_revision: 2
@@ -77999,7 +78450,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
       output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
-  reviewed_sha256: 3bd418e8e6621b91dd6ef83fa3a7cdf469110155248554854f7ed19935e0e730
+  reviewed_sha256: d5e550b7b2cdc706981abbf553a72abcb89824c668a9bfd61b9b95137747f61a
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline

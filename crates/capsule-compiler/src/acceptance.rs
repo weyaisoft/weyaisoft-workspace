@@ -94,7 +94,6 @@ fn result(
 }
 pub(super) fn test(
     w: &World,
-    schemas: &Schemas,
     ports: &types::Ports,
     c: &Value,
     path: &str,
@@ -110,9 +109,10 @@ pub(super) fn test(
     let mut bindings = BTreeSet::new();
     if let Some(recording) = t.get("recording") {
         let recording_path = format!("{path}.recording");
-        let mut last = recording["at"].as_i64().unwrap_or(0);
+        let start = integer(&recording["at"]).expect("schema-checked recording start");
+        let mut last = start;
         for (i, reading) in list(&recording["clock"]).iter().enumerate() {
-            let at = reading.as_i64().unwrap_or(last);
+            let at = integer(reading).expect("schema-checked clock reading");
             if at < last {
                 issue(
                     errors,
@@ -126,7 +126,7 @@ pub(super) fn test(
         }
         for (i, record) in list(&recording["events"]).iter().enumerate() {
             let event_path = format!("{recording_path}.events[{i}]");
-            if record["at"].as_i64().is_some_and(|at| at < last.min(recording["at"].as_i64().unwrap_or(0))) {
+            if integer(&record["at"]).is_some_and(|at| at < start) {
                 issue(
                     errors,
                     "X_TEST_RECORDING",
@@ -316,8 +316,8 @@ pub(super) fn test(
                     &at_path,
                     "a stub completion time requires the run recording",
                 );
-            } else if let Some(recording) = t.get("recording").and_then(|r| r["at"].as_i64()) {
-                if recorded_at.as_i64().is_some_and(|at| at < recording) {
+            } else if let Some(recording) = t.get("recording").and_then(|r| integer(&r["at"])) {
+                if integer(recorded_at).is_some_and(|at| at < recording) {
                     issue(
                         errors,
                         "X_TEST_RECORDING",
@@ -497,7 +497,7 @@ pub(super) fn check<'a>(
 ) {
     for e in w.table("capsule").values() {
         if e.value["test"].is_object() {
-            test(w, schemas, ports, &e.value, &format!("{}.test", e.path), errors);
+            test(w, ports, &e.value, &format!("{}.test", e.path), errors);
         }
     }
     let mut values = BTreeMap::new();
@@ -596,15 +596,14 @@ mod tests {
     fn fixed_controls_expectations_and_effect_stubs() {
         let (w, ports) = world();
         let c = fixed();
-        let schemas = Schemas::default();
         let mut errors = vec![];
-        test(&w, &schemas, &ports, &c, "test.test", &mut errors);
+        test(&w, &ports, &c, "test.test", &mut errors);
         assert!(errors.is_empty(), "{errors:?}");
         let mut bad = c.clone();
         bad["test"]["bindings"] = json!([]);
         bad["test"]["triggers"] = json!([]);
         bad["test"]["effects"]["responses"] = json!([]);
-        test(&w, &schemas, &ports, &bad, "test.test", &mut errors);
+        test(&w, &ports, &bad, "test.test", &mut errors);
         for code in [
             "X_TEST_BINDING_MISSING",
             "X_TEST_TRIGGER",
@@ -628,14 +627,14 @@ mod tests {
             .unwrap()
             .push(c["test"]["effects"]["responses"][0].clone());
         errors.clear();
-        test(&w, &schemas, &ports, &bad, "test.test", &mut errors);
+        test(&w, &ports, &bad, "test.test", &mut errors);
         for code in ["X_TEST_DUPLICATE", "X_TEST_STUB_RESULT", "X_TEST_VERDICT"] {
             assert!(errors.iter().any(|e| e.code == code), "{code}");
         }
         let mut bad = c.clone();
         bad["test"]["expect"] = json!({});
         errors.clear();
-        test(&w, &schemas, &ports, &bad, "test.test", &mut errors);
+        test(&w, &ports, &bad, "test.test", &mut errors);
         assert!(errors.iter().any(|e| e.code == "X_TEST_EXPECTATION"));
         assert!(errors
             .iter()

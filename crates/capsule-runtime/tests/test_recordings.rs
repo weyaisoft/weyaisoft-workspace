@@ -32,6 +32,9 @@ fn binding(port: &str) -> Json { json!({"port":port,"source":{"kind":"context","
 /// go, then a wait for gesture.press (deadline 100 ms), then a notify effect (deadline 50 ms), then return. The test
 /// expects every step to succeed; `recording` and the stub's completion time (`completed`) are what each case varies.
 fn image(recording: Option<Json>, completed: Option<i64>) -> Image {
+    image_times(recording, completed.map(|at| json!(at)))
+}
+fn image_times(recording: Option<Json>, completed: Option<Json>) -> Image {
     let mut docs = compiler_support::base();
     let mut script = capsule(&docs, "script", SCRIPT, Some(json!({"name":"script","max_effects":1})), None);
     script["flow"] = json!([edge(GO,WAIT), edge(WAIT,SEND), edge(SEND,END)]);
@@ -48,13 +51,17 @@ fn image(recording: Option<Json>, completed: Option<i64>) -> Image {
             {"capsule":END,"exit":null}]},
         "effects":{"mode":"stub","responses":[response]}});
     if let Some(recording) = recording { test["test"]["recording"] = recording; }
+    let declaration = test["test"].clone();
     let caps = vec![script, send, test,
         capsule(&docs, "step", GO, Some(json!({"name":"trigger","on":"call"})), Some(SCRIPT)),
         capsule(&docs, "step", WAIT, Some(json!({"name":"wait","event":"gesture.press","timeout_ms":100})), Some(SCRIPT)),
         capsule(&docs, "step", END, Some(json!({"name":"return"})), Some(SCRIPT))];
     docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(), c)));
     let bytes = compiler_support::emit(&docs).unwrap_or_else(|r| panic!("invalid acceptance fixture: {:?}", compiler_support::reasons(&r)));
-    Image::load(&bytes).expect("acceptance image loads")
+    // Exercise valid numeric spellings in an image too: emission canonicalises whole floats to integers.
+    let mut image: Json = serde_json::from_slice(&bytes).unwrap();
+    image["capsules"][TEST]["declaration"]["test"] = declaration;
+    Image::load(&serde_json::to_vec(&image).unwrap()).expect("acceptance image loads")
 }
 fn press(at: i64) -> Json {
     json!({"event":"gesture.press","at":at,"payload":{"capsule":SCRIPT}})
@@ -112,4 +119,40 @@ fn recorded_clock_readings_reach_the_run() {
     // wait's deadline, so the wait times out instead of the recording ending unanswered.
     let r = run(&image(Some(json!({"at":START,"clock":[START, START, START + 500],"events":[]})), None));
     mismatch(&r, "error_code", WAIT, Json::Null, json!("timeout"));
+}
+
+#[test]
+fn whole_number_spellings_reach_every_recorded_time() {
+    let recording = json!({"at": START as f64, "clock": [START as f64, START as f64],
+        "events": [{"event":"gesture.press", "at":(START + 10) as f64, "payload":{"capsule":SCRIPT}}]});
+    let r = run(&image_times(Some(recording), Some(json!((START + 20) as f64))));
+    assert_eq!(r["status"], "pass", "{r}");
+    no_dispatch(&r);
+}
+
+#[test]
+fn a_completion_at_the_effect_deadline_succeeds() {
+    let r = run(&image(Some(json!({"at":START,"events":[press(START + 10)]})), Some(START + 60)));
+    assert_eq!(r["status"], "pass", "{r}");
+    no_dispatch(&r);
+}
+
+#[test]
+fn a_completion_before_effect_entry_cannot_complete_it() {
+    let r = run(&image(Some(json!({"at":START,"events":[press(START + 10)]})), Some(START + 5)));
+    assert_eq!(r["status"], "refused", "a past completion cannot answer this request: {r}");
+    no_dispatch(&r);
+}
+
+#[test]
+fn a_later_stub_completion_can_prove_a_wait_timed_out() {
+    let r = run(&image(Some(json!({"at":START,"events":[]})), Some(START + 150)));
+    mismatch(&r, "error_code", WAIT, Json::Null, json!("timeout"));
+}
+
+#[test]
+fn recorded_events_are_replayed_in_time_order() {
+    let r = run(&image(Some(json!({"at":START,"events":[press(START + 30),press(START + 10)]})), Some(START + 20)));
+    assert_eq!(r["status"], "pass", "{r}");
+    no_dispatch(&r);
 }

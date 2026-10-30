@@ -1771,8 +1771,7 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                     &mut payload_errors,
                     &mut values,
                 );
-                if let Some(payload_error) = payload_errors.first() {
-                    let mut payload_error = payload_error.clone();
+                for mut payload_error in payload_errors {
                     payload_error.message = format!("recording event payload: {}", payload_error.message);
                     errors.push(payload_error);
                 }

@@ -33,17 +33,28 @@
         "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
       },
       "test": {
-    "target": {
-      "capsule": "errorcases.uncaught",
-      "revision": 1
-    },
-    "mode": "isolated",
-    "recording": {
-      "at": 1793059200000,
-      "clock": [1793059200000, 1793059200001],
-      "events": [{"event": "gesture.press", "at": 1793059200010, "payload": {"capsule": "errorcases.uncaught"}}]
-    },
-    "inputs": {},
+        "target": {
+          "capsule": "errorcases.uncaught",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "recording": {
+          "at": 1793059200000,
+          "clock": [
+            1793059200000,
+            1793059200001
+          ],
+          "events": [
+            {
+              "event": "gesture.press",
+              "at": 1793059200010,
+              "payload": {
+                "capsule": "errorcases.uncaught"
+              }
+            }
+          ]
+        },
+        "inputs": {},
         "bindings": [],
         "triggers": [
           {
@@ -51,11 +62,11 @@
             "payload": {}
           }
         ],
-    "expect": {
-      "error_code": "cancelled",
-      "exits": [
-        {
-          "capsule": "errorcases.helper.end",
+        "expect": {
+          "error_code": "cancelled",
+          "exits": [
+            {
+              "capsule": "errorcases.helper.end",
               "exit": null
             }
           ]
@@ -143,17 +154,30 @@
         "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
       },
       "test": {
-    "target": {
-      "capsule": "errorcases.s",
-      "revision": 1
-    },
-    "mode": "isolated",
-    "recording": {
-      "at": 1793059200000,
-      "clock": [1793059200000, 1793059200001, 1793059200002, 1793059200003],
-      "events": [{"event": "gesture.press", "at": 1793059200003, "payload": {"capsule": "errorcases.s"}}]
-    },
-    "inputs": {},
+        "target": {
+          "capsule": "errorcases.s",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "recording": {
+          "at": 1793059200000,
+          "clock": [
+            1793059200000,
+            1793059200001,
+            1793059200002,
+            1793059200003
+          ],
+          "events": [
+            {
+              "event": "gesture.press",
+              "at": 1793059200003,
+              "payload": {
+                "capsule": "errorcases.s"
+              }
+            }
+          ]
+        },
+        "inputs": {},
         "bindings": [
           {
             "capsule": "errorcases.s.branch",
@@ -194,10 +218,10 @@
               "exit": "next",
               "error_code": null
             },
-        {
-          "capsule": "errorcases.s.work",
-          "at": 1793059200001,
-          "outputs": {},
+            {
+              "capsule": "errorcases.s.work",
+              "at": 1793059200001,
+              "outputs": {},
               "exit": "next",
               "error_code": null
             }
@@ -915,17 +939,28 @@
         "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
       },
       "test": {
-    "target": {
-      "capsule": "typeduse.leaf_script",
-      "revision": 1
-    },
-    "mode": "isolated",
-    "recording": {
-      "at": 1793059200000,
-      "clock": [1793059200000, 1793059200001],
-      "events": [{"event": "gesture.press", "at": 1793059200010, "payload": {"capsule": "typeduse.leaf_script"}}]
-    },
-    "inputs": {},
+        "target": {
+          "capsule": "typeduse.leaf_script",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "recording": {
+          "at": 1793059200000,
+          "clock": [
+            1793059200000,
+            1793059200001
+          ],
+          "events": [
+            {
+              "event": "gesture.press",
+              "at": 1793059200010,
+              "payload": {
+                "capsule": "typeduse.leaf_script"
+              }
+            }
+          ]
+        },
+        "inputs": {},
         "bindings": [],
         "triggers": [
           {
@@ -972,17 +1007,29 @@
         "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
       },
       "test": {
-    "target": {
-      "capsule": "typeduse.caller_script",
-      "revision": 1
-    },
-    "mode": "isolated",
-    "recording": {
-      "at": 1793059200000,
-      "clock": [1793059200000, 1793059200001, 1793059200002],
-      "events": [{"event": "gesture.press", "at": 1793059200010, "payload": {"capsule": "typeduse.leaf_script"}}]
-    },
-    "inputs": {},
+        "target": {
+          "capsule": "typeduse.caller_script",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "recording": {
+          "at": 1793059200000,
+          "clock": [
+            1793059200000,
+            1793059200001,
+            1793059200002
+          ],
+          "events": [
+            {
+              "event": "gesture.press",
+              "at": 1793059200010,
+              "payload": {
+                "capsule": "typeduse.leaf_script"
+              }
+            }
+          ]
+        },
+        "inputs": {},
         "bindings": [],
         "triggers": [
           {

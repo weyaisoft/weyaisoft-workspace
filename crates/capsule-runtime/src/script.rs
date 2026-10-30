@@ -810,19 +810,23 @@ impl Session<'_> {
         if self.test.is_some() {
             let result = match self.test_response(id) {
                 Ok(reply) => {
-                    let at = reply.at.filter(|_| w.now.is_some());
-                    if let Some(at) = at {
-                        let deadline = w.now.unwrap() + limit;
-                        w.advance(Some(at.min(deadline + 1)));
-                        if at > deadline {
-                            if let Some(budget) = &mut self.bytes {
-                                for port in ports.keys() { budget.slots.remove(&format!("{}{request}#{port}",f.path)); }
-                            }
-                            w.expired()?;
-                            return Err(fail("timeout", format!("{id}: effect completed after its recorded deadline")));
+                    if let Some(start) = w.now.filter(|_| reply.at.is_some()) {
+                        let completed = w.inputs.completions.iter().enumerate().find(|(i, (step, at, _))|
+                            !w.completions_used.contains(i) && step == id && *at >= start);
+                        if let Some((i, (_, at, _))) = completed {
+                            w.completions_used.insert(i);
+                            self.timed_effect(f,id,reply.result(),*at,limit,w)
+                        } else if w.horizon().is_some_and(|at| at > start + limit) {
+                            w.advance(Some(start + limit + 1));
+                            w.expired().and_then(|_| Err(fail("timeout", format!("{id}: effect has no completion by its recorded deadline"))))
+                        } else {
+                            let reason = format!("{id}: recording ends before an eligible effect completion");
+                            self.test_refuse(id,&reason);
+                            Err(fail(UNKNOWN_INPUT,reason))
                         }
+                    } else {
+                        self.complete_effect(f,id,reply.result(),w)
                     }
-                    self.complete_effect(f,id,reply.result(),w)
                 },
                 Err((code,reason)) => Err(fail(&code,reason)),
             };
@@ -839,18 +843,23 @@ impl Session<'_> {
                 !w.completions_used.contains(i) && step == id && *at >= start);
             if let Some((i, (_, at, payload))) = completed {
                 w.completions_used.insert(i);
-                w.advance(Some((*at).min(deadline + 1)));
-                if *at <= deadline {
-                    self.complete_effect(f,id,Ok(payload),w)?;
-                }
-                w.expired()?;
-                if *at > deadline { return Err(fail("timeout", format!("{id}: effect completed after its recorded deadline"))); }
+                self.timed_effect(f,id,Ok(payload),*at,limit,w)?;
             } else if w.horizon().is_some_and(|at| at > deadline) {
                 w.advance(Some(deadline + 1));
                 w.expired()?;
                 return Err(fail("timeout", format!("{id}: effect has no completion by its recorded deadline")));
             }
         }
+        Ok(())
+    }
+
+    /// Recorded host completions and timed stubs obey the same effect and caller deadlines.
+    fn timed_effect(&mut self, f: &mut Frame, id: &str, reply: Result<&serde_json::Value,(&str,&str)>, at: i64, limit: i64, w: &mut Walk) -> Result<(),Stop> {
+        let deadline = w.now.expect("a timed effect has a start") + limit;
+        w.advance(Some(at.min(deadline + 1)));
+        if at <= deadline { self.complete_effect(f,id,reply,w)?; }
+        w.expired()?;
+        if at > deadline { return Err(fail("timeout", format!("{id}: effect completed after its recorded deadline"))); }
         Ok(())
     }
 

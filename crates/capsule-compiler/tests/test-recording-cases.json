@@ -116,6 +116,49 @@
     "path": "recording"
   },
   {
+    "name": "whole-number-spellings",
+    "recording": {"at": 1.0, "clock": [1e0, 2.0],
+      "events": [{"event": "gesture.press", "at": 3.0, "payload": {"capsule": "errorcases.s"}}]},
+    "stub_at": {"errorcases.s.work": 2.0},
+    "reason": null
+  },
+  {
+    "name": "whole-number-clock-backwards",
+    "recording": {"at": 1.0, "clock": [3.0, 2.0], "events": []},
+    "stub_at": {},
+    "reason": ["backwards"],
+    "path": "recording"
+  },
+  {
+    "name": "whole-number-event-before-start",
+    "recording": {"at": 2.0,
+      "events": [{"event": "gesture.press", "at": 1.0, "payload": {"capsule": "errorcases.s"}}]},
+    "stub_at": {},
+    "reason": ["before"],
+    "path": "recording"
+  },
+  {
+    "name": "whole-number-stub-before-start",
+    "recording": {"at": 2.0, "events": []},
+    "stub_at": {"errorcases.s.work": 1.0},
+    "reason": ["before"],
+    "path": "responses"
+  },
+  {
+    "name": "clock-time-past-the-safe-range",
+    "recording": {"at": 1, "clock": [9007199254740992], "events": []},
+    "stub_at": {},
+    "reason": ["9007199254740991"],
+    "path": "recording"
+  },
+  {
+    "name": "stub-time-past-the-safe-range",
+    "recording": {"at": 1, "events": []},
+    "stub_at": {"errorcases.s.work": 9007199254740992},
+    "reason": ["9007199254740991"],
+    "path": "responses"
+  },
+  {
     "name": "fractional-start",
     "recording": {"at": 1793059200000.5, "events": []},
     "stub_at": {},

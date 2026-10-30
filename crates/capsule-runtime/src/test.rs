@@ -127,20 +127,42 @@ impl Session<'_> {
             }
             if let Err(e) = crate::script::recorded_payload(c.ports.iter().filter(|p| !p.input && !matches!(p.name.as_str(),"error_code"|"error_reason"))
                 .map(|p| (p.name.as_str(),&p.value_type)),&response["outputs"]) { return refused(id,e.message); }
-            let at = response["at"].as_i64();
+            let at = match response.get("at") {
+                Some(value) => match crate::value::integer(value) {
+                    Some(at) => Some(at),
+                    None => return refused(id,"stub completion time must be whole safe milliseconds"),
+                },
+                None => None,
+            };
             if test.responses.insert(id.into(),Reply { outputs: response["outputs"].clone(), error, at }).is_some() { return refused(id,"duplicate effect stub"); }
         }
         let mut inputs = Inputs::new();
         if let Some(recording) = declaration.get("recording").filter(|r| !r.is_null()) {
-            let Some(at) = recording["at"].as_i64() else { return refused(target,"test recording needs the run's start time (at)"); };
+            let Some(at) = crate::value::integer(&recording["at"]) else { return refused(target,"test recording needs the run's start time (at)"); };
             inputs = inputs.at(at);
             if let Some(clock) = recording["clock"].as_array() {
-                inputs = inputs.clock(clock.iter().map(|v| v.as_i64().unwrap_or(at)));
+                let Some(clock) = clock.iter().map(crate::value::integer).collect::<Option<Vec<_>>>() else {
+                    return refused(target,"clock readings must be whole safe milliseconds");
+                };
+                inputs = inputs.clock(clock);
             }
             for event in crate::list(&recording["events"]) {
-                inputs = inputs.recorded_event(&s(&event["event"]), event["at"].as_i64().unwrap_or(at), event["payload"].clone());
+                let Some(at) = crate::value::integer(&event["at"]) else { return refused(target,"event times must be whole safe milliseconds"); };
+                inputs = inputs.recorded_event(s(&event["event"]), at, event["payload"].clone());
             }
         }
+        inputs.events.sort_by_key(|(_,at,_)| *at);
+        for (id,reply) in &test.responses {
+            if let Some(at) = reply.at {
+                if inputs.at.is_none_or(|start| at < start) {
+                    return refused(id,"a stub completion needs a recording and cannot be before its start");
+                }
+                if image.capsules[id].op["name"] == "effect" {
+                    inputs = inputs.effect_completed(id,at,reply.outputs.clone());
+                }
+            }
+        }
+        inputs.completions.sort_by_key(|(_,at,_)| *at);
         for (port,value) in crate::entries(&declaration["inputs"]) {
             let Some(p) = image.ports(target).iter().find(|p| p.input && p.name == *port) else { return refused(target,format!("unknown interface input {port}")); };
             inputs.ports.insert((target.into(),port.clone()),input(&p.value_type,value));

@@ -933,12 +933,15 @@ storing a payload; the marker is refused on value ports. A signal port elsewhere
 test is fixed the same way: a fixed input, trigger payload, expected output or stub
 output on a signal port is the occurrence `{"signal": true}` (`SignalOccurrence` in
 [test.schema.json](schemas/test.schema.json)), and a stored value there is refused.
-A test that replays a run declares `recording` with the run's start time, one clock
-reading per step, and the events that arrived; each effect stub response may name when
-its completion arrived. All times are whole milliseconds since 1970 within JavaScript's
-safe integer range, at or after the start, and clock readings never go backwards. Events
-use the catalogue's event id, time and payload types. The test runner feeds this
-recording to the same runtime inputs that a host replay uses.
+A test that replays a run declares `recording: {at, clock?, events}`: the start time,
+optional per-step clock readings, and events shaped as `{event, at, payload}`. An effect
+stub response may declare `at`, its completion time. Times are whole milliseconds since
+1970, from 0 to 9007199254740991, at or after the start; clock readings never go backwards.
+Whole-number spellings such as `1.0` have the same meaning as `1`. Event ids and payload
+types come from the catalogue. Events and stub completions enter the runtime inputs in
+time order; events retain declaration order for ties. A timed completion is consumed once
+per run and must arrive at or after its effect request; the effect's timeout and any
+caller deadline still apply. Untimed stubs keep their immediate response behavior.
 A required signal interface input must occur. Expectations name typed outputs,
 program verdicts, step exits or catalogued error codes. A run that stops with an
 error expects the step's exit as `null` with its `error_code`. A stubbed step's

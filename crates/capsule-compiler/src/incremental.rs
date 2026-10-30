@@ -161,7 +161,7 @@ impl Summary {
                 match &unit {
                     Unit::Capsule(id) => if let Some(e) = w.table("capsule").get(id) {
                         if confidentiality { confidentiality::effect_unit(&w, typed, id, e, &mut errors); }
-                        else if e.value["test"].is_object() { acceptance::test(&w, schemas, &typed.ports, &e.value, &format!("{}.test", e.path), &mut errors); }
+                        else if e.value["test"].is_object() { acceptance::test(&w, &typed.ports, &e.value, &format!("{}.test", e.path), &mut errors); }
                         if e.value["trace"].is_object() {
                             if confidentiality { confidentiality::trace(&w, &typed.ports, &labels, &typed.flow, &e.value["trace"], id, &format!("{}.trace", e.path), &mut errors); }
                             else { acceptance::trace(&w, schemas, &typed.ports, &e.value["trace"], id, &format!("{}.trace", e.path), &mut errors, &mut BTreeMap::new(), Some(&labels)); }
@@ -246,7 +246,7 @@ pub(super) fn summarise(held: &World, revision: u64, typed: &types::Typed, schem
             w.record();
             labels.take_reads();
             if e.value["test"].is_object() {
-                acceptance::test(&w, schemas, ports, &e.value, &format!("{}.test", e.path), &mut scratch);
+                acceptance::test(&w, ports, &e.value, &format!("{}.test", e.path), &mut scratch);
             }
             if trace {
                 acceptance::trace(&w, schemas, ports, &e.value["trace"], id, &format!("{}.trace", e.path), &mut scratch, &mut BTreeMap::new(), Some(&labels));
@@ -388,7 +388,7 @@ impl<'a> Trial<'a> {
                 Unit::Capsule(id) => {
                     let Some(e) = w.table("capsule").get(&id) else { continue };
                     if e.value["test"].is_object() {
-                        acceptance::test(w, schemas, ports, &e.value, &format!("{}.test", e.path), &mut errors);
+                        acceptance::test(w, ports, &e.value, &format!("{}.test", e.path), &mut errors);
                     }
                     if e.value["trace"].is_object() {
                         acceptance::trace(w, schemas, ports, &e.value["trace"], &id, &format!("{}.trace", e.path), &mut errors, &mut values, Some(labels));
