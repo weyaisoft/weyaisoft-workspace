@@ -9912,6 +9912,177 @@ files:
     reviewed_revision: 3
     review_note: Audited the acceptance clauses against commands and source.
   reviewed_sha256: afd583c96ad24166ecb9063625dce3abd848206b08564c6a330082983feedaf3
+- path: PRD/research/runtime-renderer-audit.md
+  role: support
+  mode: inline
+  reason: Clause-by-clause audit of runtime and renderer delivery and their linked tests.
+  references:
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0011
+    reviewed_revision: 5
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0023
+    reviewed_revision: 5
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0034
+    reviewed_revision: 2
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  - id: TST-0036
+    reviewed_revision: 1
+    review_note: Reviewed against the runtime and renderer audit evidence and gaps.
+  reviewed_sha256: d596da8f192025ecb2c23f844c7ec37abce4024cff25b7b706b96abc741f628e
 - path: PRD/research/scripting-needs.md
   role: support
   mode: inline
@@ -10533,7 +10704,7 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: e3dbadecf730581c01a55dda9cd8cc2da95a6e24772dc7be86a09f6f4337ce19
+  reviewed_sha256: c19d4107600fe906e93bf7e497888a2d3b1cd39e21b296a4bed1c161a80e08e0
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -10775,7 +10946,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 2c8bb927219639aaa9bc0ceb87263bdc32aaac191cd83656246e178f86b02b22
+  reviewed_sha256: 7acc78afcb2f0211c01fa9322be76dbeb41a2fe86322ea8273417b2b7806e74b
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -69206,7 +69377,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: d2fc156a134ebbee8a724a60393dcaaf935345a9a130443857fb7e72d685a48a
+  reviewed_sha256: 443dff9a3104516621e931ccfb72073d8f40ff365a321221545093c60d897d88
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -71039,7 +71210,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 29eb1ec3c1abff8096a66609d499c803c8cdf4c22014bf54c5ec5bcb114e1df6
+  reviewed_sha256: 2a2aa7d852ae6e26e76268818b8949af279f8379a7711704f3887a87e352f42d
 - path: crates/capsule-compiler/tests/contrast.rs
   role: test
   mode: inline
@@ -72392,7 +72563,7 @@ files:
   - id: TST-0009
     reviewed_revision: 5
     review_note: Ticket 1051 - regression checks package setting lookup paths and named source entries.
-  reviewed_sha256: e349d84f1bce584f2741687983375983fb68f83ca803ee2fc8f1476d3ca98e4b
+  reviewed_sha256: 0115d1dc48390eabfc80195c1352f44283c231177debb18a33c0d1b8203d5bc3
 - path: crates/capsule-compiler/tests/incremental.rs
   role: test
   mode: inline
@@ -73301,7 +73472,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1051 round 2 - bound inputs, scopes and shared typed-default schema dependencies
       are covered together.
-  reviewed_sha256: 9f302c920064a590ad8c8a2ec4e7e2abe4e46cd58f56336f5e26fb6ffc93070d
+  reviewed_sha256: 40a328047fd0a77d53ed5e78b18866dd4039223438951a5ae423b17419c5b6ec
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -73406,7 +73577,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - each program op's results, with unknown and error carried through.
-  reviewed_sha256: 3cf6352382d29e7764e3af05be9003915e5179ddd3287fdede3bea8e9243a73a
+  reviewed_sha256: cbf79938ce5acd7d21141c0881e8dc6b8f95923e08b72227bf448ca3613018b0
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
@@ -73911,7 +74082,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 6bba031c0d3b44ce9b00f0d5244a0ed73955537c4d07c5d0644086f79c2c9232
+  reviewed_sha256: f6357fed3d9e31f950ddfd2810bc6c35625447f97bf3d1a5f3f168d1ecc7bdd3
 - path: crates/capsule-runtime/tests/memory.rs
   role: test
   mode: inline
@@ -74412,7 +74583,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 26c0b83fbadb535026d50d720aed6a5f6162078328f000a3b3180589550b1777
+  reviewed_sha256: eca2c982e1ca6fcddca9e289f47174f67560c0806220ebfcf3871f30365fcc83
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -74753,7 +74924,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 2fff9a3bebf42c45c26fe2e821f60818a47d5fcbf8493439cd0e4ff066259e0d
+  reviewed_sha256: fd198bff426047aff006948ba1f6c973fbaba49d226554237eaa5ea83f353d7c
 - path: decisions.yaml
   role: support
   mode: inline
@@ -83035,7 +83206,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 2458a62f8582319d14b174d991d6794682bc597d11ed1126841e3341ff75a07c
+  reviewed_sha256: bcf06bd49ac026631397f9dc245ff3c0ef5d6c4bfb4694a7ceb76498920e94ba
 - path: capsuleer-schemas/examples/app-image/.gitattributes
   role: support
   mode: inline
@@ -83321,6 +83492,73 @@ files:
     review_note: Ticket 823 reviewed revision 5 - emission status and evidence changed; the image contract
       and capability-list handover remain unchanged.
   reviewed_sha256: 1ee4efc5cb5fd4bcce91110933ecbf12014ffd06e318a9b861ed07d58bb32e3e
+- path: capsuleer-schemas/examples/app-image/invalid/package-unit-scale.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. A refused image change - a package unit whose scale is not an exact decimal
+    above zero.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 906 - every compiled part maps back to its source, a package unit to its package.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 906 - the refused change leaves every capsule's renderer id as compiled.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 906 - the image's units table holds only exact package units; a bad scale is refused.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 906 - the app-image schema checks each package unit's dimension, scale and source.
+  - id: IMP-0009
+    reviewed_revision: 5
+    review_note: Ticket 906 - a units entry the compiler could not emit is refused by the image schema.
+  reviewed_sha256: 136088093135ee47573a6ad35b0ec1c3c2b1bdf2863814fb6e9370a91722a286
 - path: capsuleer-schemas/examples/app-image/invalid/package-setting-missing-type.json
   role: support
   mode: manifest
@@ -84786,6 +85024,74 @@ files:
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   reviewed_sha256: 04f89afad36dc554406e4af32f06461230d558bbe055d02f900d10c539bdeff5
+- path: capsuleer-schemas/examples/app-image/valid/package-units.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. The valid example image of package-acme, emitted by the compiler with
+    the units table of the package units it references.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 906 - every compiled part maps back to its source, a package unit to its package.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 906 - an origin of IMP-0009; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 906 - every capsule of the example carries its catalogue renderer id.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 906 - the image a passing world builds, now with the package units it references.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 906 - the image holds a package unit's dimension and scale, so the runtime converts
+      package units.
+  - id: IMP-0009
+    reviewed_revision: 5
+    review_note: Ticket 906 - the compiler emits the referenced package units with their package sources.
+  reviewed_sha256: e26beb42ecfda29ef2e0284efdfc0a70587376f85704715e7a82ce67f58f5611
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest
@@ -84976,7 +85282,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 8b06c31c42c1b27b7c0cc10ef533aa327d9669748ddf247bcee3c930014b2bcd
+  reviewed_sha256: 2437148b6fe32962b30431892ac4dbf52397e0fb226d6afe16eb4c572ac9f76b
 - path: tools/worldgen/README.md
   role: support
   mode: inline

@@ -62,6 +62,12 @@
         "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
         "additionalProperties": { "$ref": "#/$defs/TextEntry" }
       }
+    },
+    "units": {
+      "description": "The package-defined units the image references, keyed by unit id: each unit a port, an op or a setting value of the image is typed in that a package adds, and no other. Core units resolve through the core version in built_against, which the runtime ships, so they are never listed; the runtime refuses an image that lists one. An image that references no package unit has no units table.",
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+      "additionalProperties": { "$ref": "#/$defs/PackageUnit" }
     }
   },
   "$defs": {
@@ -341,6 +347,15 @@
       }
     },
     "Action": { "description": "An entry or exit action: an owned capsule, pinned, with where the machine names it.", "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "source"], "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "source": { "$ref": "#/$defs/Source" } } },
-    "TextEntry": { "type": "object", "additionalProperties": false, "required": ["text", "source"], "properties": { "text": { "type": "string", "minLength": 1 }, "source": { "$ref": "#/$defs/Source" } } }
+    "TextEntry": { "type": "object", "additionalProperties": false, "required": ["text", "source"], "properties": { "text": { "type": "string", "minLength": 1 }, "source": { "$ref": "#/$defs/Source" } } },
+    "PackageUnit": {
+      "description": "A package unit's dimension and scale exactly as its package defines them, and the package unit it came from (/units/<id>). A convert op converts between units of one dimension by their scales.",
+      "type": "object", "additionalProperties": false, "required": ["dimension", "scale", "source"],
+      "properties": {
+        "dimension": { "$ref": "urn:capsuleer:value-types:1#/$defs/UnitDefinition/properties/dimension" },
+        "scale": { "$ref": "urn:capsuleer:value-types:1#/$defs/UnitDefinition/properties/scale" },
+        "source": { "$ref": "#/$defs/Source", "required": ["package"] }
+      }
+    }
   }
 }

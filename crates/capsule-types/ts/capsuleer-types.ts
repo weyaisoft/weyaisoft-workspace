@@ -307,6 +307,10 @@ export namespace app_image {
      * The text table per locale: every entry from the world's text documents and packages that the image names. Catalogue text (types, settings, renderers) comes with the catalogue version in built_against.
      */
     text: Record<string, Record<string, TextEntry>>;
+    /**
+     * The package-defined units the image references, keyed by unit id: each unit a port, an op or a setting value of the image is typed in that a package adds, and no other. Core units resolve through the core version in built_against, which the runtime ships, so they are never listed; the runtime refuses an image that lists one. An image that references no package unit has no units table.
+     */
+    units?: Record<string, PackageUnit>;
   }
 
   export type AppImageSchema = "capsuleer/app-image@1";
@@ -760,6 +764,15 @@ export namespace app_image {
 
   export interface TextEntry {
     text: string;
+    source: Source;
+  }
+
+  /**
+   * A package unit's dimension and scale exactly as its package defines them, and the package unit it came from (/units/<id>). A convert op converts between units of one dimension by their scales.
+   */
+  export interface PackageUnit {
+    dimension: value_types.Token;
+    scale: string;
     source: Source;
   }
 

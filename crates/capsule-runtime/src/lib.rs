@@ -120,7 +120,7 @@ pub struct Image {
     scripts: BTreeMap<String, Script>,
     /// The shipped effect actions: id to (handler, needs_approval).
     actions: BTreeMap<String, (String, bool)>,
-    /// Core units: id to (dimension, scale).
+    /// Core units and the image's package units: id to (dimension, scale).
     pub(crate) units: BTreeMap<String, (String, Decimal)>,
     /// Shipped setting definitions by id.
     settings: std::sync::Arc<BTreeMap<String, Json>>,
@@ -195,6 +195,14 @@ impl Image {
         for u in list(&core["units"]) {
             let scale = Decimal::parse(s(&u["scale"])).ok_or_else(|| Refusal::new("R_CATALOGUE", "a shipped unit has no exact scale"))?;
             units.insert(s(&u["id"]).to_string(), (s(&u["dimension"]).to_string(), scale));
+        }
+        // The package units the image references, which the schema has checked; core units only come with the core.
+        for (id, u) in entries(&json["units"]) {
+            if units.contains_key(id) {
+                return Err(Refusal::new("R_CATALOGUE", format!("image unit {id} is a core unit, which only the shipped core catalogue defines")));
+            }
+            let scale = Decimal::parse(s(&u["scale"])).ok_or_else(|| Refusal::new("R_SHAPE", format!("image unit {id} has no exact scale")))?;
+            units.insert(id.clone(), (s(&u["dimension"]).to_string(), scale));
         }
         let op_names: Vec<&str> = list(&core["ops"]).iter().map(|o| s(&o["name"])).collect();
         let stateful_ops: Vec<&str> = list(&core["ops"]).iter().filter(|o| o["stateful"] == true).map(|o| s(&o["name"])).collect();

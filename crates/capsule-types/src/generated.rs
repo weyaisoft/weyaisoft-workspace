@@ -491,6 +491,9 @@ pub mod app_image {
         /// The text table per locale: every entry from the world's text documents and packages that the image names. Catalogue text (types, settings, renderers) comes with the catalogue version in built_against.
         #[serde(rename = "text")]
         pub text: std::collections::BTreeMap<String, std::collections::BTreeMap<String, TextEntry>>,
+        /// The package-defined units the image references, keyed by unit id: each unit a port, an op or a setting value of the image is typed in that a package adds, and no other. Core units resolve through the core version in built_against, which the runtime ships, so they are never listed; the runtime refuses an image that lists one. An image that references no package unit has no units table.
+        #[serde(rename = "units", default, deserialize_with = "crate::present")]
+        pub units: Option<std::collections::BTreeMap<String, PackageUnit>>,
     }
 
     json_const!(
@@ -1145,6 +1148,18 @@ pub mod app_image {
     pub struct TextEntry {
         #[serde(rename = "text")]
         pub text: String,
+        #[serde(rename = "source")]
+        pub source: Source,
+    }
+
+    /// A package unit's dimension and scale exactly as its package defines them, and the package unit it came from (/units/<id>). A convert op converts between units of one dimension by their scales.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct PackageUnit {
+        #[serde(rename = "dimension")]
+        pub dimension: super::value_types::Token,
+        #[serde(rename = "scale")]
+        pub scale: String,
         #[serde(rename = "source")]
         pub source: Source,
     }
