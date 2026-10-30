@@ -74739,13 +74739,17 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1152 shares resolved budgets across causal requests, preserves input snapshots,
       and keeps independent arrivals in fresh chains. Round 3 starts emitted and write-started requests
-      at the script run's effective clock.
+      at the script run's effective clock. Ticket 1222 keeps that clock synchronization and filters inherited
+      events and effect completions before the causal request's start. Original recordings and public
+      host-input validation are preserved.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 1152 shares resolved budgets across causal requests, preserves input snapshots,
       and keeps independent arrivals in fresh chains. Round 3 starts emitted and write-started requests
-      at the script run's effective clock.
-  reviewed_sha256: f4b43bb830faffbe9385e37d2371680ef49521fc6ce964e45ec8426847c73bfe
+      at the script run's effective clock. Ticket 1222 covers write notifications after waits and effect
+      completions, including pre-start inherited records and the same request-admission boundary for emitted
+      notifications.
+  reviewed_sha256: db1221ba2a867af52b7dc8408645a2867d7633de03933ca2cd5392f3d6f4b689
 - path: crates/capsule-runtime/src/script.rs
   role: implementation
   mode: inline
@@ -75328,7 +75332,10 @@ files:
       value-size and memory-budget regressions for a catch handler rereading the comparison whose producer
       was rejected, with a successful admission control for each limit. Round 2 adds regressions for stateful
       producers advancing once, failed program callees emitting once, explicit fail-rule rereads, and
-      clearing cached failures after a set.
+      clearing cached failures after a set. Ticket 1222 tests effective notification clocks after recorded
+      waits and effect completions, both variable-change and state.changed listeners, inherited past events
+      and completions, exact-start events, missing eligible events and unchanged refusal of invalid host
+      recordings. An emitted-request regression reaches the same inherited-record boundary.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -75347,7 +75354,10 @@ files:
       validation. Existing acceptance assertions are unchanged. Ticket 1255 checks that recovery rereads
       retain value_size and memory_budget failures instead of silently taking a branch's else exit after
       rejected producer admission. Round 2 checks stateful counts across runs, single callee emits, explicit
-      failure replay and recovery after a set invalidates a cached failure.
+      failure replay and recovery after a set invalidates a cached failure. Ticket 1222 verifies that
+      notifications start at the unblocking event or completion time without per-step clock readings,
+      retain exact-start and later records, and cannot consume inherited older events. It covers both
+      write listener kinds and emitted requests while preserving host time checks.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -75377,7 +75387,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 1241360afdf3f5dae6f29632bf649eea71cce6f8f14067273b14dd6bd5c2e43d
+  reviewed_sha256: cddeb99fd9c1b76fb4a4bb5c079bf20db310fa15dd47991deaf13c06fa39642a
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
