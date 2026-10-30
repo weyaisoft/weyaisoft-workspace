@@ -1,0 +1,236 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011
+//! State machines (lib.rs says what they cover): the image's compiled machines, started and stepped one event at a
+//! time by a Session. A machine runs as a script frame whose members are its nodes and whose steps are its set and
+//! effect actions, so actions take the script runner's own set, effect and rule paths.
+use crate::script::{Frame, Stop, Walk};
+use crate::{entries, list, s, wire_end, Capsule, Effect, Emit, Inputs, PortKey, Refusal, Runtime, Script, Session, Wire, Writes};
+use serde_json::Value as Json;
+use std::collections::{BTreeMap, BTreeSet};
+
+/// A loaded machine: its frame body, initial state, each state's entry and exit actions, and its transitions.
+pub(crate) struct Machine {
+    pub(crate) body: Script,
+    initial: String,
+    /// State name to (entry actions, exit actions), each in run order.
+    states: BTreeMap<String, (Vec<String>, Vec<String>)>,
+    transitions: Vec<Transition>,
+}
+struct Transition {
+    from: String,
+    to: String,
+    event: String,
+    priority: i64,
+    guard: Option<PortKey>,
+}
+
+/// A started machine's state and local variables, as the Session keeps them between events.
+#[derive(Clone)]
+pub(crate) struct Current {
+    state: String,
+    locals: BTreeMap<String, Runtime>,
+}
+
+/// The result of starting a machine or of one event.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MachineRun {
+    pub machine: String,
+    /// The event dispatched, or None for the start.
+    pub event: Option<String>,
+    /// The state after the run; the state before it when the run failed.
+    pub state: String,
+    /// The transition taken, (from, to): at most one per event.
+    pub transitions: Vec<(String, String)>,
+    /// The entry and exit actions invoked, in order.
+    pub actions: Vec<String>,
+    /// Host requests, as a script's effect steps make them, including any asked for before a failure.
+    pub effects: Vec<Effect>,
+    pub emits: Vec<Emit>,
+    /// The coded error that ended the run. A failed run keeps the machine's state and variables and sets no shared
+    /// variable.
+    pub failure: Option<Runtime>,
+    /// The machine's local variables after the run; their values before it when the run failed.
+    pub variables: BTreeMap<String, Runtime>,
+}
+
+/// The image's machines. Their capsules, node revisions, action and guard owners, states and wires are checked here,
+/// as scripts' are when the image loads.
+pub(crate) fn load(json: &Json, capsules: &BTreeMap<String, Capsule>) -> Result<BTreeMap<String, Machine>, Refusal> {
+    let mut machines = BTreeMap::new();
+    for (id, m) in entries(&json["machines"]) {
+        let bad = |message: String| Refusal::new("R_MACHINE", format!("machine {id}: {message}"));
+        if !capsules.get(id).is_some_and(|c| c.op["name"] == "state_machine") {
+            return Err(bad("has no capsule entry".into()));
+        }
+        let mut members = vec![];
+        for n in list(&m["nodes"]) {
+            let node = s(&n["capsule"]);
+            if capsules.get(node).map(|c| c.revision) != n["revision"].as_i64() {
+                return Err(bad(format!("has {node} at revision {}, which the image doesn't hold", n["revision"])));
+            }
+            members.push(node.to_string());
+        }
+        let actions = |list_of: &Json| -> Result<Vec<String>, Refusal> {
+            list(list_of).iter().map(|a| {
+                let action = s(&a["capsule"]);
+                if members.iter().any(|m| m == action) { Ok(action.to_string()) } else { Err(bad(format!("runs {action}, which isn't one of its nodes"))) }
+            }).collect()
+        };
+        let mut states = BTreeMap::new();
+        for (name, state) in entries(&m["states"]) {
+            states.insert(name.clone(), (actions(&state["entry"])?, actions(&state["exit"])?));
+        }
+        let initial = s(&m["initial"]).to_string();
+        if !states.contains_key(&initial) {
+            return Err(bad(format!("starts in {initial}, which isn't one of its states")));
+        }
+        let end = |v: &Json, member_input: bool| wire_end(capsules, id, &members, v, member_input, false).map_err(&bad);
+        let mut transitions = vec![];
+        for t in list(&m["transitions"]) {
+            let (from, to) = (s(&t["from"]).to_string(), s(&t["to"]).to_string());
+            if let Some(stray) = [&from, &to].into_iter().find(|x| !states.contains_key(*x)) {
+                return Err(bad(format!("has a transition through {stray}, which isn't one of its states")));
+            }
+            let guard = if t["guard"].is_object() { Some(end(&t["guard"], false)?) } else { None };
+            transitions.push(Transition { from, to, event: s(&t["event"]).into(), priority: t["priority"].as_i64().unwrap_or(0), guard });
+        }
+        let wires = list(&m["wires"]).iter().map(|w| Ok(Wire { from: end(&w["from"], false)?, to: end(&w["to"], true)? })).collect::<Result<Vec<_>, Refusal>>()?;
+        // Set and effect actions are the frame's steps; any other action is a rule, worked out as a script's are.
+        let steps: BTreeSet<String> = states.values().flat_map(|(entry, exit)| entry.iter().chain(exit))
+            .filter(|a| matches!(s(&capsules[*a].op["name"]), "set" | "effect")).cloned().collect();
+        let body = Script { members, steps, edges: vec![], finally: None, wires };
+        machines.insert(id.clone(), Machine { body, initial, states, transitions });
+    }
+    Ok(machines)
+}
+
+impl Session<'_> {
+    /// Starts a machine: it enters its initial state and runs that state's entry actions, in order. A machine this
+    /// Session has started already, or one the image doesn't hold, is refused.
+    pub fn start_machine(&mut self, machine: &str, inputs: &Inputs) -> Result<MachineRun, Refusal> {
+        let m = self.image.machines.get(machine).ok_or_else(|| Refusal::new("R_MACHINE", format!("no machine {machine} in the image")))?;
+        if self.machines.contains_key(machine) {
+            return Err(Refusal::new("R_MACHINE", format!("machine {machine} has already started")));
+        }
+        self.check_recordings(inputs)?;
+        self.machine_run(machine, None, Current { state: m.initial.clone(), locals: BTreeMap::new() }, inputs)
+    }
+
+    /// Dispatches one event to a started machine: the highest-priority transition from its current state for that
+    /// event whose guard reads a known true (an omitted guard always qualifies) runs the from-state's exit actions, the
+    /// state change, then the to-state's entry actions. That ends the event: it takes at most one transition. No
+    /// eligible transition leaves the machine as it was. An uncatalogued event, or a machine not started, is refused.
+    pub fn machine_event(&mut self, machine: &str, event: &str, inputs: &Inputs) -> Result<MachineRun, Refusal> {
+        if !self.image.machines.contains_key(machine) {
+            return Err(Refusal::new("R_MACHINE", format!("no machine {machine} in the image")));
+        }
+        let current = self.machines.get(machine).cloned()
+            .ok_or_else(|| Refusal::new("R_MACHINE", format!("machine {machine} has not started")))?;
+        if !self.known_event(event) {
+            return Err(Refusal::new("R_EVENT", format!("{event} is not a catalogued event")));
+        }
+        self.check_recordings(inputs)?;
+        self.machine_run(machine, Some(event), current, inputs)
+    }
+
+    /// A core event, or a package event a loaded transition, wait or event trigger names.
+    fn known_event(&self, event: &str) -> bool {
+        static CORE_EVENTS: std::sync::OnceLock<BTreeSet<String>> = std::sync::OnceLock::new();
+        let core = CORE_EVENTS.get_or_init(|| {
+            let core: Json = serde_json::from_str(crate::CORE).expect("shipped core is JSON");
+            list(&core["events"]).iter().map(|e| s(&e["id"]).to_string()).collect()
+        });
+        core.contains(event)
+            || self.image.machines.values().any(|m| m.transitions.iter().any(|t| t.event == event))
+            || self.image.capsules.values().any(|c| match s(&c.op["name"]) {
+                "wait" => c.op["event"] == event,
+                "trigger" => c.op["on"] == "event" && c.op["ref"] == event,
+                _ => false,
+            })
+    }
+
+    /// One run of a machine: its start or one event, with a script run's budgets. The Session keeps the outcome only
+    /// when the run succeeds; a failed start leaves the machine unstarted.
+    fn machine_run(&mut self, id: &str, event: Option<&str>, before: Current, inputs: &Inputs) -> Result<MachineRun, Refusal> {
+        let image = self.image;
+        let mut walk = self.walk(id, inputs)?;
+        let mut frame = Frame::new(image, id, format!("{id}/"), BTreeMap::new(), &[]);
+        self.bytes = Some(crate::ByteBudget::new(image, id, inputs)?);
+        self.writes = Some(Writes { locals: vec![before.locals.clone()], shared: BTreeMap::new() });
+        let (mut state, mut transitions, mut actions) = (before.state.clone(), vec![], vec![]);
+        let result = match event {
+            None => self.enter_state(id, &state, &mut frame, &mut walk, &mut actions),
+            Some(event) => self.dispatch(id, event, &mut frame, &mut walk, &mut state, &mut transitions, &mut actions),
+        };
+        self.remember(&frame.path, &frame.values);
+        let (failure, _) = self.conclude(result.err(), &mut frame, &mut walk);
+        let writes = self.writes.take().unwrap_or_default();
+        let after = if failure.is_none() {
+            self.shared.extend(writes.shared);
+            Current { state, locals: writes.locals.into_iter().next().unwrap_or_default() }
+        } else {
+            before
+        };
+        self.bytes = None;
+        let variables = self.machine_variables(id, &after, inputs);
+        if failure.is_none() || event.is_some() {
+            self.machines.insert(id.into(), after.clone());
+        }
+        Ok(MachineRun { machine: id.into(), event: event.map(str::to_string), state: after.state, transitions, actions,
+            effects: walk.effects, emits: walk.emits, failure, variables })
+    }
+
+    fn enter_state(&mut self, id: &str, state: &str, f: &mut Frame, w: &mut Walk, actions: &mut Vec<String>) -> Result<(), Stop> {
+        for action in &self.image.machines[id].states[state].0 {
+            self.act(f, action, w, actions)?;
+        }
+        Ok(())
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn dispatch(&mut self, id: &str, event: &str, f: &mut Frame, w: &mut Walk, state: &mut String,
+        transitions: &mut Vec<(String, String)>, actions: &mut Vec<String>) -> Result<(), Stop> {
+        let image = self.image;
+        let m = &image.machines[id];
+        let mut candidates: Vec<&Transition> = m.transitions.iter().filter(|t| t.from == *state && t.event == event).collect();
+        candidates.sort_by_key(|t| std::cmp::Reverse(t.priority));
+        for t in candidates {
+            let eligible = match &t.guard {
+                None => true,
+                Some(port) => self.source(f, port, w)?.0.is_true(),
+            };
+            if !eligible { continue; }
+            // The dispatch takes a step of its own, before the actions it runs.
+            self.take(f, &format!("{id}#{}->{}", t.from, t.to), w)?;
+            for action in &m.states[&t.from].1 {
+                self.act(f, action, w, actions)?;
+            }
+            *state = t.to.clone();
+            transitions.push((t.from.clone(), t.to.clone()));
+            return self.enter_state(id, &t.to, f, w, actions);
+        }
+        Ok(())
+    }
+
+    /// One action invocation: a set or effect runs as a script's step does; any other op is worked out as a rule is,
+    /// afresh on each invocation, taking a step as well.
+    fn act(&mut self, f: &mut Frame, action: &str, w: &mut Walk, actions: &mut Vec<String>) -> Result<(), Stop> {
+        actions.push(action.into());
+        if matches!(s(&self.image.capsules[action].op["name"]), "set" | "effect") {
+            return self.step(f, action, w).map(|_| ());
+        }
+        self.take(f, action, w)?;
+        f.worked.remove(action);
+        self.work(f, action, w)
+    }
+
+    /// A machine's local variables: what its runs have set, else their starting values.
+    fn machine_variables(&mut self, id: &str, current: &Current, inputs: &Inputs) -> BTreeMap<String, Runtime> {
+        let image = self.image;
+        self.writes = Some(Writes { locals: vec![current.locals.clone()], shared: BTreeMap::new() });
+        let variables = image.machines[id].body.members.iter()
+            .filter(|n| image.capsules[*n].op["name"] == "variable" && image.capsules[*n].op["audience"] != "shared")
+            .map(|n| (n.clone(), self.variable(n, inputs))).collect();
+        self.writes = None;
+        variables
+    }
+}

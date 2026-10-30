@@ -15,9 +15,9 @@
 //!   local variables after the call; their values before it when the call failed).
 //! - A malformed call is a Refusal, not a run: an unknown machine, an uncatalogued event, an event before start.
 //!
-//! Note for the lead: under done line 2 the same event is checked again from the new state. The CAS bar and layout
-//! machines use gesture.press in both directions, so with their guard true a press cycles until step_budget and they
-//! can never return to hidden or compact. The tests below encode that rule as written (fixture gap, out of scope).
+//! The lead's correction to done line 2 (ticket 1268): an event takes at most one transition; it is not checked again
+//! from the new state. The CAS bar and layout toggle one step per gesture.press, their guard true included. With one
+//! transition per event, max_steps_per_event (at least 1) can't be exceeded, so no test reaches that cap.
 use capsule_runtime::{Effect, Image, Inputs, Refusal, Runtime, Session, Value};
 use serde_json::{json, Value as Json};
 use std::collections::BTreeMap;
@@ -166,8 +166,8 @@ fn drag_release_applies_the_event_delta_and_a_guarded_press_resets_it() {
     assert_eq!(var!(reset, value), known(json!({"x":0,"y":0})));
 }
 
-/// The bar and layout machines toggle on gesture.press both ways. After the unguarded press the same event is
-/// checked again from the new state, where the guarded transition back qualifies only on a known true.
+/// The bar and layout machines toggle on gesture.press both ways: the unguarded transition out, and the guarded one
+/// back, which qualifies only on a known true. Each press takes one transition, never more, and never fails.
 fn toggle(m: &str, off: &str, on: &str) {
     let value = format!("{m}.value");
     let mut session = Session::new(corpus(), "en-GB");
@@ -178,7 +178,7 @@ fn toggle(m: &str, off: &str, on: &str) {
     let shown = session.machine_event(m, PRESS, &at()).unwrap();
     assert_eq!(shown.failure, None);
     assert_eq!(shown.state, on);
-    assert_eq!(shown.transitions, pairs(&[(off, on)]), "the re-check from {on} finds no known-true guard");
+    assert_eq!(shown.transitions, pairs(&[(off, on)]));
     assert_eq!(shown.actions, ids(&[&format!("{m}.apply")]));
     assert_eq!(var!(shown, &value), known(json!(on)));
 
@@ -187,25 +187,30 @@ fn toggle(m: &str, off: &str, on: &str) {
     assert_eq!(kept.state, on);
     assert!(kept.transitions.is_empty() && kept.actions.is_empty());
 
-    // With the guard true, on -> off -> on -> off is a guarded cycle: the third transition exceeds
-    // max_steps_per_event (2), the event fails and the machine stays where it was.
-    let cycled = session.machine_event(m, PRESS, &guard(m, true)).unwrap();
-    assert_eq!(code!(cycled), "step_budget");
-    assert_eq!(cycled.state, on);
-    assert_eq!(var!(cycled, &value), known(json!(on)));
-
-    let after = session.machine_event(m, PRESS, &guard(m, false)).unwrap();
-    assert_eq!(after.failure, None);
-    assert_eq!(after.state, on, "a failed event leaves the machine in the state it was in");
+    // With the guard true each press toggles exactly one step: back, then out again (the unguarded transition
+    // ignores the guard), with no re-check of the same event from the new state.
+    let mut expected = (on, off);
+    for _ in 0..4 {
+        let (from, to) = expected;
+        let run = session.machine_event(m, PRESS, &guard(m, true)).unwrap();
+        assert_eq!(run.failure, None, "{from} -> {to}");
+        assert_eq!(run.state, to);
+        assert_eq!(run.transitions, pairs(&[(from, to)]), "one transition per event");
+        let reset = format!("{m}.reset");
+        let actions = if to == off { vec![reset.clone(), reset] } else { vec![format!("{m}.apply")] };
+        assert_eq!(run.actions, actions);
+        assert_eq!(var!(run, &value), known(json!(to)));
+        expected = (to, from);
+    }
 }
 
 #[test]
-fn bar_shows_on_press_and_a_guarded_cycle_fails_with_step_budget() {
+fn bar_toggles_one_step_per_press_with_its_guard_true() {
     toggle("casmachines.bar", "hidden", "visible");
 }
 
 #[test]
-fn layout_switches_to_full_and_a_guarded_cycle_fails_with_step_budget() {
+fn layout_toggles_one_step_per_press_with_its_guard_true() {
     toggle("casmachines.layout", "compact", "full");
 }
 
@@ -245,35 +250,34 @@ fn the_highest_priority_eligible_transition_wins() {
 }
 
 #[test]
-fn max_steps_per_event_allows_exactly_its_limit_and_fails_one_more() {
-    // compact -press-> full -press-> wide: the guarded full -> compact (priority 20) isn't eligible without a known
-    // true, so the re-check takes full -> wide (priority 10). Two transitions in one event.
-    let chained = |limit: u64| machines(|docs| {
+fn an_event_takes_at_most_one_transition() {
+    // compact -press-> full -press-> wide: from full the guarded full -> compact (priority 20) isn't eligible without a
+    // known true, so full -> wide (priority 10) runs. Two presses, one transition each, at max_steps_per_event 1; the
+    // first press doesn't go on from full to wide, as a re-check of the same event would.
+    let image = machines(|docs| {
         let mut m = machine(docs, "casmachines.layout");
         m["states"].as_array_mut().unwrap().push(json!({"name":"wide","entry":[],"exit":[]}));
         m["transitions"].as_array_mut().unwrap().push(json!({"from":"full","to":"wide","event":PRESS,"priority":10}));
-        m["max_steps_per_event"] = json!(limit);
+        m["max_steps_per_event"] = json!(1);
         set_machine(docs, "casmachines.layout", m);
     });
     let (m, value) = ("casmachines.layout", "casmachines.layout.value");
-    let image = chained(2);
     let mut session = Session::new(&image, "en-GB");
     session.start_machine(m, &at()).unwrap();
-    let run = session.machine_event(m, PRESS, &at()).unwrap();
-    assert_eq!(run.failure, None);
-    assert_eq!(run.state, "wide");
-    assert_eq!(run.transitions, pairs(&[("compact", "full"), ("full", "wide")]));
-    // full's entry applies "full", then leaving full runs its exit reset.
-    assert_eq!(run.actions, ids(&["casmachines.layout.apply", "casmachines.layout.reset"]));
-    assert_eq!(var!(run, value), known(json!("compact")));
+    let first = session.machine_event(m, PRESS, &at()).unwrap();
+    assert_eq!(first.failure, None);
+    assert_eq!(first.state, "full");
+    assert_eq!(first.transitions, pairs(&[("compact", "full")]));
+    assert_eq!(first.actions, ids(&["casmachines.layout.apply"]));
+    assert_eq!(var!(first, value), known(json!("full")));
 
-    let image = chained(1);
-    let mut session = Session::new(&image, "en-GB");
-    session.start_machine(m, &at()).unwrap();
-    let run = session.machine_event(m, PRESS, &at()).unwrap();
-    assert_eq!(code!(run), "step_budget");
-    assert_eq!(run.state, "compact", "the event is rolled back to the state before it");
-    assert_eq!(var!(run, value), known(json!("compact")));
+    let second = session.machine_event(m, PRESS, &at()).unwrap();
+    assert_eq!(second.failure, None);
+    assert_eq!(second.state, "wide");
+    assert_eq!(second.transitions, pairs(&[("full", "wide")]));
+    // Leaving full runs its exit reset; wide has no entry actions.
+    assert_eq!(second.actions, ids(&["casmachines.layout.reset"]));
+    assert_eq!(var!(second, value), known(json!("compact")));
 }
 
 #[test]
@@ -364,4 +368,48 @@ fn each_session_keeps_its_own_machine_state() {
     let other = second.machine_event(m, PRESS, &guard(m, false)).unwrap();
     assert_eq!(other.state, "visible", "the second session starts from its own hidden state");
     assert_eq!(other.transitions, pairs(&[("hidden", "visible")]));
+}
+
+// Implementation regressions (ticket 1268 round 1), beside the spec's acceptance cases.
+
+#[test]
+fn a_rule_action_is_worked_out_and_takes_a_step() {
+    // popout's floating entry also runs its const rule `zero`, worked out as a program node is.
+    let image = machines(|docs| {
+        let mut m = machine(docs, "casmachines.popout");
+        m["states"][1]["entry"].as_array_mut().unwrap().push(json!("casmachines.popout.zero"));
+        set_machine(docs, "casmachines.popout", m);
+    });
+    let m = "casmachines.popout";
+    let open = |budget: u64| at().json("casmachines.popout.open", "capsule", json!(m))
+        .stored("override", m, "logic.step_budget", json!(budget));
+    for (budget, ok) in [(4, true), (3, false)] {
+        let mut session = Session::new(&image, "en-GB");
+        session.start_machine(m, &at()).unwrap();
+        let run = session.machine_event(m, LONG_PRESS, &open(budget)).unwrap();
+        if ok {
+            assert_eq!(run.failure, None);
+            assert_eq!(run.actions, ids(&["casmachines.popout.apply", "casmachines.popout.open", "casmachines.popout.zero"]));
+        } else {
+            assert_eq!(code!(run), "step_budget", "the rule action takes the fourth step");
+            assert_eq!(run.state, "docked");
+        }
+    }
+}
+
+#[test]
+fn shared_writes_commit_only_when_the_run_succeeds() {
+    let image = machines(|docs| {
+        compiler_support::capsule_mut(docs, "casmachines.popout.value")["logic"]["op"]["audience"] = json!("shared");
+    });
+    let (m, value) = ("casmachines.popout", "casmachines.popout.value");
+    let mut session = Session::new(&image, "en-GB");
+    assert!(session.start_machine(m, &at()).unwrap().variables.is_empty(), "a shared variable isn't one of the machine's locals");
+    assert_eq!(session.shared(value).map(Runtime::to_json), known(json!("docked")));
+    let failed = session.machine_event(m, LONG_PRESS, &at()).unwrap();
+    assert_eq!(code!(failed), "unknown_input");
+    assert_eq!(session.shared(value).map(Runtime::to_json), known(json!("docked")), "a failed event commits no shared write");
+    let ok = session.machine_event(m, LONG_PRESS, &at().json("casmachines.popout.open", "capsule", json!(m))).unwrap();
+    assert_eq!(ok.failure, None);
+    assert_eq!(session.shared(value).map(Runtime::to_json), known(json!("floating")));
 }
