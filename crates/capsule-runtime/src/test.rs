@@ -1,0 +1,197 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011
+//! Isolated test capsules reuse ordinary evaluation, flow, admission and effect completion.
+use crate::{admit, natural, s, Input, Inputs, Outs, PortKey, Runtime, Session, Value};
+use serde_json::{json, Value as Json};
+use std::collections::BTreeMap;
+
+#[derive(Clone)]
+pub(crate) struct Reply {
+    pub outputs: Json,
+    pub error: Option<String>,
+}
+impl Reply {
+    pub fn result(&self) -> Result<&Json, (&str, &str)> {
+        self.error.as_deref().map_or(Ok(&self.outputs), |code| Err((code,"the declared effect stub failed")))
+    }
+}
+pub(crate) struct Test {
+    pub bindings: BTreeMap<PortKey, Input>,
+    responses: BTreeMap<String, Reply>,
+    outcomes: Vec<(String, Json, Json)>,
+    stubbed: Vec<String>,
+    mismatches: Vec<Json>,
+    refusal: Option<Json>,
+}
+impl Test {
+    fn mismatch(&mut self, kind: &str, subject: &str, expected: Json, actual: Json) {
+        self.mismatches.push(json!({"kind":kind,"subject":subject,"expected":expected,"actual":actual}));
+    }
+    pub fn snapshot(&mut self, id: &str, port: &str) -> Option<Input> {
+        let input = self.bindings.get(&(id.into(),port.into())).cloned();
+        if input.is_none() {
+            self.mismatch("snapshot",&format!("{id}#{port}"),json!("fixed binding snapshot"),json!("missing"));
+        }
+        input
+    }
+    pub fn outcome(&mut self, id: &str, exit: Option<&str>, code: Option<&str>) {
+        self.outcomes.push((id.into(),json!(exit),json!(code)));
+    }
+    fn compare(&mut self, target: &str, expect: &Json, outputs: &Outs, verdict: Option<&Runtime>, failure: Option<&Runtime>, image: &crate::Image) {
+        for (port, expected) in crate::entries(&expect["outputs"]) {
+            let actual = outputs.get(port);
+            let ty = image.ports(target).iter().find(|p| !p.input && p.name == *port).map(|p| &p.value_type);
+            let equal = ty.map(|ty| admit(ty,&input(ty,expected))).as_ref()
+                .is_some_and(|expected| matches!(expected,Runtime::Known(_)) && actual == Some(expected));
+            if !equal { self.mismatch("output",port,expected.clone(),actual.map(plain).unwrap_or(json!("not_produced"))); }
+        }
+        let code = match failure { Some(Runtime::Error { code,.. }) => json!(code), _ => Json::Null };
+        // A step may explicitly expect an uncaught error without repeating it at the component level.
+        let covered = expect.get("error_code").is_none() && !code.is_null()
+            && crate::list(&expect["exits"]).iter().any(|e| e["error_code"] == code);
+        if !covered && code != expect["error_code"] { self.mismatch("error_code",target,expect["error_code"].clone(),code); }
+        if let Some(expected) = expect.get("verdict") {
+            let actual = verdict.map(plain).unwrap_or(json!("not_produced"));
+            if &actual != expected { self.mismatch("verdict",target,expected.clone(),actual); }
+        }
+    }
+    fn compare_exits(&mut self, expect: &Json) {
+        for expected in crate::list(&expect["exits"]) {
+            let id = s(&expected["capsule"]);
+            let actual: Vec<_> = self.outcomes.iter().filter(|(step,_,_)| step == id).cloned().collect();
+            if actual.is_empty() {
+                self.mismatch("exit",id,expected["exit"].clone(),json!("not_run"));
+                if !expected["error_code"].is_null() { self.mismatch("error_code",id,expected["error_code"].clone(),json!("not_run")); }
+            }
+            for (_,exit,code) in actual {
+                if exit != expected["exit"] { self.mismatch("exit",id,expected["exit"].clone(),exit); }
+                if code != expected["error_code"] { self.mismatch("error_code",id,expected["error_code"].clone(),code); }
+            }
+        }
+    }
+}
+fn plain(value: &Runtime) -> Json {
+    match value { Runtime::Known(v) => v.to_json(), other => other.to_json() }
+}
+fn outputs(values: &Outs) -> Json { Json::Object(values.iter().map(|(p,v)| (p.clone(),plain(v))).collect()) }
+fn input(ty: &Json, value: &Json) -> Input {
+    if ty["kind"] == "signal" && value == &json!({"signal":true}) { Input::Value(Runtime::Known(Value::Signal)) }
+    else { Input::Json(value.clone()) }
+}
+fn refused(step: &str, reason: impl Into<String>) -> Json {
+    json!({"status":"refused","refusal":{"step":step,"reason":reason.into()},"runs":[],"mismatches":[],"stubbed":[],"effects":[],"emits":[]})
+}
+
+impl Session<'_> {
+    /// Execute an image's test declaration in a fresh session. No caller inputs, stored setting layers, state,
+    /// shared writes or queue enter or leave it. Reports use declared JSON values, with pass/fail/refused status,
+    /// named expected/actual mismatches, and ordered runs, step outcomes and consumed stubs. Host request lists
+    /// are empty: reached effects and emits are intercepted before their dispatch boundary.
+    pub fn run_test(&mut self, test_capsule: &str) -> Json {
+        let image = self.image;
+        let declaration = &image.json["capsules"][test_capsule]["declaration"]["test"];
+        if !declaration.is_object() { return refused(test_capsule,"no test capsule with that id in the image"); }
+        let target = s(&declaration["target"]["capsule"]);
+        let Some(capsule) = image.capsules.get(target) else { return refused(target,"the test target is not in the image"); };
+        if natural(&declaration["target"]["revision"]) != u64::try_from(capsule.revision).ok() {
+            return refused(target,format!("{target}: test pins revision {}, image has revision {}",declaration["target"]["revision"],capsule.revision));
+        }
+        let script = image.scripts.contains_key(target);
+        if !script && !image.programs.contains_key(target) { return refused(target,"test target is neither a program nor a script"); }
+        if declaration["mode"] != "isolated" || declaration["effects"]["mode"] != "stub" { return refused(test_capsule,"tests require isolated inputs and stub effects"); }
+        let mut test = Test { bindings: BTreeMap::new(), responses: BTreeMap::new(), outcomes: vec![], stubbed: vec![], mismatches: vec![], refusal: None };
+        for binding in crate::list(&declaration["bindings"]) {
+            let id = s(&binding["capsule"]);
+            let port = s(&binding["port"]);
+            let Some(c) = image.capsules.get(id).filter(|c| c.bindings.contains_key(port)) else { return refused(id,format!("{id}#{port} is not a bound port")); };
+            let Some(p) = c.ports.iter().find(|p| p.name == port) else { return refused(id,format!("unknown snapshot port {port}")); };
+            let input = input(&p.value_type,&binding.get("value").cloned().unwrap_or_else(|| json!({"signal":true})));
+            if let Runtime::Error { reason,.. } | Runtime::Unknown(reason) = admit(&p.value_type,&input) { return refused(id,reason); }
+            if test.bindings.insert((id.into(),port.into()),input).is_some() { return refused(id,format!("duplicate snapshot for {port}")); }
+        }
+        for response in crate::list(&declaration["effects"]["responses"]) {
+            let id = s(&response["capsule"]);
+            let Some(c) = image.capsules.get(id).filter(|c| matches!(s(&c.op["name"]),"effect"|"emit")) else { return refused(id,"stub does not name an effect or emit"); };
+            let error = response["error_code"].as_str().map(str::to_string);
+            let exit = response["exit"].as_str();
+            if (error.is_some() && exit.is_some()) || (error.is_none() && exit != (c.op["name"] == "effect").then_some("next")) {
+                return refused(id,"stub exit and error do not describe this operation's result");
+            }
+            if let Err(e) = crate::script::recorded_payload(c.ports.iter().filter(|p| !p.input && !matches!(p.name.as_str(),"error_code"|"error_reason"))
+                .map(|p| (p.name.as_str(),&p.value_type)),&response["outputs"]) { return refused(id,e.message); }
+            if test.responses.insert(id.into(),Reply { outputs: response["outputs"].clone(), error }).is_some() { return refused(id,"duplicate effect stub"); }
+        }
+        let mut inputs = Inputs::new();
+        for (port,value) in crate::entries(&declaration["inputs"]) {
+            let Some(p) = image.ports(target).iter().find(|p| p.input && p.name == *port) else { return refused(target,format!("unknown interface input {port}")); };
+            inputs.ports.insert((target.into(),port.clone()),input(&p.value_type,value));
+        }
+        let triggers = crate::list(&declaration["triggers"]);
+        if script == triggers.is_empty() { return refused(target,"scripts need triggers; programs cannot declare them"); }
+        let mut isolated = Session::new(image,&self.locale);
+        isolated.test = Some(Box::new(test));
+        let mut runs = vec![];
+        let mut completed = vec![];
+        let count = if script { triggers.len() } else { 1 };
+        for index in 0..count {
+            let first_outcome = isolated.test.as_ref().unwrap().outcomes.len();
+            let evaluated = if script {
+                let trigger = s(&triggers[index]["capsule"]);
+                let mut supplied = inputs.clone();
+                if let Some(c) = image.capsules.get(trigger) {
+                    let ports: Vec<_> = c.ports.iter().filter(|p| !p.input).collect();
+                    let payload = triggers[index]["payload"].as_object().expect("loaded trigger payload is an object");
+                    if ports.len() != payload.len() { return refused(trigger,"trigger payload fields do not match its declared ports"); }
+                    for p in ports {
+                        let Some(value) = payload.get(&p.name) else { return refused(trigger,format!("trigger payload has no {}",p.name)); };
+                        supplied.ports.insert((trigger.into(),p.name.clone()),input(&p.value_type,value));
+                    }
+                }
+                isolated.run(target,trigger,&supplied).map(|run| {
+                    runs.push(json!({"trigger":trigger,"steps":run.steps,"outputs":outputs(&run.outputs)}));
+                    (run.outputs,None,run.failure)
+                })
+            } else {
+                isolated.evaluate(target,&inputs).map(|run| {
+                    runs.push(json!({"trigger":null,"steps":[],"outputs":outputs(&run.outputs)}));
+                    (run.outputs,run.verdict,run.failure)
+                })
+            };
+            let test = isolated.test.as_mut().unwrap();
+            match evaluated {
+                Ok(evaluated) => completed.push(evaluated),
+                Err(e) => { test.refusal.get_or_insert(json!({"step":target,"reason":e.message})); },
+            }
+            if let Some(run) = runs.last_mut() {
+                run["exits"] = json!(test.outcomes[first_outcome..].iter().map(|(step,exit,code)| json!({"capsule":step,"exit":exit,"error_code":code})).collect::<Vec<_>>());
+            }
+            if test.refusal.is_some() { break; }
+        }
+        let mut test = isolated.test.unwrap();
+        if test.refusal.is_none() {
+            // Check every run's values and every invocation of a named step. Missing steps are checked only
+            // after all triggers: a declaration can expect a step that a later trigger reaches.
+            for (outputs,verdict,failure) in &completed {
+                test.compare(target,&declaration["expect"],outputs,verdict.as_ref(),failure.as_ref(),image);
+            }
+            test.compare_exits(&declaration["expect"]);
+        }
+        let status = if !test.mismatches.is_empty() { "fail" } else if test.refusal.is_some() { "refused" } else { "pass" };
+        json!({"status":status,"refusal":test.refusal,"mismatches":test.mismatches,"runs":runs,"stubbed":test.stubbed,"effects":[],"emits":[]})
+    }
+
+    pub(crate) fn test_refuse(&mut self, id: &str, reason: &str) {
+        if let Some(test) = &mut self.test { test.refusal.get_or_insert(json!({"step":id,"reason":reason})); }
+    }
+    pub(crate) fn test_outcome(&mut self, id: &str, exit: Option<&str>, code: Option<&str>) {
+        if let Some(test) = &mut self.test { test.outcome(id,exit,code); }
+    }
+    pub(crate) fn test_response(&mut self, id: &str) -> Result<Reply,(String,String)> {
+        let test = self.test.as_mut().expect("only an isolated run reads stubs");
+        let Some(reply) = test.responses.get(id).cloned() else {
+            test.mismatch("missing_stub",id,json!("stub response"),Json::Null);
+            return Err((crate::value::REFUSED.into(),format!("missing effect stub for {id}")));
+        };
+        test.stubbed.push(id.into());
+        Ok(reply)
+    }
+}

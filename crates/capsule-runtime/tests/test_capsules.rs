@@ -1,14 +1,13 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0026
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036
-//! Ticket 1264 red acceptance spec. Every test currently stops at the missing runner API, after its fixture
-//! has passed the real compiler and image loader. No test implements execution or constructs a runner result.
+//! Ticket 1264 acceptance tests. The initial spec failed at the missing runner API after its fixtures passed
+//! the real compiler and image loader. No test implements execution or constructs a runner result.
 //!
-//! Proposed report boundary: Session::run_test(test_capsule_id) returns JSON with status pass/fail/refused,
+//! Report boundary: Session::run_test(test_capsule_id) returns JSON with status pass/fail/refused,
 //! mismatches [{kind, subject, expected, actual}], refusal {step, reason}, runs [{trigger, steps, outputs}],
 //! stubbed [capsule ids in invocation order], and effects/emits (unhandled host requests, always empty).
 //! Outputs use their declared JSON representation. A never-entered expected step has actual "not_run".
-//! An implementation may adapt report() to its public result type; the behavioral assertions stay intact.
-//! REQ-0041 owns this behavior; ticket 1264's REQ-0049 is the unrelated plain-English command requirement.
+//! Test capsules implement REQ-0041. The report adapter keeps the behavioral assertions separate from the API.
 use capsule_runtime::{Image, Inputs, Runtime, Session, Value};
 use serde_json::{json, Value as Json};
 use std::sync::OnceLock;
@@ -24,14 +23,6 @@ const SEND: &str = "qa.test_script.send";
 const END: &str = "qa.test_script.end";
 const VAR: &str = "qa.test_variable";
 
-// Like the queue acceptance spec, this fallback keeps each test independently runnable on the base.
-// An inherent method wins once implemented; the fallback only reports the missing feature.
-trait MissingTestRunner {
-    fn run_test(&mut self, _test_capsule: &str) -> Json {
-        panic!("ticket 1264: isolated test-capsule runner is missing (Session::run_test)")
-    }
-}
-impl MissingTestRunner for Session<'_> {}
 fn report(session: &mut Session<'_>, id: &str) -> Json { session.run_test(id) }
 
 fn capsule(docs: &[(String, Json)], ty: &str, id: &str, op: Option<Json>, home: Option<&str>) -> Json {
@@ -452,3 +443,81 @@ passing_examples! {
 #[test] fn example_case_14_refuses_wait_without_recordings() { example("scriptchecks.case_14",Some(("typeduse.leaf_script.wait","recorded time"))); }
 #[test] fn example_case_15_refuses_nested_wait_without_recordings() { example("scriptchecks.case_15",Some(("typeduse.leaf_script.wait","recorded time"))); }
 #[test] fn example_review_4_refuses_timer_start() { example("scriptchecks.review_4",Some(("lifetimes.run.timer_start","timer_start step runs in a later stage"))); }
+
+#[test]
+fn signal_interface_occurrences_compare_as_signals() {
+    let image = fixture(|docs| {
+        let script = compiler_support::capsule_mut(docs,SCRIPT);
+        script["ports"] = json!([port("input","in",&json!({"kind":"signal"})),port("out","out",&json!({"kind":"signal"}))]);
+        let t = &mut compiler_support::capsule_mut(docs,TEST)["test"];
+        t["inputs"]["input"] = json!({"signal":true});
+        t["expect"]["outputs"]["out"] = json!({"signal":true});
+    });
+    passed(&result(&image));
+}
+
+#[test]
+fn successful_stub_completion_registers_its_compensator() {
+    let r = report(&mut Session::new(corpus(),"en-GB"),"scriptchecks.case_2");
+    assert_eq!(r["status"],"refused","{r}");
+    assert_eq!(r["refusal"]["step"],"errorcases.s.wait");
+    assert_eq!(r["stubbed"],json!(["errorcases.s.work","errorcases.s.undo"]),"successful stubs must use ordinary completion/undo handling: {r}");
+    no_dispatch(&r);
+}
+
+#[test]
+fn a_missing_compensation_stub_fails_even_after_an_unsupported_wait() {
+    let mut json = emitted(&compiler_support::corpus());
+    json["capsules"]["scriptchecks.case_2"]["declaration"]["test"]["effects"]["responses"]
+        .as_array_mut().unwrap().retain(|r| r["capsule"] != "errorcases.s.undo");
+    let image = load(&json);
+    let r = report(&mut Session::new(&image,"en-GB"),"scriptchecks.case_2");
+    mismatch(&r,"missing_stub","errorcases.s.undo",json!("stub response"),Json::Null);
+}
+
+#[test]
+fn malformed_stub_outputs_are_refused_before_any_run() {
+    let mut json = emitted(&declarations());
+    json["capsules"][TEST]["declaration"]["test"]["effects"]["responses"][0]["outputs"] = json!({"undeclared":true});
+    let r = result(&load(&json));
+    assert_eq!(r["status"],"refused","{r}");
+    assert_eq!(r["refusal"]["step"],SEND);
+    assert!(r["refusal"]["reason"].as_str().unwrap().contains("undeclared ports"),"{r}");
+    assert_eq!(r["runs"],json!([]));
+    no_dispatch(&r);
+}
+
+#[test]
+fn terminal_errors_declared_by_stubs_can_be_expected_without_a_catch() {
+    let image = fixture(|docs| {
+        let t = &mut compiler_support::capsule_mut(docs,TEST)["test"];
+        t["effects"]["responses"][0]["exit"] = Json::Null;
+        t["effects"]["responses"][0]["error_code"] = json!("timeout");
+        t["expect"] = json!({"error_code":"timeout","exits":[{"capsule":SEND,"exit":null,"error_code":"timeout"}]});
+    });
+    let r = result(&image);
+    passed(&r);
+    assert_eq!(r["runs"][0]["steps"],json!([GO,BRANCH,SEND]));
+}
+
+#[test]
+fn an_earlier_output_mismatch_is_not_hidden_by_a_matching_final_trigger() {
+    let image = fixture(|docs| {
+        let end2 = "qa.test_script.end_again";
+        let last = capsule(docs,"step",end2,Some(json!({"name":"return"})),Some(SCRIPT));
+        docs.push((end2.into(),last));
+        for id in [GO,AGAIN] {
+            compiler_support::capsule_mut(docs,id)["logic"]["op"] = json!({"name":"trigger","on":"event","ref":"gesture.press"});
+        }
+        let script = compiler_support::capsule_mut(docs,SCRIPT);
+        script["ports"][1]["value_type"] = json!({"kind":"ref","to":"capsule"});
+        script["flow"][1]["to"] = json!(end2);
+        script["wires"] = json!([wire(GO,"capsule",END,"out"),wire(AGAIN,"capsule",end2,"out")]);
+        let t = &mut compiler_support::capsule_mut(docs,TEST)["test"];
+        t["triggers"] = json!([{"capsule":GO,"payload":{"capsule":GO}}, {"capsule":AGAIN,"payload":{"capsule":SCRIPT}}]);
+        t["expect"]["outputs"]["out"] = json!(SCRIPT);
+    });
+    let r = result(&image);
+    mismatch(&r,"output","out",json!(SCRIPT),json!(GO));
+    assert_eq!(r["runs"][1]["outputs"]["out"],SCRIPT);
+}

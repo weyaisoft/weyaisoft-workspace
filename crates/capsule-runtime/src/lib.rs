@@ -65,10 +65,15 @@
 //! run's start, the store write of shared variables, a program's
 //! max_effects and traces; waking a program when a timer or cycle comes due, which is the run queue's; and zone rules
 //! beyond UTC and fixed Etc/GMT offsets, which the image doesn't pin yet.
+//!
+//! [`Session::run_test`] runs a pinned test capsule in a fresh session, using its inputs and binding snapshots.
+//! Effects and emits consume declared stubs before dispatch; effect outputs use the recorded-completion boundary.
+//! Its JSON report distinguishes pass, named expected/actual mismatches, and refusals naming unsupported steps.
 mod digest;
 mod ops;
 mod queue;
 mod script;
+mod test;
 mod time;
 pub mod value;
 
@@ -859,10 +864,11 @@ pub struct Session<'a> {
     writes: Option<Writes>,
     queue: Option<queue::Queue>,
     bytes: Option<ByteBudget>,
+    test: Option<Box<test::Test>>,
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
-        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None, queue: None, bytes: None }
+        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None, queue: None, bytes: None, test: None }
     }
 
     fn byte_values(&mut self, path: &str, id: &str, outs: &Outs) -> Result<(), (String,String)> {
@@ -896,7 +902,8 @@ impl<'a> Session<'a> {
         let Some(value) = self.bound(c,id,port,interface,inputs) else { return Ok(None); };
         let binding = c.bindings.get(&port.name);
         let context = binding.filter(|(kind,target)| kind == "context" && interface.contains_key(target)).map(|(_,target)| target);
-        let held = if let Some(target) = context { self.read_interface(interface,owners,target)?.1 }
+        let held = if self.test.is_some() { vec![] }
+            else if let Some(target) = context { self.read_interface(interface,owners,target)?.1 }
             else if let Some((_,target)) = binding.filter(|(kind,_)| kind == "variable") {
                 self.variable_owner(path,target)
             } else { vec![] };
@@ -1086,16 +1093,35 @@ impl<'a> Session<'a> {
                 }
             }
             let outs = c.ports.iter().filter(|p| !p.input).map(|p| (p.name.clone(), Runtime::error(&error.0,error.1.clone()))).collect();
+            self.test_outcome(id,None,Some(&error.0));
             return (outs,Some(error));
+        }
+        if fx.emit.is_some() && self.test.is_some() {
+            let emit = fx.emit.take().unwrap();
+            if let Some(budget) = &mut self.bytes {
+                for port in emit.payload.keys() { budget.slots.remove(&format!("{path}@emit{id}:{}#{port}",emits.len())); }
+            }
+            match self.test_response(id) {
+                Ok(reply) => if let Err((code,reason)) = reply.result() { fx.failure = Some((code.into(),reason.into())); },
+                Err(error) => fx.failure = Some(error),
+            }
         }
         self.queue_emits(inputs, &fx.emit);
         emits.extend(fx.emit);
+        self.test_outcome(id,None,fx.failure.as_ref().map(|(code,_)| code.as_str()));
         (outs, fx.failure)
     }
 
     /// A port's value from its binding, or from the host when it has none. A context binding naming an input of the
     /// program's or script's interface reads it there, as the compiler connects it; other context comes from the host.
-    fn bound(&self, c: &Capsule, id: &str, port: &Port, interface: &BTreeMap<String, Runtime>, inputs: &Inputs) -> Option<Runtime> {
+    fn bound(&mut self, c: &Capsule, id: &str, port: &Port, interface: &BTreeMap<String, Runtime>, inputs: &Inputs) -> Option<Runtime> {
+        if c.bindings.contains_key(&port.name) {
+            if let Some(test) = &mut self.test {
+                return Some(test.snapshot(id,&port.name).as_ref().map_or_else(
+                    || Runtime::error(value::REFUSED,format!("missing fixed binding snapshot for {id}#{}",port.name)),
+                    |input| admit(&port.value_type,input)));
+            }
+        }
         let Some((kind, target)) = c.bindings.get(&port.name) else {
             return inputs.port(id, &port.name).map(|i| admit(&port.value_type, i));
         };
