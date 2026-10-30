@@ -444,7 +444,7 @@ passing_examples! {
 #[test] fn example_case_7_refuses_ranges_branch() { example("scriptchecks.case_7",Some(("typeops.ranges.branch","ranges branch runs in a later stage"))); }
 #[test] fn example_case_14_passes_with_its_recording() { example("scriptchecks.case_14",None); }
 #[test] fn example_case_15_passes_with_its_nested_wait_recorded() { example("scriptchecks.case_15",None); }
-#[test] fn example_review_4_refuses_timer_start() { example("scriptchecks.review_4",Some(("lifetimes.run.timer_start","timer_start step runs in a later stage"))); }
+#[test] fn example_review_4_refuses_wait_without_recordings() { example("scriptchecks.review_4",Some(("lifetimes.run.wait","recorded time"))); }
 
 #[test]
 fn signal_interface_occurrences_compare_as_signals() {

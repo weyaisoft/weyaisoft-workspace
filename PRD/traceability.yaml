@@ -9933,7 +9933,7 @@ files:
     reviewed_revision: 5
     review_note: Audited each acceptance clause against source and observed checks; gaps keep the item
       accepted.
-  reviewed_sha256: ee25e719c9c3e0964354610ea22a28bc912fe3de0b85bac3569204f62de5e174
+  reviewed_sha256: 1007c289a5a7316f05ee39d54b2f6458c19c22f6058bb82300e5267a5d0018ec
 - path: PRD/research/imp-0014-audit.md
   role: support
   mode: inline
@@ -10281,7 +10281,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Audited each effects and observability clause against schema and runtime evidence.
-  reviewed_sha256: a8ce2c0c6472a1207f593b4f0ecc3438315aab560115e555967945f1bae56f16
+  reviewed_sha256: dfc97e1d30709330d0c504d59863bbf8100ae48dd5a688152e7e3b901105e7fd
 - path: PRD/research/imp-0028-audit.md
   role: support
   mode: inline
@@ -76223,7 +76223,11 @@ files:
     boundary, including a successful flow return. Ticket 1156 round 4 admits wired, context-bound and
     direct inputs through shared ownership-aware reads; returns, calls, pending writes and effect requests
     retain their admitted owners without binding-specific exemptions. Ticket 1266 publishes each for_each
-    pass's item with its items list's admitted owner, as the list ops share their item's charge.
+    pass's item with its items list's admitted owner, as the list ops share their item's charge. Ticket
+    1276 runs timer_start and timer_cancel steps by evaluating the named timer rule with a start or stop
+    signal, through its own op and state. Round 2 reads the timer's other inputs through ordinary snapshot
+    admission and caches the actual timer result, including input, byte-budget and op failures, for recovery
+    rereads.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76356,7 +76360,8 @@ files:
   - id: REQ-0040
     reviewed_revision: 3
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
-      sets, calls, returns, effects handed to the host and the step and time budgets.
+      sets, calls, returns, effects handed to the host and the step and time budgets. Ticket 1276 runs
+      timer_start and timer_cancel, which start and stop the script's own timer rule.
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 1264 - actual step outcomes and one host/stub completion boundary, including compensation
@@ -76367,7 +76372,8 @@ files:
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
       sets, calls, returns, effects handed to the host and the step and time budgets. Ticket 1266 shares
-      a for_each item's charge through the same ByteOwners admission the list ops use.
+      a for_each item's charge through the same ByteOwners admission the list ops use. Ticket 1276 drives
+      timer steps through the timer op's start and stop inputs, with no second copy of its logic.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
@@ -76385,7 +76391,11 @@ files:
       result, including admission and callee failures. Recovery rereads raise the same failure without
       repeating state changes or emits. Existing set, script-call and loop invalidation clears both successful
       and failed results. Ticket 1266 passes the loop's admitted items owner to each pass, which publishes
-      its item through byte_publish with that owner instead of a fresh charge.
+      its item through byte_publish with that owner instead of a fresh charge. Ticket 1276 adds drive_timer,
+      which evaluates a timer_start's or timer_cancel's timer with a start or stop signal, takes its error
+      as the step's, and stops the timer rereading a timer_start's started from an earlier run. Round
+      2 retains other wired and bound timer inputs, preserving stop/reset priority, and caches the same
+      success or failure returned to the command.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -76429,7 +76439,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 62058ef8c6cbe6c5b31c542a26759b0b737fcbf85496d9c440a6008787d46d57
+  reviewed_sha256: 0151c8476822e55600e8b2228ed3aab666507f5b7f69c12239e7788cdc3bb166
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -77864,7 +77874,8 @@ files:
     counts synchronous program nodes and propagates chain_budget through callers, preserving independent
     trigger boundaries. Ticket 1156 round 4 centralises admission for every runtime read and produced
     value, carries proven ownership through input collection and call results, retries refused reads,
-    and documents host-owned recordings and control metadata.
+    and documents host-owned recordings and control metadata. Ticket 1276 documents timer_start and timer_cancel
+    steps.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -77965,6 +77976,7 @@ files:
   - id: REQ-0040
     reviewed_revision: 3
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+      Ticket 1276 documents that timer_start and timer_cancel start and stop the script's timer.
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 1264 - snapshot-only bindings, intercepted emits and actual node outcomes. Isolated
@@ -77974,6 +77986,7 @@ files:
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+      Ticket 1276 documents timer steps working out their timer rule through its own inputs.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
@@ -77985,6 +77998,7 @@ files:
       chain_budget through callers, preserving independent trigger boundaries. Ticket 1156 round 4 centralises
       admission for every runtime read and produced value, carries proven ownership through input collection
       and call results, retries refused reads, and documents host-owned recordings and control metadata.
+      Ticket 1276 documents the timer steps and the timer's skipped reread of a timer_start's started.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
@@ -78040,7 +78054,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: 185628b610d7e56e159e5e910a9a200fce9c7adc238be1a88ca4ce695a18d2e4
+  reviewed_sha256: a2e725f311c1866c050d98dd9bccb28996bbe2493e20252c8daec3cbbcfe947b
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -78543,7 +78557,8 @@ files:
     effects. Round 2 covers successful and failing lazy calls, cached success and failure rereads, input-admission
     failures in both evaluators, and successful program use exits. Ticket 1278 expects cases 0, 2, 14
     and 15 to pass with their recordings, and runs case_2's compensation regressions with its recording
-    and stub timestamps removed.
+    and stub timestamps removed. Its merge with ticket 1276 keeps review_4, which has no recording,
+    refused at its wait.
   references:
   - id: BRN-0017
     reviewed_revision: 2
@@ -78711,7 +78726,153 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
       output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
-  reviewed_sha256: d5e550b7b2cdc706981abbf553a72abcb89824c668a9bfd61b9b95137747f61a
+  reviewed_sha256: 0945c3205ec442745a6f81ea1183b218e755f16e7bcc83f03a4210a98868bd3a
+- path: crates/capsule-runtime/tests/timer_steps.rs
+  role: test
+  mode: inline
+  reason: Ticket 1276 - acceptance tests for timer_start and timer_cancel steps driving their script's
+    timer on the recorded clock, the timer's errors through catch, and the corpus lifetimes.run script.
+    Round 2 retains the spec and adds budget/overflow recovery rereads, wired stop/reset priority, cancellation
+    input errors, and admission failures before timer evaluation.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1276 - an origin of TST-0025, cited for the timer step acceptance tests.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1276 - timer_start runs and timer_cancel stops the script's timer as its start
+      and stop signals do; cancelled timers never come due on the recorded clock.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1276 - a requirement IMP-0011 implements, cited for the timer step acceptance
+      tests.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1276 - the runtime runs a script's timer steps through its timer rule's state.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1276 specifies timer_start and timer_cancel steps through the timer op's start
+      and stop inputs, with catch for the timer's errors.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1276 checks timers due one duration after a start, cancelled timers never due,
+      restarts after a cancel, a second start on a running repeating timer, and lifetimes.run past its
+      timer_start. Round 2 checks task-1294-finding-1 and task-1294-finding-2 with recovery rereads that
+      retain failures, wired stop/reset priority, and bound/admission errors for both timer commands.
+  reviewed_sha256: f8a8915007e3fd7549129c1d3539d4df7b72f4bed30d0db8342a19ae52eb6595
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline
