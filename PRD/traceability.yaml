@@ -13977,6 +13977,9 @@ files:
     reviewed_revision: 3
     review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
       themed and shaped as each form says.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1158 exercises fold settings, keyboard actions and layout in a browser.
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
@@ -13989,7 +13992,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
       themed and shaped as each form says.
-  reviewed_sha256: 1831b0fea247cec3c2e9e4d0ab8208cc58c6912efd8d6ea244342b263708ae20
+  reviewed_sha256: 9ccf7e0d2d119fb7ad5209abe0fe2c838ba0a5c7ed7c02d801a61c6ec823f29a
 - path: app/src/forms.test.tsx
   role: test
   mode: inline
