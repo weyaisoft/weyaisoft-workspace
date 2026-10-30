@@ -47,7 +47,7 @@ TST-0012 remains **accepted**: the 2026-10-30 re-audit found its clauses met abo
 
 | Clause | Evidence and gap | Verdict |
 | --- | --- | --- |
-| Each form and lifecycle shown by a CAS capsule | `app/src/forms-browser.test.mjs:271` draws all eight forms at 1440 px on a copy of CAS's image (built from `cas-image.json` at `:20`). The fold lifecycle now shows on the committed image: `:165` folds CAS's navigation bar by the fold action and its control at 1440 and 375 px (the app serves `cas-image.json` by default, `app/src/App.tsx:182`), and `:108`, `:151`, `:193`, `:211`, `:237` and `:253` cover the heading control, routed action, non-foldable guards, session survival, resolved defaults and the locale's text table. Bar and dock lifecycles are covered under TST-0012. | Met |
+| Each form and lifecycle shown by a CAS capsule | `app/src/forms-browser.test.mjs:271` draws all eight forms at 1440 px, but on synthetic `forms.*` capsules: `:20` passes `cas-image.json` through `formsImage` (`app/src/fixtures/forms.ts`), which adds a `forms.app`, and `:279` renders that app. The committed CAS image has no `forms.*` capsule. The fold lifecycle does show on a CAS capsule: `:165` folds CAS's navigation bar by the fold action and its control at 1440 and 375 px, and `:108`, `:151`, `:193`, `:211`, `:237` and `:253` cover the heading control, routed action, non-foldable guards, session survival, resolved defaults and the locale's text table. Bar and dock lifecycles are covered under TST-0012. The other lifecycles (rows below) and the eight forms on authored CAS capsules aren't shown. | Partly met |
 | Folds persist per person | `app/README.md:351` says fold state lasts for the session only; keeping it per person is `state.fold_kept`, which needs the store, and the app doesn't read the store yet. | Not met |
 | Protected capsule cannot be hidden or removed | `app/README.md:5` says the app does not read a raw world, evaluate logic or connect to the store; no protection enforcement was demonstrated by the cited tests. | Not met |
 | Hidden or removed capsule restored from app map | `app/README.md:5` says the app does not connect to the store; no app-map restoration was demonstrated. | Not met |
@@ -56,7 +56,7 @@ TST-0012 remains **accepted**: the 2026-10-30 re-audit found its clauses met abo
 | Confirmation preferences kept per person | Personal layers are deferred (`app/README.md:37`); no persisted confirmation preference was demonstrated. | Not met |
 | Product code search finds no key deciding behavior | `app/src/forms.test.tsx:105` tests that the form follows the resolved setting rather than a capsule id. This is one behavior, not a complete product-code proof. | Partly met |
 
-TST-0013 remains **accepted**: forms and the fold lifecycle are now established above, but per-person persistence, protection, restore, run-while-hidden, transient removal and per-person confirmation are not.
+TST-0013 remains **accepted**: the fold lifecycle is now shown on a CAS capsule, but the eight forms are shown only on synthetic fixture capsules, and per-person persistence, protection, restore, run-while-hidden, transient removal and per-person confirmation are not.
 
 ## Still open
 
@@ -68,6 +68,8 @@ Re-audited 2026-10-30; most important first.
 - REQ-0029: a transient capsule is removed when it closes — not demonstrated (`app/README.md:5`).
 - REQ-0029: folds persist per person — session-only today (`app/README.md:351`).
 - REQ-0029: confirmation preferences are kept per person — personal layers are deferred (`app/README.md:37`).
+- TST-0013: each form shown by an authored CAS capsule — the eight-form test uses synthetic `forms.*` capsules (`app/src/forms-browser.test.mjs:20`, `:271`).
 - IMP-0014: per-addition failure-log entries — `packages/cas/failures.yaml:5` is empty.
 - IMP-0014: a valid and refused example for every CAS addition — none names a CAS frame document.
+- IMP-0014: evidence that each CAS piece was built through the fail-fast pipeline in delivery order — today's re-emission can't show the history (`packages/cas/emit.mjs:10`).
 - TST-0013: a product-code search proving no capsule key decides behaviour — one behavior so far (`app/src/forms.test.tsx:105`).
