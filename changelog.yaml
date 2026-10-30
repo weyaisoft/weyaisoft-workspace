@@ -1360,3 +1360,13 @@ entries:
       - Unclaimed scratch in temp/ went to the housekeeping quarantine, and merged local branches were deleted, through scripts/housekeeping.py.
     verification:
       - validate_traceability.py --base origin/main passed with the new files mapped.
+  - date: "2026-10-30"
+    task_id: skill_failure_pattern_fixes
+    summary: The developer and reviewer skill fixes for the three largest failure types are kept after a one-pair replay
+    status: verified
+    changes:
+      - The developer skill's done/edges/class result rows and the reviewer skill's matching checks (PR 195, c96d14e), from the analysis of 248 failed stages (PRD/research/agent-failure-analysis-2026-10-30.md).
+    verification:
+      - InterChat replayed ticket 1211's round-1 implement stage on cap-dev-2 (Claude Opus 5.5 high) from ab/1211-skill-base (0c8c23f), commit e4001a2 on experiment/1211-1-1. The original round 1 (ca5a0d58) failed review (task 1243) because both checkers let a person field on a system value bypass its revision check. In the replay validate.mjs refuses that set ("only a personal value has a person", lead probe 2026-10-30), the compiler has the shared-with-person edge tests, and the run reports 0 differential disagreements. One pair, per decision ab_one_pair_first; the signal is positive, so the skills stay.
+    evidence:
+      - PRD/research/agent-failure-analysis-2026-10-30.md

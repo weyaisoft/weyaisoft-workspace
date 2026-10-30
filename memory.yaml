@@ -176,15 +176,6 @@ active_tasks:
       - 2026-10-30 - not done; the workflow still says runs-on ubuntu-latest and no runner is registered.
     blockers:
       - InterChat agreeing a host for the runner, as the decision states.
-  - id: skill_failure_pattern_fixes
-    outcome: The developer and reviewer skills prevent the three largest developer failure types (missed implied cases, fixing one instance not the class, undelivered done lines), shown on a replay before adoption.
-    status: in_progress
-    acceptance_check: One replay of ticket 1211's round 1 on cap-dev-2 from ab/1211-skill-base (0c8c23f, the seat skills as merged) finds the scope-address fault review caught (task 1243). If it doesn't, the done/edges/class parts are reworked or reverted (decision ab_one_pair_first).
-    evidence:
-      - 2026-10-30 - analysis of 248 failed stages in PRD/research/agent-failure-analysis-2026-10-30.md (with its .csv); skill changes on branch skills/failure-pattern-fixes (39ad3f3), carried into rules/alignment-2026-10-30.
-      - 2026-10-30 - the skill changes merged with the rules alignment in PR 195 (c96d14e) before their replay, which waits on InterChat #2301; that ordering breaks ab_one_pair_first, so the replay decides whether they stay.
-      - 2026-10-30 afternoon - InterChat's replay tool (their ticket 2301) merged; the lead started the replay of 1211 round 1 on cap-dev-2 from 0c8c23f (branch experiment/1211-1-1). Its result comes back as one mail.
-    blockers: []
   - id: runtime_followups_after_pause
     outcome: Two follow-ups from the overnight runtime tickets get tickets once new tickets resume.
     status: open
