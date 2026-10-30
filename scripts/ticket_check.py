@@ -21,8 +21,10 @@ GENERATED = [
     {"step": "Check the demo image is current",
      "inputs": ["capsuleer-schemas/examples/**", "capsuleer-schemas/catalogue/**",
                 "crates/capsule-compiler/src/emit.rs", "packages/cas/**"],
-     "outputs": ["app/demo-image.json", "app/cas-image.json"],
-     "cas_inputs": ["crates/capsule-compiler/src/emit.rs", "packages/cas/**"]},
+     "outputs": ["app/demo-image.json"]},
+    {"step": "Check the CAS image is current",
+     "inputs": ["crates/capsule-compiler/src/emit.rs", "packages/cas/**"],
+     "outputs": ["app/cas-image.json"]},
 ]
 ID = re.compile(r"\b(?:BRN|REQ|ARC|IMP|TST)-\d+\b")
 SECTION = re.compile(r"(?im)^\s*(?:#+\s*)?(Goal|Planning IDs|Done when|Scope|Tests|Traceability)\s*:\s*")
@@ -60,10 +62,7 @@ def check(text, impact=None):
     missing = set()
     for row in GENERATED:
         if any(matches(path, pattern) for path in paths for pattern in row["inputs"]):
-            missing.update(output for output in row["outputs"]
-                           if (output != "app/cas-image.json" or any(matches(p, pattern) for p in paths
-                               for pattern in row["cas_inputs"]))
-                           and not any(matches(output, p) for p in paths))
+            missing.update(output for output in row["outputs"] if not any(matches(output, p) for p in paths))
     for output in sorted(missing):
         findings.append({"kind": "stale", "message": f"Scope is missing generated file {output}"})
     ids = set(ID.findall(values["planning ids"]))
