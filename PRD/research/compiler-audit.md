@@ -2,6 +2,7 @@
 # Compiler audit
 
 Date: 2026-10-29. Main commit: a4a8e87088d6f36e2ac6ec7cd01c918877542fc1.
+Re-audited 2026-10-30 against 7f190f8812f14289223abac234d79b6f09536bd8: the Missing rows in IMP-0008 and TST-0008.
 
 Commands ran from the repository root unless stated otherwise. Python means
 `D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe`. No network or live Fork was used.
@@ -95,8 +96,8 @@ This is not a finding that the sequence was violated.
 | Nearest type names from catalogue | Type printed the current world's suggestions; Cargo passed type probes. | Holds |
 | Nearest schema-index names | Cargo passed shipped_valid_documents_satisfy_the_native_schema_subset, including the unknown document-tag suggestion from the installed index. | Holds |
 | Agree with validate.mjs on every example | Cargo's differential passed all 53 valid and 344 refused entries. | Holds |
-| Retire validate.mjs after agreement | Reference still executed the complete checker successfully; differential.rs invokes it and CI still runs it. | Missing |
-| Move its examples into compiler tests | Cargo's support/mod.rs and differential.mjs still load capsuleer-schemas/examples/valid and examples/invalid. Reference uses those same paths. The compiler tests consume them, but the planned move has not happened. | Missing |
+| Retire validate.mjs after agreement | `node capsuleer-schemas/validate.mjs` still exits 0 on current main. `differential.rs:7-11` launches `tests/differential.mjs`, which imports `validate.mjs` at `differential.mjs:19`, and `.github/workflows/traceability.yml:102` still runs the same reference checker. | Missing |
+| Move its examples into compiler tests | The compiler's support harness still reads `capsuleer-schemas/examples/valid` (`support/mod.rs:30-36`), while `differential.mjs:22-23` reads `examples/invalid` and its expectations. The examples remain outside the compiler tests. | Missing |
 
 IMP-0008 stays accepted. Retirement and the example move are report-only gaps.
 
@@ -134,9 +135,10 @@ TST-0007 stays accepted: exhaustive refusal-code/example coverage is unverified.
 ## TST-0008
 
 The executed schema inspection (`Get-Content capsuleer-schemas/schemas/change-set.schema.json | Select-Object -First 125`)
-showed only put, delete and text mutations. Put entries accept capsule-schema documents, not arbitrary type,
-catalogue, schema-index or setting-value documents. Additional properties are refused. Reference and Cargo
-tested this current vocabulary; they do not establish all the wider planned entry kinds.
+found put, delete, set, reset and text mutations. Put and delete entries accept capsule documents, while
+set and reset entries accept stored setting values; type, catalogue and schema-index entries remain absent.
+Additional properties are refused. Reference and Cargo tested this current vocabulary; they do not establish
+all the wider planned entry kinds.
 
 | Clause | File, executed command and result | Verdict |
 | --- | --- | --- |
@@ -150,13 +152,13 @@ tested this current vocabulary; they do not establish all the wider planned entr
 | Refused deletion entry | Reference refused change-set-delete-used.json; Cargo agreed. | Holds |
 | Valid text entry | Store saved the capsule title and its text together; Reference accepted change-set-title.json. | Holds |
 | Refused text entry | Cargo's text probes and Reference refused unresolved/malformed text, with unchanged stores on refusal in Store. No store-specific text-refusal example was isolated. | Holds for checker probes; store-specific example unverified |
-| Valid and refused scoped setting values | Current change-set schema has no setting-value mutation entry. Standalone setting examples passing Reference are not change-set save examples. | Missing |
-| Valid and refused scoped resets | No reset mutation in the inspected change-set schema or store patch path. | Missing |
-| Valid and refused global overrides | No global-override mutation in the inspected change-set schema or store patch path. | Missing |
-| Valid and refused personal state | No personal-state mutation in the inspected change-set schema or store patch path. | Missing |
-| Valid and refused type revisions | put accepts capsule documents; no type-revision mutation entry. | Missing |
-| Valid and refused catalogue revisions | No catalogue-revision mutation entry. | Missing |
-| Valid and refused schema revisions | No schema-revision mutation entry. | Missing |
+| Valid and refused scoped setting values | `change-set.schema.json:35-45` now defines `set`; `setting_changes.rs` passed 22 tests on 7f190f8, including `system-replacement`, `shared-new`, `personal-new`, `locale-new`, `wrong-type` and `stale-replacement`. `setting-changes.test.mjs` passed 24 tests. | Holds |
+| Valid and refused scoped resets | `change-set.schema.json:46-60` defines `reset`; the same tests passed `reset-existing`, `reset-missing`, `reset-stale`, `reset-missing-person` and `reset-missing-locale` in both checkers. | Holds |
+| Valid and refused global overrides | `change-set.schema.json:35-45` carries override values; both checkers accept `override-disabled` (`crates/capsule-compiler/tests/setting-change-cases.json:89`, scope override). The refused `enabled-non-override` case (`setting-change-cases.json:233`) has scope personal (line 240): it shows a non-override can't carry `enabled`, not that an invalid override is refused. The shared fixture has no refused case with scope override. | Valid override holds; refused override unverified |
+| Valid and refused personal state | `change-set.schema.json:35-45` accepts personal-scope values; the tests passed `personal-new` and refused `personal-missing-person` in both checkers. | Holds |
+| Valid and refused type revisions | `change-set.schema.json:15-60` still has only capsule puts, capsule deletions, setting sets and resets; it has no type-revision mutation. | Missing |
+| Valid and refused catalogue revisions | `change-set.schema.json:15-60` still has no catalogue-revision mutation. | Missing |
+| Valid and refused schema revisions | `change-set.schema.json:15-60` still has no schema-revision mutation. | Missing |
 | Interrupted store save leaves no partial row | Store passed fault injection after successive capsule/text writes and asserted equality with the pre-transaction state. | Holds in native harness |
 
 TST-0008 stays accepted. Missing mutation kinds and the unverified save/item-reporting coverage are report only.
@@ -189,3 +191,12 @@ matrix audit and status records alongside this compiler audit. The combined impl
 is revision 25. Traceability resolutions retain main's execution-metadata mappings and this audit's
 IMP-0009 and TST-0009 review acknowledgements. The earlier tables describe their recorded main commit;
 their conclusions and report-only gaps are unchanged. This round's validation results are in the stage handoff.
+
+## Still open, 2026-10-30
+
+- IMP-0008: retire `validate.mjs` once the differential has replaced its remaining role.
+- IMP-0008: move the shared checker examples into compiler-owned tests.
+- TST-0008: add valid and refused change-set entries for type revisions.
+- TST-0008: add valid and refused change-set entries for catalogue revisions.
+- TST-0008: add valid and refused change-set entries for schema revisions.
+- TST-0008: add a refused global-override case (scope override) to the shared setting-change fixture.

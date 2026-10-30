@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 REQ-0037 BRN-0030 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0042 BRN-0031 BRN-0032 REQ-0043 BRN-0033 REQ-0044 BRN-0034 REQ-0045 REQ-0046 REQ-0047 BRN-0035 REQ-0048 REQ-0049 BRN-0036 REQ-0050 BRN-0038 REQ-0051 REQ-0052 BRN-0039 DOC-0002
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 REQ-0016 REQ-0017 REQ-0018 REQ-0019 REQ-0020 BRN-0022 REQ-0021 REQ-0022 REQ-0023 REQ-0024 REQ-0025 REQ-0026 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0031 REQ-0032 REQ-0033 REQ-0034 REQ-0035 REQ-0036 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 REQ-0037 BRN-0030 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0042 BRN-0031 BRN-0032 REQ-0043 BRN-0033 REQ-0044 BRN-0034 REQ-0045 REQ-0046 REQ-0047 BRN-0035 REQ-0048 REQ-0049 BRN-0036 REQ-0050 BRN-0038 REQ-0051 REQ-0052 BRN-0039 DOC-0002 BRN-0042 REQ-0053
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 25
+revision: 27
 document: product_requirements
 status: draft
 title: Product requirements
@@ -1722,3 +1722,38 @@ items:
   - revision: 1
     summary: Record the encrypted secret store for the connectors release; owner approved it on 2026-10-27.
   evidence: []
+- id: REQ-0053
+  revision: 2
+  kind: infrastructure_requirement
+  title: Show source-backed planning and delivery progress
+  description: Provide a read-only HTML page covering all PRD files, root tracking records, project context,
+    decisions, patterns, changelog and the CAS failure log. Organise overview, plan, active work, verification,
+    documents and history into searchable tabs with collapsible detail, linked items and readable source
+    documents. Automatically refresh source edits while preserving the current view. Keep accepted, implemented,
+    verified and retired statuses distinct; never invent an overall completion percentage or claim tests
+    ran. Report unavailable or malformed sources and disconnected refreshes. Work with keyboard navigation
+    and at 320 px without page overflow. Do not modify source records or expose arbitrary files.
+  status: verified
+  origin_ids:
+  - BRN-0042
+  links:
+  - id: BRN-0042
+    relation: derives_from
+    reviewed_revision: 1
+    review_note: 'Reviewed the dashboard contract: source-backed, read-only views with explicit status
+      and refresh behaviour.'
+  history:
+  - revision: 1
+    summary: Record the user-requested project documentation dashboard and its acceptance checks.
+  - revision: 2
+    summary: Verify the source-backed dashboard with HTTP/source tests and real-browser checks; record
+      the Windows native-symlink test limitation.
+  evidence:
+  - path: scripts/tests/test_docs_dashboard.py
+    check: python -m unittest scripts.tests.test_docs_dashboard -f (passed; native symlink creation unavailable
+      on Windows, link and reparse guards covered separately)
+    result: pass
+  - path: docs/dashboard/dashboard.browser.test.mjs
+    check: node docs/dashboard/dashboard.browser.test.mjs (82 browser assertions passed on fixtures and
+      real records, desktop through 320 px)
+    result: pass
