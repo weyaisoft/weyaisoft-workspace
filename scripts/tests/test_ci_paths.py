@@ -267,7 +267,8 @@ class CasImageStepTests(unittest.TestCase):
                     args = Path(folder) / "args.txt"
                     env = dict(os.environ, PATH=f"{stub}{os.pathsep}{os.environ['PATH']}", RUNNER_TEMP=str(runner),
                                STUB_ARGS=str(args), STUB_IMAGE=str(Path(folder) / image))
-                    result = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", run], cwd=repo, env=env,
+                    # The PATH's bash by full path: on Windows a bare "bash" resolves to System32's WSL launcher first.
+                    result = subprocess.run([shutil.which("bash"), "-e", "-o", "pipefail", "-c", run], cwd=repo, env=env,
                                             capture_output=True, text=True, creationflags=ci_paths.HIDDEN, timeout=120)
                     self.assertEqual(result.returncode == 0, passes, result.stdout + result.stderr)
                     if not passes:

@@ -5,4 +5,4 @@ focus: trace
 weight: 1
 ---
 
-The verdict is fail
+The verdict is pass

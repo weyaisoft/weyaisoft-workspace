@@ -73,7 +73,7 @@ expected are gone and nothing else moved.
 ## 4. Tell owner
 
 In plain English, what was removed (with the space it freed), what was claimed or promoted, and anything handed to
-someone else (another team's processes, a `gone` branch). If nothing needed doing, say so in one line.
+someone else (another team's processes, a `gone` branch). If nothing needed doing, say nothing.
 
 ## Never
 

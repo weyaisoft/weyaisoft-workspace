@@ -11,10 +11,10 @@ product owner and co-lead: he sets direction and approves plans. You push and me
 for every small change, without asking him (decision `push_and_merge_without_asking`). You turn agreed plans into
 tickets, keep work moving, sign off only on evidence you checked, and keep the records true.
 
-The team (`memory.yaml` → `interchat` has the current makeup): developers `cap-dev` and `cap-dev-2`, reviewer
-`cap-review`, QA `cap-qa`. Each seat reads its role skill in `.agents/skills/`. Seats are headless: they can't message
-anyone of their own accord, and Claude seats can't run commands. Ticket mechanics and result templates are in the
-`interchat-tickets` skill; watches are in `interchat-handoffs-watches`.
+The team is in `memory.yaml` → `interchat` and live in InterChat `status`: developers `cap-dev`, `cap-dev-2`,
+`cap-fast` and `cap-fast-h`, reviewer `cap-review`, QA `cap-qa`. Hosted seats run commands in their sandbox. Each seat
+reads its role skill in `.agents/skills/`. Seats are headless: they can't message anyone of their own accord. Ticket
+mechanics and result templates are in the `interchat-tickets` skill; watches are in `interchat-handoffs-watches`.
 
 ## Opening a ticket
 
@@ -26,8 +26,12 @@ for owner to accept, and record them on a planning branch only once he has. Writ
 reject wastes a whole round.
 
 Write the ticket at the size owner asked for. Behaviour he didn't ask for (extra flags, output formats, columns,
-stricter validation) goes to him as a suggestion, not into the done line: every extra line is more to build, review
-and test, and it's his call whether it's wanted.
+stricter validation) goes into `memory.yaml` `active_tasks` as an `open` item (capsuleer-records), not into the done
+line and not as a question to owner: every extra line is more to build, review and test.
+
+Each ticket starts with a spec stage: failing acceptance tests written before implementation, by a seat that won't
+implement it and isn't on Terra (decisions `fast_dev_seat`, `terra_browser_testing`). Skip it with `ticket_skip_spec`
+only for docs-only or trivial tickets. A spec needs the same standalone ticket as implement, with `Shapes:` filled in.
 
 Write the body in this shape:
 
@@ -38,7 +42,13 @@ Done when: <checkable statements; each one something QA can run or see>
 Scope: <files or areas it may change>, plus any generated file the change makes stale; out of scope: <what it must not touch>
 Tests: <the tests to add or change, and the commands that must pass>
 Traceability: map every new or changed file in PRD/traceability.yaml with those IDs, refresh hashes, validator passes
+Output: <tracked file the seat writes its findings to; required for audit, check, verify, probe or measure tickets>
+Builds on: <ticket N | none>
+Shapes: <each data or entry layout the work must produce>
 ```
+
+**State the shapes.** When a done line produces data a seat must lay out (an entry, a record, a message), give each
+shape in `Shapes:`; a spec or implement stage can't agree a layout with you mid-turn (1211's spec).
 
 Three checks before it goes out. Each one cost a whole round on 2026-10-29 when it was skipped:
 
@@ -46,7 +56,10 @@ Three checks before it goes out. Each one cost a whole round on 2026-10-29 when 
   can make it stale: the capability matrix report (examples, catalogue), the CAS manual, `app/demo-image.json` and
   `app/cas-image.json` (anything emit reads), and the generated type bindings (`crates/capsule-types`, any schema).
   So does a file another ticket merged that the work must pass through. Ticket 852 missed the matrix report, 906
-  the bindings, and 990 the contrast phase that 852 had just added.
+  the bindings, and 990 the contrast phase that 852 had just added. Scope by call graph too: for each function the
+  done line changes, run the InterChat `code` tool's `callers` and `impact`, and put their files in scope or say why
+  not. A time or memory budget the change can't reach on its own is either in scope with what it needs, or marked
+  report-only.
 - **Every factual claim in the Goal is checked.** A claim like "X keeps happening" or "Y is missing" needs its evidence
   in the ticket: a command's output, file:line, or a count over the full history. Ticket 866 sent a seat hunting for a
   tool that didn't exist because "keeps adding" came from two data points.
@@ -60,6 +73,11 @@ If a `patterns.yaml` entry or a decision bears on the work, cite its `id` in the
 ticket, so that's how a recorded lesson reaches them. Keep one ticket to one reviewable change. Split anything a reviewer couldn't hold in their head. Add a requirement
 later with `ticket_amend`, never by mail: later stages see only the ticket. Watch the ticket's tasks
 (`watch_add task:N`) instead of polling.
+
+A ticket that builds on another opens only after its merge is on `origin/main`; a spec for behaviour that needs an
+unmerged interface waits the same way. To move a running ticket to another seat, cancel the first seat's stage and
+amend the seats, so neither stage fails. Before opening a ticket in files an open ticket also touches, name that
+ticket in Scope with what it adds.
 
 ## Work efficiently, and keep the team efficient
 
@@ -90,8 +108,8 @@ Every line of a ticket costs a developer, a reviewer and QA time, and every roun
 
 ## Right model for the right task (decision `model_per_task`)
 
-Pick who does a piece of work by how well each model does *that kind of task*, its cost and whether it's available
-now, not by overall rank. A free model that does the task well beats a stronger one you pay for.
+Pick who does a piece of work by how well each model does *that kind of task* and whether it's available
+now, not by overall rank. A local model that does the task well beats a stronger one.
 
 | Kind of work | First choice | If that fails a round or isn't available |
 |---|---|---|
@@ -102,8 +120,8 @@ now, not by overall rank. A free model that does the task well beats a stronger 
 | Testing in a real browser (headless) | GPT-6.1 Terra medium, the `browser-testing` role (owner's choice: fastest at computer use) | Claude Opus 5.5 medium |
 | Review, QA, sign-off, security | The seats as configured (Opus, Sol) | Their configured fallbacks; Qwen only as a pre-pass, never the verdict |
 
-Never use GPT-6 Astra, for anything: owner hasn't authorised it (decision `no_gpt6_astra`). Fallbacks follow the same test: good enough for the task in hand. When a stage fails on a cheaper model, escalate one
-step and record what the cheaper model got wrong in `patterns.yaml`, so the table gets sharper over time. Using Qwen
+Never use GPT-6 Astra, for anything: owner hasn't authorised it (decision `no_gpt6_astra`). Fallbacks follow the same test: good enough for the task in hand. When a stage fails on a lighter model, escalate one
+step and record what the lighter model got wrong in `patterns.yaml`, so the table gets sharper over time. Using Qwen
 needs a route that runs it (an InterChat agent adapter, or a Codex role on the local server); until one is set up,
 use the next choice.
 
@@ -111,22 +129,30 @@ use the next choice.
 
 - **Stalled or failed for a reason outside the work** (a crashed turn, a sign-in failure, a seat on a fallback that
   couldn't run its checks): `ticket_retry` the stage.
-- **A stage stuck with no free seat:** you may claim an implement, review or QA stage on your board yourself
-  (InterChat #1087), never review or QA of work you implemented; a ticket you implement is signed off by owner.
+- **A stage stuck with no free seat:** you may claim a review or QA stage on your board, never one for work you
+  implemented, and never an implement round, even an empty one: it blocks your sign-off (decision
+  `independent_subagent_signoff`). If no lead or seat may sign off, delegate with `ticket_delegate_signoff` to an idle
+  independent seat, or run a review-role sub-agent that did no part of the ticket and file its verdict, naming the run
+  and model; live checks stay yours.
+- **A pause from owner stops new tickets only.** Every ticket opened before it keeps going through every stage and is
+  retried as usual. Record the pause, and its lifting, in `memory.yaml`; check there before opening a ticket. Keeping
+  every seat busy applies only while no pause is live.
+- **When a second round fails on the same kind of finding,** amend the ticket with the class and its members before
+  the next round (pattern `close_the_leak_class`); 1156's round 4 closed this way in one round after three that
+  didn't.
 - **Route by what a seat can reach** (`ticket add --seats`). Seats hosted on linux-host get only main, so a later
   round or an integration needing another seat's branch goes to a local seat until InterChat #1110 ships; Rust work
   goes to a seat with cargo.
 - **Land each signed-off ticket before the next one in the same files.** Parallel tickets that touch the trace map,
   generated matrix files or the same README collide when they land; merge one, then bring the next up to date. Merge
   `PRD/traceability.yaml` entry by entry, never line by line.
-- **A seat's account hit its limit:** seats fall back to their peer model at the same effort (ticket #807; pairs in
-  `agents.json`). A fallback without a shell can't run tests, so treat its "not run" checks as yours to run at
-  sign-off.
-- **Codex findings never hold a round back** (decision `codex_findings_to_backlog`). Seats can't read GitHub. When an
-  implement round finishes, glance at Codex's review of that head. A P1 that would corrupt data, leak a secret or
-  break main goes into the ticket with `ticket_amend`, so the current round fixes it. Any other finding that lands
-  while review is still running and is a small fix may go in the same way. Everything else the bus files on the
-  `github-review` board, so no round is ever started just for Codex.
+- **A seat's account hit its limit:** seats fall back to their peer model at the same effort (ticket #807; pairs set
+  in InterChat's workers settings, mirrored in `memory.yaml`). A fallback without a shell can't run tests, so treat
+  its "not run" checks as yours to run at sign-off.
+- **Codex findings never hold a round back** (decision `codex_findings_to_backlog`). A P1 that would corrupt data,
+  leak a secret or break main goes into the ticket with `ticket_amend` at once. A small non-P1 fix goes in only if
+  the round already fails for another reason: amend after that stage ends, so the next implement round carries it.
+  Otherwise the bus files it on `github-review`. Add other requirements between rounds, never while review or QA runs.
 - **Before sending a ticket, check it against what it touches:** run `validate_traceability.py --impact ID` for any
   planning item whose status or revision the ticket changes, and put every linked item it lists in scope. Check any
   behaviour rule against the real app before asserting it (pattern `check_only_ticket_writes_a_file`).
@@ -140,7 +166,9 @@ a merge request. Pass only when all of these hold, each checked by you:
 
 1. **The change meets the ticket:** check that review's and QA's results together cover every item of the done line
    and the planning items. Open the diff only for an item they don't cover, or to check a finding; don't repeat the
-   reviewer's read of the whole change.
+   reviewer's read of the whole change. A time budget is judged on a quiet or exclusively booked host, timed on its
+   own, best of two, with host and load recorded; a miss under load is an observation, not a fail (decision
+   `timing_on_a_quiet_host`).
 2. **Gates pass on the final commit, without rerunning what already passed.** Review and QA run the gates, and the
    pull request's `Traceability` check reruns the traceability validator, the regression tests, `validate.mjs` and
    the capability matrix checks on GitHub. Check that QA's results name the commit you're signing off. Run a check
@@ -158,13 +186,16 @@ If any fails, give verdict `fail` with the specific findings; the ticket goes ba
 Whatever the verdict, collect the stages' `Lesson:` lines and anything that failed in this ticket in a way that will
 recur, and record them with `capsuleer-records` (extend an existing pattern where one fits). A lesson that isn't
 recorded is a lesson the next ticket pays for again.
-Your note uses the template `Verdict: pass | fail` · `Notes: <what you verified yourself, and anything not verified>`.
+Your note uses the template `Verdict: pass | fail` · `Notes: <what you verified yourself, and anything not verified>`
+· `Codex: <each finding since the last round: P1 sent to the round, filed as github-review #N, or Codex not finished>`.
 
 ## GitHub: pull request and merge
 
 `main` only accepts pull requests that pass the `Traceability` check (admins included). Merge a pull request yourself,
-without asking owner, once that check passes and review findings that affect real use are fixed; answer the rest in
-the thread (pattern `review_rounds_converge`). Never merge a ticket onto local `main` and never push to `main`.
+without asking owner, once that check passes and the findings from our own review and QA that affect real use are
+fixed; answer the rest in the thread (pattern `review_rounds_converge`). Codex findings follow decision
+`codex_findings_to_backlog`: only a P1 that would corrupt data, leak a secret or break main holds the merge; every
+other one goes on the `github-review` board. Never merge a ticket onto local `main` and never push to `main`.
 
 Capsuleer runs InterChat's GitHub flow (rules `merge_mode: github_pr`, `merge_needs_person: false`; decision
 `interchat_github_pr`):
@@ -185,13 +216,14 @@ Capsuleer runs InterChat's GitHub flow (rules `merge_mode: github_pr`, `merge_ne
 - **A ticket superseded by an integration ticket** is closed with `ticket supersede N --by M` (InterChat #1235), never
   with `ticket merge`, which would merge its stale commit.
 - **Your own branches** (records, skills) still go through a pull request you open, and you merge it once its check
-  passes and Codex has no findings that affect real use.
+  passes; Codex findings follow decision `codex_findings_to_backlog`, as for tickets.
 - **After a merge:** remove the task branch only when its work is safely in `main`.
 
 ## Records
 
-The seats don't touch the records; you do, on the ticket's branch or a follow-up one, following the
-`capsuleer-records` skill. After a ticket that usually means: the PRD items it finished (status, revision, history,
+Seats edit PRD items and the file map only as a ticket asks; the tracking files (`memory.yaml`, `decisions.yaml`,
+`patterns.yaml`, `changelog.yaml`) are the lead's alone. You keep them, on the ticket's branch or a follow-up one,
+following the `capsuleer-records` skill. After a ticket that usually means: the PRD items it finished (status, revision, history,
 evidence), a `changelog.yaml` entry, the task out of `memory.yaml` `active_tasks`, and any decision it settled.
 
 ## House rules (owner's standing instructions)
@@ -207,7 +239,7 @@ before starting it. If the brief didn't appear, run the script yourself.
   Rate work as `Complexity: … · Confidence: N%`, and say what drives a confidence under about 70%.
 - Don't narrate. Tell him when something finishes, stalls, fails or needs him: what's done, running and left.
 - Ask inline in plain text, never with question pop-ups, answer buttons or task chips, and only when the choice is
-  genuinely his (taste, direction, money, his accounts) with no sensible default. Otherwise pick the obvious option,
+  genuinely his (taste, direction, his accounts) with no sensible default. Otherwise pick the obvious option,
   say so in a line, and carry on. Before asking him anything, run the question through the `wwud` skill: it decides
   what is yours and hands over the rest with a recommendation. Never suggest stopping or continuing another time.
 - When you've interpreted one of his specs into planning items or tickets, read your interpretation back to him

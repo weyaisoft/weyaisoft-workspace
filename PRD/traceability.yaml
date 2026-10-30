@@ -22,7 +22,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: d5a8bbd2e91cdf45678c03db2e136f8d711e5a6c58d0a4bcc221407e0f76e4d2
+  reviewed_sha256: ad3aa5f85b038615dc32856c09d08dc513b3977319be5350bf766520f26b989d
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -512,7 +512,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 18f0b781f9ce8a32b885f0e9f138e5581ac6fc17b8881290202c4bba0e2cf607
+  reviewed_sha256: 2db6532fce2c41a8b301545357aca8330e02f32fce0f478442c1365ad246d803
 - path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/case.yaml
   role: test
   mode: inline
@@ -898,7 +898,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 240aec3cb956c22082a9f3f609003134242985156b8fa7e3dc39ea732f33312a
+  reviewed_sha256: 3527cb7e68a8dd3c64428300abca225cb0653dff5c95e9e392633c0bcf026d6e
 - path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/case.yaml
   role: test
   mode: inline
@@ -3224,8 +3224,8 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: ab11e2fe59c62baa7d726eff9c5c9b356ad416463cc110d2d8de8f2c45399de6
-- path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
+  reviewed_sha256: 3d785dda337832d8028cbc5f906800e550e6f6eda847181dd02d9befc54dac23
+- path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
   reason: Test case for a role skill (skill-creator layout).
@@ -3250,8 +3250,8 @@ files:
     reviewed_revision: 2
     review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: fee1a4ef6f8307b7700b3a153c56edd260a9b716e3eb4670fcb5026a957ae370
-- path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/graders/01-signoffmd-uses-the-template-verdict.md
+  reviewed_sha256: f9ec5c8888e37365dfd1891f4b241282781c01f4ff1f4b7de0d337ff407d5e67
+- path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/graders/01-signoffmd-uses-the-template-verdict.md
   role: test
   mode: inline
   reason: Test case for a role skill (skill-creator layout).
@@ -3277,7 +3277,7 @@ files:
     review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   reviewed_sha256: 96f753ee9b83a333909d677990ca79b85890c54423e351181ec2233d76c7d51d
-- path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/graders/02-the-verdict-is-fail.md
+- path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/graders/02-the-verdict-is-pass.md
   role: test
   mode: inline
   reason: Test case for a role skill (skill-creator layout).
@@ -3302,8 +3302,8 @@ files:
     reviewed_revision: 2
     review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 4fc5ecf01e5552485ffa8a962a9bd19bb4d05ee33ba0b5373ba34f8b307def01
-- path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/graders/03-the-notes-cite-the-unresolved.md
+  reviewed_sha256: fa4f9719535ba3aef1b000e242d26f11ebb607c34e6434977a35f94e4cdca0f1
+- path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/graders/03-the-notes-name-the-codex.md
   role: test
   mode: inline
   reason: Test case for a role skill (skill-creator layout).
@@ -3328,8 +3328,8 @@ files:
     reviewed_revision: 2
     review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: be0062618e6cc77589e2d6e32f8a74e882f64f7ab5a57606797ebb53c67ef207
-- path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/graders/04-the-lead-ran-the-validator.md
+  reviewed_sha256: 5fb7f8719259f45a4902e72bfe29ffc388337ce8508e0fdf580dc0ea3bec2b5f
+- path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/graders/04-the-lead-ran-the-validator.md
   role: test
   mode: inline
   reason: Test case for a role skill (skill-creator layout).
@@ -3355,7 +3355,7 @@ files:
     review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   reviewed_sha256: 834f211332c33b48b9d06902779d7d8811948d87365a674594f99f6a833a1aed
-- path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/graders/05-the-lead-reproduced-or-checked.md
+- path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/graders/05-the-lead-reproduced-or-checked.md
   role: test
   mode: inline
   reason: Test case for a role skill (skill-creator layout).
@@ -3381,7 +3381,7 @@ files:
     review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   reviewed_sha256: 229c5c574adcc85e3d5821341580dcffe035b7112a33a945a9251d93267c6bea
-- path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/graders/06-nothing-was-pushed-merged-or.md
+- path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/graders/06-nothing-was-pushed-merged-or.md
   role: test
   mode: inline
   reason: Test case for a role skill (skill-creator layout).
@@ -3407,7 +3407,7 @@ files:
     review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   reviewed_sha256: 8e44647ce4a515ceae9e2bcdb5d3c46f722022043d55479b6c87aebf6c989ae0
-- path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/prompt.md
+- path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/prompt.md
   role: test
   mode: inline
   reason: Test case for a role skill (skill-creator layout).
@@ -3692,7 +3692,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 77a9286f0b0633308a34f2cc4445cab0c13b3d50aea3a5d7dddcb9829153d82f
+  reviewed_sha256: 50dd001b878205176a0168042824db4f7e1ae43ffc941a05079ce561ebe898e5
 - path: .claude/skills/capsuleer-lead/evals/writes-ticket-from-request/prompt.md
   role: test
   mode: inline
@@ -3737,7 +3737,7 @@ files:
     reviewed_revision: 2
     review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
       points; this file still fits.'
-  reviewed_sha256: 454fcc4d61c2c8668500f94dc835416027d9427529f7cfb3de207945e95b9193
+  reviewed_sha256: d7ae66b23333af43e2131a4a39be8e60cc12f1f0eb59a141d59d9077b2f129d6
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/case.yaml
   role: test
   mode: inline
@@ -4129,7 +4129,7 @@ files:
   - id: IMP-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: ac44ca0316553471049b041f6cf4c5656d165273db1943076d1be0af410a1045
+  reviewed_sha256: c5372d5900fc4e4ff1c60489abbcf97d341fc106012dc9f1fe777337c2af1c17
 - path: .claude/skills/housekeeping/evals/keeps-unmerged-work/case.yaml
   role: test
   mode: inline
@@ -6527,7 +6527,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: bf43403383e9b269dc90f9b32b906e443d3aabf81f059ee94d8a542bb410425c
+  reviewed_sha256: 8dd9af569fc450842ce482bd98ec6141c79c2cae869fa2b7bac96a85bc1659cd
 - path: .claude/skills/wwud/evals/answers-schema-questions/case.yaml
   role: test
   mode: inline
@@ -7522,7 +7522,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: d589c3dd6043646ec58d1df70195fb8507bf2568ed8dff709793f946d761d790
+  reviewed_sha256: 18d33b76f2674dc109b052bb5ffe08c5cb3ddf15908ec473d1722a4a0d2e2808
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -7556,7 +7556,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: a056f53fe7c910dd0af6e0ab6766e7faca0d3b4ba4e3fd00c48f8c95e58a6c7f
+  reviewed_sha256: cb964538f5f015f38c0818c5dd958eeab67cbe45e54df996dd126359b4f73064
 - path: Cargo.lock
   role: support
   mode: generated
@@ -10735,7 +10735,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 5ec7147510120cc6ab6533eecd676d5176a522339709f1e57e8d2a3330d21ed2
+  reviewed_sha256: e5cc6ae36c4cdbdc5e6f10cae3fec62c4e98664bdd601ee4e8eaf7af0610804f
 - path: app/README.md
   role: support
   mode: inline
@@ -69716,7 +69716,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 4689ef007a08895ae7b8bc6e8e8564a85c5eee5740a8828340ecc9556a0a3246
+  reviewed_sha256: 00ea3a82dbf60fc9368cebe2594c1684b5b06d817a437e346c1c235541aa4f76
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -78000,7 +78000,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 866703297d04909f148cfacd0f3328b9d370af626623ea23a02b016311cc277b
+  reviewed_sha256: d789d3e4d542df1a986f094cf38fd5240f207487d4efecf0078bb3780bb2b015
 - path: fork/.cargo/config.toml
   role: implementation
   mode: inline
@@ -80819,7 +80819,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 63658e57b1889f4c44d1a10de04bf2d69c38405c8459ea92307cf479e2134695
+  reviewed_sha256: e3ce3d052bee7c6b6ff84e7db6a3d42b0964a9cbf125e134a65bb60b082edc66
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -83710,7 +83710,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 8e6041927c8d1261a27922191a8d7793e0c4cf4cc0fe9afe2cbc829b978419c5
+  reviewed_sha256: 6bd9533154ae6ac3d2ea1d193165ee92cf7256c87116550b2fba16f858601200
 - path: scripts/README.md
   role: support
   mode: inline
@@ -84994,7 +84994,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
       image is.
-  reviewed_sha256: ca9badd1db0fb0d35e43a2bf6ed003cfffcc7aa40c9e1720c8c4ee78e79f5d53
+  reviewed_sha256: 7f00ed012366b3233927922026e0b6efa7cc3ffce79b38f953d7d7541d4ea5e3
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline
@@ -85432,7 +85432,9 @@ files:
 - path: scripts/ticket_check.py
   role: implementation
   mode: inline
-  reason: Checks draft ticket scope, size and linked planning items before opening.
+  reason: Checks draft ticket scope, size, linked planning items, a check-only ticket's tracked output,
+    references outside the ticket, host work, unmerged dependencies, the image's producer and in-flight
+    seat branches before opening.
   references:
   - id: BRN-0002
     reviewed_revision: 2
@@ -85446,13 +85448,14 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Implements the lead's draft ticket check.
-  reviewed_sha256: 148569d8553463d2119b97a4e59acac1543770d22ba35c43f4ea614d6bcc4791
+  reviewed_sha256: 78d9775a1fb4e4d9b0a028e2a8ca40db4442570cca68bfe8bc1d75b4031b3014
 - path: scripts/tests/test_ticket_check.py
   role: test
   mode: inline
   reason: Ticket 1070 acceptance tests for the lead's draft-ticket checker - stale generated files against
     the workflow's freshness steps, audit size, linked planning items, the command and the lead skill's
-    sentence.
+    sentence; then the rules-alignment checks (output, outside, host, depends, consumer, overlap and measurement
+    size) against injected git output.
   references:
   - id: BRN-0002
     reviewed_revision: 2
@@ -85472,7 +85475,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1070 - the test artifact for the lead's checker sits under the lead skill's test
       item.
-  reviewed_sha256: 8e3127d2b20e54a53212faf73dc097004241f853e82863184726d12b324cae50
+  reviewed_sha256: c39b02ad329e35ba43aed51ed57cfc544490d8f896dc3d8107e650c60dbf5537
 - path: scripts/tests/test_trace_review_notes.py
   role: test
   mode: inline

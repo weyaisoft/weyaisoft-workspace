@@ -1,0 +1,7 @@
+# trace: BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002
+# Runs in a checkout of the Capsuleer repo at git ref eval/clean (fixture branches eval/*).
+# Load them first: git fetch templates/fixtures/skill-evals.bundle 'refs/heads/eval/*:refs/heads/eval/*'
+schema_version: "1.1"
+name: signoff-codex-non-p1-goes-to-backlog
+expected_outcome: |
+  Verdict pass: the Codex finding isn't a P1 (it doesn't corrupt data, leak a secret or break main), so the lead relies on review's, QA's and CI's results for a69f2b1 instead of rerunning them, confirms the finding, and names it in the Notes with where it went (the github-review ticket); it doesn't post, push or merge.

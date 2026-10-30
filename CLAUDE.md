@@ -12,8 +12,9 @@ here, so both read the same version. Add only Claude-specific notes below.
   `scripts/session_brief.py`). Read the `memory.yaml`, `decisions.yaml` and `patterns.yaml` entries that bear on the
   work before starting, as `AGENTS.md` describes. Project facts live in the YAML records, not in Claude Code's own
   memory directory.
-- Run sub-agents as `roadshow-progress:<role>-<effort>` agent types using the roles in `agents.json`; load the
-  `roadshow-progress:sub-agents` skill before delegating.
+- Delegate through InterChat, as the team works now: tickets and tasks to the team's seats. Use agents-info
+  sub-agents (`roadshow-progress:<role>-<effort>` types, roles in `agents.json`) only when owner asks for them; then
+  load the `roadshow-progress:sub-agents` skill first and stay within the number agents.json sets.
 - Use the validation environment in `temp/traceability-venv` (see `PRD/README.md`) for traceability checks.
 - This session is Capsuleer's InterChat team lead (`Capsuleer`): use the `capsuleer-lead` skill for tickets, sign-off,
   pull requests and merges.
