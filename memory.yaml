@@ -86,7 +86,7 @@ interchat:
   claude_seats: Claude seats run hosted on linux-host with a sandboxed shell and run their own checks (cap-dev-2 since workers revision 203; cap-qa likewise).
   merge_suite: D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f (runs in the main checkout on ticket merge; needs that venv, see PRD/README.md).
   seat_network: Since 2026-10-30 01:00 GMT, at owner's request, seats have network access (InterChat Lobby 6282, 6288) - Codex seats in implement and check turns, Claude seats WebFetch and WebSearch, hosted sandboxes allow every domain. Seats can fetch pinned dependencies themselves. Host access (Fork servers, linux-host bookings, live probes) stays the lead's. InterChat ticket 2078 adds a logged broker for pinned packages and read-only PR status.
-  ticket_pause: owner paused new tickets again on 2026-10-30 at about 17:10 GMT - no new tickets until every ticket in flight is merged (1222, 1264, 1266, 1268, 1271, 1276, 1278). github-review can't be parked while 1222's sign-off is claimed on it; park it once 1222 merges (Codex is at its usage limit, so the filer is adding none meanwhile). When they are all merged, tell owner, then reactivate github-review.
+  ticket_pause: Lifted by owner at about 18:15 GMT on 2026-10-30 for the GLM seat trial (glm_seat_trial). Earlier the same day he paused new tickets twice until the ones in flight merged.
   gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-27, booking released at 02:49 GMT). Nothing else books a card.
 context:
   - id: method_source
@@ -200,6 +200,14 @@ active_tasks:
       - 2026-10-30 - 1268's spec (task 1269) showed that re-checking the same event from the new state makes the CAS bar and layout machines (gesture.press both ways, guarded return) cycle to step_budget. The lead amended 1268 to one transition per event (REQ-0040 needs those machines to work). The README's "Guarded cycles have the explicit per-event transition limit" reads the other way.
     blockers:
       - Ticket 1268 merging first.
+  - id: glm_seat_trial
+    outcome: Find out whether eight GLM-5.3-Flash seats (cap-glm to cap-glm-8, each developer, reviewer, QA and spec) speed the team up at decent quality.
+    status: in_progress
+    acceptance_check: Report to owner GLM stages' time per stage and first-round review and QA pass rates, set against the Sol and Opus seats on the same day's tickets. GLM's own reviews are spot-checked by the lead at sign-off.
+    evidence:
+      - 2026-10-30 - GLM-5.3-Flash FP8 served by vLLM 0.33 nightly on the 8x RTX PRO 6000 cluster (TP8, FP8 KV, 262,144 context, MTP 5; ~/bin/glm-start). SGLang 0.5.23 couldn't run it on sm_120 (TileLang shared memory, TRT-LLM SM100-only, its SM120 GLM path doesn't list Glm5Next). Measured with random 1,024-in/512-out prompts - without MTP, 1 request ~104 tok/s, 8 ~43 each, 128 ~1,475 total; with MTP, 1 ~149 tok/s and 8 ~60 each.
+      - Seats via InterChat profile codex-glm (workers revisions 1003, 1005, 1012) over a local tunnel 127.0.0.1:30001; roles in rules revision 1010. Trial tickets 1322-1336 are eight Codex findings from the cancelled github-review board, restricted to GLM seats for implement.
+    blockers: []
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or tickets.
     status: open
