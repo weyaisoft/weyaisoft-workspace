@@ -47,7 +47,7 @@ Re-audit commands, run 2026-10-30 at `8b0c512` from the repository root unless n
 | Catalogue renderer with no component fails build | app/src/registry.test.ts: the app suite passed 209 tests (3 skipped) on 2026-10-30, including the missing-component build test. | Holds |
 | Element injected outside image is caught | app/screen-check.mjs: the screen command printed `1440px: caught outside injection` and `375px: caught outside injection` (2026-10-30). | Holds |
 
-All three items remain accepted. The clauses that were missing or unverified on 2026-10-29 now hold (rows above, 2026-10-30 evidence); the CI result is lead-reported because this seat cannot reach GitHub.
+PRD/implementation.yaml records IMP-0013 as implemented (`PRD/implementation.yaml:680`) and TST-0010 and TST-0011 as verified (`PRD/implementation.yaml:1408` and `:1468`); this re-audit doesn't change them. The clauses that were missing or unverified on 2026-10-29 now hold (rows above, 2026-10-30 evidence); the CI result is lead-reported because this seat cannot reach GitHub.
 
 ## Recheck, 2026-10-29
 
