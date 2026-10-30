@@ -161,7 +161,7 @@ class DashboardTests(unittest.TestCase):
 
         status, headers, body = request("/")
         self.assertEqual(status, 200)
-        self.assertIn(b"Project atlas", body)
+        self.assertIn(b"Project status", body)
         self.assertIn("frame-ancestors 'none'", headers["Content-Security-Policy"])
         self.assertEqual(request("/api/snapshot")[0], 200)
         self.assertEqual(request("/api/snapshot", headers={"Host": f"attacker.invalid:{port}"})[0], 403)

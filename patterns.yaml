@@ -2,6 +2,12 @@
 # Add recurring patterns with id, name, context, approach, and examples.
 version: 1
 patterns:
+  - id: dashboard_copy_needs_editorial_review
+    name: Review UI wording with unslop and humanizer
+    context: Writing labels, headings and help text for a project dashboard.
+    approach: Use both skills on the visible copy, not just the PR description. Remove taglines and sentences that repeat the controls. Keep instructions, data definitions and warnings. A phrase scanner returning no matches is not an editorial review.
+    examples:
+      - owner rejected the dashboard's opening tagline on 2026-10-30. The phrase scanner reported zero matches, but humanizer identified staging, forced rhythm and descriptions of the page instead of useful information.
   - id: chart_drilldown_matches_aggregation
     name: Filter chart drill-down by the field used to count it
     context: Opening source records from a chart grouped by date or status.
