@@ -82346,7 +82346,11 @@ files:
     reviewed_revision: 5
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 0b5189fc4b066d77bd534240b22484bb6beb96df68f950653eb77d116c360ef5
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
+      image is.
+  reviewed_sha256: d204f4a1aefb748df74ddaac6a02af9537c3c4fb1f150e7c12b23ce4bce5099b
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline
