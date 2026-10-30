@@ -441,7 +441,7 @@ decisions:
     context: Writing acceptance tests from a ticket is judgement work; terra_browser_testing keeps Terra off review, QA verdicts and ticket writing, and fast_dev_seat makes cap-fast developer-only. The lead had given cap-fast and cap-fast-h the spec role (InterChat #2016).
     decision: Spec stages go to cap-review, cap-qa, or a Sol or Opus developer seat that won't implement the ticket; never to a Terra seat.
     consequences:
-      - The lead asks InterChat to take the spec role off cap-fast and cap-fast-h.
+      - Applied by InterChat in rules revision 950 (Lobby 6616) - spec stages go to cap-review, cap-qa, cap-dev and cap-dev-2; cap-fast and cap-fast-h are developer only.
   - id: interchat_scout
     date: "2026-10-30"
     title: InterChat attaches code-scout context to implement stages
