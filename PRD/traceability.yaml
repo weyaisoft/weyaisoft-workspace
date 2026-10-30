@@ -74882,8 +74882,10 @@ files:
       after waits and effect completions. Round 4 propagates chain exhaustion from error-valued rule outputs
       and successful flow returns. Ticket 1156 round 4 admits wired, context-bound and direct inputs through
       shared ownership-aware reads; returns, calls, pending writes and effect requests retain their admitted
-      owners without binding-specific exemptions. Ticket 1255 marks producers worked only after successful
-      evaluation, so recovery rereads retry byte admission instead of consuming cached budget-error outputs.
+      owners without binding-specific exemptions. Ticket 1255 round 2 caches each producer's evaluation
+      result, including admission and callee failures. Recovery rereads raise the same failure without
+      repeating state changes or emits. Existing set, script-call and loop invalidation clears both successful
+      and failed results.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -74927,7 +74929,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 1df8c5e48c3da1e7ead309b926a7307d7c4468b788a926ce2de2ed60474f38f5
+  reviewed_sha256: 34e2946615f4dc42835e3eb28348c92374146017ad7417c075a3079b4571bbf2
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -75286,7 +75288,9 @@ files:
       failed reads, program inputs, call returns, queued and emitted requests, waits, pre-step guards
       and completion-record validation. Existing acceptance assertions are unchanged. Ticket 1255 adds
       value-size and memory-budget regressions for a catch handler rereading the comparison whose producer
-      was rejected, with a successful admission control for each limit.
+      was rejected, with a successful admission control for each limit. Round 2 adds regressions for stateful
+      producers advancing once, failed program callees emitting once, explicit fail-rule rereads, and
+      clearing cached failures after a set.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -75304,7 +75308,8 @@ files:
       failed reads, program inputs, call returns, queued and emitted requests, waits and completion-record
       validation. Existing acceptance assertions are unchanged. Ticket 1255 checks that recovery rereads
       retain value_size and memory_budget failures instead of silently taking a branch's else exit after
-      rejected producer admission.
+      rejected producer admission. Round 2 checks stateful counts across runs, single callee emits, explicit
+      failure replay and recovery after a set invalidates a cached failure.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -75334,7 +75339,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 59b74d9a7697e5ca292d58328339493834efc4e7c16f297ff1a515c20c92089f
+  reviewed_sha256: 1241360afdf3f5dae6f29632bf649eea71cce6f8f14067273b14dd6bd5c2e43d
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline

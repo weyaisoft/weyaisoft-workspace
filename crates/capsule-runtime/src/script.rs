@@ -57,6 +57,7 @@ impl ScriptRun {
 }
 
 /// Why a walk along the flow stopped before running out of edges: a return, or a coded error that ends the run.
+#[derive(Clone)]
 enum Stop {
     Return,
     Fail(String, String),
@@ -90,8 +91,9 @@ struct Frame {
     values: BTreeMap<PortKey, Runtime>,
     /// Validated host records which have not crossed the run's byte boundary or entered its public values.
     unread: BTreeMap<PortKey, Runtime>,
-    /// The values worked out so far, and those being worked out (a wire back to one of them is an error).
-    worked: BTreeSet<String>,
+    /// Cached evaluation results, including failures: rereads must not repeat state changes or emits.
+    worked: BTreeMap<String, Result<(), Stop>>,
+    /// Values being worked out (a wire back to one of them is an error).
     working: BTreeSet<String>,
     /// Sources of delayed stateful wires still needed for the next evaluation's snapshot.
     delayed: BTreeSet<String>,
@@ -115,7 +117,7 @@ impl Frame {
             .filter(|m| !sc.steps.contains(*m) && !image.capsules[*m].op.is_null() && image.capsules[*m].ports.iter().all(|p| p.input))
             .map(|m| (m.clone(), read_steps(image, script, m)))
             .collect();
-        Self { script: script.into(), path, interface, interface_bytes: BTreeMap::new(), values: BTreeMap::new(), unread: BTreeMap::new(), worked: BTreeSet::new(), working: BTreeSet::new(), delayed: BTreeSet::new(), budgets, outputs: BTreeMap::new(), output_bytes: BTreeMap::new(), entered: BTreeSet::new(), outputless }
+        Self { script: script.into(), path, interface, interface_bytes: BTreeMap::new(), values: BTreeMap::new(), unread: BTreeMap::new(), worked: BTreeMap::new(), working: BTreeSet::new(), delayed: BTreeSet::new(), budgets, outputs: BTreeMap::new(), output_bytes: BTreeMap::new(), entered: BTreeSet::new(), outputless }
     }
     fn effect(&self) -> Result<(), Stop> {
         for budget in &self.budgets {
@@ -557,8 +559,8 @@ impl Session<'_> {
     /// Works out a rule, cell, variable or use the steps read, as a program's node is worked out, until a set or
     /// script call, or a loop's next pass when it reads a step's outputs. A value a fail rule gives ends the run.
     fn work(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<(), Stop> {
-        if f.worked.contains(id) {
-            return Ok(());
+        if let Some(result) = f.worked.get(id) {
+            return result.clone();
         }
         let c = &self.image.capsules[id];
         if !f.working.insert(id.to_string()) {
@@ -572,26 +574,23 @@ impl Session<'_> {
             w.stats.nodes += 1;
             // Rules left for the flow's end can emit after its last wait.
             self.queue_clock(w.now);
-            if c.op["name"] == "use" {
+            let (outs,failure) = if c.op["name"] == "use" {
                 let (outs,owners) = self.call_step(f, id, &read, w)?;
                 self.byte_publish(&f.path,id,&outs,owners).map_err(|(code,reason)| Stop::Fail(code,reason))?;
-                Ok((outs,None))
+                (outs,None)
             } else {
-                Ok(self.node(id, &read, &f.interface, &mut f.interface_bytes, w.inputs, &f.path, &mut w.stack, &mut w.stats, &mut w.emits))
+                self.node(id, &read, &f.interface, &mut f.interface_bytes, w.inputs, &f.path, &mut w.stack, &mut w.stats, &mut w.emits)
+            };
+            f.values.extend(outs.into_iter().map(|(port, r)| ((id.to_string(), port), r)));
+            if self.chain_exhausted() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
+            match failure {
+                Some((code, reason)) => Err(Stop::Fail(code, reason)),
+                None => Ok(()),
             }
         })();
         f.working.remove(id);
-        let (outs,failure) = result?;
-        f.values.extend(outs.into_iter().map(|(port, r)| ((id.to_string(), port), r)));
-        if self.chain_exhausted() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
-        match failure {
-            Some((code, reason)) => Err(Stop::Fail(code, reason)),
-            None => {
-                // Recovery must retry a rejected producer, rather than read its cached error outputs.
-                f.worked.insert(id.to_string());
-                Ok(())
-            }
-        }
+        f.worked.insert(id.to_string(), result.clone());
+        result
     }
 
     /// Finish delayed sources after the reader has a value, without recursing around feedback wires. Keep the old
