@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 use std::ops::{Deref, DerefMut, Index};
-use crate::checkpoint::{Codec, Reader};
+use crate::checkpoint::{Codec, Reader, Sink};
 const EVENT_WAITS: &[&str] = &["wait", "debounce", "throttle"];
 const LIST_CALLS: &[&str] = &["map", "filter", "reduce", "group"];
 #[path = "types.rs"]
@@ -128,7 +128,7 @@ impl CheckCache {
             evolved: evolution::Cache::accepted(r), policy: access::Cache::accepted(r), acceptance: acceptance::Cache::accepted(r),
             confidentiality: confidentiality::Cache::accepted(r), summary, ..Self::default() }
     }
-    pub(crate) fn save(&self, revision: u64, out: &mut Vec<u8>) -> Result<(), String> {
+    pub(crate) fn save(&self, revision: u64, out: &mut dyn Sink) -> Result<(), String> {
         let world = &self.held.as_ref().filter(|(r,_)| *r == revision).ok_or("no checked world at this revision; run a full check")?.1;
         let typed = self.typed.saved(revision).ok_or("world has no accepted type state")?;
         let dependencies = &self.dependencies.as_ref().filter(|(r,_)| *r == revision).ok_or("world has no dependency state")?.1;
@@ -347,7 +347,7 @@ struct World {
     reads: std::cell::RefCell<BTreeSet<String>>,
 }
 impl Codec for World {
-    fn encode(&self, out: &mut Vec<u8>) {
+    fn encode(&self, out: &mut dyn Sink) {
         self.tables.encode(out); self.component_children.encode(out);
         self.values.encode(out); self.migrations.encode(out); self.changes.encode(out); self.traces.encode(out);
         self.themes.encode(out); self.revision.encode(out); self.text.encode(out);
@@ -2003,10 +2003,13 @@ pub fn check(
             }
             trial.tables.get_mut("capsule").unwrap().remove(id);
         }
+        settings(d, path, &sound, &w, &mut trial, &mut errors);
         trial.prepare_components();
         if !loading { trial.text.apply(d, &sound, path, &touched); }
         let mut resolve_profile = Some(crate::Profile::new("trial.resolve"));
+        // Setting entries change stored values, which the incremental shortcut never re-reads: check those in full.
         let mut incremental = ready && !cache.full && sound.len() == list(&d["put"]).len()
+            && list(&d["set"]).is_empty() && list(&d["reset"]).is_empty()
             && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty());
         let mut same_semantics = !loading && incremental && list(&d["delete"]).is_empty() && sound.iter().all(|(_, entry)| {
             let c = &entry["capsule"];
@@ -2142,6 +2145,84 @@ pub fn check(
         else { confidentiality_errors }
     } else {
         errors
+    }
+}
+/// A change set's stored setting values follow put's revision rule: replaces_revision names the stored revision (null
+/// for none) and the value's own revision is one more. The trial's value checks then name each set entry by its path.
+/// An entry for a capsule whose put failed its shape is unchecked, as that capsule never reaches the trial
+/// (validate.mjs's checkChangeSet).
+fn settings(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {
+    let refused: BTreeSet<&str> = list(&d["put"]).iter().enumerate()
+        .filter(|(i, _)| !sound.iter().any(|(j, _)| j == i))
+        .filter_map(|(_, entry)| entry["capsule"]["id"].as_str())
+        .collect();
+    // A person addresses only a personal value and a locale only a locale value; elsewhere they don't tell values apart.
+    let subject = |v: &Value, scope: &str, field: &str| if v["scope"] == scope { v[field].clone() } else { Value::Null };
+    let address = |v: &Value| json!([v["capsule"], v["setting"], v["scope"], subject(v, "personal", "person"),
+        subject(v, "locale", "locale")]).to_string();
+    let stored: BTreeMap<String, Value> = w.values.iter().map(|e| (address(&e.value), e.value["revision"].clone())).collect();
+    let mut addressed = BTreeSet::new();
+    let unchecked = |v: &Value, p: &str, errors: &mut Vec<Diagnostic>| {
+        let id = s(&v["capsule"]);
+        if refused.contains(id) {
+            issue(errors, "R_UNCHECKED", id, p, format!("unchecked: the put of capsule {id} was refused"),
+                "Correct that capsule's put; this entry is checked once it passes.");
+        }
+        refused.contains(id)
+    };
+    // Each address once per change set; its stored value leaves the trial, and a set entry's value takes its place.
+    let mut settle = |v: &Value, p: &str, trial: &mut World, errors: &mut Vec<Diagnostic>| {
+        let key = address(v);
+        if !addressed.insert(key.clone()) {
+            issue(errors, "R_DUPLICATE_SETTING", s(&v["capsule"]), p,
+                format!("setting value {}/{} occurs more than once in set/reset", s(&v["capsule"]), s(&v["setting"])),
+                "Set or reset each stored value once per change set.");
+        }
+        trial.values.retain(|e| address(&e.value) != key);
+        stored.get(&key).cloned().unwrap_or(Value::Null)
+    };
+    for (i, entry) in list(&d["set"]).iter().enumerate() {
+        let (v, p) = (&entry["value"], format!("{path}.set[{i}]"));
+        let (id, name) = (s(&v["capsule"]), format!("{}/{}", s(&v["capsule"]), s(&v["setting"])));
+        if unchecked(v, &p, errors) {
+            continue;
+        }
+        let current = settle(v, &p, trial, errors);
+        if !revision_equal(&entry["replaces_revision"], &current) {
+            issue(errors, "R_REPLACES_REVISION", id, &format!("{p}.replaces_revision"),
+                format!("setting value {name} replaces revision {}, current revision {current}", entry["replaces_revision"]),
+                "Use the stored value's revision, or null when that scope has no stored value.");
+        }
+        let next = integer(&entry["replaces_revision"]).unwrap_or(0.0) + 1.0;
+        if integer(&v["revision"]) != Some(next) {
+            issue(errors, "R_SETTING_REVISION", id, &format!("{p}.value.revision"),
+                format!("setting value {name} has revision {}, expected {next}", v["revision"]),
+                "Give a new value revision 1, and a replacement the replaced revision plus one.");
+        }
+        trial.values.push(Entry { value: v.clone(), path: format!("{p}.value") });
+    }
+    for (i, entry) in list(&d["reset"]).iter().enumerate() {
+        let p = format!("{path}.reset[{i}]");
+        let (id, scope) = (s(&entry["capsule"]), s(&entry["scope"]));
+        let name = format!("{id}/{}", s(&entry["setting"]));
+        let field = match scope { "personal" => Some("person"), "locale" => Some("locale"), _ => None };
+        if let Some(field) = field.filter(|field| s(&entry[*field]).is_empty()) {
+            issue(errors, "R_RESET_SUBJECT", id, &p, format!("a {scope} reset needs its {field}"),
+                "Name the person or locale whose stored value this resets.");
+            continue;
+        }
+        if unchecked(entry, &p, errors) {
+            continue;
+        }
+        let current = settle(entry, &p, trial, errors);
+        if current.is_null() {
+            issue(errors, "R_RESET_MISSING", id, &p, format!("setting value {name} has no stored value to reset"),
+                "Reset only a value that is stored.");
+        } else if !revision_equal(&entry["revision"], &current) {
+            issue(errors, "R_RESET_REVISION", id, &format!("{p}.revision"),
+                format!("setting value {name} resets revision {}, current revision {current}", entry["revision"]),
+                "Use the stored value's revision.");
+        }
     }
 }
 fn revision_equal(a: &Value, b: &Value) -> bool {

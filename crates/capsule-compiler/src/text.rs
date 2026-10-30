@@ -68,7 +68,7 @@ impl References {
     fn len(&self) -> usize { self.iter().count() }
 }
 impl crate::checkpoint::Codec for References {
-    fn encode(&self, out: &mut Vec<u8>) {
+    fn encode(&self, out: &mut dyn crate::checkpoint::Sink) {
         self.iter().count().encode(out);
         for reference in self.iter() { reference.encode(out); }
     }

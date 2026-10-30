@@ -1,28 +1,110 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0007 REQ-0011 REQ-0012 REQ-0014 REQ-0024 REQ-0025 ARC-0009 ARC-0014 IMP-0010 TST-0007
 //! Host-owned checked state. The checksum detects damaged storage; it is not authentication.
+//! The state is deflated as it is encoded and inflated as it is decoded, so neither side holds it raw in one buffer.
+use miniz_oxide::{deflate::core::{compress_to_output, create_comp_flags_from_zip_params, CompressorOxide, TDEFLFlush, TDEFLStatus},
+    inflate::stream::{inflate, InflateState}, DataFormat, MZFlush, MZStatus};
 use serde_json::Value;
 use std::{collections::{BTreeMap, BTreeSet, HashMap}, hash::Hash, sync::Arc};
 
+/// Format 2 is format 1's encoding behind a raw deflate stream; a format-1 state is refused, never misread.
+const FORMAT: &[u8; 9] = b"CAPSTATE\x02";
+/// Staged encoder output and inflated input, in bytes.
+const CHUNK: usize = 1 << 16;
+/// serde_json's own nesting limit, which every saved JSON value was parsed within.
+const DEPTH: usize = 128;
+
+/// Where encoded state goes: a deflate stream when saving, or a plain buffer.
+pub(crate) trait Sink {
+    fn put(&mut self, bytes: &[u8]);
+}
+impl Sink for Vec<u8> {
+    fn put(&mut self, bytes: &[u8]) { self.extend_from_slice(bytes); }
+}
+/// Deflates what it is given in CHUNK-sized steps onto the compressed output.
+struct Deflate { compressor: Box<CompressorOxide>, staged: Vec<u8>, out: Vec<u8> }
+impl Deflate {
+    fn new(out: Vec<u8>) -> Self {
+        Self { compressor: Box::new(CompressorOxide::new(create_comp_flags_from_zip_params(1, -15, 0))), staged: Vec::with_capacity(CHUNK), out }
+    }
+    fn compress(&mut self, flush: TDEFLFlush) {
+        let Self { compressor, staged, out } = self;
+        let (status, used) = compress_to_output(compressor, staged, flush, |bytes| { out.extend_from_slice(bytes); true });
+        assert!(used == staged.len() && matches!(status, TDEFLStatus::Okay | TDEFLStatus::Done), "deflate takes all of its input");
+        staged.clear();
+    }
+    fn finish(mut self) -> Vec<u8> { self.compress(TDEFLFlush::Finish); self.out }
+}
+impl Sink for Deflate {
+    fn put(&mut self, mut bytes: &[u8]) {
+        while !bytes.is_empty() {
+            let n = bytes.len().min(CHUNK - self.staged.len());
+            self.staged.extend_from_slice(&bytes[..n]);
+            bytes = &bytes[n..];
+            if self.staged.len() == CHUNK { self.compress(TDEFLFlush::None); }
+        }
+    }
+}
+
 pub(crate) trait Codec: Sized {
-    fn encode(&self, out: &mut Vec<u8>);
+    fn encode(&self, out: &mut dyn Sink);
     fn decode(input: &mut Reader<'_>) -> Result<Self, String>;
 }
-pub(crate) struct Reader<'a>(pub(crate) &'a [u8]);
+/// Inflates a saved state's deflate stream as its values are decoded.
+pub(crate) struct Reader<'a> { input: &'a [u8], state: Box<InflateState>, buffer: Vec<u8>, at: usize, filled: usize, ended: bool }
 impl<'a> Reader<'a> {
-    pub(crate) fn take(&mut self, count: usize) -> Result<&'a [u8], String> {
-        if count > self.0.len() { return Err("truncated checked state".into()); }
-        let (head, tail) = self.0.split_at(count); self.0 = tail; Ok(head)
+    fn new(input: &'a [u8]) -> Self {
+        Self { input, state: InflateState::new_boxed(DataFormat::Raw), buffer: vec![0; CHUNK], at: 0, filled: 0, ended: false }
     }
-    fn count(&mut self) -> Result<usize, String> {
-        let count = usize::decode(self)?;
-        if count > self.0.len() { return Err("invalid checked-state length".into()); }
-        Ok(count)
+    /// Makes inflated bytes available; false at the stream's end.
+    fn more(&mut self) -> Result<bool, String> {
+        while self.at == self.filled {
+            if self.ended { return Ok(false); }
+            let result = inflate(&mut self.state, self.input, &mut self.buffer, MZFlush::None);
+            self.input = &self.input[result.bytes_consumed..];
+            (self.at, self.filled) = (0, result.bytes_written);
+            match result.status {
+                Ok(MZStatus::StreamEnd) => self.ended = true,
+                Ok(_) if result.bytes_consumed + result.bytes_written > 0 => {}
+                Ok(_) | Err(miniz_oxide::MZError::Buf) => return Err("truncated checked state".into()),
+                Err(_) => return Err("invalid compressed checked state".into()),
+            }
+        }
+        Ok(true)
+    }
+    fn fill(&mut self, out: &mut [u8]) -> Result<(), String> {
+        let mut done = 0;
+        while done < out.len() {
+            if !self.more()? { return Err("truncated checked state".into()); }
+            let n = (out.len() - done).min(self.filled - self.at);
+            out[done..done + n].copy_from_slice(&self.buffer[self.at..self.at + n]);
+            (done, self.at) = (done + n, self.at + n);
+        }
+        Ok(())
+    }
+    /// A run of bytes, grown as it arrives rather than sized by an untrusted count.
+    pub(crate) fn take(&mut self, count: usize) -> Result<Vec<u8>, String> {
+        let mut bytes = Vec::with_capacity(count.min(CHUNK));
+        while bytes.len() < count {
+            if !self.more()? { return Err("truncated checked state".into()); }
+            let n = (count - bytes.len()).min(self.filled - self.at);
+            bytes.extend_from_slice(&self.buffer[self.at..self.at + n]);
+            self.at += n;
+        }
+        Ok(bytes)
+    }
+    fn byte(&mut self) -> Result<u8, String> { let mut b = [0]; self.fill(&mut b)?; Ok(b[0]) }
+    fn count(&mut self) -> Result<usize, String> { usize::decode(self) }
+    /// The stream must end exactly where the state does, with nothing after it.
+    fn finish(mut self) -> Result<(), String> {
+        if self.more()? { return Err("trailing checked-state bytes".into()); }
+        if !self.input.is_empty() { return Err("trailing checked-state bytes".into()); }
+        Ok(())
     }
 }
 macro_rules! checkpoint_struct {
     ($name:ident { $($field:ident),* $(,)? }) => {
         impl crate::checkpoint::Codec for $name {
-            fn encode(&self, out: &mut Vec<u8>) { $(crate::checkpoint::Codec::encode(&self.$field, out);)* }
+            fn encode(&self, out: &mut dyn crate::checkpoint::Sink) { $(crate::checkpoint::Codec::encode(&self.$field, out);)* }
             fn decode(input: &mut crate::checkpoint::Reader<'_>) -> Result<Self, String> {
                 Ok(Self { $($field: crate::checkpoint::Codec::decode(input)?,)* })
             }
@@ -32,30 +114,31 @@ macro_rules! checkpoint_struct {
 macro_rules! checkpoint_tuple {
     ($name:ident) => {
         impl crate::checkpoint::Codec for $name {
-            fn encode(&self, out: &mut Vec<u8>) { crate::checkpoint::Codec::encode(&self.0, out); }
+            fn encode(&self, out: &mut dyn crate::checkpoint::Sink) { crate::checkpoint::Codec::encode(&self.0, out); }
             fn decode(input: &mut crate::checkpoint::Reader<'_>) -> Result<Self, String> { Ok(Self(crate::checkpoint::Codec::decode(input)?)) }
         }
     };
 }
 macro_rules! integer_codec {
     ($($ty:ty),*) => { $(impl Codec for $ty {
-        fn encode(&self, out: &mut Vec<u8>) { out.extend_from_slice(&(*self as u64).to_le_bytes()); }
+        fn encode(&self, out: &mut dyn Sink) { out.put(&(*self as u64).to_le_bytes()); }
         fn decode(input: &mut Reader<'_>) -> Result<Self, String> {
-            Self::try_from(u64::from_le_bytes(input.take(8)?.try_into().unwrap())).map_err(|_| "checked-state integer overflow".into())
+            let mut bytes = [0; 8]; input.fill(&mut bytes)?;
+            Self::try_from(u64::from_le_bytes(bytes)).map_err(|_| "checked-state integer overflow".into())
         }
     })* };
 }
 integer_codec!(u64, u32, usize);
 impl Codec for bool {
-    fn encode(&self, out: &mut Vec<u8>) { out.push(u8::from(*self)); }
-    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { match input.take(1)?[0] { 0 => Ok(false), 1 => Ok(true), _ => Err("invalid checked-state flag".into()) } }
+    fn encode(&self, out: &mut dyn Sink) { out.put(&[u8::from(*self)]); }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { match input.byte()? { 0 => Ok(false), 1 => Ok(true), _ => Err("invalid checked-state flag".into()) } }
 }
 impl Codec for String {
-    fn encode(&self, out: &mut Vec<u8>) { self.len().encode(out); out.extend_from_slice(self.as_bytes()); }
-    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { let n = input.count()?; String::from_utf8(input.take(n)?.to_vec()).map_err(|_| "invalid checked-state UTF-8".into()) }
+    fn encode(&self, out: &mut dyn Sink) { self.len().encode(out); out.put(self.as_bytes()); }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { let n = input.count()?; String::from_utf8(input.take(n)?).map_err(|_| "invalid checked-state UTF-8".into()) }
 }
 impl Codec for &'static str {
-    fn encode(&self, out: &mut Vec<u8>) { self.to_string().encode(out); }
+    fn encode(&self, out: &mut dyn Sink) { self.to_string().encode(out); }
     fn decode(input: &mut Reader<'_>) -> Result<Self, String> {
         // Only table and confidentiality node tags are archived. Never leak an
         // arbitrary restored string to manufacture a static lifetime.
@@ -70,49 +153,74 @@ impl Codec for &'static str {
         })
     }
 }
+/// A JSON value as a tagged tree, so a large document streams through without a serialised copy of its own size.
 impl Codec for Value {
-    fn encode(&self, out: &mut Vec<u8>) {
-        let start = out.len(); 0usize.encode(out);
-        serde_json::to_writer(&mut *out, self).expect("JSON value serialises");
-        let size = (out.len() - start - 8) as u64;
-        out[start..start + 8].copy_from_slice(&size.to_le_bytes());
+    fn encode(&self, out: &mut dyn Sink) {
+        match self {
+            Value::Null => out.put(&[0]),
+            Value::Bool(b) => out.put(&[1 + u8::from(*b)]),
+            Value::Number(n) => { out.put(&[3]); n.to_string().encode(out); }
+            Value::String(s) => { out.put(&[4]); s.encode(out); }
+            Value::Array(items) => { out.put(&[5]); items.encode(out); }
+            Value::Object(map) => { out.put(&[6]); map.len().encode(out); for (k, v) in map { k.encode(out); v.encode(out); } }
+        }
     }
-    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { let n = input.count()?; serde_json::from_slice(input.take(n)?).map_err(|e| format!("invalid checked-state JSON: {e}")) }
+    fn decode(input: &mut Reader<'_>) -> Result<Self, String> { json(input, 0) }
+}
+fn json(input: &mut Reader<'_>, depth: usize) -> Result<Value, String> {
+    let tag = input.byte()?;
+    if tag >= 5 && depth == DEPTH { return Err("checked-state JSON nests too deeply".into()); }
+    Ok(match tag {
+        0 => Value::Null,
+        1 | 2 => Value::Bool(tag == 2),
+        3 => Value::Number(String::decode(input)?.parse().map_err(|_| "invalid checked-state JSON number")?),
+        4 => Value::String(String::decode(input)?),
+        5 => { let n = input.count()?; Value::Array((0..n).map(|_| json(input, depth + 1)).collect::<Result<_, _>>()?) }
+        6 => {
+            let (n, mut map) = (input.count()?, serde_json::Map::new());
+            for _ in 0..n {
+                let key = String::decode(input)?;
+                if map.insert(key, json(input, depth + 1)?).is_some() { return Err("duplicate checked-state JSON key".into()); }
+            }
+            Value::Object(map)
+        }
+        _ => return Err("invalid checked-state JSON tag".into()),
+    })
 }
 impl<T: Codec> Codec for Vec<T> {
-    fn encode(&self, out: &mut Vec<u8>) { self.len().encode(out); for v in self { v.encode(out); } }
+    fn encode(&self, out: &mut dyn Sink) { self.len().encode(out); for v in self { v.encode(out); } }
     fn decode(input: &mut Reader<'_>) -> Result<Self, String> { let n = input.count()?; (0..n).map(|_| T::decode(input)).collect() }
 }
 impl<T: Codec> Codec for Option<T> {
-    fn encode(&self, out: &mut Vec<u8>) { self.is_some().encode(out); if let Some(v) = self { v.encode(out); } }
+    fn encode(&self, out: &mut dyn Sink) { self.is_some().encode(out); if let Some(v) = self { v.encode(out); } }
     fn decode(input: &mut Reader<'_>) -> Result<Self, String> { if bool::decode(input)? { Ok(Some(T::decode(input)?)) } else { Ok(None) } }
 }
 impl<T: Codec> Codec for Arc<T> {
-    fn encode(&self, out: &mut Vec<u8>) { (**self).encode(out); }
+    fn encode(&self, out: &mut dyn Sink) { (**self).encode(out); }
     fn decode(input: &mut Reader<'_>) -> Result<Self, String> { Ok(Arc::new(T::decode(input)?)) }
 }
 impl<T: Codec + Ord> Codec for BTreeSet<T> {
-    fn encode(&self, out: &mut Vec<u8>) { self.len().encode(out); for v in self { v.encode(out); } }
+    fn encode(&self, out: &mut dyn Sink) { self.len().encode(out); for v in self { v.encode(out); } }
     fn decode(input: &mut Reader<'_>) -> Result<Self, String> { Ok(Vec::<T>::decode(input)?.into_iter().collect()) }
 }
 impl<K: Codec + Ord, V: Codec> Codec for BTreeMap<K, V> {
-    fn encode(&self, out: &mut Vec<u8>) { self.len().encode(out); for (k,v) in self { k.encode(out); v.encode(out); } }
+    fn encode(&self, out: &mut dyn Sink) { self.len().encode(out); for (k,v) in self { k.encode(out); v.encode(out); } }
     fn decode(input: &mut Reader<'_>) -> Result<Self, String> { let n = input.count()?; (0..n).map(|_| Ok((K::decode(input)?, V::decode(input)?))).collect() }
 }
 impl<K: Codec + Ord + Eq + Hash, V: Codec> Codec for HashMap<K, V> {
-    fn encode(&self, out: &mut Vec<u8>) { let ordered: BTreeMap<_,_> = self.iter().collect(); ordered.len().encode(out); for (k,v) in ordered { k.encode(out); v.encode(out); } }
+    fn encode(&self, out: &mut dyn Sink) { let ordered: BTreeMap<_,_> = self.iter().collect(); ordered.len().encode(out); for (k,v) in ordered { k.encode(out); v.encode(out); } }
     fn decode(input: &mut Reader<'_>) -> Result<Self, String> { Ok(BTreeMap::<K,V>::decode(input)?.into_iter().collect()) }
 }
 impl<A: Codec, B: Codec> Codec for (A, B) {
-    fn encode(&self, out: &mut Vec<u8>) { self.0.encode(out); self.1.encode(out); }
+    fn encode(&self, out: &mut dyn Sink) { self.0.encode(out); self.1.encode(out); }
     fn decode(input: &mut Reader<'_>) -> Result<Self, String> { Ok((A::decode(input)?, B::decode(input)?)) }
 }
 impl<A: Codec, B: Codec, C: Codec> Codec for (A, B, C) {
-    fn encode(&self, out: &mut Vec<u8>) { self.0.encode(out); self.1.encode(out); self.2.encode(out); }
+    fn encode(&self, out: &mut dyn Sink) { self.0.encode(out); self.1.encode(out); self.2.encode(out); }
     fn decode(input: &mut Reader<'_>) -> Result<Self, String> { Ok((A::decode(input)?, B::decode(input)?, C::decode(input)?)) }
 }
 impl Codec for crate::Diagnostic {
-    fn encode(&self, _: &mut Vec<u8>) { unreachable!("only accepted checked state is saved"); }
+    fn encode(&self, _: &mut dyn Sink) { unreachable!("only accepted checked state is saved"); }
     fn decode(_: &mut Reader<'_>) -> Result<Self, String> { Err("checked state contains refusals".into()) }
 }
 
@@ -310,10 +418,15 @@ impl crate::Session {
     pub fn save_state(&self, revision: u64) -> Result<Vec<u8>, String> {
         check_document_names(self.documents.iter().map(|(name, _)| name.as_str())).map_err(|e| e.json().to_string())?;
         if !self.errors.is_empty() { return Err("baseline has parse/schema refusals; run a full check".into()); }
-        let mut out = b"CAPSTATE\x01".to_vec();
+        self.write_state(revision)
+    }
+    /// The format tag, the binding and state through one deflate stream as they are encoded, then the SHA-256 of both.
+    fn write_state(&self, revision: u64) -> Result<Vec<u8>, String> {
+        let mut out = Deflate::new(FORMAT.to_vec());
         self.state_binding(revision).encode(&mut out);
         self.schema_index.encode(&mut out); self.schemas.encode(&mut out); self.documents.encode(&mut out);
         self.checks_cache.save(revision, &mut out)?;
+        let mut out = out.finish();
         let digest = crate::canonical::sha256(&out); out.extend_from_slice(digest.as_bytes());
         Ok(out)
     }
@@ -323,8 +436,10 @@ impl crate::Session {
         if expected.compiler != compiler() { return Err("compiler version changed; run a full check".into()); }
         let end = bytes.len().checked_sub(64).ok_or("truncated checked state")?;
         if crate::canonical::sha256(&bytes[..end]).as_bytes() != &bytes[end..] { return Err("checked-state checksum differs; run a full check".into()); }
-        let mut input = Reader(&bytes[..end]);
-        if input.take(9)? != b"CAPSTATE\x01" { return Err("unsupported checked-state format".into()); }
+        if end < FORMAT.len() { return Err("truncated checked state".into()); }
+        let (format, stream) = bytes[..end].split_at(FORMAT.len());
+        if format != FORMAT { return Err("unsupported checked-state format (an older or foreign state); run a full check".into()); }
+        let mut input = Reader::new(stream);
         let binding = StateBinding::decode(&mut input)?;
         for (name, matches) in [("world revision", binding.world_revision == expected.world_revision),
             ("schema set", binding.schemas == expected.schemas), ("catalogues", binding.catalogues == expected.catalogues),
@@ -335,7 +450,7 @@ impl crate::Session {
         let documents: Vec<(String, Value)> = Codec::decode(&mut input)?;
         check_document_names(documents.iter().map(|(name, _)| name.as_str())).map_err(|e| e.json().to_string())?;
         let checks_cache = crate::resolve::CheckCache::restore(&mut input, binding.world_revision)?;
-        if !input.0.is_empty() { return Err("trailing checked-state bytes".into()); }
+        input.finish()?;
         let mut session = Self { schemas, documents, errors: vec![], checks_cache, owner: Arc::new(()), schema_index };
         if session.state_binding(binding.world_revision) != binding { return Err("saved environment does not match its binding".into()); }
         session.checks_cache.index_sources(&session.documents);
@@ -454,6 +569,49 @@ impl crate::Session {
 mod tests {
     use super::*;
     use crate::{Options, Session};
+    /// Ticket 1142, done 1: a checksum-valid raw-v1 state must get a format refusal, never be decoded as deflate.
+    /// Expected red before implementation: the current reader successfully restores this legacy state.
+    #[test]
+    fn legacy_raw_checkpoint_is_refused_with_a_format_message() {
+        let mut session = Session::new(&Options::default());
+        assert!(session.check_documents(&[], 0).accepted());
+        let binding = session.state_binding(0);
+        let mut legacy = b"CAPSTATE\x01".to_vec();
+        binding.encode(&mut legacy);
+        session.schema_index.encode(&mut legacy);
+        session.schemas.encode(&mut legacy);
+        session.documents.encode(&mut legacy);
+        session.checks_cache.save(0, &mut legacy).unwrap();
+        let digest = crate::canonical::sha256(&legacy);
+        legacy.extend_from_slice(digest.as_bytes());
+        let error = Session::restore_state(&legacy, &binding).err()
+            .expect("raw-v1 checked state was accepted; bump the format before adding compression");
+        assert!(error.contains("format"), "legacy state needs a clear format refusal: {error}");
+    }
+
+    /// Ticket 1142: repair the outer checksum so malformed/truncated streams and trailing data reach the decoder.
+    /// This safety edge already passes for raw v1 and must keep passing after the codec changes.
+    #[test]
+    fn checksum_valid_malformed_streams_are_refused_without_panicking() {
+        let mut session = Session::new(&Options::default());
+        assert!(session.check_documents(&[], 0).accepted());
+        let binding = session.state_binding(0);
+        let bytes = session.save_state(0).unwrap();
+        for case in ["invalid", "truncated", "trailing"] {
+            let mut damaged = bytes[..bytes.len() - 64].to_vec();
+            match case {
+                "invalid" => damaged[9..].fill(0xff),
+                "truncated" => { damaged.pop(); },
+                _ => damaged.extend_from_slice(b"unexpected trailing state"),
+            }
+            let digest = crate::canonical::sha256(&damaged);
+            damaged.extend_from_slice(digest.as_bytes());
+            let result = std::panic::catch_unwind(|| Session::restore_state(&damaged, &binding));
+            assert!(result.is_ok(), "{case} checkpoint panicked instead of refusing");
+            assert!(result.unwrap().is_err(), "{case} checkpoint was accepted with a valid outer checksum");
+        }
+    }
+
     #[test]
     fn duplicate_document_names_in_checked_state_are_refused() {
         let mut session = Session::new(&Options::default());
@@ -464,13 +622,9 @@ mod tests {
         session.documents[first].0 = "duplicate-package.json".into();
         session.documents[second].0 = session.documents[first].0.clone();
         assert!(session.save_state(0).unwrap_err().contains("R_DOCUMENT_NAME"));
-        // Forge a checksum-valid old state to exercise restore independently of save's guard.
+        // Forge a checksum-valid state past save's guard to exercise restore's own.
         let binding = session.state_binding(0);
-        let mut bytes = b"CAPSTATE\x01".to_vec();
-        binding.encode(&mut bytes); session.schema_index.encode(&mut bytes);
-        session.schemas.encode(&mut bytes); session.documents.encode(&mut bytes);
-        session.checks_cache.save(0, &mut bytes).unwrap();
-        let digest = crate::canonical::sha256(&bytes); bytes.extend_from_slice(digest.as_bytes());
+        let bytes = session.write_state(0).unwrap();
         let error = Session::restore_state(&bytes, &binding).err().expect("duplicate saved names accepted");
         assert!(error.contains("R_DOCUMENT_NAME") && error.contains("duplicate-package.json"), "{error}");
         assert!(error.contains(&format!("positions {first} and {second}")), "{error}");

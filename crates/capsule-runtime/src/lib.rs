@@ -31,12 +31,22 @@
 //! runs no handler: it hands its action back to the host in the run's result, at most max_effects of them. The run
 //! counts its steps against logic.step_budget and reads its recorded clock (the run's start, `Inputs::at`, and one
 //! reading per step, `Inputs::clock`) against logic.time_budget_ms; overrunning either ends it with that code.
+//! Waits consume recorded events; effects can consume recorded host completions. Their deadlines and script-call
+//! deadlines use the same recorded clock, and fail with timeout through ordinary catch and finally paths.
+//! After an uncaught failure and every finally path, effects with recorded successful completions are compensated
+//! in reverse completion order. Undo requests name their original step in Effect::compensation_of. The terminal
+//! failure is preserved; ScriptRun::compensation_failures lists failed undos in attempt order, while remaining
+//! undos are still attempted within the run's budgets. Caught failures and successful runs do not compensate.
 //! [`Session::run_with_arrivals`] and [`Session::evaluate_with_arrivals`] admit recorded arrivals at execution
 //! checkpoints and run the surviving queue FIFO. Matching emits of a running script use the same queue;
 //! overflow reports queue_full for the trigger dropped or refused, including when nothing may wait.
-//! Left for later stages: compensation, waits, union and
+//! Causally started runs share logic.chain_length and logic.chain_steps. Exhaustion reports chain_budget and
+//! discards that chain's waiting requests; independent triggers start fresh chains. Shared writes notify matching
+//! change and state.changed triggers after a successful commit. Emitted requests retain the active inputs, with
+//! their event payload and recorded emission time replacing the trigger payload and clock readings.
+//! Left for later stages: union and
 //! ranges branches and package effect actions (each ends the run with refused); snapshots taken at a
-//! run's start, causal chains, the store write of shared variables, memory and value-size budgets, a program's
+//! run's start, the store write of shared variables, memory and value-size budgets, a program's
 //! max_effects and traces; waking a program when a timer or cycle comes due, which is the run queue's; and zone rules
 //! beyond UTC and fixed Etc/GMT offsets, which the image doesn't pin yet.
 mod digest;
@@ -433,6 +443,8 @@ pub enum Input {
 pub struct Inputs {
     at: Option<i64>,
     clock: Vec<i64>,
+    events: Vec<(String, i64, Json)>,
+    completions: Vec<(String, i64, Json)>,
     ports: BTreeMap<PortKey, Input>,
     state: BTreeMap<PortKey, Json>,
     stored: BTreeMap<(String, String, String), Json>,
@@ -451,6 +463,18 @@ impl Inputs {
     /// budget overruns in the same place. Without them every step reads the start.
     pub fn clock(mut self, readings: impl IntoIterator<Item = i64>) -> Self {
         self.clock = readings.into_iter().collect();
+        self
+    }
+    /// A recorded event, with its absolute timestamp and an object of catalogued payload ports. Events are
+    /// ordered by timestamp; each event can satisfy at most one wait in a run.
+    pub fn recorded_event(mut self, event: &str, at: i64, payload: Json) -> Self {
+        self.events.push((event.into(), at, payload));
+        self
+    }
+    /// A host effect completion, with its absolute timestamp and an object of action output ports. Repeated
+    /// executions of a step consume separate completions, in timestamp order.
+    pub fn effect_completed(mut self, step: &str, at: i64, outputs: Json) -> Self {
+        self.completions.push((step.into(), at, outputs));
         self
     }
     /// A value for a bound port, an input op's out, a variable's value or a program's interface input.
@@ -520,6 +544,16 @@ fn recorded_time(inputs: &Inputs) -> Result<(), Refusal> {
             return Err(Refusal::new("R_TIME", format!("recorded time {t} is before the one recorded before it")));
         }
         last = Some(*t);
+    }
+    for records in [&inputs.events, &inputs.completions] {
+        let mut last = inputs.at.ok_or_else(|| Refusal::new("R_TIME", "timed host inputs need the run's start time (at)"));
+        for (_, at, _) in records {
+            let previous = last?;
+            if *at < previous || !matches!(admit(&json!({"kind":"timestamp"}), &Input::Json(json!(at))), Runtime::Known(_)) {
+                return Err(Refusal::new("R_TIME", "timed host inputs must be ordered timestamps at or after the run's start"));
+            }
+            last = Ok(*at);
+        }
     }
     Ok(())
 }
@@ -704,6 +738,10 @@ impl<'a> Session<'a> {
         let image = self.image;
         let p = &image.programs[program];
         let mut run = Run::default();
+        if self.chain_exhausted() {
+            run.failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
+            return run;
+        }
         // A stateful destination reads every wired source from the previous evaluation, whether or not the source has
         // run yet in this one: the compiler drops those wires from the order and breaks ties by capsule id, so reading
         // this evaluation's value when there is one would make results depend on ids. Its state then changes only with
@@ -718,6 +756,10 @@ impl<'a> Session<'a> {
             }
         };
         for id in &p.order {
+            if !self.chain_step() {
+                run.failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
+                break;
+            }
             let c = &image.capsules[id];
             let mut ins = Ins::new();
             for port in c.ports.iter().filter(|p| p.input) {
@@ -735,7 +777,10 @@ impl<'a> Session<'a> {
             }
             stats.nodes += 1;
             self.queue_time(false, inputs, stats.nodes - 1);
-            let (outs, failure) = self.node(id, &ins, interface, inputs, path, stack, stats, &mut run.emits);
+            let (outs, mut failure) = self.node(id, &ins, interface, inputs, path, stack, stats, &mut run.emits);
+            if self.chain_exhausted() {
+                failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
+            }
             run.ports.extend(outs.into_iter().map(|(port, r)| ((id.clone(), port), r)));
             self.queue_checkpoint(false, stats.nodes);
             if failure.is_some() {
