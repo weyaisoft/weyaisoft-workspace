@@ -1,0 +1,118 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "scriptchecks.invalid_uncatalogued-event",
+  "made_by": {
+    "kind": "agent",
+    "id": "builder"
+  },
+  "intent": "Refuse a test capsule recording that a run cannot replay.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "put": [
+    {
+      "capsule": {
+        "schema": "capsuleer/capsule@1",
+        "id": "scriptchecks.case_2",
+        "type": {
+          "id": "test",
+          "version": 1
+        },
+      "revision": 2,
+        "owner": {
+          "kind": "package",
+          "id": "scriptchecks"
+        },
+        "origin": {
+          "made_by": {
+            "kind": "package",
+            "id": "scriptchecks"
+          },
+          "created_ms": 1793059200000
+        },
+        "text": {
+          "title_key": "capsule.scriptchecks.case_2.title",
+          "intent": "Pins a test snapshot for errorcases.s.",
+          "description": "Declares fixed bindings, a trigger and an expected exit or error with every reachable effect stubbed. The schema checker does not execute this test."
+        },
+        "test": {
+          "target": {
+            "capsule": "errorcases.s",
+            "revision": 1
+          },
+          "mode": "isolated",
+          "recording": {
+            "at": 1793059200000,
+            "clock": [
+              1793059200000,
+              1793059200001,
+              1793059200002,
+              1793059200003
+            ],
+            "events": [
+              {
+                "event": "gesture.tap",
+                "at": 1793059200003,
+                "payload": {
+                  "capsule": "errorcases.s"
+                }
+              }
+            ]
+          },
+          "inputs": {},
+          "bindings": [
+            {
+              "capsule": "errorcases.s.branch",
+              "port": "when",
+              "value": false
+            },
+            {
+              "capsule": "errorcases.s.undo",
+              "port": "capsule",
+              "value": "rooms.main"
+            },
+            {
+              "capsule": "errorcases.s.work",
+              "port": "capsule",
+              "value": "rooms.main"
+            }
+          ],
+          "triggers": [
+            {
+              "capsule": "errorcases.s.go",
+              "payload": {}
+            }
+          ],
+          "expect": {
+            "exits": [
+              {
+                "capsule": "errorcases.s.cleanup",
+                "exit": null
+              }
+            ]
+          },
+          "effects": {
+            "mode": "stub",
+            "responses": [
+              {
+                "capsule": "errorcases.s.undo",
+                "outputs": {},
+                "exit": "next",
+                "error_code": null
+              },
+              {
+                "capsule": "errorcases.s.work",
+                "at": 1793059200001,
+                "outputs": {},
+                "exit": "next",
+                "error_code": null
+              }
+            ]
+          }
+        }
+      },
+      "replaces_revision": 1
+    }
+  ],
+  "delete": [],
+  "text": {}
+}

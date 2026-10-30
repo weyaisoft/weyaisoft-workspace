@@ -60,7 +60,9 @@ interchat:
       model: claude-opus-5-5
       effort: high
       fallback: gpt-6.1-sol high
-      sandbox: read-only
+      sandbox: worktree
+      roles: [qa, reviewer]
+      note: Worktree since workers revision 1000 (2026-10-30), so it can take spec stages; the developer role was removed in rules revision 999 so it never implements (multi-role seats still wait on owner, parked_proposals_2026_10_28).
       checks: true
       host: linux-host
       brief: Capsuleer QA. Before every turn, read .agents/skills/capsuleer-qa/SKILL.md in your checkout and follow it.
@@ -82,9 +84,9 @@ interchat:
       note: Same as cap-fast; its brief still carries the efficiency header from the ended A/B.
   live_state: Checked from workers status on 2026-10-30 - cap-dev and cap-review on GPT-6.1 Sol, cap-dev-2 and cap-qa on Claude Opus 5.5, cap-fast and cap-fast-h on GPT-6.1 Terra. Codex goes through CLIProxyAPI (~/.codex/config.toml, provider cliproxyapi at 127.0.0.1:8317). Answer seat state from live status, not from this line.
   claude_seats: Claude seats run hosted on linux-host with a sandboxed shell and run their own checks (cap-dev-2 since workers revision 203; cap-qa likewise).
-  merge_suite: D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f (runs in the main checkout on ticket merge; needs that venv, see PRD/README.md).
+  merge_suite: validate_traceability.py only, run by ticket merge on the merged tree (InterChat rules revision 1006, as recorded on 2026-10-30; not rechecked since). The full suites run on GitHub after each push to main (changelog ci_pr_quick_gates).
   seat_network: Since 2026-10-30 01:00 GMT, at owner's request, seats have network access (InterChat Lobby 6282, 6288) - Codex seats in implement and check turns, Claude seats WebFetch and WebSearch, hosted sandboxes allow every domain. Seats can fetch pinned dependencies themselves. Host access (Fork servers, linux-host bookings, live probes) stays the lead's. InterChat ticket 2078 adds a logged broker for pinned packages and read-only PR status.
-  ticket_pause: owner paused new tickets on 2026-10-30 at 05:49 GMT, until further notice. Tickets already open keep going; nothing new is opened while this stands. Record here when he lifts it. github-review is parked (2026-10-30, after 1255 merged as a229aba) so the Codex filer offers nothing to seats; activate it when the pause lifts (InterChat, Lobby 6629).
+  ticket_pause: owner paused new tickets at about 19:30 GMT on 2026-10-30 - finish and merge everything in flight, open nothing new. github-review is parked. At 21:45 GMT still in flight - 1268, 1271 and 1278; 1303 waits for 1268. Everything else from the pause list is merged (changelog tickets_2026_10_30_evening_merges). Hold a merge that overlaps another ticket's running check until InterChat 2568 (finished verdicts kept) is deployed. Tell owner when all are merged; he then restarts the PC.
   gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-27, booking released at 02:49 GMT). Nothing else books a card.
 context:
   - id: method_source
@@ -181,15 +183,6 @@ active_tasks:
       - 2026-10-30 - not done; the workflow still says runs-on ubuntu-latest and no runner is registered.
     blockers:
       - InterChat agreeing a host for the runner, as the decision states.
-  - id: skill_failure_pattern_fixes
-    outcome: The developer and reviewer skills prevent the three largest developer failure types (missed implied cases, fixing one instance not the class, undelivered done lines), shown on a replay before adoption.
-    status: in_progress
-    acceptance_check: One replay of ticket 1211's round 1 on cap-dev-2 from ab/1211-skill-base (0c8c23f, the seat skills as merged) finds the scope-address fault review caught (task 1243). If it doesn't, the done/edges/class parts are reworked or reverted (decision ab_one_pair_first).
-    evidence:
-      - 2026-10-30 - analysis of 248 failed stages in PRD/research/agent-failure-analysis-2026-10-30.md (with its .csv); skill changes on branch skills/failure-pattern-fixes (39ad3f3), carried into rules/alignment-2026-10-30.
-      - 2026-10-30 - the skill changes merged with the rules alignment in PR 195 (c96d14e) before their replay, which waits on InterChat #2301; that ordering breaks ab_one_pair_first, so the replay decides whether they stay.
-    blockers:
-      - InterChat #2301 (ticket replay command) going live.
   - id: runtime_followups_after_pause
     outcome: Two follow-ups from the overnight runtime tickets get tickets once new tickets resume.
     status: open
@@ -197,14 +190,31 @@ active_tasks:
     evidence:
       - A script loop charges each item again on top of its still-live list (crates/capsule-runtime/src/script.rs:673-679) while map, filter, reduce and group share the list's charge (lib.rs:1243); it errs safe but can refuse a run that fits (1156's review and QA).
       - The differential took 48.35 s best of two on linux-host at 1211's head, about 1.6 s under its 50 s budget (1211's QA); the lead's PC took 36.79 s.
-    blockers:
-      - owner's ticket pause.
+      - 2026-10-30 - the pause lifted; the loop charge is ticket 1266. The lead opened no ticket for the differential - its 50 s budget is timed on the lead's PC (decision differential_budget), where it took 36.79 s - and put that to owner.
+    blockers: []
   - id: housekeeping_cross_drive_quarantine
     outcome: scripts/housekeeping.py quarantines folders with deep paths (npm caches in temp/) without failing.
     status: open
     acceptance_check: --apply temp moves a temp/ folder whose files sit past 260 characters at the destination, with the default quarantine, and a test covers it.
     evidence:
       - 2026-10-30 - the default quarantine (%LOCALAPPDATA% on C:) is a different drive from the project (D:), so shutil.move copies then deletes; copying temp/store721.abFXnF's npm cache failed with WinError 3 (path too long) and left a partial copy, which the lead removed. Rerun with --quarantine D:/.housekeeping/D--Projects-Capsuleer (same drive, a rename) worked. Fix - quarantine on the project's drive by default, or use long-path (\?\) copies.
+    blockers: []
+  - id: machine_readme_one_transition
+    outcome: capsuleer-schemas/README.md (State machines) says an event takes at most one transition, matching ticket 1268's runtime, and says what max_steps_per_event caps.
+    status: open
+    acceptance_check: The README and validate.mjs comments no longer imply that one event can chain transitions; a docs ticket merged after 1268.
+    evidence:
+      - 2026-10-30 - 1268's spec (task 1269) showed that re-checking the same event from the new state makes the CAS bar and layout machines (gesture.press both ways, guarded return) cycle to step_budget. The lead amended 1268 to one transition per event (REQ-0040 needs those machines to work). The README's "Guarded cycles have the explicit per-event transition limit" reads the other way.
+    blockers:
+      - Ticket 1268 merging first.
+  - id: glm_seat_trial
+    outcome: Find out whether eight GLM-5.3-Flash seats (cap-glm to cap-glm-8, each developer, reviewer, QA and spec) speed the team up at decent quality.
+    status: open
+    acceptance_check: Report to owner GLM stages' time per stage and first-round review and QA pass rates, set against the Sol and Opus seats on the same day's tickets. GLM's own reviews are spot-checked by the lead at sign-off.
+    evidence:
+      - 2026-10-30 - GLM-5.3-Flash FP8 served by vLLM 0.33 nightly on the 8x RTX PRO 6000 cluster (TP8, FP8 KV, 262,144 context, MTP 5; ~/bin/glm-start). SGLang 0.5.23 couldn't run it on sm_120 (TileLang shared memory, TRT-LLM SM100-only, its SM120 GLM path doesn't list Glm5Next). Measured with random 1,024-in/512-out prompts - without MTP, 1 request ~104 tok/s, 8 ~43 each, 128 ~1,475 total; with MTP, 1 ~149 tok/s and 8 ~60 each.
+      - Seats via InterChat profile codex-glm (workers revisions 1003, 1005, 1012) over a local tunnel 127.0.0.1:30001; roles in rules revision 1010. Trial tickets 1322-1336 are eight Codex findings from the cancelled github-review board, restricted to GLM seats for implement.
+      - 2026-10-30 - trial ended at owner's request to wind down the cluster. InterChat removed the last GLM seat at 20:11 GMT and quarantined their checkouts at 21:30; owner was told the cluster was clear. The report (time per stage, first-round pass rates) is still to be written from InterChat's stage records. Seen so far - accurate already-fixed diagnoses and merge rounds; review caught three overclaims (1350, 1366, 1370); cap-glm-4 looped on 1268's QA until the lead stopped it.
     blockers: []
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or tickets.

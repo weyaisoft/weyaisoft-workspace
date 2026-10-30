@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0003
-revision: 28
+revision: 30
 document: architecture
 status: draft
 title: Architecture
@@ -1201,7 +1201,7 @@ items:
     summary: Sketch the secret store for the connectors release; owner approved it on 2026-10-27.
   evidence: []
 - id: ARC-0025
-  revision: 2
+  revision: 3
   kind: infrastructure_component
   title: Serve a local read-only document atlas from repository records
   description: A Python standard-library HTTP server, with the existing PyYAML dependency, binds only
@@ -1214,20 +1214,26 @@ items:
     involved. Apply a browser-local theme preference before paint, with semantic colour tokens and a system-theme
     default. Render dependency-free DOM/SVG charts from the same snapshots as the page, with one count
     series, labelled axes, keyboard tooltips, record drill-down and data tables. Aggregate only verified
-    changelog entries with valid recorded dates; use no history store or invented time series.
+    changelog entries with valid recorded dates; use no history store or invented time series. A shared
+    heading-help control uses native top-layer popovers, accessible button descriptions and viewport-aware
+    placement. Keep one tooltip open, distinguish temporary hover/focus help from click-pinned help, and
+    restore the pinned control by stable identity when source refresh replaces the page. Popovers remain
+    readable above the source-reader dialog.
   status: accepted
   origin_ids:
   - BRN-0042
   links:
   - id: REQ-0053
     relation: implements
-    reviewed_revision: 4
-    review_note: Reviewed the passing theme and live-chart browser evidence; no further interface change
-      is needed.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help browser evidence; no further interface change is needed.
   history:
   - revision: 1
     summary: Record the user-requested project documentation dashboard and its acceptance checks.
   - revision: 2
     summary: Extend the dashboard at the user's request with persistent dark mode and source-backed live
       charts; retain the earlier dashboard evidence.
+  - revision: 3
+    summary: Move explanatory copy behind heading help at the user's request; retain the earlier dashboard
+      evidence.
   evidence: []

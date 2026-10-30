@@ -20,7 +20,7 @@ stop serving. Opening the HTML directly cannot read local YAML; use the server.
 
 ## Views
 
-- **Overview:** first-release scope, delivery and test counts, active commitments and recorded activity.
+- **Overview:** first-release scope, delivery and test counts, active tasks and latest changes.
 - **Plan:** ideas, requirements, architecture and delivery, with search and status/stage filters. Expand a row for
   its description, dependencies, downstream items, evidence, mapped files and revision history.
 - **Active work:** every task in `memory.yaml`, including acceptance checks, blockers and recorded work.
@@ -46,7 +46,7 @@ The overview charts refresh with the source files:
 - **Delivery status:** implementation items grouped by their recorded status, excluding retired items.
 - **Acceptance tests:** test items grouped by their recorded status, excluding retired items. Accepted does not
   mean passed.
-- **Recorded completions:** verified changelog entries grouped by their recorded date. An entry can describe
+- **Changelog by date:** verified changelog entries grouped by their recorded date. An entry can describe
   several tasks, so these bars are not task throughput or a release burndown. Only recorded dates are plotted;
   missing or invalid dates are counted separately, never guessed.
 
@@ -57,6 +57,14 @@ scroll inside the chart rather than widening the page. Missing sources show an u
 Chart fills use `#2a78d6` on the light `#ffffff` surface and `#4289d2` on the dark `#182432` surface. Both pass the
 dataviz palette validator. Category labels and data tables make values independent of colour; forced-colour
 and printed charts use a hatch pattern.
+
+## Heading help
+
+The `?` beside a heading explains the section or count. Hover or focus it to read the help, or click/tap to keep
+it open. Click/tap again, press Escape or click outside to dismiss it. Open help stays attached to its heading
+when the source files refresh. The tooltips fit narrow screens and appear above the document reader.
+
+Explanations stay in these tooltips. Errors, missing sources, undated entries and active filters stay visible.
 
 ## What the numbers mean
 

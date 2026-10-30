@@ -3193,15 +3193,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   reviewed_sha256: 79a6cc402d51bed789eeab4ff0ddc183d375605a126ed8d5e78b035a475a2e62
 - path: .claude/settings.json
   role: implementation
@@ -3756,7 +3756,7 @@ files:
     reviewed_revision: 2
     review_note: 'Reviewed IMP-0004 revision 2: adds the brief script, its tests, the hook and skill read
       points; this file still fits.'
-  reviewed_sha256: d7ae66b23333af43e2131a4a39be8e60cc12f1f0eb59a141d59d9077b2f129d6
+  reviewed_sha256: c4b9a03cbb7e594fd74903bb12ae6f6e4b0c63de4956f3da4fe5a342a895e19b
 - path: .claude/skills/capsuleer-records/evals/add-planning-items/case.yaml
   role: test
   mode: inline
@@ -8122,8 +8122,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0003
-    reviewed_revision: 28
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 30
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -8204,13 +8204,13 @@ files:
     reviewed_revision: 1
     review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
-  reviewed_sha256: 10a7c752edc4fe25843f324e785c876e62b0b0ea333c84f35aff99ab867e3d56
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
+  reviewed_sha256: e2ddd3eb6b15d106513e5ddd05853e9d6f0245278ee403a4da6e8fc50b972856
 - path: PRD/brainstorm.yaml
   role: planning
   mode: inline
@@ -9146,8 +9146,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 30
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 32
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -9198,19 +9198,19 @@ files:
     reviewed_revision: 1
     review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: TST-0037
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: 37edbab78e92697a0638e80c113dac32fc65e1d0e3ff392b64ef1c418102a550
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+  reviewed_sha256: bdfc1c1e521f602c2d4e56cef6ea2c4f5460fd0782fb4e897989cf11311abf14
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -9398,8 +9398,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0002
-    reviewed_revision: 29
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 31
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -9534,9 +9534,9 @@ files:
     reviewed_revision: 1
     review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: 43657988f183e65c938c18ef6166da25e2b3d9116d5ce42ad2b372e20db964a6
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+  reviewed_sha256: 930cde93dfc8d587c1c59eaac9edcbb9a45279b2c96a4809367b764034ab721a
 - path: PRD/research/agent-failure-analysis-2026-10-30.csv
   role: support
   mode: manifest
@@ -10796,15 +10796,15 @@ files:
     reviewed_revision: 1
     review_note: Reviewed the dashboard entry point and launch instructions.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   reviewed_sha256: 69adf83c9565594c9fe5c5383e162d50c0244accc8f83dcb80213819ef594d88
 - path: agents.json
   role: support
@@ -11309,7 +11309,7 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: c19d4107600fe906e93bf7e497888a2d3b1cd39e21b296a4bed1c161a80e08e0
+  reviewed_sha256: 40fa72f1776f9bd9276a190167030cd60de5362bef420f6342aff5d61f29b292
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -11551,7 +11551,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 7acc78afcb2f0211c01fa9322be76dbeb41a2fe86322ea8273417b2b7806e74b
+  reviewed_sha256: 12347e53b6bd11d535e6298d3459f0ce5e0a96aa3e7e40a4642fae05a00cf88e
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -17453,7 +17453,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 3f76fcedfbd849fa316cf46f9f8840944a4eafff59f3d7a18ca0b9c276afb1c7
+  reviewed_sha256: ef32b46e454abc47bab88f10fddac7c4953c5380113a8c2affd9d7cedfd2fcce
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -29334,6 +29334,7 @@ files:
   mode: manifest
   reason: JSON cannot hold comments; ticket 292 adds the two signed number-overflow parse refusals. Ticket
     852 adds expected T_CONTRAST refusals for normal text, large text, borders, hover and alpha backgrounds.
+    Ticket 1278 adds the five test-recording refusals beside main's merged entries.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -29578,7 +29579,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 10ac5c7550f487db96512b4701e48935e59abee8b02a5920c3522e49529004d9
+  reviewed_sha256: 695037303729e2e28b63767eb1231ffb861b79c951b6d60a8ee48817825e819f
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -60214,6 +60215,622 @@ files:
     review_note: Ticket 188 - a test expecting success where its stub stops the run with an error; reviewed
       against revision 5.
   reviewed_sha256: 44e458cefd4057851ac01ec663323f8bae7ac48dd066634e6c7402610c9b48ff
+- path: capsuleer-schemas/examples/invalid/test-recording-clock-backwards.json
+  role: test
+  mode: manifest
+  reason: JSON fixture refusing a backwards recorded clock; JSON has no native comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  reviewed_sha256: 813dd3fbb9ae7af94b16fc799a0351d7acaa53540c286534ea602efc70227f45
+- path: capsuleer-schemas/examples/invalid/test-recording-event-before-start.json
+  role: test
+  mode: manifest
+  reason: JSON fixture refusing a recorded event before the run start; JSON has no native comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  reviewed_sha256: 9519da8220ab57938ec5ac54170cd98b01c5e0f2a747f483445b966c768afa1b
+- path: capsuleer-schemas/examples/invalid/test-recording-payload-type.json
+  role: test
+  mode: manifest
+  reason: JSON fixture refusing a recording payload that mismatches the event catalogue; JSON has no native
+    comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  reviewed_sha256: aae3904c92840787c01d75451df2b77736ec0ac2d52c6bb4b6ca8c8ac8c1054f
+- path: capsuleer-schemas/examples/invalid/test-recording-time-out-of-range.json
+  role: test
+  mode: manifest
+  reason: JSON fixture refusing a recorded time past the safe integer range; JSON has no native comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  reviewed_sha256: f32c7c8f722b607663bc33ccfb4a3081c963263f64948a1ed818682381887fe7
+- path: capsuleer-schemas/examples/invalid/test-recording-uncatalogued-event.json
+  role: test
+  mode: manifest
+  reason: JSON fixture refusing an uncatalogued recorded event; JSON has no native comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1278 - the recording refusal fixture exercises this test and schema contract.
+  reviewed_sha256: 4df55cc053e5e2fb7ab2d37cfece3c03fe7761cc3889fd5a29bcd0b1a62cac75
 - path: capsuleer-schemas/examples/invalid/test-signal-input-value.json
   role: test
   mode: manifest
@@ -64583,7 +65200,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 8ecec948b5d0d2f3859b5db167b2f035eb865ee5605f805fecd5d5007d66c7f2
+  reviewed_sha256: 7c0a28305b6d1d6a15a9c1e9fdbc3954cd2739d395446179f504e5178b5d6a73
 - path: capsuleer-schemas/examples/valid/secret-setting-value.json
   role: test
   mode: manifest
@@ -69352,7 +69969,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 04d1546375b011aa13e0233baa5ae181dabefa29eb6a0db97b47a2edf085f698
+  reviewed_sha256: a2461db406a14fab3886340d36d919e3b77c8c18274df0e612a5ba910e95f6f1
 - path: capsuleer-schemas/schemas/text.schema.json
   role: support
   mode: manifest
@@ -69967,7 +70584,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: ac43db62792e06bc95b345fd61652e03fd7309e980a83ad8365339db1fd2298b
+  reviewed_sha256: 8aeb33991294a78280beaf841428e997ec69cbe473363dc50304ec1ed2cd7d8d
 - path: changelog.yaml
   role: support
   mode: inline
@@ -69985,7 +70602,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 25fe2f13160c9c347ac806af4b4f65c4c7cf4c7c39901250e0135ecc90992b00
+  reviewed_sha256: 28f3aabfc9770bc27c0a34edcb8b51cdb0b3236437c79a03966e6cedbb422277
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -70983,7 +71600,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental acceptance units.
-  reviewed_sha256: 0711066aafbd07b735e4c2e00de6a6a2cadf25c4ff2e8cc1307f5b1bd99dbd9d
+  reviewed_sha256: 387716802eaf66e0c37875850b1d91cbada541b841aaaac2adf3aed7e1d24421
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -72954,7 +73571,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: cd8eeac3b14a753900dad0206cb727830b062857d0814d01b40c5a5626d32921
+  reviewed_sha256: a849ac191907a75b529550ffaf3dfc217e4a4d7eca5098d57300b14c86b57bcf
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -73471,7 +74088,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: bfa3f561aeba75c67e5d1ea3394c66b337c588f363977001c7a4f5b679dbc0c9
+  reviewed_sha256: 0ee1f6edfe1ba8e283a757070fe7944ccdb7b64e7aa17b9ab117ae4bfd9a958e
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -73977,7 +74594,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: fd5b38d63d7d8fb1a665b862eea34c8182c7239498d972d2785152aa6a25b006
+  reviewed_sha256: dc2e805e09597f53a87e5041ad7bf7b003114203cff7e5ee835fdeeef045f88b
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -74751,6 +75368,506 @@ files:
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
   reviewed_sha256: 0956ef25513c46e4e8f95a2ee2018c5a47243f3777608fda9e0abc8f3d636c20
+- path: crates/capsule-compiler/tests/test-recording-cases.json
+  role: test
+  mode: manifest
+  reason: Ticket 1278 - shared recording checks, including whole-number spellings and safe clock and stub
+    boundaries. JSON cannot carry inline trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  reviewed_sha256: 2bf9aae4861bd6d92f6682c463398e002fb11b919f4a6d94140601173e27b2d0
+- path: crates/capsule-compiler/tests/test_recordings.rs
+  role: test
+  mode: inline
+  reason: Ticket 1278 - the compiler checks test-capsule recordings on the cases validate.mjs also checks.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  reviewed_sha256: ce1f1a61314bf5e0c0159bd6329ef48613959b9772374f56326fd8460a271713
+- path: capsuleer-schemas/test-recordings.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1278 - validate.mjs checks test-capsule recordings on the cases the compiler also checks.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
+  reviewed_sha256: ec1c5ef5363217ce5700772b2af054e71721b2e4fb22bdc187c5d16dee62be94
+- path: crates/capsule-runtime/tests/test_recordings.rs
+  role: test
+  mode: inline
+  reason: Ticket 1278 - the runner reads start, clock, event and completion times, including whole-number
+    spellings, chronological replay, completion eligibility and timeout boundaries.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
+  reviewed_sha256: c8a186f313eb862943828d482108c9298429e79f13fe8578ac0306a71a7810dd
 - path: crates/capsule-compiler/tests/support/mod.rs
   role: test
   mode: inline
@@ -75532,7 +76649,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 6c3df617a16fbfdf7ca4e4efc5bfde9eb13d1765eef78620ff077ea8f63e2ec8
+  reviewed_sha256: null
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -77608,7 +78725,7 @@ files:
     review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
       every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
       dispatch.
-  reviewed_sha256: 87c53b0ad88aa32718051e367b3d310945ace6bec8bea3c5f8cc8cd77cdf8061
+  reviewed_sha256: 3aa017bbeae6fedbbc46a0b7c315cd355af3bb576bfb8464d53b43df2400e1f8
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
@@ -77830,7 +78947,10 @@ files:
   mode: inline
   reason: Ticket 1264 acceptance tests and regressions for isolated test-capsule execution and stubbed
     effects. Round 2 covers successful and failing lazy calls, cached success and failure rereads, input-admission
-    failures in both evaluators, and successful program use exits.
+    failures in both evaluators, and successful program use exits. Ticket 1278 expects cases 0, 2, 14
+    and 15 to pass with their recordings, and runs case_2's compensation regressions with its recording
+    and stub timestamps removed. Its merge with ticket 1276 keeps review_4, which has no recording,
+    refused at its wait.
   references:
   - id: BRN-0017
     reviewed_revision: 2
@@ -77998,7 +79118,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
       output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
-  reviewed_sha256: 52ff9f8e239edfa0f06ecf1bc9ac417e392bdc6f250ea997b8332a1863902d56
+  reviewed_sha256: 0945c3205ec442745a6f81ea1183b218e755f16e7bcc83f03a4210a98868bd3a
 - path: crates/capsule-runtime/tests/timer_steps.rs
   role: test
   mode: inline
@@ -79049,7 +80169,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: a6e3517bac26767a4d69b7a9ff6be39a2558d8cdf46777b50cf5bd4232987972
+  reviewed_sha256: e53a235493b2c986f5c1c4d7586997c7c25b9a77c92cb89407b75b56c8e05af4
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -79390,7 +80510,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 88deea6351beb20d638b5bee5dacabbde0eb4cc2255498c02496850d7b7d63db
+  reviewed_sha256: 5cf2bdcfb98aa66057b71e859c9d1712411282e8cf6c5efc123250e0ac38abaf
 - path: decisions.yaml
   role: support
   mode: inline
@@ -79418,16 +80538,16 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: 49579315cb81cc78dff4f5834784b397987d7016f607561c3fa4485e1d72ce5e
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+  reviewed_sha256: d51cd64e175f6280861d960c8bdeb91b86155a3c3205f7f7b02d7c7a78422da3
 - path: docs/dashboard/dashboard.browser.test.mjs
   role: test
   mode: inline
@@ -79437,19 +80557,19 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: TST-0037
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: 1f8104cd8d618b19ac8dcfe537320f07f72c3f24729e24783db245ce1548a08b
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+  reviewed_sha256: ed01466d1051c2ca5a5121746fdf69fa4fcbfd58a1197f8c0defa74c74be6a68
 - path: docs/dashboard/dashboard.css
   role: implementation
   mode: inline
@@ -79459,16 +80579,16 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: 30c48ecac8a42743a3fef3681f68c2af4fed2e8202d198d83c63b265dcf8a42a
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+  reviewed_sha256: a26f86f8652525cefa39cdeea032b569b091be21315c5bd4f21e0008d6ef7953
 - path: docs/dashboard/dashboard.js
   role: implementation
   mode: inline
@@ -79478,16 +80598,16 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: 61ccc611f1f09b188d9832c7c82d71bc8b252bc064e6658eadecb2c19cffac2e
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+  reviewed_sha256: 73eb5a5fb35a27bb393fece80005e87b791fcf7214df193f828ac9713c3bfea2
 - path: docs/dashboard/index.html
   role: implementation
   mode: inline
@@ -79497,16 +80617,16 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: 318e6ba5c16c36294b1cc1ee73c89ed6d0d3e4859f17a94b706e3b4f8a55cc5e
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+  reviewed_sha256: 2ffd5f8691291eff45613f279330c7cee2927d22cec4f0071bbe8667057140ef
 - path: fork/.cargo/config.toml
   role: implementation
   mode: inline
@@ -82592,7 +83712,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5f0071d524a6b99411d0fd67eab7ba0c0f9fae43ef2626b6ed095069be84f909
+  reviewed_sha256: 16d5d0e74c83230bbe1b8d3807c8d6cf277076e981c16a39ca6e2ed69ec3cf18
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -85483,7 +86603,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6489e7c6368fd691ff4f110881130a11dc27c07266de6ec0f383a989e491ff05
+  reviewed_sha256: a6b12d9e070bbd12705ffff6650068a477e2ae19c72a7961be4466918e8ea9b0
 - path: scripts/README.md
   role: support
   mode: inline
@@ -85809,15 +86929,15 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   reviewed_sha256: 44ebea32fcbe6676c14008e5b3387aa77232c2396a348d41bfd3093fe0839cd3
 - path: scripts/failure_log.py
   role: implementation
@@ -86796,19 +87916,19 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: REQ-0053
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: ARC-0025
-    reviewed_revision: 2
-    review_note: Reviewed the dashboard theme/chart extension and its dependent documents; this mapping
-      still serves the same dashboard.
+    reviewed_revision: 3
+    review_note: Reviewed the heading-help change and dependent documents; this mapping still serves the
+      same dashboard.
   - id: IMP-0029
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   - id: TST-0037
-    reviewed_revision: 4
-    review_note: Reviewed the passing dashboard theme and chart evidence; this file mapping is unchanged.
-  reviewed_sha256: d4dd00da0ff7cfe74eb8bad3f0884b8b28e324a2bc73c660a1a1477c57e77253
+    reviewed_revision: 6
+    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+  reviewed_sha256: 3e1f9131d28b658d6de2a7f1489cd5684b0f6ab9a6fd3e6e19a4eaaab964f45c
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline

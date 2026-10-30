@@ -210,6 +210,20 @@ dialog::backdrop { background: #142c5066; }
 @media (max-width: 700px) { .live-charts { grid-template-columns: 1fr; } .chart-panel[data-chart="completions"] { grid-column: auto; } .topbar { flex-wrap: wrap; } .sync-tools { margin-left: auto; } }
 @media (forced-colors: active), print { .chart-bar { fill: url(#chart-hatch); } .chart-track { fill: transparent; } .chart-axis { stroke: CanvasText; } .chart-label { fill: CanvasText; } }
 @media print { :root[data-theme] { --ink: #253448; --muted: #58697d; --paper: #fff; --canvas: #fff; --line: #dce4ed; --blue: #215cbd; } .chart-panel { break-inside: avoid; } .chart-tooltip { display: none; } }
+.heading-label { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.heading-label > :first-child { margin: 0; min-width: 0; }
+.help-button { display: inline-grid; place-items: center; flex: 0 0 auto; width: 20px; height: 20px; padding: 0; border: 1px solid var(--input-line); border-radius: 50%; background: transparent; color: var(--muted); font: 600 11px/1 "Segoe UI", sans-serif; }
+.help-button:hover, .help-button[aria-expanded="true"] { color: var(--ink); background: var(--soft); border-color: var(--blue); }
+.help-popup { position: fixed; inset: auto; margin: 0; width: max-content; max-width: min(340px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 12px 14px; border: 1px solid var(--input-line); border-radius: 6px; background: var(--paper); color: var(--ink); box-shadow: 0 6px 22px #0003; font: 400 13px/1.6 "Segoe UI", sans-serif; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.help-popup::backdrop { background: transparent; pointer-events: none; }
+.chart-panel > .heading-label { margin-bottom: 18px; }
+.chart-panel > .heading-label h3 { font-size: 15px; }
+.metric > .heading-label { margin-top: 7px; }
+.metric .heading-label .label { margin: 0; }
+.release-intro .heading-label { margin-bottom: 10px; }
+.page-heading .heading-label { max-width: 100%; }
+.reader-header .heading-label { align-items: center; }
+@media print { .help-button, .help-popup { display: none !important; } }
 @media (min-width: 1600px) { main { padding-top: 42px; } }
 @media (max-width: 1100px) { .rail { width: 200px; padding-left: 12px; padding-right: 12px; } .workspace { margin-left: 200px; } main { padding: 28px 24px; } .topbar, footer { padding-left: 24px; padding-right: 24px; } .overview-grid { grid-template-columns: 1fr; } .overview-grid > section:nth-child(2) { grid-column: auto; grid-row: auto; } .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); } .metric:nth-child(3) { border-left: 0; border-top: 1px solid var(--line); } .metric:nth-child(4) { border-top: 1px solid var(--line); } }
 @media (max-width: 700px) {
