@@ -3224,7 +3224,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 3d785dda337832d8028cbc5f906800e550e6f6eda847181dd02d9befc54dac23
+  reviewed_sha256: 3a016c45017e8bc22242dcfd9ba530151cf33609ddb9e213d912542ed8f89fc9
 - path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
@@ -7458,7 +7458,7 @@ files:
   - id: TST-0010
     reviewed_revision: 5
     review_note: Ticket 986 makes a stale demo image fail the CI check.
-  reviewed_sha256: 8e28efd009fc42348361bcb445a032c454fc29f17b5d9a760d61adc54482190b
+  reviewed_sha256: b1137fabf085297a5be77ea1e7efc80dcc28e4c2f05265fd1f18c4406383c96b
 - path: .gitignore
   role: support
   mode: inline
@@ -74766,10 +74766,12 @@ files:
     notifications. Round 4 makes chain exhaustion fatal after script rule evaluation and at the frame
     boundary, including a successful flow return. Ticket 1156 round 4 admits wired, context-bound and
     direct inputs through shared ownership-aware reads; returns, calls, pending writes and effect requests
-    retain their admitted owners without binding-specific exemptions. Ticket 1276 runs timer_start and
-    timer_cancel steps by evaluating the named timer rule with a start or stop signal, through its own
-    op and state. Round 2 reads the timer's other inputs through ordinary snapshot admission and caches
-    the actual timer result, including input, byte-budget and op failures, for recovery rereads.
+    retain their admitted owners without binding-specific exemptions. Ticket 1266 publishes each for_each
+    pass's item with its items list's admitted owner, as the list ops share their item's charge. Ticket
+    1276 runs timer_start and timer_cancel steps by evaluating the named timer rule with a start or stop
+    signal, through its own op and state. Round 2 reads the timer's other inputs through ordinary snapshot
+    admission and caches the actual timer result, including input, byte-budget and op failures, for recovery
+    rereads.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74888,7 +74890,8 @@ files:
       Round 4 propagates chain exhaustion from error-valued rule outputs and successful flow returns.
       Ticket 1156 round 4 admits wired, context-bound and direct inputs through shared ownership-aware
       reads; returns, calls, pending writes and effect requests retain their admitted owners without binding-specific
-      exemptions.
+      exemptions. Ticket 1266 charges a for_each loop its list plus what its body adds, since each pass's
+      item shares the list's charge.
   - id: REQ-0038
     reviewed_revision: 2
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
@@ -74910,7 +74913,8 @@ files:
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
-      sets, calls, returns, effects handed to the host and the step and time budgets. Ticket 1276 drives
+      sets, calls, returns, effects handed to the host and the step and time budgets. Ticket 1266 shares
+      a for_each item's charge through the same ByteOwners admission the list ops use. Ticket 1276 drives
       timer steps through the timer op's start and stop inputs, with no second copy of its logic.
   - id: IMP-0011
     reviewed_revision: 4
@@ -74928,10 +74932,12 @@ files:
       owners without binding-specific exemptions. Ticket 1255 round 2 caches each producer's evaluation
       result, including admission and callee failures. Recovery rereads raise the same failure without
       repeating state changes or emits. Existing set, script-call and loop invalidation clears both successful
-      and failed results. Ticket 1276 adds drive_timer, which evaluates a timer_start's or timer_cancel's
-      timer with a start or stop signal, takes its error as the step's, and stops the timer rereading
-      a timer_start's started from an earlier run. Round 2 retains other wired and bound timer inputs,
-      preserving stop/reset priority, and caches the same success or failure returned to the command.
+      and failed results. Ticket 1266 passes the loop's admitted items owner to each pass, which publishes
+      its item through byte_publish with that owner instead of a fresh charge. Ticket 1276 adds drive_timer,
+      which evaluates a timer_start's or timer_cancel's timer with a start or stop signal, takes its error
+      as the step's, and stops the timer rereading a timer_start's started from an earlier run. Round
+      2 retains other wired and bound timer inputs, preserving stop/reset priority, and caches the same
+      success or failure returned to the command.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -74945,7 +74951,7 @@ files:
       Round 4 propagates chain exhaustion from error-valued rule outputs and successful flow returns.
       Ticket 1156 round 4 admits wired, context-bound and direct inputs through shared ownership-aware
       reads; returns, calls, pending writes and effect requests retain their admitted owners without binding-specific
-      exemptions.
+      exemptions. Ticket 1266 is checked by the for_each_bytes tests in tests/scripts.rs.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -74975,7 +74981,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 6614a9a2b81d6b6f41bcab9454f072942c02a6dc56d78f79d11b0afad1eb266a
+  reviewed_sha256: f45038b43c6cd252032b02e088c897a73ac402a1933100bdf4fdb305a52b3289
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -75144,7 +75150,8 @@ files:
     of the earlier shared write. Ticket 1156 round 4 adds eleven class regressions for context recovery,
     direct bindings, stored settings and defaults, repeated failed reads, program inputs, call returns,
     queued and emitted requests, waits, pre-step guards and completion-record validation. Existing acceptance
-    assertions are unchanged.
+    assertions are unchanged. Ticket 1266 specifies that a for_each item shares its list's memory charge
+    while a value the body builds from it is still charged.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -75291,7 +75298,8 @@ files:
       and shared-write rollback against an exact-budget success control. Ticket 1156 round 4 adds ten
       class regressions for context recovery, direct bindings, stored settings and defaults, repeated
       failed reads, program inputs, call returns, queued and emitted requests, waits and completion-record
-      validation. Existing acceptance assertions are unchanged.
+      validation. Existing acceptance assertions are unchanged. Ticket 1266 tests that a for_each loop
+      costs its list plus what its body adds, at the exact limit and one byte under.
   - id: REQ-0038
     reviewed_revision: 2
     review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
@@ -75316,7 +75324,8 @@ files:
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
       a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
-      refused triggers.
+      refused triggers. Ticket 1266 specifies one owner-sharing charge for a for_each item and a list
+      op's item.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
@@ -75336,7 +75345,8 @@ files:
       value-size and memory-budget regressions for a catch handler rereading the comparison whose producer
       was rejected, with a successful admission control for each limit. Round 2 adds regressions for stateful
       producers advancing once, failed program callees emitting once, explicit fail-rule rereads, and
-      clearing cached failures after a set.
+      clearing cached failures after a set. Ticket 1266 adds for_each memory acceptance tests for a reading
+      body and a body that builds a new value from the item.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -75355,7 +75365,9 @@ files:
       validation. Existing acceptance assertions are unchanged. Ticket 1255 checks that recovery rereads
       retain value_size and memory_budget failures instead of silently taking a branch's else exit after
       rejected producer admission. Round 2 checks stateful counts across runs, single callee emits, explicit
-      failure replay and recovery after a set invalidates a cached failure.
+      failure replay and recovery after a set invalidates a cached failure. Ticket 1266 checks a for_each
+      loop runs at its list plus body cost, fails one byte under, and still charges a value built from
+      the item; the implement stage adds the same check for a list read from the script's interface input.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -75385,7 +75397,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 1241360afdf3f5dae6f29632bf649eea71cce6f8f14067273b14dd6bd5c2e43d
+  reviewed_sha256: f0b41ea76fbf23cc3c26f2a3d743de790d1da4601de461a69892f87bb1aa06bb
 - path: crates/capsule-runtime/tests/timer_steps.rs
   role: test
   mode: inline
@@ -84713,7 +84725,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 584 - pre-push checks the failure log, then runs capc over CAS when ci_paths selects
       Cargo. Revision 5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 76267d50fc25b3197d752d5ea553eeffd958b39793c1db2f19459a20a2a361f0
+  reviewed_sha256: 545804915f44e930dbd99710784396a13bba04d06984404271b86eb5e8831eae
 - path: scripts/housekeeping.py
   role: implementation
   mode: inline
@@ -85457,7 +85469,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
       image is.
-  reviewed_sha256: 7f00ed012366b3233927922026e0b6efa7cc3ffce79b38f953d7d7541d4ea5e3
+  reviewed_sha256: 31a83af42c43854c8be64d2cc7ae4029fabced9cf745b2edfb17009d6c8991da
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline
@@ -85776,7 +85788,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 584 - pre-push runs capc only after capsule, schema or compiler changes and stops
       at its refusal. Revision 5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 243baee5f65359b62c2692947c0a83b30516108fb6307fd5d39e29b567bd6ddd
+  reviewed_sha256: 25a1151493c042e59930b69981c905aa39ff67157be52a265c74b0e3977d13ce
 - path: scripts/tests/test_housekeeping.py
   role: test
   mode: inline
