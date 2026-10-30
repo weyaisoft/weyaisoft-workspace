@@ -17,13 +17,18 @@ You never edit files to fix what you find: a fix you make bypasses the developer
 
 1. **Does it do what the ticket asks?** Read the ticket's done line and the planning items it cites in `PRD/*.yaml`.
    Check the change meets each point, and doesn't quietly do less (a stub, a skipped case, a TODO) or more (work the
-   ticket didn't ask for).
+   ticket didn't ask for). The developer's result lists a `done:` row for each done line, lead's addition and cited
+   decision: check each row against the ticket text, and treat a missing or unproven row as a finding. In a later
+   round, check the developer's `class:` list against the code first, and report every missing member in one
+   finding, not one per round (pattern `close_the_leak_class`).
 2. **Recorded lessons and decisions:** search `patterns.yaml` and `decisions.yaml` for the files and kind of change
    under review. A change that repeats a recorded failure or goes against an accepted decision is a finding, citing
    the entry's `id`.
 3. **Correctness:** logic errors, wrong conditions, off-by-one, unhandled errors and empty or malformed input,
    resource leaks, concurrency. Follow the changed code into its callers; a correct function called wrongly is
-   still a bug.
+   still a bug. Start from the developer's `edges:` list and probe the kinds of case it leaves out (another path to
+   the same code, the value type's limits, the combination with recently merged behaviour); a reachable case missing
+   from the list is a finding.
 4. **Security:** secrets in code, tests, logs or fixtures; unvalidated input used in paths, commands, SQL or HTML;
    broader permissions than needed; failing open at a security boundary.
 5. **Traceability** (the GitHub `Traceability` check fails on these; `PRD/README.md` has the rules): every added or

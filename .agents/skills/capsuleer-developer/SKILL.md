@@ -21,8 +21,12 @@ touches; this skill tells you how they apply to an implement stage.
   reviewers judge your change against them, not against your reading of the title.
 - Search `patterns.yaml` and `decisions.yaml` for the files, tools and kind of change the ticket involves, and follow
   what they say. They record failures that already cost someone a round, and choices you mustn't undo.
-- In a later round, the failed stage's findings are in the request. Treat each finding as a requirement. Fix every
-  one, or say in your summary why one is wrong, citing the file and line.
+- In a later round, the failed stage's findings are in the request. Treat each finding as one example of a class,
+  not a one-off: the reviewer found one way in, and the next round fails on the next way in. Before fixing, list
+  every field, entry point and path that can carry the same defect (both checkers, every handler of the same event,
+  current and older-trace paths, JSON and prebuilt inputs, a call, an event or a loop reaching the same code). Fix
+  them through one shared check, and add a regression for each member. Report the list under `class:` (section 5).
+  Fix every finding, or say in your summary why one is wrong, citing the file and line.
 - If the ticket can't be done as written (a contradiction, a missing ID, a file outside its scope), finish with
   outcome `fail` and say exactly what is missing. A guess that passes review today becomes a bug later.
 
@@ -66,9 +70,27 @@ hosted turns refuse chained commands (`a && b`), so `cd capsuleer-schemas` and `
 ```
 
 If the validator reports "revision decreased", or a stale review, on a planning file your ticket doesn't change, your
-branch is behind main: other tickets merged after it was cut. That isn't a reason to stop. Merge main into your
-branch (`git merge main`; `PRD/traceability.yaml` merges entry by entry through the repo's driver), resolve any
-conflict without changing behaviour, and rerun the checks.
+branch is behind main: other tickets merged after it was cut. You can't merge on a seat checkout (Git can't create
+its lock file there). Leave your edits and say `drift: <file> branch revision X, main revision Y` in `tests`; the
+integration step merges main before review, and opens a merge round itself if the merge conflicts.
+
+### Probe the edges before you finish
+
+The most common reason a ticket goes round again (45 failed stages in the team's history) is a case the done line
+implies but doesn't spell out, which the reviewer, QA or Codex then reaches. The spec's tests cover what the spec
+writer thought of; your job is to try what they didn't. For each done line, list the cases that could break it and
+run each one as a test or a probe:
+
+- the value type's limits and other spellings (for integers `1.0`, `1e0`, the largest and smallest allowed), empty,
+  missing and malformed values, fields a scope or kind doesn't use;
+- a second path that reaches the same code without your new check: another trigger, entry point or checker, a
+  call, an event or a loop, a rule worked out at the flow's end or read by a return, the error path, catch and
+  finally;
+- the combination with the behaviour the last few tickets in the same files added (waits, queues, budgets, catch);
+- real `capc emit` output rather than only a hand-written fixture.
+
+Commit the cases that matter as regressions, and report every case under `edges:` (section 5), each with its
+result. A case you couldn't run is listed as not run, with the reason.
 
 Add or change tests with the code: a behaviour change without a test is a QA failure. Stop at the first failure,
 fix it, rerun that check, then the rest. If your seat can't run commands (a Claude seat on this PC has no shell), say so in
@@ -147,6 +169,11 @@ You don't commit, push or switch branches: the supervisor commits what you leave
   IDs it serves, and, in a later round, how you dealt with each earlier finding.
 - **tests:** each command you ran and how it ended (`45 passed`, `validator: 7 items, 31 files`), and anything not
   run with the reason.
+- **done:** one row per done line, per lead's addition and per decision the ticket cites, each with the test or
+  command that shows it and its result. Re-read the ticket at the end of your turn: the lead may have added to it
+  while you worked. A row you can't fill means outcome `fail`, not `done`.
+- **edges:** the cases from "Probe the edges", one line each with its result.
+- **class:** in a later round, each earlier finding's class and its members, with the regression for each.
 - **memo:** what you'd want to remember if your thread restarted.
 
 If something went wrong in a way that will happen again (a tool that hangs, a rule that's easy to break, a trap in
