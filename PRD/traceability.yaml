@@ -76649,7 +76649,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: null
+  reviewed_sha256: 38108f8eee730777e0d93becd508d37e5b34f318a3bc2802390625c4104afee9
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
