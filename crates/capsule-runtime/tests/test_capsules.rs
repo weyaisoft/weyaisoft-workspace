@@ -436,8 +436,10 @@ passing_examples! {
     passed(&r);
     assert_eq!(r["stubbed"],json!(["loopboth.script.tell","loopboth.script.tell","loopboth.script.tell","loopboth.script.tell"]));
 }
-#[test] fn example_case_0_refuses_wait_without_recordings() { example("scriptchecks.case_0",Some(("errorcases.uncaught.wait","recorded time"))); }
-#[test] fn example_case_2_refuses_wait_without_recordings() { example("scriptchecks.case_2",Some(("errorcases.s.wait","recorded time"))); }
+// Ticket 1278 (done 3): cases 0, 2, 14 and 15 now carry the recordings their waits need, so they pass. Ticket 1264
+// had them refused for want of a recorded clock and events; those refusals are replaced, not weakened.
+#[test] fn example_case_0_passes_with_its_recording() { example("scriptchecks.case_0",None); }
+#[test] fn example_case_2_passes_with_its_recording() { example("scriptchecks.case_2",None); }
 // Ticket 1271 runs these branches; retain the runner's outcome and no-dispatch checks as well as the chosen arm.
 #[test]
 fn example_case_6_takes_the_union_arm() {
@@ -453,8 +455,8 @@ fn example_case_7_takes_the_ranges_arm() {
     assert_eq!(r["runs"][0]["steps"],json!(["typeops.ranges.start","typeops.ranges.branch","typeops.ranges.negative"]));
     assert_eq!(r["runs"][0]["exits"][1]["exit"],"negative");
 }
-#[test] fn example_case_14_refuses_wait_without_recordings() { example("scriptchecks.case_14",Some(("typeduse.leaf_script.wait","recorded time"))); }
-#[test] fn example_case_15_refuses_nested_wait_without_recordings() { example("scriptchecks.case_15",Some(("typeduse.leaf_script.wait","recorded time"))); }
+#[test] fn example_case_14_passes_with_its_recording() { example("scriptchecks.case_14",None); }
+#[test] fn example_case_15_passes_with_its_nested_wait_recorded() { example("scriptchecks.case_15",None); }
 #[test] fn example_review_4_refuses_wait_without_recordings() { example("scriptchecks.review_4",Some(("lifetimes.run.wait","recorded time"))); }
 
 #[test]
@@ -471,16 +473,34 @@ fn signal_interface_occurrences_compare_as_signals() {
 
 #[test]
 fn successful_stub_completion_registers_its_compensator() {
-    let r = report(&mut Session::new(corpus(),"en-GB"),"scriptchecks.case_2");
+    // Ticket 1278 gives case_2 a recording, with which its run succeeds and never compensates. Without it, the wait
+    // still fails uncaught and finally undoes the completed work: that is the path this test checks.
+    let r = report(&mut Session::new(&without_recording("scriptchecks.case_2"),"en-GB"),"scriptchecks.case_2");
     assert_eq!(r["status"],"refused","{r}");
     assert_eq!(r["refusal"]["step"],"errorcases.s.wait");
     assert_eq!(r["stubbed"],json!(["errorcases.s.work","errorcases.s.undo"]),"successful stubs must use ordinary completion/undo handling: {r}");
     no_dispatch(&r);
 }
 
+/// The corpus image with one test capsule's recording removed (ticket 1278), so it runs as ticket 1264's tests did.
+fn without_recording(test: &str) -> Image {
+    let mut json = emitted(&compiler_support::corpus());
+    remove_recording(&mut json["capsules"][test]["declaration"]["test"]);
+    load(&json)
+}
+
+fn remove_recording(declaration: &mut Json) {
+    declaration.as_object_mut().unwrap().remove("recording");
+    for response in declaration["effects"]["responses"].as_array_mut().unwrap() {
+        response.as_object_mut().unwrap().remove("at");
+    }
+}
+
 #[test]
 fn a_missing_compensation_stub_fails_even_after_an_unsupported_wait() {
+    // As above, without case_2's recording (ticket 1278): with it the run succeeds and reaches no compensation.
     let mut json = emitted(&compiler_support::corpus());
+    remove_recording(&mut json["capsules"]["scriptchecks.case_2"]["declaration"]["test"]);
     json["capsules"]["scriptchecks.case_2"]["declaration"]["test"]["effects"]["responses"]
         .as_array_mut().unwrap().retain(|r| r["capsule"] != "errorcases.s.undo");
     let image = load(&json);

@@ -4,6 +4,12 @@
   "title": "Isolated component test declaration",
   "description": "Fixed inputs and expectations; no execution is performed by the schema checker. Every reachable effect and emit is stubbed, never dispatched. Test runs read only this isolated input snapshot. A signal carries no stored value: wherever a fixed input, trigger payload, expected output or stub output names a signal port, its value is the occurrence marker {\"signal\": true}.",
   "$defs": {
+    "Timestamp": {
+      "description": "Whole milliseconds since 1970, within JavaScript's safe integer range.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
     "SignalOccurrence": {
       "description": "One occurrence of a signal, in place of a stored value on a signal port.",
       "type": "object",
@@ -60,6 +66,45 @@
     },
     "mode": {
       "const": "isolated"
+    },
+    "recording": {
+      "description": "The recording this test replays: the run's start, optional per-step clock readings and the events that arrived. Times are whole ms since 1970, no event is before the start, and clock readings never go backwards.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "events"
+      ],
+      "properties": {
+        "at": { "$ref": "#/$defs/Timestamp" },
+        "clock": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Timestamp" }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "event",
+              "at",
+              "payload"
+            ],
+            "properties": {
+              "event": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
+              "at": { "$ref": "#/$defs/Timestamp" },
+              "payload": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "urn:capsuleer:value-types:1#/$defs/Token"
+                },
+                "additionalProperties": {}
+              }
+            }
+          }
+        }
+      }
     },
     "inputs": {
       "type": "object",
@@ -182,6 +227,7 @@
               "capsule": {
                 "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId"
               },
+              "at": { "$ref": "#/$defs/Timestamp" },
               "outputs": {
                 "type": "object",
                 "propertyNames": {

@@ -32,14 +32,6 @@ const main = $('#main');
 const titles = { overview: 'Overview', plan: 'Plan', work: 'Active work', verification: 'Verification', documents: 'Documents', records: 'Decisions & history' };
 const stages = { BRN: 'Ideas', REQ: 'Requirements', ARC: 'Architecture', IMP: 'Delivery', TST: 'Acceptance tests' };
 const statuses = { draft: 'Draft', accepted: 'Accepted', implemented: 'Implemented', verified: 'Verified', in_progress: 'In progress', open: 'Open', blocked: 'Blocked', retired: 'Retired', superseded: 'Superseded', closed: 'Closed' };
-const descriptions = {
-  overview: 'The plan, the work in motion, and the evidence behind it.',
-  plan: 'Follow the project from original ideas through requirements, architecture and delivery.',
-  work: 'Current commitments, their acceptance checks and what is holding them up.',
-  verification: 'What the records say has been checked, with the evidence available to inspect.',
-  documents: 'Planning, research, audits and repository guides, together in one place.',
-  records: 'The choices, lessons and completed work that explain how the project got here.',
-};
 let saved = {};
 try { saved = JSON.parse(sessionStorage.getItem('capsuleer-atlas') || '{}'); } catch { /* Storage can be disabled. */ }
 const state = { tab: 'overview', query: '', status: '', stage: '', record: 'history', folder: '', recordDate: '', ...saved };
@@ -104,7 +96,80 @@ function toolbar(extra = [], statusRows = null) {
     el('button', { type: 'button', class: 'text-button', onclick: () => main.querySelectorAll('details.record').forEach(node => { node.open = false; }) }, 'Collapse shown')));
   return el('div', { class: 'toolbar' }, fields);
 }
-function heading(title, action = null) { return el('div', { class: 'section-heading' }, el('h2', {}, title), action); }
+let openHelp = null;
+let helpCloseTimer;
+function helpElements() {
+  if (!openHelp) return {};
+  return { button: document.getElementById(`help-button-${openHelp.key}`), popup: document.getElementById(`help-content-${openHelp.key}`) };
+}
+function closeHelp() {
+  clearTimeout(helpCloseTimer);
+  const { button, popup } = helpElements();
+  if (popup?.matches(':popover-open')) popup.hidePopover();
+  button?.setAttribute('aria-expanded', 'false');
+  openHelp = null;
+}
+function positionHelp() {
+  const { button, popup } = helpElements();
+  if (!button || !popup?.matches(':popover-open')) return;
+  const anchor = button.getBoundingClientRect();
+  if (anchor.bottom < 0 || anchor.top > innerHeight) { closeHelp(); return; }
+  const box = popup.getBoundingClientRect();
+  const left = Math.max(12, Math.min(anchor.left, innerWidth - box.width - 12));
+  const below = anchor.bottom + 6;
+  const top = below + box.height <= innerHeight - 12 ? below : anchor.top - box.height - 6;
+  popup.style.left = `${left}px`;
+  popup.style.top = `${Math.max(12, Math.min(top, innerHeight - box.height - 12))}px`;
+}
+function showHelp(key, pinned = false) {
+  clearTimeout(helpCloseTimer);
+  const same = openHelp?.key === key;
+  const keepPinned = same && openHelp.pinned;
+  if (!same) closeHelp();
+  openHelp = { key, pinned: pinned || keepPinned };
+  const { button, popup } = helpElements();
+  if (!button || !popup) { openHelp = null; return; }
+  button.setAttribute('aria-expanded', 'true');
+  if (!popup.matches(':popover-open')) popup.showPopover();
+  positionHelp();
+}
+function delayHelpClose(key) {
+  clearTimeout(helpCloseTimer);
+  helpCloseTimer = setTimeout(() => {
+    if (openHelp?.key !== key || openHelp.pinned) return;
+    const { button, popup } = helpElements();
+    if (document.activeElement !== button && !button?.matches(':hover') && !popup?.matches(':hover')) closeHelp();
+  }, 150);
+}
+function headingLabel(tag, title, text, key, attrs = {}) {
+  if (!text) return el(tag, attrs, title);
+  const button = el('button', { type: 'button', id: `help-button-${key}`, class: 'help-button',
+    'data-help-key': key, 'aria-label': `Help: ${title}`, 'aria-describedby': `help-content-${key}`, 'aria-expanded': 'false' }, '?');
+  const popup = el('span', { id: `help-content-${key}`, class: 'help-popup', role: 'tooltip', popover: 'manual' }, text);
+  button.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') showHelp(key); });
+  button.addEventListener('focus', () => showHelp(key));
+  button.addEventListener('pointerleave', () => delayHelpClose(key));
+  button.addEventListener('blur', () => delayHelpClose(key));
+  button.addEventListener('click', () => {
+    if (openHelp?.key === key && openHelp.pinned) closeHelp(); else showHelp(key, true);
+  });
+  popup.addEventListener('pointerenter', () => clearTimeout(helpCloseTimer));
+  popup.addEventListener('pointerleave', () => delayHelpClose(key));
+  return el('div', { class: 'heading-label' }, el(tag, attrs, title), button, popup);
+}
+const pageHelp = {
+  overview: 'Read-only view of the repository files. File changes appear automatically. This page does not run tests.',
+  plan: 'Expand an item to read its description, dependencies, evidence and source file. Search by title, ID or content.',
+  work: 'Tasks from memory.yaml. Expand a task for its acceptance check, blockers and evidence.',
+  verification: 'This page reads recorded evidence. It does not run tests or validate the repository. Older results may not apply to the current code.',
+  documents: 'Archives are listed but not opened or executed. File times use UK local time.',
+  records: 'Completed work is in changelog.yaml, decisions in decisions.yaml, lessons in patterns.yaml and project context in memory.yaml.',
+};
+function heading(title, action = null, help = '', key = '') {
+  return el('div', { class: 'section-heading' }, headingLabel('h2', title, help, key), action);
+}
+const readerTitle = $('#reader-title');
+readerTitle.replaceWith(headingLabel('h2', readerTitle.textContent, 'This shows the saved file. Markdown also has an expandable original-text view.', 'reader', { id: 'reader-title' }));
 function details(title, contents, key = '') {
   const node = el('details', { class: 'nested' }, el('summary', {}, title));
   if (key) {
@@ -167,7 +232,7 @@ function linkedItems(item) {
     downstream.length ? box('Used by', elLinks(downstream)) : null];
 }
 function elLinks(rows) {
-  return rows.map(row => `${row.id}${row.title ? ` — ${row.title}` : ''}${row.relation ? ` (${friendly(row.relation)})` : ''}`);
+  return rows.map(row => `${row.id}${row.title ? `: ${row.title}` : ''}${row.relation ? ` (${friendly(row.relation)})` : ''}`);
 }
 function itemBody(item) {
   const body = el('div', { class: 'record-body prose' }, el('p', {}, inline(item.description || 'No description recorded.', item.source)));
@@ -200,7 +265,7 @@ function genericRow(row, key, title, source, omitted = []) {
     return el('div', { class: 'record-body prose' }, valueNode(fields, source), sourceButton(source, `Source: ${source}`));
   });
 }
-function metric(label, number, note) { return el('div', { class: 'metric' }, el('span', { class: 'value' }, number), el('span', { class: 'label' }, label), el('span', { class: 'note' }, note)); }
+function metric(label, number, note) { return el('div', { class: 'metric' }, el('span', { class: 'value' }, number), headingLabel('span', label, note, `metric-${label.toLowerCase().replace(/\W+/g, '-')}`, { class: 'label' })); }
 function sourceOK(path) { return !snapshot.errors.some(error => error.path === path); }
 function countOrUnknown(path, count) { return sourceOK(path) ? count : '—'; }
 function svg(tag, attrs = {}, ...children) {
@@ -212,7 +277,7 @@ function svg(tag, attrs = {}, ...children) {
 function chartPanel(id, title, description) {
   const tooltip = el('div', { id: `tip-${id}`, class: 'chart-tooltip', role: 'tooltip', hidden: '' });
   return el('section', { class: 'chart-panel', 'data-chart': id, 'aria-labelledby': `chart-title-${id}` },
-    el('h3', { id: `chart-title-${id}` }, title), el('p', { class: 'chart-description' }, description), tooltip);
+    headingLabel('h3', title, description, `chart-${id}`, { id: `chart-title-${id}` }), tooltip);
 }
 function chartTarget(target, panel, value, label, action) {
   const tooltip = $('.chart-tooltip', panel);
@@ -259,7 +324,8 @@ function statusChart(stage, id, title) {
       main.focus({ preventScroll: true });
     }));
   }
-  panel.append(el('p', { class: 'chart-note' }, `${rows.length} current items; ${all.length - rows.length} retired excluded.`), chartTable(id, title, values, 'Status'));
+  $('.help-popup', panel).append(` ${rows.length} current items; ${all.length - rows.length} retired excluded.`);
+  panel.append(chartTable(id, title, values, 'Status'));
   return panel;
 }
 function horizontalBar(width) {
@@ -279,7 +345,7 @@ function completionRows() {
   return { rows: [...counts].sort(([a], [b]) => a.localeCompare(b)).map(([date, count]) => ({ date, count, label: time(date) })), undated };
 }
 function completionsChart() {
-  const panel = chartPanel('completions', 'Recorded completions', 'Verified changelog entries by recorded date, not individual tasks or a release burndown.');
+  const panel = chartPanel('completions', 'Changelog by date', 'Counts verified changelog entries, not individual tasks or release progress. Only recorded dates are plotted. Select a bar to read the entries.');
   if (!sourceOK('changelog.yaml')) {
     panel.append(el('p', { class: 'notice' }, 'Changelog unavailable. Historical counts are unknown.'));
     return panel;
@@ -313,7 +379,7 @@ function completionsChart() {
     panel.append(el('div', { class: 'date-scroll', tabindex: 0, 'aria-label': 'Completion chart; scroll horizontally for all recorded dates' }, plot));
   }
   if (undated) panel.append(el('p', { class: 'chart-note' }, `${undated} verified ${undated === 1 ? 'entry has' : 'entries have'} no valid date and ${undated === 1 ? 'is' : 'are'} not plotted.`));
-  if (rows.length) panel.append(el('p', { class: 'chart-note' }, `${time(rows[0].date)} to ${time(rows.at(-1).date)}. Only recorded dates are shown.`));
+  if (rows.length) panel.append(el('p', { class: 'chart-note' }, `${time(rows[0].date)} to ${time(rows.at(-1).date)}`));
   panel.append(chartTable('completions', 'Verified changelog entries by recorded date', rows, 'Recorded date'));
   return panel;
 }
@@ -330,17 +396,16 @@ function overview() {
   const tasks = collection('active_tasks');
   const release = itemIndex.get('REQ-0022');
   if (release) main.append(el('section', { class: 'release', 'aria-label': 'First release' },
-    el('div', { class: 'release-intro' }, el('div', {}, el('h2', {}, 'CAS · Capsule App Shell'),
-      el('p', {}, 'The first release, as defined in the project plan. Expand the release requirement to read its scope and linked work.'),
-      el('button', { type: 'button', class: 'text-button', 'data-item': release.id }, 'Read release requirement')), badge(release.status)),
-    el('div', { class: 'release-note' }, 'Plan statuses are not an overall release percentage. Accepted means agreed scope; implemented and verified are shown separately.')));
+    el('div', { class: 'release-intro' }, el('div', {},
+      headingLabel('h2', 'CAS · Capsule App Shell', 'First release. Accepted means agreed scope. Implementation and verification are counted separately; these are not overall release percentages.', 'release'),
+      el('button', { type: 'button', class: 'text-button', 'data-item': release.id }, 'Read release requirement')), badge(release.status))));
   main.append(el('section', { class: 'metrics', 'aria-label': 'Recorded project status' },
     metric('Delivery items implemented', countOrUnknown('PRD/implementation.yaml', `${delivery.filter(complete).length} / ${delivery.length}`), 'Implemented or verified; retired excluded'),
     metric('Acceptance tests verified', countOrUnknown('PRD/implementation.yaml', `${tests.filter(row => row.status === 'verified').length} / ${tests.length}`), 'Recorded evidence, not a fresh test run'),
-    metric('Active commitments', countOrUnknown('memory.yaml', tasks.filter(row => row.status !== 'verified').length), 'From the current task record'),
-    metric('Completed work entries', countOrUnknown('changelog.yaml', collection('entries').filter(row => row.status === 'verified').length), 'Verified entries in the changelog')));
+    metric('Active tasks', countOrUnknown('memory.yaml', tasks.filter(row => row.status !== 'verified').length), 'From memory.yaml'),
+    metric('Verified changelog entries', countOrUnknown('changelog.yaml', collection('entries').filter(row => row.status === 'verified').length), 'From changelog.yaml')));
   main.append(liveCharts());
-  const plan = el('section', {}, heading('From intent to evidence', gotoButton('plan', 'Explore the plan')), el('div', { class: 'stage-list' },
+  const plan = el('section', {}, heading('Plan status', gotoButton('plan', 'View plan'), 'Counts the statuses recorded in each planning document.', 'plan-status'), el('div', { class: 'stage-list' },
     Object.entries(stages).map(([stage, label]) => {
       const rows = planned(stage);
       const counts = new Map();
@@ -350,11 +415,11 @@ function overview() {
           [...counts].map(([status, count]) => `${count} ${statuses[status]?.toLowerCase() || status}`).join(' · ') || 'Source unavailable'));
     })));
   const working = tasks.filter(task => task.status === 'in_progress' || task.status === 'blocked' || task.blockers?.length);
-  const current = el('section', {}, heading('Needs attention', gotoButton('work', 'All active work')), el('div', { class: 'panel compact-list' },
+  const current = el('section', {}, heading('Needs attention', gotoButton('work', 'All active work'), 'Tasks marked in progress or blocked, plus tasks with recorded blockers.', 'attention'), el('div', { class: 'panel compact-list' },
     working.length ? working.map(task => el('div', { class: 'compact-item' }, badge(task.status),
       el('h3', {}, el('button', { class: 'trace-link', type: 'button', onclick: () => navigate('work', { query: task.id }) }, friendly(task.id))),
-      el('p', {}, task.blockers?.length ? task.blockers.join(' ') : 'In progress; acceptance checks are recorded.'))) : el('p', { class: 'empty' }, 'No tasks needing attention are recorded.')));
-  const activity = el('section', {}, heading('Recorded activity', gotoButton('records', 'Full history', { record: 'history' })));
+      task.blockers?.length ? el('p', {}, task.blockers.join(' ')) : null)) : el('p', { class: 'empty' }, 'No tasks needing attention are recorded.')));
+  const activity = el('section', {}, heading('Latest changes', gotoButton('records', 'Full history', { record: 'history' }), 'Entries with the newest recorded date in changelog.yaml.', 'latest-changes'));
   const entries = [...collection('entries')].map((row, index) => ({ row, index })).reverse();
   const newestDate = entries.reduce((latest, { row }) => String(row.date || '') > latest ? String(row.date) : latest, '');
   const newest = entries.filter(({ row }) => String(row.date) === newestDate);
@@ -378,22 +443,21 @@ function workView() {
       task.evidence?.length ? details('Work recorded so far', valueNode(task.evidence), `task-evidence:${task.id}`) : null,
       details('All task fields', valueNode(task), `task-fields:${task.id}`), sourceButton('memory.yaml'))))) : noRows('No active tasks match this view.'));
   const questions = collection('open_questions');
-  main.append(heading('Open questions'));
+  main.append(heading('Open questions', null, 'Open questions from memory.yaml.', 'open-questions'));
   main.append(questions.length ? valueNode(questions) : el('p', { class: 'record-meta' }, sourceOK('memory.yaml') ? 'No open questions recorded.' : 'Task source unavailable.'));
 }
 function verificationView() {
   const tests = planned('TST');
-  main.append(el('p', { class: 'notice' }, 'This page reads recorded evidence. It does not run tests or validate the repository. A passing check in an older record does not prove the current code passes.'));
   main.append(toolbar([], tests));
   const filtered = tests.filter(row => statusMatches(row) && matches(row));
   main.append(el('div', { class: 'item-list' }, filtered.length ? filtered.map(itemRow) : noRows()));
-  main.append(heading('Schema and compiler failure log'));
+  main.append(heading('Schema and compiler failure log', null, 'Schema gaps and compiler faults recorded in the CAS failure log. An empty log is not a release sign-off.', 'failure-log'));
   const failures = collection('failures').filter(matches);
   main.append(failures.length ? el('div', { class: 'item-list' }, failures.map(row => genericRow(row, `failure:${row.id}`, row.what_failed || row.id, 'packages/cas/failures.yaml'))) :
-    el('p', { class: 'record-meta' }, sourceOK('packages/cas/failures.yaml') ? 'No matching failures recorded. An empty log is not a release sign-off.' : 'Failure log unavailable.'));
+    el('p', { class: 'record-meta' }, sourceOK('packages/cas/failures.yaml') ? 'No matching failures recorded.' : 'Failure log unavailable.'));
   main.append(sourceButton('packages/cas/failures.yaml'));
-  main.append(heading('File traceability'));
-  main.append(el('p', { class: 'record-meta' }, `${collection('files').length} file-map entries recorded. Hashes and links have not been revalidated by this page.`), sourceButton('PRD/traceability.yaml', 'Read the complete file map'));
+  main.append(heading('File traceability', null, 'Files mapped to planning items. This page does not revalidate their hashes or links.', 'file-traceability'));
+  main.append(el('p', { class: 'record-meta' }, `${collection('files').length} file-map entries`), sourceButton('PRD/traceability.yaml', 'Read the complete file map'));
 }
 function docGroup(path) {
   if (path.startsWith('PRD/research/')) return 'Research & audits';
@@ -408,7 +472,7 @@ function documentsView() {
   const groups = [...new Set(docs.map(doc => docGroup(doc.path)))].sort();
   main.append(toolbar([filter('Collection', 'folder', [['', 'All collections'], ...groups.map(group => [group, group])])]));
   const filtered = docs.filter(doc => (!state.folder || docGroup(doc.path) === state.folder) && matches(doc));
-  main.append(el('p', { class: 'record-meta' }, `${filtered.length} of ${docs.length} sources. Archives are listed but not opened or executed. File times are shown in UK local time.`));
+  main.append(el('p', { class: 'record-meta' }, `${filtered.length} of ${docs.length} sources`));
   for (const group of groups) {
     const rows = filtered.filter(doc => docGroup(doc.path) === group);
     if (!rows.length) continue;
@@ -451,8 +515,7 @@ function render() {
   let start = null, end = null;
   try { start = focus?.selectionStart; end = focus?.selectionEnd; } catch { /* Selects have no selection range. */ }
   const scroll = window.scrollY;
-  main.replaceChildren(el('div', { class: 'page-heading' }, el('div', {}, el('h1', {}, titles[state.tab] === 'Overview' ? 'Project overview' : titles[state.tab]),
-    el('p', {}, descriptions[state.tab])), el('span', { class: 'page-tag' }, 'Source-linked')));
+  main.replaceChildren(el('div', { class: 'page-heading' }, headingLabel('h1', titles[state.tab] === 'Overview' ? 'Project overview' : titles[state.tab], pageHelp[state.tab], `page-${state.tab}`)));
   if (changedNote) main.append(el('div', { class: 'update-note' }, changedNote));
   ({ overview, plan: planView, work: workView, verification: verificationView, documents: documentsView, records: recordsView })[state.tab]();
   $('#breadcrumb').textContent = `Project / ${titles[state.tab]}`;
@@ -468,9 +531,11 @@ function render() {
     if (start !== null && typeof restore.setSelectionRange === 'function') restore.setSelectionRange(start, end);
   }
   window.scrollTo({ top: scroll, behavior: 'instant' });
+  if (openHelp) showHelp(openHelp.key, openHelp.pinned);
 }
 function navigate(tab, fields = {}) {
   if (!titles[tab]) return;
+  closeHelp();
   Object.assign(state, { tab, query: '', status: '', stage: '', folder: '', recordDate: '' }, fields);
   persist();
   history.replaceState(null, '', `#${tab}`);
@@ -532,6 +597,7 @@ async function openDocument(path, quiet = false) {
   const request = ++readerRequest;
   const scroll = dialog.scrollTop;
   if (!quiet) {
+    closeHelp();
     if (!dialog.open) readerOpener = document.activeElement;
     readerPath = path;
     $('#reader-title').textContent = friendly(path.split('/').pop().replace(/\.[^.]+$/, ''));
@@ -564,7 +630,7 @@ async function refresh() {
     const changed = !snapshot || incoming.fingerprint !== snapshot.fingerprint;
     if (snapshot && changed) {
       const updates = incoming.items.filter(item => itemIndex.has(item.id) && itemIndex.get(item.id).status !== item.status);
-      changedNote = updates.length ? updates.map(item => `${item.id}: ${statuses[item.status] || item.status}`).join('; ') : 'Source files changed. This view now reflects the updated records.';
+      changedNote = updates.length ? updates.map(item => `${item.id}: ${statuses[item.status] || item.status}`).join('; ') : 'Loaded updated files.';
     }
     snapshot = incoming;
     itemIndex = new Map(snapshot.items.map(item => [item.id, item]));
@@ -585,8 +651,19 @@ async function refresh() {
   } finally {
     inFlight = false;
     $('#refresh').disabled = false;
+    positionHelp();
   }
 }
+
+document.addEventListener('pointerdown', event => {
+  const { button, popup } = helpElements();
+  if (openHelp && !button?.contains(event.target) && !popup?.contains(event.target)) closeHelp();
+}, true);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && openHelp) { event.preventDefault(); event.stopPropagation(); closeHelp(); }
+}, true);
+window.addEventListener('resize', positionHelp);
+document.addEventListener('scroll', positionHelp, true);
 
 document.addEventListener('click', event => {
   const tab = event.target.closest('[data-tab]');
@@ -612,6 +689,7 @@ $('#tabs').addEventListener('keydown', event => {
 $('#refresh').addEventListener('click', refresh);
 $('#close-reader').addEventListener('click', () => $('#reader').close());
 $('#reader').addEventListener('close', () => {
+  closeHelp();
   readerPath = '';
   readerRequest++;
   const replacement = readerOpener?.dataset.document && main.querySelector(`[data-document="${CSS.escape(readerOpener.dataset.document)}"]`);

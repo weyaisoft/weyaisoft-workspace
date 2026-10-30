@@ -1,6 +1,6 @@
 ---
 name: capsuleer-records
-description: How to keep Capsuleer's records true - the PRD planning items (brainstorm, requirements, architecture, implementation, tests), the file map in PRD/traceability.yaml, and the tracking files memory.yaml, decisions.yaml, patterns.yaml and changelog.yaml. Use it whenever you add, change, retire or close anything in those files - recording an idea or requirement, changing an item's status or evidence, mapping new files, recording a decision or lesson, opening or finishing a task, logging a merged ticket - and before committing any change that touches them, even if the request only says "note that down", "log it" or "update the records".
+description: How to keep Capsuleer's records true - the PRD planning items (brainstorm, requirements, architecture, implementation, tests), the file map in PRD/traceability.yaml, and the tracking files memory.yaml, decisions.yaml, patterns.yaml and changelog.yaml. Use it whenever you add, change, retire or close anything in those files - recording an idea or requirement, changing an item's status or evidence, mapping new files, recording a decision or lesson, opening or finishing a task, logging a merged ticket - and before committing any change that touches them, even if the request only says "note that down", "log it" or "update the records". Also use it when owner asks whether the docs or records are up to date ("docs up to date?").
 ---
 <!-- trace: BRN-0004 REQ-0004 ARC-0004 IMP-0004 -->
 
@@ -99,6 +99,13 @@ replacement to it with `supersedes`.
 - **Unrelated problems** found during work become an `open` task in `memory.yaml` `active_tasks` (or a
   `patterns.yaml` lesson if it will recur), not a quiet fix.
 - **No credentials**, tokens or private data in any record.
+
+## Catching the records up
+
+When asked whether the docs are up to date, check rather than assume. Compare `changelog.yaml` with the merges on
+`origin/main` (`git log --merges --first-parent --since=DATE origin/main`), compare `memory.yaml`'s active tasks and
+live state with the ticket board and the seats, and look for an unpushed `records/*` branch. Then log what's missing,
+correct what's stale, and finish as below. Say plainly what was out of date.
 
 ## Finish every records change the same way
 

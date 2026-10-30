@@ -1746,6 +1746,37 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                 );
             }
         }
+        if let Some(recording) = t.get("recording") {
+            for (i, event) in list(&recording["events"]).iter().enumerate() {
+                let Some(definition) = w.get("event", s(&event["event"])) else { continue };
+                let payload_ports: Vec<_> = list(&definition["payload"])
+                    .iter()
+                    .map(|p| {
+                        let mut p = p.clone();
+                        p["direction"] = json!("in");
+                        p["required"] = json!(true);
+                        p
+                    })
+                    .collect();
+                let mut payload_errors = Vec::new();
+                values_of(
+                    w,
+                    schemas,
+                    &event["payload"],
+                    &payload_ports,
+                    "in",
+                    true,
+                    id,
+                    &format!("{path}.recording.events[{i}].payload"),
+                    &mut payload_errors,
+                    &mut values,
+                );
+                for mut payload_error in payload_errors {
+                    payload_error.message = format!("recording event payload: {}", payload_error.message);
+                    errors.push(payload_error);
+                }
+            }
+        }
         for (i, stub) in list(&t["effects"]["responses"]).iter().enumerate() {
             if !nodes.contains(s(&stub["capsule"]))
                 || !w

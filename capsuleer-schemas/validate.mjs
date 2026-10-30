@@ -1703,6 +1703,19 @@ function meaning(world, resolvedPorts) {
     if (!target) continue
     const nodes = componentNodes(target.id), ports = portsOf(target)
     const fixedBindings = new Set()
+    if (t.recording) {
+      let lastClock = t.recording.at
+      for (const reading of t.recording.clock ?? []) {
+        if (reading < lastClock) E(`${L} recording`, `clock readings must not go backwards: ${reading} is before ${lastClock}`)
+        lastClock = reading
+      }
+      for (const record of t.recording.events) {
+        if (record.at < t.recording.at) E(`${L} recording event ${record.event}`, `event time ${record.at} is before the start ${t.recording.at}`)
+        const event = world.events.get(record.event)
+        if (!event) { E(`${L} recording`, `recording event ${record.event} is uncatalogued`); continue }
+        valuesOf(record.payload, event.payload.map(p => ({ ...p, direction: 'in', required: true })), 'in', `${L} recording event ${record.event} payload`, true)
+      }
+    }
     for (const binding of t.bindings) {
       const node = world.capsules.get(binding.capsule), key = `${binding.capsule}.${binding.port}`
       const p = node && portsOf(node).find(p => p.name === binding.port)
@@ -1747,6 +1760,12 @@ function meaning(world, resolvedPorts) {
       if (!nodes.has(stub.capsule) || !['effect', 'emit'].includes(op(node)?.name)) { E(L, 'stub must name an effect or emit in the target call graph'); continue }
       if (responses.has(stub.capsule)) E(L, 'effect stub is declared twice')
       responses.add(stub.capsule)
+      if (stub.at != null) {
+        // Only an effect's completion is recorded; an emit is answered at once and has no completion to time.
+        if (op(node).name !== 'effect') E(`${L} effects.responses stub ${stub.capsule}`, 'an emit stub cannot declare a completion time (at); only an effect stub may')
+        else if (!t.recording) E(`${L} effects.responses stub ${stub.capsule}`, 'a stub completion time requires the run recording')
+        else if (stub.at < t.recording.at) E(`${L} effects.responses stub ${stub.capsule}`, `stub completion ${stub.at} is before the start ${t.recording.at}`)
+      }
       valuesOf(stub.outputs, portsOf(node), 'out', `${L} stub ${node.id}`)
       resultOf(stub, node, L)
     }

@@ -339,6 +339,9 @@ pub mod test {
         pub target: TestTarget,
         #[serde(rename = "mode")]
         pub mode: TestMode,
+        /// The recording this test replays: the run's start, optional per-step clock readings and the events that arrived. Times are whole ms since 1970, no event is before the start, and clock readings never go backwards.
+        #[serde(rename = "recording", default, deserialize_with = "crate::present")]
+        pub recording: Option<TestRecording>,
         #[serde(rename = "inputs")]
         pub inputs: std::collections::BTreeMap<String, serde_json::Value>,
         #[serde(rename = "triggers")]
@@ -380,6 +383,32 @@ pub mod test {
     json_const!(
         TestMode = r#""isolated""#
     );
+
+    /// The recording this test replays: the run's start, optional per-step clock readings and the events that arrived. Times are whole ms since 1970, no event is before the start, and clock readings never go backwards.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TestRecording {
+        #[serde(rename = "at")]
+        pub at: Timestamp,
+        #[serde(rename = "clock", default, deserialize_with = "crate::present")]
+        pub clock: Option<Vec<Timestamp>>,
+        #[serde(rename = "events")]
+        pub events: Vec<TestRecordingEventsItem>,
+    }
+
+    /// Whole milliseconds since 1970, within JavaScript's safe integer range.
+    pub type Timestamp = crate::Integer;
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct TestRecordingEventsItem {
+        #[serde(rename = "event")]
+        pub event: super::value_types::DottedId,
+        #[serde(rename = "at")]
+        pub at: Timestamp,
+        #[serde(rename = "payload")]
+        pub payload: std::collections::BTreeMap<String, serde_json::Value>,
+    }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -434,6 +463,8 @@ pub mod test {
     pub struct TestEffectsResponsesItem {
         #[serde(rename = "capsule")]
         pub capsule: super::value_types::DottedId,
+        #[serde(rename = "at", default, deserialize_with = "crate::present")]
+        pub at: Option<Timestamp>,
         #[serde(rename = "outputs")]
         pub outputs: std::collections::BTreeMap<String, serde_json::Value>,
         #[serde(rename = "exit", deserialize_with = "crate::nullable")]
