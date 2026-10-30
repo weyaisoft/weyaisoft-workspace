@@ -75112,8 +75112,10 @@ files:
       conclusion with machine runs.
   - id: REQ-0041
     reviewed_revision: 3
-    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
-      sets, calls, returns, effects handed to the host and the step and time budgets.
+    review_note: Ticket 1264 - actual step outcomes and one host/stub completion boundary, including compensation
+      and honest unsupported-operation refusals. Isolated test execution reads only declared snapshots
+      and never dispatches effects. Round 2 records each lazy producer attempt, including calls and input
+      admission failures, once; cached rereads retain the original outcome.
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -75136,8 +75138,8 @@ files:
       result, including admission and callee failures. Recovery rereads raise the same failure without
       repeating state changes or emits. Existing set, script-call and loop invalidation clears both successful
       and failed results. Ticket 1266 passes the loop's admitted items owner to each pass, which publishes
-      its item through byte_publish with that owner instead of a fresh charge. Ticket 1268 shares the frame
-      body lookup, the step budget prologue (take), recording checks, run budgets and failure conclusion
+      its item through byte_publish with that owner instead of a fresh charge. Ticket 1268 shares the
+      frame body lookup, the step budget prologue (take), recording checks, run budgets and failure conclusion
       with machine runs.
   - id: TST-0022
     reviewed_revision: 4
@@ -75182,7 +75184,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: cac9a3610daa2bcac0d35fb7349c690a5e1f6b8e75aee50bed5e0def960a289a
+  reviewed_sha256: e0d384165718bdba0d16d9511eb4c1efa2470700a8ace0289ea05e50cda77e9c
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -76894,7 +76896,10 @@ files:
       Ticket 1268 loads the image's machines, keeps their state in the Session and documents machine runs.
   - id: REQ-0041
     reviewed_revision: 3
-    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+    review_note: Ticket 1264 - snapshot-only bindings, intercepted emits and actual node outcomes. Isolated
+      test execution reads only declared snapshots and never dispatches effects. Round 2 records program
+      producer outcomes at the evaluator boundary, including failures before node evaluation, without
+      duplicating script producer outcomes.
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
@@ -76965,7 +76970,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: c29d972533837585bddbb69a1984c3ee62f31f6e556f2acfac2185ca1693c409
+  reviewed_sha256: 84249eee979ec629528aae9ea30b6a9fa44f81b4b151920043a98c7818f3d777
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -77071,6 +77076,180 @@ files:
     reviewed_revision: 4
     review_note: Ticket 379 - each program op's results, with unknown and error carried through.
   reviewed_sha256: cbf79938ce5acd7d21141c0881e8dc6b8f95923e08b72227bf448ca3613018b0
+- path: crates/capsule-runtime/src/test.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 1264 - isolated test-capsule execution, snapshot inputs, effect stubs and pass/fail/refused
+    reports. Round 2 shares producer outcome formatting between the script and program evaluators; a successful
+    use reports its declared next exit. Round 3 reports the effects and emits each isolated run actually
+    handed its host, measured rather than written as empty lists.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
+      every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
+      dispatch.
+  reviewed_sha256: 87c53b0ad88aa32718051e367b3d310945ace6bec8bea3c5f8cc8cd77cdf8061
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
@@ -77287,6 +77466,180 @@ files:
       Ticket 1156 measures compact canonical JSON byte lengths, including UTF-8 escapes, structures and
       canonical numeric spelling, for deterministic value and live-memory budgets.
   reviewed_sha256: b7d63b77d6146403901791604ebef37c1fb278b1a39904d9dabf3e7c0fc78189
+- path: crates/capsule-runtime/tests/test_capsules.rs
+  role: test
+  mode: inline
+  reason: Ticket 1264 acceptance tests and regressions for isolated test-capsule execution and stubbed
+    effects. Round 2 covers successful and failing lazy calls, cached success and failure rereads, input-admission
+    failures in both evaluators, and successful program use exits.
+  references:
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1264 - retain the TST-0026 origins while specifying isolated execution and effect
+      stubs.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1264 - unchanged spec assertions plus signal, compensation, malformed stub, terminal-error
+      and earlier-trigger mismatch regressions. Isolated test execution reads only declared snapshots
+      and never dispatches effects. Round 2 retains these assertions and adds the producer_outcomes regressions
+      for task-1284-finding-1, checking each attempted producer is recorded once.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
+      output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
+  reviewed_sha256: 814558034f7ddb71a8254b791537ab26aae43ef5d7eef7b4b3e5775657c8a2cf
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline
