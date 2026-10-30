@@ -2,6 +2,7 @@
 // trace: BRN-0026 TST-0011 TST-0020
 // trace: BRN-0017 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0033 IMP-0019
 // trace: REQ-0034 IMP-0020 TST-0018
+// trace: REQ-0029 ARC-0015 IMP-0015
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
@@ -100,7 +101,8 @@ test('global, focused and hovered scopes follow focus inside and the pointer ove
   const frame = own(capsule('frame', 'frame'), 'interaction.keymap', 'keys.frame')
   const { at } = draw(image(frame, capsule('inner', 'text', 'frame', 'children'), capsule('other'),
     keymap('keys.frame', { trigger: chord('g', 'alt'), target: act_('zoom'), scope: 'global' },
-      { trigger: chord('f', 'alt'), target: act_('fold'), scope: 'focused' },
+      // rename only raises its target: fold would fold the frame and move focus off inner (src/fold.tsx).
+      { trigger: chord('f', 'alt'), target: act_('rename'), scope: 'focused' },
       { trigger: chord('h', 'alt'), target: act_('help'), scope: 'hovered' })))
   const fired = (key: string) => { const n = input().raised.length; press(key, { altKey: true }); return input().raised.slice(n).map(r => r.capsule) }
   // A global key acts on the focused capsule, or the app when nothing has focus.

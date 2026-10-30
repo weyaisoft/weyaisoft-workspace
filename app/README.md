@@ -326,6 +326,31 @@ the title, drawn from the theme's tokens and sized to fit the viewport. Focus mo
 frame stays as it is, and no bar behind it closes (`data-over-frame`). `help-browser.test.mjs` checks this at 1440,
 375 and 320 px. Run it with `CAPSULEER_CAPTURE=1` to write `screenshots/cas-help-1440x900.png`.
 
+### Fold
+<!-- trace: REQ-0029 ARC-0015 IMP-0015 -->
+
+A capsule folds when its resolved `behaviour.foldable` is true (the catalogue's default), and starts folded when its
+resolved `behaviour.folded_default` is true. Folded, it draws only its heading, in the same place; its body
+(hosts and content) isn't drawn. `src/fold.tsx` holds which capsules are folded.
+
+There are two ways to fold or unfold a capsule:
+- The `fold` action, raised as Help's is: a binding's own capsule, the focused one for a global binding, or an
+  explicit `target.capsule`. CAS's keymaps bind no key to `fold` yet; it appears only in menu items, which aren't
+  drawn yet.
+- The fold control in its heading. A capsule drawn in full whose renderer has a heading and a body (frame,
+  group, dock, table, chart and logic graph, the types with a `fold_toggle` part) gets one. It's a button named
+  by `part.fold_toggle` from the locale's text table, with `aria-expanded` for its state, so Enter and Space work it.
+  It's a Tab stop of its own, right after its capsule (`data-focus-stop`; the screen check names it
+  `fold:<capsule id>`). Focus stays in the capsule; focus inside a body that folds moves back to the capsule. Other
+  forms draw no control, and neither does a text table without `part.fold_toggle`: the name isn't made up.
+
+With `behaviour.foldable` false there's no control, and the action does nothing: no error, no change.
+
+Fold state lasts for the session only: a reload starts from each capsule's folded default again. Keeping it per
+person is `state.fold_kept`, which needs the store, and the app doesn't read the store yet, so it isn't saved.
+`src/forms-browser.test.mjs` checks folding at 1440 and 375 px. Run it with `CAPSULEER_CAPTURE=1` to write
+`screenshots/cas-fold-1440x900.png`, a folded CAS capsule.
+
 ## Rebuild the climate demo
 
 From the repository root:

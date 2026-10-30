@@ -10920,7 +10920,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: 6102a8e78f96b4234c5749b4936022bc5760ef27b9bd9fe31c8eebe795435b7a
+  reviewed_sha256: 33c83d06b499940e7276d73d938c41ffb1c2a286f0c38163e09001b046c5c5ee
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -12388,7 +12388,10 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Exercises the keyboard pass and injected faults.
-  reviewed_sha256: ce3754c9faa750eb52f51ac1d89e60ec27bb310c2eb9298f031e6072143e9477
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1158 - the keyboard pass names a capsule's fold control, a focus stop of its own.
+  reviewed_sha256: ed442342d7043b9726e9f5fe1c20124379d1af466cef79e7928c2c1a5709e1cb
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -12674,6 +12677,119 @@ files:
     reviewed_revision: 4
     review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
   reviewed_sha256: 43c3a011197aa5d97ea94898c32ec8354f978c070678aa3ea2de07e3a5c6ace3
+- path: app/screenshots/cas-fold-1440x900.png
+  role: test
+  mode: generated
+  generated_from:
+  - app/cas-image.json
+  - app/src/forms-browser.test.mjs
+  - app/src/App.tsx
+  - app/src/fold.tsx
+  - app/src/frame.tsx
+  - app/src/renderers.tsx
+  - app/src/theme.ts
+  - app/src/image.ts
+  - app/src/style.css
+  reason: CAS at 1440 px with its right bar open and the dock folded to its heading, captured by app/src/forms-browser.test.mjs
+    and visually inspected; PNG cannot contain trace comments.
+  references:
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1158 - a folded capsule in CAS keeps its heading and place and hides its body.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1158 - a folded capsule in CAS keeps its heading and place and hides its body.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 1158 - a folded capsule in CAS keeps its heading and place and hides its body.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 1158 - captured by the forms browser test with CAPSULEER_CAPTURE=1.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  reviewed_sha256: 1fc11bcdf88097ff3d75c96a9fdbffeb64a6a68a813a7452f4438dee5efe2ad3
 - path: app/screenshots/cas-frame-1440x900.png
   role: test
   mode: generated
@@ -13540,7 +13656,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: 6aac2e8a2e007b2347c88f08447fd36a54fb34108fb00751953fb9f9426db00f
+  reviewed_sha256: e6aa33ca0e69803d3efa413c0c361b58a4c7ba293b6796396dd67c9e426d0725
 - path: app/src/fixtures/forms.ts
   role: test
   mode: inline
@@ -13843,6 +13959,107 @@ files:
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
   reviewed_sha256: a3a8d53264cd6ccb98c7f1accc4de81d72844543ec644bdbeaae9c34741a3d08
+- path: app/src/fold.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 1158 - session fold state from resolved behaviour.foldable and behaviour.folded_default,
+    the raised fold action and the heading's fold control.
+  references:
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1158 - a foldable capsule folds and unfolds, starting from its folded default.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1158 - fold is the first IMP-0015 behaviour the app draws.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 1158 - the fold action and control, held for the session; state.fold_kept needs
+      the store.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  reviewed_sha256: 91c5907ada8f47c5e303f71ac6461938926cebb54660c60b4a56b758c705edeb
 - path: app/src/forms-browser.test.mjs
   role: test
   mode: inline
@@ -13994,7 +14211,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
       themed and shaped as each form says.
-  reviewed_sha256: e65e5eb5320b15b518c64928f55f524401f5ee2a19501fe7279e353a61284ea0
+  reviewed_sha256: 9a92a0d924c5514d5d8fd10d4721f82f850dc69a7f9e0bf30b63582282f38b9b
 - path: app/src/forms.test.tsx
   role: test
   mode: inline
@@ -14145,7 +14362,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1158 retains the fold persistence limit as a documentation acceptance test.
-  reviewed_sha256: 2cc47be7b23a3f93a3ee953549be372be6af67b2b6400c1171ae47f9aeda0136
+  reviewed_sha256: ae6f36b8d204f6b935ae4dc12da97142f2556524cbe7be864746eb5c4144cbce
 - path: app/src/forms.tsx
   role: implementation
   mode: inline
@@ -15274,7 +15491,16 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: 9e902bbb82b8a227f93790d5e8bd30ce4ec685554d29cd872fd448a39eee0674
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1158 - the key-scope test raises rename, since fold now folds the frame it targets.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1158 - the key-scope test raises rename, since fold now folds the frame it targets.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 1158 - the key-scope test raises rename, since fold now folds the frame it targets.
+  reviewed_sha256: 2ded3830bfc38b256dbf8952ced02252ace9f6972397e47635240625005605c7
 - path: app/src/keys.ts
   role: implementation
   mode: inline
@@ -15872,7 +16098,11 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
-  reviewed_sha256: 97a2ef1df426dbee54bf17e0e6cdb1d79b371926a7fc5f154b2026784f56ade7
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1158 - a foldable capsule's heading carries its fold control, and a folded capsule
+      draws only its heading.
+  reviewed_sha256: 956b070e7e90b1df9d3cbeef115b0ca6f3268fd38591268d60f37a78d0360989
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -16265,7 +16495,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 850 - the browser verifies reduced motion and normal motion.
-  reviewed_sha256: 02d29d95cb53b88b7470e822798fe646d531313643e65f79b649a350e1b835ff
+  reviewed_sha256: a252fc4ca91943946e6e1c79163407309e97349598c14c47c89f4979193c1790
 - path: app/src/theme.test.tsx
   role: test
   mode: inline

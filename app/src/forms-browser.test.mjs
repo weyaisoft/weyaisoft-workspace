@@ -3,7 +3,7 @@
 // trace: ARC-0015
 // The eight display forms on one page in the real browser at 1440 px (src/fixtures/forms.ts on a copy of CAS's
 // image). Run by npm test; it builds the app into a temporary folder and needs the same browser as screen-check.mjs.
-// With CAPSULEER_CAPTURE=1 it also saves screenshots/forms-1440x900.png.
+// With CAPSULEER_CAPTURE=1 it also saves screenshots/forms-1440x900.png and screenshots/cas-fold-1440x900.png.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -347,5 +347,21 @@ test('the icon is its capsule\'s icon Design part: its style reaches the glyph',
       return [style.color, style.stroke]
     })
     expect(glyph).toEqual(['rgb(255, 0, 0)', 'rgb(255, 0, 0)'])
+  } finally { await page.close() }
+}, 60000)
+
+// Ticket 1158: a folded capsule in CAS itself, for the result. The right bar's edge zone opens it, and its dock, drawn
+// in full there, folds to its heading.
+test.skipIf(process.env.CAPSULEER_CAPTURE !== '1')('capture a folded capsule in CAS at desktop width', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
+  try {
+    await page.goto(origin)
+    await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+    await page.locator('[data-zone-for="cas.bar.right"]').click()
+    const control = page.locator('[data-capsule-id="cas.dock"] > .capsule-heading > .fold-toggle')
+    await control.click()
+    expect(await control.getAttribute('aria-expanded')).toBe('false')
+    expect(await page.locator('[data-capsule-id="cas.dock"] [data-capsule-id]').count()).toBe(0)
+    await page.screenshot({ path: 'screenshots/cas-fold-1440x900.png' })
   } finally { await page.close() }
 }, 60000)

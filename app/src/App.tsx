@@ -2,7 +2,7 @@
 // trace: REQ-0033 IMP-0019
 // trace: REQ-0029 IMP-0015
 // trace: REQ-0034 IMP-0020
-import { Component, useEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { Component, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { outerPart, renderers, type Renderer } from './renderers'
 import { designSheet, themeStyle } from './theme'
@@ -10,6 +10,7 @@ import { drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
 import { HelpPanel, useHelp } from './help'
+import { FoldContext, foldable, useFolds } from './fold'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -103,19 +104,20 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, registry = r
   const theme = useMemo(() => { try { return { style: themeStyle(image.theme) } } catch (error) { return { error: (error as Error).message } } },
     [image.theme])
   const help = useHelp(image, root, elements.current)
+  const folds = useFolds(image, root, elements.current)
   if (!root || !roots.includes(root)) return <p role="alert">The image has no matching app capsule.</p>
   if (theme.error) return <p role="alert">{theme.error}</p>
   if (setting(image.capsules[root], 'placement.shown') === false) return null
   // The Help panel is the app root's sibling, outside every capsule, so the keymap leaves its keys to the dialog.
-  return <FrameContext.Provider value={frame}><Draw id={root} ancestors={[]} style={theme.style} />
+  return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><Draw id={root} ancestors={[]} style={theme.style} />
     {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}
-  </FrameContext.Provider>
+  </FoldContext.Provider></FrameContext.Provider>
 }
 
 function drawing(image: AppImage, layout: Scene, locale: string, registry: Record<string, Renderer>,
   contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
   function Content({ id, ancestors, form, problem }: { id: string; ancestors: string[]; form: Form; problem?: string }) {
-    const frame = useFrame()
+    const frame = useFrame(), folds = useContext(FoldContext)
     const capsule = image.capsules[id]
     if (ancestors.includes(id)) throw Error('Placement contains a cycle.')
     if (layout.errors.has(id)) throw Error(layout.errors.get(id))
@@ -148,7 +150,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       <RendererComponent title={title} inputs={inputs} hosts={hosts} form={form}
         readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
         op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding}
-        part={name => ({ 'data-part': name, 'data-part-of': id })} /></>
+        part={name => ({ 'data-part': name, 'data-part-of': id })}
+        folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>
   }
   function Draw({ id, ancestors, parent, form = 'full', style }: { id: string; ancestors: string[]; parent?: string; form?: Form; style?: CSSProperties }) {
     const frame = useFrame()
