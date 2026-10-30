@@ -10,7 +10,8 @@ jobs:
   traceability:
     name: Traceability
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Pull requests run the quick gates; the test suites run after merge, on main (owner, 2026-10-30).
+    timeout-minutes: ${{ github.event_name == 'push' && 60 || 15 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,6 +39,7 @@ jobs:
       - name: Check the CAS failure log
         run: python -B scripts/failure_log.py
       - name: Run regression tests
+        if: github.event_name == 'push'
         run: python -m unittest discover -s scripts/tests -f
       # trace: ARC-0023 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 IMP-0028 REQ-0050 TST-0035
       # The schema checks and the capability matrix: a stale matrix, a contract error or a checker failure fails this job.
@@ -47,21 +49,21 @@ jobs:
           node-version: '24'
       # trace: BRN-0007 REQ-0023 REQ-0027 REQ-0036 ARC-0012 IMP-0013 TST-0011
       - name: Install app dependencies offline
-        if: steps.paths.outputs.app == 'true'
+        if: github.event_name == 'push' && steps.paths.outputs.app == 'true'
         working-directory: app
         run: npm ci --offline --cache vendor/npm
       - name: Build the app
-        if: steps.paths.outputs.app == 'true'
+        if: github.event_name == 'push' && steps.paths.outputs.app == 'true'
         working-directory: app
         run: npm run build
       - name: Test the app
-        if: steps.paths.outputs.app == 'true'
+        if: github.event_name == 'push' && steps.paths.outputs.app == 'true'
         working-directory: app
         env:
           CAPSULEER_CHROME: '1'
         run: npm test
       - name: Check the app in headless Chrome
-        if: steps.paths.outputs.app == 'true'
+        if: github.event_name == 'push' && steps.paths.outputs.app == 'true'
         working-directory: app
         env:
           CAPSULEER_CHROME: '1'
@@ -90,13 +92,13 @@ jobs:
         if: steps.paths.outputs.compiled == 'true'
         run: python -B scripts/cas_pipeline.py
       - name: Test the capsule compiler and schema parity
-        if: steps.paths.outputs.compiled == 'true'
+        if: github.event_name == 'push' && steps.paths.outputs.compiled == 'true'
         run: cargo test --offline
       - name: Check the generated Rust and TypeScript types are current
         if: steps.paths.outputs.compiled == 'true'
         run: node crates/capsule-types/generate.mjs --check
       - name: Check schemas and examples
-        if: steps.paths.outputs.compiled == 'true'
+        if: github.event_name == 'push' && steps.paths.outputs.compiled == 'true'
         run: node capsuleer-schemas/validate.mjs
       - name: Check the capability matrix is current
         if: steps.paths.outputs.compiled == 'true'
@@ -118,5 +120,5 @@ jobs:
           cargo run --offline -p capsule-compiler --bin capc -- emit --output "$RUNNER_TEMP/cas-image.json" "${files[@]}"
           cmp -s "$RUNNER_TEMP/cas-image.json" app/cas-image.json || { echo 'CAS image is stale; run node packages/cas/emit.mjs' >&2; exit 1; }
       - name: Run capability matrix regression tests
-        if: steps.paths.outputs.compiled == 'true'
+        if: github.event_name == 'push' && steps.paths.outputs.compiled == 'true'
         run: node capsuleer-schemas/matrix.test.mjs

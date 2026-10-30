@@ -478,7 +478,7 @@ impl Session<'_> {
                 Ok("next")
             }
             "loop" => {
-                self.repeat(f, id, &ins, w)?;
+                self.repeat(f, id, &read, w)?;
                 Ok("done")
             }
             "effect" => {
@@ -670,19 +670,21 @@ impl Session<'_> {
 
     /// A loop step: its body once per item (for_each) or until until is a known true after a pass (repeat_until),
     /// never more than max_iterations passes.
-    fn repeat(&mut self, f: &mut Frame, id: &str, ins: &Ins, w: &mut Walk) -> Result<(), Stop> {
+    fn repeat(&mut self, f: &mut Frame, id: &str, read: &crate::ReadInputs, w: &mut Walk) -> Result<(), Stop> {
         let image = self.image;
         let op = &image.capsules[id].op;
         let max = natural(&op["max_iterations"]).unwrap_or(0);
         let body = image.scripts[&f.script].edges.iter().find(|(a, e, _, _)| a == id && e == "body").map(|e| e.2.as_str());
         match s(&op["kind"]) {
             "for_each" => {
-                let items = match needed(id, "items", first(ins, "items"))? {
+                let items = match needed(id, "items", first(&read.values, "items"))? {
                     Value::List(items) => items,
                     v => return Err(fail(REFUSED, format!("{id}.items must be a list, not {}", v.kind()))),
                 };
+                // Each item shares its list's charge, as the list ops' items do.
+                let owners = read.arguments().get("items").cloned().unwrap_or_default();
                 for (i, item) in (0..max).zip(items) {
-                    self.pass(f, id, i, Some(item), body, w)?;
+                    self.pass(f, id, i, Some((item,owners.clone())), body, w)?;
                 }
             }
             "repeat_until" => {
@@ -700,12 +702,14 @@ impl Session<'_> {
         Ok(())
     }
 
-    fn pass(&mut self, f: &mut Frame, id: &str, i: u64, item: Option<Value>, body: Option<&str>, w: &mut Walk) -> Result<(), Stop> {
+    fn pass(&mut self, f: &mut Frame, id: &str, i: u64, item: Option<(Value,Vec<Rc<crate::ValueBytes>>)>, body: Option<&str>, w: &mut Walk) -> Result<(), Stop> {
         let mut outs = Outs::from([("index".into(), Runtime::Known(Value::Int { value: i as i64, unit: Some("count".into()) }))]);
-        if let Some(item) = item {
+        let mut owners = crate::ByteOwners::new();
+        if let Some((item,held)) = item {
             outs.insert("item".into(), Runtime::Known(item));
+            owners.insert("item".into(),held);
         }
-        self.byte_values(&f.path,id,&outs).map_err(|(code,reason)| Stop::Fail(code,reason))?;
+        self.byte_publish(&f.path,id,&outs,owners).map_err(|(code,reason)| Stop::Fail(code,reason))?;
         f.values.extend(outs.into_iter().map(|(port,value)| ((id.into(),port),value)));
         self.forget(f);
         body.map_or(Ok(()), |b| self.flow(f, b, w))
