@@ -13847,7 +13847,8 @@ files:
   role: test
   mode: inline
   reason: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible, themed
-    and shaped as each form says.
+    and shaped as each form says. Ticket 1158 specifies folding through heading controls and raised key
+    actions, resolved defaults, non-foldable guards, localisation and session state at both widths.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -13979,7 +13980,8 @@ files:
       themed and shaped as each form says.
   - id: ARC-0015
     reviewed_revision: 6
-    review_note: Ticket 1158 exercises fold settings, keyboard actions and layout in a browser.
+    review_note: Ticket 1158 specifies heading controls, focused keys and raised actions, resolved fold
+      defaults, non-foldable no-ops, selected-locale labels and session state at desktop and phone widths.
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
@@ -13992,12 +13994,13 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
       themed and shaped as each form says.
-  reviewed_sha256: 9ccf7e0d2d119fb7ad5209abe0fe2c838ba0a5c7ed7c02d801a61c6ec823f29a
+  reviewed_sha256: e65e5eb5320b15b518c64928f55f524401f5ee2a19501fe7279e353a61284ea0
 - path: app/src/forms.test.tsx
   role: test
   mode: inline
   reason: Ticket 719 - what each display form draws, the icon, the resolved setting as the only source,
-    form errors in the capsule and the frame's forms first.
+    form errors in the capsule and the frame's forms first. Ticket 1158 checks the documented session-only
+    fold state and store requirement for state.fold_kept without launching a browser.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14139,7 +14142,10 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
       source, form errors in the capsule and the frame's forms first.
-  reviewed_sha256: 717c6781933cb40fe23ed7083bfdffc1c855105fb7055a35f99b025bf7c683ff
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1158 retains the fold persistence limit as a documentation acceptance test.
+  reviewed_sha256: 2cc47be7b23a3f93a3ee953549be372be6af67b2b6400c1171ae47f9aeda0136
 - path: app/src/forms.tsx
   role: implementation
   mode: inline

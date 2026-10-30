@@ -29,7 +29,9 @@ afterAll(async () => {
   if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
 })
 
-// Ticket 1158: exercise resolved settings and action routing with a real page. Main has no fold control or handler.
+// Ticket 1158, corrected done lines: keys/raised actions and a heading control, with no menu, refusal or status line.
+// Expected on main: controls/localised names are absent; actions/defaults leave bodies visible. The non-foldable
+// cases are passing guards. The README limit runs without a browser in forms.test.tsx; other form tests stay unchanged.
 function foldImage(foldable = true, folded = false) {
   const fixture = structuredClone(image)
   const panel = fixture.capsules['forms.full']
@@ -49,10 +51,23 @@ function foldImage(foldable = true, folded = false) {
 
 async function openFoldPage(width, options = {}) {
   const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
-  await page.route(`${origin}/__fold__.json`, route => route.fulfill({ json: foldImage(options.foldable, options.folded) }))
-  await page.goto(`${origin}/?image=/__fold__.json&app=forms.app`)
+  const fixture = foldImage(options.foldable, options.folded)
+  options.edit?.(fixture)
+  await page.route(`${origin}/__fold__.json`, route => route.fulfill({ json: fixture }))
+  await page.goto(`${origin}/?image=/__fold__.json&app=forms.app&locale=${options.locale ?? 'en-GB'}`)
   await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
   return page
+}
+
+async function foldBody(page, visible, id = 'forms.full') {
+  // Both children make up this fixture's body. A fold must hide all of it; checking only child1 misses partial folds.
+  await expect.poll(() => Promise.all([1, 2].map(n => page.locator(`[data-capsule-id="${id}.child${n}"]`).isVisible())))
+    .toEqual([visible, visible])
+}
+async function raiseFold(page, capsule, target = capsule) {
+  await page.locator(`[data-capsule-id="${capsule}"]`).evaluate((element, target) => element.dispatchEvent(new CustomEvent('capsule-dispatch', {
+    bubbles: true, detail: { capsule: element.dataset.capsuleId, target: { kind: 'action', action: 'fold', capsule: target } },
+  })), target)
 }
 
 for (const width of [1440, 375]) test(`fold control toggles the body by keyboard and keeps its place at ${width}px`, async () => {
@@ -60,19 +75,32 @@ for (const width of [1440, 375]) test(`fold control toggles the body by keyboard
   try {
     const capsule = page.locator('[data-capsule-id="forms.full"]')
     const heading = capsule.locator(':scope > .capsule-heading')
-    const child = page.locator('[data-capsule-id="forms.full.child1"]')
-    const control = heading.getByRole('button', { name: 'Fold fixture' })
-    expect(await child.isVisible()).toBe(true)
+    const control = heading.getByRole('button', { name: 'Fold fixture', exact: true })
+    await foldBody(page, true)
     expect(await control.count()).toBe(1)
     const before = await capsule.boundingBox()
-    await control.focus()
+    const place = await capsule.evaluate(element => ({ parent: element.parentElement.closest('[data-capsule-id]').dataset.capsuleId,
+      host: element.parentElement.dataset.host, previous: element.previousElementSibling?.getAttribute('data-capsule-id') }))
+    await capsule.focus()
+    await page.keyboard.press('Tab')
+    expect(await control.evaluate(element => element === document.activeElement)).toBe(true)
     await page.keyboard.press('Enter')
     expect(await heading.isVisible()).toBe(true)
-    expect(await child.isVisible()).toBe(false)
-    expect((await capsule.boundingBox()).x).toBeCloseTo(before.x, 0)
+    await foldBody(page, false)
+    const after = await capsule.boundingBox()
+    expect(after).not.toBeNull()
+    expect(after.x).toBeCloseTo(before.x, 0)
+    expect(after.y).toBeCloseTo(before.y, 0)
+    expect(await capsule.evaluate(element => ({ parent: element.parentElement.closest('[data-capsule-id]').dataset.capsuleId,
+      host: element.parentElement.dataset.host, previous: element.previousElementSibling?.getAttribute('data-capsule-id') }))).toEqual(place)
+    const button = await control.boundingBox(), head = await heading.boundingBox()
+    expect(button.x).toBeGreaterThanOrEqual(head.x - 0.5)
+    expect(button.x + button.width).toBeLessThanOrEqual(head.x + head.width + 0.5)
+    expect(button.y).toBeGreaterThanOrEqual(head.y - 0.5)
+    expect(button.y + button.height).toBeLessThanOrEqual(head.y + head.height + 0.5)
     expect(await capsule.evaluate((element) => element.contains(document.activeElement))).toBe(true)
     await page.keyboard.press('Space')
-    expect(await child.isVisible()).toBe(true)
+    await foldBody(page, true)
     expect(await capsule.evaluate((element) => element.contains(document.activeElement))).toBe(true)
   } finally { await page.close() }
 }, 60000)
@@ -81,74 +109,134 @@ test('clicking the heading control folds and unfolds the body', async () => {
   const page = await openFoldPage(1440)
   try {
     const control = page.locator('[data-capsule-id="forms.full"] > .capsule-heading').getByRole('button', { name: 'Fold fixture' })
-    const child = page.locator('[data-capsule-id="forms.full.child1"]')
     expect(await control.count()).toBe(1)
     await control.click()
-    expect(await child.isVisible()).toBe(false)
+    await foldBody(page, false)
     await control.click()
-    expect(await child.isVisible()).toBe(true)
+    await foldBody(page, true)
   } finally { await page.close() }
 }, 60000)
 
-test('folded default starts with the heading but no visible body and survives a viewport change', async () => {
-  const page = await openFoldPage(1440, { folded: true })
+for (const width of [1440, 375]) test(`folded default starts with the heading but no visible body and survives a viewport change at ${width}px`, async () => {
+  const page = await openFoldPage(width, { folded: true })
   try {
     const capsule = page.locator('[data-capsule-id="forms.full"]')
     expect(await capsule.locator(':scope > .capsule-heading').isVisible()).toBe(true)
-    expect(await page.locator('[data-capsule-id="forms.full.child1"]').isVisible()).toBe(false)
-    await page.setViewportSize({ width: 375, height: 812 })
-    expect(await page.locator('[data-capsule-id="forms.full.child1"]').isVisible()).toBe(false)
+    await foldBody(page, false)
+    await page.setViewportSize({ width: width === 1440 ? 375 : 1440, height: 900 })
+    await foldBody(page, false)
+    const control = capsule.locator(':scope > .capsule-heading').getByRole('button', { name: 'Fold fixture', exact: true })
+    expect(await control.count()).toBe(1)
+    await control.click()
+    await foldBody(page, true)
   } finally { await page.close() }
 }, 60000)
 
-test('the existing focused key action folds and unfolds the targeted capsule', async () => {
-  const page = await openFoldPage(1440)
+for (const width of [1440, 375]) test(`the existing focused key action folds and unfolds the targeted capsule at ${width}px`, async () => {
+  const page = await openFoldPage(width)
   try {
     const capsule = page.locator('[data-capsule-id="forms.full"]')
-    const child = page.locator('[data-capsule-id="forms.full.child1"]')
     await capsule.focus()
     await page.keyboard.press('Alt+f')
-    expect(await child.isVisible()).toBe(false)
+    expect(await page.evaluate(() => window.capsuleInput().raised.at(-1))).toMatchObject({
+      capsule: 'forms.full', target: { kind: 'action', action: 'fold' },
+    })
+    await foldBody(page, false)
     expect(await capsule.evaluate(element => element.contains(document.activeElement))).toBe(true)
     await page.keyboard.press('Alt+f')
-    expect(await child.isVisible()).toBe(true)
+    await foldBody(page, true)
   } finally { await page.close() }
 }, 60000)
 
 test('a routed fold action toggles only its target capsule', async () => {
   const page = await openFoldPage(1440)
   try {
-    const capsule = page.locator('[data-capsule-id="forms.full"]')
-    const child = page.locator('[data-capsule-id="forms.full.child1"]')
-    const other = page.locator('[data-capsule-id="forms.plain.child1"]')
-    await capsule.evaluate(element => element.dispatchEvent(new CustomEvent('capsule-dispatch', {
-      bubbles: true, detail: { capsule: 'forms.full', target: { kind: 'action', action: 'fold' } },
-    })))
-    expect(await child.isVisible()).toBe(false)
-    expect(await other.isVisible()).toBe(true)
-    await capsule.evaluate(element => element.dispatchEvent(new CustomEvent('capsule-dispatch', {
-      bubbles: true, detail: { capsule: 'forms.full', target: { kind: 'action', action: 'fold' } },
-    })))
-    expect(await child.isVisible()).toBe(true)
+    // As with Help, target.capsule takes precedence over the dispatch source's capsule.
+    await raiseFold(page, 'forms.plain', 'forms.full')
+    await foldBody(page, false)
+    await foldBody(page, true, 'forms.plain')
+    await raiseFold(page, 'forms.plain', 'forms.full')
+    await foldBody(page, true)
   } finally { await page.close() }
 }, 60000)
 
-test('non-foldable capsules have no fold control and ignore the fold key', async () => {
-  const page = await openFoldPage(1440, { foldable: false, folded: true })
+for (const width of [1440, 375]) test(`non-foldable capsules have no fold control and ignore fold actions at ${width}px`, async () => {
+  const page = await openFoldPage(width, { foldable: false, folded: true })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
   try {
     const capsule = page.locator('[data-capsule-id="forms.full"]')
     expect(await capsule.locator(':scope > .capsule-heading').getByRole('button', { name: 'Fold fixture' }).count()).toBe(0)
     await capsule.focus()
     await page.keyboard.press('Alt+f')
-    expect(await page.locator('[data-capsule-id="forms.full.child1"]').isVisible()).toBe(true)
+    await foldBody(page, true)
+    await raiseFold(page, 'forms.plain', 'forms.full')
+    await foldBody(page, true)
+    expect(await capsule.evaluate(element => element === document.activeElement)).toBe(true)
+    expect(errors).toEqual([])
   } finally { await page.close() }
 }, 60000)
 
-test('README records that per-person fold state needs the store', async () => {
-  const readme = await readFile('README.md', 'utf8')
-  expect(readme).toMatch(/fold_kept/i)
-  expect(readme).toMatch(/fold[^\n]*(?:store|persist)|(?:store|persist)[^\n]*fold/i)
-})
+for (const width of [1440, 375]) test(`a toggled fold survives focus, Help and viewport changes in the session at ${width}px`, async () => {
+  const page = await openFoldPage(width)
+  try {
+    const capsule = page.locator('[data-capsule-id="forms.full"]')
+    await capsule.focus()
+    await page.keyboard.press('Alt+f')
+    await foldBody(page, false)
+    await page.locator('[data-capsule-id="forms.plain"]').focus()
+    await capsule.evaluate(element => element.dispatchEvent(new CustomEvent('capsule-dispatch', {
+      bubbles: true, detail: { capsule: 'forms.full', target: { kind: 'action', action: 'help' } },
+    })))
+    await page.getByRole('dialog').waitFor({ state: 'visible' })
+    await page.keyboard.press('Escape')
+    await page.getByRole('dialog').waitFor({ state: 'hidden' })
+    await page.setViewportSize({ width: width === 1440 ? 375 : 1440, height: 900 })
+    await foldBody(page, false)
+    await capsule.focus()
+    await page.keyboard.press('Alt+f')
+    await foldBody(page, true)
+  } finally { await page.close() }
+}, 60000)
+
+for (const [name, settings, folded] of [
+  ['catalogue defaults', {}, false],
+  ['inherited folded default', { 'behaviour.folded_default': { policy: 'on', layers: { type_default: { value: true } } } }, true],
+  ['own false over inherited true', { 'behaviour.folded_default': { policy: 'on', layers: { type_default: { value: true }, own: { value: false } } } }, false],
+]) test(`fold uses resolved ${name}`, async () => {
+  const page = await openFoldPage(1440, { edit: fixture => {
+    const panel = fixture.capsules['forms.full']
+    delete panel.settings['behaviour.foldable']
+    delete panel.settings['behaviour.folded_default']
+    Object.assign(panel.settings, settings)
+  } })
+  try {
+    await foldBody(page, !folded)
+    const control = page.locator('[data-capsule-id="forms.full"] > .capsule-heading').getByRole('button', { name: 'Fold fixture', exact: true })
+    expect(await control.count()).toBe(1)
+    await control.click()
+    await foldBody(page, folded)
+  } finally { await page.close() }
+}, 60000)
+
+test('the fold control uses the selected locales text table', async () => {
+  const label = '⟦fr-FR fold control⟧'
+  const page = await openFoldPage(1440, { locale: 'fr-FR', edit: fixture => {
+    fixture.text['fr-FR'] = structuredClone(fixture.text['en-GB'])
+    for (const [key, entry] of Object.entries(fixture.text['fr-FR'])) if (key.includes('fold')) entry.text = label
+  } })
+  try {
+    const heading = page.locator('[data-capsule-id="forms.full"] > .capsule-heading')
+    expect(await heading.isVisible()).toBe(true)
+    await foldBody(page, true)
+    const control = heading.getByRole('button', { name: label, exact: true })
+    expect(await control.count()).toBe(1)
+    await control.click()
+    await foldBody(page, false)
+    expect(await heading.getByRole('button', { name: 'Fold fixture', exact: true }).count()).toBe(0)
+  } finally { await page.close() }
+}, 60000)
 
 test('at 1440 px all eight forms draw on one page, visible, themed and as their form says', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
