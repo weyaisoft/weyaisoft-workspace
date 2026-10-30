@@ -75136,7 +75136,7 @@ files:
     of the earlier shared write. Ticket 1156 round 4 adds eleven class regressions for context recovery,
     direct bindings, stored settings and defaults, repeated failed reads, program inputs, call returns,
     queued and emitted requests, waits, pre-step guards and completion-record validation. Existing acceptance
-    assertions are unchanged.
+    assertions are unchanged. Ticket 1271 specifies union and ranges branches taking their arm or default.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -75293,7 +75293,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
       a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
-      refused triggers.
+      refused triggers. Ticket 1271 tests union cases and default, first-declared overlapping ranges,
+      bound edges, unknown and error values, and the corpus typeops scripts.
   - id: REQ-0040
     reviewed_revision: 3
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -75308,7 +75309,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
       a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
-      refused triggers.
+      refused triggers. Ticket 1271 specifies the runtime's union and ranges branch arms.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
@@ -75356,6 +75357,10 @@ files:
     review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
       for caller deadlines, shared budgets, approval flags, cleanup effects, stale state and invalid compensation
       targets.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Ticket 1271 checks union and ranges branches compute their arm at run time on fixed inputs,
+      default for unlisted, outside, unknown and error values, matching the boolean branch.
   - id: BRN-0017
     reviewed_revision: 2
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
@@ -75377,7 +75382,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 1241360afdf3f5dae6f29632bf649eea71cce6f8f14067273b14dd6bd5c2e43d
+  reviewed_sha256: a95bf7d80a613c6837cae3775d4ac2859ee425d2443cfa35d3d8d47244f5482a
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
