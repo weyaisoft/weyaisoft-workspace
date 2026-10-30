@@ -168,14 +168,14 @@ test('a hidden manual bar returns focus to its zone when Enter or Space closes i
   expect(section().dataset.state).toBe('open')
   expect(document.activeElement).toBe(section())
   fireEvent.keyDown(section(), { key: 'Enter' })
-  expect(section().dataset.state).toBe('closed')
+  expect(section()).toBeNull()
   expect(document.activeElement).toBe(zone())
 
   fireEvent.keyDown(zone(), { key: ' ' })
   expect(section().dataset.state).toBe('open')
   expect(document.activeElement).toBe(section())
   fireEvent.keyDown(section(), { key: ' ' })
-  expect(section().dataset.state).toBe('closed')
+  expect(section()).toBeNull()
   expect(document.activeElement).toBe(zone())
 })
 
@@ -189,7 +189,7 @@ test('a hidden manual bar returns focus to its zone when a focused section is cl
   expect(section.dataset.state).toBe('open')
   act(() => section.querySelector<HTMLElement>('.capsule-heading')!.focus())
   fireEvent.click(section.querySelector<HTMLElement>('.capsule-heading')!)
-  expect(hidden.at('cas.bar.left')!.dataset.state).toBe('closed')
+  expect(hidden.at('cas.bar.left')).toBeNull()
   expect(document.activeElement).toBe(
     hidden.container.querySelector<HTMLElement>('[data-zone-for="cas.bar.left"]'),
   )
