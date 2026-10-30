@@ -2048,7 +2048,9 @@ function checkChangeSet(world, doc, label) {
   // value's own revision is one more. The trial's value checks then name each set entry by its path. An entry for a
   // capsule whose put failed its shape is unchecked, as that capsule never reaches the trial.
   const refused = new Set(doc.put.filter((entry, i) => !validPuts.some(v => v.i === i)).map(entry => entry.capsule?.id))
-  const addressOf = v => JSON.stringify([v.capsule, v.setting, v.scope, v.person ?? null, v.locale ?? null])
+  // A person addresses only a personal value and a locale only a locale value; elsewhere they don't tell values apart.
+  const addressOf = v => JSON.stringify([v.capsule, v.setting, v.scope,
+    v.scope === 'personal' ? v.person ?? null : null, v.scope === 'locale' ? v.locale ?? null : null])
   const stored = new Map(world.values.map(({ doc: v }) => [addressOf(v), v.revision])), addressed = new Set()
   const unchecked = (v, path) => refused.has(v.capsule) && errs.push(`${path}: unchecked: the put of capsule ${v.capsule} was refused`)
   // Each address once per change set; its stored value leaves the trial, and a set entry's value takes its place.
@@ -3137,8 +3139,20 @@ if (args.length) {
   assert(checkChangeSet(seed, { ...deletion, delete: [{ ...deletion.delete[0], revision: 9 }] }, 'stale-delete').some(e => e.includes('deletes revision 9, current revision 1')))
   assert(checkChangeSet(world, { ...creation, base_world_revision: world.revision + 1 }, 'stale-world').some(e => e.includes('base_world_revision')))
   assert.deepEqual(checkChangeSet({ ...world, revision: 412 }, { ...creation, base_world_revision: 412 }, 'current-world'), [])
+  // A person or locale outside its scope doesn't make a stored value another one (crates/capsule-compiler/tests/
+  // setting_addresses.rs checks capc alike): it can't skip the stored revision, dodge a reset or repeat an address.
+  const settings = (set, reset) => ({ ...creation, put: [], text: {}, set, reset })
+  const limit = { schema: 'capsuleer/setting-value@1', capsule: '*', setting: 'logic.max_nodes', scope: 'system', value: 801,
+    revision: 1, changed_ms: 0, changed_by: 'probe' }
+  const newPerson = checkChangeSet(world, settings([{ value: { ...limit, person: 'review' }, replaces_revision: null }], []), 'irrelevant-person')
+  assert(newPerson.length === 1 && newPerson[0].includes('replaces revision null, current revision 1'), newPerson.join('; '))
+  assert.deepEqual(checkChangeSet(world, settings([], [{ capsule: '*', setting: 'logic.max_nodes', scope: 'system', person: 'review',
+    revision: 1 }]), 'irrelevant-reset'), [])
+  const twice = checkChangeSet(world, settings([{ value: { ...limit, revision: 2 }, replaces_revision: 1 },
+    { value: { ...limit, locale: 'en-GB', revision: 2 }, replaces_revision: 1 }], []), 'irrelevant-locale')
+  assert(twice.length === 1 && twice[0].includes('set[1]: setting value */logic.max_nodes occurs more than once in set/reset'), twice.join('; '))
   assert.deepEqual(world, before, 'refused and successful checks must leave capsules, text and revisions unchanged')
-  console.log('PASS change-set atomic checks, stale revisions, dry runs and deletion users')
+  console.log('PASS change-set atomic checks, stale revisions, dry runs, deletion users and scope-aware setting addresses')
   console.log(`PASS schemas (${schemas.size}), catalogue (${world.settings.size} settings), core (${world.renderers.size} renderers, ${world.types.size} types, ${world.ops.size} ops, ${world.events.size} events, ${world.effects.size} effect actions), units (${world.units.size}), ${VALID.length} valid examples together`)
   const expect = read(join(ROOT, 'examples/invalid/expect.json'))
   const invalid = jsonFiles(join(ROOT, 'examples/invalid')).filter(f => basename(f) !== 'expect.json')

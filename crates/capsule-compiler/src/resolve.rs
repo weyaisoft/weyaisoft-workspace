@@ -2156,7 +2156,10 @@ fn settings(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, trial: 
         .filter(|(i, _)| !sound.iter().any(|(j, _)| j == i))
         .filter_map(|(_, entry)| entry["capsule"]["id"].as_str())
         .collect();
-    let address = |v: &Value| json!([v["capsule"], v["setting"], v["scope"], v["person"], v["locale"]]).to_string();
+    // A person addresses only a personal value and a locale only a locale value; elsewhere they don't tell values apart.
+    let subject = |v: &Value, scope: &str, field: &str| if v["scope"] == scope { v[field].clone() } else { Value::Null };
+    let address = |v: &Value| json!([v["capsule"], v["setting"], v["scope"], subject(v, "personal", "person"),
+        subject(v, "locale", "locale")]).to_string();
     let stored: BTreeMap<String, Value> = w.values.iter().map(|e| (address(&e.value), e.value["revision"].clone())).collect();
     let mut addressed = BTreeSet::new();
     let unchecked = |v: &Value, p: &str, errors: &mut Vec<Diagnostic>| {

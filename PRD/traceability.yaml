@@ -69505,9 +69505,10 @@ files:
       public, leaking and omitted-presence controls pass.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
+    review_note: 'Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
       stays in IMP-0011. Ticket 1211 adds stored setting values and resets to change sets, checked by
-      both checkers.
+      both checkers. Round 2 makes stored-value addresses scope-aware: a person counts only for personal
+      values and a locale only for locale ones.'
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -69697,7 +69698,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 5f232df533ccb9be724e0fdfededef2f352f6a180714477bc445b709acc9ff7c
+  reviewed_sha256: ac43db62792e06bc95b345fd61652e03fd7309e980a83ad8365339db1fd2298b
 - path: changelog.yaml
   role: support
   mode: inline
@@ -72604,9 +72605,10 @@ files:
       checked by both checkers.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
+    review_note: 'Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
       and catalogue name suggestions. Ticket 1211 adds stored setting values and resets to change sets,
-      checked by both checkers.
+      checked by both checkers. Round 2 makes stored-value addresses scope-aware: a person counts only
+      for personal values and a locale only for locale ones.'
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
@@ -72683,7 +72685,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: d4cd691302a763f00bf123c8c2467ede1d5c5903133903dcf6c174785364d9b6
+  reviewed_sha256: cd8eeac3b14a753900dad0206cb727830b062857d0814d01b40c5a5626d32921
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -74141,6 +74143,130 @@ files:
     reviewed_revision: 4
     review_note: Checks accepted and refused change-set entries.
   reviewed_sha256: 6a090cfe3a74abe817fe08ed784e397e4a306940ec26937ef59528bdc65d9c9a
+- path: crates/capsule-compiler/tests/setting_addresses.rs
+  role: test
+  mode: inline
+  reason: 'Ticket 1211 review regressions: a person or locale outside its scope can''t skip a stored value''s
+    revision, dodge a reset or repeat an address in capc; validate.mjs''s self-checks hold the same cases.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
+  reviewed_sha256: 04f0589314a2991bd34f475df127f9fa998a122cd67c62edd9dd954a23f94290
 - path: crates/capsule-compiler/tests/setting_changes.rs
   role: test
   mode: inline
