@@ -7,6 +7,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 import sys
 import tempfile
+import types
 import unittest
 from unittest.mock import patch
 
@@ -155,11 +156,13 @@ class FailureLogTests(unittest.TestCase):
                         self.assertNotIn("PASS", out.getvalue())
 
     def test_release_refuses_a_coroutine_with_an_unconditional_failure(self):
+        """Ticket 1348/970: an unawaited async TestCase body cannot certify a closed entry."""
         entry = CLOSED.replace(THIS, "scripts/tests/fixtures/release_coroutine_fixture.py").replace(
             "test_a_valid_log_passes", "CoroutineFixture.test_must_fail")
-        with redirect_stdout(io.StringIO()) as out:
+        with patch.object(failure_log.subprocess, "run") as runner, redirect_stdout(io.StringIO()) as out:
             with self.assertRaisesRegex(TraceError, "FAIL-0002: .*declares no test"):
                 failure_log.release(ROOT, log(entry))
+            runner.assert_not_called()
         self.assertNotIn("PASS", out.getvalue())
 
     def test_python_coroutine_aliases_inheritance_and_overrides_are_not_available(self):
@@ -241,10 +244,23 @@ class FailureLogTests(unittest.TestCase):
         self.assertEqual(js[-3:], ["src/App.test.tsx", "-t", r"(?:^| )a\ \(title\)$"])
 
     def test_rust_identity_follows_the_existing_path_modules(self):
+        """Ticket 1348/972: #[path] identity reaches the exact release invocation (already fixed on main)."""
         test = {"file": "crates/capsule-compiler/src/types.rs", "name": "cached_format_compile_errors_are_preserved"}
         command, _, _ = failure_log.test_command(ROOT, test)
         name = "resolve::types::tests::cached_format_compile_errors_are_preserved"
         self.assertEqual(failure_log.rust_test_name(ROOT, test, command, name + ": test\n"), name)
+        entry = CLOSED.replace(THIS, test["file"]).replace("test_a_valid_log_passes", test["name"])
+        self.assertEqual(failure_log.check(ROOT, log(entry)), (1, 1))
+        listing = subprocess.CompletedProcess([], 0, name + ": test\n", "")
+        result = subprocess.CompletedProcess([], 0,
+            f"test {name} ... ok\ntest result: ok. 1 passed; 0 failed; 0 ignored;\n", "")
+        with patch.object(failure_log.subprocess, "run", side_effect=[listing, result]) as runner, \
+             redirect_stdout(io.StringIO()) as out:
+            failure_log.release(ROOT, log(entry))
+        self.assertEqual(runner.call_count, 2)
+        self.assertEqual(runner.call_args_list[0].args[0][-2:], ["--", "--list"])
+        self.assertEqual(runner.call_args_list[1].args[0][-3:], [name, "--", "--exact"])
+        self.assertIn("FAIL-0002: PASS", out.getvalue())
 
     def test_rust_identity_is_bound_to_source_declarations(self):
         (ROOT / "temp").mkdir(exist_ok=True)
@@ -322,6 +338,7 @@ class FailureLogTests(unittest.TestCase):
                         failure_log.release(ROOT, log(entry))
 
     def test_release_accepts_unique_nested_vitest_titles_and_refuses_duplicates(self):
+        """Ticket 1348/968: a unique title passes inside nested suites; ambiguous titles refuse."""
         (ROOT / "temp").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="failure-log-nested-", dir=ROOT / "temp") as folder:
             path = Path(folder) / "nested.test.ts"
@@ -450,6 +467,46 @@ const H: &[u8] = br##"/* #[test] fn inside_raw_comment_markers() {} */"##;
                 entry = CLOSED.replace(THIS, (folder / file).relative_to(ROOT).as_posix())
                 with self.assertRaisesRegex(TraceError, message):
                     failure_log.check(ROOT, log(entry))
+
+    def test_undiscoverable_python_classes_cannot_close_an_entry(self):
+        """Ticket 1348/922: helper and unexported nested classes discover zero tests and cannot close a fault."""
+        source = '''\
+import unittest
+class Helper:
+    def test_helper(self):
+        raise AssertionError("a helper is not a regression test")
+def uncalled_factory():
+    class FactoryCase(unittest.TestCase):
+        def test_factory(self):
+            self.fail("the factory was never called")
+    return FactoryCase
+class Container:
+    class NestedCase(unittest.TestCase):
+        def test_nested(self):
+            self.fail("the nested class is not exported")
+'''
+        module = types.ModuleType("undiscovered_failure_log_fixture")
+        exec(compile(source, "<undiscovered fixture>", "exec"), module.__dict__)
+        self.assertEqual(unittest.defaultTestLoader.loadTestsFromModule(module).countTestCases(), 0)
+        with tempfile.TemporaryDirectory(prefix="failure-log-discovery-") as folder:
+            root = Path(folder)
+            schema = root / "templates/schemas/failure-log.schema.json"
+            schema.parent.mkdir(parents=True)
+            schema.write_bytes((ROOT / "templates/schemas/failure-log.schema.json").read_bytes())
+            file = "undiscovered.py"
+            (root / file).write_text(source, encoding="utf-8")
+            for name in ("test_helper", "Helper.test_helper", "test_factory", "FactoryCase.test_factory",
+                         "test_nested", "NestedCase.test_nested", "Container.NestedCase.test_nested"):
+                entry = CLOSED.replace(THIS, file).replace("test_a_valid_log_passes", name)
+                with self.subTest(name=name):
+                    with self.assertRaisesRegex(TraceError, "FAIL-0002: .*declares no test"):
+                        failure_log.check(root, log(entry))
+                    with self.assertRaisesRegex(TraceError, "must identify one TestCase method"):
+                        failure_log.test_command(root, {"file": file, "name": name})
+                    with patch.object(failure_log.subprocess, "run") as runner, redirect_stdout(io.StringIO()):
+                        with self.assertRaisesRegex(TraceError, "FAIL-0002: .*declares no test"):
+                            failure_log.release(root, log(entry))
+                        runner.assert_not_called()
 
     def test_malformed_entries_are_refused(self):
         cases = {
