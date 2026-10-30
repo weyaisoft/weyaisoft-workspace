@@ -64,11 +64,27 @@ interchat:
       checks: true
       host: linux-host
       brief: Capsuleer QA. Before every turn, read .agents/skills/capsuleer-qa/SKILL.md in your checkout and follow it.
-  live_state_2026_10_28: The seat list above is the agreed balance (decision team_balance). Until the seats' Claude account resets (Friday 30 October 2026, 17:00 GMT), all four seats run on GPT-6.1 Sol high (InterChat workers revision 413). Codex goes through CLIProxyAPI (~/.codex/config.toml, provider cliproxyapi at 127.0.0.1:8317).
-  claude_seats: Claude seats have no shell on Windows (Claude Code's sandbox doesn't run on native Windows), so they can't run tests. owner approved running them sandboxed on linux-host; InterChat is planning it (Lobby #11).
+    - name: cap-fast
+      role: developer
+      model: gpt-6.1-terra
+      effort: medium
+      fallback: claude-opus-5-5 medium on linux-host
+      sandbox: worktree
+      checks: true
+      note: Fast general dev seat (decision fast_dev_seat), the control arm of task terra_efficiency_header_ab. Settings read from InterChat workers settings on 2026-10-30.
+    - name: cap-fast-h
+      role: developer
+      model: gpt-6.1-terra
+      effort: medium
+      fallback: claude-opus-5-5 medium on linux-host
+      sandbox: worktree
+      checks: true
+      note: Same as cap-fast with the efficiency header in its brief (task terra_efficiency_header_ab).
+  live_state: Checked from workers status on 2026-10-30 - cap-dev and cap-review on GPT-6.1 Sol, cap-dev-2 and cap-qa on Claude Opus 5.5, cap-fast and cap-fast-h on GPT-6.1 Terra. Codex goes through CLIProxyAPI (~/.codex/config.toml, provider cliproxyapi at 127.0.0.1:8317). Answer seat state from live status, not from this line.
+  claude_seats: Claude seats run hosted on linux-host with a sandboxed shell and run their own checks (cap-dev-2 since workers revision 203; cap-qa likewise).
   merge_suite: D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f (runs in the main checkout on ticket merge; needs that venv, see PRD/README.md).
   seat_network: Since 2026-10-30 01:00 GMT, at owner's request, seats have network access (InterChat Lobby 6282, 6288) - Codex seats in implement and check turns, Claude seats WebFetch and WebSearch, hosted sandboxes allow every domain. Seats can fetch pinned dependencies themselves. Host access (Fork servers, linux-host bookings, live probes) stays the lead's. InterChat ticket 2078 adds a logged broker for pinned packages and read-only PR status.
-  qwen_trial_2026_10_29: Qwen3.8-Flash-Next (FP8) on a rented Nebius 1xH200 ran as seats cap-qwen, cap-qwen-2 and cap-qwen-3 from about 22:50 to 00:46 GMT. It needed three InterChat fixes before it could work - effort high mapped to xhigh, no output schema sent to vLLM (it blocked tool calls), and a declared context window so Codex compacts. One seat with a 180,000-token window beat three seats at 131,072 (prefix-cache hit rate about 91% against about 50%). Its one finished ticket (1081, an audit) cited lines correctly but failed review on three overstated claims; cap-dev fixed them. The seats were removed when the VM ended.
+  ticket_pause: owner paused new tickets on 2026-10-30 at 05:49 GMT, until further notice. Tickets already open keep going; nothing new is opened while this stands. Record here when he lifts it.
   gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-27, booking released at 02:49 GMT). Nothing else books a card.
 context:
   - id: method_source
@@ -109,18 +125,7 @@ active_tasks:
       - Step 8, trace, log and test capsules - ticket 103, merged as PR 62 (90c472c) after six rounds; on the merge the lead ran validate.mjs, the matrix, app-image, renderer-props and cargo differential checks (zero disagreements). Codex found four gaps no current use can hit (traces checked against the edited world, error-exit and signal-input tests, secret branch outcomes recorded unredacted), now ticket 188, which must land before runtime work (IMP-0011). Then the opaque secret type (REQ-0051).
       - Ticket 188 (step 8's follow-up) merged as PR 69 (ce3189f) after five rounds. Codex then found two more control-flow leaks and unbounded state-machine propagation; ticket 234 rebuilds trace confidentiality on one program-counter label (decision trace_confidentiality_pc_label), and runtime work (IMP-0011) waits for it.
       - Ticket 282 (the opaque secret type, the last step) merged as PR 79 (02ebe98) on 2026-10-28. Every step has landed; closing the task needs its acceptance tests checked and IMP-0022's status moved.
-    blockers: []
-  - id: context_scout_experiment
-    outcome: Find out whether a context scout (agents.json role context-scout, GPT-6.1 Terra on medium, owner's choice) cuts implement rounds by adding checked "Start here" hints to each ticket before a seat sees it.
-    status: in_progress
-    acceptance_check: Over the next batch of scouted tickets, the first-round review pass rate and the developer's tokens and time compare against the baseline. Baseline - of tickets 103, 158, 161, 179, 181, 184 and 188, only 161 passed review in round one. Adopt it into the lead skill only if it beats the baseline; otherwise drop it.
-    evidence:
-      - 2026-10-27 - the scout (temp/ticket-scout/scout.py, an experiment, not yet durable) ran on a draft ticket for use_type_declared_program in 28.3 s and 115,982 tokens, and found ticket 63 had already done it (6734d2e, examples/valid/use-type-op.json), so no ticket was opened.
-      - 2026-10-27 - three more runs, every named function and file checked by the lead and present. Ticket 232 (compiler types phase) took 37.2 s and 194,038 tokens. The schema-index follow-ups took 27.3 s and 119,311 tokens, and a caution showed a done line asking to remove checks a JSON Schema can't express (corrected before opening). Ticket 234 took 28.4 s and 113,078 tokens and flagged a cited decision not yet recorded. Tickets 232 and 234 are the first scouted tickets out; their first review rounds are the measure.
-      - 2026-10-27 - first review rounds of scouted tickets - 234 failed (an older-trace exemption left in) and 232 failed (integral-float limits, a copied table missing an entry); in both the developer started in the right place and the misses were rule details the hints couldn't carry. Ticket 252's hints were written by the lead, not the scout, so its first-round pass doesn't count. A run on the logic-phase ticket (258) took 33.0 s and 171,105 tokens; its 18 named functions and 8 files exist, but one caution wrongly said ticket 252 was already on main - the scout's first false statement, dropped before the ticket went out.
-      - 2026-10-28 - ticket 258 (logic phase) passed review in round 1, the first scouted ticket to do so; its round 2 was a README fix and a merge of main. Runs on ticket 272 (text phase) took 27.0 s and 162,909 tokens, and on the secret-type draft 30.9 s and 218,764 tokens. Every named function and file was present. The 272 run's caution that the README lists family binding and catalogue evolution as unported corrected the ticket's done line.
-      - 2026-10-28 - tickets 272, 292 and 298 passed review in round 1; 272's later rounds followed a sign-off fail and a QA fail, and 298's second round was a merge of main. The run on ticket 298 (family binding and catalogue evolution) took 26.3 s and 115,793 tokens, and every named function and fixture was present. Ticket 282 (secret type) failed review in rounds 1 to 4 on information-flow design (a secret bound from a text setting, then a secret's identity leaking through trace fields and older-trace paths), which hints can't carry.
-      - 2026-10-29 - the scout for ticket 693 took 34.3 s and 160,931 tokens (temp/ticket-scout/runs/frame-browser-acceptance-relief/run.json). The lead checked the reused helper names. Review failed round 1 because the geometry assertions did not prove vertical overlap, then passed round 2 after the negative control was added; merged as PR 134. This is a scouted ticket, not a first-round pass.
+      - 2026-10-29 - ticket 1059 audited IMP-0022 and its tests against the code (PR 175, PRD/research/imp-0022-audit.md); the items stay accepted until the gaps it lists are closed.
     blockers: []
   - id: store_checks_only_what_changes
     outcome: The capsule store follows the Fork's database guide (decision stack_on_the_fork, Fork wiki/web/low-latency-apps.md rules 4 and 5). Clients check a draft change set locally with the wasm compiler. The store's reducer checks only what the change set can affect, using summary tables kept in the same transaction. Emitting the image and a periodic full check run in a scheduled reducer after the commit. ARC-0014's draft text ("runs the compiler on the world plus the change set") is revised to match, and an incremental change-set checking ticket follows ticket 446.
@@ -137,42 +142,23 @@ active_tasks:
       - 2026-10-29 - the initial load still ends with one whole-world check in one call, which ran out of fuel at 50,000 capsules on build 94 (results.md). Build 95 (Fork, Lobby 6118) raises module memory to 2 GiB, but the per-call budget is still about 60 s. Ticket 990 loads in dependency-ordered batches, each checked incrementally. Peak live heap at 50,000 was 2,224,683,137 bytes, just over 2 GiB, so memory needs its own ticket. The lead runs the live probe on build 95 after 990 lands; ARC-0014 can be accepted then.
       - 2026-10-30 - ticket 990 merged as PR 170 (f99d9f7). On a quiet, exclusively booked linux-host (Ryzen 7 5800X) the slowest accepted call at 50,000 capsules took 4.0205 s and 4.0408 s (two runs); the lead's earlier fails on a busy host were withdrawn (pattern time_targets_on_a_quiet_host). The lead's live probe on a fresh build-96 standalone (127.0.0.1:3299, 2 GiB) failed at batch 10 with HTTP 530 and rust_oom inside Session::save_state while it encoded the raw checked state (temp/fork-probe-96/server.log). Batch 9's call took 6.03 s inside the Fork. Ticket 1142 streams the saved state through deflate (miniz_oxide, vendored by PR 180); at 50,000 capsules it is 248,694,332 bytes raw and 18,922,046 gzipped (tools/worldgen/state-579-moved.md).
     blockers: []
-  - id: github_review_backlog_triage
-    outcome: The github-review board holds only real, unfixed Codex findings, and new findings are filed again.
-    status: in_progress
-    acceptance_check: Each of the 51 tickets InterChat's filer backfilled at 16:26 on 2026-10-29 (878-978) is cancelled with the ticket that fixed it, or kept; the board is active again.
-    evidence:
-      - The filer posted every Codex inline comment from all past PRs (Lobby 6040 and 6042). Old comments now have receipts, so they won't be filed again. The lead parked the board under owner's ticket freeze; while it's parked, new findings aren't filed.
-      - 2026-10-29 18:45 - three QA-role sub-agents checked each finding against main (e2864f0) - 43 already fixed, 1 duplicate (916 of 908), 7 still real. The 44 were cancelled with the fixing ticket named and moved to the parked board github-review-closed, because InterChat has no ticket close action yet (Lobby 6173; on owner's list after the freeze). The board is active again.
-      - The 7 real findings - 886, 908, 914, 894, 910 and 918 merged the same evening (PRs 163, 162, 164, 165, 166, 168); 906 (package units) is in QA.
-    blockers: []
   - id: spec_stage_trial
-    outcome: Find out whether InterChat's spec stage (a reviewer writes failing acceptance tests before implementation, #1842) cuts Capsuleer's rounds per ticket.
+    outcome: Find out whether InterChat's spec stage (a seat that won't implement the ticket, never a Terra seat, writes failing acceptance tests before implementation, #1842; decision spec_stage_seats) cuts Capsuleer's rounds per ticket.
     status: in_progress
-    acceptance_check: Over the next ~10 Capsuleer tickets, compare first-round review passes and rounds per ticket against tickets before 2026-10-29 21:50; keep it if it wins, otherwise switch tickets.spec_stage off (memory rule measured-ab-before-adopting).
+    acceptance_check: Over the next ~10 Capsuleer tickets, compare first-round review passes and rounds per ticket against tickets before 2026-10-29 21:50; keep it if it wins, otherwise switch tickets.spec_stage off (decision ab_one_pair_first).
     evidence:
       - 2026-10-29 21:50 - tickets.spec_stage switched on for project capsuleer (rules revision 818), as InterChat offered in Lobby 6190. Ticket 1051 was opened before it and doesn't count.
     blockers: []
   - id: terra_efficiency_header_ab
     outcome: Find out whether the efficiency header in a Terra seat's brief (cap-fast-h) beats the same seat without it (cap-fast) on small, tightly specified tickets.
     status: in_progress
-    acceptance_check: About six tickets per seat, compared on first-round review passes, output tokens and time; keep the header only if it wins (memory rule measured-ab-before-adopting).
+    acceptance_check: About six tickets per seat, compared on first-round review passes, output tokens and time; keep the header only if it wins (decision ab_one_pair_first).
     evidence:
       - 2026-10-28 - cap-fast-h went live with the header in its charter; cap-fast is the control.
       - cap-fast-h ran tickets 628 and 684; cap-fast ran 593, 630, 636 and 693. Ticket 684's first attempt failed with no change because the lead opened it before 643 merged, not because of the seat.
       - 2026-10-29 - cap-fast-h - ticket 723 passed review and QA in round 1; ticket 740's first attempt and ticket 793's first attempt both failed through the lead's ticket text (a check-only turn that changed no files, and a wrong reverse-Tab rule), not the seat. cap-fast - ticket 725 failed review once (line endings) and passed round 2; ticket 749 failed review on real release-check holes and was moved to a Sol or Opus developer after round 3.
       - 2026-10-29 afternoon - cap-fast - ticket 809's first attempt failed through the lead's too-narrow scope, then passed review and QA in round 1; ticket 850 (reduced motion) passed review, QA and sign-off in round 1. cap-fast-h - ticket 836 passed review and QA in round 1, and its round 2 was a merge of main; ticket 866's first attempt failed because the lead's ticket wrongly said a tool kept adding the repeats, then it passed review and QA in round 1.
       - Not yet comparable - tickets differ in size, and the two seats' threads carry different context.
-    blockers: []
-  - id: overnight_plan_push_2026_10_30
-    outcome: Real progress on the implementation plan while owner sleeps - new runtime behaviour (IMP-0011), the first capsule form (IMP-0015) and a 50,000-capsule store load that fits the Fork, not more audits.
-    status: in_progress
-    acceptance_check: Signed off and merged on main - runtime catch and finally (ticket 1146), run queues (1148), timeouts (1150), causal chains (1152), compensation (1154), memory and value-size budgets (1156), fold (1158) and the compressed saved state (1142) with the lead's live 50,000-capsule probe on build 96 passing; also tickets 1083, 1070 and 1144. Each runtime ticket shows its new tests failing on main first.
-    evidence:
-      - 2026-10-30 01:20 GMT - owner set the goal before bed. The lead opened 1146 and 1148 to run in parallel, with 1150 and 1154 chained after 1146 and 1152 and 1156 after 1148, so no two run in crates/capsule-runtime/src/script.rs at once.
-      - 2026-10-30 05:40 GMT - merged - 1070, 1083, 1144, 1146 and 1148 (changelog tickets_2026_10_30_overnight_merges). 1142 passed review with no findings and is in QA; its live probe on build 97 at fef596d peaked at 1,707,540,480 bytes and its quiet linux-host timing at e841f6b gave a slowest call of 3.6541 s. 1150 is in review round 3, 1152 and 1158 are implementing; 1154 and 1156 wait on 1150 and 1152.
-      - 2026-10-30 05:49 GMT - owner paused new tickets until further notice and asked to be told when everything in flight is merged. In flight then - 1142, 1150, 1152, 1154, 1156, 1158 and 1211 (change-set setting values, opened 05:48, spec claimed by cap-fast). 1211's spec failed at 05:51 with no change - the seat wanted the entry layout agreed first - and the lead parked it under the pause. Correction (owner, 08:14 GMT) - it was in flight when he paused, so it continues: the lead added the set and reset entry layout and retried its spec at 08:14. The test-capsule runner draft (temp/ticket-draft-tests.md) stays unopened.
-      - 2026-10-30 06:20 GMT - merged - 1142 (PR 188, 462beb1), 1150 (a0d02a1) and 1158 (1709225). The lead's live probe on main 462beb1, Fork build 97 at 2 GiB, three runs of 50,000 capsules (temp/fork-probe-97/results-main-462beb1-50000.json) - every load request HTTP 200, each database sealed at sequence 13, peak linear memory 1,700,593,664 bytes, slowest load call 5,934,240 us; accepted change set about 0.12 s, refused about 1.23-1.28 s. 1154's spec was retried after 1150 merged.
     blockers: []
   - id: roadshow_codex_credits_fallback
     outcome: The roadshow-progress GPT launcher (codex/codex_agent.py, source E:/Projects/Tycoon, version 0.9.12) starts Codex roles when the plan window is used up but credits remain, instead of falling back to Claude.
@@ -182,6 +168,39 @@ active_tasks:
       - 2026-10-30 09:30 GMT - limits reported "100% used, allowed False, limit reached rate_limit_reached" and refused Codex roles, while owner has about 35k of credits and the InterChat Sol seats were running. agents_config.py codex_out() reads only the plan window (allowed, reached, usedPercent) and ignores credits.
     blockers:
       - The mod's source is E:/Projects/Tycoon, outside this repository; the fix belongs there.
+  - id: interchat_pane_ui_2345
+    outcome: The InterChat pane's board chips are compact icons with no unexplained words ("none", "parked"), the shared board is laid out like the team boards, and status dots pulse only on activity.
+    status: open
+    acceptance_check: InterChat #2345 ships, and the lead checks the pane at desktop width and 320 px before telling owner.
+    evidence:
+      - 2026-10-30 11:25 GMT - owner raised all three again ("about 40" times); the lead passed them on in Lobby 6600 and InterChat opened #2345 (Lobby 6601).
+    blockers:
+      - InterChat's ticket 2345 (their repository).
+  - id: ci_self_hosted_runner
+    outcome: The required Traceability check runs on a self-hosted runner on linux-host (decision ci_on_self_hosted_runner).
+    status: open
+    acceptance_check: GitHub lists the runner for the repo and .github/workflows/traceability.yml runs on it.
+    evidence:
+      - 2026-10-30 - not done; the workflow still says runs-on ubuntu-latest and no runner is registered.
+    blockers:
+      - InterChat agreeing a host for the runner, as the decision states.
+  - id: skill_failure_pattern_fixes
+    outcome: The developer and reviewer skills prevent the three largest developer failure types (missed implied cases, fixing one instance not the class, undelivered done lines), shown on a replay before adoption.
+    status: in_progress
+    acceptance_check: One replay of ticket 1211's round 1 on cap-dev-2 from ab/1211-skill-base finds the scope-address fault review caught (task 1243); then merge (decision ab_one_pair_first).
+    evidence:
+      - 2026-10-30 - analysis of 248 failed stages in temp/fail-analysis-report.md; skill changes on branch skills/failure-pattern-fixes (39ad3f3), carried into rules/alignment-2026-10-30.
+    blockers:
+      - InterChat #2301 (ticket replay command) going live.
+  - id: runtime_followups_after_pause
+    outcome: Two follow-ups from the overnight runtime tickets get tickets once new tickets resume.
+    status: open
+    acceptance_check: Each has a ticket or is declined by owner.
+    evidence:
+      - A script loop charges each item again on top of its still-live list (crates/capsule-runtime/src/script.rs:673-679) while map, filter, reduce and group share the list's charge (lib.rs:1243); it errs safe but can refuse a run that fits (1156's review and QA).
+      - The differential took 48.35 s best of two on linux-host at 1211's head, about 1.6 s under its 50 s budget (1211's QA); the lead's PC took 36.79 s.
+    blockers:
+      - owner's ticket pause.
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or tickets.
     status: open
@@ -194,6 +213,5 @@ active_tasks:
       - Rules as data - move the compiler's copied tables (design token kinds, setting groups, branch exits, event waits) into one shared rules file both checkers load, so new token kinds, states or groups need no code; and give the renderer a data table mapping style properties to CSS. Genuinely new primitives (value kinds, effects, check kinds) still need code.
       - A third developer seat on the local Qwen 3.8 27B - waits on InterChat ticket 1312 (Codex driving llama-server, per-turn GPU booking) and owner's GPU go-ahead; start it on low-risk tickets and measure its first-round pass rate.
       - Multi-role seats are coming in InterChat - when they land, let cap-review and cap-qa also take implement work and both developers review, never their own tickets; the lead keeps sign-off only.
-      - Leads steering their own seats - not available (Steer is the person's); InterChat ticket 1324 steers running turns at a scheduled restart's 5-minute warning instead.
     blockers:
       - owner's decisions on each item.

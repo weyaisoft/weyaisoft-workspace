@@ -82,7 +82,8 @@ decisions:
   - id: tickets_reach_main_by_pull_request
     date: "2026-10-26"
     title: Ticket work reaches main only through a pull request
-    status: accepted
+    status: superseded
+    superseded_by: [interchat_github_pr, push_and_merge_without_asking, codex_findings_to_backlog]
     context: InterChat's ticket merge commits onto the local checkout and never pushes, but main is protected. owner approved InterChat's GitHub PR flow (ticket 809).
     decision: Until ticket 809 is live, the lead pushes the seat's branch and opens a pull request at sign-off, signs off only with the Traceability check green and no unresolved Codex findings, and never uses ticket merge. owner approves every merge.
     consequences:
@@ -283,7 +284,8 @@ decisions:
   - id: context_scout_on_terra
     date: "2026-10-27"
     title: A context scout on GPT-6.1 Terra (medium) finds what a ticket builds on before a seat sees it
-    status: accepted
+    status: superseded
+    superseded_by: interchat_scout
     context: owner suggested a fast, cheap model find a ticket's context files before an agent picks it up, and chose Terra on medium.
     decision: agents.json gains a read-only context-scout role (Terra, medium; Haiku as the fallback when Codex is out). The lead runs it on a ticket before opening it, checks its hints and adds them as a "Start here" section that names functions and files, never line numbers. It stays an experiment until measured (memory task context_scout_experiment).
     consequences:
@@ -366,6 +368,7 @@ decisions:
     date: "2026-10-28"
     title: The lead has a fast general-dev agent on GPT-6.1 Terra medium
     status: superseded
+    superseded_by: fast_dev_seat
     context: owner wants the lead to do the work he asks for directly rather than ticketing it, and asked for "a terra 6.1 in medium agent for fast general dev work".
     decision: agents.json gains a fast-dev role - GPT-6.1 Terra at medium in a worktree through the Codex launcher, falling back to Claude Opus 5.5 medium. The lead uses it for setup, scripts, small fixes and well-scoped edits it does directly; hard logic stays with complex-coding (Opus high) and product backlog stays with the team as tickets.
     consequences:
@@ -409,3 +412,63 @@ decisions:
       - CI stops costing GitHub minutes; linux-host's CPU runs it instead, coordinated with seat turns through InterChat.
       - If the runner is down, the required check queues rather than fails; the lead watches for queued checks.
       - Turning Codex review off later only needs the GitHub connector setting; nothing in the repo depends on it.
+  - id: merges_and_seat_facts_2026_10_30
+    date: "2026-10-30"
+    title: Correct the parts of older decisions that later decisions or live facts overtook
+    status: accepted
+    context: The 2026-10-30 rules audit found accepted decisions whose text still says what later decisions or live facts changed. Old decision text is kept as written; this entry records what now holds.
+    decision: >-
+      dev_team_roles - merges need no approval from owner (push_and_merge_without_asking); seat models and efforts are team_balance's.
+      dev_team_roles, frontend_model and review_on_sol - Claude seats run hosted on linux-host with a sandboxed shell and run their own checks.
+      team_balance - its line about all four seats running on Sol until the Claude reset is history; answer seat state from live status.
+      interchat_github_pr and codex_findings_to_backlog - the Override line for the bus's Codex gate is no longer needed (InterChat #1819 turned the gate off).
+      differential_budget - its measuring rule is timing_on_a_quiet_host's.
+      plan_order_and_runs - its run-count clause is ab_one_pair_first's.
+    consequences:
+      - Skills and AGENTS.md cite the later decision, not the overtaken text.
+  - id: timing_on_a_quiet_host
+    date: "2026-10-30"
+    title: A time budget is judged on its own, best of two, on a quiet host
+    status: accepted
+    context: Supersedes the measuring rule of differential_budget and differential_budget_isolated, which named "the lead's PC" when QA now runs on linux-host and can't book it. Pattern time_targets_on_a_quiet_host holds the 990 example.
+    decision: A time budget is judged on its own command, best of two, on a quiet host - the lead's PC with no seat turn running, or an exclusively booked linux-host - with the host and CPU load recorded beside each run. A pass on the slower linux-host settles the lead's PC. QA reports its timings; a miss under load is an observation, and only the lead's quiet-host timing fails a budget.
+    consequences:
+      - QA's and the developer's skills time a budget on its own, best of two, and record host and load; the lead confirms a miss on a quiet host.
+  - id: spec_stage_seats
+    date: "2026-10-30"
+    title: Spec stages go to a non-Terra seat that won't implement the ticket
+    status: accepted
+    context: Writing acceptance tests from a ticket is judgement work; terra_browser_testing keeps Terra off review, QA verdicts and ticket writing, and fast_dev_seat makes cap-fast developer-only. The lead had given cap-fast and cap-fast-h the spec role (InterChat #2016).
+    decision: Spec stages go to cap-review, cap-qa, or a Sol or Opus developer seat that won't implement the ticket; never to a Terra seat.
+    consequences:
+      - The lead asks InterChat to take the spec role off cap-fast and cap-fast-h.
+  - id: interchat_scout
+    date: "2026-10-30"
+    title: InterChat attaches code-scout context to implement stages
+    status: accepted
+    context: Supersedes context_scout_on_terra. InterChat #2049 runs the Fork's code scout on Capsuleer tickets and asks seats how useful the context was.
+    decision: The scout is InterChat's; the lead doesn't run its own. Developers report the context's usefulness in their result when InterChat asks.
+    consequences:
+      - The context-scout role in agents.json stays only for a hand-run check the lead chooses to make.
+  - id: ab_one_pair_first
+    date: "2026-10-30"
+    title: Test a change to how agents work with one pair first, then widen only on a signal
+    status: accepted
+    context: owner, 2026-10-30 - "just start with 1 and compare it then decide if its worth persuing. fail fast remember its a fucking rule"; and "i thought you would have had the sense to get interchat to add a seat to do it". Supersedes the run count in plan_order_and_runs.
+    decision: A change to a seat's skill, brief or prompt is tested first with one run with and one without, on a real case with a known outcome, on an InterChat seat with the real seat setup (ask InterChat for one if needed). Widen to repeated runs only if the pair shows a signal worth confirming. Adopt only what helps.
+    consequences:
+      - Never propose a large run count before a first signal; never test seat behaviour with a local sub-agent and a hand-written brief.
+  - id: standing_lead_rules_from_owner
+    date: "2026-10-30"
+    title: owner's standing rules for how the lead works, recorded where every lead reads them
+    status: accepted
+    context: These were kept only in the Claude lead's auto-memory, which the relief lead doesn't read (CLAUDE.md - project facts live in the YAML records). Each is owner's own instruction.
+    decision: >-
+      Oldest unblocked ticket first; a seat doesn't start a new task over an existing one waiting for a developer (owner, 2026-10-29 16:03).
+      Keep every seat busy - open independent tickets at once rather than holding seats for one merge - except while owner has paused new tickets (memory.yaml ticket_pause).
+      Mail or watcher events that need nothing end the turn with no text.
+      Never judge or report account or plan limits; report stuck stages to InterChat instead.
+      InterChat's supervisor restarts on its warning and doesn't wait for running seat turns (owner, 2026-10-28); leads never ask it to hold - size turns for the warning instead (pattern restarts_cut_long_turns).
+      Follow owner's decisions as written; changing one is his call, raised with the reason and cost.
+    consequences:
+      - The lead's auto-memory notes for these point here.

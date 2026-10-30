@@ -1301,3 +1301,45 @@ entries:
       - The known fault (a run whose chain runs out inside a map rule still succeeds and commits, caught at the lead's sign-off) was tested with the regression from 926e2e1. It failed on both arms with "expected a coded error, got None"; the exact-budget control passed on both. B quoted REQ-0037's "never changes a result silently" but still missed the case. Neither arm read later commits.
     remaining_work:
       - One pair, and not on an InterChat seat, so the setup differs from cap-dev's original run. Per owner, a seat-behaviour experiment runs on an InterChat seat next time. Not adopted.
+  - date: "2026-10-30"
+    task_id: overnight_plan_push_2026_10_30
+    summary: The overnight goal is met - runtime catch and finally, queues, timeouts, chains, compensation and byte budgets, fold, and a 50,000-capsule store load that fits the Fork are all on main
+    status: verified
+    changes:
+      - Merged - 1146 (f4e2cf7), 1148 (98fb8c9), 1150 (a0d02a1), 1152 (b8933a1), 1154 (711dbe1), 1156 (b50610f), 1158 (1709225), 1142 (462beb1), and 1211 (b0aa4fe, change-set setting values), plus 1070, 1083 and 1144.
+    verification:
+      - Each passed review, QA and the lead's sign-off on its final head with Traceability green. The lead's live probe on main 462beb1, Fork build 97 at 2 GiB, loaded and sealed 50,000 capsules in three runs, peak linear memory 1,700,593,664 bytes.
+    remaining_work:
+      - owner paused new tickets at 05:49 GMT (memory.yaml ticket_pause); follow-ups are in active task runtime_followups_after_pause.
+  - date: "2026-10-30"
+    task_id: github_review_backlog_triage
+    summary: The github-review board was triaged - 44 backfilled findings closed as already fixed or duplicate, 7 real ones fixed
+    status: verified
+    changes:
+      - 43 already fixed and 1 duplicate moved to github-review-closed; 886, 894, 906, 908, 910, 914 and 918 merged (PRs 162-169, 171).
+    verification:
+      - Three QA-role sub-agents checked each finding against main e2864f0 on 2026-10-29.
+  - date: "2026-10-30"
+    task_id: context_scout_experiment
+    summary: The lead's own context scout experiment is closed; InterChat now attaches code-scout context to implement stages
+    status: verified
+    changes:
+      - The lead ran temp/ticket-scout/scout.py on tickets 232-693 (2026-10-27 to 29). Scouted tickets started in the right place, but most misses were rule details hints can't carry. InterChat #2049 now runs the Fork's scout on Capsuleer tickets, and seats report how useful it was.
+    verification:
+      - Evidence as recorded in the task (runs of 26-37 s and 113,078-218,764 tokens; every named function and file checked present).
+  - date: "2026-10-30"
+    task_id: qwen_trial_2026_10_29
+    summary: A Qwen3.8-Flash-Next trial seat ran one ticket overnight on a rented H200, then was removed
+    status: verified
+    changes:
+      - Seats cap-qwen, cap-qwen-2 and cap-qwen-3 ran from about 22:50 to 00:46 GMT on 2026-10-29. One seat with a 180,000-token window beat three at 131,072 (prefix-cache hit rate about 91% against 50%). Its one ticket (1081, an audit) cited lines correctly but failed review on three overstated claims.
+    verification:
+      - InterChat needed three fixes first - effort high mapped to xhigh, no output schema for vLLM, a declared context window. The seats were removed when the VM ended.
+  - date: "2026-10-30"
+    task_id: rules_alignment_2026_10_30
+    summary: Rules, skills and records realigned with owner's decisions after an audit of every rule source
+    status: verified
+    changes:
+      - Three audits (lead skills, seat skills, records) checked every rule source against owner's instructions and accepted decisions. Fixes - Codex findings follow codex_findings_to_backlog everywhere (skills, evals, AGENTS.md, superseded decisions); owner's standing rules moved from auto-memory into decisions; roster, spec-stage seats, timing host, pause handling and stale tasks corrected; ticket_check.py gained checks for the lead's own ticket faults.
+    verification:
+      - validate_traceability.py and the skill validator passed on the branch; see the pull request for the per-file list.
