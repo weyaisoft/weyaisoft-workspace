@@ -961,6 +961,7 @@ impl<'a> Session<'a> {
         'nodes: for id in &p.order {
             if !self.chain_step() {
                 run.failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
+                self.test_producer_outcome(id,Some(queue::CHAIN_BUDGET));
                 break;
             }
             let c = &image.capsules[id];
@@ -978,7 +979,7 @@ impl<'a> Session<'a> {
                     };
                     match held {
                         Ok(held) => admitted.owners.entry(port.name.clone()).or_default().extend(held),
-                        Err(error) => { run.failure = Some(error); break 'nodes; }
+                        Err(error) => { self.test_producer_outcome(id,Some(&error.0)); run.failure = Some(error); break 'nodes; }
                     }
                     values.push(value);
                 }
@@ -989,7 +990,7 @@ impl<'a> Session<'a> {
                             values.push(value);
                         }
                         Ok(None) => {}
-                        Err(error) => { run.failure = Some(error); break 'nodes; }
+                        Err(error) => { self.test_producer_outcome(id,Some(&error.0)); run.failure = Some(error); break 'nodes; }
                     }
                 }
                 if !values.is_empty() {
@@ -1002,6 +1003,7 @@ impl<'a> Session<'a> {
             if self.chain_exhausted() {
                 failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
             }
+            self.test_producer_outcome(id,failure.as_ref().map(|(code,_)| code.as_str()));
             run.ports.extend(outs.into_iter().map(|(port, r)| ((id.clone(), port), r)));
             self.queue_checkpoint(false, stats.nodes);
             if failure.is_some() {
@@ -1093,7 +1095,6 @@ impl<'a> Session<'a> {
                 }
             }
             let outs = c.ports.iter().filter(|p| !p.input).map(|p| (p.name.clone(), Runtime::error(&error.0,error.1.clone()))).collect();
-            self.test_outcome(id,None,Some(&error.0));
             return (outs,Some(error));
         }
         if fx.emit.is_some() && self.test.is_some() {
@@ -1108,7 +1109,6 @@ impl<'a> Session<'a> {
         }
         self.queue_emits(inputs, &fx.emit);
         emits.extend(fx.emit);
-        self.test_outcome(id,None,fx.failure.as_ref().map(|(code,_)| code.as_str()));
         (outs, fx.failure)
     }
 

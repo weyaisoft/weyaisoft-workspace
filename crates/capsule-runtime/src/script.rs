@@ -609,6 +609,14 @@ impl Session<'_> {
             }
         })();
         f.working.remove(id);
+        // Record the complete attempt, including input reads and lazy calls. Cached rereads above do not
+        // evaluate again; node() leaves outcome capture to its script or program evaluator.
+        let code = match &result {
+            Err(Stop::Fail(code,_)) => Some(code.as_str()),
+            Err(Stop::Expired(_)) => Some("timeout"),
+            _ => None,
+        };
+        self.test_producer_outcome(id,code);
         f.worked.insert(id.to_string(), result.clone());
         result
     }

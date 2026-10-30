@@ -74903,7 +74903,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1264 - actual step outcomes and one host/stub completion boundary, including compensation
       and honest unsupported-operation refusals. Isolated test execution reads only declared snapshots
-      and never dispatches effects.
+      and never dispatches effects. Round 2 records each lazy producer attempt, including calls and input
+      admission failures, once; cached rereads retain the original outcome.
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -74968,7 +74969,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: d3014f3749dce6927b0329da17f7448c6aa2fe6c8527f13e776358501611e83f
+  reviewed_sha256: d4825cef90bcd7e1b63e17616a60166140ac9af899415549fffb34a96da0122a
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -76494,7 +76495,9 @@ files:
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 1264 - snapshot-only bindings, intercepted emits and actual node outcomes. Isolated
-      test execution reads only declared snapshots and never dispatches effects.
+      test execution reads only declared snapshots and never dispatches effects. Round 2 records program
+      producer outcomes at the evaluator boundary, including failures before node evaluation, without
+      duplicating script producer outcomes.
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
@@ -76564,7 +76567,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: 6be6e18030fe484498ee59ed130fee2851e105d805d0f2dc5715e054bbf6ad71
+  reviewed_sha256: 185628b610d7e56e159e5e910a9a200fce9c7adc238be1a88ca4ce695a18d2e4
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -76674,7 +76677,8 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 1264 - isolated test-capsule execution, snapshot inputs, effect stubs and pass/fail/refused
-    reports.
+    reports. Round 2 shares producer outcome formatting between the script and program evaluators; a successful
+    use reports its declared next exit.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76841,7 +76845,7 @@ files:
     review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
       every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
       dispatch.
-  reviewed_sha256: 722ba9ac4eacf1c899fd85cdac10a0799b8b154fd54c3f4732e34eb2945423d0
+  reviewed_sha256: db173ef766203af31e1f6714c5177d69d009ce4786c4fece54d2955cca4d09c6
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
@@ -77062,7 +77066,8 @@ files:
   role: test
   mode: inline
   reason: Ticket 1264 acceptance tests and regressions for isolated test-capsule execution and stubbed
-    effects.
+    effects. Round 2 covers successful and failing lazy calls, cached success and failure rereads, input-admission
+    failures in both evaluators, and successful program use exits.
   references:
   - id: BRN-0017
     reviewed_revision: 2
@@ -77216,7 +77221,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1264 - unchanged spec assertions plus signal, compensation, malformed stub, terminal-error
       and earlier-trigger mismatch regressions. Isolated test execution reads only declared snapshots
-      and never dispatches effects.
+      and never dispatches effects. Round 2 retains these assertions and adds the producer_outcomes regressions
+      for task-1284-finding-1, checking each attempted producer is recorded once.
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
@@ -77229,7 +77235,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
       output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
-  reviewed_sha256: 2067cca9c28b0a0a821b89e1ad70db4dba47f6e80ab1833f834e2dda52d7f793
+  reviewed_sha256: 814558034f7ddb71a8254b791537ab26aae43ef5d7eef7b4b3e5775657c8a2cf
 - path: crates/capsule-runtime/tests/corpus.rs
   role: test
   mode: inline

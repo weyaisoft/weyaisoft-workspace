@@ -521,3 +521,159 @@ fn an_earlier_output_mismatch_is_not_hidden_by_a_matching_final_trigger() {
     mismatch(&r,"output","out",json!(SCRIPT),json!(GO));
     assert_eq!(r["runs"][1]["outputs"]["out"],SCRIPT);
 }
+
+// Review task-1284-finding-1: producers have one outcome per evaluation, including lazy calls and
+// failures while reading their inputs. Cached rereads are not new evaluations.
+mod producer_outcomes {
+    use super::*;
+
+    const PROGRAM: &str = "qa.lazy_program";
+    const VALUE: &str = "qa.lazy_program.value";
+    const FAIL: &str = "qa.lazy_program.a_fail";
+    const LAZY: &str = "qa.test_script.lazy";
+
+    fn declarations(fails: bool) -> Vec<(String, Json)> {
+        let mut docs = super::declarations();
+        let mut program = capsule(&docs,"program",PROGRAM,Some(json!({"name":"program","max_effects":0})),None);
+        program["ports"] = json!([port("out","out",&json!({"kind":"bool"}))]);
+        program["wires"] = json!([wire(VALUE,"out",PROGRAM,"out")]);
+        let value = compiler_support::probe_capsule(&docs,"rule",VALUE,
+            Some(json!({"name":"const","value_type":{"kind":"bool"},"value":true})),
+            Some(json!({"capsule":PROGRAM,"host":"nodes"})));
+        let lazy = capsule(&docs,"use",LAZY,Some(json!({"name":"use","component":PROGRAM,"revision":1})),Some(SCRIPT));
+        let failure = compiler_support::probe_capsule(&docs,"rule",FAIL,
+            Some(json!({"name":"fail","code":"refused","reason_key":"type.trace"})),
+            Some(json!({"capsule":PROGRAM,"host":"nodes"})));
+        docs.extend([program,value,lazy].into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        if fails { docs.push((FAIL.into(),failure)); }
+        compiler_support::capsule_mut(&mut docs,BRANCH).as_object_mut().unwrap().remove("bindings");
+        compiler_support::capsule_mut(&mut docs,SCRIPT)["wires"].as_array_mut().unwrap().push(wire(LAZY,"out",BRANCH,"when"));
+        let test = &mut compiler_support::capsule_mut(&mut docs,TEST)["test"];
+        test["bindings"].as_array_mut().unwrap().retain(|b| b["capsule"] != BRANCH);
+        if fails {
+            test["expect"] = json!({"error_code":"refused","exits":[
+                {"capsule":LAZY,"exit":null,"error_code":"refused"},
+                {"capsule":FAIL,"exit":null,"error_code":"refused"}]});
+        } else {
+            test["expect"]["exits"].as_array_mut().unwrap().extend([
+                json!({"capsule":LAZY,"exit":"next"}),json!({"capsule":VALUE,"exit":null})]);
+        }
+        docs
+    }
+
+    fn once(r: &Json, id: &str, code: Option<&str>) {
+        let outcomes: Vec<_> = r["runs"][0]["exits"].as_array().unwrap().iter().filter(|e| e["capsule"] == id).collect();
+        let exit = (id == LAZY && code.is_none()).then_some("next");
+        assert_eq!(outcomes,vec![&json!({"capsule":id,"exit":exit,"error_code":code})],"{r}");
+    }
+
+    #[test]
+    fn lazy_program_failure_is_reported_as_executed() {
+        let r = result(&load(&emitted(&declarations(true))));
+        passed(&r);
+        once(&r,LAZY,Some("refused"));
+        once(&r,FAIL,Some("refused"));
+    }
+
+    #[test]
+    fn lazy_program_success_is_recorded_once_across_cached_reads() {
+        let mut docs = declarations(false);
+        let again = "qa.test_script.read_again";
+        let branch = capsule(&docs,"step",again,Some(json!({"name":"branch"})),Some(SCRIPT));
+        docs.push((again.into(),branch));
+        let script = compiler_support::capsule_mut(&mut docs,SCRIPT);
+        script["flow"][2]["to"] = json!(again);
+        script["flow"].as_array_mut().unwrap().push(edge(again,"then",SEND));
+        script["wires"].as_array_mut().unwrap().push(wire(LAZY,"out",again,"when"));
+        let r = result(&load(&emitted(&docs)));
+        passed(&r);
+        assert!(r["runs"][0]["steps"].as_array().unwrap().contains(&json!(again)),"{r}");
+        once(&r,LAZY,None);
+        once(&r,VALUE,None);
+    }
+
+    #[test]
+    fn cached_lazy_failure_is_not_recorded_as_another_evaluation_in_catch() {
+        let mut docs = declarations(true);
+        let again = "qa.test_script.recover";
+        let branch = capsule(&docs,"step",again,Some(json!({"name":"branch"})),Some(SCRIPT));
+        docs.push((again.into(),branch));
+        let script = compiler_support::capsule_mut(&mut docs,SCRIPT);
+        script["flow"].as_array_mut().unwrap().push(edge(BRANCH,"catch",again));
+        script["wires"].as_array_mut().unwrap().push(wire(LAZY,"out",again,"when"));
+        let r = result(&load(&emitted(&docs)));
+        passed(&r);
+        assert!(r["runs"][0]["steps"].as_array().unwrap().contains(&json!(again)),"{r}");
+        once(&r,LAZY,Some("refused"));
+        once(&r,FAIL,Some("refused"));
+    }
+
+    #[test]
+    fn lazy_producer_input_failure_records_both_attempted_producers_once() {
+        let mut docs = declarations(false);
+        let source = "qa.test_script.large";
+        let ty = json!({"kind":"text","max_bytes":256,"format":"plain"});
+        let large = capsule(&docs,"rule",source,Some(json!({"name":"const","value_type":ty,"value":"x".repeat(128)})),Some(SCRIPT));
+        docs.push((source.into(),large));
+        compiler_support::capsule_mut(&mut docs,PROGRAM)["ports"].as_array_mut().unwrap().push(port("input","in",&ty));
+        let script = compiler_support::capsule_mut(&mut docs,SCRIPT);
+        script["values"] = json!({"logic.value_bytes":64});
+        script["wires"].as_array_mut().unwrap().push(wire(source,"out",LAZY,"input"));
+        compiler_support::capsule_mut(&mut docs,TEST)["test"]["expect"] = json!({"error_code":"value_size","exits":[
+            {"capsule":LAZY,"exit":null,"error_code":"value_size"},
+            {"capsule":source,"exit":null,"error_code":"value_size"}]});
+        let r = result(&load(&emitted(&docs)));
+        passed(&r);
+        once(&r,LAZY,Some("value_size"));
+        once(&r,source,Some("value_size"));
+    }
+
+    #[test]
+    fn program_input_admission_failure_records_the_attempted_node_once() {
+        let mut docs = compiler_support::base();
+        let ty = json!({"kind":"text","max_bytes":256,"format":"plain"});
+        let mut program = capsule(&docs,"program",PROGRAM,Some(json!({"name":"program","max_effects":0})),None);
+        program["values"] = json!({"logic.value_bytes":64});
+        program["ports"] = json!([port("out","out",&json!({"kind":"optional","of":ty}))]);
+        program["wires"] = json!([wire(VALUE,"out",PROGRAM,"out")]);
+        let mut value = compiler_support::probe_capsule(&docs,"rule",VALUE,Some(json!({"name":"optional_make","value_type":{"kind":"optional","of":ty}})),
+            Some(json!({"capsule":PROGRAM,"host":"nodes"})));
+        value["bindings"] = json!([binding("value","context","example.message")]);
+        let mut test = capsule(&docs,"test",TEST,None,None);
+        test["test"] = json!({"target":{"capsule":PROGRAM,"revision":1},"mode":"isolated","inputs":{},
+            "bindings":[{"capsule":VALUE,"port":"value","value":"x".repeat(128)}],"triggers":[],
+            "effects":{"mode":"stub","responses":[]},"expect":{"error_code":"value_size","exits":[
+                {"capsule":VALUE,"exit":null,"error_code":"value_size"}]}});
+        docs.extend([program,value,test].into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        let r = result(&load(&emitted(&docs)));
+        passed(&r);
+        once(&r,VALUE,Some("value_size"));
+    }
+
+    #[test]
+    fn program_use_success_reports_its_declared_next_exit_once() {
+        let mut docs = declarations(false);
+        let wrapper = "qa.wrapper";
+        let call = "qa.wrapper.call";
+        let mut program = capsule(&docs,"program",wrapper,Some(json!({"name":"program","max_effects":0})),None);
+        program["ports"] = json!([port("out","out",&json!({"kind":"bool"}))]);
+        program["wires"] = json!([wire(call,"out",wrapper,"out")]);
+        let node = compiler_support::probe_capsule(&docs,"use",call,
+            Some(json!({"name":"use","component":PROGRAM,"revision":1})),
+            Some(json!({"capsule":wrapper,"host":"nodes"})));
+        docs.extend([program,node].into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        let test = &mut compiler_support::capsule_mut(&mut docs,TEST)["test"];
+        test["target"]["capsule"] = json!(wrapper);
+        test["inputs"] = json!({});
+        test["bindings"] = json!([]);
+        test["triggers"] = json!([]);
+        test["effects"]["responses"] = json!([]);
+        test["expect"] = json!({"outputs":{"out":true},"exits":[
+            {"capsule":call,"exit":"next"},{"capsule":VALUE,"exit":null}]});
+        let r = result(&load(&emitted(&docs)));
+        passed(&r);
+        let calls: Vec<_> = r["runs"][0]["exits"].as_array().unwrap().iter().filter(|e| e["capsule"] == call).collect();
+        assert_eq!(calls,vec![&json!({"capsule":call,"exit":"next","error_code":null})],"{r}");
+        once(&r,VALUE,None);
+    }
+}

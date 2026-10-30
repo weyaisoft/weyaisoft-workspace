@@ -185,6 +185,11 @@ impl Session<'_> {
     pub(crate) fn test_outcome(&mut self, id: &str, exit: Option<&str>, code: Option<&str>) {
         if let Some(test) = &mut self.test { test.outcome(id,exit,code); }
     }
+    pub(crate) fn test_producer_outcome(&mut self, id: &str, code: Option<&str>) {
+        if self.test.is_none() { return; }
+        let exit = (code.is_none() && self.image.capsules[id].op["name"] == "use").then_some("next");
+        self.test_outcome(id,exit,code);
+    }
     pub(crate) fn test_response(&mut self, id: &str) -> Result<Reply,(String,String)> {
         let test = self.test.as_mut().expect("only an isolated run reads stubs");
         let Some(reply) = test.responses.get(id).cloned() else {
