@@ -149,12 +149,12 @@ active_tasks:
     evidence:
       - 2026-10-29 21:50 - tickets.spec_stage switched on for project capsuleer (rules revision 818), as InterChat offered in Lobby 6190. Ticket 1051 was opened before it and doesn't count.
     blockers: []
-  - id: roadshow_codex_credits_fallback
-    outcome: The roadshow-progress GPT launcher (codex/codex_agent.py, source E:/Projects/Tycoon, version 0.9.12) starts Codex roles when the plan window is used up but credits remain, instead of falling back to Claude.
+  - id: roadshow_codex_fallback
+    outcome: The roadshow-progress GPT launcher (codex/codex_agent.py, source E:/Projects/Tycoon, version 0.9.12) starts Codex roles whenever owner's account can still run Codex, instead of falling back to Claude when only the plan window is used up.
     status: open
-    acceptance_check: With the plan window used up and credits available, codex_agent.py limits reports Codex usable and start runs a Codex role.
+    acceptance_check: With the plan window used up but Codex still usable on owner's account, codex_agent.py limits reports Codex usable and start runs a Codex role.
     evidence:
-      - 2026-10-30 09:30 GMT - limits reported "100% used, allowed False, limit reached rate_limit_reached" and refused Codex roles, while owner has about 35k of credits and the InterChat Sol seats were running. agents_config.py codex_out() reads only the plan window (allowed, reached, usedPercent) and ignores credits.
+      - 2026-10-30 09:30 GMT - limits reported "100% used, allowed False, limit reached rate_limit_reached" and refused Codex roles, while Codex was still usable on owner's account and the InterChat Sol seats were running. agents_config.py codex_out() reads only the plan window (allowed, reached, usedPercent) and misses that the account can still run Codex.
       - 2026-10-30 - second gap in the same mod - starterConfig() (hooks/agentsConfig.ts:403) writes no limits block, so a new agents.json has no agents-at-once number until someone presses it; the panel shows the built-in 3. owner expects the starter to write it with the other settings. Capsuleer's agents.json had never held one (git log -S maxRunning is empty); the lead added limits (maxRunning 3, stallMinutes 45, watchMinutes 12) on 2026-10-30.
     blockers:
       - The mod's source is E:/Projects/Tycoon, outside this repository; the fix belongs there.

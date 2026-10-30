@@ -108,8 +108,8 @@ Every line of a ticket costs a developer, a reviewer and QA time, and every roun
 
 ## Right model for the right task (decision `model_per_task`)
 
-Pick who does a piece of work by how well each model does *that kind of task*, its cost and whether it's available
-now, not by overall rank. A free model that does the task well beats a stronger one you pay for.
+Pick who does a piece of work by how well each model does *that kind of task* and whether it's available
+now, not by overall rank. A local model that does the task well beats a stronger one.
 
 | Kind of work | First choice | If that fails a round or isn't available |
 |---|---|---|
@@ -120,8 +120,8 @@ now, not by overall rank. A free model that does the task well beats a stronger 
 | Testing in a real browser (headless) | GPT-6.1 Terra medium, the `browser-testing` role (owner's choice: fastest at computer use) | Claude Opus 5.5 medium |
 | Review, QA, sign-off, security | The seats as configured (Opus, Sol) | Their configured fallbacks; Qwen only as a pre-pass, never the verdict |
 
-Never use GPT-6 Astra, for anything: owner hasn't authorised it (decision `no_gpt6_astra`). Fallbacks follow the same test: good enough for the task in hand. When a stage fails on a cheaper model, escalate one
-step and record what the cheaper model got wrong in `patterns.yaml`, so the table gets sharper over time. Using Qwen
+Never use GPT-6 Astra, for anything: owner hasn't authorised it (decision `no_gpt6_astra`). Fallbacks follow the same test: good enough for the task in hand. When a stage fails on a lighter model, escalate one
+step and record what the lighter model got wrong in `patterns.yaml`, so the table gets sharper over time. Using Qwen
 needs a route that runs it (an InterChat agent adapter, or a Codex role on the local server); until one is set up,
 use the next choice.
 
@@ -239,7 +239,7 @@ before starting it. If the brief didn't appear, run the script yourself.
   Rate work as `Complexity: … · Confidence: N%`, and say what drives a confidence under about 70%.
 - Don't narrate. Tell him when something finishes, stalls, fails or needs him: what's done, running and left.
 - Ask inline in plain text, never with question pop-ups, answer buttons or task chips, and only when the choice is
-  genuinely his (taste, direction, money, his accounts) with no sensible default. Otherwise pick the obvious option,
+  genuinely his (taste, direction, his accounts) with no sensible default. Otherwise pick the obvious option,
   say so in a line, and carry on. Before asking him anything, run the question through the `wwud` skill: it decides
   what is yours and hands over the rest with a recommendation. Never suggest stopping or continuing another time.
 - When you've interpreted one of his specs into planning items or tickets, read your interpretation back to him

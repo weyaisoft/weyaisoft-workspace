@@ -22,7 +22,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: bcbea5ed23477aee9365fc7aed96da35d75f64c61cda1d40bb556b5851be6019
+  reviewed_sha256: ad3aa5f85b038615dc32856c09d08dc513b3977319be5350bf766520f26b989d
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -3224,7 +3224,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 103d3ba553f741240627a78d0f992ca88bf8067b54f327ddedd34610c581d937
+  reviewed_sha256: 3d785dda337832d8028cbc5f906800e550e6f6eda847181dd02d9befc54dac23
 - path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
@@ -6527,7 +6527,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 488f299ceb51ccdd03188c964dee8adae848bb51bb606e961e0d4470909dab86
+  reviewed_sha256: 8dd9af569fc450842ce482bd98ec6141c79c2cae869fa2b7bac96a85bc1659cd
 - path: .claude/skills/wwud/evals/answers-schema-questions/case.yaml
   role: test
   mode: inline
@@ -7522,7 +7522,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 9d56f5bb868a9269db1b6cb9d02a5286ae63a52ac8b122af1ca96d8bc899b763
+  reviewed_sha256: 18d33b76f2674dc109b052bb5ffe08c5cb3ddf15908ec473d1722a4a0d2e2808
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -7556,7 +7556,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: a056f53fe7c910dd0af6e0ab6766e7faca0d3b4ba4e3fd00c48f8c95e58a6c7f
+  reviewed_sha256: cb964538f5f015f38c0818c5dd958eeab67cbe45e54df996dd126359b4f73064
 - path: Cargo.lock
   role: support
   mode: generated
@@ -77990,7 +77990,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c9a2d8c0d25da96ed904d9a04f2662c92de2b6335e670bbaf3e678a7a0c9a19e
+  reviewed_sha256: d789d3e4d542df1a986f094cf38fd5240f207487d4efecf0078bb3780bb2b015
 - path: fork/.cargo/config.toml
   role: implementation
   mode: inline
@@ -80809,7 +80809,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7e3fd6db2a548a23a6ea805b1ba4219f6c693611ad23a1f6b9480e5256c228d1
+  reviewed_sha256: e3ce3d052bee7c6b6ff84e7db6a3d42b0964a9cbf125e134a65bb60b082edc66
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -83700,7 +83700,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 45f7370a32ef5404dc1648123768bf3ff17a37e283c542758dd75af940962be1
+  reviewed_sha256: 6bd9533154ae6ac3d2ea1d193165ee92cf7256c87116550b2fba16f858601200
 - path: scripts/README.md
   role: support
   mode: inline

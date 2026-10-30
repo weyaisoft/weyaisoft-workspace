@@ -135,7 +135,7 @@ have to check too. So:
 - **Plan in a sentence or two, then write each file in one edit.**
 - **Write the smallest change that meets the done line.** Reuse existing helpers (for example the validator's loader)
   instead of writing new ones; add no options, layers or generality the ticket didn't ask for.
-- **Check cheapest first, once.** Run the new or changed tests first, fix, rerun only what failed, then run the hash
+- **Check quickest first, once.** Run the new or changed tests first, fix, rerun only what failed, then run the hash
   refresh and the two gates (validator and merge suite) once at the end. Put independent commands in one call.
 - **On this PC, always call the validation Python by its full path**, for scripts and one-off snippets alike. A bare
   `python` or `python3` can be a different interpreter without the dependencies, or sit waiting at an interactive

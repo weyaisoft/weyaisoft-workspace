@@ -76,7 +76,7 @@ patterns:
   - id: fallback_matches_task
     name: Pick a model, or a fallback, for the task in hand
     context: Choosing models for seats, helper agents and fallbacks.
-    approach: Judge a model by how well it does this kind of task, and weigh cost and availability; a free local model counts for a lot on tasks it handles well. Don't copy an old fallback without checking it suits the task, and don't rule a model out on overall rank (decision model_per_task).
+    approach: Judge a model by how well it does this kind of task, and weigh availability; a local model counts for a lot on tasks it handles well. Don't copy an old fallback without checking it suits the task, and don't rule a model out on overall rank (decision model_per_task).
     examples:
       - An Opus 5.5 high seat was first given GPT-6.1 Sol medium as fallback, dropping both model and effort for top-tier work; corrected to GPT-6 Astra high, a model owner never authorised; it came from App_Shell's copied agents.json and was removed (decision no_gpt6_astra).
       - The local Qwen 3.8 27B was then ruled out as a fallback on overall rank; owner pointed out it is free and passes most well-specified coding tasks, so it suits those tasks (2026-10-26).

@@ -101,7 +101,7 @@ decisions:
     title: Right model for the right task at the right time
     status: accepted
     context: owner corrected fallback_rule. A model's strength only matters for the task in hand, and a free model has real weight; the local Qwen 3.8 27B passed 9 of 10 versioned coding tasks on the RX 7900 XTX in TradeSniper-V2's benchmark, against 10 of 10 for GPT-6.1 Sol and Claude Sonnet 5.5 (single runs). owner reports it runs at close to 100 tokens per second with MTP on the RX 7900 XTX; TradeSniper-V2's recorded XTX MTP probe (IQ4_XS, 62,976 context, thinking off, 400 output tokens) measured 80.1 tokens per second generation. Its own harness ran the ten tasks in 98.3 s on the XTX against 367.9 s through Codex, and the report rates it promising for small scoped tasks with external grading, not as an unattended default.
-    decision: Choose each model per task, weighing capability on that kind of task, cost and availability. The local Qwen 3.8 27B (free, booked through InterChat on the RX 7900 XTX) is preferred where it has proven itself, such as drafts, boilerplate, mechanical edits, summaries, triage and well-specified coding, with escalation to a stronger model if it fails a round. Hard logic, architecture, review, sign-off and security stay on the strongest models, and UI, front-end and 3D on Claude Opus 5.5 high. A fallback must be good enough for the task in hand. Supersedes fallback_rule.
+    decision: Choose each model per task, weighing capability on that kind of task and availability. The local Qwen 3.8 27B (booked through InterChat on the RX 7900 XTX) is preferred where it has proven itself, such as drafts, boilerplate, mechanical edits, summaries, triage and well-specified coding, with escalation to a stronger model if it fails a round. Hard logic, architecture, review, sign-off and security stay on the strongest models, and UI, front-end and 3D on Claude Opus 5.5 high. A fallback must be good enough for the task in hand. Supersedes fallback_rule.
     consequences:
       - The seat fallbacks are Sol to Opus and Opus to GPT-6.1 Sol high (Opus to Astra until decision no_gpt6_astra).
       - Using Qwen in the team needs a route that runs it (an InterChat agent adapter as TradeSniper uses, or a Codex role pointed at the local server); neither is set up yet.
@@ -110,7 +110,7 @@ decisions:
     date: "2026-10-26"
     title: Put efficiency rules in the role skills, not a prompt header
     status: accepted
-    context: TradeSniper-V2's efficiency header (evidence/bench/qwen/guides/efficient.md) made Qwen faster and cheaper. Run as a prompt prefix on Capsuleer's eight role test cases (three runs each, Sonnet seats, Opus lead), it cut total time from 1866.6 s to 1759.5 s and halved the lead's (694.2 s to 333.0 s), but passed 144 of 150 checks against 147, cited the reviewer's key finding at lines 52-54 of a 42-line file in 2 of 3 runs, and left developer runs stalled on a bare `python -` in 5 of 6 runs against 3 of 6.
+    context: TradeSniper-V2's efficiency header (evidence/bench/qwen/guides/efficient.md) made Qwen faster. Run as a prompt prefix on Capsuleer's eight role test cases (three runs each, Sonnet seats, Opus lead), it cut total time from 1866.6 s to 1759.5 s and halved the lead's (694.2 s to 333.0 s), but passed 144 of 150 checks against 147, cited the reviewer's key finding at lines 52-54 of a 42-line file in 2 of 3 runs, and left developer runs stalled on a bare `python -` in 5 of 6 runs against 3 of 6.
     decision: Keep efficiency in each role skill's "Work efficiently" section. All roles read the request and named files once, plan briefly, run each check once and stop without a recap; developers write files with their edit tools, never a script piped into `python -`; reviewer, QA and lead take line numbers from a fresh `grep -n` or numbered read of the file. The "don't re-read a file you have just read" line is left out because it led to line numbers taken from diff hunks.
     consequences:
       - With the rules in the skills, the same cases passed 146 of 150 checks in 1285.9 s; developer runs took 345.2 s against 719.0 s with none stalled, and the reviewer cited the right line in 3 of 3 runs.
@@ -406,7 +406,7 @@ decisions:
     date: "2026-10-29"
     title: Run the required Traceability check on a self-hosted runner on linux-host, and keep GitHub's Codex review on
     status: accepted
-    context: GitHub stopped starting Actions jobs at 12:22 GMT on 2026-10-29 for lack of paid minutes (private repo; 60 runs and about 670 runner-minutes that day). owner asked why he pays GitHub when a local session could do the same, and asked the lead to decide (wwud). Codex's PR review runs on OpenAI and counts against owner's ChatGPT plan, not GitHub minutes.
+    context: GitHub stopped starting Actions jobs at 12:22 GMT on 2026-10-29 for lack of Actions minutes (private repo; 60 runs and about 670 runner-minutes that day). owner asked why he pays GitHub when a local session could do the same, and asked the lead to decide (wwud). Codex's PR review runs on OpenAI and counts against owner's ChatGPT plan, not GitHub minutes.
     decision: The Traceability workflow moves to a GitHub self-hosted runner on linux-host (Linux, matching pattern ci_is_linux_python_311), registered to weyaisoft/Capsuleer only, once InterChat (linux-host's owner) agrees where and how it runs. Branch protection and the required check stay unchanged, so every merge is still checked independently of the seats. GitHub's Codex review stays on - on 2026-10-29 it found about 10 real bugs our reviewers missed, and under codex_findings_to_backlog it no longer blocks. Decided by the lead; owner can overturn either part.
     consequences:
       - CI stops costing GitHub minutes; linux-host's CPU runs it instead, coordinated with seat turns through InterChat.
@@ -469,7 +469,7 @@ decisions:
       Mail or watcher events that need nothing end the turn with no text.
       Never judge or report account or plan limits; report stuck stages to InterChat instead.
       InterChat's supervisor restarts on its warning and doesn't wait for running seat turns (owner, 2026-10-28); leads never ask it to hold - size turns for the warning instead (pattern restarts_cut_long_turns).
-      Follow owner's decisions as written; changing one is his call, raised with the reason and cost.
+      Follow owner's decisions as written; changing one is his call, raised with the reason and its effect.
     consequences:
       - The lead's auto-memory notes for these point here.
   - id: experiments_ended_2026_10_30
