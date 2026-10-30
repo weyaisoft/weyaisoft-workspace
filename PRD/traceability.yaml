@@ -75964,12 +75964,12 @@ files:
   reason: Tickets 579 and 721 - compare restored trials, accepted chains, byte-equal rebuilt state and
     next reports; round 2 verifies flat replacement allocations across 20 and 2,000 standalone documents
     and edits after source positions shift. Round 4 refuses duplicate packages before a replacement and
-    preserves session bytes on generated capsule/text source-name collisions. Round 5 covers alias-shaped
-    names in both input orders, member deletion and slot shifts, independent rebuilds and byte-equal restores.
-    Ticket 990 compares loaded prefixes, reference cycles, refused metadata and full checkpoints at 500
-    and 2000 capsules, plus contrast metadata, style edits and post-advance audit rollback. Ticket 918
-    compares text-only and mixed semantic/text edits of a single-secret relay and verifies unchanged held
-    state.
+    preserves session bytes on generated capsule/text source-name collisions; it also refuses a load whose
+    source name the held baseline already has. Round 5 covers alias-shaped names in both input orders,
+    member deletion and slot shifts, independent rebuilds and byte-equal restores. Ticket 990 compares
+    loaded prefixes, reference cycles, refused metadata and full checkpoints at 500 and 2000 capsules,
+    plus contrast metadata, style edits and post-advance audit rollback. Ticket 918 compares text-only
+    and mixed semantic/text edits of a single-secret relay and verifies unchanged held state.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76083,7 +76083,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 693523cad36db47a2142d462e14d82416a6e6544c3b8162bf4e10540a8671722
+  reviewed_sha256: 9ba9c3f1835b239d5af13615856a86e792c85ae6347834fe6d0c0c363f96c515
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
