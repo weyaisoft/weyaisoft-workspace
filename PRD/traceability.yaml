@@ -9678,6 +9678,170 @@ files:
     review_note: Audited the item's clauses against source and commands. Revision 5 records status and
       evidence; the mapped coverage is unchanged.
   reviewed_sha256: bbb6c5aa359c0fa7a773c2553956c23e26f1215f1c8547a1813b207a1282cff2
+- path: PRD/research/imp-0020-audit.md
+  role: support
+  mode: inline
+  reason: Clause audit of text, Help, About, the manual and all acceptance items in its impact result.
+  references:
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Reviewed Help and manual delivery against the capsule-package boundary; About and app-map
+      gaps remain.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
+      behaviour.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Audited every delivery clause, counted Help coverage, and retained accepted status because
+      gaps remain.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Local screen checks pass; the audit does not claim complete release or user acceptance.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Display-form tests pass; lifecycle persistence and protection remain unverified or absent.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Counted keyed Help and intent fallback; recorded About, text-key and manual coverage
+      gaps.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Reviewed the app-map clauses and recorded the missing map operations without changing
+      scope.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Runtime script tests establish a slice; host approvals, traces and test-capsule coverage
+      remain gaps.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Audited each acceptance clause against source and observed checks; gaps keep the item
+      accepted.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Audited each acceptance clause against source and observed checks; gaps keep the item
+      accepted.
+  - id: TST-0019
+    reviewed_revision: 5
+    review_note: Audited each acceptance clause against source and observed checks; gaps keep the item
+      accepted.
+  - id: TST-0021
+    reviewed_revision: 9
+    review_note: Audited each acceptance clause against source and observed checks; gaps keep the item
+      accepted.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Audited each acceptance clause against source and observed checks; gaps keep the item
+      accepted.
+  reviewed_sha256: ee25e719c9c3e0964354610ea22a28bc912fe3de0b85bac3569204f62de5e174
 - path: PRD/research/imp-0022-audit.md
   role: support
   mode: inline
