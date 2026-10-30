@@ -1,4 +1,5 @@
 // trace: ARC-0011 REQ-0023 REQ-0026 ARC-0012 IMP-0009 TST-0009
+// trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 TST-0023
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022
 //! The logic runtime, stages one and two (ARC-0013): reads an app image - its only input - evaluates its programs and
 //! runs its scripts.
@@ -30,7 +31,9 @@
 //! runs no handler: it hands its action back to the host in the run's result, at most max_effects of them. The run
 //! counts its steps against logic.step_budget and reads its recorded clock (the run's start, `Inputs::at`, and one
 //! reading per step, `Inputs::clock`) against logic.time_budget_ms; overrunning either ends it with that code.
-//! Left for later stages: catch, finally and compensation (an uncaught failure ends the run), waits, union and
+//! Waits consume recorded events; effects can consume recorded host completions. Their deadlines and script-call
+//! deadlines use the same recorded clock, and fail with timeout through ordinary catch and finally paths.
+//! Left for later stages: compensation, union and
 //! ranges branches and package effect actions (each ends the run with refused); run queues, snapshots taken at a
 //! run's start, causal chains, the store write of shared variables, memory and value-size budgets, a program's
 //! max_effects and traces; waking a program when a timer or cycle comes due, which is the run queue's; and zone rules
@@ -107,8 +110,9 @@ struct Script {
     members: Vec<String>,
     /// The ones in its flow: triggers and every step a flow edge leaves or enters.
     steps: BTreeSet<String>,
-    /// Flow edges: from step, exit, to step.
-    edges: Vec<(String, String, String)>,
+    /// Flow edges: from step, exit, to step, and optional catch codes.
+    edges: Vec<(String, String, String, Option<Vec<String>>)>,
+    finally: Option<String>,
     wires: Vec<Wire>,
 }
 
@@ -268,11 +272,16 @@ impl Image {
                     return Err(bad(format!("its flow leads through {stray}, which isn't one of its steps")));
                 }
                 steps.extend([from.clone(), to.clone()]);
-                edges.push((from, s(&e["exit"]).to_string(), to));
+                let codes = e["codes"].as_array().map(|codes| codes.iter().map(|code| s(code).to_string()).collect());
+                edges.push((from, s(&e["exit"]).to_string(), to, codes));
+            }
+            let finally = sc["finally"]["capsule"].as_str().map(str::to_string);
+            if finally.as_ref().is_some_and(|entry| !members.contains(entry)) {
+                return Err(bad("its finally entry isn't one of its steps".into()));
             }
             let end = |v: &Json, member_input: bool, interface_input: bool| wire_end(&capsules, id, &members, v, member_input, interface_input).map_err(bad);
             let wires = list(&sc["wires"]).iter().map(|w| Ok(Wire { from: end(&w["from"], false, true)?, to: end(&w["to"], true, false)? })).collect::<Result<Vec<_>, Refusal>>()?;
-            scripts.insert(id.clone(), Script { members, steps, edges, wires });
+            scripts.insert(id.clone(), Script { members, steps, edges, finally, wires });
         }
         let actions = list(&core["effects"]).iter().map(|a| (s(&a["id"]).to_string(), (s(&a["handler"]).to_string(), a["needs_approval"] == true))).collect();
         Ok(Self { json, capsules, programs, scripts, actions, units, settings: settings.clone() })
@@ -421,6 +430,8 @@ pub enum Input {
 pub struct Inputs {
     at: Option<i64>,
     clock: Vec<i64>,
+    events: Vec<(String, i64, Json)>,
+    completions: Vec<(String, i64, Json)>,
     ports: BTreeMap<PortKey, Input>,
     state: BTreeMap<PortKey, Json>,
     stored: BTreeMap<(String, String, String), Json>,
@@ -439,6 +450,18 @@ impl Inputs {
     /// budget overruns in the same place. Without them every step reads the start.
     pub fn clock(mut self, readings: impl IntoIterator<Item = i64>) -> Self {
         self.clock = readings.into_iter().collect();
+        self
+    }
+    /// A recorded event, with its absolute timestamp and an object of catalogued payload ports. Events are
+    /// ordered by timestamp; each event can satisfy at most one wait in a run.
+    pub fn recorded_event(mut self, event: &str, at: i64, payload: Json) -> Self {
+        self.events.push((event.into(), at, payload));
+        self
+    }
+    /// A host effect completion, with its absolute timestamp and an object of action output ports. Repeated
+    /// executions of a step consume separate completions, in timestamp order.
+    pub fn effect_completed(mut self, step: &str, at: i64, outputs: Json) -> Self {
+        self.completions.push((step.into(), at, outputs));
         self
     }
     /// A value for a bound port, an input op's out, a variable's value or a program's interface input.
@@ -508,6 +531,16 @@ fn recorded_time(inputs: &Inputs) -> Result<(), Refusal> {
             return Err(Refusal::new("R_TIME", format!("recorded time {t} is before the one recorded before it")));
         }
         last = Some(*t);
+    }
+    for records in [&inputs.events, &inputs.completions] {
+        let mut last = inputs.at.ok_or_else(|| Refusal::new("R_TIME", "timed host inputs need the run's start time (at)"));
+        for (_, at, _) in records {
+            let previous = last?;
+            if *at < previous || !matches!(admit(&json!({"kind":"timestamp"}), &Input::Json(json!(at))), Runtime::Known(_)) {
+                return Err(Refusal::new("R_TIME", "timed host inputs must be ordered timestamps at or after the run's start"));
+            }
+            last = Ok(*at);
+        }
     }
     Ok(())
 }

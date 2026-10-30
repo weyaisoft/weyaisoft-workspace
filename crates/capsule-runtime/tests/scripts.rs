@@ -1,9 +1,9 @@
 // trace: ARC-0011
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 ARC-0013 IMP-0011 TST-0022 TST-0023
 //! Script runs (runtime stage two) on the valid corpus's image, emitted as tests/corpus.rs emits it: logic-script.json's
 //! alerts.on_alert (a shared count, a branch, a loop of notify effects and a call of alerts.log), loop-exits-effects.json's
-//! loopboth.script (a repeat_until loop whose body and done exits reach one effect) and logic-variables-select.json's
-//! climate.guard program.
+//! loopboth.script (a repeat_until loop whose body and done exits reach one effect), logic-variables-select.json's
+//! climate.guard program and error-handling.json's errorcases.s (catch exits by code and a finally entry).
 use capsule_runtime::{Decimal, Image, Inputs, Runtime, Session, Value};
 use serde_json::{json, Value as Json};
 use std::sync::OnceLock;
@@ -942,4 +942,290 @@ mod timeouts {
         let later = source.split("Left for later stages:").nth(1).unwrap().split("mod digest;").next().unwrap();
         assert!(!later.contains("waits"),"waits must be documented as implemented");
     }
+
+    #[test]
+    fn malformed_recordings_are_refused_before_a_run() {
+        let image = fixture(Kind::Wait,Some(10),None,None,None,false);
+        for input in [
+            inputs(Kind::Wait,11).recorded_event("gesture.press",AT-1,json!({"capsule":GO})),
+            inputs(Kind::Wait,11).recorded_event("gesture.press",AT+109,json!({"capsule":GO}))
+                .recorded_event("gesture.press",AT+108,json!({"capsule":GO})),
+            inputs(Kind::Wait,11).recorded_event("gesture.press",AT+109,json!({"capsule":7})),
+            inputs(Kind::Wait,11).recorded_event("gesture.press",AT+109,json!({"capsule":GO,"extra":true})),
+            inputs(Kind::Wait,11).recorded_event("missing.event",AT+109,json!({})),
+            Inputs::new().recorded_event("gesture.press",AT,json!({"capsule":GO})),
+            inputs(Kind::Wait,11).effect_completed(WORK,AT+109,json!({})),
+        ] {
+            assert!(Session::new(&image,"en-GB").run(SCRIPT,GO,&input).is_err());
+        }
+        let image = fixture(Kind::Effect,Some(10),None,None,None,false);
+        for input in [
+            inputs(Kind::Effect,11).effect_completed(WORK,-1,json!({})),
+            inputs(Kind::Effect,11).effect_completed(WORK,AT+109,json!({"extra":true})),
+            inputs(Kind::Effect,11).effect_completed(WORK,AT+109,json!(null)),
+        ] {
+            assert!(Session::new(&image,"en-GB").run(SCRIPT,GO,&input).is_err());
+        }
+    }
+
+    #[test]
+    fn an_incomplete_wait_recording_neither_takes_next_nor_claims_timeout() {
+        let image = fixture(Kind::Wait,Some(10),None,None,None,false);
+        let result = run(&image,&inputs(Kind::Wait,9));
+        assert_eq!(error_code(&result),"unknown_input");
+        assert!(!result.steps.iter().any(|id| id == END));
+    }
+
+    #[test]
+    fn a_wait_cannot_consume_the_same_recorded_event_twice() {
+        let mut docs = declarations(Kind::Wait,Some(10),None,None,None,false);
+        repeat_twice(&mut docs);
+        let image = compiled(&docs);
+        let input = Inputs::new().at(AT).clock([AT,AT+100,AT+100,AT+109,AT+120])
+            .json("qa.timeout.loop","until",json!(false))
+            .recorded_event("gesture.press",AT+109,json!({"capsule":GO}));
+        let result = run(&image,&input);
+        assert_eq!(error_code(&result),"timeout");
+        assert_eq!(result.steps,steps(&[GO,"qa.timeout.loop",WORK,WORK]));
+    }
+
+    #[test]
+    fn effect_completions_are_consumed_once_per_execution() {
+        let mut docs = declarations(Kind::Effect,Some(10),None,None,None,false);
+        compiler_support::capsule_mut(&mut docs,SCRIPT)["logic"]["op"]["max_effects"] = json!(2);
+        repeat_twice(&mut docs);
+        let image = compiled(&docs);
+        let input = inputs(Kind::Effect,20).clock([AT,AT+100,AT+100,AT+109,AT+120])
+            .json("qa.timeout.loop","until",json!(false))
+            .effect_completed(WORK,AT+109,json!({}));
+        let result = run(&image,&input);
+        assert_eq!(error_code(&result),"timeout");
+        assert_eq!(result.effects.len(),2);
+        assert_eq!(result.steps,steps(&[GO,"qa.timeout.loop",WORK,WORK]));
+    }
+
+    fn repeat_twice(docs: &mut Vec<(String, Json)>) {
+        let mut loop_step = probe(docs,"step","qa.timeout.loop",json!({"name":"loop","kind":"repeat_until","max_iterations":2}),Some(SCRIPT));
+        loop_step["bindings"] = json!([binding("until")]);
+        docs.push(("qa.timeout.loop".into(),loop_step));
+        compiler_support::capsule_mut(docs,SCRIPT)["flow"] = json!([edge(GO,"qa.timeout.loop"),
+            {"from":"qa.timeout.loop","exit":"body","to":WORK}, {"from":"qa.timeout.loop","exit":"done","to":END}]);
+    }
+
+    #[test]
+    fn an_expired_call_unwinds_the_callee_before_an_overdue_effect_and_can_be_caught_by_its_caller() {
+        let mut docs = declarations(Kind::Call,Some(10),None,None,Some("timeout"),true);
+        let mut effect = probe(&docs,"step",CHILD_END,json!({"name":"effect","action":"notify","moves_money":false,"needs_approval":false}),Some("qa.timeout_child"));
+        effect["bindings"] = json!([binding("to"),binding("message")]);
+        *compiler_support::capsule_mut(&mut docs,CHILD_END) = effect;
+        compiler_support::capsule_mut(&mut docs,"qa.timeout_child")["logic"]["op"]["max_effects"] = json!(1);
+        let image = compiled(&docs);
+        let input = inputs(Kind::Call,11).json(CHILD_END,"to",json!("ann")).json(CHILD_END,"message",json!("late"));
+        let result = run(&image,&input);
+        assert_eq!(result.failure,None);
+        assert!(!result.steps.iter().any(|id| id == CHILD_END));
+        assert!(result.effects.is_empty());
+        assert!(result.steps.iter().any(|id| id == RECOVER));
+        assert_eq!(result.steps.last().map(String::as_str),Some(CLEANUP));
+    }
+
+    #[test]
+    fn a_system_limit_without_an_own_value_replaces_the_catalogue_default_like_the_compiler() {
+        let image = fixture(Kind::Call,None,None,Some(("*",40000)),None,false);
+        assert_eq!(run(&image,&inputs(Kind::Call,30001).stored("system","*",Kind::Call.setting(),json!(40000))).failure,None);
+        timeout(&run(&image,&inputs(Kind::Call,40001).stored("system","*",Kind::Call.setting(),json!(40000))));
+    }
+
+    #[test]
+    fn simultaneous_system_limits_combine_by_minimum_and_reject_malformed_values() {
+        let image = fixture(Kind::Wait,None,Some(100),None,None,false);
+        let input = inputs(Kind::Wait,11).stored("system","*",Kind::Wait.setting(),json!(80))
+            .stored("system",SCRIPT,Kind::Wait.setting(),json!(10)).stored("system",WORK,Kind::Wait.setting(),json!(60));
+        timeout(&run(&image,&input));
+        let input = inputs(Kind::Wait,11).stored("system","*",Kind::Wait.setting(),json!("bad"));
+        assert!(run(&image,&input).failure.is_some());
+    }
+
+    #[test]
+    fn an_expired_call_runs_callee_finally_once_without_taking_a_callee_catch() {
+        const CHILD_RECOVER: &str = "qa.timeout_child.recover";
+        const CHILD_CLEANUP: &str = "qa.timeout_child.cleanup";
+        let mut docs = declarations(Kind::Call,Some(10),None,None,Some("timeout"),true);
+        for id in [CHILD_RECOVER,CHILD_CLEANUP] {
+            let capsule = probe(&docs,"step",id,json!({"name":"return"}),Some("qa.timeout_child"));
+            docs.push((id.into(),capsule));
+        }
+        let child = compiler_support::capsule_mut(&mut docs,"qa.timeout_child");
+        child["finally"] = json!(CHILD_CLEANUP);
+        child["flow"] = json!([edge(CHILD_GO,CHILD_END),
+            {"from":CHILD_END,"exit":"catch","codes":["timeout"],"to":CHILD_RECOVER},
+            {"from":CHILD_GO,"exit":"finally","to":CHILD_CLEANUP},
+            {"from":CHILD_END,"exit":"finally","to":CHILD_CLEANUP},
+            {"from":CHILD_RECOVER,"exit":"finally","to":CHILD_CLEANUP}]);
+        let result = run(&compiled(&docs),&inputs(Kind::Call,11));
+        assert_eq!(result.failure,None);
+        assert_eq!(result.steps,steps(&[GO,WORK,CHILD_GO,CHILD_CLEANUP,RECOVER,CLEANUP]));
+    }
+
+    #[test]
+    fn timeout_type_defaults_are_read_from_the_emitted_layers() {
+        for kind in [Kind::Wait,Kind::Call,Kind::Effect] {
+            let mut docs = declarations(kind,None,None,None,None,false);
+            let ty = if matches!(kind,Kind::Call) {"use"} else {"step"};
+            let definition = docs.iter_mut().flat_map(|(_, doc)| doc.get_mut("types").and_then(Json::as_array_mut).into_iter().flatten())
+                .find(|t| t["id"] == ty).unwrap();
+            definition["defaults"][kind.setting()] = json!(10);
+            timeout(&run(&compiled(&docs),&inputs(kind,11)));
+        }
+    }
+
+    #[test]
+    fn waits_accept_package_events_using_their_compiled_payload_ports() {
+        let mut docs = declarations(Kind::Wait,Some(10),None,None,None,false);
+        docs.push(("timeoutprobe".into(),json!({"schema":"capsuleer/package@1","name":"timeoutprobe","version":"1.0.0",
+            "publisher":"test","requires":{"schema_versions":{},"renderers":[]},"events":[{
+                "id":"timeoutprobe.ready","purpose":"Recorded timeout probe.","raised_by":["logic"],
+                "payload":[{"name":"ready","value_type":{"kind":"bool"},"purpose":"Ready flag."}]}]})));
+        compiler_support::capsule_mut(&mut docs,WORK)["logic"]["op"]["event"] = json!("timeoutprobe.ready");
+        let image = compiled(&docs);
+        let result = run(&image,&inputs(Kind::Wait,11).recorded_event("timeoutprobe.ready",AT+109,json!({"ready":true})));
+        assert_eq!(result.failure,None);
+        assert_eq!(result.value(WORK,"ready"),Some(&Runtime::Known(Value::Bool(true))));
+    }
+
+    #[test]
+    fn another_recorded_event_can_prove_an_uncompleted_effect_is_overdue() {
+        let image = fixture(Kind::Effect,Some(10),None,None,None,false);
+        let input = inputs(Kind::Effect,0).recorded_event("gesture.press",AT+111,json!({"capsule":GO}));
+        timeout(&run(&image,&input));
+    }
+}
+// error-handling.json's errorcases.s: go, work (an open_capsule effect), call, wait, then a branch to fail (refused,
+// caught by a catch exit to recover) or success. Every step has a finally exit to cleanup, its finally entry.
+const S: &str = "errorcases.s";
+const GO: &str = "errorcases.s.go";
+const WORK: &str = "errorcases.s.work";
+const BRANCH: &str = "errorcases.s.branch";
+const FAIL: &str = "errorcases.s.fail";
+const SUCCESS: &str = "errorcases.s.success";
+const RECOVER: &str = "errorcases.s.recover";
+const CLEANUP: &str = "errorcases.s.cleanup";
+
+fn op<'j>(json: &'j mut Json, id: &str) -> &'j mut Json {
+    &mut json["capsules"][id]["declaration"]["logic"]["op"]
+}
+/// errorcases.s with its go step leading straight to its branch, past the call and wait (their timeouts are another
+/// ticket's), then changed further.
+fn error_handling(change: impl FnOnce(&mut Json)) -> Image {
+    changed(|json| {
+        for e in json["scripts"][S]["edges"].as_array_mut().unwrap() {
+            if e["from"]["capsule"] == GO && e["exit"] == "next" {
+                e["to"]["capsule"] = json!(BRANCH);
+            }
+        }
+        change(json);
+    })
+}
+/// The fail step's catch exit to recover.
+fn fail_catch(json: &mut Json) -> &mut Json {
+    json["scripts"][S]["edges"].as_array_mut().unwrap().iter_mut().find(|e| e["from"]["capsule"] == FAIL && e["exit"] == "catch").unwrap()
+}
+/// The branch's when: true takes the fail step, false the success return.
+fn branch(fails: bool) -> Inputs {
+    Inputs::new().at(AT).json(BRANCH, "when", json!(fails))
+}
+
+#[test]
+fn a_coded_failure_takes_the_catch_exit_whose_codes_include_it_and_the_run_succeeds() {
+    // The example's own refused, and a code that is the second of two a catch exit lists.
+    for (code, codes) in [("refused", json!(["refused"])), ("not_approved", json!(["approval_expired", "not_approved"]))] {
+        let image = error_handling(|json| {
+            op(json, FAIL)["code"] = json!(code);
+            fail_catch(json)["codes"] = codes;
+        });
+        let run = Session::new(&image, "en-GB").run(S, GO, &branch(true)).unwrap();
+        assert_eq!(run.failure, None, "{code}");
+        assert_eq!(run.steps, steps(&[GO, BRANCH, FAIL, RECOVER, CLEANUP]), "{code}");
+    }
+}
+
+#[test]
+fn a_catch_exit_without_codes_catches_every_error() {
+    for code in ["cancelled", "div_by_zero"] {
+        let image = error_handling(|json| {
+            op(json, FAIL)["code"] = json!(code);
+            fail_catch(json).as_object_mut().unwrap().remove("codes");
+        });
+        let run = Session::new(&image, "en-GB").run(S, GO, &branch(true)).unwrap();
+        assert_eq!(run.failure, None, "{code}");
+        assert_eq!(run.steps, steps(&[GO, BRANCH, FAIL, RECOVER, CLEANUP]), "{code}");
+    }
+}
+
+#[test]
+fn a_code_no_catch_exit_of_its_step_lists_ends_the_run_with_it_after_finally() {
+    // not_approved is caught from work, but not from fail, whose catch exit lists refused only.
+    let image = error_handling(|json| op(json, FAIL)["code"] = json!("not_approved"));
+    let run = Session::new(&image, "en-GB").run(S, GO, &branch(true)).unwrap();
+    assert_eq!(error_code(&run), "not_approved");
+    assert_eq!(run.steps, steps(&[GO, BRANCH, FAIL, CLEANUP]));
+}
+
+#[test]
+fn finally_runs_when_the_run_completes_and_it_still_succeeds() {
+    let run = Session::new(&error_handling(|_| ()), "en-GB").run(S, GO, &branch(false)).unwrap();
+    assert_eq!(run.failure, None);
+    assert_eq!(run.steps, steps(&[GO, BRANCH, SUCCESS, CLEANUP]));
+}
+
+#[test]
+fn finally_runs_after_an_uncaught_failure_and_the_run_keeps_its_code() {
+    // The example as written: work's capsule isn't given, which no catch exit of work lists (they catch the approval
+    // codes), so cleanup runs and the run ends with unknown_input, before any effect.
+    let run = Session::new(image(), "en-GB").run(S, GO, &Inputs::new().at(AT)).unwrap();
+    assert_eq!(error_code(&run), "unknown_input");
+    assert_eq!(run.steps, steps(&[GO, WORK, CLEANUP]));
+    assert!(run.effects.is_empty());
+}
+
+#[test]
+fn a_failing_cleanup_ends_the_run_with_its_own_code_once() {
+    let failing = |json: &mut Json| *op(json, CLEANUP) = json!({"name":"fail", "code":"cancelled", "reason_key":"errorcases.reason.cancelled"});
+    // After success, after a caught failure and in place of an uncaught failure's code; cleanup isn't run again.
+    let image = error_handling(failing);
+    for (fails, path) in [(false, steps(&[GO, BRANCH, SUCCESS, CLEANUP])), (true, steps(&[GO, BRANCH, FAIL, RECOVER, CLEANUP]))] {
+        let run = Session::new(&image, "en-GB").run(S, GO, &branch(fails)).unwrap();
+        assert_eq!(error_code(&run), "cancelled", "{fails}");
+        assert_eq!(run.steps, path, "{fails}");
+    }
+    let image = error_handling(|json| {
+        failing(json);
+        op(json, FAIL)["code"] = json!("not_approved");
+    });
+    let run = Session::new(&image, "en-GB").run(S, GO, &branch(true)).unwrap();
+    assert_eq!(error_code(&run), "cancelled");
+    assert_eq!(run.steps, steps(&[GO, BRANCH, FAIL, CLEANUP]));
+}
+
+#[test]
+fn a_caught_failure_the_script_finishes_counts_as_success_and_keeps_its_shared_writes() {
+    // alerts.log fails, so the use of it fails after bump has set the shared count; a catch exit leads on to end.
+    let changes = |caught: bool| changed(|json| {
+        *op(json, "alerts.log.end") = json!({"name":"fail", "code":"refused", "reason_key":"errorcases.reason.refused"});
+        if caught {
+            json["scripts"][ON_ALERT]["edges"].as_array_mut().unwrap().push(json!({
+                "from":{"capsule":"alerts.on_alert.log", "revision":1}, "exit":"catch", "to":{"capsule":"alerts.on_alert.end", "revision":1},
+                "source":{"capsule":ON_ALERT, "path":"/flow/7"}
+            }));
+        }
+    });
+    let (uncaught, caught) = (changes(false), changes(true));
+    let mut session = Session::new(&uncaught, "en-GB");
+    assert_eq!(error_code(&session.run(ON_ALERT, START, &alert(&["ann"])).unwrap()), "refused");
+    assert_eq!(session.shared("alerts.count"), None);
+    let mut session = Session::new(&caught, "en-GB");
+    let run = session.run(ON_ALERT, START, &alert(&["ann"])).unwrap();
+    assert_eq!(run.failure, None);
+    assert_eq!(run.steps, steps(&[START, "alerts.on_alert.bump", "alerts.on_alert.big", "alerts.on_alert.log", "alerts.log.start", "alerts.log.end", "alerts.on_alert.end"]));
+    assert_eq!(session.shared("alerts.count"), Some(&count("1")));
 }
