@@ -215,6 +215,7 @@ impl Session<'_> {
         let mut step = from.to_string();
         loop {
             let mut taken = self.step(f, &step, w);
+            self.queue_checkpoint(true, w.taken.len());
             if matches!(taken, Ok(_) | Err(Stop::Return)) {
                 if let Err(error) = self.outputless(f, w, false) { taken = Err(error); }
             }
@@ -248,6 +249,7 @@ impl Session<'_> {
                 return Err(fail(TIME_BUDGET, format!("the run was at {} ms on its recorded clock, past its time budget of {} ms", now - start, w.time_budget)));
             }
         }
+        self.queue_time(true, w.inputs, w.taken.len());
         w.taken.push(id.to_string());
         f.entered.insert(id.to_string());
         let op = &image.capsules[id].op;
