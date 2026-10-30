@@ -2,7 +2,7 @@
 # IMP-0022 and TST-0024 audit
 
 Date: 2026-10-29. Base: c3ab9f744b35ddd3c87f6aab9323a6173dcb84c3. This audit covers the descriptions of IMP-0022 revision 4 and TST-0024 revision 4, against ARC-0018 revision 4 and their linked requirements. TST-0022, TST-0023, TST-0025 and TST-0026 are deferred to a later ticket; the earlier draft's observations about them are not status reviews.
-Re-audited 2026-10-30 against `af1020353f5e0e42242ceb81aa8eaf1653434f59`: the seven Partly met rows (IMP-0022's delivery order, change set, renderer contracts, scripting choices and pre-run rules; TST-0024's per-type examples and runtime results) and the `intervals_keep_their_bounds` citation; the other Met rows were not rechecked.
+Re-audited 2026-10-30 against `af1020353f5e0e42242ceb81aa8eaf1653434f59`: the seven Partly met rows (IMP-0022's delivery order, change set, renderer contracts, scripting choices and pre-run rules; TST-0024's per-type examples and runtime results) and the `intervals_keep_their_bounds` citation; the other Met rows were not rechecked. The re-audit's file:line citations were rechecked against `a85ce4c5f481102f31bbae7cd1d21c29f572d433` after main merged.
 
 ## Commands and observed results
 
@@ -20,7 +20,7 @@ Re-audit commands, run 2026-10-30 on linux-host at the commit above:
 
 | Clause | Evidence | Assessment |
 | --- | --- | --- |
-| First delivery in ARC-0018 order | Re-audit: `memory.yaml:114` (`cas_schema_revision`) still records the landed steps and their tickets, with `status: in_progress` at `memory.yaml:116`; `PRD/architecture.yaml:826` lists the order. | Partly met: the records identify landed steps, but the delivery is still in progress and does not establish all the contracts below. |
+| First delivery in ARC-0018 order | Re-audit: `memory.yaml:121` (`cas_schema_revision`) still records the landed steps and their tickets, with `status: in_progress` at `memory.yaml:123`; `PRD/architecture.yaml:826` lists the order. | Partly met: the records identify landed steps, but the delivery is still in progress and does not establish all the contracts below. |
 | Op, event, effect, error and gesture catalogues | `capsuleer-schemas/catalogue/core.json`; `validate.mjs:877` and `:954`; the validator reported catalogue counts and refusals. | Met for the declared catalogue and checked signatures. |
 | Change set and full write vocabulary | Re-audit: `schemas/change-set.schema.json:35` now adds stored setting values (`set`) and `:46` their resets, beside `put`, `delete` and `text`; `validate.mjs:2013` checks them together. `examples/valid/change-set-setting-scopes.json` sets system, shared, personal and override values, and all eleven refused `change-set-setting-*` and `change-set-reset-*` examples passed. The refused `change-set-setting-enabled.json` uses scope personal, so no refused override example exists. | Partly met: scoped setting writes, resets, global overrides and personal state are now change-set fields; type, catalogue and schema revisions still are not. |
 | Run rules and errors | `examples/valid/run-rules.json`, `error-handling.json` and refused `run-chain-steps-high.json` passed the schema validator; `schemas/capsule.schema.json:241` declares effect timeouts and compensation. | Met at schema level for these declarations; execution belongs to IMP-0011. |
@@ -31,11 +31,11 @@ Re-audit commands, run 2026-10-30 on linux-host at the commit above:
 | Renderer input contracts | `schemas/renderer-contracts.json` and `schemas/renderer-props.schema.json`; `capsuleer-schemas/README.md:990` describes the table. | Partly met: the contracts exist, but `capsuleer-schemas/README.md:1056-1057` still says wiring them into `validate.mjs` is a later ticket, and `validate.mjs` doesn't read `renderer-contracts.json` (re-audit search). |
 | Opaque secret type and capsule | `examples/valid/secrets.json`, refused `secret-undeclared-effect.json`; `validate.mjs:531` and `:745` handle opacity and flow. The validator reported secret and confidentiality checks. | Met at schema level for the checked paths. |
 | Schema index and canonical comparison | `validate.mjs:124`, `:147` and `:2192`; the validator's canonical-comparison and index regressions passed. | Met. |
-| Four scripting choices | Re-audit: `PRD/architecture.yaml:844` states the batch rule (no effect in a loop or parallel branch unless the whole batch is approved at once). Intervals are checked at `validate.mjs:451`, the fixed press gesture at `:628-629`, and approval at `:956-957` (catalogue) and `:1400` (effect steps). No schema, catalogue entry or validator check names batch approval (re-audit search). | Partly met: the declarations and approval requirement exist; the batch-approval rule is not checked, and runtime approval expiry is outside this schema audit. |
-| Every pre-run rule enforced and every addition has valid and refused examples | The validator passed valid examples and expected refusals, including the examples above. | Partly met (re-audit: the validator passed 55 valid examples and every expected refusal): renderer contract integration is still outstanding, type, catalogue and schema revisions still have no change-set representation, and batch approval isn't checked. The passing corpus does not prove every addition has both examples. |
+| Four scripting choices | Re-audit: `PRD/architecture.yaml:843-844` states the batch rule, per decision scripting_choices: no money-moving effect runs in a loop or parallel branch unless the whole batch is approved at once. Intervals are checked at `validate.mjs:451` and the fixed press gesture at `:628-629`. Approval is checked at `:956` (a money-moving catalogue action must need approval), `:957` (request actions) and `:1400` (an effect step can't drop its action's approval). No schema, catalogue entry or validator check names batch approval (re-audit search). | Partly met: the declarations and the money-moving approval requirement exist. The money-moving batch-approval rule is not checked, and runtime approval expiry is outside this schema audit. |
+| Every pre-run rule enforced and every addition has valid and refused examples | The validator passed valid examples and expected refusals, including the examples above. | Partly met (re-audit: the validator passed 55 valid examples and every expected refusal): renderer contract integration is still outstanding, type, catalogue and schema revisions still have no change-set representation, and batch approval for money-moving effects isn't checked. The passing corpus does not prove every addition has both examples. |
 | Runtime behavior belongs to IMP-0011 | `crates/capsule-runtime/src/lib.rs:33` separates later runtime work from schema declarations. | Met as a boundary, not a claim that runtime work is finished. |
 
-IMP-0022 remains **accepted**: type, catalogue and schema revision writes, validator integration of renderer contracts and the batch-approval check are missing. Its mapped artifacts and the passing checks do not satisfy every description clause for an implemented status.
+IMP-0022 remains **accepted**: type, catalogue and schema revision writes, validator integration of renderer contracts and the money-moving batch-approval check are missing. Its mapped artifacts and the passing checks do not satisfy every description clause for an implemented status.
 
 ## TST-0024
 
@@ -57,8 +57,8 @@ Re-audited 2026-10-30; most important first.
 - IMP-0022: change sets can't write type, catalogue or schema revisions (`schemas/change-set.schema.json` has only put, delete, set, reset and text).
 - TST-0024: the runtime refuses union and range branches as a later stage (`crates/capsule-runtime/src/script.rs:468`).
 - IMP-0022: renderer input contracts aren't wired into `validate.mjs` (`capsuleer-schemas/README.md:1056-1057`).
-- IMP-0022: the batch-approval rule (`PRD/architecture.yaml:844`) has no schema field or validator check.
+- IMP-0022: the rule that no money-moving effect runs in a loop or parallel branch unless the whole batch is approved at once (`PRD/architecture.yaml:843-844`) has no schema field or validator check.
 - IMP-0022: no refused change-set example with scope override.
 - TST-0024: no check that every new value type and op has both a valid and a refused example.
 - TST-0024: zone rules beyond UTC and fixed Etc/GMT offsets aren't pinned (`crates/capsule-runtime/src/lib.rs:66-67`).
-- IMP-0022: the ARC-0018 delivery is still in progress (`memory.yaml:116`).
+- IMP-0022: the ARC-0018 delivery is still in progress (`memory.yaml:123`).
