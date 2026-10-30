@@ -302,3 +302,23 @@ patterns:
     approach: Time it on its own, best of two (decision differential_budget_isolated). Book linux-host exclusively, or wait for this PC to go quiet, and record the host and its load beside each run. A pass on a slower quiet host also settles a faster one. A miss measured under load is an observation, not a failure.
     examples:
       - 2026-10-29 - the lead failed ticket 990's QA on two busy-host runs (CPU 49-68 percent, slowest calls 5.09 s and 5.04 s against 5 s) and asked for a redesign. owner pointed out the test wasn't fair. On an exclusively booked linux-host, lower spec than the lead's PC, the slowest call took 4.02 s and 4.04 s, and the fail was withdrawn.
+  - id: suites_after_merge_need_watching
+    name: When pull requests skip the test suites, watch the post-merge run on main
+    context: Since PR 204, pull-request checks run only the quick gates. The Python suite, cargo test and the app suites run on GitHub only after a push to main, so a failing test can merge.
+    approach: After each merge or batch of merges, check the latest push run on main (`gh run list --workflow traceability.yml --event push --limit 3`). A failure on main is fixed first, before more merges, on its own branch, after reproducing it on CI's Python where it's version-sensitive (pattern ci_is_linux_python_311).
+    examples:
+      - 2026-10-30 - PR 218 (the dashboard) merged at 20:07 GMT with a test whose fake lstat lacked st_mode, which Python 3.11 and 3.12 read. Every push to main failed for about 90 minutes, through fifteen merges, until the lead spotted it while updating the records. Reproduced on Python 3.12 and fixed in PR 224 (3c727ff).
+  - id: github_cannot_run_the_trace_map_driver
+    name: GitHub can't run the trace-map merge driver, so a file-map clash blocks the PR there
+    context: PRD/traceability.yaml merges through scripts/merge_trace_map.py (.gitattributes merge=tracemap). A local merge resolves entry by entry, but GitHub uses a plain merge, so the PR shows as conflicting, and its mergeability can stay stale for minutes after main moves.
+    approach: Test with `git merge-tree --write-tree origin/main HEAD` both with the driver and with `-c merge.tracemap.driver=false`. If only the driver resolves it, merge origin/main into the branch locally (driver registered) and push. Where both sides changed the same file entry, the driver leaves its reviewed_sha256 null - review the entry, then run update_trace_hashes.py before committing.
+    examples:
+      - 2026-10-30 - ticket 1268's PR showed dirty on GitHub while it merged cleanly here; the lead merged main in with the driver and pushed (bfe2ab7).
+      - 2026-10-30 - 1271's seat merged main with the driver but didn't refresh the three null hashes, so QA failed on traceability (task 1483).
+  - id: overlapping_merge_discards_checks
+    name: Merging a ticket throws away running checks on tickets that touch the same files
+    context: InterChat releases a review or QA with "main changed during the check" when an overlapping merge lands before the check closes, even after the seat has written its verdict.
+    approach: Before merging, see which other tickets have a check running on overlapping files, and hold the merge until those checks finish. InterChat 2568 keeps finished verdicts once it is deployed. Until then, copy any finding from a discarded fail into the ticket with ticket_amend.
+    examples:
+      - 2026-10-30 - 1278's review (task 1463) found a real defect and was discarded; the lead carried the finding forward by amendment, and the next review failed on it.
+      - 2026-10-30 - the lead merged 1276 while 1268's and 1271's QA were running; both passed and were discarded, costing a merge round each.
