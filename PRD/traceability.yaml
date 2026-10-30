@@ -7458,7 +7458,7 @@ files:
   - id: TST-0010
     reviewed_revision: 5
     review_note: Ticket 986 makes a stale demo image fail the CI check.
-  reviewed_sha256: 6d8dcab8b8541591f2142a969687e71f507a03477b3dc3b7e0ea65709671321e
+  reviewed_sha256: 8e28efd009fc42348361bcb445a032c454fc29f17b5d9a760d61adc54482190b
 - path: .gitignore
   role: support
   mode: inline
@@ -81487,7 +81487,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 43ce28ee6b47e24269e142332a71f0ffa0d9325c49ffd8b2868888e7c58a79e7
+  reviewed_sha256: 099af635e037081c60265f8a83e3038cb7a2f3b8f0ade2eed213ff224d6d1067
 - path: scripts/failure_log.py
   role: implementation
   mode: inline
@@ -82451,7 +82451,11 @@ files:
     reviewed_revision: 5
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 0b5189fc4b066d77bd534240b22484bb6beb96df68f950653eb77d116c360ef5
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
+      image is.
+  reviewed_sha256: ca9badd1db0fb0d35e43a2bf6ed003cfffcc7aa40c9e1720c8c4ee78e79f5d53
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline
@@ -82903,7 +82907,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Implements the lead's draft ticket check.
-  reviewed_sha256: 1350239290195365e534a15f8d5f47fd7f44e68850073a7c4f8a05216f2c5e8c
+  reviewed_sha256: 148569d8553463d2119b97a4e59acac1543770d22ba35c43f4ea614d6bcc4791
 - path: scripts/tests/test_ticket_check.py
   role: test
   mode: inline
