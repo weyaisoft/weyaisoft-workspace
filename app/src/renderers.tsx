@@ -1,10 +1,11 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0033 IMP-0019
-// trace: REQ-0029 IMP-0015
+// trace: REQ-0029 ARC-0015 IMP-0015
 import type { ComponentType, ReactNode } from 'react'
 import type { Fields } from './image'
 import type { Form } from './frame'
 import { drawsBody, Icon } from './forms'
+import { FoldToggle } from './fold'
 
 // A renderer never receives the declaration's content.props. Only the contract reader can supply inputs.
 export interface RendererView {
@@ -20,6 +21,9 @@ export interface RendererView {
   binding?: { kind: string; key: string }
   // Marks an element as one of the capsule's Design parts, so its design.parts styles reach it.
   part: (name: string) => { 'data-part': string; 'data-part-of': string }
+  // Whether it is folded, and how to fold or unfold it: fold is there only when its behaviour.foldable resolves true.
+  folded?: boolean
+  fold?: () => void
 }
 export type Renderer = ComponentType<RendererView>
 
@@ -35,10 +39,20 @@ export const outerPart = (renderer: string, form: string) =>
 
 // head and title name the heading's Design parts: the heading itself and the title text inside it. An icon draws only
 // the capsule's icon, named by its title; the other forms draw the heading, and the body only where the form has one.
+// A foldable capsule with a heading part (head, or a bar's bar_head) and a body, drawn in full, has a fold control (its
+// type's fold_toggle part) in its heading; folded, it draws only the heading, in the same place. The control is named by
+// part.fold_toggle in the locale's text table; a table without it draws no control rather than make a name up, and the
+// fold action still works.
 function Surface({ view, head, title, children }: { view: RendererView; head?: string; title?: string; children?: ReactNode }) {
   if (view.form === 'icon') return <Icon name={view.readSetting('appearance.icon')} title={view.title} part={view.part('icon')} />
+  const folds = head !== undefined && children !== undefined && view.form === 'full' && view.fold !== undefined
+  const folded = folds && view.folded === true
+  let name: string | undefined
+  if (folds) try { name = view.word('part.fold_toggle') } catch { name = undefined }
   return <><header className="capsule-heading" {...(head && view.part(head))}>
-    {title ? <span {...view.part(title)}>{view.title}</span> : view.title}</header>{drawsBody(view.form) && children}</>
+    {title ? <span {...view.part(title)}>{view.title}</span> : view.title}
+    {name !== undefined && <FoldToggle name={name} folded={folded} toggle={view.fold!} part={view.part('fold_toggle')} />}
+  </header>{drawsBody(view.form) && !folded && children}</>
 }
 function AppRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.contents}</Surface> }
 function PageRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.main}</Surface> }

@@ -19,7 +19,7 @@ pub struct Schemas {
     compiled_patterns: Option<Arc<CompiledPatterns>>,
 }
 impl crate::checkpoint::Codec for Schemas {
-    fn encode(&self, out: &mut Vec<u8>) {
+    fn encode(&self, out: &mut dyn crate::checkpoint::Sink) {
         crate::checkpoint::Codec::encode(&self.docs, out);
         crate::checkpoint::Codec::encode(&self.files, out);
     }

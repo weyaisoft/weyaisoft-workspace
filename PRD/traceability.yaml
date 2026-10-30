@@ -7636,7 +7636,7 @@ files:
     reviewed_revision: 1
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
-  reviewed_sha256: 61bab2221562c022ee21a1ef10ea85f77acd74c341a94202e626711b042240ca
+  reviewed_sha256: 872c9a6ad043f0287a67b49fe281f60baaf14dd0809ff1c77f2619c8a1067c03
 - path: Cargo.toml
   role: implementation
   mode: inline
@@ -10920,7 +10920,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: 6102a8e78f96b4234c5749b4936022bc5760ef27b9bd9fe31c8eebe795435b7a
+  reviewed_sha256: 3998c1b585eace56b468ad961f5ee265a904a73f7c06f2e824b9ef4b35cbb91e
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -12388,7 +12388,10 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Exercises the keyboard pass and injected faults.
-  reviewed_sha256: ce3754c9faa750eb52f51ac1d89e60ec27bb310c2eb9298f031e6072143e9477
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1158 - the keyboard pass names a capsule's fold control, a focus stop of its own.
+  reviewed_sha256: ed442342d7043b9726e9f5fe1c20124379d1af466cef79e7928c2c1a5709e1cb
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -12674,6 +12677,119 @@ files:
     reviewed_revision: 4
     review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
   reviewed_sha256: 43c3a011197aa5d97ea94898c32ec8354f978c070678aa3ea2de07e3a5c6ace3
+- path: app/screenshots/cas-fold-1440x900.png
+  role: test
+  mode: generated
+  generated_from:
+  - app/cas-image.json
+  - app/src/forms-browser.test.mjs
+  - app/src/App.tsx
+  - app/src/fold.tsx
+  - app/src/frame.tsx
+  - app/src/renderers.tsx
+  - app/src/theme.ts
+  - app/src/image.ts
+  - app/src/style.css
+  reason: CAS at 1440 px with its right bar open and the dock folded to its heading, captured by app/src/forms-browser.test.mjs
+    and visually inspected; PNG cannot contain trace comments.
+  references:
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1158 - a folded capsule in CAS keeps its heading and place and hides its body.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1158 - a folded capsule in CAS keeps its heading and place and hides its body.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 1158 - a folded capsule in CAS keeps its heading and place and hides its body.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 1158 - captured by the forms browser test with CAPSULEER_CAPTURE=1.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  reviewed_sha256: 38f7d5382f8ad4901c3f591f3705d5f07c49be86c78070fe19d6a286f9334918
 - path: app/screenshots/cas-frame-1440x900.png
   role: test
   mode: generated
@@ -13540,7 +13656,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: 6aac2e8a2e007b2347c88f08447fd36a54fb34108fb00751953fb9f9426db00f
+  reviewed_sha256: e6aa33ca0e69803d3efa413c0c361b58a4c7ba293b6796396dd67c9e426d0725
 - path: app/src/fixtures/forms.ts
   role: test
   mode: inline
@@ -13843,11 +13959,113 @@ files:
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
   reviewed_sha256: a3a8d53264cd6ccb98c7f1accc4de81d72844543ec644bdbeaae9c34741a3d08
+- path: app/src/fold.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 1158 - session fold state from resolved behaviour.foldable and behaviour.folded_default,
+    the raised fold action and the heading's fold control.
+  references:
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1158 - a foldable capsule folds and unfolds, starting from its folded default.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1158 - fold is the first IMP-0015 behaviour the app draws.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 1158 - the fold action and control, held for the session; state.fold_kept needs
+      the store.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the fold items exercised by ticket 1158.
+  reviewed_sha256: 91c5907ada8f47c5e303f71ac6461938926cebb54660c60b4a56b758c705edeb
 - path: app/src/forms-browser.test.mjs
   role: test
   mode: inline
   reason: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible, themed
-    and shaped as each form says.
+    and shaped as each form says. Ticket 1158 specifies folding through heading controls and raised key
+    actions, resolved defaults, non-foldable guards, localisation and session state at both widths.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -13977,6 +14195,10 @@ files:
     reviewed_revision: 3
     review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
       themed and shaped as each form says.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1158 specifies heading controls, focused keys and raised actions, resolved fold
+      defaults, non-foldable no-ops, selected-locale labels and session state at desktop and phone widths.
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
@@ -13989,12 +14211,13 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
       themed and shaped as each form says.
-  reviewed_sha256: 1831b0fea247cec3c2e9e4d0ab8208cc58c6912efd8d6ea244342b263708ae20
+  reviewed_sha256: 43c81912f20791f2e026856a159107f631af15c5748bda3c52dc3e9db8cb79d4
 - path: app/src/forms.test.tsx
   role: test
   mode: inline
   reason: Ticket 719 - what each display form draws, the icon, the resolved setting as the only source,
-    form errors in the capsule and the frame's forms first.
+    form errors in the capsule and the frame's forms first. Ticket 1158 checks the documented session-only
+    fold state and store requirement for state.fold_kept without launching a browser.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14136,7 +14359,10 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - what each display form draws, the icon, the resolved setting as the only
       source, form errors in the capsule and the frame's forms first.
-  reviewed_sha256: 717c6781933cb40fe23ed7083bfdffc1c855105fb7055a35f99b025bf7c683ff
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1158 retains the fold persistence limit as a documentation acceptance test.
+  reviewed_sha256: ae6f36b8d204f6b935ae4dc12da97142f2556524cbe7be864746eb5c4144cbce
 - path: app/src/forms.tsx
   role: implementation
   mode: inline
@@ -15265,7 +15491,16 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: 9e902bbb82b8a227f93790d5e8bd30ce4ec685554d29cd872fd448a39eee0674
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1158 - the key-scope test raises rename, since fold now folds the frame it targets.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1158 - the key-scope test raises rename, since fold now folds the frame it targets.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 1158 - the key-scope test raises rename, since fold now folds the frame it targets.
+  reviewed_sha256: 2ded3830bfc38b256dbf8952ced02252ace9f6972397e47635240625005605c7
 - path: app/src/keys.ts
   role: implementation
   mode: inline
@@ -15863,7 +16098,11 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
-  reviewed_sha256: 97a2ef1df426dbee54bf17e0e6cdb1d79b371926a7fc5f154b2026784f56ade7
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1158 - a foldable capsule's heading carries its fold control, and a folded capsule
+      draws only its heading.
+  reviewed_sha256: d02021b5b84551b380cce83f1d52f51527ff139e2dd0d2166a2f8ea700611a24
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -16256,7 +16495,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 850 - the browser verifies reduced motion and normal motion.
-  reviewed_sha256: 02d29d95cb53b88b7470e822798fe646d531313643e65f79b649a350e1b835ff
+  reviewed_sha256: 27edb2d3e9244e9fcd9feadbec1c4920698a99d2cc67b204c9cc926390f6faec
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
@@ -68772,7 +69011,28 @@ files:
     reviewed_revision: 1
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
-  reviewed_sha256: e9eb6e59595a51d31f22eb909d08fd097577cd0fc3bd207417e9fa0eef61f988
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1142 - the vendored miniz_oxide dependency deflates the checked state the Fork
+      store keeps.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1142 - adds miniz_oxide 0.8.9 (with-alloc only) for the streamed, compressed checked
+      state.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1142 - compressed checked state keeps a 50,000-capsule load within the Fork's
+      memory.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1142 - an origin of IMP-0010, cited with the checkpoint compression dependency.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1142 - an origin of ARC-0014, cited with the checkpoint compression dependency.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1142 - an origin of IMP-0010, cited with the checkpoint compression dependency.
+  reviewed_sha256: 90397ad87e08a4dc26a9705952518de0fbc9f907ac2145629e1b653b361da63d
 - path: crates/capsule-compiler/README.md
   role: support
   mode: inline
@@ -69348,6 +69608,8 @@ files:
     Ticket 852 includes contrast.rs in the compiler fingerprint so contrast rule changes invalidate saved
     checked state. Ticket 990 appends checked dependency batches at the existing revision and preserves
     refused-prefix bytes. Exposes the source count for a loading cache guard at the unchanged world revision.
+    Ticket 1142 adds test-only checksum-valid raw-v1 format refusal and repaired-checksum malformed, truncated
+    and trailing-stream safety cases.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -69475,7 +69737,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
-  reviewed_sha256: ce5363dff10422467c4d2fa9d1eb3f6d0fd34c37bf47141b9acfbe6c0df4cdf0
+  reviewed_sha256: 0f44293ed0caff9a36ad79f45755bb39caac43add2d0991f3818921e3cd06fa4
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -69579,7 +69841,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: 298663e8ee362c181fc6fe77d052c51ed017dcd1d0d62fa1859d985f1f4e0878
+  reviewed_sha256: 3ccffaa999f9c8ed28b29c8e9efb6109c560674b8b2aedf1c3d9888a475fa1cf
 - path: crates/capsule-compiler/src/contrast.rs
   role: implementation
   mode: inline
@@ -70088,7 +70350,7 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of IMP-0010; reviewed for the world-wide shortcuts.
-  reviewed_sha256: 2587933bdc32eebaf020b42dc42fd1fbb23860485ca602613301dec79ac33a34
+  reviewed_sha256: a6d9346d4d700904776e675eb5bbc13b1491662db8d14936e91cb3a4c5de1a45
 - path: crates/capsule-compiler/src/lib.rs
   role: implementation
   mode: inline
@@ -71027,7 +71289,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 8d0e6d9ea88d64a848c82eef437dc7d750f231a961aa427baba2644c685558a9
+  reviewed_sha256: 22834f428842c4a747db391131fe3bb5460b10d2d4dd7b5bedee7dd4300eb4e6
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -71223,7 +71485,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 1f550727d53d78de263fdd6ada45dfaef752a79f041e2a946b1bc1cda2fa05e5
+  reviewed_sha256: f857d045202eb1b610b804401c3029da076ba75178ce216704454b4090c71e98
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -71358,7 +71620,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 117c484db3c8e8606f98aad765e79d85d958a3feafd8bda66a356fb7b6ad421c
+  reviewed_sha256: 5803b7ea7ba032aa4aaab893456d97de0fee21a0c061b3d64a71fbf332ac410e
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
@@ -72362,7 +72624,9 @@ files:
 - path: crates/capsule-compiler/tests/state_memory.rs
   role: test
   mode: inline
-  reason: Ticket 579 - Measure restore, first check and advance with per-call native memory peaks.
+  reason: Ticket 579 - Measure restore, first check and advance with per-call native memory peaks. Ticket
+    1142 adds save timing and saved-byte counts, plus acceptance tests for compressed deterministic round
+    trips and bounded individual allocations during streaming save and restore.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72448,7 +72712,7 @@ files:
   - id: TST-0007
     reviewed_revision: 4
     review_note: Ticket 579 - checked-state persistence, ordered equivalence and measured reuse.
-  reviewed_sha256: 3477440df5cc70e3a4448f36b1d3727f13ba7a250dc517954078dbb9fb211602
+  reviewed_sha256: 0956ef25513c46e4e8f95a2ee2018c5a47243f3777608fda9e0abc8f3d636c20
 - path: crates/capsule-compiler/tests/support/mod.rs
   role: test
   mode: inline
@@ -72679,7 +72943,11 @@ files:
     calls, returns, effects handed to the host and the step and time budgets. Round 2 clears cached values
     after sets and script calls so variable bindings and transitive wire readers see current local and
     shared values. Round 4 shares scalar/each call boundaries, propagates callee failures and reads stateful
-    wires from previous frame values.
+    wires from previous frame values. Ticket 1150 adds recorded waits and host completions, bounded script
+    calls, timeout defaults and system caps, with catch, finally and deterministic replay coverage. Round
+    2 accepts recorded package events named by event-trigger refs, with alerts.alert as the regression.
+    Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails, marks undo
+    requests and preserves the terminal failure. Shared frame budgets bound forward effects and undos.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72791,8 +73059,9 @@ files:
       sets, calls, returns, effects handed to the host and the step and time budgets.
   - id: REQ-0038
     reviewed_revision: 2
-    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
-      sets, calls, returns, effects handed to the host and the step and time budgets.
+    review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
+      marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
+      and undos.
   - id: REQ-0039
     reviewed_revision: 2
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -72811,8 +73080,9 @@ files:
       sets, calls, returns, effects handed to the host and the step and time budgets.
   - id: IMP-0011
     reviewed_revision: 4
-    review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
-      sets, calls, returns, effects handed to the host and the step and time budgets.
+    review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
+      marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
+      and undos.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -72843,8 +73113,10 @@ files:
     review_note: Origin of the error-handling acceptance test.
   - id: TST-0023
     reviewed_revision: 5
-    review_note: Ticket 1146 routes catch exits and runs finally cleanup.
-  reviewed_sha256: 36c2eca273bd29446a74ebd35f1a10f0f75d041921f90c3987d4b456f5e1105d
+    review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
+      marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
+      and undos.
+  reviewed_sha256: 098325b433e4c27fe362465bba6ac5df69e9b54005d2b5ef3cda0ef1115ecc11
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -72855,7 +73127,13 @@ files:
     preserved program error-port API and accepted stateful feedback regressions. Ticket 1146 adds catch
     exits by code and catch-all, unmatched codes, finally on success and failure, failing cleanup and
     shared writes after a caught failure. Ticket 1148 retains queue acceptance and integration tests for
-    eviction identities, zero capacity, FIFO execution, resolved settings and recorded-clock replay.
+    eviction identities, zero capacity, FIFO execution, resolved settings and recorded-clock replay. Ticket
+    1150 adds recorded waits and host completions, bounded script calls, timeout defaults and system caps,
+    with catch, finally and deterministic replay coverage. Round 2 accepts recorded package events named
+    by event-trigger refs, with alerts.alert as the regression. Ticket 1154 covers compensation after
+    finally, reverse completed-effect order, compensation markers and ordered errors, caught-failure suppression,
+    cancellation, timeout eligibility, replay and callee snapshots. Nine developer regressions extend
+    the unchanged eighteen acceptance cases.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72994,9 +73272,9 @@ files:
       refused triggers.
   - id: REQ-0038
     reviewed_revision: 2
-    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
-      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
-      refused triggers.
+    review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
+      for caller deadlines, shared budgets, approval flags, cleanup effects, stale state and invalid compensation
+      targets.
   - id: REQ-0039
     reviewed_revision: 2
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -73019,9 +73297,9 @@ files:
       refused triggers.
   - id: IMP-0011
     reviewed_revision: 4
-    review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
-      a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
-      refused triggers.
+    review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
+      for caller deadlines, shared budgets, approval flags, cleanup effects, stale state and invalid compensation
+      targets.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -73032,9 +73310,9 @@ files:
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   - id: TST-0023
     reviewed_revision: 5
-    review_note: Ticket 1146 - errorcases.s runs take a catch exit by its codes or none, end with an unmatched
-      code, run finally on success and after an uncaught failure, end with a failing cleanup's code, and
-      a caught failure keeps shared writes; rollback, timeouts and compensation remain other tickets'.
+    review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
+      for caller deadlines, shared budgets, approval flags, cleanup effects, stale state and invalid compensation
+      targets.
   - id: BRN-0017
     reviewed_revision: 2
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
@@ -73056,7 +73334,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 674d52b6501143b0bc92482dc13ebf2d43b513f0a2823f019b17550671d27914
+  reviewed_sha256: 0716960f19eaf0a0ecd1952c04a48c03fec8816c79cb9707f348fe34d782c9fe
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -74058,7 +74336,10 @@ files:
   reason: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation. Ticket
     733 round 4 shares use argument/output handling and previous-value updates with script evaluation.
     Ticket 1051 round 2 resolves shared package defaults and tests typed defaults carried only in that
-    table.
+    table. Ticket 1150 adds recorded waits and host completions, bounded script calls, timeout defaults
+    and system caps, with catch, finally and deterministic replay coverage. Ticket 1154 documents recorded
+    completions, reverse-order compensation after finally, preserved terminal failures and separately
+    ordered undo errors.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74143,7 +74424,8 @@ files:
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
   - id: REQ-0038
     reviewed_revision: 2
-    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+    review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
+      preserved terminal failures and separately ordered undo errors.
   - id: REQ-0039
     reviewed_revision: 2
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
@@ -74158,7 +74440,8 @@ files:
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
   - id: IMP-0011
     reviewed_revision: 4
-    review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
+    review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
+      preserved terminal failures and separately ordered undo errors.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
@@ -74205,8 +74488,9 @@ files:
     review_note: Origin of the error-handling acceptance test.
   - id: TST-0023
     reviewed_revision: 5
-    review_note: Ticket 1146 loads catch codes and the finally entry for runtime execution.
-  reviewed_sha256: af79a366a082f4acddd5b2adcb1ddc9acf0934057c3a721e48feba5cfbb58fd3
+    review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
+      preserved terminal failures and separately ordered undo errors.
+  reviewed_sha256: 5e4bfc4ee81a35eb9431a0369f452f8d24088a7e3676f020ecc85d7784c1eb84
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -75810,7 +76094,7 @@ files:
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 550 - S4 module lock adds the already vendored serde_json dependency.
-  reviewed_sha256: 60a90d16865b874a6e42948ff3ef978828d76ae046b264d8f056a4e37996ff14
+  reviewed_sha256: 066b4a6302f29711a9321837457f7e26627918b8f849e0f0c1c7d01d957f6716
 - path: fork/capsule-store/Cargo.toml
   role: implementation
   mode: inline
@@ -75985,7 +76269,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: c1c7cdb2ff9fa1e0e4cd51415306533bffd3ad210e5443adc6b222809cea3718
+  reviewed_sha256: 47f60c7e0bb7ce50f1f0ba8223eb577dd826f808bd47519ed1502d556053e15a
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -77730,7 +78014,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: 6a3967c5891992ebb399839701b4b682de8146685ba98de13351de4a34dc5fc1
+  reviewed_sha256: ff54fc058ea20ce50f18879de702fb98d22f628418974e59d3126a77ad28bf5d
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline
@@ -77818,7 +78102,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 lead-only build-94 probe, preserved databases and appended timer and
       memory evidence.
-  reviewed_sha256: 8f9951861a3dce218f4972e73aa2f4f3b3705aafaefb5cb83ad0d1ca3ba649e9
+  reviewed_sha256: 4af7bd924c02e0ac3643c70a863ff4a5bcb709a525087b36a5c8574db3012330
 - path: fork/capsule-store/src/lib.rs
   role: implementation
   mode: inline
@@ -78298,7 +78582,9 @@ files:
     chains against independent table documents and byte-equal full-world checkpoints in both input orders.
     Ticket 990 verifies ordered loading, cycles, missing batches, restart, rollback and per-call load
     measurements. Round 2 covers a later package setting referenced as a values key, with an intervening
-    capsule document, full-check acceptance and byte-equal sealed state.
+    capsule document, full-check acceptance and byte-equal sealed state. Ticket 1142 adds compressed store
+    checkpoints, restart/full-load byte equality and refused-batch preservation; the release load harness
+    records saved-byte counts and checks the requested 1900 MiB heap target.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -78384,7 +78670,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
-  reviewed_sha256: 3c0d77daca9100b41c2fef12ddce24bb4fe6807cc42188256c667452886a3e46
+  reviewed_sha256: c42187831e834426c803aa207c4c6794ba38c1e05effa4338d4c1b2e99e30243
 - path: fork/vendor
   role: support
   mode: vendored
