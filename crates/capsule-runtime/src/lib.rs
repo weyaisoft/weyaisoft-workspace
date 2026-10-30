@@ -41,10 +41,13 @@
 //! checkpoints and run the surviving queue FIFO. Matching emits of a running script use the same queue;
 //! overflow reports queue_full for the trigger dropped or refused, including when nothing may wait.
 //! Byte budgets use compact canonical JSON's UTF-8 length of each known Value, without a Runtime wrapper or
-//! allocator overhead. Unknown/error states are control metadata. Live values are retained producer-port values
-//! (including the session's new snapshots), pending writes and host requests; wires and diagnostic copies alias
-//! their producer. Replacing a port releases its old charge unless an undo snapshot still holds it. The root's
-//! resolved logic.value_bytes and logic.memory_bytes apply across all callees, and start fresh for each run.
+//! allocator overhead. Unknown/error states and unread catch diagnostics are control metadata; error_code and
+//! error_reason take a normal value charge when a handler reads them as data. Live values are retained producer
+//! ports (including the session's new snapshots), pending writes and host requests; wires and diagnostic copies
+//! alias their producer. Call interfaces own uncharged host arguments and share wired arguments' charges;
+//! ownership follows returned values and undo snapshots. Replacing a port releases its old charge unless a
+//! snapshot holds it. The root's resolved logic.value_bytes and logic.memory_bytes apply across all callees,
+//! and start fresh for each run.
 //! Rejected values are never retained. value_size and memory_budget take ordinary catch, finally and undo paths.
 //! Left for later stages: union and
 //! ranges branches and package effect actions (each ends the run with refused); snapshots taken at a

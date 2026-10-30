@@ -85,6 +85,8 @@ struct Frame {
     /// Where its stateful values keep their state, as a program's nodes do under their path.
     path: String,
     interface: BTreeMap<String, Runtime>,
+    /// Input ownership follows the frame (and undo snapshots); wired arguments share their producer's charge.
+    interface_bytes: BTreeMap<String, Vec<Rc<crate::ValueBytes>>>,
     values: BTreeMap<PortKey, Runtime>,
     /// The values worked out so far, and those being worked out (a wire back to one of them is an error).
     worked: BTreeSet<String>,
@@ -111,7 +113,7 @@ impl Frame {
             .filter(|m| !sc.steps.contains(*m) && !image.capsules[*m].op.is_null() && image.capsules[*m].ports.iter().all(|p| p.input))
             .map(|m| (m.clone(), read_steps(image, script, m)))
             .collect();
-        Self { script: script.into(), path, interface, values: BTreeMap::new(), worked: BTreeSet::new(), working: BTreeSet::new(), delayed: BTreeSet::new(), budgets, outputs: BTreeMap::new(), output_bytes: vec![], entered: BTreeSet::new(), outputless }
+        Self { script: script.into(), path, interface, interface_bytes: BTreeMap::new(), values: BTreeMap::new(), worked: BTreeSet::new(), working: BTreeSet::new(), delayed: BTreeSet::new(), budgets, outputs: BTreeMap::new(), output_bytes: vec![], entered: BTreeSet::new(), outputless }
     }
     fn effect(&self) -> Result<(), Stop> {
         for budget in &self.budgets {
@@ -387,7 +389,11 @@ impl Session<'_> {
                     if catch.is_none() { return Err(Stop::Fail(code, reason)); }
                     let error = Outs::from([("error_code".into(),Runtime::Known(Value::Text(code))),
                         ("error_reason".into(),Runtime::Known(Value::Text(reason)))]);
-                    self.byte_values(&f.path,&step,&error).map_err(|(code,reason)| Stop::Fail(code,reason))?;
+                    // Dispatch is control flow, even when the diagnostic text exceeds the value budget.
+                    // source() charges these fields if the handler reads them as data.
+                    if let Some(budget) = &mut self.bytes {
+                        for port in error.keys() { budget.slots.remove(&format!("{}{step}#{port}",f.path)); }
+                    }
                     f.values.extend(error.into_iter().map(|(port,value)| ((step.clone(),port),value)));
                     catch
                 }
@@ -420,8 +426,8 @@ impl Session<'_> {
         self.delayed(f, w)?;
         match s(&op["name"]) {
             "trigger" => {
-                if f.budgets.len() == 1 {
-                    self.byte_values(&f.path,"@interface",&f.interface).map_err(|(code,reason)| Stop::Fail(code,reason))?;
+                if f.budgets.len() == 1 && f.interface_bytes.is_empty() {
+                    f.interface_bytes = self.own_interface(&f.path,&f.interface,BTreeMap::new())?;
                 }
                 let payload = f.values.iter().filter(|((step,_),_)| step == id)
                     .map(|((_,port),value)| (port.clone(),value.clone())).collect();
@@ -475,6 +481,13 @@ impl Session<'_> {
                 f.output_bytes = self.bytes.as_mut().map(|budget| bound.keys()
                     .filter_map(|port| budget.slots.remove(&format!("{}@return#{port}",f.path))).collect()).unwrap_or_default();
                 for port in image.capsules[&f.script].ports.iter().filter(|p| !p.input) {
+                    let source = image.scripts[&f.script].wires.iter().find(|wire| wire.to.0 == id && wire.to.1 == port.name)
+                        .filter(|wire| wire.from.0 == f.script).map(|wire| wire.from.1.as_str())
+                        .or_else(|| image.capsules[id].bindings.get(&port.name)
+                            .filter(|(kind,target)| kind == "context" && f.interface.contains_key(target)).map(|(_,target)| target.as_str()));
+                    if let Some(held) = source.and_then(|port| f.interface_bytes.get(port)) { f.output_bytes.extend(held.iter().cloned()); }
+                }
+                for port in image.capsules[&f.script].ports.iter().filter(|p| !p.input) {
                     f.outputs.insert(port.name.clone(), first(&ins, &port.name));
                 }
                 Err(Stop::Return)
@@ -520,12 +533,24 @@ impl Session<'_> {
 
     fn source(&mut self, f: &mut Frame, from: &PortKey, w: &mut Walk) -> Result<Runtime, Stop> {
         if from.0 == f.script {
-            return Ok(f.interface.get(&from.1).cloned().unwrap_or_else(|| Runtime::unknown(format!("interface input {} not given", from.1))));
+            let value = f.interface.get(&from.1).cloned().unwrap_or_else(|| Runtime::unknown(format!("interface input {} not given", from.1)));
+            // An earlier interface-budget error may have been caught; reading its data must retry admission.
+            if !f.interface_bytes.contains_key(&from.1) {
+                let held = self.own_interface(&f.path,&Outs::from([(from.1.clone(),value.clone())]),BTreeMap::new())?;
+                f.interface_bytes.extend(held);
+            }
+            return Ok(value);
         }
         if !self.image.scripts[&f.script].steps.contains(&from.0) {
             self.work(f, &from.0, w)?;
         }
-        Ok(f.values.get(from).cloned().unwrap_or_else(|| Runtime::unknown(format!("{}.{} has no value yet in this run", from.0, from.1))))
+        let value = f.values.get(from).cloned().unwrap_or_else(|| Runtime::unknown(format!("{}.{} has no value yet in this run", from.0, from.1)));
+        if matches!(from.1.as_str(),"error_code" | "error_reason") && matches!(&value,Runtime::Known(_))
+            && self.bytes.as_ref().is_some_and(|budget| !budget.slots.contains_key(&format!("{}{}#{}",f.path,from.0,from.1))) {
+            self.byte_values(&f.path,&from.0,&Outs::from([(from.1.clone(),value.clone())]))
+                .map_err(|(code,reason)| Stop::Fail(code,reason))?;
+        }
+        Ok(value)
     }
 
     /// Works out a rule, cell, variable or use the steps read, as a program's node is worked out, until a set or
@@ -765,6 +790,38 @@ impl Session<'_> {
         Ok(())
     }
 
+    /// Charge only arguments with no existing producer, and move their ownership out of the retained-port table.
+    fn own_interface(&mut self, path: &str, interface: &Outs, mut aliases: BTreeMap<String,Vec<Rc<crate::ValueBytes>>>) -> Result<BTreeMap<String,Vec<Rc<crate::ValueBytes>>>,Stop> {
+        let uncharged = interface.iter().filter(|(port,_)| !aliases.contains_key(*port))
+            .map(|(port,value)| (port.clone(),value.clone())).collect();
+        self.byte_values(path,"@interface",&uncharged).map_err(|(code,reason)| Stop::Fail(code,reason))?;
+        if let Some(budget) = &mut self.bytes {
+            for port in uncharged.keys() {
+                aliases.insert(port.clone(),budget.slots.remove(&format!("{path}@interface#{port}")).into_iter().collect());
+            }
+        }
+        Ok(aliases)
+    }
+
+    /// Where each argument already lives, when it comes from a wire, the caller's interface or a pending write.
+    fn argument_aliases(&self, f: &Frame, id: &str, interface: &Outs) -> BTreeMap<String,Vec<Rc<crate::ValueBytes>>> {
+        let Some(budget) = &self.bytes else { return BTreeMap::new(); };
+        interface.keys().filter_map(|port| {
+            let wired = self.image.scripts[&f.script].wires.iter().find(|wire| wire.to.0 == id && wire.to.1 == *port).map(|wire| wire.from.clone());
+            let binding = self.image.capsules[id].bindings.get(port);
+            let source = wired.or_else(|| binding.filter(|(kind,target)| kind == "context" && f.interface.contains_key(target))
+                .map(|(_,target)| (f.script.clone(),target.clone())));
+            let held = if let Some((capsule,port)) = source {
+                if capsule == f.script { f.interface_bytes.get(&port).cloned() }
+                else { budget.slots.get(&format!("{}{capsule}#{port}",f.path)).map(|charge| vec![charge.clone()]) }
+            } else if let Some((_,target)) = binding.filter(|(kind,_)| kind == "variable") {
+                let scope = if self.image.capsules[target].op["audience"] == "shared" { "shared" } else { &f.path };
+                budget.slots.get(&format!("@write:{scope}:{target}#value")).map(|charge| vec![charge.clone()])
+            } else { None };
+            held.map(|held| (port.clone(),held))
+        }).collect()
+    }
+
     /// A use step: a script it calls runs from its call trigger with the use's inputs as its interface; a program it
     /// uses runs as evaluate runs one.
     fn call_step(&mut self, f: &mut Frame, id: &str, ins: &Ins, w: &mut Walk) -> Result<Outs, Stop> {
@@ -791,7 +848,9 @@ impl Session<'_> {
             let mut held = vec![];
             for (i, interface) in arguments.into_iter().enumerate() {
                 let path = if c.op["each"] == true { format!("{}{id}#{i}/", f.path) } else { format!("{}{id}/", f.path) };
-                let (outputs,bytes) = self.flow_call_one(f, component, path, interface, w)?;
+                let aliases = self.argument_aliases(f,id,&interface);
+                let held_inputs = self.own_interface(&path,&interface,aliases)?;
+                let (outputs,bytes) = self.flow_call_one(f, component, path, (interface,held_inputs), w)?;
                 results.push(outputs);
                 held.extend(bytes);
                 w.expired()?;
@@ -806,19 +865,23 @@ impl Session<'_> {
     }
 
     /// Flow calls propagate a callee's structured failure; value/error ports remain the program evaluator's API.
-    fn flow_call_one(&mut self, f: &mut Frame, component: &str, path: String, interface: BTreeMap<String, Runtime>, w: &mut Walk) -> Result<(Outs,Vec<Rc<crate::ValueBytes>>), Stop> {
+    fn flow_call_one(&mut self, f: &mut Frame, component: &str, path: String, arguments: (Outs,BTreeMap<String,Vec<Rc<crate::ValueBytes>>>), w: &mut Walk) -> Result<(Outs,Vec<Rc<crate::ValueBytes>>), Stop> {
         let image = self.image;
+        let (interface,interface_bytes) = arguments;
         if image.programs.contains_key(component) {
             let run = self.enter(component, path, &interface, w.inputs, &mut w.stack, &mut w.stats, &mut w.emits);
+            let held = image.programs[component].wires.iter().filter(|wire| wire.from.0 == component && wire.to.0 == component)
+                .filter_map(|wire| interface_bytes.get(&wire.from.1)).flatten().cloned().collect();
             return match run.failure {
                 Some((code, reason)) => Err(Stop::Fail(code, reason)),
-                None => Ok((run.outputs,vec![])),
+                None => Ok((run.outputs,held)),
             };
         }
         let Some(start) = image.triggers(component).into_iter().find(|t| image.capsules[*t].op["on"] == "call") else {
             return Err(fail(REFUSED, format!("{component} has no call trigger")));
         };
         let mut callee = Frame::new(image, component, path, interface, &f.budgets);
+        callee.interface_bytes = interface_bytes;
         w.stack.push(component.into());
         self.writes.as_mut().expect("a script run keeps its writes").locals.push(BTreeMap::new());
         let stopped = self.frame(&mut callee, start, w);

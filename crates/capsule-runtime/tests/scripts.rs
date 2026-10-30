@@ -2136,7 +2136,7 @@ mod byte_budget_acceptance {
 
     #[test]
     fn value_bytes_counts_json_quotes_utf8_and_escapes_at_the_boundary() {
-        for value in [json!("abcdef"), json!("Ã©ðŸ¦€"), json!("a\n\"\\")] {
+        for value in [json!("abcdef"), json!("é🦀"), json!("a\n\"\\")] {
             let size = encoded(&value);
             let image = compiled(&world(&[value]));
             for budget in [size + 1, size] {
@@ -2151,7 +2151,7 @@ mod byte_budget_acceptance {
 
     #[test]
     fn value_bytes_counts_the_whole_list_including_json_structure() {
-        let value = json!(["ab", "Ã©", "\n"]);
+        let value = json!(["ab", "é", "\n"]);
         let size = encoded(&value);
         let image = compiled(&world(&[value]));
         assert_eq!(run(&image, &limit("logic.value_bytes", size)).failure, None);
@@ -2402,6 +2402,170 @@ mod byte_budget_integration {
             let run = Session::new(&image,"en-GB").run("qa.bytes_effect","qa.bytes_effect.go",&inputs).unwrap();
             assert_eq!(error_code(&run),code);
             assert!(run.effects.is_empty());
+        }
+    }
+}
+
+// trace: IMP-0011 REQ-0037 TST-0022
+mod byte_budget_review {
+    use super::*;
+    const PARENT: &str = "qa.byte_parent";
+    const CHILD: &str = "qa.byte_child";
+    const CALL: &str = "qa.byte_parent.call";
+
+    fn argument_documents(wired: bool) -> Vec<(String,Json)> {
+        let mut docs = compiler_support::base();
+        let text = json!({"kind":"text","max_bytes":64,"format":"plain"});
+        let mut parent = probe(&docs,"script",PARENT,json!({"name":"script","max_effects":0}),None);
+        parent["flow"] = json!([edge("qa.byte_parent.go",CALL),edge(CALL,"qa.byte_parent.end")]);
+        let mut child = probe(&docs,"script",CHILD,json!({"name":"script","max_effects":0}),None);
+        child["ports"] = json!([port("item","in",text.clone())]);
+        child["flow"] = json!([edge("qa.byte_child.go","qa.byte_child.end")]);
+        let mut call = probe(&docs,"use",CALL,json!({"name":"use","component":CHILD,"revision":1}),Some(PARENT));
+        if wired { parent["wires"] = json!([wire("qa.byte_parent.value","out",CALL,"item")]); }
+        else { call["bindings"] = json!([binding("item")]); }
+        let mut caps = vec![parent,child,call,
+            probe(&docs,"step","qa.byte_parent.go",json!({"name":"trigger","on":"call"}),Some(PARENT)),
+            probe(&docs,"step","qa.byte_parent.end",json!({"name":"return"}),Some(PARENT)),
+            probe(&docs,"step","qa.byte_child.go",json!({"name":"trigger","on":"call"}),Some(CHILD)),
+            probe(&docs,"step","qa.byte_child.end",json!({"name":"return"}),Some(CHILD))];
+        if wired { caps.push(probe(&docs,"rule","qa.byte_parent.value",json!({"name":"const","value_type":text,"value":"abcdef"}),Some(PARENT))); }
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        docs
+    }
+
+    fn arguments(wired: bool) -> Image { compiled(&argument_documents(wired)) }
+
+    #[test]
+    fn retained_host_argument_spends_the_same_memory_in_a_callee_as_in_a_root() {
+        let image = arguments(false);
+        for (limit,succeeds) in [(8,true),(7,false)] {
+            let direct = Inputs::new().at(AT).json(CHILD,"item",json!("abcdef"))
+                .stored("override",CHILD,"logic.memory_bytes",json!(limit));
+            let direct = Session::new(&image,"en-GB").run(CHILD,"qa.byte_child.go",&direct).unwrap();
+            let nested = Inputs::new().at(AT).json(CALL,"item",json!("abcdef"))
+                .stored("override",PARENT,"logic.memory_bytes",json!(limit));
+            let nested = Session::new(&image,"en-GB").run(PARENT,"qa.byte_parent.go",&nested).unwrap();
+            if succeeds { assert_eq!(direct.failure,None); assert_eq!(nested.failure,None); }
+            else { assert_eq!(error_code(&direct),"memory_budget"); assert_eq!(error_code(&nested),"memory_budget"); }
+        }
+    }
+
+    #[test]
+    fn a_wired_callee_argument_aliases_its_existing_producer_charge() {
+        let image = arguments(true);
+        let inputs = Inputs::new().at(AT).stored("override",PARENT,"logic.memory_bytes",json!(8));
+        let run = Session::new(&image,"en-GB").run(PARENT,"qa.byte_parent.go",&inputs).unwrap();
+        assert_eq!(run.failure,None);
+        assert!(run.steps.iter().any(|s| s == "qa.byte_child.end"));
+    }
+
+    #[test]
+    fn forwarding_an_interface_to_another_callee_keeps_one_charge() {
+        let mut docs = argument_documents(false);
+        compiler_support::capsule_mut(&mut docs,CHILD)["flow"] = json!([
+            edge("qa.byte_child.go","qa.byte_child.forward"),edge("qa.byte_child.forward","qa.byte_child.end")]);
+        let mut forward = probe(&docs,"use","qa.byte_child.forward",json!({"name":"use","component":"qa.byte_leaf","revision":1}),Some(CHILD));
+        forward["bindings"] = json!([{"port":"item","source":{"kind":"context","ref":"item"}}]);
+        let mut leaf = probe(&docs,"script","qa.byte_leaf",json!({"name":"script","max_effects":0}),None);
+        leaf["ports"] = json!([port("item","in",json!({"kind":"text","max_bytes":64,"format":"plain"}))]);
+        leaf["flow"] = json!([edge("qa.byte_leaf.go","qa.byte_leaf.end")]);
+        let caps = vec![forward,leaf,
+            probe(&docs,"step","qa.byte_leaf.go",json!({"name":"trigger","on":"call"}),Some("qa.byte_leaf")),
+            probe(&docs,"step","qa.byte_leaf.end",json!({"name":"return"}),Some("qa.byte_leaf"))];
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        let image = compiled(&docs);
+        let inputs = Inputs::new().at(AT).json(CALL,"item",json!("abcdef"))
+            .stored("override",PARENT,"logic.memory_bytes",json!(8));
+        let run = Session::new(&image,"en-GB").run(PARENT,"qa.byte_parent.go",&inputs).unwrap();
+        assert_eq!(run.failure,None);
+        assert!(run.steps.iter().any(|s| s == "qa.byte_leaf.end"));
+    }
+
+    #[test]
+    fn a_caught_interface_budget_error_does_not_make_returned_input_data_free() {
+        let mut docs = argument_documents(false);
+        let child = compiler_support::capsule_mut(&mut docs,CHILD);
+        child["ports"].as_array_mut().unwrap().push(port("out","out",json!({"kind":"text","max_bytes":64,"format":"plain"})));
+        child["flow"].as_array_mut().unwrap().push(json!({"from":"qa.byte_child.go","exit":"catch","codes":["memory_budget"],"to":"qa.byte_child.end"}));
+        child["wires"] = json!([wire(CHILD,"item","qa.byte_child.end","out")]);
+        let image = compiled(&docs);
+        for (limit,succeeds) in [(8,true),(7,false)] {
+            let inputs = Inputs::new().at(AT).json(CHILD,"item",json!("abcdef"))
+                .stored("override",CHILD,"logic.memory_bytes",json!(limit));
+            let run = Session::new(&image,"en-GB").run(CHILD,"qa.byte_child.go",&inputs).unwrap();
+            if succeeds { assert_eq!(run.failure,None); assert_eq!(run.outputs["out"],text("abcdef")); }
+            else { assert_eq!(error_code(&run),"memory_budget"); assert!(run.outputs.is_empty()); }
+        }
+    }
+
+    fn recovery(mode: &str) -> Image {
+        let mut docs = compiler_support::base();
+        let script = "qa.byte_recovery";
+        let text = json!({"kind":"text","max_bytes":200,"format":"plain"});
+        let mut root = probe(&docs,"script",script,json!({"name":"script","max_effects":0}),None);
+        root["flow"] = json!([edge("qa.byte_recovery.go","qa.byte_recovery.branch"),
+            {"from":"qa.byte_recovery.branch","exit":"then","to":"qa.byte_recovery.end"},
+            {"from":"qa.byte_recovery.branch","exit":"else","to":"qa.byte_recovery.end"},
+            {"from":"qa.byte_recovery.branch","exit":"catch","codes":["value_size","memory_budget"],"to":"qa.byte_recovery.recover"}]);
+        let mut wires = vec![wire("qa.byte_recovery.value","out","qa.byte_recovery.compare","a"),
+            wire("qa.byte_recovery.value","out","qa.byte_recovery.compare","b"),
+            wire("qa.byte_recovery.compare","out","qa.byte_recovery.branch","when")];
+        if mode != "empty" {
+            root["ports"] = json!([port("out","out",text.clone())]);
+            if mode == "metadata" {
+                wires.pop(); // The failing use has error ports, rather than a branch's when input.
+                root["flow"] = json!([edge("qa.byte_recovery.go","qa.byte_recovery.branch"),edge("qa.byte_recovery.branch","qa.byte_recovery.end"),
+                    {"from":"qa.byte_recovery.branch","exit":"catch","codes":["value_size"],"to":"qa.byte_recovery.recover"}]);
+            }
+            wires.push(if mode == "metadata" { wire("qa.byte_recovery.branch","error_reason","qa.byte_recovery.recover","out") }
+                else { wire("qa.byte_recovery.large","out","qa.byte_recovery.recover","out") });
+        }
+        root["wires"] = json!(wires);
+        let mut compare = probe(&docs,"rule","qa.byte_recovery.compare",json!({"name":"compare","cmp":"eq"}),Some(script));
+        compare["ports"] = json!([port("a","in",text.clone()),port("b","in",text.clone()),port("out","out",json!({"kind":"bool"}))]);
+        let mut end = probe(&docs,"step","qa.byte_recovery.end",json!({"name":"return"}),Some(script));
+        if mode != "empty" { end["bindings"] = json!([binding("out")]); }
+        let branch = if mode == "metadata" {
+            probe(&docs,"use","qa.byte_recovery.branch",json!({"name":"use","component":"qa.byte_failure","revision":1}),Some(script))
+        } else { probe(&docs,"step","qa.byte_recovery.branch",json!({"name":"branch"}),Some(script)) };
+        let mut caps = vec![root,compare,end,branch,
+            probe(&docs,"step","qa.byte_recovery.go",json!({"name":"trigger","on":"call"}),Some(script)),
+            probe(&docs,"step","qa.byte_recovery.recover",json!({"name":"return"}),Some(script)),
+            probe(&docs,"rule","qa.byte_recovery.value",json!({"name":"const","value_type":text,"value":"abcdefghi"}),Some(script))];
+        if mode == "large" { caps.push(probe(&docs,"rule","qa.byte_recovery.large",json!({"name":"const","value_type":text,"value":"123456789"}),Some(script))); }
+        if mode == "metadata" {
+            let mut child = probe(&docs,"script","qa.byte_failure",json!({"name":"script","max_effects":0}),None);
+            child["flow"] = json!([edge("qa.byte_failure.go","qa.byte_failure.fail")]);
+            caps.extend([child,probe(&docs,"step","qa.byte_failure.go",json!({"name":"trigger","on":"call"}),Some("qa.byte_failure")),
+                probe(&docs,"step","qa.byte_failure.fail",json!({"name":"fail","code":"value_size","reason_key":"setting.logic.value_bytes.help"}),Some("qa.byte_failure"))]);
+        }
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        compiled(&docs)
+    }
+
+    #[test]
+    fn small_byte_limits_allow_an_empty_catch_handler_to_recover() {
+        let image = recovery("empty");
+        for (setting,limit) in [("logic.value_bytes",8),("logic.memory_bytes",7)] {
+            let inputs = Inputs::new().at(AT).stored("override","qa.byte_recovery",setting,json!(limit));
+            let run = Session::new(&image,"en-GB").run("qa.byte_recovery","qa.byte_recovery.go",&inputs).unwrap();
+            assert_eq!(run.failure,None,"{setting}: {:?}",run.failure);
+            assert_eq!(run.steps,steps(&["qa.byte_recovery.go","qa.byte_recovery.branch","qa.byte_recovery.recover"]));
+        }
+    }
+
+    #[test]
+    fn recovery_still_checks_handler_values_and_metadata_read_as_data() {
+        for mode in ["large","metadata"] {
+            let image = recovery(mode);
+            for (setting,limit,code) in [("logic.value_bytes",8,"value_size"),("logic.memory_bytes",7,"memory_budget")] {
+                let inputs = Inputs::new().at(AT).stored("override","qa.byte_recovery",setting,json!(limit));
+                let run = Session::new(&image,"en-GB").run("qa.byte_recovery","qa.byte_recovery.go",&inputs).unwrap();
+                assert_eq!(error_code(&run),code,"{mode} {setting}");
+                assert_eq!(run.steps.last().unwrap(),"qa.byte_recovery.recover");
+                assert!(run.outputs.is_empty());
+            }
         }
     }
 }
