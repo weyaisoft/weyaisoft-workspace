@@ -72579,7 +72579,31 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 9b413578764619d1805d99a231888614b9b562923601e1df3c8908b22c8d3e85
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: TST-0023
+    reviewed_revision: 5
+    review_note: Ticket 1146 routes catch exits and runs finally cleanup.
+  reviewed_sha256: bef9c27daa2e4bcc05ce1d0e470835a8d41157edd62368ad9e57a5e017947adb
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -73916,7 +73940,31 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1051 round 2 - bound inputs, scopes and shared typed-default schema dependencies
       are covered together.
-  reviewed_sha256: 40a328047fd0a77d53ed5e78b18866dd4039223438951a5ae423b17419c5b6ec
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the error-handling acceptance test.
+  - id: TST-0023
+    reviewed_revision: 5
+    review_note: Ticket 1146 loads catch codes and the finally entry for runtime execution.
+  reviewed_sha256: 4414affd73da8f691fc06bf34e855fe471a4ed30b5fae6cd591aa5b3f003c025
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
