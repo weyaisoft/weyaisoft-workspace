@@ -76056,6 +76056,213 @@ files:
     review_note: Ticket 1322 - regression that a valid https uri passes both value paths and malformed
       ones are refused with T_VALUE; it passes on main 092d011.
   reviewed_sha256: fe46d2f5577514c191f4dc28bc23f171237242ecb7afb0efb7af536bebc2c2ac
+- path: crates/capsule-runtime/src/machine.rs
+  role: implementation
+  mode: inline
+  reason: 'Ticket 1268 - state machines run by a Session: loading the image''s machines, start and event
+    dispatch, rollback of a failed run.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
+      by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
+      and rollback.'
+  reviewed_sha256: 648610df3056b61a960c00447c8c188232c2dcbdce1fed703e9bc491effc9ecf
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -76361,7 +76568,9 @@ files:
     reviewed_revision: 3
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
       sets, calls, returns, effects handed to the host and the step and time budgets. Ticket 1276 runs
-      timer_start and timer_cancel, which start and stop the script's own timer rule.
+      timer_start and timer_cancel, which start and stop the script's own timer rule. Ticket 1268 shares
+      the frame body lookup, the step budget prologue (take), recording checks, run budgets and failure
+      conclusion with machine runs.
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 1264 - actual step outcomes and one host/stub completion boundary, including compensation
@@ -76395,7 +76604,8 @@ files:
       which evaluates a timer_start's or timer_cancel's timer with a start or stop signal, takes its error
       as the step's, and stops the timer rereading a timer_start's started from an earlier run. Round
       2 retains other wired and bound timer inputs, preserving stop/reset priority, and caches the same
-      success or failure returned to the command.
+      success or failure returned to the command. Ticket 1268 shares the frame body lookup, the step budget
+      prologue (take), recording checks, run budgets and failure conclusion with machine runs.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -76439,7 +76649,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 0151c8476822e55600e8b2228ed3aab666507f5b7f69c12239e7788cdc3bb166
+  reviewed_sha256: 38108f8eee730777e0d93becd508d37e5b34f318a3bc2802390625c4104afee9
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -76580,6 +76790,186 @@ files:
     review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
       inputs and independent-trigger boundaries through the merged queue interface.
   reviewed_sha256: 50d36c6737912cb700525d15732762a269abd9fba6fd0c462962f4a77c21bcaa
+- path: crates/capsule-runtime/tests/machines.rs
+  role: test
+  mode: inline
+  reason: 'Ticket 1268 acceptance tests for state machines run by a Session: the four CAS machines, transition
+    priority, guarded cycles, rollback and budgets.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget. Ticket 1268 round
+      1 applies the lead''s correction (one transition per event): bar and layout toggle one step with
+      the guard true, and the exact-limit case becomes an at-most-one-transition case; adds rule-action
+      and shared-write regressions.'
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget.'
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget. Ticket 1268 round
+      1 applies the lead''s correction (one transition per event): bar and layout toggle one step with
+      the guard true, and the exact-limit case becomes an at-most-one-transition case; adds rule-action
+      and shared-write regressions.'
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: 'Ticket 1268 spec: failing acceptance tests for running the image''s state machines -
+      initial entry, priority, guards, per-event limits, rollback and the step budget. Ticket 1268 round
+      1 applies the lead''s correction (one transition per event): bar and layout toggle one step with
+      the guard true, and the exact-limit case becomes an at-most-one-transition case; adds rule-action
+      and shared-write regressions.'
+  reviewed_sha256: 14a1514dc20a393fdc741eb4d260475d3f44e3a64126ced563d66e1f11e15869
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -77976,7 +78366,8 @@ files:
   - id: REQ-0040
     reviewed_revision: 3
     review_note: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation.
-      Ticket 1276 documents that timer_start and timer_cancel start and stop the script's timer.
+      Ticket 1276 documents that timer_start and timer_cancel start and stop the script's timer. Ticket
+      1268 loads the image's machines, keeps their state in the Session and documents machine runs.
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 1264 - snapshot-only bindings, intercepted emits and actual node outcomes. Isolated
@@ -77999,6 +78390,7 @@ files:
       admission for every runtime read and produced value, carries proven ownership through input collection
       and call results, retries refused reads, and documents host-owned recordings and control metadata.
       Ticket 1276 documents the timer steps and the timer's skipped reread of a timer_start's started.
+      Ticket 1268 loads the image's machines, keeps their state in the Session and documents machine runs.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
@@ -78054,7 +78446,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: a2e725f311c1866c050d98dd9bccb28996bbe2493e20252c8daec3cbbcfe947b
+  reviewed_sha256: f0150e8acd5a384cd29fc14a58d4b21e14b1ea23b23f2b9587da7e4352f5eb20
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -78557,8 +78949,8 @@ files:
     effects. Round 2 covers successful and failing lazy calls, cached success and failure rereads, input-admission
     failures in both evaluators, and successful program use exits. Ticket 1278 expects cases 0, 2, 14
     and 15 to pass with their recordings, and runs case_2's compensation regressions with its recording
-    and stub timestamps removed. Its merge with ticket 1276 keeps review_4, which has no recording, refused
-    at its wait.
+    and stub timestamps removed. Its merge with ticket 1276 keeps review_4, which has no recording,
+    refused at its wait.
   references:
   - id: BRN-0017
     reviewed_revision: 2

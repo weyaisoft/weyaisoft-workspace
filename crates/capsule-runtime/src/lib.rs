@@ -62,6 +62,13 @@
 //! effect output ports are admitted before retention; today's shipped actions have no output ports and refuse
 //! nonempty completion records. Budget settings, clock readings and scheduler counters are control metadata.
 //! Rejected values are never retained. value_size and memory_budget take ordinary catch, finally and undo paths.
+//! [`Session::start_machine`] enters an image machine's initial state and runs its entry actions;
+//! [`Session::machine_event`] takes at most one transition per event: the highest-priority one from the current
+//! state for that event whose guard is a known true (an omitted guard always qualifies), running the from-state's exit
+//! actions, the state change, then the to-state's entry actions. Each start or event is one run, with a script's step,
+//! time, effect, byte and chain budgets; the dispatch and each action take a step. Actions run as script steps do (set
+//! and effect) or as rules are worked out. The Session keeps each machine's state and local variables; a failed run
+//! keeps those of before it and commits no shared write.
 //! Left for later stages: union and
 //! ranges branches and package effect actions (each ends the run with refused); snapshots taken at a
 //! run's start, the store write of shared variables, a program's
@@ -72,6 +79,7 @@
 //! Effects and emits consume declared stubs before dispatch; effect outputs use the recorded-completion boundary.
 //! Its JSON report distinguishes pass, named expected/actual mismatches, and refusals naming unsupported steps.
 mod digest;
+mod machine;
 mod ops;
 mod queue;
 mod script;
@@ -82,6 +90,7 @@ pub mod value;
 use ops::{Ctx, Effects, Ins, Node, Outs, State};
 use serde_json::{json, Value as Json};
 use std::collections::{BTreeMap, BTreeSet};
+pub use machine::MachineRun;
 pub use script::{Effect, ScriptRun};
 pub use queue::QueueBatch;
 pub use value::{Date, Decimal, Interval, Rounding, Runtime, Value};
@@ -158,6 +167,7 @@ pub struct Image {
     capsules: BTreeMap<String, Capsule>,
     programs: BTreeMap<String, Program>,
     scripts: BTreeMap<String, Script>,
+    machines: BTreeMap<String, machine::Machine>,
     /// The shipped effect actions: id to (handler, needs_approval).
     actions: BTreeMap<String, (String, bool)>,
     /// Core units and the image's package units: id to (dimension, scale).
@@ -319,8 +329,14 @@ impl Image {
             let wires = list(&sc["wires"]).iter().map(|w| Ok(Wire { from: end(&w["from"], false, true)?, to: end(&w["to"], true, false)? })).collect::<Result<Vec<_>, Refusal>>()?;
             scripts.insert(id.clone(), Script { members, steps, edges, finally, wires });
         }
+        let machines = machine::load(&json, &capsules)?;
         let actions = list(&core["effects"]).iter().map(|a| (s(&a["id"]).to_string(), (s(&a["handler"]).to_string(), a["needs_approval"] == true))).collect();
-        Ok(Self { json, capsules, programs, scripts, actions, units, settings: settings.clone() })
+        Ok(Self { json, capsules, programs, scripts, machines, actions, units, settings: settings.clone() })
+    }
+
+    /// The members, steps and wires a frame runs: a script's, or a machine's nodes and wires with its actions as steps.
+    fn body(&self, owner: &str) -> &Script {
+        self.scripts.get(owner).unwrap_or_else(|| &self.machines[owner].body)
     }
 
     pub fn programs(&self) -> impl Iterator<Item = &str> {
@@ -866,11 +882,13 @@ pub struct Session<'a> {
     writes: Option<Writes>,
     queue: Option<queue::Queue>,
     bytes: Option<ByteBudget>,
+    /// Each started machine's current state and local variables, kept between its events.
+    machines: BTreeMap<String, machine::Current>,
     test: Option<Box<test::Test>>,
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
-        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None, queue: None, bytes: None, test: None }
+        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), test: None }
     }
 
     fn byte_values(&mut self, path: &str, id: &str, outs: &Outs) -> Result<(), (String,String)> {
