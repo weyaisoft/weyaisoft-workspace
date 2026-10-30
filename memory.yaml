@@ -84,7 +84,7 @@ interchat:
   claude_seats: Claude seats run hosted on linux-host with a sandboxed shell and run their own checks (cap-dev-2 since workers revision 203; cap-qa likewise).
   merge_suite: D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f (runs in the main checkout on ticket merge; needs that venv, see PRD/README.md).
   seat_network: Since 2026-10-30 01:00 GMT, at owner's request, seats have network access (InterChat Lobby 6282, 6288) - Codex seats in implement and check turns, Claude seats WebFetch and WebSearch, hosted sandboxes allow every domain. Seats can fetch pinned dependencies themselves. Host access (Fork servers, linux-host bookings, live probes) stays the lead's. InterChat ticket 2078 adds a logged broker for pinned packages and read-only PR status.
-  ticket_pause: owner paused new tickets on 2026-10-30 at 05:49 GMT, until further notice. Tickets already open keep going; nothing new is opened while this stands. Record here when he lifts it. The Codex filer still offers filed tickets to seats on an active board (1222, 1229, 1255); park github-review (`chat.py board park github-review`) once 1255 is done, and activate it when the pause lifts (InterChat, Lobby 6629).
+  ticket_pause: owner paused new tickets on 2026-10-30 at 05:49 GMT, until further notice. Tickets already open keep going; nothing new is opened while this stands. Record here when he lifts it. github-review is parked (2026-10-30, after 1255 merged as a229aba) so the Codex filer offers nothing to seats; activate it when the pause lifts (InterChat, Lobby 6629).
   gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-27, booking released at 02:49 GMT). Nothing else books a card.
 context:
   - id: method_source
@@ -177,9 +177,10 @@ active_tasks:
   - id: skill_failure_pattern_fixes
     outcome: The developer and reviewer skills prevent the three largest developer failure types (missed implied cases, fixing one instance not the class, undelivered done lines), shown on a replay before adoption.
     status: in_progress
-    acceptance_check: One replay of ticket 1211's round 1 on cap-dev-2 from ab/1211-skill-base finds the scope-address fault review caught (task 1243); then merge (decision ab_one_pair_first).
+    acceptance_check: One replay of ticket 1211's round 1 on cap-dev-2 from ab/1211-skill-base (0c8c23f, the seat skills as merged) finds the scope-address fault review caught (task 1243). If it doesn't, the done/edges/class parts are reworked or reverted (decision ab_one_pair_first).
     evidence:
       - 2026-10-30 - analysis of 248 failed stages in temp/fail-analysis-report.md; skill changes on branch skills/failure-pattern-fixes (39ad3f3), carried into rules/alignment-2026-10-30.
+      - 2026-10-30 - the skill changes merged with the rules alignment in PR 195 (c96d14e) before their replay, which waits on InterChat #2301; that ordering breaks ab_one_pair_first, so the replay decides whether they stay.
     blockers:
       - InterChat #2301 (ticket replay command) going live.
   - id: runtime_followups_after_pause
