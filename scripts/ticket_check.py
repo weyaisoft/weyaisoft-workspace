@@ -50,7 +50,7 @@ def check(text, impact=None):
     sections = list(SECTION.finditer(text))
     values = {match.group(1).lower(): text[match.end():sections[i + 1].start() if i + 1 < len(sections) else len(text)]
               for i, match in enumerate(sections)}
-    for name in ("goal", "planning ids", "done when", "scope", "tests"):
+    for name in ("goal", "planning ids", "done when", "scope"):
         if name not in values or not values[name].strip():
             raise ValueError(f"Missing or empty {name.title()} section")
     scope = re.split(r"\bout of scope\s*:", values["scope"], maxsplit=1, flags=re.I)[0]

@@ -261,6 +261,35 @@ class CommandTests(unittest.TestCase):
         self.assertIn("IMP-0012", result.stdout)
         self.assertNotIn("Impact check", result.stderr)
 
+    def test_ticket_1059_without_tests_section_reports_size(self):
+        text = '''Records: check IMP-0022 (the schema revision) and its tests against the code
+
+Goal: IMP-0022 (revise the schema set: experiment fixes and the scripting model) is still "accepted" in PRD/implementation.yaml, though every step has landed (memory.yaml cas_schema_revision: steps 1A to 8 and the secret type, tickets 1 to 282). Its tests TST-0022, TST-0023, TST-0024, TST-0025 and TST-0026 are also still "accepted". This ticket checks each against the code and moves a status only where the evidence meets the validator's rules, as tickets 740, 809 and 823 did for theirs.
+
+Planning IDs: IMP-0022, TST-0022, TST-0023, TST-0024, TST-0025, TST-0026 (and the REQ and ARC items they link to; run `validate_traceability.py --impact IMP-0022` first and keep every linked item it lists in view)
+
+Done when:
+1. A new PRD/research/imp-0022-audit.md takes each item's description, clause by clause, and records for each clause: met (with file:line, test name or example file as evidence), partly met, or not met (what's missing). Follow PRD/research/compiler-audit.md's format. The schema-level parts of TST-0022, TST-0023, TST-0025 and TST-0026 are judged separately from their runtime parts.
+2. Statuses move only where every clause is met and the validator's stage rules for that status are satisfied (implemented needs its artifacts mapped; verified needs evidence). Bump revisions, add history and acknowledge dependants exactly as PRD/README.md says. Leave items with gaps "accepted", and list their gaps in the audit.
+3. Run the evidence commands you cite (node capsuleer-schemas/validate.mjs, the cargo tests you name) and record their results in the audit. Don't rely on old results.
+4. validate_traceability.py --base origin/main passes, and so does `--impact` for every item you changed.
+
+Scope: PRD/research/imp-0022-audit.md (new), PRD/implementation.yaml (only these items' status, revision, history and evidence), the review acknowledgements the impact check requires, PRD/traceability.yaml. Out of scope: any code, schema or example change. Report a gap; don't fix it.
+
+Notes: This is a records ticket; the audit file is its deliverable (pattern check_only_ticket_writes_a_file). PRD/implementation.yaml is shared with every records ticket, so if main moves, merge it in and bump the document revision past main's.
+'''
+        isolate_git_environment(self)
+        self.enterContext(patch.dict(os.environ, {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory",
+                                                  "GIT_CONFIG_VALUE_0": ROOT.as_posix()}))
+        with tempfile.TemporaryDirectory(dir=ROOT / "temp") as folder:
+            path = Path(folder) / "ticket-draft.md"
+            path.write_text(text, encoding="utf-8")
+            result = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/ticket_check.py"), str(path)],
+                                    capture_output=True, text=True, cwd=ROOT, creationflags=HIDDEN, timeout=300)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("size:", result.stdout)
+        self.assertNotIn("Ticket check failed", result.stderr)
+
 
 class SkillTests(unittest.TestCase):
     def test_opening_a_ticket_says_to_run_the_checker_before_ticket_add(self):
