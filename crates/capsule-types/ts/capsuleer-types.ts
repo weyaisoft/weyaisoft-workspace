@@ -945,7 +945,7 @@ export namespace app_image {
 export namespace change_set {
 
   /**
-   * Checks capsule puts, deletions and locale text together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
+   * Checks capsule puts, deletions, locale text, stored setting values and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
    */
   export interface ChangeSet {
     schema: ChangeSetSchema;
@@ -959,6 +959,14 @@ export namespace change_set {
     check_only: boolean;
     put: Array<ChangeSetPutItem>;
     delete: Array<ChangeSetDeleteItem>;
+    /**
+     * Stored setting values to add or replace. A global override is a value with scope override; enabled false switches it off and keeps its value.
+     */
+    set?: Array<ChangeSetSetItem>;
+    /**
+     * Stored setting values to remove, each named by its address and the revision it removes.
+     */
+    reset?: Array<ChangeSetResetItem>;
     /**
      * Text entries to add or replace, keyed by locale; applied before checking capsule text references.
      */
@@ -977,6 +985,26 @@ export namespace change_set {
 
   export interface ChangeSetDeleteItem {
     id: string;
+    revision: number;
+  }
+
+  export interface ChangeSetSetItem {
+    value: setting_value.SettingValue;
+    /**
+     * Null when this capsule, setting and scope (and person or locale) has no stored value yet; otherwise the stored value's revision. The value's own revision is then 1, or exactly one more.
+     */
+    replaces_revision: number | null;
+  }
+
+  export interface ChangeSetResetItem {
+    capsule: string;
+    setting: string;
+    scope: setting_value.SettingValueScope;
+    person?: string;
+    locale?: string;
+    /**
+     * The stored value's revision; a different one is stale.
+     */
     revision: number;
   }
 }

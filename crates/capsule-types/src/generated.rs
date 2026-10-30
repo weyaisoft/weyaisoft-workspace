@@ -1247,7 +1247,7 @@ pub mod app_image {
 /// Types from change-set.schema.json (urn:capsuleer:change-set:1).
 pub mod change_set {
 
-    /// Checks capsule puts, deletions and locale text together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
+    /// Checks capsule puts, deletions, locale text, stored setting values and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct ChangeSet {
@@ -1268,6 +1268,12 @@ pub mod change_set {
         pub put: Vec<ChangeSetPutItem>,
         #[serde(rename = "delete")]
         pub delete: Vec<ChangeSetDeleteItem>,
+        /// Stored setting values to add or replace. A global override is a value with scope override; enabled false switches it off and keeps its value.
+        #[serde(rename = "set", default, deserialize_with = "crate::present")]
+        pub set: Option<Vec<ChangeSetSetItem>>,
+        /// Stored setting values to remove, each named by its address and the revision it removes.
+        #[serde(rename = "reset", default, deserialize_with = "crate::present")]
+        pub reset: Option<Vec<ChangeSetResetItem>>,
         /// Text entries to add or replace, keyed by locale; applied before checking capsule text references.
         #[serde(rename = "text")]
         pub text: std::collections::BTreeMap<String, super::text::Entries>,
@@ -1292,6 +1298,34 @@ pub mod change_set {
     pub struct ChangeSetDeleteItem {
         #[serde(rename = "id")]
         pub id: String,
+        #[serde(rename = "revision")]
+        pub revision: crate::Integer,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ChangeSetSetItem {
+        #[serde(rename = "value")]
+        pub value: super::setting_value::SettingValue,
+        /// Null when this capsule, setting and scope (and person or locale) has no stored value yet; otherwise the stored value's revision. The value's own revision is then 1, or exactly one more.
+        #[serde(rename = "replaces_revision", deserialize_with = "crate::nullable")]
+        pub replaces_revision: Option<crate::Integer>,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ChangeSetResetItem {
+        #[serde(rename = "capsule")]
+        pub capsule: String,
+        #[serde(rename = "setting")]
+        pub setting: String,
+        #[serde(rename = "scope")]
+        pub scope: super::setting_value::SettingValueScope,
+        #[serde(rename = "person", default, deserialize_with = "crate::present")]
+        pub person: Option<String>,
+        #[serde(rename = "locale", default, deserialize_with = "crate::present")]
+        pub locale: Option<String>,
+        /// The stored value's revision; a different one is stale.
         #[serde(rename = "revision")]
         pub revision: crate::Integer,
     }

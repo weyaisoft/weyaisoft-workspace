@@ -599,6 +599,18 @@ entries and text entries keyed by locale. New capsules use `replaces_revision: n
 name the current capsule revision. A replacement's own `revision` must equal the stored revision plus one;
 keeping, lowering or skipping revisions is refused. A capsule may appear only once across puts and deletes.
 
+Stored setting values change through the same set. Each `set` entry carries a whole `capsuleer/setting-value@1`
+document and the `replaces_revision` of the value stored at its address (capsule, setting, scope, and person or
+locale where the scope needs one), or `null` when nothing is stored there; the value's own `revision` is then `1`, or
+exactly that revision plus one. A global override is a `set` entry with scope `override`; `enabled: false` switches it
+off and keeps its value. Each `reset` entry removes one stored value, named by that address and the `revision` it
+removes; a stale revision, or a reset of a value that isn't stored, is refused. A personal reset names its person
+and a locale reset its locale. Every set value is then checked as a stored value is: an unknown capsule or setting, a
+scope the setting doesn't allow, a missing person or locale, `enabled` outside an override, a setting the capsule's
+type locks or switches off, and a value its setting's type or limits refuse. An address may appear only once across
+sets and resets. Refusals name `set[i]` or `reset[i]`; an entry for a capsule whose put failed its shape is named
+unchecked. No shipped setting allows the locale scope yet, so the examples cover locale values only through a reset.
+
 The validator applies the whole set to a private copy of the supplied world, then checks every capsule and
 reference against that copy. A script and its trigger, or a capsule and its title text, can be created together.
 Deleting a capsule is refused while surviving homes, wires, bindings, component uses or other checked references
@@ -721,7 +733,7 @@ The valid examples must pass together. Each invalid example must be refused for 
 | Packages | a script field, an unshipped renderer |
 | Run rules | queue policy and numeric budget ranges, node count, fan in and out on programs and scripts, use depth, timer and clock periods, counting windows |
 | Errors | unknown failure and catch codes, missing reasons, overlapping catches, invalid compensation, skipped finally paths and invalid wait/effect/call timeouts |
-| Change sets | a bad capsule among good ones, a stale replaced revision, unchanged or lowered replacement revisions, a deletion still used by other capsules |
+| Change sets | a bad capsule among good ones, a stale replaced revision, unchanged or lowered replacement revisions, a deletion still used by other capsules; setting values of the wrong type, out of range, locked by the type, without their person, with `enabled` outside an override, on a stale revision, or for an unknown capsule or setting; resets without their locale, of a value not stored, or of a stale revision |
 | Ops, events and effects | a port the op lacks, a compare of two different types, a trigger on an unknown event, an emit of an uncatalogued event, an effect step on an unknown action, an effect step lowering `moves_money`, a script over its `max_effects` |
 | Approval and supplied inputs | a request action without approval, a select without its then input, an effect without its amount parameter |
 | Type ports and joined loop exits | an unknown port on a package-defined logic type, a shared body/done effect exceeding its script's maximum |
