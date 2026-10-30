@@ -33,6 +33,10 @@
 //! reading per step, `Inputs::clock`) against logic.time_budget_ms; overrunning either ends it with that code.
 //! Waits consume recorded events; effects can consume recorded host completions. Their deadlines and script-call
 //! deadlines use the same recorded clock, and fail with timeout through ordinary catch and finally paths.
+//! After an uncaught failure and every finally path, effects with recorded successful completions are compensated
+//! in reverse completion order. Undo requests name their original step in Effect::compensation_of. The terminal
+//! failure is preserved; ScriptRun::compensation_failures lists failed undos in attempt order, while remaining
+//! undos are still attempted within the run's budgets. Caught failures and successful runs do not compensate.
 //! [`Session::run_with_arrivals`] and [`Session::evaluate_with_arrivals`] admit recorded arrivals at execution
 //! checkpoints and run the surviving queue FIFO. Matching emits of a running script use the same queue;
 //! overflow reports queue_full for the trigger dropped or refused, including when nothing may wait.
@@ -40,7 +44,7 @@
 //! discards that chain's waiting requests; independent triggers start fresh chains. Shared writes notify matching
 //! change and state.changed triggers after a successful commit. Emitted requests retain the active inputs, with
 //! their event payload and recorded emission time replacing the trigger payload and clock readings.
-//! Left for later stages: compensation, union and
+//! Left for later stages: union and
 //! ranges branches and package effect actions (each ends the run with refused); snapshots taken at a
 //! run's start, the store write of shared variables, memory and value-size budgets, a program's
 //! max_effects and traces; waking a program when a timer or cycle comes due, which is the run queue's; and zone rules
