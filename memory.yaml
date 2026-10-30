@@ -192,6 +192,14 @@ active_tasks:
     evidence:
       - 2026-10-30 - the default quarantine (%LOCALAPPDATA% on C:) is a different drive from the project (D:), so shutil.move copies then deletes; copying temp/store721.abFXnF's npm cache failed with WinError 3 (path too long) and left a partial copy, which the lead removed. Rerun with --quarantine D:/.housekeeping/D--Projects-Capsuleer (same drive, a rename) worked. Fix - quarantine on the project's drive by default, or use long-path (\?\) copies.
     blockers: []
+  - id: machine_readme_one_transition
+    outcome: capsuleer-schemas/README.md (State machines) says an event takes at most one transition, matching ticket 1268's runtime, and says what max_steps_per_event caps.
+    status: open
+    acceptance_check: The README and validate.mjs comments no longer imply that one event can chain transitions; a docs ticket merged after 1268.
+    evidence:
+      - 2026-10-30 - 1268's spec (task 1269) showed that re-checking the same event from the new state makes the CAS bar and layout machines (gesture.press both ways, guarded return) cycle to step_budget. The lead amended 1268 to one transition per event (REQ-0040 needs those machines to work). The README's "Guarded cycles have the explicit per-event transition limit" reads the other way.
+    blockers:
+      - Ticket 1268 merging first.
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or tickets.
     status: open
