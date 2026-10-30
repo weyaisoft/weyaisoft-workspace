@@ -3224,7 +3224,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: cf5d18320c8bbd224001afb646e048cdab0ab143c57806e3534c680c0ed1e046
+  reviewed_sha256: 0b7f1adc31cfe658d181ec488c0c1ab79afc4cc8e30d265ed8b1b38fa509441c
 - path: .claude/skills/capsuleer-lead/evals/signoff-blocked-by-codex/case.yaml
   role: test
   mode: inline
@@ -67982,7 +67982,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 4b4ee884752cf9f1f22dc4b087d576bc3a8a3c3a771f8d92341d77f16373991a
+  reviewed_sha256: c5b8cb4ed2d8ddfdb0b2c3cd6ba81b65982c205cbdba74697db9cf71bbc0a395
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -78175,7 +78175,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 1df4cb2ecbb32ee99a9c880fe175d088be2da281e69e0ac49e30d6742c605d5f
+  reviewed_sha256: 6661ba11cebf934f830c4a312c32f6b2044a325102440812ac21c3bd2368cbab
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -81066,7 +81066,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ff5343c20752e799ff68f82754d9845a3f4510bcd804003cd51cadc5600f19dc
+  reviewed_sha256: 8e6041927c8d1261a27922191a8d7793e0c4cf4cc0fe9afe2cbc829b978419c5
 - path: scripts/README.md
   role: support
   mode: inline
@@ -82781,6 +82781,50 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: cb22d07d4bdd223ab73eef7091ccce09fe700a67ad994a731245b301d943be98
+- path: scripts/ticket_check.py
+  role: implementation
+  mode: inline
+  reason: Checks draft ticket scope, size and linked planning items before opening.
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Checks ticket briefs before they reach the team.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Finds missing scope and linked planning items in draft tickets.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Uses the workflow freshness checks to guide the lead's scope review.
+  - id: IMP-0002
+    reviewed_revision: 2
+    review_note: Implements the lead's draft ticket check.
+  reviewed_sha256: 1350239290195365e534a15f8d5f47fd7f44e68850073a7c4f8a05216f2c5e8c
+- path: scripts/tests/test_ticket_check.py
+  role: test
+  mode: inline
+  reason: Ticket 1070 acceptance tests for the lead's draft-ticket checker - stale generated files against
+    the workflow's freshness steps, audit size, linked planning items, the command and the lead skill's
+    sentence.
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Ticket 1070 - the lead's own ticket briefs are checked before they reach a stage.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Ticket 1070 - a draft's missing scope, size and linked items are found before `ticket
+      add`.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Ticket 1070 - one table of generated files kept equal to the CI workflow's freshness
+      steps.
+  - id: IMP-0002
+    reviewed_revision: 2
+    review_note: Ticket 1070 - the lead skill's opening checklist runs the checker on every draft.
+  - id: TST-0002
+    reviewed_revision: 2
+    review_note: Ticket 1070 - the test artifact for the lead's checker sits under the lead skill's test
+      item.
+  reviewed_sha256: 8e3127d2b20e54a53212faf73dc097004241f853e82863184726d12b324cae50
 - path: scripts/tests/test_trace_review_notes.py
   role: test
   mode: inline
