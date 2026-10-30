@@ -10281,7 +10281,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Audited each effects and observability clause against schema and runtime evidence.
-  reviewed_sha256: a8ce2c0c6472a1207f593b4f0ecc3438315aab560115e555967945f1bae56f16
+  reviewed_sha256: dfc97e1d30709330d0c504d59863bbf8100ae48dd5a688152e7e3b901105e7fd
 - path: PRD/research/imp-0028-audit.md
   role: support
   mode: inline
@@ -75687,11 +75687,10 @@ files:
       was rejected, with a successful admission control for each limit. Round 2 adds regressions for stateful
       producers advancing once, failed program callees emitting once, explicit fail-rule rereads, and
       clearing cached failures after a set. Ticket 1266 adds for_each memory acceptance tests for a reading
-      body and a body that builds a new value from the item. Ticket 1222 tests effective notification
-      clocks after recorded waits and effect completions, both variable-change and state.changed listeners,
-      inherited past events and completions, exact-start events, missing eligible events and unchanged
-      refusal of invalid host recordings. An emitted-request regression reaches the same inherited-record
-      boundary.
+      body and a body that builds a new value from the item. Ticket 1222 tests effective notification clocks
+      after recorded waits and effect completions, both variable-change and state.changed listeners, inherited
+      past events and completions, exact-start events, missing eligible events and unchanged refusal of
+      invalid host recordings. An emitted-request regression reaches the same inherited-record boundary.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
