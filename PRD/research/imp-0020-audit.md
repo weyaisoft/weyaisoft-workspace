@@ -3,6 +3,7 @@
 
 Date: 2026-10-29. Main commit: `89a7b04c29c98bc618089afd79458126a7e44cd5`.
 Re-audited 2026-10-30 against `eea38d4f994f3ce190b2964499d7025d500b9b2b`: every Partly met, Not met and Not met as written row in all six tables, plus the Help census counts; the Met rows were not rechecked.
+Re-audited 2026-10-30 against `73737725bc56abba5a514302a4a229b529838713`: the two TST-0026 catalogue-refusal rows and their summary/Still open entries; other rows retain their earlier audit baseline.
 The `--impact IMP-0020` result includes IMP-0021, IMP-0027 and the five
 acceptance items below. All five are audited, including the indirect dependencies;
 their presence in the impact result does not make them direct tests of Help.
@@ -43,7 +44,7 @@ Commands run from the repository root unless stated otherwise. Python means
   `cas\.|climate\.|===.*id|id ===|key ===` identified the default-keymap
   special case discussed under TST-0013.
 
-Re-audit commands, run on linux-host (Linux) against the commit above:
+Re-audit commands, run on linux-host (Linux) against `eea38d4f994f3ce190b2964499d7025d500b9b2b`:
 
 - **Census:** the census script below, run with `/usr/bin/python3 -B`, printed image 431 capsules (22 keyed,
   409 intent, 0 missing), image bars 5 (4, 1, 0), frame 22 (22, 0, 0), frame bars 4 (4, 0, 0), all 25 core type
@@ -59,6 +60,23 @@ Re-audit commands, run on linux-host (Linux) against the commit above:
   About, app map, protection, transient, hidden-running or confirmation code.
 - **Not run:** the app's Vitest and browser tests and the screen check: this checkout has no app/node_modules
   and the seat has no network. Their rows below cite the test source, not a fresh run.
+
+Catalogue-refusal follow-up, run on Windows against `73737725bc56abba5a514302a4a229b529838713`:
+
+- **Compiler:** `cargo test --offline -p capsule-compiler --test differential` passed (1 test, zero
+  disagreements). `crates/capsule-compiler/tests/differential.mjs:794` substitutes absent.event and
+  `crates/capsule-compiler/tests/differential.mjs:795` substitutes absent.action independently;
+  `crates/capsule-compiler/tests/differential.mjs:820` checks each field's R_UNKNOWN_NAME diagnostic.
+- **Runtime probe:** `cargo run --offline --manifest-path <run scratch>/runtime-probe/Cargo.toml`
+  passed. No repository code or test changed. In the damp-and-loop fixture, replacing
+  monitor.damp.minimum with an emit of absent.event, making it monitor.damp's only ordered node, clearing
+  the program's wires/verdict and supplying when = true produced absent.event after Image::load accepted
+  the image. In the default compiler image, replacing alerts.on_alert.tell's declaration and execution
+  action with absent.action, then running alerts.on_alert.start with who = ["ann"] and message =
+  "notice.alert", with alerts.count's value supplied as "10" to reach the effect branch, returned refused
+  with no host effect. Both mutations preserved matching declaration
+  and execution ops. This establishes runtime effect refusal and a remaining runtime emit gap, separately
+  from the compiler's passing catalogue checks.
 
 The manual check used the same sorted capsule inputs as
 `.github/workflows/traceability.yml:107`:
@@ -202,8 +220,8 @@ TST-0021 remains accepted; this is a local audit, not release acceptance.
 
 | Clause | Evidence and gap | Verdict |
 | --- | --- | --- |
-| An effect missing from the catalogue is refused | Re-audit: `crates/capsule-runtime/src/script.rs:784` refuses an action outside the shipped set with refused (`crates/capsule-runtime/src/script.rs:785`), but no test isolates that refusal; `crates/capsule-runtime/src/lib.rs:64` still leaves package effect actions to a later stage. | Partly met |
-| An emit missing from the catalogue is refused | Re-audit: `an_undeclared_trigger_or_a_payload_not_of_its_event_type_is_refused` (`crates/capsule-runtime/tests/scripts.rs:560`) and `an_emit_in_a_script_raises_its_event_once_beside_its_effects_and_only_on_a_known_true` (`crates/capsule-runtime/tests/scripts.rs:811`) passed. Neither isolates an uncatalogued emit. | Partly met |
+| An effect missing from the catalogue is refused | Follow-up: `crates/capsule-compiler/tests/differential.mjs:795` independently substitutes absent.action; `crates/capsule-compiler/tests/differential.mjs:820` requires its R_UNKNOWN_NAME diagnostic. Differential passed with zero disagreements. The runtime also checks the shipped action set (`crates/capsule-runtime/src/script.rs:784`) and returns refused (`crates/capsule-runtime/src/script.rs:787`); the scratch probe above reached that branch and observed refused with no host effect. Package-action support remains a separate limitation (`crates/capsule-runtime/src/lib.rs:64`). | Met |
+| An emit missing from the catalogue is refused | Follow-up: `crates/capsule-compiler/tests/differential.mjs:794` independently substitutes absent.event; `crates/capsule-compiler/tests/differential.mjs:820` requires its R_UNKNOWN_NAME diagnostic. Differential passed with zero disagreements. Runtime dispatch copies the event name without a catalogue lookup (`crates/capsule-runtime/src/ops.rs:111`); the scratch probe above loaded a shape-valid image and observed absent.event being emitted. Compiler refusal is covered; refusal of an uncatalogued emit from a directly loaded image is still missing. | Partly met |
 | Effects outside handler permissions are refused | Re-audit: an effect step still runs no handler (`crates/capsule-runtime/src/script.rs:13`); it hands the action to the host. No host permission enforcement or test. | Not met |
 | Unanswered approval past expiry fails closed | Re-audit: the runtime marks a request's approval need (`crates/capsule-runtime/src/script.rs:809`; `compensation_keeps_its_own_approval_flag` passed) and effects past their recorded timeout fail with timeout (`crates/capsule-runtime/src/script.rs:279`), but no host approval or approval-expiry path or test exists. | Not met |
 | Script past its effect volume stops | Scripts passed `more_effects_than_max_effects_end_the_run_with_a_coded_error` (`crates/capsule-runtime/tests/scripts.rs:512` at the re-audit commit; it passed again), including the coded refusal and retained earlier effects. | Met |
@@ -212,8 +230,9 @@ TST-0021 remains accepted; this is a local audit, not release acceptance.
 | Every CAS script has a passing test capsule | Re-audit: a test-capsule runner now exists (`Session::run_test`, `crates/capsule-runtime/src/lib.rs:69`; test_capsules passed 61). The authored CAS frame declares no script, but no command reconciles every script in the compiled CAS image with a passing test capsule. | Partly met |
 | A test capsule never runs a real effect | Re-audit: the runner consumes declared stubs before dispatch (`crates/capsule-runtime/src/lib.rs:70`). `stubbed_effect_passes_without_exposing_a_host_request` (`crates/capsule-runtime/tests/test_capsules.rs:101`), `missing_reached_stub_fails_naming_the_effect_without_dispatch` (`crates/capsule-runtime/tests/test_capsules.rs:204`) and `a_called_program_emit_is_stubbed_and_never_enters_the_host_event_queue` (`crates/capsule-runtime/tests/test_capsules.rs:374`) passed. | Met |
 
-TST-0026 remains accepted. The test-capsule runner closes effect stubbing, but host
-approval, permissions, traces and per-script test coverage are still open.
+TST-0026 remains accepted. Compiler catalogue refusals, runtime effect refusal and test-capsule effect
+stubbing are covered. Runtime emit refusal, package effect actions, host approval, permissions, traces
+and per-script test coverage are still open.
 
 ## Status and verification boundary
 
@@ -240,6 +259,7 @@ Most important first; each line is one gap and the planning ID it belongs to.
 9. Runtime traces and secret redaction in traces and logs are later work (TST-0026).
 10. Text keys aren't exhaustive: Help/Intent labels are literals (`app/src/help.tsx:28`), and no check covers text origin inside capsules (TST-0018).
 11. The manual lacks headings for package types (acme.heatmap, reviewchecks.script_type, typed.rule), and no test changes the catalogue and checks the regenerated output (IMP-0020, TST-0018).
-12. No isolated tests for refusing an uncatalogued effect or emit, and package effect actions are still refused at run time (`crates/capsule-runtime/src/lib.rs:64`) (TST-0026).
-13. No command checks that every CAS-image script has a passing test capsule (TST-0026).
-14. No release-build run of every linked acceptance test and no recorded user acceptance (TST-0021).
+12. A directly loaded image can emit an uncatalogued event at run time (`crates/capsule-runtime/src/ops.rs:111`, reproduced above); compiler refusal is already tested for both events and actions (`crates/capsule-compiler/tests/differential.mjs:794`, `crates/capsule-compiler/tests/differential.mjs:795`) (TST-0026, REQ-0041).
+13. Package effect actions are still refused at run time (`crates/capsule-runtime/src/lib.rs:64`) (TST-0026).
+14. No command checks that every CAS-image script has a passing test capsule (TST-0026).
+15. No release-build run of every linked acceptance test and no recorded user acceptance (TST-0021).
