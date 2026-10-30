@@ -12714,7 +12714,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
-  reviewed_sha256: 43c3a011197aa5d97ea94898c32ec8354f978c070678aa3ea2de07e3a5c6ace3
+  reviewed_sha256: 7243ad07749796a33e983f9137a90dfd03acb4bc08a0097ed875f7cc252e3001
 - path: app/screenshots/cas-fold-1440x900.png
   role: test
   mode: generated
@@ -15538,7 +15538,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 1158 - the key-scope test raises rename, since fold now folds the frame it targets.
-  reviewed_sha256: 2ded3830bfc38b256dbf8952ced02252ace9f6972397e47635240625005605c7
+  reviewed_sha256: b4f4fb6b98fe3c2beb277c3f65d4f9ca04b8327b2fb34f0e27b616d7998a8903
 - path: app/src/keys.ts
   role: implementation
   mode: inline
