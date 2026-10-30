@@ -85313,9 +85313,9 @@ files:
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
-    BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027
-    BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0027 ARC-0009 TST-0010).
+  reason: Ticket 1348 retains regressions for four discovery findings already fixed on main. It extends
+    Rust path-module coverage through release invocation and checks that helper and unexported nested
+    Python classes discover zero tests and cannot close a failure-log entry.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -85395,8 +85395,10 @@ files:
   - id: TST-0010
     reviewed_revision: 5
     review_note: Ticket 749 round 5 covers deferred Python bodies and Rust path aliases, wrong-file identities
-      and ambiguity. Revision 5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 14334b0d00e1b3b15ad59f18987cad70541315b06603ce3b15a3b06ab26e5e19
+      and ambiguity. Revision 5 records status and evidence. Ticket 1348 checks the four historical findings
+      on current main, retaining async and nested Vitest regressions and extending Rust release identity
+      and Python discoverability coverage.
+  reviewed_sha256: 9fa2a4e1ed0a0665b88416c41030b4351ff31c11602d171fb47542bd703a17f6
 - path: scripts/tests/test_cas_help.py
   role: test
   mode: inline
