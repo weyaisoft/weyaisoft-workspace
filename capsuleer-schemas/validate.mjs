@@ -1761,7 +1761,9 @@ function meaning(world, resolvedPorts) {
       if (responses.has(stub.capsule)) E(L, 'effect stub is declared twice')
       responses.add(stub.capsule)
       if (stub.at != null) {
-        if (!t.recording) E(`${L} effects.responses stub ${stub.capsule}`, 'a stub completion time requires the run recording')
+        // Only an effect's completion is recorded; an emit is answered at once and has no completion to time.
+        if (op(node).name !== 'effect') E(`${L} effects.responses stub ${stub.capsule}`, 'an emit stub cannot declare a completion time (at); only an effect stub may')
+        else if (!t.recording) E(`${L} effects.responses stub ${stub.capsule}`, 'a stub completion time requires the run recording')
         else if (stub.at < t.recording.at) E(`${L} effects.responses stub ${stub.capsule}`, `stub completion ${stub.at} is before the start ${t.recording.at}`)
       }
       valuesOf(stub.outputs, portsOf(node), 'out', `${L} stub ${node.id}`)

@@ -128,6 +128,8 @@ impl Session<'_> {
             if let Err(e) = crate::script::recorded_payload(c.ports.iter().filter(|p| !p.input && !matches!(p.name.as_str(),"error_code"|"error_reason"))
                 .map(|p| (p.name.as_str(),&p.value_type)),&response["outputs"]) { return refused(id,e.message); }
             let at = match response.get("at") {
+                // Only an effect's completion is recorded; an emit is answered at once and has no completion to time.
+                Some(_) if c.op["name"] != "effect" => return refused(id,"an emit stub cannot declare a completion time (at); only an effect stub may"),
                 Some(value) => match crate::value::integer(value) {
                     Some(at) => Some(at),
                     None => return refused(id,"stub completion time must be whole safe milliseconds"),
@@ -157,9 +159,7 @@ impl Session<'_> {
                 if inputs.at.is_none_or(|start| at < start) {
                     return refused(id,"a stub completion needs a recording and cannot be before its start");
                 }
-                if image.capsules[id].op["name"] == "effect" {
-                    inputs = inputs.effect_completed(id,at,reply.outputs.clone());
-                }
+                inputs = inputs.effect_completed(id,at,reply.outputs.clone());
             }
         }
         inputs.completions.sort_by_key(|(_,at,_)| *at);

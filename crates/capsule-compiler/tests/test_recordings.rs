@@ -4,7 +4,8 @@
 //!
 //! Each case puts a copy of script-tests.json's scriptchecks.case_2 (target errorcases.s, which waits for
 //! gesture.press and stubs two effects) under a new id, with the case's `recording` and its stubs' completion times
-//! (`effects.responses[i].at`). The layout is the one tests/test_recordings.rs in capsule-runtime pins.
+//! (`effects.responses[i].at`). A case naming a `base` copies that valid test instead (observability.emit_test for
+//! an emit stub's time). The layout is the one tests/test_recordings.rs in capsule-runtime pins.
 //! A refused case must be refused for its reason alone: one refusal, naming the recording (or the stub), with one of
 //! the case's reason words in its message.
 //!
@@ -17,10 +18,12 @@ fn cases() -> Vec<Value> {
     serde_json::from_str::<Value>(include_str!("test-recording-cases.json")).unwrap().as_array().unwrap().clone()
 }
 
-/// scriptchecks.case_2, as spec.timed_case, with this case's recording and stub completion times.
+/// The case's base test (scriptchecks.case_2 unless it names another), as spec.timed_case, with this case's recording
+/// and stub completion times.
 fn probe(docs: &[(String, Value)], case: &Value) -> Value {
-    let mut capsule = docs.iter().find_map(|(_, d)| d["capsules"].as_array().and_then(|l| l.iter().find(|c| c["id"] == "scriptchecks.case_2")))
-        .expect("script-tests.json has case_2").clone();
+    let base = case["base"].as_str().unwrap_or("scriptchecks.case_2");
+    let mut capsule = docs.iter().find_map(|(_, d)| d["capsules"].as_array().and_then(|l| l.iter().find(|c| c["id"] == base)))
+        .unwrap_or_else(|| panic!("the valid corpus has {base}")).clone();
     capsule["id"] = json!("spec.timed_case");
     if case["recording"].is_null() { capsule["test"].as_object_mut().unwrap().remove("recording"); }
     else { capsule["test"]["recording"] = case["recording"].clone(); }

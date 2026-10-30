@@ -308,7 +308,16 @@ pub(super) fn test(
         }
         if let Some(recorded_at) = stub.get("at").filter(|at| !at.is_null()) {
             let at_path = format!("{at}.at");
-            if t.get("recording").filter(|r| !r.is_null()).is_none() {
+            // Only an effect's completion is recorded; an emit is answered at once and has no completion to time.
+            if w.get("capsule", node).is_some_and(|c| s(&w.op(c)["name"]) != "effect") {
+                issue(
+                    errors,
+                    "X_TEST_RECORDING",
+                    id,
+                    &at_path,
+                    "an emit stub cannot declare a completion time (at); only an effect stub may",
+                );
+            } else if t.get("recording").filter(|r| !r.is_null()).is_none() {
                 issue(
                     errors,
                     "X_TEST_RECORDING",

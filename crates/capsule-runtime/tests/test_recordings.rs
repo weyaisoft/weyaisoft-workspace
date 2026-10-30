@@ -32,9 +32,11 @@ fn binding(port: &str) -> Json { json!({"port":port,"source":{"kind":"context","
 /// go, then a wait for gesture.press (deadline 100 ms), then a notify effect (deadline 50 ms), then return. The test
 /// expects every step to succeed; `recording` and the stub's completion time (`completed`) are what each case varies.
 fn image(recording: Option<Json>, completed: Option<i64>) -> Image {
-    image_times(recording, completed.map(|at| json!(at)))
+    image_times(recording, completed.map(|at| json!(at)), false)
 }
-fn image_times(recording: Option<Json>, completed: Option<Json>) -> Image {
+/// With `spelled`, the image keeps the test's declaration as written: emission canonicalises whole floats to
+/// integers, so only the whole-number spelling test needs the source form.
+fn image_times(recording: Option<Json>, completed: Option<Json>, spelled: bool) -> Image {
     let mut docs = compiler_support::base();
     let mut script = capsule(&docs, "script", SCRIPT, Some(json!({"name":"script","max_effects":1})), None);
     script["flow"] = json!([edge(GO,WAIT), edge(WAIT,SEND), edge(SEND,END)]);
@@ -58,7 +60,7 @@ fn image_times(recording: Option<Json>, completed: Option<Json>) -> Image {
         capsule(&docs, "step", END, Some(json!({"name":"return"})), Some(SCRIPT))];
     docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(), c)));
     let bytes = compiler_support::emit(&docs).unwrap_or_else(|r| panic!("invalid acceptance fixture: {:?}", compiler_support::reasons(&r)));
-    // Exercise valid numeric spellings in an image too: emission canonicalises whole floats to integers.
+    if !spelled { return Image::load(&bytes).expect("acceptance image loads"); }
     let mut image: Json = serde_json::from_slice(&bytes).unwrap();
     image["capsules"][TEST]["declaration"]["test"] = declaration;
     Image::load(&serde_json::to_vec(&image).unwrap()).expect("acceptance image loads")
@@ -125,7 +127,7 @@ fn recorded_clock_readings_reach_the_run() {
 fn whole_number_spellings_reach_every_recorded_time() {
     let recording = json!({"at": START as f64, "clock": [START as f64, START as f64],
         "events": [{"event":"gesture.press", "at":(START + 10) as f64, "payload":{"capsule":SCRIPT}}]});
-    let r = run(&image_times(Some(recording), Some(json!((START + 20) as f64))));
+    let r = run(&image_times(Some(recording), Some(json!((START + 20) as f64)), true));
     assert_eq!(r["status"], "pass", "{r}");
     no_dispatch(&r);
 }
@@ -148,6 +150,32 @@ fn a_completion_before_effect_entry_cannot_complete_it() {
 fn a_later_stub_completion_can_prove_a_wait_timed_out() {
     let r = run(&image(Some(json!({"at":START,"events":[]})), Some(START + 150)));
     mismatch(&r, "error_code", WAIT, Json::Null, json!("timeout"));
+}
+
+/// Review finding task-1463-finding-1: only an effect's completion is recorded, so the runner refuses a completion
+/// time on an emit stub instead of ignoring it, with the reason both checkers give. Both checkers refuse this
+/// declaration, so the corpus image's emit test is edited after emission to reach the runner.
+#[test]
+fn an_emit_stub_with_a_completion_time_is_refused_not_ignored() {
+    const EMIT_TEST: &str = "observability.emit_test";
+    const RAISE: &str = "observability.emitter.raise";
+    let bytes = capsule_compiler::emit(&capsule_compiler::Options::default()).unwrap();
+    let corpus = |recording: Option<Json>, at: Option<Json>| {
+        let mut image: Json = serde_json::from_slice(&bytes).unwrap();
+        let test = &mut image["capsules"][EMIT_TEST]["declaration"]["test"];
+        if let Some(recording) = recording { test["recording"] = recording; }
+        if let Some(at) = at { test["effects"]["responses"][0]["at"] = at; }
+        Image::load(&serde_json::to_vec(&image).unwrap()).expect("edited corpus image loads")
+    };
+    let control = Session::new(&corpus(None, None), "en-GB").run_test(EMIT_TEST);
+    assert_eq!(control["status"], "pass", "{control}");
+    for recording in [Some(json!({"at":START,"events":[]})), None] {
+        let r = Session::new(&corpus(recording.clone(), Some(json!(START + 1))), "en-GB").run_test(EMIT_TEST);
+        assert_eq!(r["status"], "refused", "{recording:?}: {r}");
+        assert_eq!(r["refusal"], json!({"step":RAISE,
+            "reason":"an emit stub cannot declare a completion time (at); only an effect stub may"}), "{r}");
+        no_dispatch(&r);
+    }
 }
 
 #[test]

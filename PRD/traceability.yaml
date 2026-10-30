@@ -17453,7 +17453,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 354e85d458287eb6c14671d201fdfab666c2e940cf6b570ff87249a343861bbe
+  reviewed_sha256: ef32b46e454abc47bab88f10fddac7c4953c5380113a8c2affd9d7cedfd2fcce
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -29334,6 +29334,7 @@ files:
   mode: manifest
   reason: JSON cannot hold comments; ticket 292 adds the two signed number-overflow parse refusals. Ticket
     852 adds expected T_CONTRAST refusals for normal text, large text, borders, hover and alpha backgrounds.
+    Ticket 1278 adds the five test-recording refusals beside main's merged entries.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -29578,7 +29579,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: null
+  reviewed_sha256: 695037303729e2e28b63767eb1231ffb861b79c951b6d60a8ee48817825e819f
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -70583,7 +70584,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 2e3d5c0bd635420b7017214559b1f82be31f1d1ccae8115efd4c6fc7ae79f38d
+  reviewed_sha256: 8aeb33991294a78280beaf841428e997ec69cbe473363dc50304ec1ed2cd7d8d
 - path: changelog.yaml
   role: support
   mode: inline
@@ -71599,7 +71600,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental acceptance units.
-  reviewed_sha256: af7405376bcaf77cd0973c63e5eba2d5285ea6f0a6c87aca826e9bc2c3278ab8
+  reviewed_sha256: 387716802eaf66e0c37875850b1d91cbada541b841aaaac2adf3aed7e1d24421
 - path: crates/capsule-compiler/src/bin/capc.rs
   role: implementation
   mode: inline
@@ -75490,7 +75491,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  reviewed_sha256: 633d0bcef9fe7384c685a1ef91e0d6eb88513eb945037cb6f9f3082200930ce2
+  reviewed_sha256: 2bf9aae4861bd6d92f6682c463398e002fb11b919f4a6d94140601173e27b2d0
 - path: crates/capsule-compiler/tests/test_recordings.rs
   role: test
   mode: inline
@@ -75613,7 +75614,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  reviewed_sha256: 257eda2aab531da79bc414b125c9ebc2bdee2fd10d1e40d29ef49155c72a17c7
+  reviewed_sha256: ce1f1a61314bf5e0c0159bd6329ef48613959b9772374f56326fd8460a271713
 - path: capsuleer-schemas/test-recordings.test.mjs
   role: test
   mode: inline
@@ -75736,7 +75737,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  reviewed_sha256: 424e172b834db3d102ccb551fd9f4d49280c144a5e39335a56ef45216a483d5b
+  reviewed_sha256: ec1c5ef5363217ce5700772b2af054e71721b2e4fb22bdc187c5d16dee62be94
 - path: crates/capsule-runtime/tests/test_recordings.rs
   role: test
   mode: inline
@@ -75866,7 +75867,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
-  reviewed_sha256: 40c30e4cfa2257d5927b28b4ed33796cab16294b046a8ceaf5b672d35f9814b4
+  reviewed_sha256: c8a186f313eb862943828d482108c9298429e79f13fe8578ac0306a71a7810dd
 - path: crates/capsule-compiler/tests/support/mod.rs
   role: test
   mode: inline
@@ -78318,7 +78319,7 @@ files:
     review_note: Ticket 1264 - reuse runtime evaluation and flow in a fresh isolated session, intercept
       every reached effect and emit, compare actual outcomes, and refuse unsupported operations without
       dispatch.
-  reviewed_sha256: 652f29a42e8d50c0aeeeda62d42fceffd1c5a2c73eca2297c5b21e4a11540dca
+  reviewed_sha256: 3aa017bbeae6fedbbc46a0b7c315cd355af3bb576bfb8464d53b43df2400e1f8
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline

@@ -164,5 +164,21 @@
     "stub_at": {},
     "reason": ["integer", "whole"],
     "path": "recording"
+  },
+  {
+    "name": "emit-stub-completion-time",
+    "base": "observability.emit_test",
+    "recording": {"at": 1793059200000, "events": []},
+    "stub_at": {"observability.emitter.raise": 1793059200001},
+    "reason": ["emit stub"],
+    "path": "responses"
+  },
+  {
+    "name": "emit-stub-completion-time-without-recording",
+    "base": "observability.emit_test",
+    "recording": null,
+    "stub_at": {"observability.emitter.raise": 1793059200001},
+    "reason": ["emit stub"],
+    "path": "responses"
   }
 ]

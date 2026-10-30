@@ -935,7 +935,8 @@ output on a signal port is the occurrence `{"signal": true}` (`SignalOccurrence`
 [test.schema.json](schemas/test.schema.json)), and a stored value there is refused.
 A test that replays a run declares `recording: {at, clock?, events}`: the start time,
 optional per-step clock readings, and events shaped as `{event, at, payload}`. An effect
-stub response may declare `at`, its completion time. Times are whole milliseconds since
+stub response may declare `at`, its completion time; an emit stub has no completion, and one that declares `at`
+is refused. Times are whole milliseconds since
 1970, from 0 to 9007199254740991, at or after the start; clock readings never go backwards.
 Whole-number spellings such as `1.0` have the same meaning as `1`. Event ids and payload
 types come from the catalogue. Events and stub completions enter the runtime inputs in
