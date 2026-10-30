@@ -9483,6 +9483,44 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   reviewed_sha256: eb846b81229a5e66300c75bd8ece3106a56d46d2a856279ee646ca158721e2c8
+- path: PRD/research/agent-failure-analysis-2026-10-30.csv
+  role: support
+  mode: manifest
+  reason: Each failed InterChat stage with its failure type and owner, the data behind the 2026-10-30
+    failure analysis; CSV holds no comments.
+  reviewed_sha256: 1ec9c16883e35f588b2593607b52f1422c5d3c1ee964fafdbda95ad350fc0860
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Classifies the team's failed stages to target the role skills.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Classifies the team's failed stages to target the role skills.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Classifies the team's failed stages to target the role skills.
+  - id: IMP-0002
+    reviewed_revision: 2
+    review_note: Classifies the team's failed stages to target the role skills.
+- path: PRD/research/agent-failure-analysis-2026-10-30.md
+  role: support
+  mode: inline
+  reason: Analysis of 248 failed InterChat stages by type and owner, with the role-skill changes that
+    answer each.
+  reviewed_sha256: 88997a871a18347172e570b436a857d3a138b1482ec526c2a28d93bb9069ed49
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Evidence for the role-skill changes of 2026-10-30.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Evidence for the role-skill changes of 2026-10-30.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Evidence for the role-skill changes of 2026-10-30.
+  - id: IMP-0002
+    reviewed_revision: 2
+    review_note: Evidence for the role-skill changes of 2026-10-30.
 - path: PRD/research/compiler-audit.md
   role: support
   mode: inline
@@ -69716,7 +69754,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 00ea3a82dbf60fc9368cebe2594c1684b5b06d817a437e346c1c235541aa4f76
+  reviewed_sha256: d4dd08a46e59e763f8c363a0d459fa5444d0adbf13da12e399186de7faab562e
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -78376,6 +78414,273 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 filesystem-free schema embedding and ordered native fixture sources.
   reviewed_sha256: 6cef45f4541a643c5ef4552cc6c1bc519b47e912bfbe3194e2725eac69ce1574
+- path: fork/capsule-store/live-probes/build96-990-50000-server.txt
+  role: support
+  mode: manifest
+  reason: Live probe server log for ticket 990 on Fork build 96 (the rust_oom at batch 10); a log holds
+    no comments.
+  reviewed_sha256: 7c9c7c1b6c07220d2111b900a7aa01f1cacb78889506b36fd1495ac94d25f8f6
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+- path: fork/capsule-store/live-probes/build96-990-50000.json
+  role: support
+  mode: manifest
+  reason: Live probe results for ticket 990 on Fork build 96 at 50,000 capsules; JSON holds no comments.
+  reviewed_sha256: 0c957af8eee80079838b4d99537a65331321546a704698f11afb35d31ae66097
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+- path: fork/capsule-store/live-probes/build97-1142-fef596d-50000.json
+  role: support
+  mode: manifest
+  reason: Live probe results for ticket 1142 at fef596d on Fork build 97 at 50,000 capsules; JSON holds
+    no comments.
+  reviewed_sha256: 6c841e71163f849578e58564cd80fbdee5a07fc6ef8f516a78d94153dc0b3b41
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+- path: fork/capsule-store/live-probes/build97-main-462beb1-50000.json
+  role: support
+  mode: manifest
+  reason: Live probe results for main 462beb1 (ticket 1142 merged) on Fork build 97 at 50,000 capsules;
+    JSON holds no comments.
+  reviewed_sha256: a7e7f14da00fe5241fced79d7ffaa2d0d33571cc817333c89e6f0e51935f1364
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Retained live Fork evidence for the store load at 50,000 capsules.
 - path: fork/capsule-store/measure.py
   role: implementation
   mode: inline
@@ -80054,7 +80359,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 module size, native medians, unverified host limits and persisted-summary
       API gap.
-  reviewed_sha256: ff54fc058ea20ce50f18879de702fb98d22f628418974e59d3126a77ad28bf5d
+  reviewed_sha256: 43f86242e8fe05de4ea9e6ec50b8a4dcd02319f2ef6fe4519b1214db1d6e5a55
 - path: fork/capsule-store/run-fork.py
   role: implementation
   mode: inline
@@ -80819,7 +81124,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: e3ce3d052bee7c6b6ff84e7db6a3d42b0964a9cbf125e134a65bb60b082edc66
+  reviewed_sha256: 223a9692d3b19c85d3e3c9437e93288aefaf3c42f6a2b66c1fb3f1ade91cbb58
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

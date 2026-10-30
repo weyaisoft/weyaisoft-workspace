@@ -771,7 +771,7 @@ live heap is an observation (see above).
 
 ### Live probe on Fork build 97 (lead)
 
-The lead's observations, quoted here; the raw file is the lead's `temp/fork-probe-97/results-1142-b97-50000.json`.
+The lead's observations, quoted here; the raw file is `fork/capsule-store/live-probes/build97-1142-fef596d-50000.json`.
 Code: `fef596d` (this ticket's saved work). Fork build 97 (CLI commit `98be9c8e1`), a fresh standalone on
 127.0.0.1:3297 at 2 GiB per instance, `run-fork.py --capsules 50000`, three runs, 2026-10-30 03:39-03:45 GMT.
 
