@@ -124,22 +124,14 @@
       }
     },
     "qa": {
-      "platform": "codex",
-      "model": "sol",
+      "platform": "claude",
+      "model": "opus",
       "effort": [
-        "medium",
+        "high",
         "high"
       ],
       "runs": "read-only",
-      "use": "Runs the checks and tests a change against its acceptance checks (cap-qa).",
-      "fallback": {
-        "platform": "claude",
-        "model": "opus",
-        "effort": [
-          "medium",
-          "high"
-        ]
-      }
+      "use": "Runs the checks and tests a change against its acceptance checks (cap-qa)."
     },
     "frontend": {
       "platform": "claude",

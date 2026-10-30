@@ -68,7 +68,7 @@
 - Make focused commits with clear messages, written with `unslop-commit` in Codex or the vendored `unslop` skill in Claude Code. Run checks appropriate to the change and review the staged diff before committing.
 - Commit each finished logical unit. Push and open a pull request at meaningful checkpoints, a coherent body of work that's done and checked, not for every small change; don't ask first (decision `push_and_merge_without_asking`). Seats and sub-agents don't push; the lead does.
 - Pull requests should describe the problem, resulting behavior, relevant validation, and any remaining limitations. Use draft status when work is incomplete. Respect configured checks and review requirements; do not claim branch protections or automation exist unless verified.
-- Merge without asking once the required checks pass and review findings that affect real use are fixed; answer the rest in the thread rather than chasing them. After merging, refresh the local default branch and remove task branches only when their work is safely retained and they are no longer in use.
+- Merge without asking once the required checks pass and review findings that affect real use are fixed; answer the rest in the thread rather than chasing them. Codex findings follow decision `codex_findings_to_backlog`: only a P1 that would corrupt data, leak a secret or break main blocks; every other Codex finding becomes a github-review ticket and the merge goes ahead. After merging, refresh the local default branch and remove task branches only when their work is safely retained and they are no longer in use.
 - Do not force-push, rewrite shared history, discard changes, change repository visibility, or bypass protections without explicit authorization. Prefer a new corrective commit for already published work.
 - After a push, verify the intended remote branch matches the local commit. Report whether work is local, committed, pushed, or merged; these are separate states. A push or merge does not imply deployment.
 
@@ -128,6 +128,7 @@
 ## Verification and research
 
 - Stop a test run at its first failure using the runner's fail-fast option. If a long run has no such option, monitor its output and stop it when a check fails. Fix the cause, rerun the failing check, and only then run relevant wider checks.
+- Pick tests by impact analysis: follow what depends on the changed code (imports, call graph, `cargo test -p`, `--findRelatedTests`) and run the tests that cover it; widen to the full suite for shared core, build, schema or test-infrastructure changes, or when impact can't be traced. Report what the analysis found, what ran and why the rest didn't.
 - Start with the cheapest useful check. Keep tests scoped to the affected behavior and dependencies; avoid duplicate tests and checks that merely repeat the implementation. Do not rerun an unrelated full suite without a reason. Run mandatory repository gates even when they are broader.
 - Exception: a gate may explicitly require the complete failure list, such as a release report. State when using that exception.
 - Verify meaningful invariants and representative edge cases for calculations and state transitions. Verify UI interactions in-browser. Complete required checks before deployment.

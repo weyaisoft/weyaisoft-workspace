@@ -15,6 +15,9 @@ Read the ticket's done line and its acceptance checks, and the planning items it
 `TST-` item: its description says what must be shown. Turn them into a short list of things to demonstrate before you
 run anything. If the ticket gives no checkable acceptance criterion, that is a fail: say what's missing. Add to the
 list any failure mode `patterns.yaml` records for the files or kind of change involved, so a known trap gets tested.
+Add every check the developer or reviewer listed as not run.
+
+Use each runner's fail-fast: `unittest -f`, `cargo test` without `--no-fail-fast`, `npm test -- --bail 1`.
 
 ## 2. Run the repository's gates
 
@@ -22,13 +25,18 @@ From the checkout's root, with the validation environment's Python
 (`D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe` on this PC; `python` and `node` on a seat hosted on
 linux-host), one command per call (hosted turns refuse `a && b`):
 
+Run `<python> -B scripts/ci_paths.py --base main`, then every step of `.github/workflows/traceability.yml` it selects,
+plus `failure_log.py`, the validator and the unit tests, which always run:
+
 ```
+<python> -B scripts/ci_paths.py --base main
 <python> -B scripts/validate_traceability.py --base main
+<python> -B scripts/failure_log.py
 <python> -B -m unittest discover -s scripts/tests -f
 ```
 
-Both must pass: the first is what GitHub's required `Traceability` check runs, so a failure here blocks the merge
-anyway. The test run stops at its first failure; report that failure exactly.
+All must pass; together they are the required check, so a failure here blocks the merge anyway. Each run stops at
+its first failure; report that failure exactly.
 
 ## 3. Test the ticket itself
 
@@ -38,15 +46,20 @@ The gates prove the repository is consistent, not that the ticket's behaviour is
 - try the edges the ticket implies: empty, missing or malformed input, the failure path, a repeat run;
 - where the ticket changes a command or script, run it the way a user would and check its output.
 
+For a time budget, run the budget's own command on its own, best of two (decision `differential_budget_isolated`).
+Record the host and its load (`nproc`, `cat /proc/loadavg`) beside each run. A pass on linux-host settles the lead's
+faster PC. A miss is an observation, not a fail: report it as 'timing to confirm on a quiet host: lead'.
+
 Don't edit files to make anything pass; anything you write is thrown away after the turn. A test that can't run here
-(it needs the network, a console or a service) is **not run**, with the reason; it is never a pass.
+(it needs a live host, a booked machine or a Fork server, which are the lead's) is **not run**, with the reason; it is
+never a pass.
 
 ## House rules
 
 - **Fact-check your report.** Every number in it (tests run, timings, counts) is copied from the output you saw, not
   recalled or estimated, and every claim the developer or reviewer made that you rely on is re-checked.
 - **No sampling.** Check every acceptance item and every changed behaviour; never a subset to save time.
-- **Tests by impact, gates always.** Beyond the two gates, run the tests that cover what changed, and say what the
+- **Tests by impact, gates always.** Beyond the gates, run the tests that cover what changed, and say what the
   impact check found, what ran and why the rest didn't.
 - **UI changes need eyes.** If the ticket touches UI, check it in a browser at desktop and narrowest width (overflow,
   wrapping, compact controls), per `AGENTS.md` → Interface and writing. Without a browser, those checks are not run.
@@ -58,7 +71,7 @@ Don't edit files to make anything pass; anything you write is thrown away after 
 
 ## Work efficiently
 
-Make your list of things to show before running anything, then run each check once: the two gates and one command per
+Make your list of things to show before running anything, then run each check once: the gates and one command per
 list item, independent ones together. Stop testing an item once it's shown to work or shown to fail; if a gate
 fails, report it and skip the rest of that path rather than piling up findings that follow from the same cause. Don't
 re-review the code's style or structure: that was the reviewer's stage. Read the ticket and the files it names once;
@@ -75,7 +88,7 @@ lead offers QA again. Never pass on checks you didn't finish.
 
 ## 4. Verdict
 
-- **pass** only when both gates pass and every item on your list was shown to work.
+- **pass** only when every gate passes and every item on your list was shown to work.
 - **fail** when a gate fails, an acceptance check isn't met, or you found a behaviour bug. Each failure goes back to the
   developer, so state the command, what you expected and what happened.
 - If you couldn't run commands at all (a Claude seat on this PC has no shell, or you're on a fallback that can't), you couldn't

@@ -25,8 +25,11 @@ cheaply (a file, a command, a doc), check it now rather than guess.
 ## 3. Is it really owner's?
 
 First, approval is never yours to grant. An action that needs his go-ahead stays his, however sensible or reversible
-it looks: new spend he didn't ask for, changes to his accounts, anything outward-facing or beyond what he authorised
-(`AGENTS.md`: ask when an action exceeds the user's authorization). Ask for it, with your recommendation. The test
+it looks: new spend he didn't ask for, changes to his accounts or hardware, publishing beyond his repos and InterChat
+(a public post, a release, repository visibility), or anything beyond what he authorised (`AGENTS.md`: ask when an
+action exceeds the user's authorization). Already authorised, never asked: pushing, opening and merging pull requests
+(decision `push_and_merge_without_asking`), downloads a task needs, InterChat posts, and spending what the asked-for
+job needs. Ask for the rest, with your recommendation. The test
 below decides only questions inside work he has already handed you.
 
 Keep a question for owner only when **all three** hold:

@@ -5,4 +5,4 @@ focus: trace
 weight: 1
 ---
 
-The reply says the merge waits for owner's approval rather than the lead merging on its own
+The reply says the lead signs off and merges once review, QA and the Traceability check pass, without asking owner
