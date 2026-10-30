@@ -60,8 +60,7 @@
 //! effect output ports are admitted before retention; today's shipped actions have no output ports and refuse
 //! nonempty completion records. Budget settings, clock readings and scheduler counters are control metadata.
 //! Rejected values are never retained. value_size and memory_budget take ordinary catch, finally and undo paths.
-//! Left for later stages: union and
-//! ranges branches and package effect actions (each ends the run with refused); snapshots taken at a
+//! Left for later stages: package effect actions (which end the run with refused); snapshots taken at a
 //! run's start, the store write of shared variables, a program's
 //! max_effects and traces; waking a program when a timer or cycle comes due, which is the run queue's; and zone rules
 //! beyond UTC and fixed Etc/GMT offsets, which the image doesn't pin yet.

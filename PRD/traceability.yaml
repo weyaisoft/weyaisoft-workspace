@@ -11242,7 +11242,7 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: c19d4107600fe906e93bf7e497888a2d3b1cd39e21b296a4bed1c161a80e08e0
+  reviewed_sha256: 7676610b45fe407a432303d4a1e07a66fb30a2272a4392265a1d5264bfb0b06f
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -11484,7 +11484,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 7acc78afcb2f0211c01fa9322be76dbeb41a2fe86322ea8273417b2b7806e74b
+  reviewed_sha256: f6f578ee1238569395bb86a360dd0fa5774b9b48beb0f512f80c3d16111a7cdd
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -64352,7 +64352,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 8ecec948b5d0d2f3859b5db167b2f035eb865ee5605f805fecd5d5007d66c7f2
+  reviewed_sha256: d5d25ab1281691238c34d024469e498e64dcff833c01a7f97a4857c9bbfcb355
 - path: capsuleer-schemas/examples/valid/secret-setting-value.json
   role: test
   mode: manifest
@@ -74967,7 +74967,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 34e2946615f4dc42835e3eb28348c92374146017ad7417c075a3079b4571bbf2
+  reviewed_sha256: 1b35f6661fa472975f380cc78d51e424aa705edffe47e67eac3fb4d63b0448fe
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -76567,7 +76567,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: 5e0eae6e398e7f357a7cdf0e5ba1581b01f504cceb7f26cbf4b41b26d5899a40
+  reviewed_sha256: 555385e2c2137e72cc18e2036c3e420a80025fd3afe86503f2ed1f7676eb0020
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -76672,7 +76672,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - each program op's results, with unknown and error carried through.
-  reviewed_sha256: cbf79938ce5acd7d21141c0881e8dc6b8f95923e08b72227bf448ca3613018b0
+  reviewed_sha256: 4879b3c9a8a0b4a75a0a5ef4f77f515cc113e254f6a59742a81a8a3018359df0
 - path: crates/capsule-runtime/src/time.rs
   role: implementation
   mode: inline
