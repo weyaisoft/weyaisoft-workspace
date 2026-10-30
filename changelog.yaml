@@ -1263,3 +1263,17 @@ entries:
       - .claude/skills/capsuleer-lead/SKILL.md (Opening a ticket) - scope includes every generated file CI checks for staleness; every factual claim in the Goal carries its evidence; one implement stage is one behaviour and one audit at most two planning items. Each check cites the 2026-10-29 ticket whose round it cost (852, 906, 990, 866, 1059).
     verification:
       - Skill text only; validate_traceability.py --base origin/main passed.
+  - date: "2026-10-30"
+    task_id: tickets_2026_10_29_late_merges
+    summary: Seven tickets merged overnight - package units, the package-setting table, the batched 50,000-capsule load and four records audits
+    status: verified
+    changes:
+      - Ticket 906 - the app image carries a units table for package-defined units, and the runtime loads it, so convert works for package units (PR 169, 65ea8ea).
+      - Ticket 1051 - package settings are carried once in an image-level settings table beside 906's units table; capsule entries stay sparse, and the Rust and browser digests cover both tables (PR 171, 4c2bec7).
+      - Ticket 990 - the store loads a world in dependency-ordered batches, each checked incrementally, then seals it without a whole-world check (PR 170, f99d9f7).
+      - Records audits, all leaving their items accepted with gaps listed - 1061 runtime and renderer (PR 173, 89a7b04), 1100 Help, About and the manual (PR 177, f7b8f18), 1098 CAS's frame (PR 178, bc82870), 1081 TST-0022 and TST-0023 (PR 179, d4a8c53; first round written by the Qwen trial seat).
+    verification:
+      - Each passed review, QA and the lead's sign-off on its final head. 990's timing passed on a quiet, exclusively booked linux-host - slowest call 4.0205 s and 4.0408 s at 50,000 capsules. 1051's QA - differential 0 disagreements in 45.89 s, app tests 188 passed, fresh image emits byte-identical.
+    remaining_work:
+      - 990's live probe on Fork build 96 ran out of the 2 GiB at batch 10 (memory.yaml store_checks_only_what_changes); ticket 1142 compresses the saved state.
+      - The audits' runtime gaps are tickets 1146, 1148, 1150, 1152, 1154 and 1156.
