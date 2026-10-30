@@ -10588,7 +10588,8 @@ files:
 - path: app/cas-image.json
   role: support
   mode: generated
-  reason: Unedited capc output for the checked CAS frame and the compiler baseline.
+  reason: Ticket 1051 - unedited capc output with package setting defaults. Regeneration also includes
+    the baseline contrast.edges fixture absent from the prior CAS snapshot.
   references:
   - id: REQ-0024
     reviewed_revision: 3
@@ -10774,6 +10775,7 @@ files:
   - capsuleer-schemas/examples/valid/change-set-script.json
   - capsuleer-schemas/examples/valid/change-set-title.json
   - capsuleer-schemas/examples/valid/change-set-trace-snapshot.json
+  - capsuleer-schemas/examples/valid/contrast-edges.json
   - capsuleer-schemas/examples/valid/data-value-types.json
   - capsuleer-schemas/examples/valid/error-handling.json
   - capsuleer-schemas/examples/valid/keymap-tables.json
@@ -10866,12 +10868,12 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 05fed3a39cf6d4c9a57796c1225f57cadd03989ffa0ea167cf849eed06d8525c
+  reviewed_sha256: c19d4107600fe906e93bf7e497888a2d3b1cd39e21b296a4bed1c161a80e08e0
 - path: app/demo-image.json
   role: support
   mode: generated
-  reason: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate
-    app.
+  reason: Ticket 1051 - unedited default capc output retains package setting defaults and scopes; existing
+    image fields and declarations are unchanged.
   references:
   - id: REQ-0024
     reviewed_revision: 3
@@ -11038,6 +11040,7 @@ files:
   - capsuleer-schemas/examples/valid/change-set-script.json
   - capsuleer-schemas/examples/valid/change-set-title.json
   - capsuleer-schemas/examples/valid/change-set-trace-snapshot.json
+  - capsuleer-schemas/examples/valid/contrast-edges.json
   - capsuleer-schemas/examples/valid/data-value-types.json
   - capsuleer-schemas/examples/valid/error-handling.json
   - capsuleer-schemas/examples/valid/keymap-tables.json
@@ -11107,7 +11110,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 5919154cd98b4aac6df248f5a569df3402217d5a1c3a2a3e7a592a59a4c95d0c
+  reviewed_sha256: 7acc78afcb2f0211c01fa9322be76dbeb41a2fe86322ea8273417b2b7806e74b
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -14614,6 +14617,7 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 555 round 3 - Check the image digest against compatible closures before drawing any capsule.
+    Ticket 1051 round 2 adds the shared package-setting table to the reader's image view.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14751,7 +14755,17 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: abc21b38cf46f3a0bfb9ca900d8763b94b9d85b8a102e3ba2f5482211378cb2f
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - the image view carries package definitions and default layers once.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - expose the compiler's shared package-setting table to its browser
+      reader.
+  - id: IMP-0009
+    reviewed_revision: 5
+    review_note: Ticket 1051 round 2 - read the emitted shared table without duplicating capsule settings.
+  reviewed_sha256: a06579b1d870239ca6fdcdda798d811d98762be0927ccbe8cfc8a5db8722bbca
 - path: app/src/keys.test.tsx
   role: test
   mode: inline
@@ -15518,7 +15532,8 @@ files:
   role: test
   mode: inline
   reason: Ticket 555 round 3 - Load ordinary compiler output and test unknown package types without accepting
-    incompatible schema versions.
+    incompatible schema versions. Ticket 1051 round 2 covers exact dependencies from shared defaults,
+    capsule layers and keymap setting targets.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15633,12 +15648,30 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 round 3 - Load ordinary compiler output and test unknown package types without
       accepting incompatible schema versions.
-  reviewed_sha256: 5d5a3354c1537ba31bad72e3067945a12370cbdb8b019b353cf11a19f84acfa5
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - shared defaults and package-defined value types preserve the emitted
+      schema dependencies.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1051 round 2 - exercise the image's declared package-setting types.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - image-level defaults and sparse capsule values use one typed traversal.
+  - id: IMP-0009
+    reviewed_revision: 5
+    review_note: Ticket 1051 round 2 - the browser accepts shared default schemas and refuses missing
+      dependencies.
+  - id: TST-0009
+    reviewed_revision: 5
+    review_note: Ticket 1051 round 2 - package definition, capsule layer and keymap target regressions.
+  reviewed_sha256: 95b269b5ee7eb9079e7efba1ac35b45c42855bcbd3f1ffd85a6ce22a9bda305b
 - path: app/src/schema-digest.ts
   role: implementation
   mode: inline
   reason: Ticket 555 round 3 - Enumerate compatible schema closures for unavailable setting types while
-    retaining all known dependencies.
+    retaining all known dependencies. Ticket 1051 round 2 resolves package types from shared definitions
+    and walks table and capsule layers alike.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15740,7 +15773,17 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 round 3 - Enumerate compatible schema closures for unavailable setting types
       while retaining all known dependencies.
-  reviewed_sha256: b013ca0288fd4bc9d0f22568f83206ee0a14d176aa156c397248df8a2a95b4ca
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - include shared package defaults in the image's typed schema dependencies.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - image and capsule setting layers share one dependency rule.
+  - id: IMP-0009
+    reviewed_revision: 5
+    review_note: Ticket 1051 round 2 - match the emitter's package types and default traversal while retaining
+      legacy compatibility.
+  reviewed_sha256: 4e302bf64f710ce4d9913a9f9a0bd178633cc5b9736516bea42d73258dee91c9
 - path: app/src/style.css
   role: implementation
   mode: inline
@@ -69351,7 +69394,8 @@ files:
 - path: crates/capsule-compiler/src/emit.rs
   role: implementation
   mode: inline
-  reason: Ticket 395 - use a cache scoped to the finished image's schema check without changing its contents.
+  reason: Ticket 1051 round 2 - carry package definitions and default layers once in the image-level settings
+    table; retain sparse per-capsule entries and the finished-image schema cache.
   references:
   - id: BRN-0023
     reviewed_revision: 1
@@ -69511,7 +69555,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 48998b565791d8d08874b31429f79bbe21d09056798a1c907fdbc73881be333c
+  reviewed_sha256: 443dff9a3104516621e931ccfb72073d8f40ff365a321221545093c60d897d88
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -72579,7 +72623,8 @@ files:
 - path: crates/capsule-compiler/tests/emit.rs
   role: test
   mode: inline
-  reason: Ticket 355 - verify the emit CLI refuses without creating or replacing an image file.
+  reason: Ticket 355 preserves output on refusal. Ticket 1051 checks shared package defaults, sources,
+    scopes and sparse capsule entries; demo byte growth is limited to the image-level table.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -72685,7 +72730,20 @@ files:
     reviewed_revision: 2
     review_note: Ticket 355 - reviewed canonical image emission, named sources, pinned references, graph
       compilation, layer contracts and deterministic schema-checked output.
-  reviewed_sha256: c9cc54b8a590475d966eece27e21b5e9c4d3e0ecce5995b5b5278b9cb72bd158
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1051 - settings required by a program must survive compilation into the image.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1051 - readers consume package defaults and scope layers through existing image
+      metadata.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1051 - preserve lookup metadata for package-defined settings.
+  - id: TST-0009
+    reviewed_revision: 5
+    review_note: Ticket 1051 - regression checks package setting lookup paths and named source entries.
+  reviewed_sha256: 0115d1dc48390eabfc80195c1352f44283c231177debb18a33c0d1b8203d5bc3
 - path: crates/capsule-compiler/tests/incremental.rs
   role: test
   mode: inline
@@ -73351,7 +73409,8 @@ files:
 - path: crates/capsule-runtime/src/digest.rs
   role: implementation
   mode: inline
-  reason: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
+  reason: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256. Ticket
+    1051 round 2 includes shared package definitions and default layers through the existing typed traversal.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73452,12 +73511,26 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - the runtime's schema-index digest from the schemas it ships, and SHA-256.
-  reviewed_sha256: 1c5af0c310a0741d51bd684c76d9c6c2fa90f78fd3240ad00e72f76abcdc84a8
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1051 round 2 - the runtime accepts the emitted shared setting table's schema dependencies.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - image and capsule tables use the same typed setting-layer traversal.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - preserve image integrity across native and browser readers.
+  - id: IMP-0009
+    reviewed_revision: 5
+    review_note: Ticket 1051 round 2 - retain schema dependencies for package-only typed defaults.
+  reviewed_sha256: c71755c391a3a1b5bf30ac441196760bc6c642bf3e3033c24002ba4bfe6cb31c
 - path: crates/capsule-runtime/src/lib.rs
   role: implementation
   mode: inline
   reason: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation. Ticket
     733 round 4 shares use argument/output handling and previous-value updates with script evaluation.
+    Ticket 1051 round 2 resolves shared package defaults and tests typed defaults carried only in that
+    table.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73565,7 +73638,23 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: b746e8d7229279476fd5f4570e67ca0aaab5687638ed27179c6443e4e8485ce6
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1051 round 2 - read package-setting metadata from the compiled image.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1051 round 2 - shared setting definitions retain their declared value types.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - package defaults are shared image data, with sparse capsule entries.
+  - id: IMP-0009
+    reviewed_revision: 5
+    review_note: Ticket 1051 round 2 - resolve emitted package defaults through the shared table.
+  - id: TST-0009
+    reviewed_revision: 5
+    review_note: Ticket 1051 round 2 - bound inputs, scopes and shared typed-default schema dependencies
+      are covered together.
+  reviewed_sha256: 40a328047fd0a77d53ed5e78b18866dd4039223438951a5ae423b17419c5b6ec
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -74676,7 +74765,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: cbd402ae0a19fbc3b59215f86e9db9ff451636e5853619d1858797dc3ab9d80a
+  reviewed_sha256: eca2c982e1ca6fcddca9e289f47174f67560c0806220ebfcf3871f30365fcc83
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -75017,7 +75106,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 176191899bbb7608fca06f89663527e435064072e4426febb90a84fe6f9ed37d
+  reviewed_sha256: fd198bff426047aff006948ba1f6c973fbaba49d226554237eaa5ea83f353d7c
 - path: decisions.yaml
   role: support
   mode: inline
@@ -84152,6 +84241,105 @@ files:
     reviewed_revision: 5
     review_note: Ticket 906 - a units entry the compiler could not emit is refused by the image schema.
   reviewed_sha256: 136088093135ee47573a6ad35b0ec1c3c2b1bdf2863814fb6e9370a91722a286
+- path: capsuleer-schemas/examples/app-image/invalid/package-setting-missing-type.json
+  role: support
+  mode: manifest
+  reason: JSON has no comments. Ticket 1051 refuses shared package-setting metadata without its value
+    type.
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1051 round 2 - package settings belong to the compiled CAS image consumed by its
+      readers.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: IMP-0009
+    reviewed_revision: 5
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  - id: TST-0009
+    reviewed_revision: 5
+    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
+      guards runtime value admission.
+  reviewed_sha256: 1037c94f8f01f64da562b2aba3fb9d080fc95148238a79dad8a3e0124c2184cb
 - path: capsuleer-schemas/examples/app-image/invalid/part-without-source.json
   role: support
   mode: manifest
@@ -84993,7 +85181,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: f34d647ec6f10eadbd7d2119b224819a621453156ffb903472e3a7c6560b9b39
+  reviewed_sha256: 972002f8609922f07526c7038202b95ec87e1c843c3f7aea91e7421f091a0240
 - path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
   role: support
   mode: manifest
@@ -85133,7 +85321,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: eafe01d9ea664f90b28045969c9f1086fae52a9621bdc7dfbb1b7307d8c3d37e
+  reviewed_sha256: 2c416a8fa7cd302f95fea806b199eb91fc070fd1a73227baab651cb548b12ea5
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -85325,7 +85513,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 690d861033d82643e00b434071908b65a64cb33a03d829554c0bae427cf8c3f8
+  reviewed_sha256: d5314faddc39087b6157eab0b76325490b1e054e1d5cf15500d88def67cf15e3
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
@@ -85517,7 +85705,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 3ac8bb26d9397d170942ad1e66c27b4ab8af5a1a0e9da10d5b8b4b396f54b0b9
+  reviewed_sha256: 04f89afad36dc554406e4af32f06461230d558bbe055d02f900d10c539bdeff5
 - path: capsuleer-schemas/examples/app-image/valid/package-units.json
   role: support
   mode: manifest
@@ -85585,7 +85773,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 5
     review_note: Ticket 906 - the compiler emits the referenced package units with their package sources.
-  reviewed_sha256: bb1130ef47c52f44fd446440041ff0d58e231db52434f4926dfa37de73201dac
+  reviewed_sha256: e26beb42ecfda29ef2e0284efdfc0a70587376f85704715e7a82ce67f58f5611
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest
@@ -85776,7 +85964,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 41c12fb76d8acf7d77f92bc3ed7e9d8082e7021c6e1f911356de5b7f181e6d70
+  reviewed_sha256: 2437148b6fe32962b30431892ac4dbf52397e0fb226d6afe16eb4c572ac9f76b
 - path: tools/worldgen/README.md
   role: support
   mode: inline
