@@ -1343,3 +1343,11 @@ entries:
       - Three audits (lead skills, seat skills, records) checked every rule source against owner's instructions and accepted decisions. Fixes - Codex findings follow codex_findings_to_backlog everywhere (skills, evals, AGENTS.md, superseded decisions); owner's standing rules moved from auto-memory into decisions; roster, spec-stage seats, timing host, pause handling and stale tasks corrected; ticket_check.py gained checks for the lead's own ticket faults.
     verification:
       - validate_traceability.py and the skill validator passed on the branch; see the pull request for the per-file list.
+  - date: "2026-10-30"
+    task_id: terra_efficiency_header_ab
+    summary: The Terra efficiency-header A/B ended without a result to adopt
+    status: verified
+    changes:
+      - cap-fast-h (with the header) and cap-fast (without) ran tickets 593-866 from 2026-10-28 to 29. Most first-attempt failures traced to the lead's ticket text, not the seat, and the tickets differed in size, so the arms were never comparable. owner ended the experiment on 2026-10-30.
+    verification:
+      - Evidence as recorded in the task before it was closed.

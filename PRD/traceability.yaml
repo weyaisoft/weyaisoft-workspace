@@ -7522,7 +7522,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 0407aef1b7409f8c381d8b2dae38cf76a3a24ba9c726d2c102e2981f8efb2cd6
+  reviewed_sha256: 9d56f5bb868a9269db1b6cb9d02a5286ae63a52ac8b122af1ca96d8bc899b763
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -10735,7 +10735,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 549be8b989c4b30bda2ecf0afa60d3be712a618051bd38426b402d63b5e3e699
+  reviewed_sha256: e5cc6ae36c4cdbdc5e6f10cae3fec62c4e98664bdd601ee4e8eaf7af0610804f
 - path: app/README.md
   role: support
   mode: inline
@@ -69716,7 +69716,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6e63e32d811da21b98f6b8013ee52f7ba9028feb88b97beab234b0d45f5b1811
+  reviewed_sha256: 00ea3a82dbf60fc9368cebe2594c1684b5b06d817a437e346c1c235541aa4f76
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -77990,7 +77990,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7ec62bea4d44702a40c9130778d1e9479fd2448650d09d4a63c30fab400dc82c
+  reviewed_sha256: c9a2d8c0d25da96ed904d9a04f2662c92de2b6335e670bbaf3e678a7a0c9a19e
 - path: fork/.cargo/config.toml
   role: implementation
   mode: inline
@@ -80809,7 +80809,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c4410664c33296037b6e59d728a3cea53b384e5bd0863540726ffb6d3afd00c4
+  reviewed_sha256: 7e3fd6db2a548a23a6ea805b1ba4219f6c693611ad23a1f6b9480e5256c228d1
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -84984,7 +84984,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
       image is.
-  reviewed_sha256: ca9badd1db0fb0d35e43a2bf6ed003cfffcc7aa40c9e1720c8c4ee78e79f5d53
+  reviewed_sha256: 7f00ed012366b3233927922026e0b6efa7cc3ffce79b38f953d7d7541d4ea5e3
 - path: scripts/tests/test_failure_log.py
   role: test
   mode: inline
@@ -85438,7 +85438,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Implements the lead's draft ticket check.
-  reviewed_sha256: 28e9ca681ebbbbda643eb070fd3c214b5bf6e701ee5beae0e802ba968942d37d
+  reviewed_sha256: 78d9775a1fb4e4d9b0a028e2a8ca40db4442570cca68bfe8bc1d75b4031b3014
 - path: scripts/tests/test_ticket_check.py
   role: test
   mode: inline
@@ -85465,7 +85465,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1070 - the test artifact for the lead's checker sits under the lead skill's test
       item.
-  reviewed_sha256: b6c7e31dc43df947ae87d943516fa79f145ef4fdadb8a6b5fc9246ae5eee3461
+  reviewed_sha256: c39b02ad329e35ba43aed51ed57cfc544490d8f896dc3d8107e650c60dbf5537
 - path: scripts/tests/test_trace_review_notes.py
   role: test
   mode: inline

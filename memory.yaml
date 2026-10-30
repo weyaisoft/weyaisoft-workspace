@@ -67,24 +67,24 @@ interchat:
     - name: cap-fast
       role: developer
       model: gpt-6.1-terra
-      effort: medium
-      fallback: claude-opus-5-5 medium on linux-host
+      effort: high (InterChat workers revision 952, 2026-10-30)
+      fallback: claude-opus-5-5 high on linux-host
       sandbox: worktree
       checks: true
-      note: Fast general dev seat (decision fast_dev_seat), the control arm of task terra_efficiency_header_ab. Settings read from InterChat workers settings on 2026-10-30.
+      note: Fast general dev seat (decision fast_dev_seat; effort per experiments_ended_2026_10_30). Settings read from InterChat workers settings on 2026-10-30.
     - name: cap-fast-h
       role: developer
       model: gpt-6.1-terra
-      effort: medium
-      fallback: claude-opus-5-5 medium on linux-host
+      effort: high (InterChat workers revision 952, 2026-10-30)
+      fallback: claude-opus-5-5 high on linux-host
       sandbox: worktree
       checks: true
-      note: Same as cap-fast with the efficiency header in its brief (task terra_efficiency_header_ab).
+      note: Same as cap-fast; its brief still carries the efficiency header from the ended A/B.
   live_state: Checked from workers status on 2026-10-30 - cap-dev and cap-review on GPT-6.1 Sol, cap-dev-2 and cap-qa on Claude Opus 5.5, cap-fast and cap-fast-h on GPT-6.1 Terra. Codex goes through CLIProxyAPI (~/.codex/config.toml, provider cliproxyapi at 127.0.0.1:8317). Answer seat state from live status, not from this line.
   claude_seats: Claude seats run hosted on linux-host with a sandboxed shell and run their own checks (cap-dev-2 since workers revision 203; cap-qa likewise).
   merge_suite: D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f (runs in the main checkout on ticket merge; needs that venv, see PRD/README.md).
   seat_network: Since 2026-10-30 01:00 GMT, at owner's request, seats have network access (InterChat Lobby 6282, 6288) - Codex seats in implement and check turns, Claude seats WebFetch and WebSearch, hosted sandboxes allow every domain. Seats can fetch pinned dependencies themselves. Host access (Fork servers, linux-host bookings, live probes) stays the lead's. InterChat ticket 2078 adds a logged broker for pinned packages and read-only PR status.
-  ticket_pause: owner paused new tickets on 2026-10-30 at 05:49 GMT, until further notice. Tickets already open keep going; nothing new is opened while this stands. Record here when he lifts it.
+  ticket_pause: owner paused new tickets on 2026-10-30 at 05:49 GMT, until further notice. Tickets already open keep going; nothing new is opened while this stands. Record here when he lifts it. The Codex filer still offers filed tickets to seats on an active board (1222, 1229, 1255); park github-review (`chat.py board park github-review`) once 1255 is done, and activate it when the pause lifts (InterChat, Lobby 6629).
   gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-27, booking released at 02:49 GMT). Nothing else books a card.
 context:
   - id: method_source
@@ -149,23 +149,13 @@ active_tasks:
     evidence:
       - 2026-10-29 21:50 - tickets.spec_stage switched on for project capsuleer (rules revision 818), as InterChat offered in Lobby 6190. Ticket 1051 was opened before it and doesn't count.
     blockers: []
-  - id: terra_efficiency_header_ab
-    outcome: Find out whether the efficiency header in a Terra seat's brief (cap-fast-h) beats the same seat without it (cap-fast) on small, tightly specified tickets.
-    status: in_progress
-    acceptance_check: About six tickets per seat, compared on first-round review passes, output tokens and time; keep the header only if it wins (decision ab_one_pair_first).
-    evidence:
-      - 2026-10-28 - cap-fast-h went live with the header in its charter; cap-fast is the control.
-      - cap-fast-h ran tickets 628 and 684; cap-fast ran 593, 630, 636 and 693. Ticket 684's first attempt failed with no change because the lead opened it before 643 merged, not because of the seat.
-      - 2026-10-29 - cap-fast-h - ticket 723 passed review and QA in round 1; ticket 740's first attempt and ticket 793's first attempt both failed through the lead's ticket text (a check-only turn that changed no files, and a wrong reverse-Tab rule), not the seat. cap-fast - ticket 725 failed review once (line endings) and passed round 2; ticket 749 failed review on real release-check holes and was moved to a Sol or Opus developer after round 3.
-      - 2026-10-29 afternoon - cap-fast - ticket 809's first attempt failed through the lead's too-narrow scope, then passed review and QA in round 1; ticket 850 (reduced motion) passed review, QA and sign-off in round 1. cap-fast-h - ticket 836 passed review and QA in round 1, and its round 2 was a merge of main; ticket 866's first attempt failed because the lead's ticket wrongly said a tool kept adding the repeats, then it passed review and QA in round 1.
-      - Not yet comparable - tickets differ in size, and the two seats' threads carry different context.
-    blockers: []
   - id: roadshow_codex_credits_fallback
     outcome: The roadshow-progress GPT launcher (codex/codex_agent.py, source E:/Projects/Tycoon, version 0.9.12) starts Codex roles when the plan window is used up but credits remain, instead of falling back to Claude.
     status: open
     acceptance_check: With the plan window used up and credits available, codex_agent.py limits reports Codex usable and start runs a Codex role.
     evidence:
       - 2026-10-30 09:30 GMT - limits reported "100% used, allowed False, limit reached rate_limit_reached" and refused Codex roles, while owner has about 35k of credits and the InterChat Sol seats were running. agents_config.py codex_out() reads only the plan window (allowed, reached, usedPercent) and ignores credits.
+      - 2026-10-30 - second gap in the same mod - starterConfig() (hooks/agentsConfig.ts:403) writes no limits block, so a new agents.json has no agents-at-once number until someone presses it; the panel shows the built-in 3. owner expects the starter to write it with the other settings. Capsuleer's agents.json had never held one (git log -S maxRunning is empty); the lead added limits (maxRunning 3, stallMinutes 45, watchMinutes 12) on 2026-10-30.
     blockers:
       - The mod's source is E:/Projects/Tycoon, outside this repository; the fix belongs there.
   - id: interchat_pane_ui_2345

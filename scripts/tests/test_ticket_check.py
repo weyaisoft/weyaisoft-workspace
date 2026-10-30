@@ -56,8 +56,9 @@ def no_git(*_args):
 class FakeGit:
     """Answers the checker's git calls from fixed data: merged ticket numbers and unmerged seat branches' files."""
 
-    def __init__(self, merged=(), branches=None, offline=False):
+    def __init__(self, merged=(), branches=None, offline=False, no_main=False):
         self.merged, self.branches, self.offline, self.calls = set(merged), branches or {}, offline, []
+        self.no_main = no_main
 
     def __call__(self, *args):
         self.calls.append(args)
@@ -65,6 +66,10 @@ class FakeGit:
             if self.offline:
                 raise ValueError("git fetch origin failed: could not resolve host")
             return ""
+        if args[0] == "rev-parse":
+            if self.no_main:
+                raise ValueError("git rev-parse --verify --quiet origin/main failed: ")
+            return "b50610f\n"
         if args[0] == "log":
             grep = args[args.index("--grep") + 1]
             return "b50610f\n" if any(grep == f"/ticket-{n}$" for n in self.merged) else ""
@@ -322,6 +327,12 @@ class DependsTests(unittest.TestCase):
         findings = checker().check(draft(extra="Builds on: ticket 1211\n"), impact=no_links, git=FakeGit(offline=True))
         self.assertTrue(any("fetch" in m for m in found(findings, "note")), findings)
         self.assertEqual(found(findings, "depends"), ["ticket 1211 isn't merged on origin/main"])
+
+    def test_a_checkout_without_origin_main_skips_the_git_checks_with_a_note(self):
+        # A test's linked worktree or a scratch clone has no origin/main; the checker must not crash there.
+        findings = checker().check(draft(extra="Builds on: ticket 1211\n"), impact=no_links, git=FakeGit(no_main=True))
+        self.assertTrue(any("no origin/main" in m for m in found(findings, "note")), findings)
+        self.assertEqual(found(findings, "depends") + found(findings, "overlap"), [])
 
     def test_the_real_merge_subject_matches_and_a_prefix_does_not(self):
         # Merge subjects read "Merge pull request #191 from weyaisoft/seat/cap-dev/ticket-1156" (b50610f on main).

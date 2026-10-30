@@ -132,6 +132,12 @@ def check_branches(text, builds_on, paths, git):
         git("fetch", "origin")
     except ValueError as exc:
         findings.append({"kind": "note", "message": f"git fetch origin failed, so origin is as last fetched ({exc})"})
+    try:
+        git("rev-parse", "--verify", "--quiet", "origin/main")
+    except ValueError:
+        # A checkout with no origin/main (a scratch clone, a test's linked worktree) can't answer either question.
+        findings.append({"kind": "note", "message": "no origin/main here, so the depends and overlap checks were skipped"})
+        return findings
     # Merge subjects end ".../ticket-N"; "#N" would also match pull request numbers.
     for number in sorted(set(re.findall(r"(?<![\w-])(\d+)\b", builds_on)), key=int):
         if not git("log", "origin/main", "--merges", "-E", "--grep", f"/ticket-{number}$", "--format=%h").strip():

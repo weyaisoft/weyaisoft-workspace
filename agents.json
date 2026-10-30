@@ -161,5 +161,10 @@
         ]
       }
     }
+  },
+  "limits": {
+    "maxRunning": 3,
+    "stallMinutes": 45,
+    "watchMinutes": 12
   }
 }

@@ -472,3 +472,12 @@ decisions:
       Follow owner's decisions as written; changing one is his call, raised with the reason and cost.
     consequences:
       - The lead's auto-memory notes for these point here.
+  - id: experiments_ended_2026_10_30
+    date: "2026-10-30"
+    title: The Terra-on-medium and direct-work-through-cap-fast experiments have ended
+    status: accepted
+    context: owner, 2026-10-30 - running the Terra seats on medium "was an experiment. that experiment ended", and routing the lead's direct work through cap-fast was "another experiment". Supersedes the medium effort in fast_dev_seat and its consequence that the lead's direct work runs through InterChat.
+    decision: cap-fast and cap-fast-h run at high effort with an Opus 5.5 high fallback, like every seat (team_balance). Work owner asks the lead for directly, the lead does in its own session (with agents.json sub-agents as needed), not as a ticket.
+    consequences:
+      - Task terra_efficiency_header_ab is closed with no result to adopt; cap-fast-h's header stays only until InterChat aligns the briefs.
+      - Applied by InterChat in workers settings revision 952 (Lobby 6629).

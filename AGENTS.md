@@ -96,7 +96,7 @@
 
 ## Delegation
 
-- Use up to three subagents when independent subtasks justify the coordination cost. Keep one owner for each file or shared resource, define acceptance checks, and review their results before integrating them.
+- Use subagents when independent subtasks justify the coordination cost, always within the cap: InterChat work by the team's seats, and agents-info sub-agents by the number set in agents.json. Keep one owner for each file or shared resource, define acceptance checks, and review their results before integrating them.
 - Tell each subagent not to spawn further agents. Stay within the tool's actual concurrency and resource limits.
 - Run subagents by role from `agents.json` through the roadshow-progress mod (its `sub-agents` skill has the steps). Use only the models and effort ranges that file authorises, starting at the low end of a role's range. Claude roles run as `roadshow-progress:<role>-<effort>` agent types; GPT roles run through the mod's Codex launcher on the ChatGPT login, falling back to the role's Claude type when Codex is out.
 - Give each worktree agent a brief with `allow` paths and a checkable `done` line. Agents do not edit the tracking records, push or run the slow suites; the main session reviews, merges and records their results. Do not create separate user-visible chats for internal subtasks.
