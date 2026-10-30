@@ -5,6 +5,7 @@ The spacetimedb crates come from the Fork repo at commit 3cf2191 (build 94); the
 
 | Crate | Version | Licence | Source |
 |---|---|---|---|
+| adler2 | 2.0.1 | 0BSD OR MIT OR Apache-2.0 | crates.io |
 | anyhow | 1.0.104 | MIT OR Apache-2.0 | crates.io |
 | approx | 0.3.2 | Apache-2.0 | crates.io |
 | arrayvec | 0.7.8 | MIT OR Apache-2.0 | crates.io |
@@ -50,6 +51,7 @@ The spacetimedb crates come from the Fork repo at commit 3cf2191 (build 94); the
 | libc | 0.2.191 | MIT OR Apache-2.0 | crates.io |
 | log | 0.4.34 | MIT OR Apache-2.0 | crates.io |
 | memchr | 2.8.3 | Unlicense OR MIT | crates.io |
+| miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 | crates.io |
 | nohash-hasher | 0.2.0 | Apache-2.0 OR MIT | crates.io |
 | num-traits | 0.2.19 | MIT OR Apache-2.0 | crates.io |
 | ppv-lite86 | 0.2.21 | MIT OR Apache-2.0 | crates.io |
