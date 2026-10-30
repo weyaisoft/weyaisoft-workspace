@@ -455,7 +455,7 @@ fn example_case_7_takes_the_ranges_arm() {
 }
 #[test] fn example_case_14_refuses_wait_without_recordings() { example("scriptchecks.case_14",Some(("typeduse.leaf_script.wait","recorded time"))); }
 #[test] fn example_case_15_refuses_nested_wait_without_recordings() { example("scriptchecks.case_15",Some(("typeduse.leaf_script.wait","recorded time"))); }
-#[test] fn example_review_4_refuses_timer_start() { example("scriptchecks.review_4",Some(("lifetimes.run.timer_start","timer_start step runs in a later stage"))); }
+#[test] fn example_review_4_refuses_wait_without_recordings() { example("scriptchecks.review_4",Some(("lifetimes.run.wait","recorded time"))); }
 
 #[test]
 fn signal_interface_occurrences_compare_as_signals() {
