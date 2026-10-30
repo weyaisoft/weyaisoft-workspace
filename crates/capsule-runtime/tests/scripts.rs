@@ -1123,3 +1123,65 @@ fn a_caught_failure_the_script_finishes_counts_as_success_and_keeps_its_shared_w
     assert_eq!(run.steps, steps(&[START, "alerts.on_alert.bump", "alerts.on_alert.big", "alerts.on_alert.log", "alerts.log.start", "alerts.log.end", "alerts.on_alert.end"]));
     assert_eq!(session.shared("alerts.count"), Some(&count("1")));
 }
+
+// trace: IMP-0011 REQ-0037 TST-0022
+mod chain_integration {
+    use super::*;
+
+    fn nested_program() -> Image {
+        let mut docs = compiler_support::base();
+        let mut outer = probe(&docs,"program","qa.outer",json!({"name":"program","max_effects":0}),None);
+        outer["ports"] = json!([port("out","out",json!({"kind":"bool"}))]);
+        outer["wires"] = json!([wire("qa.outer.call","out","qa.outer","out")]);
+        let mut call = probe(&docs,"use","qa.outer.call",json!({"name":"use","component":"qa.program","revision":1}),None);
+        call["home"] = json!({"capsule":"qa.outer","host":"nodes"});
+        let mut inner = probe(&docs,"program","qa.program",json!({"name":"program","max_effects":0}),None);
+        inner["ports"] = json!([port("out","out",json!({"kind":"bool"}))]);
+        inner["wires"] = json!([wire("qa.program.last","out","qa.program","out")]);
+        let first = probe(&docs,"rule","qa.program.first",json!({"name":"input","value_type":{"kind":"bool"}}),Some("qa.program"));
+        let last = probe(&docs,"rule","qa.program.last",json!({"name":"input","value_type":{"kind":"bool"}}),Some("qa.program"));
+        docs.extend([outer,call,inner,first,last].into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        compiled(&docs)
+    }
+
+    #[test]
+    fn exhaustion_in_the_last_program_call_reaches_its_caller() {
+        let image = nested_program();
+        let inputs = Inputs::new().at(AT).json("qa.program.first","out",json!(true)).json("qa.program.last","out",json!(true));
+        let control = Session::new(&image,"en-GB").evaluate("qa.outer",&inputs).unwrap();
+        assert_eq!(control.failure,None);
+        assert_eq!(control.nodes,3);
+        let inputs = inputs.stored("override","qa.outer","logic.chain_steps",json!(2));
+        let (runs,overflows) = Session::new(&image,"en-GB").evaluate_with_arrivals("qa.outer",&inputs,1,&[]).unwrap();
+        assert!(overflows.is_empty());
+        assert_eq!(runs.len(),1);
+        assert!(matches!(&runs[0].1.failure,Some(Runtime::Error { code,.. }) if code == "chain_budget"),"{:?}",runs[0].1.failure);
+        assert_eq!(runs[0].1.nodes,2);
+    }
+
+    #[test]
+    fn an_independent_program_arrival_keeps_its_own_budget() {
+        let image = nested_program();
+        let inputs = Inputs::new().at(AT).json("qa.program.first","out",json!(true)).json("qa.program.last","out",json!(true));
+        let short = inputs.clone().stored("override","qa.outer","logic.chain_steps",json!(2));
+        let exact = inputs.stored("override","qa.outer","logic.chain_steps",json!(3));
+        let (runs,overflows) = Session::new(&image,"en-GB").evaluate_with_arrivals("qa.outer",&short,1,&[exact]).unwrap();
+        assert!(overflows.is_empty());
+        assert_eq!(runs.iter().map(|(id,_)| *id).collect::<Vec<_>>(),vec![0,1]);
+        assert!(matches!(&runs[0].1.failure,Some(Runtime::Error { code,.. }) if code == "chain_budget"));
+        assert_eq!(runs[0].1.nodes,2);
+        assert_eq!(runs[1].1.failure,None);
+        assert_eq!(runs[1].1.nodes,3);
+    }
+
+    #[test]
+    fn exhaustion_cannot_spend_more_steps_on_catch_or_finally() {
+        let image = error_handling(|_| ());
+        let inputs = branch(true).stored("override",S,"logic.chain_steps",json!(2));
+        let (runs,overflows) = Session::new(&image,"en-GB").run_with_arrivals(S,GO,&inputs,1,&[]).unwrap();
+        assert!(overflows.is_empty());
+        assert_eq!(runs.len(),1);
+        assert_eq!(error_code(&runs[0].1),"chain_budget");
+        assert_eq!(runs[0].1.steps,steps(&[GO,BRANCH]));
+    }
+}

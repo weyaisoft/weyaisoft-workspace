@@ -1,7 +1,10 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 IMP-0011 TST-0022
 //! Recorded arrivals for one capsule. Only the active request executes; waiting requests never enter recursively.
 use crate::{admit, natural, recorded_time, s, Emit, Evaluation, Inputs, Refusal, Resolved, Runtime, ScriptRun, Session};
-use std::collections::VecDeque;
+use std::collections::{BTreeMap, VecDeque};
+
+pub(crate) const CHAIN_BUDGET: &str = "chain_budget";
+pub(crate) const CHAIN_REASON: &str = "the causal chain exhausted its shared step or run-count budget";
 
 /// Completion order and overflow order, each identifying its request. Request 0 is the initial run, host arrivals
 /// are numbered from 1, and matching emitted events follow those host IDs in emission/trigger order.
@@ -11,8 +14,16 @@ pub type QueueBatch<T> = Result<(Vec<(usize, T)>, Vec<(usize, Runtime)>), Refusa
 enum Policy { DropOldest, DropNewest, Refuse }
 struct Request {
     id: usize,
+    chain: usize,
     trigger: String,
     inputs: Inputs,
+}
+struct Chain {
+    max_runs: u64,
+    max_steps: u64,
+    runs: u64,
+    steps: u64,
+    exhausted: bool,
 }
 pub(crate) struct Queue {
     owner: String,
@@ -24,6 +35,8 @@ pub(crate) struct Queue {
     overflows: Vec<(usize, Runtime)>,
     next_id: usize,
     now: Option<i64>,
+    chains: BTreeMap<usize, Chain>,
+    active_chain: usize,
 }
 impl Queue {
     fn offer(&mut self, request: Request) {
@@ -57,7 +70,7 @@ impl Session<'_> {
     pub fn run_with_arrivals(&mut self, script: &str, trigger: &str, inputs: &Inputs,
         after_step: usize, arrivals: &[(&str, Inputs)]) -> QueueBatch<ScriptRun> {
         let arrivals = arrivals.iter().enumerate().map(|(i, (trigger, inputs))|
-            Request { id: i + 1, trigger: (*trigger).into(), inputs: inputs.clone() }).collect();
+            Request { id: i + 1, chain: i + 1, trigger: (*trigger).into(), inputs: inputs.clone() }).collect();
         self.queued(script, true, trigger, inputs, after_step, arrivals,
             |session, trigger, inputs| session.run(script, trigger, inputs))
     }
@@ -67,7 +80,7 @@ impl Session<'_> {
     pub fn evaluate_with_arrivals(&mut self, program: &str, inputs: &Inputs,
         after_node: usize, arrivals: &[Inputs]) -> QueueBatch<Evaluation> {
         let arrivals = arrivals.iter().enumerate().map(|(i, inputs)|
-            Request { id: i + 1, trigger: program.into(), inputs: inputs.clone() }).collect();
+            Request { id: i + 1, chain: i + 1, trigger: program.into(), inputs: inputs.clone() }).collect();
         self.queued(program, false, program, inputs, after_node, arrivals,
             |session, _, inputs| session.evaluate(program, inputs))
     }
@@ -90,11 +103,26 @@ impl Session<'_> {
         Ok((capacity as usize, policy))
     }
 
+    /// A chain takes its limits from its independent root's snapshot. Causal requests inherit both the snapshot
+    /// and these counters; reading a setting again must not reset or relax the shared budget.
+    fn chain_settings(&self, owner: &str, inputs: &Inputs) -> Result<(u64, u64), Refusal> {
+        let limit = |id: &str, max: u64| -> Result<u64, Refusal> {
+            let value = match self.image.setting(owner, id, inputs)? {
+                Resolved::Value { value, .. } => value,
+                Resolved::Off => self.image.settings[id]["default"].clone(),
+            };
+            natural(&value).filter(|n| (1..=max).contains(n))
+                .ok_or_else(|| Refusal::new("R_SETTING", format!("{id} must be a whole number from 1 to {max}")))
+        };
+        Ok((limit("logic.chain_length", 1024)?, limit("logic.chain_steps", 10000000)?))
+    }
+
     // Validate even requests a full queue will drop, before any execution mutates the Session. Existing run-time
     // value admission is used here too; malformed recorded time or trigger payloads cannot hide behind eviction.
     fn queue_validate(&self, owner: &str, script: bool, trigger: &str, inputs: &Inputs) -> Result<(), Refusal> {
         recorded_time(inputs)?;
         self.queue_settings(owner, inputs)?;
+        self.chain_settings(owner, inputs)?;
         if !script { return Ok(()); }
         if !self.image.triggers(owner).contains(&trigger) {
             return Err(Refusal::new("R_TRIGGER", format!("script {owner} declares no trigger {trigger}")));
@@ -127,18 +155,27 @@ impl Session<'_> {
         let (capacity, policy) = self.queue_settings(owner, inputs)?;
         let next_id = arrivals.len() + 1;
         self.queue = Some(Queue { owner: owner.into(), script, capacity, policy, waiting: VecDeque::new(),
-            arrivals: (!arrivals.is_empty()).then_some((after, arrivals)), overflows: vec![], next_id, now: inputs.at });
+            arrivals: (!arrivals.is_empty()).then_some((after, arrivals)), overflows: vec![], next_id, now: inputs.at,
+            chains: BTreeMap::new(), active_chain: 0 });
         let result = (|| {
             let mut completed = vec![];
-            let mut active = Request { id: 0, trigger: trigger.into(), inputs: inputs.clone() };
+            let mut active = Request { id: 0, chain: 0, trigger: trigger.into(), inputs: inputs.clone() };
             loop {
                 let (capacity, policy) = self.queue_settings(owner, &active.inputs)?;
+                let (max_runs, max_steps) = self.chain_settings(owner, &active.inputs)?;
                 let queue = self.queue.as_mut().unwrap();
                 queue.capacity = capacity;
                 queue.policy = policy;
                 queue.now = active.inputs.at;
+                queue.active_chain = active.chain;
+                let chain = queue.chains.entry(active.chain).or_insert(Chain { max_runs, max_steps, runs: 0, steps: 0, exhausted: false });
+                if chain.runs == chain.max_runs { chain.exhausted = true; }
+                else { chain.runs += 1; }
                 completed.push((active.id, execute(self, &active.trigger, &active.inputs)?));
                 let queue = self.queue.as_mut().unwrap();
+                if queue.chains[&active.chain].exhausted {
+                    queue.waiting.retain(|request| request.chain != active.chain);
+                }
                 if queue.arrivals.is_some() {
                     return Err(Refusal::new("R_QUEUE", "the active run ended before the recorded arrival checkpoint"));
                 }
@@ -150,6 +187,22 @@ impl Session<'_> {
         })();
         let queue = self.queue.take().unwrap();
         result.map(|completed| (completed, queue.overflows))
+    }
+
+    /// Admit one executed script step or program node, including those in synchronous callees. Waiting requests
+    /// and value rules evaluated between flow steps do not consume steps. Exactly meeting a limit is allowed.
+    pub(crate) fn chain_step(&mut self) -> bool {
+        let Some(queue) = self.queue.as_mut() else { return true; };
+        let chain = queue.chains.get_mut(&queue.active_chain).expect("the active request has a chain");
+        if chain.exhausted || chain.steps == chain.max_steps {
+            chain.exhausted = true;
+            return false;
+        }
+        chain.steps += 1;
+        true
+    }
+    pub(crate) fn chain_exhausted(&self) -> bool {
+        self.queue.as_ref().is_some_and(|q| q.chains[&q.active_chain].exhausted)
     }
 
     pub(crate) fn queue_time(&mut self, script: bool, inputs: &Inputs, index: usize) {
@@ -165,18 +218,36 @@ impl Session<'_> {
         }
     }
     pub(crate) fn queue_emits(&mut self, inputs: &Inputs, emits: &Option<Emit>) {
+        if let Some(emit) = emits { self.queue_event(inputs, &emit.event, &emit.payload, None); }
+    }
+
+    /// Shared writes become engine events only after the whole script run succeeds and commits. Keys arrive in
+    /// BTreeMap order, keeping simultaneous notifications deterministic. Local writes do not escape their frame.
+    pub(crate) fn queue_writes(&mut self, inputs: &Inputs, writes: &[String]) {
+        for capsule in writes {
+            let payload = BTreeMap::from([
+                ("capsule".into(), Runtime::Known(crate::Value::Ref(capsule.clone()))),
+                ("field".into(), Runtime::Known(crate::Value::Text("value".into()))),
+            ]);
+            self.queue_event(inputs, "state.changed", &payload, Some(capsule));
+        }
+    }
+
+    fn queue_event(&mut self, inputs: &Inputs, event: &str, payload: &BTreeMap<String, Runtime>, variable: Option<&str>) {
         let Some(queue) = self.queue.as_mut().filter(|q| q.script) else { return; };
-        if let Some(emit) = emits {
+        if !queue.chains[&queue.active_chain].exhausted {
             for trigger in self.image.triggers(&queue.owner) {
                 let op = &self.image.capsules[trigger].op;
-                if op["on"] != "event" || s(&op["ref"]) != emit.event { continue; }
+                let listens = (op["on"] == "event" && s(&op["ref"]) == event)
+                    || (op["on"] == "change" && op["source"] == "variable" && variable == op["ref"].as_str());
+                if !listens { continue; }
                 let mut next = inputs.clone();
                 next.at = queue.now;
                 next.clock.clear();
-                for (port, value) in &emit.payload {
+                for (port, value) in payload {
                     next = next.value(trigger, port, value.clone());
                 }
-                let request = Request { id: queue.next_id, trigger: trigger.into(), inputs: next };
+                let request = Request { id: queue.next_id, chain: queue.active_chain, trigger: trigger.into(), inputs: next };
                 queue.next_id += 1;
                 queue.offer(request);
             }

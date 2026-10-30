@@ -177,7 +177,9 @@ impl Session<'_> {
         };
         // Shared variables change only when the run ends without an error.
         if failure.is_none() {
+            let changed: Vec<String> = writes.shared.keys().cloned().collect();
             self.shared.extend(writes.shared);
+            self.queue_writes(inputs, &changed);
         }
         Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure })
     }
@@ -186,6 +188,7 @@ impl Session<'_> {
     /// worked out yet are, so each is worked out once per run of the frame, as a program evaluates each node once.
     fn frame(&mut self, f: &mut Frame, start: &str, w: &mut Walk) -> Result<(), Stop> {
         let outcome = match self.flow(f, start, w) { Err(Stop::Return) => Ok(()), other => other };
+        if self.chain_exhausted() { return outcome; }
         let cleanup = self.image.scripts[&f.script].finally.clone();
         if let Some(entry) = cleanup.filter(|entry| !f.entered.contains(entry)) {
             let outputs = f.outputs.clone();
@@ -222,6 +225,7 @@ impl Session<'_> {
             let edge = match taken {
                 Ok(exit) => image.scripts[&f.script].edges.iter().find(|(a, e, _, _)| *a == step && e == exit),
                 Err(Stop::Fail(code, reason)) => {
+                    if self.chain_exhausted() { return Err(Stop::Fail(code, reason)); }
                     if image.scripts[&f.script].finally.as_ref().is_some_and(|entry| f.entered.contains(entry)) {
                         return Err(Stop::Fail(code, reason));
                     }
@@ -250,6 +254,7 @@ impl Session<'_> {
             }
         }
         self.queue_time(true, w.inputs, w.taken.len());
+        if !self.chain_step() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
         w.taken.push(id.to_string());
         f.entered.insert(id.to_string());
         let op = &image.capsules[id].op;
