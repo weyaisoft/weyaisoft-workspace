@@ -48,6 +48,229 @@ fn steps(names: &[&str]) -> Vec<String> {
 const ON_ALERT: &str = "alerts.on_alert";
 const START: &str = "alerts.on_alert.start";
 
+/// Ticket 1148 acceptance contract. All arrivals enter after the specified executed step/node of request 0,
+/// while it is still running; array position + 1 identifies each arriving request. Completion records are in
+/// execution order. Overflow records identify the dropped/refused request and carry queue_full naming its trigger.
+/// Each request supplies its own execution clock and stored setting layers. These are arrivals, not causal events.
+mod queue_acceptance {
+    use super::*;
+    use capsule_runtime::{Evaluation, Refusal, Resolved, ScriptRun};
+
+    type ScriptBatch = Result<(Vec<(usize, ScriptRun)>, Vec<(usize, Runtime)>), Refusal>;
+    type ProgramBatch = Result<(Vec<(usize, Evaluation)>, Vec<(usize, Runtime)>), Refusal>;
+
+    // Red-spec bridge only: main has no arrival API. An inherent Session method takes precedence over these
+    // methods once implemented. There is no queue implementation or expected-result construction in this bridge.
+    // Keeping the bridge lets each case compile and fail independently instead of one missing-method compiler error.
+    trait MissingQueueApi {
+        fn run_with_arrivals(&mut self, _script: &str, _trigger: &str, _inputs: &Inputs,
+            _after_step: usize, _arrivals: &[(&str, Inputs)]) -> ScriptBatch {
+            panic!("ticket 1148: Session::run_with_arrivals queue API is missing")
+        }
+        fn evaluate_with_arrivals(&mut self, _program: &str, _inputs: &Inputs,
+            _after_node: usize, _arrivals: &[Inputs]) -> ProgramBatch {
+            panic!("ticket 1148: Session::evaluate_with_arrivals queue API is missing")
+        }
+    }
+    impl MissingQueueApi for Session<'_> {}
+
+    fn script_input(policy: &str, capacity: usize, request: usize) -> Inputs {
+        let person = ["active", "first", "second", "arriving"][request];
+        alert(&[person]).at(AT + request as i64 * 2000)
+            .json("alerts.count", "value", json!("10"))
+            .stored("override", ON_ALERT, "logic.queue_policy", json!(policy))
+            .stored("override", ON_ALERT, "logic.queue_length", json!(capacity))
+    }
+    fn assert_settings(capsule: &str, inputs: &Inputs, policy: &str, capacity: usize) {
+        for (setting, expected) in [("logic.queue_policy", json!(policy)), ("logic.queue_length", json!(capacity))] {
+            match image().setting(capsule, setting, inputs).unwrap() {
+                Resolved::Value { value, .. } => assert_eq!(value, expected),
+                other => panic!("queue fixture did not resolve {setting}: {other:?}"),
+            }
+        }
+    }
+    fn assert_overflows(actual: &[(usize, Runtime)], expected: &[usize], trigger: &str) {
+        assert_eq!(actual.iter().map(|(request, _)| *request).collect::<Vec<_>>(), expected);
+        for (_, failure) in actual {
+            match failure {
+                Runtime::Error { code, reason } => {
+                    assert_eq!(code, "queue_full");
+                    assert!(reason.contains(trigger), "overflow must name {trigger}: {reason}");
+                }
+                other => panic!("queue overflow must be a coded error: {other:?}"),
+            }
+        }
+    }
+    fn script_case(policy: &str, capacity: usize, survivors: &[usize], dropped: &[usize]) {
+        let inputs: Vec<_> = (0..4).map(|request| script_input(policy, capacity, request)).collect();
+        assert_settings(ON_ALERT, &inputs[0], policy, capacity);
+        let mut control = Session::new(image(), "en-GB");
+        let expected: Vec<_> = survivors.iter().map(|&request|
+            (request, control.run(ON_ALERT, START, &inputs[request]).unwrap())).collect();
+        assert!(expected.iter().all(|(_, run)| run.failure.is_none() && !run.effects.is_empty()));
+        let arrivals: Vec<_> = inputs[1..].iter().cloned().map(|input| (START, input)).collect();
+        let mut session = Session::new(image(), "en-GB");
+        // After bump: the active run has a pending shared write, but has not reached its branch/effects/end.
+        let (runs, overflows) = session.run_with_arrivals(ON_ALERT, START, &inputs[0], 2, &arrivals).unwrap();
+        assert_eq!(runs, expected, "queued inputs, side effects and shared writes must match serial execution");
+        assert_eq!(session.shared("alerts.count"), control.shared("alerts.count"));
+        assert_overflows(&overflows, dropped, START);
+    }
+
+    /// Done 1/4: capacity counts waiting requests, not request 0. All three waiting requests fit and run FIFO.
+    /// Expected on main: missing run_with_arrivals API, before any queue assertions can pass.
+    #[test]
+    fn waiting_triggers_run_after_the_active_run_in_arrival_order() {
+        script_case("refuse", 3, &[0, 1, 2, 3], &[]);
+    }
+    /// Done 2/4: full [1,2] evicts 1, admits 3, preserves the active run and reports 1 with queue_full.
+    #[test]
+    fn full_drop_oldest_evicts_the_oldest_waiting_trigger() {
+        script_case("drop_oldest", 2, &[0, 2, 3], &[1]);
+    }
+    /// Done 2/4: full [1,2] evicts 2, not incoming 3; surviving queue is [1,3], with queue_full for 2.
+    #[test]
+    fn full_drop_newest_evicts_the_newest_waiting_trigger_not_the_arrival() {
+        script_case("drop_newest", 2, &[0, 1, 3], &[2]);
+    }
+    /// Done 2/4: full [1,2] refuses incoming 3 and leaves the waiting queue and active run unchanged.
+    #[test]
+    fn full_refuse_preserves_waiters_and_refuses_the_arrival() {
+        script_case("refuse", 2, &[0, 1, 2], &[3]);
+    }
+    /// Done 2/4: no waiting trigger can be evicted at zero capacity; drop the arrival and report it.
+    #[test]
+    fn zero_capacity_drop_oldest_drops_each_arrival() {
+        script_case("drop_oldest", 0, &[0], &[1, 2, 3]);
+    }
+    #[test]
+    fn zero_capacity_drop_newest_drops_each_arrival() {
+        script_case("drop_newest", 0, &[0], &[1, 2, 3]);
+    }
+    #[test]
+    fn zero_capacity_refuse_refuses_each_arrival() {
+        script_case("refuse", 0, &[0], &[1, 2, 3]);
+    }
+
+    fn named_overflow_case(policy: &str, survivors: &[usize], dropped: usize) {
+        let script = "alerts.log";
+        let triggers = ["alerts.log.start", "alerts.log.first", "alerts.log.second", "alerts.log.arriving"];
+        let image = changed(|json| {
+            let original = json["capsules"][triggers[0]].clone();
+            let entry = json["scripts"][script]["steps"].as_array().unwrap().iter()
+                .find(|step| step["capsule"] == triggers[0]).unwrap().clone();
+            let edge = json["scripts"][script]["edges"].as_array().unwrap().iter()
+                .find(|edge| edge["from"]["capsule"] == triggers[0]).unwrap().clone();
+            for trigger in &triggers[1..] {
+                let mut capsule = original.clone(); capsule["declaration"]["id"] = json!(trigger);
+                json["capsules"][*trigger] = capsule;
+                let mut step = entry.clone(); step["capsule"] = json!(trigger);
+                json["scripts"][script]["steps"].as_array_mut().unwrap().push(step);
+                let mut arrival_edge = edge.clone(); arrival_edge["from"]["capsule"] = json!(trigger);
+                json["scripts"][script]["edges"].as_array_mut().unwrap().push(arrival_edge);
+            }
+        });
+        let inputs: Vec<_> = (0..4).map(|request| Inputs::new().at(AT + request as i64 * 2000)
+            .stored("override", script, "logic.queue_policy", json!(policy))
+            .stored("override", script, "logic.queue_length", json!(2))).collect();
+        let mut control = Session::new(&image, "en-GB");
+        let expected: Vec<_> = survivors.iter().map(|&request|
+            (request, control.run(script, triggers[request], &inputs[request]).unwrap())).collect();
+        assert!(expected.iter().all(|(_, run)| run.failure.is_none()));
+        let arrivals: Vec<_> = (1..4).map(|request| (triggers[request], inputs[request].clone())).collect();
+        let (runs, overflows) = Session::new(&image, "en-GB")
+            .run_with_arrivals(script, triggers[0], &inputs[0], 1, &arrivals).unwrap();
+        assert_eq!(runs, expected);
+        assert_overflows(&overflows, &[dropped], triggers[dropped]);
+    }
+    /// The request index and error reason must identify the actual evicted/refused trigger, not a generic trigger.
+    #[test]
+    fn drop_oldest_overflow_names_the_evicted_trigger() {
+        named_overflow_case("drop_oldest", &[0, 2, 3], 1);
+    }
+    #[test]
+    fn drop_newest_overflow_names_the_evicted_trigger() {
+        named_overflow_case("drop_newest", &[0, 1, 3], 2);
+    }
+    #[test]
+    fn refuse_overflow_names_the_refused_arrival() {
+        named_overflow_case("refuse", &[0, 1, 2], 3);
+    }
+
+    /// Done 3/4: queued request 1 overruns its own recorded clock; request 2 still runs, with no failed shared write.
+    /// Replaying the same recorded inputs must reproduce every step, value, effect and coded failure in order.
+    #[test]
+    fn queued_runs_replay_their_recorded_clocks_and_continue_after_a_failure() {
+        let initial = script_input("refuse", 2, 0);
+        let at = AT + 2000;
+        let timed = script_input("refuse", 2, 1).clock([at, at + 400, at + 1001]);
+        let following = script_input("refuse", 2, 2);
+        let arrivals = vec![(START, timed.clone()), (START, following.clone())];
+        let mut control = Session::new(image(), "en-GB");
+        let expected = vec![(0, control.run(ON_ALERT, START, &initial).unwrap()),
+            (1, control.run(ON_ALERT, START, &timed).unwrap()),
+            (2, control.run(ON_ALERT, START, &following).unwrap())];
+        assert_eq!(error_code(&expected[1].1), "time_budget");
+        assert!(expected[2].1.failure.is_none());
+        let replay = || {
+            let mut session = Session::new(image(), "en-GB");
+            let result = session.run_with_arrivals(ON_ALERT, START, &initial, 2, &arrivals).unwrap();
+            assert_eq!(session.shared("alerts.count"), control.shared("alerts.count"));
+            result
+        };
+        let first = replay();
+        assert_eq!(first.0, expected);
+        assert_overflows(&first.1, &[], START);
+        assert_eq!(first, replay());
+    }
+
+    fn program_case(policy: &str, capacity: usize, survivors: &[usize], dropped: &[usize]) {
+        let program = "climate.guard";
+        let inputs: Vec<_> = (0..4).map(|request| Inputs::new().at(AT + request as i64 * 2000)
+            .json("climate.guard.pick", "when", json!(true))
+            .json("climate.guard.check", "a", json!((request * 20 + 10).to_string()))
+            .stored("override", program, "logic.queue_policy", json!(policy))
+            .stored("override", program, "logic.queue_length", json!(capacity))).collect();
+        assert_settings(program, &inputs[0], policy, capacity);
+        let mut control = Session::new(image(), "en-GB");
+        let expected: Vec<_> = survivors.iter().map(|&request|
+            (request, control.evaluate(program, &inputs[request]).unwrap())).collect();
+        assert!(expected.iter().all(|(_, run)| run.nodes > 1 && run.failure.is_none()));
+        let replay = || Session::new(image(), "en-GB")
+            .evaluate_with_arrivals(program, &inputs[0], 1, &inputs[1..]).unwrap();
+        let first = replay();
+        assert_eq!(first.0, expected, "programs must obey their own resolved queue settings too");
+        assert_overflows(&first.1, dropped, program);
+        assert_eq!(first, replay());
+    }
+    /// Done 1-4: program arrival after node 1, full queue, resolved policy, preserved inputs and deterministic replay.
+    /// Expected on main for all program cases: missing evaluate_with_arrivals queue API.
+    #[test]
+    fn program_queue_drop_oldest_keeps_the_surviving_fifo_order() {
+        program_case("drop_oldest", 2, &[0, 2, 3], &[1]);
+    }
+    #[test]
+    fn program_queue_drop_newest_replaces_the_last_waiter() {
+        program_case("drop_newest", 2, &[0, 1, 3], &[2]);
+    }
+    #[test]
+    fn program_queue_refuse_preserves_waiters() {
+        program_case("refuse", 2, &[0, 1, 2], &[3]);
+    }
+    #[test]
+    fn program_zero_capacity_drop_oldest_drops_each_arrival() {
+        program_case("drop_oldest", 0, &[0], &[1, 2, 3]);
+    }
+    #[test]
+    fn program_zero_capacity_drop_newest_drops_each_arrival() {
+        program_case("drop_newest", 0, &[0], &[1, 2, 3]);
+    }
+    #[test]
+    fn program_zero_capacity_refuse_refuses_each_arrival() {
+        program_case("refuse", 0, &[0], &[1, 2, 3]);
+    }
+}
+
 fn inherited_script(limit: u64, own: Option<u64>) -> Vec<u8> {
     let mut docs = compiler_support::corpus();
     let core = &docs.iter().find(|(_, d)| d["schema"] == "capsuleer/core@1").unwrap().1;

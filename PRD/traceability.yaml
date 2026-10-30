@@ -72587,7 +72587,9 @@ files:
     a call, a shared variable across runs, effects in order, max_effects, step and time budgets and refused
     triggers. Round 2 covers repeated increments, variable bindings, transitive wires, branch changes,
     local resets and shared writes by called scripts. Round 4 adds emitted each-call, failure rollback,
-    preserved program error-port API and accepted stateful feedback regressions.
+    preserved program error-port API and accepted stateful feedback regressions. Ticket 1148 adds red
+    queue acceptance cases for clarified eviction identities, all zero-capacity policies, FIFO script/program
+    execution, resolved settings, recorded-clock replay and draining after a failed queued run.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72762,7 +72764,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: d51953e5e738a2e99dafcfd34c8826045e4408b826c6be97e8adbf1c9dbf4f01
+  reviewed_sha256: 74284b196b64e6632077604507ab3574d125da4823d909361a595285e23c03da
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
