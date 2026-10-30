@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0002
-revision: 27
+revision: 29
 document: product_requirements
 status: draft
 title: Product requirements
@@ -1723,7 +1723,7 @@ items:
     summary: Record the encrypted secret store for the connectors release; owner approved it on 2026-10-27.
   evidence: []
 - id: REQ-0053
-  revision: 2
+  revision: 4
   kind: infrastructure_requirement
   title: Show source-backed planning and delivery progress
   description: Provide a read-only HTML page covering all PRD files, root tracking records, project context,
@@ -1732,7 +1732,12 @@ items:
     documents. Automatically refresh source edits while preserving the current view. Keep accepted, implemented,
     verified and retired statuses distinct; never invent an overall completion percentage or claim tests
     ran. Report unavailable or malformed sources and disconnected refreshes. Work with keyboard navigation
-    and at 320 px without page overflow. Do not modify source records or expose arbitrary files.
+    and at 320 px without page overflow. Do not modify source records or expose arbitrary files. Offer
+    persistent light and dark themes, initially following the system preference, across every view and
+    the document reader. Show live delivery and acceptance-test status charts plus verified changelog
+    entries by their recorded date. Charts have exact values on hover and keyboard focus, data tables
+    and links to the matching records. Exclude retired items from current-status charts, report undated
+    entries separately and unavailable sources as unknown; never reconstruct historical completion states.
   status: verified
   origin_ids:
   - BRN-0042
@@ -1748,6 +1753,12 @@ items:
   - revision: 2
     summary: Verify the source-backed dashboard with HTTP/source tests and real-browser checks; record
       the Windows native-symlink test limitation.
+  - revision: 3
+    summary: Extend the dashboard at the user's request with persistent dark mode and source-backed live
+      charts; retain the earlier dashboard evidence.
+  - revision: 4
+    summary: Verify dark and light themes, persisted preference, chart fidelity, live updates, keyboard
+      interaction and narrow layouts in the browser.
   evidence:
   - path: scripts/tests/test_docs_dashboard.py
     check: python -m unittest scripts.tests.test_docs_dashboard -f (passed; native symlink creation unavailable
@@ -1756,4 +1767,8 @@ items:
   - path: docs/dashboard/dashboard.browser.test.mjs
     check: node docs/dashboard/dashboard.browser.test.mjs (82 browser assertions passed on fixtures and
       real records, desktop through 320 px)
+    result: pass
+  - path: docs/dashboard/dashboard.browser.test.mjs
+    check: node docs/dashboard/dashboard.browser.test.mjs (passed, including dark mode and live-chart
+      acceptance checks)
     result: pass

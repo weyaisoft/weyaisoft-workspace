@@ -17,7 +17,9 @@
 //!
 //! Stage two, [`Session::run`]: a script runs from one of its triggers, step by step along its flow (src/script.rs).
 //! A boolean branch takes then only on a known true; a loop makes at most max_iterations passes; set writes a
-//! variable; a use of a script calls it through its call trigger; return gives the outputs. Uses expand `each`
+//! variable; a use of a script calls it through its call trigger; return gives the outputs. timer_start and
+//! timer_cancel work out their timer rule there and then with a signal on its start or stop input; the timer never
+//! rereads a timer_start's started from an earlier run, and readers of its due see that evaluation. Uses expand `each`
 //! over aligned input lists, collecting list outputs. An uncaught program or script call
 //! failure ends the script; program evaluation keeps its value/error-port interface. Stateful wired inputs read
 //! previous values, with the snapshot updated when that script frame ends, as in program evaluation.
