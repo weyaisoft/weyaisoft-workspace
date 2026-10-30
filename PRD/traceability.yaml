@@ -75322,7 +75322,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: null
+  reviewed_sha256: 00399dda8e9bdd26a057fec8a24d125eb290c76b95dbd85708fcb3cbca63f098
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -76943,7 +76943,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: null
+  reviewed_sha256: 55003b88cee402af9e614d7822aea09100ce5affa53572a58c8a0e45852c07df
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -77613,7 +77613,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
       output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
-  reviewed_sha256: null
+  reviewed_sha256: d6b53f351ebd05e96b5ccf88a79d70371cf7431c09a331f09f831f40cb4d630a
 - path: crates/capsule-runtime/tests/timer_steps.rs
   role: test
   mode: inline
