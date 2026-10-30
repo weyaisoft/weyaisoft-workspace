@@ -4,13 +4,13 @@
 
 Usage:
   python scripts/git_hooks.py pre-commit      refuse a commit whose staged lines or file names look like a secret
-  python scripts/git_hooks.py pre-push        validate the records and run the regression tests (stdin: Git's refs)
+  python scripts/git_hooks.py pre-push        validate the records and the failure log (stdin: Git's refs)
 
 pre-commit checks only what is being added, so it is fast and every commit takes it, seats' included. A line that
 holds a deliberate example can carry `pragma: allowlist secret`. Findings name the file and line and mask the value.
 
-pre-push runs validate_traceability.py --base origin/main, the failure-log check and the fail-fast regression tests,
-the same checks as the Traceability pull request check. When the push changes a capsule, schema or compiler file
+pre-push runs validate_traceability.py --base origin/main and the failure-log check, the quick gates of the
+Traceability pull request check (the test suites run in QA and after merge). When the push changes a capsule, schema or compiler file
 since origin/main, by the rule ci_paths.py gives CI's Cargo steps (or when Git can't tell), it then runs capc over
 CAS with cas_pipeline.py. They read the working tree, so they run only when the pushed commit is the checked-out
 HEAD and the tree is clean; any other push is let through with a note, and the pull request check still covers it.
@@ -151,7 +151,6 @@ def pre_push(root, stdin_lines):
     checks = [
         ("traceability", [sys.executable, "-B", "scripts/validate_traceability.py", "--base", "origin/main"]),
         ("failure log", [sys.executable, "-B", "scripts/failure_log.py"]),
-        ("regression tests", [sys.executable, "-B", "-m", "unittest", "discover", "-s", "scripts/tests", "-f"]),
     ]
     if cas_inputs_changed(root):
         checks.append(("CAS capsules", [sys.executable, "-B", "scripts/cas_pipeline.py"]))

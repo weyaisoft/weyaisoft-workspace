@@ -170,8 +170,8 @@ a merge request. Pass only when all of these hold, each checked by you:
    own, best of two, with host and load recorded; a miss under load is an observation, not a fail (decision
    `timing_on_a_quiet_host`).
 2. **Gates pass on the final commit, without rerunning what already passed.** Review and QA run the gates, and the
-   pull request's `Traceability` check reruns the traceability validator, the regression tests, `validate.mjs` and
-   the capability matrix checks on GitHub. Check that QA's results name the commit you're signing off. Run a check
+   pull request's `Traceability` check runs only the quick gates (traceability, the failure log, the build, capc over
+   CAS and the generated-files-current checks); the test suites run after merge, on main (owner, 2026-10-30). Check that QA's results name the commit you're signing off. Run a check
    yourself only when a stage reported it as not run, when the commit changed after QA (a merge of main, a fix), or
    to reproduce an open finding.
 3. **Review and QA passed**, and every earlier finding is addressed or answered.
