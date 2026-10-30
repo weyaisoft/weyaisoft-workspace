@@ -86,7 +86,7 @@ interchat:
   claude_seats: Claude seats run hosted on linux-host with a sandboxed shell and run their own checks (cap-dev-2 since workers revision 203; cap-qa likewise).
   merge_suite: D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -m unittest discover -s scripts/tests -f (runs in the main checkout on ticket merge; needs that venv, see PRD/README.md).
   seat_network: Since 2026-10-30 01:00 GMT, at owner's request, seats have network access (InterChat Lobby 6282, 6288) - Codex seats in implement and check turns, Claude seats WebFetch and WebSearch, hosted sandboxes allow every domain. Seats can fetch pinned dependencies themselves. Host access (Fork servers, linux-host bookings, live probes) stays the lead's. InterChat ticket 2078 adds a logged broker for pinned packages and read-only PR status.
-  ticket_pause: Lifted by owner at about 18:15 GMT on 2026-10-30 for the GLM seat trial (glm_seat_trial). Earlier the same day he paused new tickets twice until the ones in flight merged.
+  ticket_pause: owner paused new tickets at about 19:30 GMT on 2026-10-30 - finish and merge everything in flight, open nothing new. github-review is parked. In flight then - 1222 (signed off), 1268, 1271, 1276, 1278, 1303, 1322, 1324, 1328, 1334, 1336, 1348, 1350 and re-audits 1366-1380. Merge the runtime ones (1222, 1268, 1271, 1276) one at a time, holding a merge while a check is running (until InterChat 2517 adds overlap_ignore for PRD/traceability.yaml). Tell owner when all are merged.
   gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-27, booking released at 02:49 GMT). Nothing else books a card.
 context:
   - id: method_source
