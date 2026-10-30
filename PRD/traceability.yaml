@@ -9625,7 +9625,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
       artifact's contract is unchanged.
-  reviewed_sha256: c2e420b10170ac14d53deb898a3c12ec93d72a372e85b44e5fd15150d875ba83
+  reviewed_sha256: cd0d755701b4b325c79d5b6c3974a750a178abd61bbd0ef519a18129590e320f
 - path: PRD/research/imp-0013-audit.md
   role: support
   mode: inline

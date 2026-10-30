@@ -1,7 +1,8 @@
 <!-- trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 IMP-0007 IMP-0008 IMP-0009 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 REQ-0024 REQ-0025 REQ-0026 TST-0007 TST-0008 TST-0009 -->
 # Compiler audit
 
-Date: 2026-10-30. Main commit: 7f190f8812f14289223abac234d79b6f09536bd8.
+Date: 2026-10-29. Main commit: a4a8e87088d6f36e2ac6ec7cd01c918877542fc1.
+Re-audited 2026-10-30 against 7f190f8812f14289223abac234d79b6f09536bd8: the Missing rows in IMP-0008 and TST-0008.
 
 Commands ran from the repository root unless stated otherwise. Python means
 `D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe`. No network or live Fork was used.
@@ -95,8 +96,8 @@ This is not a finding that the sequence was violated.
 | Nearest type names from catalogue | Type printed the current world's suggestions; Cargo passed type probes. | Holds |
 | Nearest schema-index names | Cargo passed shipped_valid_documents_satisfy_the_native_schema_subset, including the unknown document-tag suggestion from the installed index. | Holds |
 | Agree with validate.mjs on every example | Cargo's differential passed all 53 valid and 344 refused entries. | Holds |
-| Retire validate.mjs after agreement | `node capsuleer-schemas/validate.mjs` still exits 0 on current main. `differential.rs:15-20` launches `validate.mjs` through `tests/differential.mjs`, and `.github/workflows/traceability.yml:102` still runs the same reference checker. | Missing |
-| Move its examples into compiler tests | The compiler's support and differential harnesses still read `capsuleer-schemas/examples/valid` and `examples/invalid` (`support/mod.rs:21-37`, `differential.mjs`). The examples remain outside the compiler tests. | Missing |
+| Retire validate.mjs after agreement | `node capsuleer-schemas/validate.mjs` still exits 0 on current main. `differential.rs:7-11` launches `tests/differential.mjs`, which imports `validate.mjs` at `differential.mjs:19`, and `.github/workflows/traceability.yml:102` still runs the same reference checker. | Missing |
+| Move its examples into compiler tests | The compiler's support harness still reads `capsuleer-schemas/examples/valid` (`support/mod.rs:30-36`), while `differential.mjs:22-23` reads `examples/invalid` and its expectations. The examples remain outside the compiler tests. | Missing |
 
 IMP-0008 stays accepted. Retirement and the example move are report-only gaps.
 
@@ -134,9 +135,10 @@ TST-0007 stays accepted: exhaustive refusal-code/example coverage is unverified.
 ## TST-0008
 
 The executed schema inspection (`Get-Content capsuleer-schemas/schemas/change-set.schema.json | Select-Object -First 125`)
-showed only put, delete and text mutations. Put entries accept capsule-schema documents, not arbitrary type,
-catalogue, schema-index or setting-value documents. Additional properties are refused. Reference and Cargo
-tested this current vocabulary; they do not establish all the wider planned entry kinds.
+found put, delete, set, reset and text mutations. Put and delete entries accept capsule documents, while
+set and reset entries accept stored setting values; type, catalogue and schema-index entries remain absent.
+Additional properties are refused. Reference and Cargo tested this current vocabulary; they do not establish
+all the wider planned entry kinds.
 
 | Clause | File, executed command and result | Verdict |
 | --- | --- | --- |
