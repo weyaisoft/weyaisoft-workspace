@@ -33,13 +33,17 @@
 //! reading per step, `Inputs::clock`) against logic.time_budget_ms; overrunning either ends it with that code.
 //! Waits consume recorded events; effects can consume recorded host completions. Their deadlines and script-call
 //! deadlines use the same recorded clock, and fail with timeout through ordinary catch and finally paths.
+//! [`Session::run_with_arrivals`] and [`Session::evaluate_with_arrivals`] admit recorded arrivals at execution
+//! checkpoints and run the surviving queue FIFO. Matching emits of a running script use the same queue;
+//! overflow reports queue_full for the trigger dropped or refused, including when nothing may wait.
 //! Left for later stages: compensation, union and
-//! ranges branches and package effect actions (each ends the run with refused); run queues, snapshots taken at a
+//! ranges branches and package effect actions (each ends the run with refused); snapshots taken at a
 //! run's start, causal chains, the store write of shared variables, memory and value-size budgets, a program's
 //! max_effects and traces; waking a program when a timer or cycle comes due, which is the run queue's; and zone rules
 //! beyond UTC and fixed Etc/GMT offsets, which the image doesn't pin yet.
 mod digest;
 mod ops;
+mod queue;
 mod script;
 mod time;
 pub mod value;
@@ -48,6 +52,7 @@ use ops::{Ctx, Effects, Ins, Node, Outs, State};
 use serde_json::{json, Value as Json};
 use std::collections::{BTreeMap, BTreeSet};
 pub use script::{Effect, ScriptRun};
+pub use queue::QueueBatch;
 pub use value::{Date, Decimal, Interval, Rounding, Runtime, Value};
 
 /// The catalogues this runtime ships; an image must be built against the same versions.
@@ -695,10 +700,11 @@ pub struct Session<'a> {
     previous: BTreeMap<String, Runtime>,
     shared: BTreeMap<String, Runtime>,
     writes: Option<Writes>,
+    queue: Option<queue::Queue>,
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
-        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None }
+        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None, queue: None }
     }
 
     /// The value a script run of this Session last set on a shared variable.
@@ -754,8 +760,10 @@ impl<'a> Session<'a> {
                 }
             }
             stats.nodes += 1;
+            self.queue_time(false, inputs, stats.nodes - 1);
             let (outs, failure) = self.node(id, &ins, interface, inputs, path, stack, stats, &mut run.emits);
             run.ports.extend(outs.into_iter().map(|(port, r)| ((id.clone(), port), r)));
+            self.queue_checkpoint(false, stats.nodes);
             if failure.is_some() {
                 // A fail rule ends the run; nothing after it is evaluated.
                 run.failure = failure;
@@ -808,6 +816,7 @@ impl<'a> Session<'a> {
                 outs
             }
         };
+        self.queue_emits(inputs, &fx.emit);
         emits.extend(fx.emit);
         (checked_outputs(c, id, &outs), fx.failure)
     }
