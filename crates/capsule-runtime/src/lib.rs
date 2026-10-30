@@ -40,6 +40,10 @@
 //! [`Session::run_with_arrivals`] and [`Session::evaluate_with_arrivals`] admit recorded arrivals at execution
 //! checkpoints and run the surviving queue FIFO. Matching emits of a running script use the same queue;
 //! overflow reports queue_full for the trigger dropped or refused, including when nothing may wait.
+//! Causally started runs share logic.chain_length and logic.chain_steps. Exhaustion reports chain_budget and
+//! discards that chain's waiting requests; independent triggers start fresh chains. Shared writes notify matching
+//! change and state.changed triggers after a successful commit. Emitted requests retain the active inputs, with
+//! their event payload and recorded emission time replacing the trigger payload and clock readings.
 //! Byte budgets use compact canonical JSON's UTF-8 length of each known Value, without a Runtime wrapper or
 //! allocator overhead. Unknown/error states and unread catch diagnostics are control metadata; error_code and
 //! error_reason take a normal value charge when a handler reads them as data. Live values are retained producer
@@ -51,7 +55,7 @@
 //! Rejected values are never retained. value_size and memory_budget take ordinary catch, finally and undo paths.
 //! Left for later stages: union and
 //! ranges branches and package effect actions (each ends the run with refused); snapshots taken at a
-//! run's start, causal chains, the store write of shared variables, a program's
+//! run's start, the store write of shared variables, a program's
 //! max_effects and traces; waking a program when a timer or cycle comes due, which is the run queue's; and zone rules
 //! beyond UTC and fixed Etc/GMT offsets, which the image doesn't pin yet.
 mod digest;
@@ -845,6 +849,10 @@ impl<'a> Session<'a> {
         let image = self.image;
         let p = &image.programs[program];
         let mut run = Run::default();
+        if self.chain_exhausted() {
+            run.failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
+            return run;
+        }
         // A stateful destination reads every wired source from the previous evaluation, whether or not the source has
         // run yet in this one: the compiler drops those wires from the order and breaks ties by capsule id, so reading
         // this evaluation's value when there is one would make results depend on ids. Its state then changes only with
@@ -859,6 +867,10 @@ impl<'a> Session<'a> {
             }
         };
         for id in &p.order {
+            if !self.chain_step() {
+                run.failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
+                break;
+            }
             let c = &image.capsules[id];
             let mut ins = Ins::new();
             for port in c.ports.iter().filter(|p| p.input) {
@@ -876,7 +888,10 @@ impl<'a> Session<'a> {
             }
             stats.nodes += 1;
             self.queue_time(false, inputs, stats.nodes - 1);
-            let (outs, failure) = self.node(id, &ins, interface, inputs, path, stack, stats, &mut run.emits);
+            let (outs, mut failure) = self.node(id, &ins, interface, inputs, path, stack, stats, &mut run.emits);
+            if self.chain_exhausted() {
+                failure = Some((queue::CHAIN_BUDGET.into(), queue::CHAIN_REASON.into()));
+            }
             run.ports.extend(outs.into_iter().map(|(port, r)| ((id.clone(), port), r)));
             self.queue_checkpoint(false, stats.nodes);
             if failure.is_some() {

@@ -1592,6 +1592,183 @@ fn a_caught_failure_the_script_finishes_counts_as_success_and_keeps_its_shared_w
     assert_eq!(session.shared("alerts.count"), Some(&count("1")));
 }
 
+// trace: IMP-0011 REQ-0037 TST-0022
+mod chain_integration {
+    use super::*;
+
+    fn nested_program() -> Image {
+        let mut docs = compiler_support::base();
+        let mut outer = probe(&docs,"program","qa.outer",json!({"name":"program","max_effects":0}),None);
+        outer["ports"] = json!([port("out","out",json!({"kind":"bool"}))]);
+        outer["wires"] = json!([wire("qa.outer.call","out","qa.outer","out")]);
+        let mut call = probe(&docs,"use","qa.outer.call",json!({"name":"use","component":"qa.program","revision":1}),None);
+        call["home"] = json!({"capsule":"qa.outer","host":"nodes"});
+        let mut inner = probe(&docs,"program","qa.program",json!({"name":"program","max_effects":0}),None);
+        inner["ports"] = json!([port("out","out",json!({"kind":"bool"}))]);
+        inner["wires"] = json!([wire("qa.program.last","out","qa.program","out")]);
+        let first = probe(&docs,"rule","qa.program.first",json!({"name":"input","value_type":{"kind":"bool"}}),Some("qa.program"));
+        let last = probe(&docs,"rule","qa.program.last",json!({"name":"input","value_type":{"kind":"bool"}}),Some("qa.program"));
+        docs.extend([outer,call,inner,first,last].into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        compiled(&docs)
+    }
+
+    #[test]
+    fn exhaustion_in_the_last_program_call_reaches_its_caller() {
+        let image = nested_program();
+        let inputs = Inputs::new().at(AT).json("qa.program.first","out",json!(true)).json("qa.program.last","out",json!(true));
+        let control = Session::new(&image,"en-GB").evaluate("qa.outer",&inputs).unwrap();
+        assert_eq!(control.failure,None);
+        assert_eq!(control.nodes,3);
+        let inputs = inputs.stored("override","qa.outer","logic.chain_steps",json!(2));
+        let (runs,overflows) = Session::new(&image,"en-GB").evaluate_with_arrivals("qa.outer",&inputs,1,&[]).unwrap();
+        assert!(overflows.is_empty());
+        assert_eq!(runs.len(),1);
+        assert!(matches!(&runs[0].1.failure,Some(Runtime::Error { code,.. }) if code == "chain_budget"),"{:?}",runs[0].1.failure);
+        assert_eq!(runs[0].1.nodes,2);
+    }
+
+    #[test]
+    fn an_independent_program_arrival_keeps_its_own_budget() {
+        let image = nested_program();
+        let inputs = Inputs::new().at(AT).json("qa.program.first","out",json!(true)).json("qa.program.last","out",json!(true));
+        let short = inputs.clone().stored("override","qa.outer","logic.chain_steps",json!(2));
+        let exact = inputs.stored("override","qa.outer","logic.chain_steps",json!(3));
+        let (runs,overflows) = Session::new(&image,"en-GB").evaluate_with_arrivals("qa.outer",&short,1,&[exact]).unwrap();
+        assert!(overflows.is_empty());
+        assert_eq!(runs.iter().map(|(id,_)| *id).collect::<Vec<_>>(),vec![0,1]);
+        assert!(matches!(&runs[0].1.failure,Some(Runtime::Error { code,.. }) if code == "chain_budget"));
+        assert_eq!(runs[0].1.nodes,2);
+        assert_eq!(runs[1].1.failure,None);
+        assert_eq!(runs[1].1.nodes,3);
+    }
+
+    #[test]
+    fn exhaustion_cannot_spend_more_steps_on_catch_or_finally() {
+        let image = error_handling(|_| ());
+        let inputs = branch(true).stored("override",S,"logic.chain_steps",json!(2));
+        let (runs,overflows) = Session::new(&image,"en-GB").run_with_arrivals(S,GO,&inputs,1,&[]).unwrap();
+        assert!(overflows.is_empty());
+        assert_eq!(runs.len(),1);
+        assert_eq!(error_code(&runs[0].1),"chain_budget");
+        assert_eq!(runs[0].1.steps,steps(&[GO,BRANCH]));
+    }
+
+    const CLOCKED: &str = "qa.clocked";
+    const CLOCKED_GO: &str = "qa.clocked.go";
+    const PUT: &str = "qa.clocked_child.put";
+    const RAISE: &str = "qa.clocked_child.raise";
+    const VARIABLE: &str = "qa.clocked_value";
+
+    /// The callee sets a shared variable, then its flow ends on a wait for a recorded event. Its emit rule reads the
+    /// wait's payload, so it is worked out after that wait, and the write commits after it. Each causal run reports
+    /// the time it started at through its clock rule.
+    fn clocked() -> Image {
+        let mut docs = compiler_support::world(&["state-and-time"]);
+        let mut root = probe(&docs,"script",CLOCKED,json!({"name":"script","max_effects":1}),None);
+        root["ports"] = json!([port("at","out",json!({"kind":"timestamp"}))]);
+        root["wires"] = json!([wire("qa.clocked.clock","out","qa.clocked.end","at")]);
+        root["flow"] = json!([edge(CLOCKED_GO,"qa.clocked.call"),edge("qa.clocked.call","qa.clocked.end"),
+            edge("qa.clocked.changed","qa.clocked.end"),edge("qa.clocked.heard","qa.clocked.end")]);
+        let mut child = probe(&docs,"script","qa.clocked_child",json!({"name":"script","max_effects":1}),None);
+        child["flow"] = json!([edge("qa.clocked_child.go",PUT),edge(PUT,"qa.clocked_child.hold")]);
+        child["wires"] = json!([wire("qa.clocked_child.hold","value",RAISE,"when")]);
+        let mut put = probe(&docs,"step",PUT,json!({"name":"set","variable":VARIABLE}),Some("qa.clocked_child"));
+        put["bindings"] = json!([binding("value")]);
+        let mut raise = probe(&docs,"rule",RAISE,json!({"name":"emit","event":"lifetimes.finished","needs_approval":false}),Some("qa.clocked_child"));
+        raise["bindings"] = json!([binding("value")]);
+        let caps = vec![root,child,put,raise,
+            probe(&docs,"variable",VARIABLE,json!({"name":"variable","value_type":{"kind":"int","min":0,"max":10,"unit":"count"},
+                "value":0,"audience":"shared","lifetime":"session"}),None),
+            probe(&docs,"step",CLOCKED_GO,json!({"name":"trigger","on":"call"}),Some(CLOCKED)),
+            probe(&docs,"use","qa.clocked.call",json!({"name":"use","component":"qa.clocked_child","revision":1}),Some(CLOCKED)),
+            probe(&docs,"step","qa.clocked.end",json!({"name":"return"}),Some(CLOCKED)),
+            probe(&docs,"step","qa.clocked.changed",json!({"name":"trigger","on":"change","source":"variable","ref":VARIABLE}),Some(CLOCKED)),
+            probe(&docs,"step","qa.clocked.heard",json!({"name":"trigger","on":"event","ref":"lifetimes.finished"}),Some(CLOCKED)),
+            probe(&docs,"rule","qa.clocked.clock",json!({"name":"clock"}),Some(CLOCKED)),
+            probe(&docs,"step","qa.clocked_child.go",json!({"name":"trigger","on":"call"}),Some("qa.clocked_child")),
+            probe(&docs,"step","qa.clocked_child.hold",json!({"name":"wait","event":"lifetimes.finished","timeout_ms":1000}),Some("qa.clocked_child"))];
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        compiled(&docs)
+    }
+    /// No per-step clock readings: every step reads the root's at, and only the wait moves the run's clock on.
+    fn clocked_runs(emits: bool) -> Vec<(usize, capsule_runtime::ScriptRun)> {
+        let inputs = Inputs::new().at(AT).json(PUT,"value",json!(1)).json(RAISE,"value",json!(true))
+            .recorded_event("lifetimes.finished",AT+500,json!({"value":emits}));
+        let (runs,overflows) = Session::new(&clocked(),"en-GB").run_with_arrivals(CLOCKED,CLOCKED_GO,&inputs,1,&[]).unwrap();
+        assert!(overflows.is_empty());
+        assert!(runs.iter().all(|(_,run)| run.failure.is_none()),"{runs:?}");
+        assert_eq!(runs[0].1.outputs["at"],Runtime::Known(Value::Timestamp(AT)));
+        runs
+    }
+
+    #[test]
+    fn review_write_notification_cannot_start_before_the_event_that_unblocked_commit() {
+        let runs = clocked_runs(false);
+        assert_eq!(runs.iter().map(|(_,run)| run.trigger.as_str()).collect::<Vec<_>>(),vec![CLOCKED_GO,"qa.clocked.changed"]);
+        assert_eq!(runs[1].1.outputs["at"],Runtime::Known(Value::Timestamp(AT+500)));
+    }
+
+    #[test]
+    fn an_emit_after_a_wait_starts_its_run_at_the_waited_event() {
+        let runs = clocked_runs(true);
+        assert_eq!(runs.iter().map(|(_,run)| run.trigger.as_str()).collect::<Vec<_>>(),vec![CLOCKED_GO,"qa.clocked.heard","qa.clocked.changed"]);
+        assert_eq!(runs[1].1.outputs["at"],Runtime::Known(Value::Timestamp(AT+500)));
+        assert_eq!(runs[2].1.outputs["at"],Runtime::Known(Value::Timestamp(AT+500)));
+    }
+
+    #[test]
+    fn a_return_reading_an_exhausted_map_fails_and_rolls_back_shared_writes() {
+        let mut docs = compiler_support::base();
+        let root = "qa.map_return";
+        let variable = "qa.map_value";
+        let (go, put, end, map) = ("qa.map_return.go", "qa.map_return.put", "qa.map_return.end", "qa.map_return.map");
+        let boolean = json!({"kind":"bool"});
+        let items = json!({"kind":"list","item":boolean,"max_items":1});
+        let mut script = probe(&docs,"script",root,json!({"name":"script","max_effects":1}),None);
+        script["ports"] = json!([port("out","out",items.clone())]);
+        script["flow"] = json!([edge(go,put),edge(put,end)]);
+        script["wires"] = json!([wire(map,"out",end,"out")]);
+        let mut set = probe(&docs,"step",put,json!({"name":"set","variable":variable}),Some(root));
+        set["bindings"] = json!([binding("value")]);
+        let mut mapping = probe(&docs,"rule",map,json!({"name":"map","value_type":items,"component":"qa.program","revision":1}),Some(root));
+        mapping["bindings"] = json!([binding("items")]);
+        let mut program = probe(&docs,"program","qa.program",json!({"name":"program","max_effects":0}),None);
+        program["ports"] = json!([port("item","in",boolean.clone()),port("out","out",boolean)]);
+        program["wires"] = json!([wire("qa.program","item","qa.program.first","in"),
+            wire("qa.program.first","out","qa.program.last","in"),wire("qa.program.last","out","qa.program","out")]);
+        let caps = vec![script,set,mapping,program,
+            probe(&docs,"variable",variable,json!({"name":"variable","value_type":{"kind":"bool"},"value":false,"audience":"shared","lifetime":"session"}),None),
+            probe(&docs,"step",go,json!({"name":"trigger","on":"call"}),Some(root)),
+            probe(&docs,"step",end,json!({"name":"return"}),Some(root)),
+            probe(&docs,"rule","qa.program.first",json!({"name":"not"}),Some("qa.program")),
+            probe(&docs,"rule","qa.program.last",json!({"name":"not"}),Some("qa.program"))];
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        let image = compiled(&docs);
+        let inputs = Inputs::new().at(AT).json(put,"value",json!(true)).json(map,"items",json!([true]));
+
+        // Three flow steps and two component nodes fit exactly; the pending write commits on success.
+        let mut session = Session::new(&image,"en-GB");
+        let exact = inputs.clone().stored("override",root,"logic.chain_steps",json!(5));
+        let (runs,overflows) = session.run_with_arrivals(root,go,&exact,1,&[]).unwrap();
+        assert!(overflows.is_empty());
+        assert_eq!(runs.len(),1);
+        assert_eq!(runs[0].1.failure,None);
+        assert_eq!(runs[0].1.outputs["out"],Runtime::Known(Value::List(vec![Value::Bool(true)])));
+        assert_eq!(session.shared(variable),Some(&Runtime::Known(Value::Bool(true))));
+
+        // The last component node would exceed four. Its error-valued map output must abort the return and commit.
+        let mut session = Session::new(&image,"en-GB");
+        let short = inputs.stored("override",root,"logic.chain_steps",json!(4));
+        let (runs,overflows) = session.run_with_arrivals(root,go,&short,1,&[]).unwrap();
+        assert!(overflows.is_empty());
+        assert_eq!(runs.len(),1);
+        assert_eq!(error_code(&runs[0].1),"chain_budget");
+        assert_eq!(runs[0].1.steps,steps(&[go,put,end]));
+        assert!(runs[0].1.outputs.is_empty(),"an exhausted rule must stop the return before publishing outputs");
+        assert_eq!(session.shared(variable),None,"the earlier shared write must remain uncommitted");
+    }
+}
+
 // trace: IMP-0011 REQ-0038 TST-0023
 mod compensation {
     use super::*;

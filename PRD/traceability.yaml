@@ -72801,7 +72801,8 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 1148 - admits recorded arrivals and matching emitted triggers into a bounded FIFO waiting
-    queue, with identified queue_full errors.
+    queue, with identified queue_full errors. Ticket 1152 shares resolved budgets across causal requests,
+    preserves input snapshots, and keeps independent arrivals in fresh chains.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -72909,8 +72910,8 @@ files:
       stay unchanged.
   - id: REQ-0037
     reviewed_revision: 3
-    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
-      stay unchanged.
+    review_note: Ticket 1152 shares resolved budgets across causal requests, preserves input snapshots,
+      and keeps independent arrivals in fresh chains.
   - id: REQ-0038
     reviewed_revision: 2
     review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
@@ -72929,13 +72930,15 @@ files:
       stay unchanged.
   - id: IMP-0011
     reviewed_revision: 4
-    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
-      stay unchanged.
+    review_note: Ticket 1152 shares resolved budgets across causal requests, preserves input snapshots,
+      and keeps independent arrivals in fresh chains. Round 3 starts emitted and write-started requests
+      at the script run's effective clock.
   - id: TST-0022
     reviewed_revision: 4
-    review_note: Ticket 1148 implements the run-queue slice of IMP-0011 and TST-0022; other runtime contracts
-      stay unchanged.
-  reviewed_sha256: c478e62365767a22219b12e97254a3f321c5af72f2b2f933f967ec000ae19bf9
+    review_note: Ticket 1152 shares resolved budgets across causal requests, preserves input snapshots,
+      and keeps independent arrivals in fresh chains. Round 3 starts emitted and write-started requests
+      at the script run's effective clock.
+  reviewed_sha256: f4b43bb830faffbe9385e37d2371680ef49521fc6ce964e45ec8426847c73bfe
 - path: crates/capsule-runtime/src/script.rs
   role: implementation
   mode: inline
@@ -72951,7 +72954,10 @@ files:
     Ticket 1156 enforces byte limits on script values, waits, returns, pending writes and effect requests;
     catch, finally and compensation keep ordinary coded failures and retained-value ownership. Ticket
     1156 round 2 charges unowned callee arguments, shares existing producer charges through calls and
-    undo snapshots, and defers catch diagnostic charges until data reads.
+    undo snapshots, and defers catch diagnostic charges until data reads. Ticket 1152 admits steps against
+    the shared chain budget, halts exhaustion without extra cleanup steps, and queues committed-write
+    notifications. Round 4 makes chain exhaustion fatal after script rule evaluation and at the frame
+    boundary, including a successful flow return.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73064,7 +73070,10 @@ files:
       byte limits on script values, waits, returns, pending writes and effect requests; catch, finally
       and compensation keep ordinary coded failures and retained-value ownership. Ticket 1156 round 2
       charges unowned callee arguments, shares existing producer charges through calls and undo snapshots,
-      and defers catch diagnostic charges until data reads.
+      and defers catch diagnostic charges until data reads. Ticket 1152 admits steps against the shared
+      chain budget, halts exhaustion without extra cleanup steps, and queues committed-write notifications.
+      Round 3 times emits and committed writes by the run's clock after waits and effect completions.
+      Round 4 propagates chain exhaustion from error-valued rule outputs and successful flow returns.
   - id: REQ-0038
     reviewed_revision: 2
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
@@ -73093,7 +73102,11 @@ files:
       and undos. Ticket 1156 enforces byte limits on script values, waits, returns, pending writes and
       effect requests; catch, finally and compensation keep ordinary coded failures and retained-value
       ownership. Ticket 1156 round 2 charges unowned callee arguments, shares existing producer charges
-      through calls and undo snapshots, and defers catch diagnostic charges until data reads.
+      through calls and undo snapshots, and defers catch diagnostic charges until data reads. Ticket 1152
+      admits steps against the shared chain budget, halts exhaustion without extra cleanup steps, and
+      queues committed-write notifications. Round 3 times emits and committed writes by the run's clock
+      after waits and effect completions. Round 4 propagates chain exhaustion from error-valued rule outputs
+      and successful flow returns.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -73101,7 +73114,10 @@ files:
       byte limits on script values, waits, returns, pending writes and effect requests; catch, finally
       and compensation keep ordinary coded failures and retained-value ownership. Ticket 1156 round 2
       charges unowned callee arguments, shares existing producer charges through calls and undo snapshots,
-      and defers catch diagnostic charges until data reads.
+      and defers catch diagnostic charges until data reads. Ticket 1152 admits steps against the shared
+      chain budget, halts exhaustion without extra cleanup steps, and queues committed-write notifications.
+      Round 3 times emits and committed writes by the run's clock after waits and effect completions.
+      Round 4 propagates chain exhaustion from error-valued rule outputs and successful flow returns.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -73131,7 +73147,147 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 78ec24309a69df583f5d55d8ac358c5a399bb8cd3078da523febc16ff7017466
+  reviewed_sha256: 96876ca006c751f1656987b24b79d79370db1776e159829a15962b88dca9d136
+- path: crates/capsule-runtime/tests/chains.rs
+  role: test
+  mode: inline
+  reason: Ticket 1152 - acceptance tests for causal-chain run and step limits, committed-write triggers,
+    independent arrivals, recorded replay, resolved settings, input inheritance and bounded self-triggering
+    probes.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 1152 specifies the causal-chain budget slice with chain_budget, preserving recorded
+      inputs and independent-trigger boundaries through the merged queue interface.
+  reviewed_sha256: 50d36c6737912cb700525d15732762a269abd9fba6fd0c462962f4a77c21bcaa
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -73154,7 +73310,10 @@ files:
     host-request regressions. The compensation acceptance fixture records its prior effect completion
     as required by ticket 1154; its assertions are unchanged. Ticket 1156 round 2 restores the original
     Unicode acceptance literals and adds regressions for nested input limits, wired and forwarded aliases,
-    small-limit catches and bounded handler data.
+    small-limit catches and bounded handler data. Ticket 1152 covers exhaustion inside the last program
+    call, independent program budgets, and no extra catch or finally steps after exhaustion. Round 4 covers
+    a return reading an exhausted map component, exact-budget success, withheld return outputs and rollback
+    of the earlier shared write.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -73295,7 +73454,10 @@ files:
       and host-request regressions. The compensation acceptance fixture records its prior effect completion
       as required by ticket 1154; its assertions are unchanged. Ticket 1156 round 2 restores the original
       Unicode acceptance literals and adds regressions for nested input limits, wired and forwarded aliases,
-      small-limit catches and bounded handler data.
+      small-limit catches and bounded handler data. Ticket 1152 covers exhaustion inside the last program
+      call, independent program budgets, and no extra catch or finally steps after exhaustion. Round 3
+      checks that write and emit runs start at the waited event's time. Round 4 tests map-return exhaustion
+      and shared-write rollback against an exact-budget success control.
   - id: REQ-0038
     reviewed_revision: 2
     review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
@@ -73330,7 +73492,10 @@ files:
       host-request regressions. The compensation acceptance fixture records its prior effect completion
       as required by ticket 1154; its assertions are unchanged. Ticket 1156 round 2 restores the original
       Unicode acceptance literals and adds regressions for nested input limits, wired and forwarded aliases,
-      small-limit catches and bounded handler data.
+      small-limit catches and bounded handler data. Ticket 1152 covers exhaustion inside the last program
+      call, independent program budgets, and no extra catch or finally steps after exhaustion. Round 3
+      checks that write and emit runs start at the waited event's time. Round 4 tests map-return exhaustion
+      and shared-write rollback against an exact-budget success control.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -73340,7 +73505,10 @@ files:
       and host-request regressions. The compensation acceptance fixture records its prior effect completion
       as required by ticket 1154; its assertions are unchanged. Ticket 1156 round 2 restores the original
       Unicode acceptance literals and adds regressions for nested input limits, wired and forwarded aliases,
-      small-limit catches and bounded handler data.
+      small-limit catches and bounded handler data. Ticket 1152 covers exhaustion inside the last program
+      call, independent program budgets, and no extra catch or finally steps after exhaustion. Round 3
+      checks that write and emit runs start at the waited event's time. Round 4 tests map-return exhaustion
+      and shared-write rollback against an exact-budget success control.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -73370,7 +73538,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: ba86d302dd346f2f2f2e87470ca95b0c71ac6463d5ee751df3297682f70e84dc
+  reviewed_sha256: 3231154cc771a286582c69e07ca068801aaf82b973972050ab5b422f4f9efe2f
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -74378,7 +74546,9 @@ files:
     ordered undo errors. Ticket 1156 shares canonical byte accounting across scripts and programs, retains
     snapshot ownership, and propagates value_size and memory_budget without allocator dependence. Unit
     regressions cover canonical numeric lengths and pinned/replaced value lifetimes. Ticket 1156 round
-    2 documents callee input ownership and catch diagnostics charged only when read as data.
+    2 documents callee input ownership and catch diagnostics charged only when read as data. Ticket 1152
+    counts synchronous program nodes and propagates chain_budget through callers, preserving independent
+    trigger boundaries.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74464,7 +74634,8 @@ files:
       Ticket 1156 shares canonical byte accounting across scripts and programs, retains snapshot ownership,
       and propagates value_size and memory_budget without allocator dependence. Unit regressions cover
       canonical numeric lengths and pinned/replaced value lifetimes. Ticket 1156 round 2 documents callee
-      input ownership and catch diagnostics charged only when read as data.
+      input ownership and catch diagnostics charged only when read as data. Ticket 1152 counts synchronous
+      program nodes and propagates chain_budget through callers, preserving independent trigger boundaries.
   - id: REQ-0038
     reviewed_revision: 2
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
@@ -74488,14 +74659,17 @@ files:
       accounting across scripts and programs, retains snapshot ownership, and propagates value_size and
       memory_budget without allocator dependence. Unit regressions cover canonical numeric lengths and
       pinned/replaced value lifetimes. Ticket 1156 round 2 documents callee input ownership and catch
-      diagnostics charged only when read as data.
+      diagnostics charged only when read as data. Ticket 1152 counts synchronous program nodes and propagates
+      chain_budget through callers, preserving independent trigger boundaries.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
       handing effects to the host. Ticket 1156 shares canonical byte accounting across scripts and programs,
       retains snapshot ownership, and propagates value_size and memory_budget without allocator dependence.
       Unit regressions cover canonical numeric lengths and pinned/replaced value lifetimes. Ticket 1156
-      round 2 documents callee input ownership and catch diagnostics charged only when read as data.
+      round 2 documents callee input ownership and catch diagnostics charged only when read as data. Ticket
+      1152 counts synchronous program nodes and propagates chain_budget through callers, preserving independent
+      trigger boundaries.
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -74540,7 +74714,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: c79b4be89a22a4b95534f02b2f1bbf3780cb9350d6411266d32fafcd0e4533d1
+  reviewed_sha256: a0dd2896c2d4171673f4bb2ac2730ca8e950056cbd41350f880b887c318f26d0
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline

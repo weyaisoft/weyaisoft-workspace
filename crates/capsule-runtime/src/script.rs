@@ -280,7 +280,10 @@ impl Session<'_> {
         let writes = self.writes.take().unwrap_or_default();
         // Shared variables change only when the run ends without an error.
         if failure.is_none() {
+            let changed: Vec<String> = writes.shared.keys().cloned().collect();
             self.shared.extend(writes.shared);
+            self.queue_clock(walk.now);
+            self.queue_writes(inputs, &changed);
         }
         self.bytes = None;
         Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures })
@@ -336,6 +339,7 @@ impl Session<'_> {
     /// worked out yet are, so each is worked out once per run of the frame, as a program evaluates each node once.
     fn frame(&mut self, f: &mut Frame, start: &str, w: &mut Walk) -> Result<(), Stop> {
         let outcome = match self.flow(f, start, w) { Err(Stop::Return) => Ok(()), other => other };
+        if self.chain_exhausted() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
         let cleanup = self.image.scripts[&f.script].finally.clone();
         if let Some(entry) = cleanup.filter(|entry| !f.entered.contains(entry)) {
             // An expired caller still unwinds every callee's finally path. Suspend only crossed deadlines while
@@ -381,6 +385,7 @@ impl Session<'_> {
             let edge = match taken {
                 Ok(exit) => image.scripts[&f.script].edges.iter().find(|(a, e, _, _)| *a == step && e == exit),
                 Err(Stop::Fail(code, reason)) => {
+                    if self.chain_exhausted() { return Err(Stop::Fail(code, reason)); }
                     self.clear_byte_failure();
                     if image.scripts[&f.script].finally.as_ref().is_some_and(|entry| f.entered.contains(entry)) {
                         return Err(Stop::Fail(code, reason));
@@ -418,7 +423,8 @@ impl Session<'_> {
                 return Err(fail(TIME_BUDGET, format!("the run was at {} ms on its recorded clock, past its time budget of {} ms", now - start, w.time_budget)));
             }
         }
-        self.queue_time(true, w.inputs, w.taken.len());
+        self.queue_clock(w.now);
+        if !self.chain_step() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
         w.taken.push(id.to_string());
         f.entered.insert(id.to_string());
         let op = &image.capsules[id].op;
@@ -569,6 +575,8 @@ impl Session<'_> {
         let result = (|| {
             let ins = self.ins(f, id, w)?;
             w.stats.nodes += 1;
+            // Rules left for the flow's end can emit after its last wait.
+            self.queue_clock(w.now);
             if c.op["name"] == "use" {
                 let outs = self.call_step(f, id, &ins, w)?;
                 self.byte_values(&f.path,id,&outs).map_err(|(code,reason)| Stop::Fail(code,reason))?;
@@ -581,6 +589,7 @@ impl Session<'_> {
         let (outs,failure) = result?;
         f.worked.insert(id.to_string());
         f.values.extend(outs.into_iter().map(|(port, r)| ((id.to_string(), port), r)));
+        if self.chain_exhausted() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
         match failure {
             Some((code, reason)) => Err(Stop::Fail(code, reason)),
             None => Ok(()),
