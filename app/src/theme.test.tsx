@@ -124,6 +124,18 @@ test('every renderer names the Design part its outer element is', () => {
   expect(Object.keys(outerParts).sort()).toEqual(catalogueRenderers.map(renderer => renderer.id).sort())
 })
 
+for (const form of ['full', 'rail', 'strip']) test(`capsule opacity composes with the outer ${form} bar part`, () => {
+  const part = form === 'full' ? 'bar' : form
+  const { container } = render(<ImageView image={frameImage({
+    'cas.bar.left': { 'appearance.opacity': 50, 'behaviour.show': form === 'full' ? 'always' : 'slide',
+      'behaviour.closed': form === 'full' ? 'rail' : form,
+      'design.parts': { [part]: { base: { opacity: 25 } } } },
+  })} />)
+  const bar = container.querySelector<HTMLElement>('[data-capsule-id="cas.bar.left"]')!
+  expect(bar.dataset.part).toBe(part)
+  expect(getComputedStyle(bar).opacity).toBe('0.125')
+})
+
 test('body text, secondary text, the accent and errors meet WCAG AA (4.5:1) on the surfaces they are drawn on', () => {
   const colour = (name: string) => dark.tokens[name].value as string
   for (const [text, surface] of [['text', 'surface'], ['text', 'surface_2'], ['text_2', 'surface'], ['text_2', 'surface_2'],

@@ -114,6 +114,57 @@ const said = (element: HTMLElement) => [element.textContent ?? '', ...(element.g
 const press = (key: string, init: KeyboardEventInit = {}) => fireEvent.keyDown(document.activeElement ?? document.body, { key, ...init })
 const rightClick = (element: HTMLElement, x = 40, y = 30) => fireEvent.contextMenu(element, { button: 2, clientX: x, clientY: y })
 const focusOn = (element: HTMLElement) => act(() => element.focus())
+
+for (const percent of [0, 50, 100]) test(`an opened menu applies its owner's ${percent}% opacity`, () => {
+  const { at } = draw(fixture(capsules => { own(capsules['menus.default'], 'appearance.opacity', percent) }))
+  rightClick(at('panel'))
+  expect(Number(getComputedStyle(only()).opacity || '1')).toBe(percent / 100)
+})
+
+for (const percent of [0, 50, 100]) test(`a known menu owner's error view retains ${percent}% opacity`, () => {
+  const { at } = draw(fixture(capsules => {
+    own(capsules['menus.default'], 'appearance.opacity', percent)
+    own(capsules['menus.default'], 'content.menu.items', { items: [
+      { kind: 'action', action: 'help', label_key: 'missing.menu.label' },
+    ] })
+  }))
+  rightClick(at('panel'))
+  const error = screen.getByRole('alert')
+  expect(error.textContent).toContain('Missing text')
+  expect(Number(getComputedStyle(error).opacity || '1')).toBe(percent / 100)
+  expect(document.activeElement).toBe(error)
+  press('Escape')
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(document.activeElement).toBe(at('panel'))
+})
+
+for (const scope of ['own', 'shared', 'personal']) for (const percent of [0, 50, 100])
+  test(`opened menus compose ${scope} ${percent}% opacity for top, inline and linked levels`, () => {
+    const { at } = draw(fixture(capsules => {
+      const top = own(capsules['menus.default'], 'appearance.opacity', 100)
+      top.settings['appearance.opacity'].layers![scope] = { value: percent }
+      own(top, 'design.parts', { menu: { base: { opacity: 25 }, focus: { opacity: 100 } }, item: { base: { opacity: 50 } } })
+      own(capsules['menus.place'], 'appearance.opacity', 100 - percent)
+      own(capsules['menus.place'], 'design.parts', { menu: { base: { opacity: 50 } } })
+    }))
+    rightClick(at('panel'))
+    const top = only(), opacity = (element: HTMLElement) => Number(getComputedStyle(element).opacity || '1')
+    expect(opacity(top)).toBe(percent / 100 * 0.25)
+    expect(opacity(items(top)[0])).toBe(0.5)
+    // Focus-state opacity is checked in the browser; jsdom caches computed styles across focus changes.
+    fireEvent.click(item(top, 'Look'))
+    expect(menus()).toHaveLength(2)
+    expect(opacity(menus()[1])).toBe(percent / 100 * 0.25)
+    press('ArrowLeft')
+    fireEvent.click(item(top, 'Place'))
+    expect(menus()).toHaveLength(2)
+    expect(opacity(menus()[1])).toBe((100 - percent) / 100 * 0.5)
+    expect(opacity(top)).toBe(percent / 100 * 0.25)
+    press('Escape'); press('Escape')
+    expect(menus()).toHaveLength(0)
+    expect(document.activeElement).toBe(at('panel'))
+  })
+
 // The built-in actions raised while a test runs (keys.ts and the menu both raise capsule-dispatch).
 const listening: ((event: Event) => void)[] = []
 afterEach(() => { for (const listener of listening.splice(0)) document.removeEventListener('capsule-dispatch', listener, true) })

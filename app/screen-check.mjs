@@ -43,6 +43,14 @@ const images = args.filter(arg => arg !== '--faults')
 if (!images.length) images.push('demo-image.json')
 const defaults = Object.fromEntries(JSON.parse(await readFile('../capsuleer-schemas/catalogue/settings.json', 'utf8')).settings.map(s => [s.id, s.default]))
 const core = JSON.parse(await readFile('../capsuleer-schemas/catalogue/core.json', 'utf8'))
+const declaredZero = image => Object.keys(image.capsules).filter(id => {
+  const entry = image.capsules[id].settings?.['appearance.opacity']
+  if (entry?.policy === 'off') return false
+  let value = defaults['appearance.opacity']
+  for (const layer of ['catalogue_default', 'type_default', 'own', 'shared', 'personal', 'global_override'])
+    if (Object.hasOwn(entry?.layers?.[layer] ?? {}, 'value')) value = entry.layers[layer].value
+  return value === 0
+})
 await build({ configFile: 'vite.config.ts', configLoader: 'runner', build: { rollupOptions: { input: { main: 'index.html', harness: 'screen-harness.html' } } } })
 const server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', preview: { host: '127.0.0.1', port: 0 } })
 let browser
@@ -58,12 +66,12 @@ try {
     return { page, errors }
   }
   async function inspect(page, image, width, errors, selectedPage) {
-    const problem = await page.evaluate(({ image, width, defaults, core, selectedPage }) => {
+    const problem = await page.evaluate(({ image, width, defaults, core, selectedPage, zeroOpacity }) => {
       const setting = (capsule, id) => {
         const entry = capsule.settings?.[id]
         if (entry?.policy === 'off') return undefined
         let value = defaults[id]
-        for (const layer of ['catalogue_default', 'type_default', 'own']) if (Object.hasOwn(entry?.layers?.[layer] ?? {}, 'value')) value = entry.layers[layer].value
+        for (const layer of ['catalogue_default', 'type_default', 'own', 'shared', 'personal', 'global_override']) if (Object.hasOwn(entry?.layers?.[layer] ?? {}, 'value')) value = entry.layers[layer].value
         return value
       }
       const placement = capsule => {
@@ -125,11 +133,13 @@ try {
       if (width === 375 && document.documentElement.scrollWidth > document.documentElement.clientWidth) return `app: horizontal overflow (${document.documentElement.scrollWidth}px)`
       const clippedAway = element => {
         let rect = element.getBoundingClientRect()
-        let left = rect.left, right = rect.right, top = rect.top, bottom = rect.bottom, opacity = 1
+        let left = rect.left, right = rect.right, top = rect.top, bottom = rect.bottom
         for (let current = element; current; current = current.parentElement) {
           const style = getComputedStyle(current)
-          opacity *= Number(style.opacity)
-          if (style.display === 'none' || style.visibility !== 'visible' || opacity === 0) return true
+          // Only this capsule's declared zero excuses its CSS transparency. Still check every ancestor, so a
+          // transparent host or an undeclared transparent descendant cannot hide behind a declared zero.
+          if (style.display === 'none' || style.visibility !== 'visible' ||
+              (Number(style.opacity) === 0 && !zeroOpacity.includes(current.dataset.capsuleId))) return true
           rect = current.getBoundingClientRect()
           const inset = /^inset\(([^)]*)\)$/.exec(style.clipPath)
           if (inset) {
@@ -201,7 +211,7 @@ try {
         if (![b.x, b.y, b.width, b.height].every(Number.isFinite) || Math.abs(b.x - rect.left - scrollX) > 0.1 || Math.abs(b.y - rect.top - scrollY) > 0.1 || Math.abs(b.width - rect.width) > 0.1 || Math.abs(b.height - rect.height) > 0.1) return `${id}: incorrect geometry`
       }
       return null
-    }, { image, width, defaults, core, selectedPage })
+    }, { image, width, defaults, core, selectedPage, zeroOpacity: declaredZero(image) })
     if (errors.length) throw Error(`${width}px: console error: ${errors[0]}`)
     if (problem) throw Error(`${width}px: ${problem}`)
   }
@@ -210,18 +220,19 @@ try {
     const capsuleIds = Object.keys(image.capsules)
     for (let i = 0; i < 200; i++) {
       await page.keyboard.press(reverse ? 'Shift+Tab' : 'Tab')
-      const state = await page.evaluate(capsuleIds => {
+      const state = await page.evaluate(({ capsuleIds, zeroOpacity }) => {
         const element = document.activeElement, style = getComputedStyle(element)
         // A focus stop is a capsule, a closed bar's edge zone or a capsule's fold control (src/fold.tsx).
         const identify = e => e.getAttribute('data-capsule-id') ?? (e.hasAttribute('data-zone-for') ? `zone:${e.getAttribute('data-zone-for')}` :
           e.classList.contains('fold-toggle') ? `fold:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` : null)
         const id = identify(element)
         const visible = e => {
-          let r = e.getBoundingClientRect(), left = r.left, right = r.right, top = r.top, bottom = r.bottom, opacity = 1
+          let r = e.getBoundingClientRect(), left = r.left, right = r.right, top = r.top, bottom = r.bottom
           if (!r.width || !r.height || right <= 0 || left >= innerWidth || bottom + scrollY <= 0 || top + scrollY >= document.documentElement.scrollHeight) return false
           for (let p = e; p; p = p.parentElement) {
-            const s = getComputedStyle(p); opacity *= Number(s.opacity)
-            if (s.display === 'none' || s.visibility !== 'visible' || opacity === 0) return false
+            const s = getComputedStyle(p)
+            if (s.display === 'none' || s.visibility !== 'visible' ||
+                (Number(s.opacity) === 0 && !zeroOpacity.includes(p.dataset.capsuleId))) return false
             r = p.getBoundingClientRect()
             const inset = /^inset\(([^)]*)\)$/.exec(s.clipPath)
             if (inset) {
@@ -251,7 +262,7 @@ try {
         const unfocused = getComputedStyle(clone), plainOutline = unfocused.outline, plainShadow = unfocused.boxShadow
         clone.remove()
         return { id, controls, disclosure: !!bar, indicator: (parseFloat(style.outlineWidth) > 0 && style.outlineStyle !== 'none' && colour !== 'transparent' && !/rgba\([^)]*,\s*0\s*\)$/.test(colour) && outline !== plainOutline) || (shadow !== 'none' && shadow !== plainShadow) }
-      }, capsuleIds)
+      }, { capsuleIds, zeroOpacity: declaredZero(image) })
       if (!state.id) throw Error(`${width}px: keyboard focus escaped the image`)
       if (!state.indicator) throw Error(`${width}px: ${state.id} has no focus indicator`)
       if (i && state.id === order[0]) {
