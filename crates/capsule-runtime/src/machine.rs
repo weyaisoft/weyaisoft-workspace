@@ -7,6 +7,15 @@ use crate::{entries, list, s, wire_end, Capsule, Effect, Emit, Inputs, PortKey, 
 use serde_json::Value as Json;
 use std::collections::{BTreeMap, BTreeSet};
 
+/// Whether this capsule's effective op names the event as a listener.
+pub(crate) fn names_event(capsule: &Capsule, event: &str) -> bool {
+    match s(&capsule.op["name"]) {
+        "wait" | "debounce" | "throttle" => capsule.op["event"] == event,
+        "trigger" => capsule.op["on"] == "event" && capsule.op["ref"] == event,
+        _ => false,
+    }
+}
+
 /// A loaded machine: its frame body, initial state, each state's entry and exit actions, and its transitions.
 pub(crate) struct Machine {
     pub(crate) body: Script,
@@ -137,7 +146,7 @@ impl Session<'_> {
         self.machine_run(machine, Some(event), current, inputs)
     }
 
-    /// A core event, or a package event a loaded transition, wait or event trigger names.
+    /// A core event, or a package event a loaded transition or listener names.
     fn known_event(&self, event: &str) -> bool {
         static CORE_EVENTS: std::sync::OnceLock<BTreeSet<String>> = std::sync::OnceLock::new();
         let core = CORE_EVENTS.get_or_init(|| {
@@ -146,11 +155,7 @@ impl Session<'_> {
         });
         core.contains(event)
             || self.image.machines.values().any(|m| m.transitions.iter().any(|t| t.event == event))
-            || self.image.capsules.values().any(|c| match s(&c.op["name"]) {
-                "wait" => c.op["event"] == event,
-                "trigger" => c.op["on"] == "event" && c.op["ref"] == event,
-                _ => false,
-            })
+            || self.image.capsules.values().any(|c| names_event(c, event))
     }
 
     /// One run of a machine: its start or one event, with a script run's budgets. The Session keeps the outcome only
