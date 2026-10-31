@@ -14,6 +14,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
+import { PROFILE, STORE, fakeStore, stored } from './src/fixtures/store'
 
 const outDir = join(tmpdir(), `capsuleer-menu-browser-${process.pid}`)
 let server, browser, origin, cas
@@ -48,7 +49,7 @@ function withMenu(values) {
   return fixture
 }
 
-async function open(width, fixture = cas) {
+async function open(width, fixture = cas, values) {
   const page = await browser.newPage({ viewport: { width, height: heights[width] }, deviceScaleFactor: 1 })
   // keys.ts forgets the focused capsule when the window loses focus.
   await page.bringToFront()
@@ -57,7 +58,15 @@ async function open(width, fixture = cas) {
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await page.route(`${origin}/__menu__.json`, route => route.fulfill({ json: fixture }))
-  await page.goto(`${origin}/?image=/__menu__.json`)
+  const store = values ? fakeStore({ image: fixture, values }) : undefined
+  if (store) {
+    await page.route(`${origin}/v1/database/**/call/*`, async route => {
+      const request = route.request(), response = await store.fetch(request.url().replace(origin, STORE),
+        { method: request.method(), headers: request.headers(), body: request.postData() })
+      await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() })
+    })
+    await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PROFILE}`)
+  } else await page.goto(`${origin}/?image=/__menu__.json`)
   await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
   const nav = page.locator('[data-capsule-id="cas.navigation"]')
   const heading = nav.locator(':scope > .capsule-heading')
@@ -65,11 +74,58 @@ async function open(width, fixture = cas) {
     document.activeElement?.getAttribute('role') ?? document.activeElement?.tagName)
   const menus = page.getByRole('menu')
   const tabs = () => Promise.all(['home', 'settings', 'help'].map(tab => page.locator(`[data-capsule-id="cas.navigation.${tab}"]`).isVisible()))
-  return { page, errors, nav, heading, focused, menus, tabs }
+  return { page, errors, nav, heading, focused, menus, tabs, store }
 }
 const frame = page => page.evaluate(() => window.capsuleBoxes().map(({ id, box }) => ({ id, box })))
 const box = locator => locator.evaluate(element => element.getBoundingClientRect().toJSON())
 const near = (a, b) => Math.abs(a - b) <= 2
+
+// The error view is another surface of the same menu owner, including at deliberately invisible opacity.
+for (const width of [1440, 375]) for (const percent of [0, 50, 100])
+  test(`menu error view retains owner opacity ${percent}% and keyboard exit at ${width}px`, async () => {
+    const fixture = withMenu({ 'appearance.opacity': percent, 'design.parts': { menu: { base: { opacity: 25 } } },
+      'content.menu.items': { items: [{ kind: 'action', action: 'help', label_key: 'missing.menu.label' }] } })
+    const { page, nav, menus, errors } = await open(width, fixture)
+    try {
+      const before = await frame(page)
+      await nav.focus(); await page.keyboard.press('Shift+F10')
+      const error = page.getByRole('alert')
+      await error.waitFor()
+      expect(await error.textContent()).toContain('Missing text')
+      expect(await error.evaluate(element => Number(getComputedStyle(element).opacity))).toBeCloseTo(0.25 * percent / 100)
+      const rect = await box(error)
+      expect(rect.width).toBeGreaterThan(0)
+      expect(rect.height).toBeGreaterThan(0)
+      expect(await error.evaluate(element => element === document.activeElement)).toBe(true)
+      expect(await frame(page)).toEqual(before)
+      await page.keyboard.press('Escape')
+      expect(await error.count()).toBe(0)
+      expect(await menus.count()).toBe(0)
+      expect(await nav.evaluate(element => element === document.activeElement)).toBe(true)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  }, 60000)
+
+for (const width of [1440, 375]) for (const percent of [0, 50])
+  test(`opened menu opacity ${percent}% survives outer and item animations at ${width}px`, async () => {
+    const fixture = withMenu({ 'appearance.opacity': percent, 'design.parts': {
+      menu: { base: { opacity: 25, animation: 'pulse' } }, item: { base: { opacity: 50, animation: 'pulse' } },
+    } })
+    const { page, nav, menus, errors } = await open(width, fixture)
+    try {
+      await nav.focus(); await page.keyboard.press('Shift+F10')
+      await expect.poll(() => menus.count()).toBe(1)
+      const menu = menus.first(), item = menu.getByRole('menuitem').first()
+      for (const part of [menu, item]) await part.evaluate(element => {
+        const animations = element.getAnimations()
+        if (animations.length !== 1) throw Error(`expected one opacity animation, found ${animations.length}`)
+        animations[0].pause(); animations[0].currentTime = 800
+      })
+      expect(await menu.evaluate(element => Number(getComputedStyle(element).opacity))).toBeCloseTo(0.6 * percent / 100)
+      expect(await item.evaluate(element => Number(getComputedStyle(element).opacity))).toBeCloseTo(0.6)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  }, 60000)
 
 test('separator-only menus keep focus for Escape and submenu Left at 375 px', async () => {
   const fixture = withMenu({ 'content.menu.items': { items: [{ kind: 'separator' }] } })
@@ -166,6 +222,70 @@ for (const width of [1440, 375]) test(`at ${width} px a right-click on CAS's nav
     expect(errors).toEqual([])
   } finally { await page.close() }
 }, 60000)
+
+// Ticket 1652, task-1671-finding-1: menus render outside Draw but retain their owner's opacity and Design.
+for (const width of [1440, 375]) for (const scope of ['own', 'shared', 'personal']) for (const percent of [0, 50, 100])
+  test(`opened menu opacity ${scope} ${percent}% preserves geometry, submenus and input at ${width}px`, async () => {
+    const fixture = withMenu({ 'appearance.opacity': 100, 'content.menu.items': { items: [
+      { kind: 'submenu', label_key: 'action.help.label', items: [{ kind: 'action', action: 'help' }] },
+      { kind: 'menu', menu: 'menus.place' },
+    ] }, 'design.parts': { menu: { base: { opacity: 25 }, hover: { opacity: 100 }, focus: { opacity: 80 } },
+      item: { base: { opacity: 50 } } } })
+    setFixed(fixture.capsules['menus.place'], 'appearance.opacity', 100)
+    setFixed(fixture.capsules['menus.place'], 'design.parts', { menu: { base: { opacity: 50 } } })
+    const values = scope === 'own' ? undefined : [stored('menus.default', 'appearance.opacity', scope, 100),
+      stored('menus.default', 'appearance.opacity', 'personal', 25, { person: 'person.two' })]
+    const { page, errors, nav, menus, store } = await open(width, fixture, values)
+    const opacity = locator => locator.evaluate(element => Number(getComputedStyle(element).opacity))
+    const openTop = async () => {
+      await nav.focus(); await page.keyboard.press('Shift+F10')
+      await expect.poll(() => menus.count()).toBe(1)
+      await page.mouse.move(0, 0)
+    }
+    try {
+      const beforeFrame = await frame(page)
+      await openTop()
+      const topBox = await box(menus.first())
+      await page.keyboard.press('ArrowRight')
+      await expect.poll(() => menus.count()).toBe(2)
+      const inlineBox = await box(menus.nth(1))
+      await page.keyboard.press('Escape'); await page.keyboard.press('End'); await page.keyboard.press('ArrowRight')
+      await expect.poll(() => menus.count()).toBe(2)
+      const linkedBox = await box(menus.nth(1))
+      if (values) values[0].value = percent
+      else setFixed(fixture.capsules['menus.default'], 'appearance.opacity', percent)
+      setFixed(fixture.capsules['menus.place'], 'appearance.opacity', 100 - percent)
+      await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+      await openTop()
+      const top = menus.first(), factor = percent / 100
+      expect(await opacity(top)).toBeCloseTo(0.25 * factor)
+      expect(await box(top)).toEqual(topBox)
+      expect(await opacity(top.getByRole('menuitem').first())).toBeCloseTo(0.5)
+      await top.focus()
+      expect(await opacity(top)).toBeCloseTo(0.8 * factor)
+      await top.getByRole('menuitem').first().focus()
+      await top.hover()
+      expect(await opacity(top)).toBeCloseTo(factor)
+      await page.mouse.move(0, 0)
+      await top.getByRole('menuitem').first().click()
+      await expect.poll(() => menus.count()).toBe(2)
+      await page.mouse.move(0, 0)
+      expect(await opacity(menus.nth(1))).toBeCloseTo(0.25 * factor)
+      expect(await box(menus.nth(1))).toEqual(inlineBox)
+      await page.keyboard.press('Escape'); await page.keyboard.press('End'); await page.keyboard.press('ArrowRight')
+      await expect.poll(() => menus.count()).toBe(2)
+      expect(await opacity(menus.nth(1))).toBeCloseTo(0.5 * (100 - percent) / 100)
+      expect(await box(menus.nth(1))).toEqual(linkedBox)
+      expect(await frame(page)).toEqual(beforeFrame)
+      if (scope === 'personal' && percent !== 100)
+        await page.screenshot({ path: join(tmpdir(), `opacity-menu-${percent}-${width}.png`) })
+      await page.keyboard.press('Escape'); await page.keyboard.press('Escape')
+      expect(await menus.count()).toBe(0)
+      expect(await nav.evaluate(element => element === document.activeElement)).toBe(true)
+      if (store) expect(store.valueReads().every(([, profile]) => profile === PROFILE)).toBe(true)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  }, 60000)
 
 for (const width of [1440, 375]) test(`at ${width} px the keyboard opens the menu, moves through it, and Fold and Help work`, async () => {
   const { page, errors, nav, focused, menus, tabs } = await open(width)

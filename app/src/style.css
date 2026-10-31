@@ -1,3 +1,4 @@
+/* trace: REQ-0030 IMP-0017 */
 /* trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 REQ-0036 ARC-0012 IMP-0012 IMP-0014 */
 /* trace: REQ-0033 ARC-0015 IMP-0019 TST-0017 */
 /* trace: REQ-0029 IMP-0015 */
@@ -5,10 +6,13 @@
 :root { font-family: system-ui, sans-serif; }
 * { box-sizing: border-box; }
 body { margin: 0; }
+[data-stack-anchor], [data-stack-surface] { display: contents; }
 /* The theme: the app root carries color-scheme and one --theme-<token> custom property per token of the image's theme
    (src/theme.ts). These rules draw every capsule from those tokens; a capsule's design.parts restyle its own parts. */
 [data-capsule-id] { min-width: 0; max-width: 100%; padding: var(--theme-pad); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface_2); color: var(--theme-text); overflow-wrap: anywhere; }
 [data-capsule-id]:focus { outline: 3px solid var(--theme-accent); outline-offset: -3px; }
+/* Capsule opacity is applied once at its outer element; inner parts animate their own opacity independently. */
+[data-part]:not([data-capsule-id]) { --capsule-opacity: 1; }
 .pop-out-marker { display: inline-block; padding: 2px 6px; margin-top: 4px; border: 1px solid var(--theme-accent); border-radius: var(--theme-radius); color: var(--theme-text); background: var(--theme-surface); font-size: 0.85em; }
 [data-pop-out="floating"]:is([data-form="rail"], [data-form="strip"], [data-form="icon"]) { position: relative; }
 :is([data-form="rail"], [data-form="strip"], [data-form="icon"]) > .pop-out-marker { position: absolute; top: 1px; right: 1px; width: 6px; height: 6px; padding: 0; margin: 0; border: 0; border-radius: 50%; background: var(--theme-accent); font-size: 0; }
@@ -43,7 +47,7 @@ body { margin: 0; }
 .edge-left { grid-area: left; }
 .edge-right { grid-area: right; flex-direction: row-reverse; }
 .frame-main { grid-area: main; position: relative; display: grid; gap: 12px; align-content: start; min-width: 0; padding: var(--theme-pad); }
-.frame-float { position: absolute; display: flex; z-index: 10; }
+.frame-float { position: absolute; display: flex; }
 .float-top { top: 0; left: 0; right: 0; flex-direction: column; }
 .float-bottom { bottom: 0; left: 0; right: 0; flex-direction: column-reverse; }
 .float-left { top: 0; min-height: 100%; left: 0; }
@@ -64,7 +68,9 @@ body { margin: 0; }
 [data-edge="top"][data-form="full"] > .capsule-heading, [data-edge="bottom"][data-form="full"] > .capsule-heading { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 699px) {
   [data-edge="top"][data-form="full"], [data-edge="bottom"][data-form="full"] { flex-wrap: wrap; align-content: center; row-gap: 4px; }
-  [data-edge="top"] > .host-body > [data-capsule-id], [data-edge="bottom"] > .host-body > [data-capsule-id] { padding: 2px 8px; }
+  [data-edge="top"] > .host-body > [data-capsule-id], [data-edge="bottom"] > .host-body > [data-capsule-id],
+  [data-edge="top"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id],
+  [data-edge="bottom"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] { padding: 2px 8px; }
 }
 [data-form="rail"] { overflow: hidden; padding: 4px; }
 [data-form="rail"] .capsule-heading { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -94,7 +100,7 @@ body { margin: 0; }
 .grip-top { left: 0; right: 0; bottom: 0; height: 6px; cursor: row-resize; }
 .grip-bottom { left: 0; right: 0; top: 0; height: 6px; cursor: row-resize; }
 /* The animation library a theme's animation tokens and Design animation values name (src/theme.ts). */
-@keyframes capsule-pulse { 50% { opacity: 0.6; } }
+@keyframes capsule-pulse { 50% { opacity: calc(0.6 * var(--capsule-opacity, 1)); } }
 @keyframes capsule-glow { 50% { box-shadow: 0 0 12px currentColor; } }
 @keyframes capsule-shimmer { 50% { filter: brightness(1.3); } }
 @keyframes capsule-fade-in { from { opacity: 0; } }
@@ -102,3 +108,6 @@ body { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* Frameless suppresses only the outer surface, including its Design states and shadow animations.
+   Keep padding, geometry and the focus outline; descendants still draw their own surfaces. */
+[data-frameless="true"] { background: none !important; border: 0px solid transparent !important; box-shadow: none !important; backdrop-filter: none !important; }

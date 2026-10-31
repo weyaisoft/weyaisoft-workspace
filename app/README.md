@@ -40,6 +40,30 @@ Settings resolve the image's layers in its order: catalogue default, type defaul
 global override, respecting the compiled off and closed layers. A static image's shared, personal and override
 layers are descriptors with no value, so they don't apply; only a store's stored values fill them (below).
 
+`appearance.opacity` applies the resolved percentage to the capsule's outer element, including stored shared and
+personal layers. At 0% the capsule is invisible but keeps its placement, size and box-map entry. Pointer input,
+keyboard focus and screen-reader exposure follow the capsule's other settings, not its opacity. At 100% its
+normal appearance is unchanged. Capsule opacity multiplies the outer Design part's opacity in every state;
+inner parts keep their own opacity, and opacity animations retain the capsule's factor. The screen check accepts declared zero opacity
+on a capsule or its ancestors while still refusing undeclared CSS transparency, hiding and missing geometry.
+Opened menus use their menu capsule's opacity too: inline submenus share that owner, while linked menus use their own
+capsule's resolved opacity and Design. Menu geometry, pointer input, keyboard navigation and focus return are unchanged.
+
+`appearance.frameless` removes the capsule's own background, border and shadow, including its outer Design styles;
+its contents and child capsules keep their normal appearance. `appearance.show_title: false` hides its heading.
+Both settings use the same resolved shared and personal layers as opacity. A title-less capsule keeps its accessible
+name and keyboard focus. Focus it and use the keymap's Fold action or open its menu with Shift+F10 (or the context-menu
+key) and choose Fold. F1 and the menu's Help action still open Help. The hidden heading's fold button is not a Tab stop.
+
+Where existing placement overlaps capsules, such as a floating bar over a page, `layout.on_top` puts a capsule above
+ordinary capsules; within either group, a higher `layout.layer` (1–99) draws above a lower one. Equal priorities retain
+the frame's existing order. These settings do not move capsules or add free floating placement. A frameless capsule
+keeps its box-map entry; the screen check requires visibly drawn content unless zero opacity was explicitly declared.
+Overlapping priorities also work through an ancestor's opacity or Design painting group. The engine uses a top-layer
+surface with a layout anchor where needed, carrying ancestor opacity once while keeping the capsule's own opacity,
+DOM ancestry and keyboard routing. Menus and Help remain above these surfaces. SVG icons count as visible content
+only when their geometry has visible fill or stroke paint.
+
 ### Start against a local store
 
 `/?store=<url>&db=<database>&profile=<local profile id>` loads the image from the capsule store's `app_image`
@@ -424,11 +448,13 @@ with a single `state` entry for the capsule's `folded` field and the profile (a 
 replaces (null for a first write) and the world revision the image was emitted at. Folds go one at a time, each at the
 revisions the last accepted one produced. If the store refuses one (a stale revision, another writer, an unreachable
 store), the fold goes back to what the store last kept and the capsule shows the reason; folds of it still waiting
-are dropped. A foldable capsule that doesn't declare the field folds for the session only, and so does every capsule
-without a store: a reload starts from its folded default again.
+are dropped. A foldable capsule that doesn't declare the field folds for the session only; a database fold without a
+store does too, starting from its folded default after a reload.
 
 Whether a declared fold is saved is the capsule's resolved `state.fold_kept`: `database` (the default) saves it to the
-store as above; `none` keeps it for the session only and sends nothing. `device` isn't built yet: it acts as `none`.
+store as above; `none` keeps it for the session only and sends nothing. `device` saves it in this browser's
+localStorage, by app, profile (or `default` without a store) and capsule, and sends nothing to the store. If storage is
+unavailable, including private mode or quota failures, folding still works for the session.
 `src/fold-store.test.tsx` checks this against the fake store; `fold-store-browser.test.mjs` folds CAS's navigation bar
 at 1440 and 375 px, reloads with the same profile and finds it still folded, while a second profile sees it unfolded.
 The app gets the world revision only from the `app_image` row, which can lag a change another writer made until the

@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 REQ-0026 ARC-0014 IMP-0010
+// trace: BRN-0008 BRN-0009 BRN-0017 BRN-0020 BRN-0022 BRN-0026 BRN-0028 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0022
 //! Native table model for the same reducer logic, including injected transaction failures.
 use super::*;
 
@@ -117,6 +118,7 @@ pub struct MemoryStore {
     pub fail_after: Option<usize>,
     pub checked: Option<CheckedState>,
     pub image: Option<AppImage>,
+    pub notification: Option<WorldRevision>,
     pub cache: SessionCache,
 }
 impl Backend for MemoryStore {
@@ -132,6 +134,7 @@ impl Backend for MemoryStore {
     fn document_named(&self, name: &str) -> bool { self.documents.values().any(|d| d.active && d.name == name) }
     fn checkpoint(&self) -> Option<CheckedState> { self.checked.clone() }
     fn image(&self) -> Option<AppImage> { self.image.clone() }
+    fn notification(&self) -> Option<WorldRevision> { self.notification.clone() }
     fn take_cache(&mut self) -> SessionCache { std::mem::take(&mut self.cache) }
     fn put_cache(&mut self, cache: SessionCache) { self.cache = cache; }
     fn commit(&mut self, patch: Patch) -> Result<(),String> {
@@ -170,6 +173,7 @@ impl Backend for MemoryStore {
         for r in patch.states { self.states.insert(r.id.clone(),r); wrote!(); }
         if let Some(state) = patch.checkpoint { self.checked = Some(state); wrote!(); }
         if let Some(image) = patch.image { self.image = Some(image); wrote!(); }
+        if let Some(row) = patch.notification { self.notification = Some(row); wrote!(); }
         self.metadata = patch.world;
         wrote!();
         Ok(())
