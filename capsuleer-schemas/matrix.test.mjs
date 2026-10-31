@@ -171,6 +171,15 @@ try {
 
   const noProducer = newWorld(), loadErrors = []
   load(BASE, noProducer, loadErrors); assert.deepEqual(loadErrors, [])
+  // Keep the default machine references valid without their rule and step children: this probe turns those
+  // types' logic off in order to create an event with no possible producer.
+  for (const id of ['machines.bar_show', 'machines.pop_out']) {
+    for (const [child, c] of noProducer.capsules) if (c.home?.capsule === id) noProducer.capsules.delete(child)
+    const machine = noProducer.capsules.get(id)
+    for (const state of machine.machine.states) { state.entry = []; state.exit = [] }
+    machine.machine.transitions = [{ from: machine.machine.states[0].name, to: machine.machine.states[1].name, event: 'gesture.press', priority: 10 }]
+    delete machine.wires
+  }
   noProducer.events.set('matrix.orphan', { id: 'matrix.orphan', purpose: 'An event with no permitted producer.', raised_by: ['logic'], payload: [] })
   for (const type of noProducer.types.values()) if (!type.logic) type.policy['logic.bypassed'] = 'off'
   assert.deepEqual(meaning(noProducer), [])

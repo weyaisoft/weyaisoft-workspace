@@ -220,6 +220,23 @@ scope the setting doesn't allow, or a part the capsule doesn't have. It follows 
 refuses links that loop (A opens B opens A) or point at something that isn't a menu, and stops at six levels so a
 menu stays usable.
 
+## Interaction state machines
+
+`behaviour.show_machine` defaults to `machines.bar_show`, whose states must be exactly `hidden` and `visible`.
+`behaviour.pop_out_machine` defaults to `machines.pop_out`, whose states must be exactly `docked` and `floating`.
+Both settings accept a capsule reference at shared or personal scope. The engine runs one instance of the named
+machine per capsule that uses it. A missing capsule, a non-machine, or a machine with different states is refused.
+
+| Example | What it checks |
+|---|---|
+| [custom-show-machine.json](examples/valid/custom-show-machine.json) | A bar names its own show machine |
+| [show-machine-missing.json](examples/invalid/show-machine-missing.json) | Missing show machine |
+| [show-machine-not-machine.json](examples/invalid/show-machine-not-machine.json) | Show reference is not a machine |
+| [show-machine-wrong-states.json](examples/invalid/show-machine-wrong-states.json) | Wrong show states |
+| [pop-out-machine-missing.json](examples/invalid/pop-out-machine-missing.json) | Missing pop-out machine |
+| [pop-out-machine-not-machine.json](examples/invalid/pop-out-machine-not-machine.json) | Pop-out reference is not a machine |
+| [pop-out-machine-wrong-states.json](examples/invalid/pop-out-machine-wrong-states.json) | Wrong pop-out states |
+
 ## Hotkeys
 
 A keymap is a capsule of type `keymap`. Its bindings are the setting `content.keymap.bindings`, and its cheat-sheet

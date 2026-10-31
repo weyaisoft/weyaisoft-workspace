@@ -340,6 +340,15 @@ fn an_event_no_type_can_raise_is_a_contract_error() {
     let dir = scratch("orphan");
     let mut base = base();
     core_mut(&mut base)["events"].as_array_mut().unwrap().push(json!({"id": "matrix.orphan", "purpose": "An event with no permitted producer.", "raised_by": ["logic"], "payload": []}));
+    // Keep the default machine references valid while this probe disables logic on their child types.
+    let capsules = core_mut(&mut base)["capsules"].as_array_mut().unwrap();
+    capsules.retain(|c| !["machines.bar_show", "machines.pop_out"].contains(&c["home"]["capsule"].as_str().unwrap_or("")));
+    for machine in capsules.iter_mut().filter(|c| ["machines.bar_show", "machines.pop_out"].contains(&c["id"].as_str().unwrap_or(""))) {
+        for state in machine["machine"]["states"].as_array_mut().unwrap() { state["entry"] = json!([]); state["exit"] = json!([]); }
+        let states = &machine["machine"]["states"];
+        machine["machine"]["transitions"] = json!([{ "from": states[0]["name"], "to": states[1]["name"], "event": "gesture.press", "priority": 10 }]);
+        machine.as_object_mut().unwrap().remove("wires");
+    }
     for t in core_mut(&mut base)["types"].as_array_mut().unwrap() {
         if t.get("logic").is_none() {
             t["policy"]["logic.bypassed"] = json!("off");

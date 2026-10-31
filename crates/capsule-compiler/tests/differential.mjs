@@ -1,5 +1,6 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
 // trace: IMP-0008 REQ-0025 REQ-0026 TST-0008 BRN-0023 BRN-0039
+// trace: REQ-0040
 // Reference execution belongs in this test, never in the Rust checker.
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync, cpSync } from 'node:fs'
@@ -95,6 +96,7 @@ function isResolve(error, world) {
     /set names .*which is not a variable|change trigger names unknown variable/,
     /(?:state_get|state_set|change trigger) names undeclared state field|change trigger requires catalogued event/,
     /machine transition names unknown event/,
+    /^behaviour\.(?:show_machine|pop_out_machine) names /,
     /log names unknown level|trace log names unknown level/,
     /target must name a program or script|target revision must match an available snapshot|trace world_revision is newer than the loaded snapshot/,
     /a change set stores a trace only at the revision it produces/,
