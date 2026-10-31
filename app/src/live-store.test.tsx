@@ -1,0 +1,385 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
+// trace: REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012 TST-0008
+// Ticket 1741 acceptance contract. Expected red: App never builds a connection,
+// reacts to revisions or retries. Preservation/security controls already pass.
+// Run: npm test -- --bail 1 src/live-store.test.tsx (use -t to show each red).
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { App } from './App'
+import type { AppImage } from './image'
+import cas from '../cas-image.json'
+import { fakeStore, stored, STORE, DB, type FakeStore } from './fixtures/store'
+import { live } from './fixtures/live-connection'
+import { setFixed } from './fixtures/compiled'
+
+vi.mock('./module_bindings', async original => {
+  const actual = await original<typeof import('./module_bindings')>()
+  const fake = await import('./fixtures/live-connection')
+  fake.live.tables = actual.tables
+  return { ...actual, DbConnection: fake.DbConnection }
+})
+// Runtime behaviour is covered by its existing tests; no Wasm is needed to test reads.
+vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
+  has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
+  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {} }) }))
+
+const NAV = 'cas.navigation', HEADER = 'cas.header', PROFILE = 'ann'
+const query = (store = STORE) => `/?store=${encodeURIComponent(store)}&db=${DB}&profile=${PROFILE}`
+function image(label = 'Before live update'): AppImage {
+  const result = structuredClone(cas) as unknown as AppImage
+  result.text['en-GB']['cas.header.title'].text = label
+  return result
+}
+const at = (container: HTMLElement, id: string) => container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)
+const count = (fake: ReturnType<typeof fakeStore>, procedure: string) => fake.procedures().filter(p => p === procedure).length
+const settle = (ms = 50) => act(() => new Promise(resolve => setTimeout(resolve, ms)))
+beforeEach(async () => {
+  live.reset()
+  vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto)
+  vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440)
+  HTMLDialogElement.prototype.showModal = function () { this.open = true }
+  HTMLDialogElement.prototype.close = function () { this.open = false }
+})
+afterEach(() => {
+  cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals()
+  Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal'); Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
+  window.history.replaceState(null, '', '/')
+})
+async function start(overrides: FakeStore = {}, address = STORE) {
+  const source: FakeStore = { image: image(), values: [], ...overrides, at: address }
+  const fake = fakeStore(source)
+  window.history.replaceState(null, '', query(address))
+  vi.stubGlobal('fetch', fake.fetch)
+  const rendered = render(<App />)
+  await waitFor(() => expect(at(rendered.container, HEADER)).not.toBeNull())
+  await settle()
+  return { ...rendered, fake, source }
+}
+async function changed(container: HTMLElement, label: string) {
+  await waitFor(() => expect(at(container, HEADER)?.textContent).toContain(label))
+}
+function publish(fake: ReturnType<typeof fakeStore>, world: bigint, emitted: bigint | undefined) {
+  fake.world.revision = Number(world)
+  act(() => live.publish(world, emitted))
+}
+
+test('fixture: the fake follows generated table names, typed queries and snapshot/update callbacks', async () => {
+  const { DbConnection } = await import('./fixtures/live-connection')
+  const { tables } = await import('./module_bindings')
+  const rows: unknown[] = []
+  const connection = DbConnection.builder().withUri(STORE).withDatabaseName(DB).onConnect(conn => {
+    const table = (conn.db as import('./module_bindings').DbConnection['db']).world_revision
+    table.onInsert((_ctx, row) => rows.push(row))
+    table.onUpdate((_ctx, _old, row) => rows.push(row))
+    conn.subscriptionBuilder().subscribe(tables.world_revision)
+  }).build()
+  await settle()
+  expect(rows).toEqual([{ singleton: 0, worldRevision: 3n, imageRevision: 3n }])
+  live.publish(4n, 4n)
+  expect(rows).toHaveLength(2)
+  expect(connection.queries[0]).toMatch(/world_revision/)
+  expect(() => Reflect.get(connection.db, 'person_state')).toThrow(/Private/)
+  connection.disconnect()
+})
+
+test.each(['http://127.0.0.1:3000', 'https://localhost:3299', 'http://[::1]:3299'])('Done 1: connects only to the accepted loopback store %s and subscribes only to world_revision', async address => {
+  const { fake } = await start({}, address)
+  await waitFor(() => expect(live.connections).toHaveLength(1))
+  const connection = live.connections[0]
+  expect(new URL(connection.uri.replace(/^ws/, 'http')).origin).toBe(address)
+  expect(connection.database).toBe(DB)
+  expect(connection.queries).toHaveLength(1)
+  expect(connection.queries[0].replaceAll('"', '').trim()).toMatch(/^select\s+\*\s+from\s+world_revision(?:\s+where\s+singleton\s*=\s*0)?\s*;?$/i)
+  expect(fake.procedures().every(p => ['app_image', 'setting_values', 'person_state'].includes(p!))).toBe(true)
+  expect(fake.valueReads()).toEqual([[undefined, PROFILE]])
+  expect(fake.stateReads()).toEqual([[PROFILE, undefined]])
+})
+
+test.each(['https://example.com', 'http://127.0.0.2:3000', 'http://localhost.example.com', 'http://user@localhost:3000'])('Done 1 edge: refused address %s causes neither HTTP nor socket access', async address => {
+  const fake = fakeStore({ image: image(), values: [] })
+  vi.stubGlobal('fetch', fake.fetch); window.history.replaceState(null, '', query(address))
+  render(<App />)
+  await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/loopback/))
+  expect(fake.calls).toEqual([]); expect(live.connections).toEqual([])
+})
+
+test('Done 2: an image revision rise rereads the image, profile values and person state and renders them', async () => {
+  const { container, source, fake } = await start()
+  const baseline = fake.calls.length
+  source.image = image('New compiled screen')
+  source.values = [stored(NAV, 'layout.thickness', 'personal', 280, { person: PROFILE })]
+  fake.world.state = [{ capsule: NAV, field: 'folded', profile: PROFILE, value: true, revision: 1 }]
+  publish(fake, 4n, 4n)
+  await changed(container, 'New compiled screen')
+  expect(at(container, NAV)?.style.width).toBe('280px')
+  expect(at(container, NAV)?.querySelector('.fold-toggle')?.getAttribute('aria-expanded')).toBe('false')
+  expect(fake.procedures().slice(baseline).sort()).toEqual(['app_image', 'person_state', 'setting_values'])
+  expect(fake.valueReads().at(-1)).toEqual([undefined, PROFILE])
+  expect(fake.stateReads().at(-1)).toEqual([PROFILE, undefined])
+})
+
+test('Done 2: a world-only rise refreshes values and person state without reading the image', async () => {
+  const { container, source, fake } = await start()
+  const images = count(fake, 'app_image')
+  source.values = [stored(NAV, 'layout.thickness', 'personal', 296, { person: PROFILE })]
+  fake.world.state = [{ capsule: NAV, field: 'folded', profile: PROFILE, value: true, revision: 1 }]
+  publish(fake, 4n, 3n)
+  await waitFor(() => expect(at(container, NAV)?.style.width).toBe('296px'))
+  expect(at(container, NAV)?.querySelector('.fold-toggle')?.getAttribute('aria-expanded')).toBe('false')
+  expect(count(fake, 'app_image')).toBe(images)
+  expect(fake.valueReads()).toHaveLength(2); expect(fake.stateReads()).toHaveLength(2)
+})
+
+test('Done 2 edge: image-only advancement is handled even when world_revision is unchanged', async () => {
+  const { container, source, fake } = await start()
+  // A write advanced the world; its asynchronous image emission catches up later.
+  publish(fake, 4n, 3n)
+  await waitFor(() => expect(fake.valueReads()).toHaveLength(2))
+  source.image = image('Emission caught up')
+  publish(fake, 4n, 4n)
+  await changed(container, 'Emission caught up')
+})
+
+test('Done 2 edge: a revision arriving during initial load wins over the older startup response', async () => {
+  const source: FakeStore = { image: image(), values: [] }, fake = fakeStore(source)
+  let release!: () => void, captured = false
+  const held = new Promise<void>(resolve => { release = resolve })
+  window.history.replaceState(null, '', query())
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const response = await fake.fetch(input, init)
+    if (!captured && String(input).endsWith('/call/app_image')) { captured = true; await held }
+    return response
+  }))
+  const { container } = render(<App />)
+  try {
+    await waitFor(() => expect(captured).toBe(true))
+    source.image = image('Newer than startup'); publish(fake, 4n, 4n)
+  } finally { release() }
+  await changed(container, 'Newer than startup')
+})
+
+test('Done 2: duplicate or decreasing revisions cause no reread and no polling', async () => {
+  const { fake } = await start()
+  await waitFor(() => expect(live.connections[0]?.queries).toHaveLength(1))
+  const baseline = fake.calls.length
+  act(() => { live.publish(3n, 3n); live.publish(2n, 2n); live.publish(3n, 3n) })
+  await settle(150)
+  expect(fake.calls).toHaveLength(baseline)
+})
+
+test('Done 2: a burst coalesces to one reread of the newest image', async () => {
+  const { container, source, fake } = await start()
+  const baseline = fake.calls.length
+  source.image = image('Newest burst')
+  act(() => { live.publish(4n, 4n); live.publish(5n, 5n); live.publish(6n, 6n) })
+  fake.world.revision = 6
+  await changed(container, 'Newest burst'); await settle()
+  expect(fake.procedures().slice(baseline).sort()).toEqual(['app_image', 'person_state', 'setting_values'])
+})
+
+test('Done 2 edge: a newer revision arriving during a read is not lost or applied out of order', async () => {
+  const { container, source, fake } = await start()
+  const fetcher = fake.fetch
+  let release!: () => void
+  const held = new Promise<void>(resolve => { release = resolve })
+  let captured = false
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const response = await fetcher(input, init)
+    if (!captured && String(input).endsWith('/call/app_image')) { captured = true; await held }
+    return response
+  }))
+  source.image = image('Intermediate screen'); publish(fake, 4n, 4n)
+  await waitFor(() => expect(captured).toBe(true))
+  source.image = image('Newest in-flight screen')
+  act(() => { live.publish(5n, 5n); live.publish(6n, 6n); live.publish(7n, 7n) })
+  fake.world.revision = 7
+  release()
+  await changed(container, 'Newest in-flight screen'); await settle()
+  expect(count(fake, 'app_image')).toBe(3) // startup, in-flight read, one catch-up
+})
+
+test('Done 3: rereading preserves the chosen page, open menu and its keyboard focus', async () => {
+  const { container, source, fake } = await start()
+  fireEvent.click(at(container, 'cas.header.settings')!)
+  expect(at(container, 'cas.pages.settings')).not.toBeNull()
+  fireEvent.contextMenu(at(container, NAV)!, { button: 2, clientX: 40, clientY: 40 })
+  const menu = screen.getByRole('menu'), item = within(menu).getAllByRole('menuitem')[0]
+  const focusedName = item.textContent
+  act(() => item.focus())
+  source.image = image('Updated with menu'); publish(fake, 4n, 4n)
+  await changed(container, 'Updated with menu')
+  expect(at(container, 'cas.pages.settings')).not.toBeNull()
+  expect(screen.getByRole('menu').textContent).toBe(menu.textContent)
+  expect(document.activeElement?.getAttribute('role')).toBe('menuitem')
+  expect(document.activeElement?.textContent).toBe(focusedName)
+})
+
+test('Done 3: an open Help dialog and its focused control survive an image reread', async () => {
+  const { container, source, fake } = await start()
+  fireEvent.contextMenu(at(container, NAV)!, { button: 2 })
+  fireEvent.click(screen.getByRole('menuitem', { name: /^Help/ }))
+  const dialog = screen.getByRole('dialog'), close = within(dialog).getByRole('button', { name: 'Close' })
+  act(() => close.focus())
+  source.image = image('Updated with dialog'); publish(fake, 4n, 4n)
+  await changed(container, 'Updated with dialog')
+  expect(screen.getByRole('dialog').getAttribute('open')).not.toBeNull()
+  expect(document.activeElement).toBe(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }))
+})
+
+test('Done 3: keyboard focus on a surviving capsule stays there across an image reread', async () => {
+  const { container, source, fake } = await start()
+  act(() => at(container, NAV)!.focus())
+  expect(document.activeElement?.getAttribute('data-capsule-id')).toBe(NAV)
+  source.image = image('Updated with capsule focus'); publish(fake, 4n, 4n)
+  await changed(container, 'Updated with capsule focus')
+  expect(document.activeElement?.getAttribute('data-capsule-id')).toBe(NAV)
+})
+
+test('Done 3: an unsaved local fold survives refresh despite an older stored fold', async () => {
+  const { container, source, fake } = await start()
+  let release!: () => void
+  const held = new Promise<void>(resolve => { release = resolve })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (String(input).endsWith('/call/apply_change_set')) await held
+    return fake.fetch(input, init)
+  }))
+  const fold = () => at(container, NAV)!.querySelector<HTMLButtonElement>('.fold-toggle')!
+  fireEvent.click(fold()); expect(fold().getAttribute('aria-expanded')).toBe('false')
+  fake.world.state = [{ capsule: NAV, field: 'folded', profile: PROFILE, value: false, revision: 1 }]
+  source.image = image('Updated during unsaved fold'); publish(fake, 4n, 4n)
+  try {
+    await changed(container, 'Updated during unsaved fold')
+    expect(fold().getAttribute('aria-expanded')).toBe('false')
+  } finally { release(); await settle() }
+})
+
+test.each(['menu', 'dialog'] as const)('Done 3 edge: a disappeared capsule quietly drops its open %s', async kind => {
+  const { container, source, fake } = await start()
+  fireEvent.contextMenu(at(container, NAV)!, { button: 2 })
+  if (kind === 'dialog') fireEvent.click(screen.getByRole('menuitem', { name: /^Help/ }))
+  expect(screen.getByRole(kind)).toBeDefined()
+  const next = image('Owner removed')
+  for (const id of Object.keys(next.capsules)) if (id === NAV || id.startsWith(NAV + '.')) delete next.capsules[id]
+  source.image = next; publish(fake, 4n, 4n)
+  await changed(container, 'Owner removed')
+  expect(at(container, NAV)).toBeNull(); expect(screen.queryByRole(kind)).toBeNull()
+  expect(screen.queryAllByRole('alert')).toEqual([])
+})
+
+test('Done 3: a failed reread keeps the last good screen, reports one error and retries on the next rise', async () => {
+  const { container, source, fake } = await start()
+  const initial = count(fake, 'app_image')
+  source.reply = { app_image: { status: 503, body: 'unavailable' } }; publish(fake, 4n, 4n)
+  await waitFor(() => expect(count(fake, 'app_image')).toBe(initial + 1))
+  await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(1))
+  expect(at(container, HEADER)?.textContent).toContain('Before live update')
+  expect(screen.getByRole('alert').textContent).toMatch(/503|store|read/i)
+  source.reply = undefined; source.image = image('Recovered screen'); publish(fake, 5n, 5n)
+  await changed(container, 'Recovered screen'); expect(screen.queryAllByRole('alert')).toEqual([])
+})
+
+test('Done 3 edge: malformed person state fails the reread atomically and never publishes its new image', async () => {
+  const { container, source, fake } = await start()
+  const initial = count(fake, 'app_image')
+  source.image = image('Must not be published')
+  source.reply = { person_state: { body: JSON.stringify([{ capsule: NAV, field: 'folded', profile: 'someone_else', value: 'true', revision: 1 }]) } }
+  publish(fake, 4n, 4n)
+  await waitFor(() => expect(count(fake, 'app_image')).toBe(initial + 1))
+  await waitFor(() => expect(screen.getAllByRole('alert')).toHaveLength(1))
+  expect(at(container, HEADER)?.textContent).toContain('Before live update')
+  expect(at(container, HEADER)?.textContent).not.toContain('Must not be published')
+})
+
+test('Done 4: connection loss shows a non-modal status, backs off and catches a missed revision after reconnect', async () => {
+  const { container, source, fake } = await start()
+  await waitFor(() => expect(live.connections).toHaveLength(1))
+  vi.useFakeTimers()
+  act(() => live.connections[0].lose())
+  expect(screen.getByRole('status').textContent).toMatch(/connect|offline|retry/i)
+  expect(screen.queryByRole('dialog')).toBeNull(); expect(at(container, HEADER)).not.toBeNull()
+  expect(live.connections).toHaveLength(1) // no immediate reconnect loop
+  source.image = image('Changed while offline'); publish(fake, 8n, 8n)
+  await act(async () => { await vi.advanceTimersByTimeAsync(60_000) })
+  expect(live.connections).toHaveLength(2)
+  vi.useRealTimers()
+  await changed(container, 'Changed while offline')
+  expect(screen.queryByRole('status')).toBeNull()
+  for (const connection of live.connections) {
+    expect(new URL(connection.uri.replace(/^ws/, 'http')).origin).toBe(STORE)
+    expect(connection.queries).toHaveLength(1)
+    expect(connection.queries[0]).toMatch(/world_revision/)
+  }
+})
+
+test('Done 4 edge: an initial connection error leaves the screen usable and shows a status note', async () => {
+  live.failNextConnect = true
+  const { container } = await start()
+  await waitFor(() => expect(live.connections).toHaveLength(1))
+  expect(screen.getByRole('status')).toBeDefined()
+  expect(at(container, HEADER)?.textContent).toContain('Before live update')
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+test('Done 4 edge: repeated connection errors increase retry delays and unmount cancels retries', async () => {
+  const { unmount } = await start()
+  await waitFor(() => expect(live.connections).toHaveLength(1))
+  vi.useFakeTimers(); vi.setSystemTime(0); vi.spyOn(Math, 'random').mockReturnValue(0.5); live.failNextConnect = true
+  act(() => live.connections[0].lose())
+  await act(async () => { await vi.advanceTimersToNextTimerAsync() })
+  expect(live.connections).toHaveLength(2)
+  const firstDelay = Date.now()
+  live.failNextConnect = true
+  await act(async () => { await vi.advanceTimersToNextTimerAsync() })
+  expect(live.connections).toHaveLength(3)
+  expect(Date.now() - firstDelay).toBeGreaterThan(firstDelay)
+  unmount()
+  await vi.advanceTimersByTimeAsync(60_000)
+  expect(live.connections).toHaveLength(3)
+})
+
+test('Done 3 edge: a removed capsule loses its local fold even if its id later reappears', async () => {
+  const local = image()
+  setFixed(local.capsules[NAV], 'state.fold_kept', 'none')
+  const { container, source, fake } = await start({ image: local })
+  fireEvent.click(at(container, NAV)!.querySelector('.fold-toggle')!)
+  expect(at(container, NAV)!.querySelector('.fold-toggle')!.getAttribute('aria-expanded')).toBe('false')
+  const removed = image('Removed folded capsule')
+  for (const id of Object.keys(removed.capsules)) if (id === NAV || id.startsWith(NAV + '.')) delete removed.capsules[id]
+  source.image = removed; publish(fake, 4n, 4n)
+  await changed(container, 'Removed folded capsule')
+  expect(at(container, NAV)).toBeNull()
+  source.image = local; publish(fake, 5n, 5n)
+  await changed(container, 'Before live update')
+  expect(at(container, NAV)!.querySelector('.fold-toggle')!.getAttribute('aria-expanded')).toBe('true')
+})
+
+test('Done 4: without store the static image is loaded and no connection is constructed', async () => {
+  window.history.replaceState(null, '', '/?image=/static.json')
+  const fetcher = vi.fn(async () => new Response(JSON.stringify(image())))
+  vi.stubGlobal('fetch', fetcher)
+  const { container } = render(<App />)
+  await changed(container, 'Before live update')
+  expect(live.connections).toEqual([]); expect(fetcher).toHaveBeenCalledTimes(1)
+})
+
+test('Done 1/4 edge: unmount closes the connection and later revisions cannot start reads or reconnect', async () => {
+  const { fake, unmount } = await start()
+  await waitFor(() => expect(live.connections).toHaveLength(1))
+  const connection = live.connections[0], baseline = fake.calls.length
+  vi.useFakeTimers()
+  unmount(); expect(connection.isActive).toBe(false)
+  // A socket's queued close notification can arrive after effect cleanup.
+  act(() => { connection.lose(); live.publish(10n, 10n) })
+  await act(async () => { await vi.advanceTimersByTimeAsync(60_000) })
+  expect(fake.calls).toHaveLength(baseline); expect(live.connections).toHaveLength(1)
+})
+
+test('Done 5: local-store documentation explains live revisions, static mode, reconnect and binding regeneration', async () => {
+  const { readFile } = await vi.importActual<{ readFile: (path: string, encoding: 'utf8') => Promise<string> }>('node:fs/promises')
+  const section = (await readFile('README.md', 'utf8')).split('### Start against a local store')[1]?.split('\n## ')[0] ?? ''
+  expect(section).toMatch(/world_revision/); expect(section).toMatch(/image_revision/)
+  expect(section).toMatch(/person.state/i); expect(section).toMatch(/stored values|setting_values/i)
+  expect(section).toMatch(/live|without.*reload/i); expect(section).toMatch(/reconnect|backoff/i)
+  expect(section).toMatch(/without.*store|static/i)
+  expect(section.replace(/\s+/g, ' ')).toContain('spacetimedb-cli generate --lang typescript --out-dir app/src/module_bindings --bin-path <capsule_store.wasm>')
+})
