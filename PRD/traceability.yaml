@@ -22,7 +22,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: ad3aa5f85b038615dc32856c09d08dc513b3977319be5350bf766520f26b989d
+  reviewed_sha256: 73e84c0a6a2698f4291ceea8424de6ef0f5e330b94f291e9de6baf9c1321a639
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -10862,7 +10862,8 @@ files:
     opacity, composition with outer Design states and animations, and unchanged input and accessibility
     policy. Round 3 documents owner opacity for opened menus and linked submenus. Ticket 1657: document
     frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities. Round
-    2 documents cross-context stacking, ancestor opacity composition and visible SVG paint.'
+    2 documents cross-context stacking, ancestor opacity composition and visible SVG paint. Ticket 1683
+    documents device fold persistence and session fallback; reviewed together after merging main.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11054,7 +11055,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 9803208438138c478e26f4bd7039c0e8626a3a6371a193be3d44e37c30fd1c6a
+  reviewed_sha256: d2151e0e3c461c9434c53f667cc5d01fdea547b28b0a32f90746629f751e8a1c
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -12015,6 +12016,128 @@ files:
     review_note: Ticket 555 round 3 - Reproduce the ordinary full-corpus capc demo without selecting a
       narrower baseline.
   reviewed_sha256: 174e1074b58f21cf888a58733ef365ce8d12322ae031f0baff76fc76fcbfa6b5
+- path: app/fold-device-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1683 spec - at 1440 px a device-kept fold survives a reload with and without a store,
+    sends the store nothing, and another browser context starts unfolded.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1683 spec - a person's fold kept on this device survives a reload without a store.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - the CAS frame draws the kept fold after a reload.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1683 spec - device-kept folds never reach the store.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1683 spec - the renderer keeps a device fold in the browser's localStorage.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1683 spec - with a store, a device fold sends it no change set.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1683 spec - with a store, a device fold sends it no change set.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1683 spec - the shell reloads with the device-kept fold.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser, and another
+      context starts unfolded.
+  reviewed_sha256: 5480b56c8fb99f4b4959ae7fdf9ba055198e50d2da82f1fa7313d09fe9392816
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -13487,7 +13610,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 1890e62cbf67e368308c25a7411f55b25d0f7908cf667e9d018aff0b9e02fbbd
+  reviewed_sha256: 31b1f090be089de93ba7bee955eaef0263876a1bd81a2f1ba7b69fa8c3b45281
 - path: app/package.json
   role: implementation
   mode: manifest
@@ -13602,7 +13725,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 1150a9e34f8a0e13b00e23f81e7185db48e992175bb6e8e14a9ae37084060d82
+  reviewed_sha256: 83e241e88f74ea025c12d9ba72aa29446dcb25e7c2bafb444633d615edcbc538
 - path: app/runtime-browser.test.mjs
   role: test
   mode: inline
@@ -16459,7 +16582,130 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
       refusal, fold_kept and no store.
-  reviewed_sha256: b55e3396e35b2a35245ad84f0efa5befbae19e57692acae5dbd832f46675b40f
+  reviewed_sha256: 144d943dfea84f47bc94dc147d25d7d42919bca52fdd6e2ec9910164b3e1895e
+- path: app/src/fold-device.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 1683 spec - state.fold_kept device keeps a fold in localStorage per app, profile and
+    capsule, across reloads, apart from the store; malformed entries, throwing storage, database and none.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1683 spec - a person's device fold survives a reload, per profile, without a store.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1683 spec - device folds send no change set; database still does.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1683 spec - the renderer keeps a device fold in localStorage and ignores a malformed
+      entry.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1683 spec - device folds stay off the store; database and none are unchanged.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1683 spec - device folds stay off the store; database and none are unchanged.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1683 spec - the shell saves and restores device folds and survives throwing storage.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1683 spec - save and reload, another profile, malformed value, throwing storage,
+      database and none unchanged.
+  reviewed_sha256: a13adee9e54396861e99066388964fdfafaae1ca7205f7853766bb1006c81b1c
 - path: app/src/fold.tsx
   role: implementation
   mode: inline
@@ -16590,7 +16836,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the fold items exercised by ticket 1158.
-  reviewed_sha256: 10392b99be13194c58f3da77bdb9583d4c6699ba8840271b089ad8b914196bd0
+  reviewed_sha256: 5633fce9bdbd187af1933649d4221674c960931cc8b0b0cfc198fdfbf3f38219
 - path: app/src/forms-browser.test.mjs
   role: test
   mode: inline
@@ -18851,6 +19097,1348 @@ files:
     review_note: 'Ticket 1657: opened menus and linked submenus use their own resolved frameless setting
       without altering keyboard navigation.'
   reviewed_sha256: a9b39f296649da8b155cba20f554986bc41f3f4acb2ed0b1af19ce8720c11f0b
+- path: app/src/module_bindings/app_image_procedure.ts
+  role: implementation
+  mode: generated
+  reason: TypeScript bindings written by `spacetimedb-cli generate --lang typescript` (Fork CLI 2.7.0)
+    from the built capsule-store module; regenerate them after a change to its public tables, procedures
+    or reducers, never edit by hand.
+  generated_from:
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/module.rs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Mapped when the file was added; reviewed against revision 9.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: 573fd269c3e23883f0120f6b4d7cd2d662d95b31847b49af818cc7c3e43b06fa
+- path: app/src/module_bindings/apply_change_set_reducer.ts
+  role: implementation
+  mode: generated
+  reason: TypeScript bindings written by `spacetimedb-cli generate --lang typescript` (Fork CLI 2.7.0)
+    from the built capsule-store module; regenerate them after a change to its public tables, procedures
+    or reducers, never edit by hand.
+  generated_from:
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/module.rs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Mapped when the file was added; reviewed against revision 9.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: e178441e4cd470b0309701175ae3d274c1a52a446c4d266fcd3e10869e1c1fa5
+- path: app/src/module_bindings/index.ts
+  role: implementation
+  mode: generated
+  reason: TypeScript bindings written by `spacetimedb-cli generate --lang typescript` (Fork CLI 2.7.0)
+    from the built capsule-store module; regenerate them after a change to its public tables, procedures
+    or reducers, never edit by hand.
+  generated_from:
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/module.rs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Mapped when the file was added; reviewed against revision 9.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: c482b3193410678b109512baa940a0e6ff2be91fcefbcf1055cb9bec99fd3abe
+- path: app/src/module_bindings/load_world_batch_reducer.ts
+  role: implementation
+  mode: generated
+  reason: TypeScript bindings written by `spacetimedb-cli generate --lang typescript` (Fork CLI 2.7.0)
+    from the built capsule-store module; regenerate them after a change to its public tables, procedures
+    or reducers, never edit by hand.
+  generated_from:
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/module.rs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Mapped when the file was added; reviewed against revision 9.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: 820430ee48572d9d26e72fb400d407df6808ed6524d95398d6fadf81a29df4df
+- path: app/src/module_bindings/person_state_procedure.ts
+  role: implementation
+  mode: generated
+  reason: TypeScript bindings written by `spacetimedb-cli generate --lang typescript` (Fork CLI 2.7.0)
+    from the built capsule-store module; regenerate them after a change to its public tables, procedures
+    or reducers, never edit by hand.
+  generated_from:
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/module.rs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Mapped when the file was added; reviewed against revision 9.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: fb1d056b634b5d5cd956c97b56da6179ef6bcedad421e761a7b47496e35b6125
+- path: app/src/module_bindings/read_world_revision_procedure.ts
+  role: implementation
+  mode: generated
+  reason: TypeScript bindings written by `spacetimedb-cli generate --lang typescript` (Fork CLI 2.7.0)
+    from the built capsule-store module; regenerate them after a change to its public tables, procedures
+    or reducers, never edit by hand.
+  generated_from:
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/module.rs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Mapped when the file was added; reviewed against revision 9.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: ef91ef4b79acac2245b181410835d2e059484d3e7be2ac24779d765e1780fd10
+- path: app/src/module_bindings/setting_values_procedure.ts
+  role: implementation
+  mode: generated
+  reason: TypeScript bindings written by `spacetimedb-cli generate --lang typescript` (Fork CLI 2.7.0)
+    from the built capsule-store module; regenerate them after a change to its public tables, procedures
+    or reducers, never edit by hand.
+  generated_from:
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/module.rs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Mapped when the file was added; reviewed against revision 9.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: f74f90148955a43f8b96b2c9eaf8caa7b4f980365464a15b8984e0991779193a
+- path: app/src/module_bindings/types.ts
+  role: implementation
+  mode: generated
+  reason: TypeScript bindings written by `spacetimedb-cli generate --lang typescript` (Fork CLI 2.7.0)
+    from the built capsule-store module; regenerate them after a change to its public tables, procedures
+    or reducers, never edit by hand.
+  generated_from:
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/module.rs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Mapped when the file was added; reviewed against revision 9.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: bd6cbb4f55a0d49aca21ae8dc55807814d1b75ea87078d7c6aa4aa6e029661db
+- path: app/src/module_bindings/types/procedures.ts
+  role: implementation
+  mode: generated
+  reason: TypeScript bindings written by `spacetimedb-cli generate --lang typescript` (Fork CLI 2.7.0)
+    from the built capsule-store module; regenerate them after a change to its public tables, procedures
+    or reducers, never edit by hand.
+  generated_from:
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/module.rs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Mapped when the file was added; reviewed against revision 9.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: 547bbed36ea1ae51da31356c06889d4d8ccb786f87bf2600a55752ed0a27f3a5
+- path: app/src/module_bindings/types/reducers.ts
+  role: implementation
+  mode: generated
+  reason: TypeScript bindings written by `spacetimedb-cli generate --lang typescript` (Fork CLI 2.7.0)
+    from the built capsule-store module; regenerate them after a change to its public tables, procedures
+    or reducers, never edit by hand.
+  generated_from:
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/module.rs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Mapped when the file was added; reviewed against revision 9.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: 6f0d4f2396db82c9dfc4450a2b6f144635f6bdf51642598bc0465694e829b2b2
+- path: app/src/module_bindings/world_revision_table.ts
+  role: implementation
+  mode: generated
+  reason: TypeScript bindings written by `spacetimedb-cli generate --lang typescript` (Fork CLI 2.7.0)
+    from the built capsule-store module; regenerate them after a change to its public tables, procedures
+    or reducers, never edit by hand.
+  generated_from:
+  - fork/capsule-store/src/lib.rs
+  - fork/capsule-store/src/module.rs
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Mapped when the file was added; reviewed against revision 9.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: ae82cd93b16fd6e8a4033a96cb78f0c6f6d434343a507ee3dd369f0c3807aedd
 - path: app/src/opacity.test.tsx
   role: test
   mode: inline
@@ -21507,7 +23095,130 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: d17e32e17716ca8ffe1c732e5f4a65b84386fb68989f339efb957e2602edc1ca
+  reviewed_sha256: 106cd2034e8b7cd83183f700b53d7bef46d88bd63787544ba7d7c3dcc9022fc2
+- path: app/test-setup.mjs
+  role: support
+  mode: inline
+  reason: Ticket 1683 - expose jsdom storage for app tests on newer Node versions.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Test setup supports the capsule-based application.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Test setup permits the app's device-fold persistence tests to run.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Test setup supplies browser storage to renderer tests.
+  reviewed_sha256: 0cf0baf4086fc536d4c8a4b279fc523dffd7df2328bed27ea476952f6b3c76c2
 - path: app/vite.config.ts
   role: implementation
   mode: inline
@@ -21618,7 +23329,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: d41f418f829406ae2429e650d0641669a3033b96b179a0be133ad29e7ff63dda
+  reviewed_sha256: 08726e4e33b46ac980301e42d220f8dabe05570622beb7400cb19d629fafaafd
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline
@@ -88551,8 +90262,8 @@ files:
 - path: fork/capsule-store/README.md
   role: support
   mode: inline
-  reason: Ticket 1573 documents scheduled image emission, revisioned reads, failure logs and separate
-    stored-value reads.
+  reason: Store load/write/read paths, deferred images and failures; ticket 1685 documents the revision-only
+    public subscription table and private payload boundary.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -88624,21 +90335,60 @@ files:
       probe.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
-      probe.
+    review_note: Ticket 1685 commits revision notifications with their load, save or image writes and
+      rolls them back together.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 1543 - documents the setting_values read path for a capsule's or a person's stored
       values.
   - id: ARC-0014
     reviewed_revision: 4
-    review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
-      probe.
+    review_note: Ticket 1685 adds a safe subscription surface for re-reading existing filtered procedures.
   - id: IMP-0010
     reviewed_revision: 4
-    review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
-      probe.
-  reviewed_sha256: a2ba7622e947c15142c618a5c6b6cf90ebd4895e9cf56e9b91bcb5e1ef93d99c
+    review_note: Ticket 1685 shares the persisted notification read between the native harness and Fork
+      module.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
+      table remain private.
+  reviewed_sha256: f24d00e03aca5d3548a3c57c2889293b6f6d323cfa9c65b4483d8ac7a479df92
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -90742,8 +92492,8 @@ files:
 - path: fork/capsule-store/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 1573 stores the latest revisioned image, requests deferred emission after seals and saves,
-    and emits authoritative rows through the compiler.
+  reason: Checked transaction and image paths; ticket 1685 prepares one public revision notification in
+    load-seal, saving and image transactions.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -90815,16 +92565,15 @@ files:
       logic.
   - id: ARC-0014
     reviewed_revision: 4
-    review_note: Ticket 550 - S4 checked-world tables, sealed batch loading and atomic capsule/text change-set
-      logic.
+    review_note: Ticket 1685 adds a safe subscription surface for re-reading existing filtered procedures.
   - id: IMP-0010
     reviewed_revision: 4
-    review_note: Ticket 550 - S4 checked-world tables, sealed batch loading and atomic capsule/text change-set
-      logic.
+    review_note: Ticket 1685 shares the persisted notification read between the native harness and Fork
+      module.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 550 - S4 checked-world tables, sealed batch loading and atomic capsule/text change-set
-      logic.
+    review_note: Ticket 1685 commits revision notifications with their load, save or image writes and
+      rolls them back together.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 1543 - the setting_values read path returns a capsule's or a person's stored values.
@@ -90866,9 +92615,9 @@ files:
     review_note: Ticket 1643 - required origin of REQ-0022 for the per-profile person-state read path.
   - id: REQ-0022
     reviewed_revision: 9
-    review_note: Ticket 1643 - person_states returns only the given profile's person-state rows; no profile
-      reads nothing. Restarts seed the rebuilt session with the stored rows.
-  reviewed_sha256: 6e92e3348e1e6203db28bbd6e52a797367983983e51722d5587011fd22c96317
+    review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
+      table remain private.
+  reviewed_sha256: 0212c4e1992eaa883bfeb27e1f2164cbadf78d90393565b7379673ffceb5659f
 - path: app/vendor/npm
   role: support
   mode: vendored
@@ -90979,12 +92728,12 @@ files:
     reviewed_revision: 4
     review_note: npm packages (React 18, Vite 7, Vitest 3 and their dependencies) vendored for offline
       installs of the app the renderer engine is built in.
-  reviewed_sha256: bba9547be96ed74b375ddf75cbf5cbed80e63ceb01a359d1cbf49d991bb2e81f
+  reviewed_sha256: 3e8d120b79216f15987cd86e779c04e64a8f8279d2445869e2e546f04f59f5db
 - path: fork/capsule-store/src/module.rs
   role: implementation
   mode: inline
-  reason: Ticket 1573 adapts image rows, coalesced scheduled emission, database-identity checks, failure
-    logs and the image read procedure.
+  reason: Fork adapters and scheduled work; ticket 1685 persists the numeric public singleton and exposes
+    the shared revision read while every other table remains private.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -91056,19 +92805,18 @@ files:
       observations.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 550 - S4 Fork tables, transactional reducer adapters, host timers and linear-memory
-      observations.
+    review_note: Ticket 1685 commits revision notifications with their load, save or image writes and
+      rolls them back together.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 1543 - the setting_values procedure returns a capsule's or a person's stored values.
   - id: ARC-0014
     reviewed_revision: 4
-    review_note: Ticket 550 - S4 Fork tables, transactional reducer adapters, host timers and linear-memory
-      observations.
+    review_note: Ticket 1685 adds a safe subscription surface for re-reading existing filtered procedures.
   - id: IMP-0010
     reviewed_revision: 4
-    review_note: Ticket 550 - S4 Fork tables, transactional reducer adapters, host timers and linear-memory
-      observations.
+    review_note: Ticket 1685 shares the persisted notification read between the native harness and Fork
+      module.
   - id: BRN-0008
     reviewed_revision: 1
     review_note: Ticket 1643 - required origin of REQ-0022 for the person_state procedure.
@@ -91107,14 +92855,14 @@ files:
     review_note: Ticket 1643 - required origin of REQ-0022 for the person_state procedure.
   - id: REQ-0022
     reviewed_revision: 9
-    review_note: Ticket 1643 - the person_state procedure and stored_person_state table return only the
-      given profile's rows; no profile reads nothing.
-  reviewed_sha256: 93062a6d39c691d9a7687e72547a193184e6aa421a85deffea307360692d2f94
+    review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
+      table remain private.
+  reviewed_sha256: 817eaaf5e03fa85829f0a840e5db3ff533be82b0a664786b415ca2aa29693b61
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
-  reason: Ticket 1573 models the image row and rolls image writes and pending metadata back together under
-    injected failures.
+  reason: Native store and transaction fault injection; ticket 1685 models the public revision singleton
+    and includes its writes in rollback snapshots.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -91186,24 +92934,62 @@ files:
       logic.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 550 - S4 native table model and injected transaction rollback for the shared reducer
-      logic.
+    review_note: Ticket 1685 commits revision notifications with their load, save or image writes and
+      rolls them back together.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 1543 - the native store reads stored setting values for the shared read path.
   - id: ARC-0014
     reviewed_revision: 4
-    review_note: Ticket 550 - S4 native table model and injected transaction rollback for the shared reducer
-      logic.
+    review_note: Ticket 1685 adds a safe subscription surface for re-reading existing filtered procedures.
   - id: IMP-0010
     reviewed_revision: 4
-    review_note: Ticket 550 - S4 native table model and injected transaction rollback for the shared reducer
-      logic.
+    review_note: Ticket 1685 shares the persisted notification read between the native harness and Fork
+      module.
   - id: TST-0008
     reviewed_revision: 4
-    review_note: Ticket 990 round 2 - nested values, defaults and policy keys pull their setting provider
-      into the same ordered load batch.
-  reviewed_sha256: 14c6e0ed91bb1213e8b10d656314da25359f53cbc66bd0998c8bdf0a43d65d21
+    review_note: Ticket 1685 includes the notification in injected transaction failures and recovery.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the public revision notification and profile privacy (ticket 1685).
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
+      table remain private.
+  reviewed_sha256: ae4b154533a76bbf4e041f730f6554e0fe3e3befb34ad96e12699e42a54df02b
 - path: fork/capsule-store/test_probe.py
   role: test
   mode: inline
@@ -91575,6 +93361,115 @@ files:
     review_note: Ticket 1643 spec - save, read, reset, stale refusal, restart, check_only, stranded delete
       and an unchanged app image.
   reviewed_sha256: 86fbbaa3a02d04aa95d82b9e4ef8dc8cf5a6adb8158465dfbeab2dfa656a6bfe
+- path: fork/capsule-store/tests/revision_edges.rs
+  role: test
+  mode: inline
+  reason: Ticket 1685 - notification retention after compiler-refused emits, newer existing images and
+    backfilling a pre-notification database.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1685 - image refusal, non-rewinding revisions and backfill coverage.
+  reviewed_sha256: e1f529bca1bcc25ccec6254f7bcf1338e2f45a2fff69e54281eaabd39b2bbce0
 - path: fork/capsule-store/tests/setting_values.rs
   role: test
   mode: inline
@@ -91745,6 +93640,226 @@ files:
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
   reviewed_sha256: c42187831e834426c803aa207c4c6794ba38c1e05effa4338d4c1b2e99e30243
+- path: fork/capsule-store/tests/world_revision.rs
+  role: test
+  mode: inline
+  reason: Ticket 1685 spec - revision-only notifications after load, saving and emit; private-only changes,
+    coalescing, restart, refusal, check_only and transaction rollback.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Only revision metadata is public; all profile data and other tables remain private.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Notification changes share saving, load-seal and image transactions; refusal and check_only
+      write nothing.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: A client observes revisions and re-reads through the existing filtered read paths.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: A public notification row carries no world payload and participates in atomic transactions.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: The native harness and module use the same Rust read helper for revision metadata.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Load, save, emit, rollback, dry run, privacy and read-path acceptance coverage.
+  reviewed_sha256: a5c2cbcc9f7b934f8d922a1e7d86a89891930c1194fc9faa9cdbfdd5b400800a
+- path: fork/capsule-store/tests/world_revision_contract.rs
+  role: test
+  mode: inline
+  reason: Ticket 1685 spec - the sole public table, a privacy guard over all store source files, the shared
+    native/module read helper and the documented subscription boundary.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Only revision metadata is public; all profile data and other tables remain private.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Notification changes share saving, load-seal and image transactions; refusal and check_only
+      write nothing.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: A client observes revisions and re-reads through the existing filtered read paths.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: A public notification row carries no world payload and participates in atomic transactions.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: The native harness and module use the same Rust read helper for revision metadata.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Load, save, emit, rollback, dry run, privacy and read-path acceptance coverage.
+  reviewed_sha256: 7908d814d77b25c4e3e0b9f3ed86d612830343f7e9a71098ea83bb8ff765cdde
 - path: fork/vendor
   role: support
   mode: vendored

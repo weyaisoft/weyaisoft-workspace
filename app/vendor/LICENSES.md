@@ -72,6 +72,7 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | ansi-styles | 5.2.0 | MIT |
 | aria-query | 5.3.0 | Apache-2.0 |
 | assertion-error | 2.0.1 | MIT |
+| base64-js | 1.5.1 | MIT |
 | baseline-browser-mapping | 2.11.34 | Apache-2.0 |
 | browserslist | 4.29.5 | MIT |
 | cac | 6.7.14 | MIT |
@@ -99,6 +100,7 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | fdir | 6.5.0 | MIT |
 | fsevents | 2.3.3 | MIT |
 | gensync | 1.0.0-beta.2 | MIT |
+| headers-polyfill | 4.0.3 | MIT |
 | html-encoding-sniffer | 4.0.0 | MIT |
 | http-proxy-agent | 7.0.2 | MIT |
 | https-proxy-agent | 7.0.6 | MIT |
@@ -121,6 +123,7 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | nanoid | 3.3.20 | MIT |
 | node-releases | 2.0.60 | MIT |
 | nwsapi | 2.2.28 | MIT |
+| object-inspect | 1.13.4 | MIT |
 | parse5 | 7.3.0 | MIT |
 | pathe | 2.0.3 | MIT |
 | pathval | 2.0.1 | MIT |
@@ -128,8 +131,10 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | picomatch | 4.0.7 | MIT |
 | playwright-core | 1.64.1 | Apache-2.0 |
 | postcss | 8.5.32 | MIT |
+| prettier | 3.9.10 | MIT |
 | pretty-format | 27.5.1 | MIT |
 | punycode | 2.3.1 | MIT |
+| pure-rand | 7.0.1 | MIT |
 | react | 18.3.1 | MIT |
 | react-dom | 18.3.1 | MIT |
 | react-is | 17.0.2 | MIT |
@@ -137,13 +142,16 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | redent | 3.0.0 | MIT |
 | rollup | 4.66.0 | MIT |
 | rrweb-cssom | 0.8.0 | MIT |
+| safe-stable-stringify | 2.5.0 | MIT |
 | safer-buffer | 2.1.2 | MIT |
 | saxes | 6.0.0 | ISC |
 | scheduler | 0.23.2 | MIT |
 | semver | 6.3.1 | ISC |
 | siginfo | 2.0.0 | ISC |
 | source-map-js | 1.2.2 | BSD-3-Clause |
+| spacetimedb | 2.7.0 | ISC |
 | stackback | 0.0.2 | MIT |
+| statuses | 2.0.2 | MIT |
 | std-env | 3.10.0 | MIT |
 | strip-indent | 3.0.0 | MIT |
 | strip-literal | 3.1.0 | MIT |
@@ -160,6 +168,7 @@ app/vendor/npm holds the tarballs app/package-lock.json pins, fetched from https
 | tr46 | 5.1.1 | MIT |
 | typescript | 5.6.3 | Apache-2.0 |
 | update-browserslist-db | 1.3.4 | MIT |
+| url-polyfill | 1.1.14 | MIT |
 | vite | 7.3.7 | MIT |
 | vite-node | 3.2.4 | MIT |
 | vitest | 3.2.4 | MIT |
