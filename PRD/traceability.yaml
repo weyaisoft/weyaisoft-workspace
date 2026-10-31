@@ -77772,6 +77772,222 @@ files:
     reviewed_revision: 4
     review_note: Checks accepted and refused change-set entries.
   reviewed_sha256: 99fb7df6d5629063efe15934c7199073adb4e7544072c6454db988c727539221
+- path: crates/capsule-compiler/tests/state-change-cases.json
+  role: test
+  mode: manifest
+  reason: Ticket 1624 - shared person-state acceptance data for both checkers; JSON test data cannot carry trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  reviewed_sha256: e2c8e81df04a4e7fd0d9f415efdbd96746cfe860b967b81f528b265276e90479
+- path: crates/capsule-compiler/tests/state_changes.rs
+  role: test
+  mode: inline
+  reason: Ticket 1624 - person-state change acceptance, full/incremental parity, profile-local revisions, resets, dry runs and checkpoint recovery.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  reviewed_sha256: a409794120d9071a342bd5a685347cce1d8cc4b4a48d2532235cf3c2a0ba4fd7
 - path: crates/capsule-compiler/tests/state_memory.rs
   role: test
   mode: inline
@@ -78111,6 +78327,114 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
   reviewed_sha256: ce1f1a61314bf5e0c0159bd6329ef48613959b9772374f56326fd8460a271713
+- path: capsuleer-schemas/state-changes.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1624 - shared reference-checker cases, state-entry schema contracts, documentation and example-corpus acceptance.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+  reviewed_sha256: ea13732ad45f6faaf1697f6b254ab24f154178cfc41edb9a8b7ea9c3ddb1cf7d
 - path: capsuleer-schemas/test-recordings.test.mjs
   role: test
   mode: inline
