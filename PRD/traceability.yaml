@@ -100543,6 +100543,7 @@ files:
       Round 2 covers restrictive directory modes, read-only files, source permissions, external link targets
       and simulated Windows junctions.
       Round 3 injects failures through copy_path, with a regression modeling a backend that bypasses copyfile.
+      Round 4 writes byte-compared fixtures as bytes and exercises the failure test with Windows text newlines.
   - id: BRN-0006
     reviewed_revision: 1
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
@@ -100563,7 +100564,7 @@ files:
     reviewed_revision: 1
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
       stay unchanged.
-  reviewed_sha256: d99dd797fdcd7918d7bb46f40f3eb1f31899c70c7ec731c2fd07574f5e30e62c
+  reviewed_sha256: 3e21f7ebb26bf57924c26bdc3a861420ada0add3de3741fc0bb013ac4db0b6d5
 - path: scripts/tests/test_machine_schema_description.py
   role: test
   mode: inline

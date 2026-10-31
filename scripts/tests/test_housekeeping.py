@@ -439,13 +439,13 @@ class QuarantineTests(unittest.TestCase):
     def test_failed_cross_drive_copy_leaves_no_partial_copy_and_the_source_untouched(self):
         day = self.quarantine / date.today().isoformat()
         (day / "cache").mkdir(parents=True)  # an earlier removal of the same name, which must survive
-        (day / "cache" / "earlier.txt").write_text("earlier\n", encoding="utf-8")
+        (day / "cache" / "earlier.txt").write_bytes(b"earlier\n")
         logged = json.dumps({"from": "earlier", "to": str(day / "cache"), "at": "2026-10-30T09:00:00"}) + "\n"
         (day / hk.MANIFEST).write_text(logged, encoding="utf-8")
         (self.temp / "cache" / "nested").mkdir(parents=True)
         for relative in ("a.txt", "nested/b.txt", "nested/c.txt"):
-            (self.temp / "cache" / relative).write_text(f"{relative}\n" * 50, encoding="utf-8")
-        (self.temp / "single.log").write_text("log line\n" * 50, encoding="utf-8")
+            (self.temp / "cache" / relative).write_bytes((f"{relative}\n" * 50).encode("utf-8"))
+        (self.temp / "single.log").write_bytes(b"log line\n" * 50)
         for name, after in (("cache", 1), ("single.log", 0)):
             with self.subTest(name):
                 source = self.temp / name
@@ -457,6 +457,18 @@ class QuarantineTests(unittest.TestCase):
                 self.assertEqual(sorted(p.name for p in day.iterdir()), ["cache", hk.MANIFEST])
                 self.assertEqual(tree(day / "cache"), {"earlier.txt": b"earlier\n"})
                 self.assertEqual((day / hk.MANIFEST).read_text(encoding="utf-8"), logged)  # no record of a move
+
+    def test_failed_copy_byte_fixtures_survive_windows_text_newlines(self):
+        write_text = Path.write_text
+
+        def windows_text(path, text, *args, **kwargs):
+            kwargs.setdefault("newline", "\r\n")
+            return write_text(path, text, *args, **kwargs)
+
+        with patch.object(Path, "write_text", windows_text):
+            self.test_failed_cross_drive_copy_leaves_no_partial_copy_and_the_source_untouched()
+        log = self.quarantine / date.today().isoformat() / hk.MANIFEST
+        self.assertIn(b"\r\n", log.read_bytes(), "the regression must exercise Windows text newline translation")
 
     def test_windows_long_paths_cover_drive_unc_and_already_prefixed_paths(self):
         # Exercise Windows spelling on Linux too; no Windows filesystem calls are made here.
