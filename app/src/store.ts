@@ -3,7 +3,7 @@
 // The capsule store client (ticket 1596). A loopback store's read procedures give the app its image and the stored
 // setting values the active profile resolves with. Later write tickets add their calls here.
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
-import { object, opName, readImage, type AppImage, type Fields } from './image'
+import { object, opName, readImage, settingEntry, type AppImage, type Fields } from './image'
 import { fitsSchema } from './keys'
 import { machineStatesFor } from './capsule-machines'
 
@@ -414,7 +414,9 @@ function misfit(image: AppImage, setting: string, type: Fields, value: unknown):
 const LAYER: Record<string, string> = { shared: 'shared', personal: 'personal', override: 'global_override' }
 // The image with the stored values in each capsule's shared, personal and global_override layers for the profile:
 // shared values, the profile's own personal values and enabled overrides. A layer the image marks closed, a setting
-// whose policy is off and a setting the capsule doesn't carry take nothing. A value that doesn't fit its setting is
+// whose policy is off and a setting that doesn't exist take nothing. A setting the compiler left out of the capsule
+// (on, with no own or type value) takes its value in its default layers, which are added to the capsule then
+// (image.ts's settingEntry, ticket 1877). A value that doesn't fit its setting is
 // left out with an error on its capsule. The given image is not changed: it stays the compiled image the runtime
 // opens, while the returned one is for drawing (its store layers carry values the image schema doesn't allow).
 export function withStoredValues(image: AppImage, values: StoredValue[], profile: string): { image: AppImage; errors: StoredValueError[] } {
@@ -422,9 +424,10 @@ export function withStoredValues(image: AppImage, values: StoredValue[], profile
   for (const stored of values) {
     const layer = LAYER[stored.scope]
     if (!layer || (stored.scope === 'personal' && stored.person !== profile) || (stored.scope === 'override' && stored.enabled !== true)) continue
-    const entry = result.capsules[stored.capsule]?.settings?.[stored.setting]
+    const capsule = Object.hasOwn(result.capsules, stored.capsule) ? result.capsules[stored.capsule] : undefined
+    const entry = capsule && settingEntry(result, capsule, stored.setting)
     const slot = entry?.layers?.[layer] as Fields | undefined
-    if (!entry || entry.policy === 'off' || !slot || Object.hasOwn(slot, 'closed')) continue
+    if (!capsule || !entry || entry.policy === 'off' || !slot || Object.hasOwn(slot, 'closed')) continue
     const type = definition(image, stored.setting)?.value_type
     const why = type ? misfit(image, stored.setting, type, stored.value) : 'the setting has no known value type'
     if (why) {
@@ -432,6 +435,7 @@ export function withStoredValues(image: AppImage, values: StoredValue[], profile
         message: `${stored.setting}: the stored ${stored.scope} value ${JSON.stringify(stored.value)} is ignored: ${why}.` })
       continue
     }
+    capsule.settings = { ...capsule.settings, [stored.setting]: entry }
     entry.layers![layer] = { ...slot, value: structuredClone(stored.value) }
   }
   return { image: result, errors }

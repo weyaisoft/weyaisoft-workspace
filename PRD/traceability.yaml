@@ -11103,7 +11103,7 @@ files:
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 documents the three CAS Settings fields and what saving and reset leave for later.
-  reviewed_sha256: 25113f942d9cc2ff0addcdc4ef3a1f7c2b9ba4dac5c5673e4abc9a16712bb862
+  reviewed_sha256: 43b1c904a5530eddbecbc3c4287489880b1ba693a50a4258aa184e5957eb68d6
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -19116,7 +19116,7 @@ files:
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - provenance follows the same six-layer order setting() resolves in.
-  reviewed_sha256: 764831c8d6a540ff0d438fd2444bccb470120ca8dc6daa4a31a121e712ce42d8
+  reviewed_sha256: 42d00d94b9b3021c77c23f0192dfd92210140a329aac8818b6ddecb5e6d7ed31
 - path: app/src/keys.test.tsx
   role: test
   mode: inline
@@ -22563,7 +22563,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers layer winners, refusal fallback and live replacement of resolved values.
-  reviewed_sha256: b7d2183131490b2672ad571db29a4b6f57fc324169f9886b11239d5df25758f3
+  reviewed_sha256: 2af2e57b22f36a99b3814bcac1fceb94d9d3b8c3c2b96217fb06632cbf1357b0
 - path: app/src/setting-field.tsx
   role: implementation
   mode: inline
@@ -22664,7 +22664,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: 19ca0410683bc7fa4870bfa10cd56183d8747fea1374e417cc3fa54b6f789c03
+  reviewed_sha256: 304fb49254a22e8a11a765bea258de5a11a8ab6a88be41e487c4bf2825e7b031
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -23266,7 +23266,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 1596 - the engine's loader and resolver take the store's image and stored values.
-  reviewed_sha256: beeb0faa458115b4287d922e6cc4c518d20633b581df05964b5207c406b46157
+  reviewed_sha256: 090383287370e0ccb225e305d9f5b7f670bdf8ee7b6734e99fc1c72ac2e87860
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline

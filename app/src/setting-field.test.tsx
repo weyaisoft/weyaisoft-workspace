@@ -151,6 +151,47 @@ test('D1/D5 refused stored value is on its field; valid fallback and unrelated f
   expect(within(other).queryByRole('alert')).toBeNull()
 })
 
+// Round 2 (review finding task-1915-finding-1): capc leaves out a setting a capsule's type has on with no own or type
+// value. Its field resolves the definition's default layers, and a stored value reaches them, for package and catalogue
+// settings alike; the image's shared package-setting table is never changed.
+test('a left-out package setting shows its package default as the catalogue default', () => {
+  const image = fixture('content.acme.zoom')
+  expect(Object.hasOwn(image.capsules[NAV].settings, 'content.acme.zoom')).toBe(false)
+  const { field } = show(image)
+  const control = within(field).getByRole('spinbutton', { name: 'Zoom' })
+  expect(control).toHaveValue(5)
+  expect(control).toHaveAttribute('min', '1'); expect(control).toHaveAttribute('max', '20')
+  expect(part(field, 'provenance_tag')).toHaveTextContent(layerName('catalogue_default'))
+})
+
+test.each([
+  ['a left-out catalogue setting', 'appearance.show_status_line', 'Show status line'],
+  ['a left-out package setting', 'content.acme.zoom', 'Zoom'],
+] as const)('%s takes stored values in its default layers', (_, id, label) => {
+  const image = fixture(id)
+  addField(image, 'spec.other', `cas.floating/${id}`)
+  const value = id === 'content.acme.zoom' ? 7 : false
+  const { field, container, resolved } = show(image, [stored(NAV, id, 'shared', value)])
+  expect(resolved.errors).toEqual([])
+  const control = within(field).getByLabelText(label)
+  if (typeof value === 'boolean') expect(control).not.toBeChecked(); else expect(control).toHaveValue(value)
+  expect(part(field, 'provenance_tag')).toHaveTextContent(layerName('shared'))
+  // The other capsule's left-out entry and the compiled image keep the default.
+  const other = container.querySelector<HTMLElement>('[data-capsule-id="spec.other"]')!
+  expect(part(other, 'provenance_tag')).toHaveTextContent(layerName('catalogue_default'))
+  expect(Object.hasOwn(image.capsules[NAV].settings, id)).toBe(false)
+  expect(resolved.image.settings?.['content.acme.zoom'].layers.shared).not.toHaveProperty('value')
+  expect(setting(resolved.image.capsules[NAV], id)).toEqual(value)
+})
+
+test('a left-out setting keeps its definition\'s closed scopes: a personal value for a shared-only setting is ignored', () => {
+  const image = fixture('content.observability.confidential')
+  const { field, resolved } = show(image, [stored(NAV, 'content.observability.confidential', 'personal', true)])
+  expect(resolved.errors).toEqual([])
+  expect(within(field).getByRole('switch', { name: 'Confidential example' })).not.toBeChecked()
+  expect(part(field, 'provenance_tag')).toHaveTextContent(layerName('catalogue_default'))
+})
+
 test.each(['missing capsule', 'missing setting', 'off', 'malformed key', 'wrong binding kind', 'missing binding'])('D3 contains one error for %s', kind => {
   const image = fixture()
   if (kind === 'missing capsule') image.capsules[FIELD].family!.binding.key = 'absent.capsule/layout.thickness'

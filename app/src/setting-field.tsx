@@ -1,12 +1,13 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0031 ARC-0015 IMP-0016
 // A setting_field capsule draws one setting of another capsule, read-only (ticket 1877): its family binding names it as
 // <capsule id>/<setting id>. The label comes from the setting's definition, the value from the bound capsule's layers
-// through setting() (with a store, the stored values withStoredValues put there, so a live update redraws it), the
+// through resolvedSetting(), which also resolves an entry the compiler left out (with a store, the stored values
+// withStoredValues put there, so a live update redraws it), the
 // provenance tag names the layer that value came from, and a stored value refused for it shows in its refusal part.
 // A binding that names no setting kind, no capsule, no known setting, or a setting the bound capsule's type turns off
 // throws, so the capsule's boundary shows that one error and nothing else is drawn. Saving and reset come later.
 import { useId } from 'react'
-import { setting, settingLayer, text, type AppImage, type Capsule, type Fields, type Layer } from './image'
+import { resolvedSetting, text, type AppImage, type Capsule, type Fields, type Layer } from './image'
 import { settingDefinition, type StoredValueError } from './store'
 import type { RendererView } from './renderers'
 
@@ -28,10 +29,10 @@ export function boundSetting(image: AppImage, capsule: Capsule, locale: string, 
   if (!bound) throw Error(`The bound capsule ${target} does not exist.`)
   const definition = settingDefinition(image, id) as (Fields & { value_type: Fields }) | undefined
   if (!definition) throw Error(`The bound setting ${id} does not exist.`)
-  if (bound.settings?.[id]?.policy === 'off') throw Error(`${target}'s type turns ${id} off.`)
+  const resolved = resolvedSetting(image, bound, id)
+  if (!resolved) throw Error(`${target}'s type turns ${id} off.`)
   if (typeof definition.label_key !== 'string') throw Error(`The setting ${id} has no label.`)
-  return { label: text(image, locale, definition.label_key), type: definition.value_type, value: setting(bound, id),
-    layer: settingLayer(bound, id),
+  return { label: text(image, locale, definition.label_key), type: definition.value_type, ...resolved,
     refusals: errors.filter(error => error.capsule === target && error.setting === id).map(error => error.message) }
 }
 

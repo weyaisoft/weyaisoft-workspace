@@ -74,24 +74,44 @@ export function text(image: AppImage, locale: string, key: string): string {
 // closed layer carries no value, so it never applies.
 export const LAYERS = ['catalogue_default', 'type_default', 'own', 'shared', 'personal', 'global_override'] as const
 export type Layer = typeof LAYERS[number]
+type Entry = Capsule['settings'][string]
+// The last layer holding a value, and that value; the fallback when none does.
+function resolve(entry: Entry | undefined, fallback: unknown): { value: unknown; layer: Layer } {
+  let value = fallback, from: Layer = 'catalogue_default'
+  for (const layer of LAYERS) {
+    const fixed = entry?.layers?.[layer]
+    if (fixed && Object.hasOwn(fixed, 'value')) { value = fixed.value; from = layer }
+  }
+  return { value, layer: from }
+}
 export function setting(capsule: Capsule, id: string): unknown {
   const entry = capsule.settings?.[id]
   if (entry?.policy === 'off') return undefined
-  let value: unknown = defaults.get(id)
-  for (const layer of LAYERS) {
-    const fixed = entry?.layers?.[layer]
-    if (fixed && Object.hasOwn(fixed, 'value')) value = fixed.value
-  }
-  return value
+  return resolve(entry, defaults.get(id)).value
 }
-// The layer setting() takes its value from: the last one holding a value, or the catalogue default (ticket 1877).
-export function settingLayer(capsule: Capsule, id: string): Layer {
-  let from: Layer = 'catalogue_default'
-  for (const layer of LAYERS) {
-    const fixed = capsule.settings?.[id]?.layers?.[layer]
-    if (fixed && Object.hasOwn(fixed, 'value')) from = layer
-  }
-  return from
+
+// The compiler leaves out a setting the capsule's type has on with neither an own nor a type value
+// (crates/capsule-compiler/src/emit.rs). Its entry is then the definition's default layers: the image carries them
+// for a package setting (image.settings), and they follow from a catalogue setting's scopes as emit.rs's
+// default_layers builds them. A left-out entry is a fresh copy, so filling it changes no other capsule (ticket 1877).
+const catalogueSettings = new Map(catalogue.settings.map(s => [s.id, s as { default: unknown; scopes: string[] }]))
+export function settingEntry(image: AppImage, capsule: Capsule, id: string): Entry | undefined {
+  if (capsule.settings && Object.hasOwn(capsule.settings, id)) return capsule.settings[id]
+  const packaged = image.settings && Object.hasOwn(image.settings, id) ? image.settings[id] : undefined
+  if (packaged) return { policy: 'on', layers: structuredClone(packaged.layers) } as Entry
+  const definition = catalogueSettings.get(id)
+  if (!definition) return undefined
+  const shared = definition.scopes.find(scope => ['system', 'shared', 'locale'].includes(scope))
+  return { policy: 'on', layers: { catalogue_default: { value: definition.default }, type_default: { empty: true },
+    own: { empty: true }, shared: shared ? { store: shared } : { closed: 'scope' },
+    personal: definition.scopes.includes('personal') ? { store: 'personal' } : { closed: 'scope' },
+    global_override: { store: 'override' } } } as unknown as Entry
+}
+// A capsule's setting as a setting field shows it: its value and the layer it came from, its entry left out or not;
+// undefined when the capsule's type turns it off or no such setting exists (ticket 1877).
+export function resolvedSetting(image: AppImage, capsule: Capsule, id: string): { value: unknown; layer: Layer } | undefined {
+  const entry = settingEntry(image, capsule, id)
+  return !entry || entry.policy === 'off' ? undefined : resolve(entry, undefined)
 }
 
 function fits(type: Fields, value: unknown): boolean {

@@ -130,7 +130,9 @@ layer the value came from (catalogue default, type default, own value, shared, p
 `reset_link`, and a `refusal` when the store sent a value for that setting that doesn't fit it. The control and reset
 are disabled until saving arrives; the control's description is its provenance, and its refusal when there is one. The
 value is resolved as the bound capsule resolves it, so with a store the field shows the stored values and follows them
-live, and without one it shows the image's. A binding of another kind, to a capsule or setting that doesn't exist, or to
+live, and without one it shows the image's. capc leaves out a setting a capsule's type has on with no own or type
+value; such a setting resolves through its definition's default layers (the image's `settings` table for a package
+setting, the catalogue's scopes otherwise), so the field shows its default, and a stored value for it applies. A binding of another kind, to a capsule or setting that doesn't exist, or to
 a setting the bound capsule's type turns off shows one error on the field, and the rest of the page still draws.
 
 CAS's Settings page has three fields: the navigation bar's `layout.thickness`, the app's `appearance.show_status_line`
