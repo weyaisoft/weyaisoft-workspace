@@ -7943,7 +7943,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 97fa74327eb8776ac118b44ffcee54dff35573d6990b0261c845557d1f3e1408
+  reviewed_sha256: 95e85ae3833eb81b8a61d9733bee2e0767272c3109021cab07a8a06f424c5707
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -99408,7 +99408,8 @@ files:
   role: implementation
   mode: inline
   reason: Git merge driver keyed by path, with explicit newline output that preserves untouched entry
-    bytes and avoids Windows text translation.
+    bytes and avoids Windows text translation. Ticket 1866 records clean merged artifact hashes from an
+    isolated Git tree preview; conflicted files and files holding conflict markers remain null.
   references:
   - id: BRN-0004
     reviewed_revision: 1
@@ -99421,8 +99422,8 @@ files:
     review_note: Ticket 500 - reuses the validator's YAML loader and writes in the hash script's format.
   - id: IMP-0004
     reviewed_revision: 2
-    review_note: Ticket 500 - records tooling beside map_new_files.py; leaves hashes to the refresh.
-  reviewed_sha256: 64e8eb4abbc455302d5924f6d5790a4bbfd03f05858463c1a2c6aca7a5dafbc9
+    review_note: Ticket 1866 - reuses entry_hash and in-place hash editing for clean merges; conflicts still need review.
+  reviewed_sha256: a453f98be984a7c3bedb26f4d765a2c8497cdf2c1fcc6f4c7cf3c08a78e5c5be
 - path: scripts/requirements.lock
   role: support
   mode: inline
@@ -100693,8 +100694,10 @@ files:
 - path: scripts/tests/test_merge_trace_map.py
   role: test
   mode: inline
-  reason: Real scratch-repository merges including the 477/457 history, LF-only Git control files and
-    byte-exact preservation of untouched LF and CRLF map entries.
+  reason: Real scratch-repository merges including the 477/457 history, LF-only Git control files,
+    byte-exact preservation of untouched LF and CRLF map entries, and ticket 1866's hash for a file
+    both sides changed that merged cleanly, with the repository's hooks on. Also covers paused merges
+    without hooks, binary conflicts, a clean file alongside a conflict, and wrapped hash-only entries.
   references:
   - id: BRN-0004
     reviewed_revision: 1
@@ -100710,8 +100713,9 @@ files:
     review_note: Ticket 500 - covers the driver, including the real 477/457 merge (revision 2).
   - id: TST-0004
     reviewed_revision: 3
-    review_note: Ticket 500 - records-tooling acceptance tests; revision 3 doesn't name the driver yet.
-  reviewed_sha256: 5f8693ba7c109ffef10fe27c164fe8afffdc3db09999f4a7afe69174001aa636
+    review_note: Ticket 1866 - retains the spec's acceptance checks; the historical clean lib.rs merge now expects
+      the validator's digest instead of the former null hash.
+  reviewed_sha256: 69045326dc79508ffb39c718c4d40e4f876024872258db4e100e78ab0c696904
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline
