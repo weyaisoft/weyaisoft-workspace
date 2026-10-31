@@ -79263,7 +79263,8 @@ files:
   mode: inline
   reason: 'Ticket 1268 acceptance tests for state machines run by a Session: the four CAS machines, transition
     priority, guarded cycles, rollback and budgets. Ticket 1571 accepts a machine event on a package event
-    that only a debounce or throttle step names, and keeps an event no step names refused with R_EVENT.'
+    that only a debounce or throttle step names, and keeps an event no step names refused with R_EVENT.
+    Ticket 1599 appends the per-instance machine acceptance tests.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -79438,7 +79439,7 @@ files:
       1 applies the lead''s correction (one transition per event): bar and layout toggle one step with
       the guard true, and the exact-limit case becomes an at-most-one-transition case; adds rule-action
       and shared-write regressions.'
-  reviewed_sha256: 9522074142658cf54f6c3e0dc32fa6a16fb3495d0311c3d1c0d5e57608cda61e
+  reviewed_sha256: 6297ca0e09f88fc3e132411c6153c6eaf395fbd7a47fab4efcd77e8698915bb7
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -99794,3 +99795,136 @@ files:
     review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
       cleanup.
   reviewed_sha256: 9ca50486787266124f0df83d4c1a8c1eba55643927f9e442369742ee56cf7adb
+- path: crates/capsule-runtime-wasm/tests/instances.rs
+  role: test
+  mode: inline
+  reason: Ticket 1599's boundary tests - an optional machine instance on start_machine and machine_event,
+    and inspect by instance.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1599 spec - each capsule that uses a machine gets its own instance; state is kept
+      per instance.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1599 spec - the boundary passes an optional instance to start_machine and machine_event.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1599 spec - inspect reports machine states by instance, keeping the default instance
+      shape.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1599 spec - two instances of one machine toggle independently; repeats and unstarted
+      instances refuse.
+  reviewed_sha256: 524b627dbbf75680725e5142a27548fe13c8ef163d370d41f8e7d7d85d8d667a
