@@ -90417,6 +90417,226 @@ files:
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
   reviewed_sha256: c42187831e834426c803aa207c4c6794ba38c1e05effa4338d4c1b2e99e30243
+- path: fork/capsule-store/tests/world_revision.rs
+  role: test
+  mode: inline
+  reason: Ticket 1685 spec - revision-only notifications after load, saving and emit; private-only changes,
+    coalescing, restart, refusal, check_only and transaction rollback.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Only revision metadata is public; all profile data and other tables remain private.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Notification changes share saving, load-seal and image transactions; refusal and check_only
+      write nothing.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: A client observes revisions and re-reads through the existing filtered read paths.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: A public notification row carries no world payload and participates in atomic transactions.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: The native harness and module use the same Rust read helper for revision metadata.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Load, save, emit, rollback, dry run, privacy and read-path acceptance coverage.
+  reviewed_sha256: a5c2cbcc9f7b934f8d922a1e7d86a89891930c1194fc9faa9cdbfdd5b400800a
+- path: fork/capsule-store/tests/world_revision_contract.rs
+  role: test
+  mode: inline
+  reason: Ticket 1685 spec - the sole public table, a privacy guard over all store source files, the shared
+    native/module read helper and the documented subscription boundary.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of revision-only notifications and private reads (ticket 1685).
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Only revision metadata is public; all profile data and other tables remain private.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Notification changes share saving, load-seal and image transactions; refusal and check_only
+      write nothing.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: A client observes revisions and re-reads through the existing filtered read paths.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: A public notification row carries no world payload and participates in atomic transactions.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: The native harness and module use the same Rust read helper for revision metadata.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Load, save, emit, rollback, dry run, privacy and read-path acceptance coverage.
+  reviewed_sha256: 7908d814d77b25c4e3e0b9f3ed86d612830343f7e9a71098ea83bb8ff765cdde
 - path: fork/vendor
   role: support
   mode: vendored
