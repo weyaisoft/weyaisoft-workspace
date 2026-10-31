@@ -14,6 +14,7 @@ import { HelpPanel, useHelp } from './help'
 import { FoldContext, foldable, useFolds } from './fold'
 import { MenuLayer, useMenu } from './menu'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
+import { floatingLabel } from './capsule-machines'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -146,7 +147,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       if (entries.some(child => child.id === id || ancestors.includes(child.id))) throw Error('Placement contains a cycle.')
       const draw = (child: string, childForm: Form) => image.capsules[child].renderer === 'bar'
         ? <BarSlot key={child} image={image} id={child} form={childForm}
-          showError={!!frame.machines?.error && frame.machines.has(child)}
+          showError={!!frame.machines?.errorFor(child)}
           label={image.text[locale]?.[image.capsules[child].text?.title_key]?.text}>
           <Draw id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} /></BarSlot>
         : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} />
@@ -166,8 +167,9 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     const frame = useFrame()
     const capsule = image.capsules[id]
     const [failed, setFailed] = useState(false)
-    const runtimeError = frame.machines && (frame.machines.has(id) || (id === frame.root && !frame.machines.hasBindings))
-      ? frame.machines.error : undefined
+    const runtimeError = frame.machines?.errorFor(id) ?? (id === frame.root && !frame.machines?.hasBindings ? frame.machines?.error : undefined)
+    const popOut = usePopOutGestures(id, capsule, frame.machines)
+    const floating = frame.machines?.floating(id)
     // A capsule showing its error draws in full, whatever its form, so no small form clips or hides the alert: a bar
     // closed to a rail, strip or nothing takes its full size so the alert can be read.
     const frameForm: Form = (failed || runtimeError) && (form === 'rail' || form === 'strip' || form === 'hidden') ? 'full' : form
@@ -177,17 +179,78 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     // A bad placement.display draws the capsule in full, with the error inside its own boundary.
     try { shape = drawnForm(capsule, form) } catch (error) { problem = (error as Error).message }
     if (failed || runtimeError) shape = 'full'
+    const title = image.text[locale]?.[capsule.text?.title_key]?.text
     return <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
-      data-part={outerPart(capsule.renderer, shape)} data-part-of={id} style={style} tabIndex={0} aria-label={image.text[locale]?.[capsule.text?.title_key]?.text} {...extra}
+      data-part={outerPart(capsule.renderer, shape)} data-part-of={id} style={style} tabIndex={0}
+      aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
+      {...popOut}
+      onClick={event => { popOut.onClick?.(event); if (!event.defaultPrevented) extra.onClick?.(event) }}
+      onKeyDown={event => {
+        if (event.defaultPrevented) return
+        popOut.onKeyDown?.(event)
+        extra.onKeyDown?.(event)
+        if (popOut.onKeyDown && event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) event.preventDefault()
+      }}
       ref={element => { if (element) elements.set(id, element); else elements.delete(id) }}>
       <CapsuleBoundary key={locale} reset={capsule} failed={setFailed}>
-        <Content id={id} ancestors={ancestors} form={shape} problem={problem} />
-        {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}
+        <Content id={id} ancestors={ancestors} form={shape} problem={problem ?? runtimeError} />
+        {floating && <span data-pop-out-marker="" className="pop-out-marker" aria-hidden="true">↗ {floatingLabel}</span>}
         {capsule.renderer === 'bar' && <BarGrip id={id} capsule={capsule} />}
       </CapsuleBoundary>
     </section>
   }
   return Draw
+}
+
+// A held pointer is one long press, without the click on release also becoming a press. Child capsules and native
+// controls own their gestures. Keymaps run first (keys.ts, capture phase); consumed events never reach a machine.
+function usePopOutGestures(id: string, capsule: Parameters<typeof setting>[0], machines?: BarRuntime): HTMLAttributes<HTMLElement> {
+  const hold = useRef<{ timer: ReturnType<typeof setTimeout>; detach: () => void; pointer: number; x: number; y: number }>()
+  const suppressClick = useRef(false)
+  const cancel = () => {
+    if (hold.current) { clearTimeout(hold.current.timer); hold.current.detach() }
+    hold.current = undefined
+  }
+  useEffect(() => {
+    window.addEventListener('blur', cancel)
+    return () => { cancel(); window.removeEventListener('blur', cancel) }
+  }, [id, capsule, machines?.ready])
+  if (!machines?.hasPopOut(id) || machines.errorFor(id)) return {}
+  const owns = (event: { target: EventTarget; currentTarget: HTMLElement }) => event.target instanceof Element &&
+    event.target.closest('[data-capsule-id]') === event.currentTarget &&
+    !event.target.closest('button, input, select, textarea, a[href], [contenteditable], [data-bar-grip]')
+  return {
+    onPointerDown(event) {
+      cancel(); suppressClick.current = false
+      if (event.defaultPrevented || event.button !== 0 || !owns(event)) return
+      const ms = setting(capsule, 'interaction.long_press_ms')
+      if (typeof ms !== 'number' || !Number.isSafeInteger(ms) || ms < 0) return
+      const element = event.currentTarget
+      // A keymap's long-press dispatch takes precedence over this generic mechanic, just as its click does.
+      const consumed = () => { cancel(); element.removeEventListener('capsule-dispatch', consumed) }
+      element.addEventListener('capsule-dispatch', consumed, { once: true })
+      hold.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY,
+        detach: () => element.removeEventListener('capsule-dispatch', consumed), timer: setTimeout(() => {
+        cancel()
+        if (!element.isConnected) return
+        suppressClick.current = true
+        machines.longPress(id)
+      }, ms) }
+    },
+    onPointerMove(event) {
+      if (hold.current && (event.pointerId !== hold.current.pointer || event.clientX !== hold.current.x || event.clientY !== hold.current.y)) cancel()
+    },
+    onPointerUp: cancel, onPointerCancel: cancel, onPointerLeave: cancel, onLostPointerCapture: cancel,
+    onClick(event) {
+      if (!owns(event)) return
+      if (suppressClick.current) { suppressClick.current = false; event.preventDefault(); return }
+      if (!event.defaultPrevented) machines.press(id)
+    },
+    onKeyDown(event) {
+      if (!event.defaultPrevented && event.target === event.currentTarget && !event.repeat && (event.key === 'Enter' || event.key === ' '))
+        machines.press(id)
+    },
+  }
 }
 
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0028 ARC-0015 IMP-0014 TST-0012

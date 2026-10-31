@@ -5,10 +5,10 @@ export interface MachineRun {
   actions: string[]; effects: unknown[]; emits: unknown[]; failure: unknown; variables: Record<string, unknown>
 }
 export interface RuntimeSession {
-  start(machine: string, inputs?: RuntimeInputs): MachineRun
-  event(machine: string, event: string, inputs?: RuntimeInputs): MachineRun
-  state(machine: string): string | undefined
-  states(): Record<string, string>
+  start(machine: string, inputs?: RuntimeInputs, instance?: string): MachineRun
+  event(machine: string, event: string, inputs?: RuntimeInputs, instance?: string): MachineRun
+  state(machine: string, instance?: string): string | undefined
+  states(instance?: string): Record<string, string>
   close(): void
 }
 export interface Runtime { open(image: unknown, locale?: string): RuntimeSession }
@@ -61,12 +61,16 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
     const { session } = call<{ session: number }>({ op: 'open', image, locale })
     let closed = false
     const request = <T>(op: string, fields = {}) => call<T>({ op, session, ...fields })
-    const states = () => Object.fromEntries(Object.entries(request<{ machines: Record<string, { state: string }> }>('inspect').machines)
-      .map(([id, machine]) => [id, machine.state]))
+    const states = (instance?: string) => Object.fromEntries(Object.entries(request<{
+      machines: Record<string, { state?: string; instances?: Record<string, { state: string }> }>
+    }>('inspect').machines).flatMap(([id, machine]) => {
+      const state = instance === undefined ? machine.state : machine.instances?.[instance]?.state
+      return state === undefined ? [] : [[id, state]]
+    }))
     return {
-      start: (machine, inputs) => request<MachineRun>('start_machine', { machine, inputs: recorded(inputs) }),
-      event: (machine, event, inputs) => request<MachineRun>('machine_event', { machine, event, inputs: recorded(inputs) }),
-      states, state: machine => states()[machine],
+      start: (machine, inputs, instance) => request<MachineRun>('start_machine', { machine, instance, inputs: recorded(inputs) }),
+      event: (machine, event, inputs, instance) => request<MachineRun>('machine_event', { machine, event, instance, inputs: recorded(inputs) }),
+      states, state: (machine, instance) => states(instance)[machine],
       close() { if (!closed) { request('close'); closed = true } },
     }
   } }

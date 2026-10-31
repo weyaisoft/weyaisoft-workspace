@@ -8,8 +8,8 @@
 //   startCapsuleMachines(runtime, image, locale?) -> { states(), state(capsule, kind), press(capsule, kind),
 //     longPress(capsule), errors: {capsule: message}, close() }, where kind is 'show' or 'pop_out' and states() is
 //     { capsule: { show?, pop_out? } }, the shape window.capsuleMachines() returns.
-// On the base commit every test fails at import: src/capsule-machines.ts doesn't exist. Once it does, the two-instance
-// tests also fail while the runtime keys a session's machines by machine id (see the boundary control below).
+// On the spec's base commit every test fails at import: src/capsule-machines.ts doesn't exist. Ticket 1599 now
+// supplies named instances; the app must pass each capsule's id and read its state through that instance.
 import { existsSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { beforeAll, expect, test } from 'vitest'
@@ -121,9 +121,8 @@ test('an event for a capsule with no machine of that kind is refused and changes
   expect(machines.states()).toEqual(before)
 }))
 
-// Done 4's evidence, passing on the base commit: one runtime session runs one instance per machine id, so a second
-// start of machines.pop_out is refused. Two capsules on one machine need the boundary to grow an instance key (or the
-// lead's leave for one session per instance); see the ticket's spec note.
+// Default-instance compatibility control: starting the same default instance twice is still refused after 1599.
+// The per-capsule tests above exercise its named-instance support in one app session.
 test('boundary control: a session refuses to start a machine twice', () => {
   const session = runtime.open(cas)
   try {

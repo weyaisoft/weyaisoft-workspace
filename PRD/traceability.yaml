@@ -11042,7 +11042,103 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 3acc2e5926317034609b7020b6c801b4d958d20a98015079e6997b75d08264e9
+  reviewed_sha256: 34611d484a241a6ee387946981a409574120a3ec7430fd3248fbb19175000202
+- path: app/capsule-machine-edges.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1548 - host wiring, refusals, gesture cancellation and floating presentation alongside WASM acceptance tests.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
+  reviewed_sha256: 58234c2744e3e9afd270aa33d2d5d81e85717fe6604ecc67c91831c1937919b2
 - path: app/capsule-machines-browser.test.mjs
   role: test
   mode: inline
@@ -11239,7 +11335,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1548 - bindings from settings, two bars on one machine, a pop-out round trip and
       refused events.
-  reviewed_sha256: 7aa8962526cc07904b3272316e17d42614df5f6979dabce455a071a7771dfa74
+  reviewed_sha256: dcbedb823a190ea645751c96678830803880d793e2bf6bfe0b57057a7e4aea15
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -14437,12 +14533,11 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: ab360e6d24c8c79d3169aa9eacb362b9701401bac8805dd9985cb7a27f024436
+  reviewed_sha256: 18b713926cfcf9b02823b80dc45a2d249d9585c24c9374f5accb08da5cb6d035
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
-  reason: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained
-    failures.
+  reason: Ticket 1548 - one app session for settings-bound bars and pop-out capsules, with per-capsule errors.
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -14552,7 +14647,94 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: a57b4a10c073da1c681c1a667f7b198659b8afe61c23141630c773462fe78e42
+  reviewed_sha256: fc6dd3a257cbf010ce53e0cabb9d970037e14aa963acfa9fbfbdf895ac9fb80d
+- path: app/src/capsule-machines.ts
+  role: implementation
+  mode: inline
+  reason: Ticket 1548 - settings-bound show and pop-out contracts with named instances in one app session.
+  references:
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
+  reviewed_sha256: d0a9c0fdd3505d4135c4f966fba9d8db67768b24141868dda3aa2b274afd9580
 - path: app/src/fixtures/forms.ts
   role: test
   mode: inline
@@ -17491,7 +17673,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 03ab806a6be1570ef7d764026da7afb8638a44ac20e658638a72af76445c678c
+  reviewed_sha256: 0949d9b53ab486063447166f75f079693e519270059a4074f588eb225d5a1397
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -17753,6 +17935,9 @@ files:
   mode: inline
   reason: Ticket 581 - Mark the focused capsule with a visible outline.
   references:
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1548 - show floating machine state with a visible marker inside its capsule.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 581 - Mark the focused capsule with a visible outline.
@@ -17884,7 +18069,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 850 - the browser verifies reduced motion and normal motion.
-  reviewed_sha256: 27edb2d3e9244e9fcd9feadbec1c4920698a99d2cc67b204c9cc926390f6faec
+  reviewed_sha256: e5c22ce81e550d24e9c7fa0ea76479f94afd9a605af14bc9a9c7c2de035685da
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
