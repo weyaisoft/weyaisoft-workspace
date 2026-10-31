@@ -52,7 +52,7 @@ It calls the same `emit_app_image(&mut store)` function as the native harness, u
 `Session::emit_documents` on the authoritative documents reconstructed from the store. It does not rely on the
 warm write cache or reproduce compiler rules.
 
-The private `app_image` table holds one latest successful image. Pending commits coalesce into one job; when it
+The private `latest_app_image` table holds one latest successful image. Pending commits coalesce into one job; when it
 runs it reads the newest world revision. The image and clearing the pending flag commit together. An already
 current or newer image is never replaced by an older one, and an invocation with no pending work writes nothing.
 Image and checkpoint jobs have separate flags, so either may finish first without losing the other's request.

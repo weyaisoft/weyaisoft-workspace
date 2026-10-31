@@ -58,7 +58,7 @@ pub struct SettingValue {
     pub body: String,
 }
 /// The last successfully emitted image. Its revision belongs to the world snapshot, not the image format.
-#[table(accessor = app_image)]
+#[table(accessor = latest_app_image)]
 #[derive(Clone, Debug, PartialEq)]
 pub struct AppImage {
     #[primary_key]

@@ -33,7 +33,7 @@ impl Backend for Tables<'_> {
     fn settings(&self) -> Vec<SettingValue> { self.0.db.setting_value().iter().collect() }
     fn document_named(&self, name: &str) -> bool { self.0.db.document().name().filter(name).any(|d| d.active) }
     fn checkpoint(&self) -> Option<CheckedState> { self.0.db.checked_state().singleton().find(0) }
-    fn image(&self) -> Option<AppImage> { self.0.db.app_image().singleton().find(0) }
+    fn image(&self) -> Option<AppImage> { self.0.db.latest_app_image().singleton().find(0) }
     fn take_cache(&mut self) -> SessionCache { CACHE.with(|cache| std::mem::take(&mut *cache.borrow_mut())) }
     fn put_cache(&mut self, value: SessionCache) { CACHE.with(|cache| *cache.borrow_mut() = value); }
     fn commit(&mut self, patch: Patch) -> Result<(),String> {
@@ -61,8 +61,8 @@ impl Backend for Tables<'_> {
             self.0.db.checked_state().try_insert(state).map_err(|e| e.to_string())?;
         }
         if let Some(image) = patch.image {
-            self.0.db.app_image().singleton().delete(0);
-            self.0.db.app_image().try_insert(image).map_err(|e| e.to_string())?;
+            self.0.db.latest_app_image().singleton().delete(0);
+            self.0.db.latest_app_image().try_insert(image).map_err(|e| e.to_string())?;
         }
         // One outstanding task coalesces accepted revisions; it persists the latest checked world after commit.
         if patch.world.checkpoint_pending && self.0.db.checkpoint_job().scheduled_id().find(0).is_none() {
