@@ -4,7 +4,7 @@
 // that isn't loopback; loadStore reads the image and the stored values through the store's read procedures. Ticket
 // 1666 adds the world revision, loadPersonState and saveState.
 import { beforeEach, expect, test, vi } from 'vitest'
-import { loadPersonState, loadStore, saveState, storeAddress } from './store'
+import { loadPersonState, loadStore, loadStoredValues, saveState, storeAddress } from './store'
 import { readImage } from './image'
 import cas from '../cas-image.json'
 import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
@@ -65,6 +65,14 @@ test('the image and stored values load through app_image and setting_values on t
   }
   // Personal values are read with the profile as the person.
   expect(store.valueReads().some(([, person]) => person === PROFILE)).toBe(true)
+})
+
+test('stored values can be read for the active profile without rereading the image', async () => {
+  const values = [stored('cas.navigation', 'layout.thickness', 'personal', 260)]
+  const store = fakeStore({ image: cas, values })
+  expect(await loadStoredValues(address(), store.fetch)).toEqual(values)
+  expect(store.procedures()).toEqual(['setting_values'])
+  expect(store.valueReads()).toEqual([[undefined, PROFILE]])
 })
 
 test('the database name is encoded into the route and a trailing slash on the store adds no empty segment', async () => {

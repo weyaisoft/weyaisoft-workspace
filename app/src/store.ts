@@ -77,6 +77,17 @@ function storedValue(body: unknown, profile: string): StoredValue {
   return value
 }
 
+// Read the active profile's settings independently of the image, for a world-only refresh.
+export async function loadStoredValues(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)):
+  Promise<StoredValue[]> {
+  const rows = await call(address, 'setting_values', [none, some(address.profile)], fetcher)
+  if (!Array.isArray(rows)) throw Error('The store\'s setting_values reply is not a list.')
+  return rows.map(entry => {
+    if (!object(entry) || typeof entry.body !== 'string') throw Error('A stored setting value row has no body.')
+    return storedValue(entry.body, address.profile)
+  })
+}
+
 // The store's image, the world revision it was emitted at (a change set names it as its base), and the values the
 // profile resolves with: every non-personal value and the profile's own personal values, which setting_values returns
 // for that person (it never returns another person's). Anything missing or malformed is refused; no stale or guessed
@@ -93,12 +104,7 @@ export async function loadStore(address: StoreAddress, fetcher: Fetcher = (input
   let parsed: unknown
   try { parsed = JSON.parse(row.image) } catch { throw Error('The store\'s app image is not JSON.') }
   const image = await readImage(parsed)
-  const rows = await call(address, 'setting_values', [none, some(address.profile)], fetcher)
-  if (!Array.isArray(rows)) throw Error('The store\'s setting_values reply is not a list.')
-  const values = rows.map(entry => {
-    if (!object(entry) || typeof entry.body !== 'string') throw Error('A stored setting value row has no body.')
-    return storedValue(entry.body, address.profile)
-  })
+  const values = await loadStoredValues(address, fetcher)
   return { image, revision: row.revision as number, values }
 }
 

@@ -21490,7 +21490,7 @@ files:
     review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
       profile, the image and stored values read over the Fork call route, and every missing, unreachable
       or malformed reply refused.
-  reviewed_sha256: 5912f81f4cfb380fbfad18ca952d068bc0a669ac9f89c086e43816971d9808eb
+  reviewed_sha256: 94ab2ad106fa781553157d709a24f4c210a21c045c831d8d3279bdb8db095ee4
 - path: app/src/store.ts
   role: implementation
   mode: inline
@@ -21614,7 +21614,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 1596 - the engine's loader and resolver take the store's image and stored values.
-  reviewed_sha256: 4542be85262cc898bd29572070b579e16fc035cb905e49c6c2ef3230e846c741
+  reviewed_sha256: 5327f9e1f771e0dd91066f48614ac4025ff23e83a6f06bda6cfe1ea927f3c994
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
