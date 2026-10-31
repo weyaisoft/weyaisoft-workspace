@@ -29334,7 +29334,8 @@ files:
   mode: manifest
   reason: JSON cannot hold comments; ticket 292 adds the two signed number-overflow parse refusals. Ticket
     852 adds expected T_CONTRAST refusals for normal text, large text, borders, hover and alpha backgrounds.
-    Ticket 1278 adds the five test-recording refusals beside main's merged entries.
+    Ticket 1278 adds the five test-recording refusals beside main's merged entries. Ticket 1527 adds the
+    use.max_items and loop.max_iterations ceiling refusals.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -29579,7 +29580,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 5f711697f601ebc076f8be4630192083fc17f76d228423e605af411f105fb448
+  reviewed_sha256: null
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -30016,6 +30017,82 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
   reviewed_sha256: 5007b7c7a937d9e9bbec493e3274c8a7a2da91c38198f2b16de2856c3b92adea
+- path: capsuleer-schemas/examples/invalid/loop-max-iterations-over.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; ticket 1527 refuses loop.max_iterations 100001, one above the
+    schema ceiling, in an otherwise valid script that is accepted at 100000.
+  references:
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 1527 - a refused example at the loop.max_iterations ceiling the schema writes.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1527 - a loop's iteration ceiling is refused one above its limit.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  reviewed_sha256: d211fb8c31039a048d6f90e4dc65dec6bfbcd37623380e71dbb8506c74813bfc
 - path: capsuleer-schemas/examples/invalid/loop-no-limit.json
   role: test
   mode: manifest
@@ -62995,6 +63072,82 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
   reviewed_sha256: 7bed6d9bebbebf69c7304121f56bae004a05918c0c9082712aa994ebeddc882f
+- path: capsuleer-schemas/examples/invalid/use-max-items-over.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; ticket 1527 refuses use.max_items 1025, one above the schema
+    ceiling, in an otherwise valid script that is accepted at 1024.
+  references:
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 1527 - a refused example at the use.max_items ceiling the schema writes.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1527 - an each use's item ceiling is refused one above its limit.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  reviewed_sha256: 50bda3f45c0f357fb9e499c0fb7f9a819d3bf68e1d9574a6156b6cc30cc8c048
 - path: capsuleer-schemas/examples/invalid/variable-local-binding.json
   role: support
   mode: manifest
@@ -75309,7 +75462,10 @@ files:
   role: test
   mode: inline
   reason: Ticket 339 - independently project and compare acceptance as the tenth verdict, retaining corpus
-    coverage and adding fixed-control, stub and older-outcome probes to the worker pool.
+    coverage and adding fixed-control, stub and older-outcome probes to the worker pool. Ticket 1527 adds
+    the schema-ceiling trials, accepting use.max_items 1024 and loop.max_iterations 100000 and refusing
+    one above each in both checkers. Round 2 asserts each checker's verdict, the reference's expected
+    ceiling reasons and capc's current S_ALTERNATIVE code, following the lead's narrowed diagnostic contract.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -75494,7 +75650,15 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: dc2e805e09597f53a87e5041ad7bf7b003114203cff7e5ee835fdeeef045f88b
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1527 round 2 asserts both ceiling verdicts and each checker's agreed diagnostic
+      contract.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 1527 round 2 covers accepted ceilings, refused overflows, reference reasons and
+      native codes.
+  reviewed_sha256: 3c38650e6e2d38b60cbe887ad498f18781dc9f5d31fe9767415958bec0bd5088
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -81585,7 +81749,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d789d3e4d542df1a986f094cf38fd5240f207487d4efecf0078bb3780bb2b015
+  reviewed_sha256: 5f4bcbdffad17017d5a59a7e6ef101b3bd028ca9c6947f33ae0c536e1022624e
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -84769,7 +84933,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 12a5bf640196d38db8fee2b9db1a50b916ab04879989ffed4251e8108cb0f6da
+  reviewed_sha256: a39b1b28352ad3fd8ec53164efe62f87f6acc02762d4f619e786a83fdf4f2496
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
