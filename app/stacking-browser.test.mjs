@@ -8,11 +8,13 @@ import { build, preview } from 'vite'
 import { chromium } from 'playwright-core'
 import { setFixed } from './src/fixtures/compiled'
 const PAGE = 'cas.pages.home', PANEL = 'cas.navigation', BAR = 'cas.bar.bottom'
-let browser, server, origin, cas
+let browser, server, origin, cas, stackingModule
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json','utf8'))
   const outDir = join(tmpdir(), `capsuleer-stacking-${process.pid}`)
-  await build({ configLoader:'runner', logLevel:'silent', build:{ outDir, emptyOutDir:true } })
+  const result = await build({ configLoader:'runner', logLevel:'silent', build:{ outDir, emptyOutDir:true,
+    rollupOptions:{input:{main:'index.html',stacking:'src/stacking.tsx'},preserveEntrySignatures:'strict'} } })
+  stackingModule = result.output.find(chunk => chunk.type === 'chunk' && chunk.name === 'stacking' && chunk.isEntry).fileName
   server = await preview({ configLoader:'runner', logLevel:'silent', build:{outDir}, preview:{host:'127.0.0.1',port:0} })
   origin = `http://127.0.0.1:${server.httpServer.address().port}`
   browser = await chromium.launch({headless:true,...(process.platform==='win32'?{channel:'chrome'}:{})})
@@ -68,6 +70,53 @@ for(const width of [1440,375])for(const kind of ['setting','design','animation',
   expect(errors).toEqual([])
   await page.screenshot({path:join(tmpdir(),`stacking-${kind}-${width}.png`)})
  } finally {await page.close()}
+},60000)
+
+// Exercise the production helper with both orders: an opaque ancestor is the control for the existing tie order.
+// Wrappers match StackSurface; the peer can also need elevation when the translucent branch comes first.
+for (const width of [1440,375]) for (const priority of ['on_top','layer']) for (const childLast of [false,true])
+test(`equal ${priority} priorities retain ${childLast ? 'later' : 'earlier'} descendant order through opacity at ${width}px`, async () => {
+  const page = await browser.newPage({viewport:{width,height:900}})
+  try {
+    await page.goto(origin)
+    const result = await page.evaluate(async ({module,priority,childLast}) => {
+      const {keepStacking} = await new Function('url','return import(url)')(module)
+      const peer = '<span data-stack-anchor="peer"><span data-stack-surface><section id="peer" data-capsule-id="peer" tabindex="0"></section></span></span>'
+      const branch = '<section id="parent" data-capsule-id="parent"><span data-stack-anchor="child"><span data-stack-surface><section id="child" data-capsule-id="child" tabindex="0"></section></span></span></section>'
+      document.body.innerHTML = `<style>
+        body{margin:0} #root{position:relative;width:300px;height:200px}
+        [data-stack-anchor],[data-stack-surface]{display:contents}
+        #parent{position:absolute;inset:0 auto auto 0;width:180px;height:150px}
+        #peer,#child{width:180px;height:150px;z-index:${priority === 'on_top' ? 101 : 2}}
+        #peer{position:absolute;inset:0 auto auto 0;background:blue}
+        #child{position:relative;background:red;opacity:.5}
+      </style><main id="root" data-capsule-id="root">${childLast ? peer+branch : branch+peer}</main>`
+      const fixed = value => ({policy:'fixed',layers:{own:{value}}})
+      const settings = {'layout.on_top':fixed(priority === 'on_top'),'layout.layer':fixed(priority === 'on_top' ? 1 : 2)}
+      const image = {capsules:{root:{settings:{}},parent:{settings:{'appearance.opacity':fixed(50)}},
+        peer:{settings},child:{settings:{...settings,'appearance.opacity':fixed(50)}}}}
+      const root = document.querySelector('#root'), child = document.querySelector('#child')
+      const elements = new Map([...root.querySelectorAll('[data-capsule-id]')].map(e => [e.dataset.capsuleId,e]))
+      const winner = () => document.elementFromPoint(80,80)?.dataset.capsuleId
+      const opaque = winner()
+      document.querySelector('#parent').style.opacity = '.5'
+      child.focus()
+      window.stopTieStacking = keepStacking(image,root,elements)
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      let opacity = 1
+      for (let p=child;p;p=p.parentElement) {
+        opacity *= Number(getComputedStyle(p).opacity)
+        if (p.matches(':popover-open')) break
+      }
+      return {opaque,translucent:winner(),opacity,focused:document.activeElement === child}
+    }, {module:`${origin}/${stackingModule}`,priority,childLast})
+    expect(result.opaque).toBe(childLast ? 'child' : 'peer')
+    expect(result.translucent).toBe(result.opaque)
+    expect(result.opacity).toBeCloseTo(.25)
+    expect(result.focused).toBe(true)
+    await page.screenshot({path:join(tmpdir(),`stacking-tie-${priority}-${childLast}-${width}.png`)})
+    await page.evaluate(() => window.stopTieStacking())
+  } finally {await page.close()}
 },60000)
 
 for(const width of [1440,375])for(const peerLayer of [1,99])test(`peer layer ${peerLayer}, resize and removal retain priority and geometry at ${width}px`,async()=>{

@@ -35,6 +35,9 @@ export function keepStacking(image: AppImage, root: HTMLElement, elements: Reado
   const update = () => {
     const drawn = [...elements.values()].filter(e => e.isConnected && root.contains(e))
     const rank = (e: HTMLElement) => priorities.get(e.dataset.capsuleId!) ?? 1
+    // Use the same total order to find conflicts, lift peers and paint surfaces. Equal priorities keep DOM order.
+    const compare = (a: HTMLElement, b: HTMLElement) => rank(a)-rank(b) || (a === b ? 0 :
+      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
     const styles = new Map<HTMLElement, CSSStyleDeclaration>()
     const css = (e: HTMLElement) => { let s = styles.get(e); if (!s) { s = getComputedStyle(e); styles.set(e,s) }; return s }
     const wanted = new Set<HTMLElement>()
@@ -43,7 +46,7 @@ export function keepStacking(image: AppImage, root: HTMLElement, elements: Reado
     for (const element of drawn) {
       if (rank(element) <= 1 || !element.parentElement?.hasAttribute('data-stack-surface')) continue
       for (const peer of drawn) {
-        if (rank(peer) >= rank(element) || !unrelated(element,peer) || !overlaps(element.getBoundingClientRect(),peer.getBoundingClientRect())) continue
+        if (compare(element,peer) <= 0 || !unrelated(element,peer) || !overlaps(element.getBoundingClientRect(),peer.getBoundingClientRect())) continue
         for (let parent: HTMLElement | null = element.parentElement; parent && parent !== root; parent = parent.parentElement) {
           if (!parent.hasAttribute('data-stack-surface') && !parent.hasAttribute('data-stack-anchor') && !parent.contains(peer) && context(css(parent))) { wanted.add(element); break }
         }
@@ -51,8 +54,7 @@ export function keepStacking(image: AppImage, root: HTMLElement, elements: Reado
     }
     // Once one surface escapes, every higher-priority overlapping branch must remain above it too.
     for (const element of wanted) for (const peer of drawn)
-      if ((rank(peer) > rank(element) || (rank(peer) === rank(element) &&
-          !!(element.compareDocumentPosition(peer) & Node.DOCUMENT_POSITION_FOLLOWING))) &&
+      if (compare(peer,element) > 0 &&
           unrelated(element,peer) && peer.parentElement?.hasAttribute('data-stack-surface') &&
           overlaps(element.getBoundingClientRect(),peer.getBoundingClientRect())) wanted.add(peer)
     // Opening a menu or dialog must keep it above the frame, even while an ancestor animation continues.
@@ -71,7 +73,7 @@ export function keepStacking(image: AppImage, root: HTMLElement, elements: Reado
           surface.style.left = 'anchor(left)'; surface.style.top = 'anchor(top)'; surface.style.width = 'anchor-size(width)'
         }
       }
-      const next = [...elevated.keys()].sort((a,b) => rank(a)-rank(b) || (a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+      const next = [...elevated.keys()].sort(compare)
       if (next.length !== ordered.length || next.some((e,i) => ordered[i] !== e)) {
         const focus = document.activeElement
         for (const element of ordered) { const surface = elevated.get(element)?.surface; if (surface?.matches(':popover-open')) surface.hidePopover() }

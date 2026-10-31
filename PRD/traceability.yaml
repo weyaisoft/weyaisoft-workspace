@@ -21335,8 +21335,9 @@ files:
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
-  reason: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting groups,
-    with layout anchors, inherited opacity, native event ancestry and focus return.'
+  reason: 'Ticket 1657: preserve individual overlap priorities across ancestor painting groups, with layout
+    anchors, inherited opacity, native event ancestry and focus return. Round 3 uses the same priority
+    and DOM-order comparator for conflict detection, peer elevation and painting.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -21478,7 +21479,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
       groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
-  reviewed_sha256: d066b44505fd6f67fbe30a00d3ece0ee4e0aa9aad1f8fb1a7f795111de56f916
+  reviewed_sha256: 4c244204587d6507b9352a7ab9ee0153c353f383321ed3bb5e7d2af60dd1fcf6
 - path: app/src/store.test.ts
   role: test
   mode: inline
@@ -22590,9 +22591,9 @@ files:
 - path: app/stacking-browser.test.mjs
   role: test
   mode: inline
-  reason: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested and
-    zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop and
-    phone widths.'
+  reason: 'Ticket 1657 regressions: ancestor setting and Design opacity, animation, nested and zero opacity,
+    pixel composition, menu focus, equal-priority peers, resize and removal at desktop and phone widths.
+    Round 3 covers both DOM orders of equal on_top and layer priorities through ancestor opacity.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22784,7 +22785,7 @@ files:
     review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
       and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
       and phone widths.'
-  reviewed_sha256: e0065e51e3507f73f6195e48357fa773fe0887450a0f30e89de7161d737866c9
+  reviewed_sha256: 6bd3477ec869f7cffd1f33f73ba764eadaffdb65acdadcd0e6c64d1feab5950c
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline
