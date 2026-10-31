@@ -7174,7 +7174,8 @@ files:
 - path: .env.example
   role: support
   mode: manifest
-  reason: Empty environment variable example; do not add runtime secrets.
+  reason: Names the environment variables a local .env sets (the boat.dev API key for ephemeral seats),
+    with empty placeholders; never real values.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -7188,7 +7189,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  reviewed_sha256: cb7e8c582796ebfb5c9f6fb476487ecb53e9437510c340a9c0914b2110e21011
 - path: .gitattributes
   role: support
   mode: inline
@@ -7745,7 +7746,7 @@ files:
     reviewed_revision: 1
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
-  reviewed_sha256: b9306aeabc2e70da305ad16afc0e91d9a82792ac50532d23be4a6f860898ae3a
+  reviewed_sha256: 4446d2c3dfb853017c7db9058188aa5ffb5535bbac28ca3d60bae6a64a7f0d70
 - path: PRD/README.md
   role: support
   mode: inline
@@ -79263,8 +79264,8 @@ files:
 - path: crates/capsule-runtime/src/machine.rs
   role: implementation
   mode: inline
-  reason: 'Ticket 1268 - state machines run by a Session: loading the image''s machines, start and event
-    dispatch, rollback of a failed run. Ticket 1513 adds read-only inspection of started states and locals.'
+  reason: Ticket 1599 keys machine state and locals by machine and optional instance, namespaces stateful
+    rule history, and preserves the default start/event/inspection API and session-wide run machinery.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -79466,7 +79467,7 @@ files:
     review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
       by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
       and rollback. Ticket 1513 exposes a read-only iterator for the JSON host boundary; dispatch is unchanged.'
-  reviewed_sha256: e6a0384f9945085d331d1bb67619d1361cfa9b721c49246d8ca13f311472b65e
+  reviewed_sha256: 6b34e1297b953609e2f26894232976f6a708dd00731ede95c590957b03c5bdb6
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -80002,7 +80003,9 @@ files:
   mode: inline
   reason: 'Ticket 1268 acceptance tests for state machines run by a Session: the four CAS machines, transition
     priority, guarded cycles, rollback and budgets. Ticket 1571 accepts a machine event on a package event
-    that only a debounce or throttle step names, and keeps an event no step names refused with R_EVENT.'
+    that only a debounce or throttle step names, and keeps an event no step names refused with R_EVENT.
+    Ticket 1599 adds per-instance acceptance tests and regressions for stateful guard history, failed
+    starts, per-run budgets, recorded-clock refusals and identical instance names on different machines.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -80177,7 +80180,7 @@ files:
       1 applies the lead''s correction (one transition per event): bar and layout toggle one step with
       the guard true, and the exact-limit case becomes an at-most-one-transition case; adds rule-action
       and shared-write regressions.'
-  reviewed_sha256: 9522074142658cf54f6c3e0dc32fa6a16fb3495d0311c3d1c0d5e57608cda61e
+  reviewed_sha256: 6b6d2195caa1d00b278f623994080951db6a1531bf18671d67610924fcce470e
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -81465,22 +81468,23 @@ files:
 - path: crates/capsule-runtime/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation. Ticket
-    733 round 4 shares use argument/output handling and previous-value updates with script evaluation.
-    Ticket 1051 round 2 resolves shared package defaults and tests typed defaults carried only in that
-    table. Ticket 1150 adds recorded waits and host completions, bounded script calls, timeout defaults
-    and system caps, with catch, finally and deterministic replay coverage. Ticket 1154 documents recorded
-    completions, reverse-order compensation after finally, preserved terminal failures and separately
-    ordered undo errors. Ticket 1156 shares canonical byte accounting across scripts and programs, retains
-    snapshot ownership, and propagates value_size and memory_budget without allocator dependence. Unit
-    regressions cover canonical numeric lengths and pinned/replaced value lifetimes. Ticket 1156 round
-    2 documents callee input ownership and catch diagnostics charged only when read as data. Ticket 1152
-    counts synchronous program nodes and propagates chain_budget through callers, preserving independent
-    trigger boundaries. Ticket 1156 round 4 centralises admission for every runtime read and produced
-    value, carries proven ownership through input collection and call results, retries refused reads,
-    and documents host-owned recordings and control metadata. Ticket 1276 documents timer_start and timer_cancel
-    steps. Ticket 1513 adds read-only access to the session's committed shared values for its JSON boundary.
-    Ticket 1515 keeps throttle windows in the Session for recorded-event steps.
+  reason: Ticket 1599 stores started machines by (machine, optional instance) while shared variables,
+    recordings and run machinery remain per session. Ticket 379 - image load and refusals, setting layers,
+    host inputs and program evaluation. Ticket 733 round 4 shares use argument/output handling and previous-value
+    updates with script evaluation. Ticket 1051 round 2 resolves shared package defaults and tests typed
+    defaults carried only in that table. Ticket 1150 adds recorded waits and host completions, bounded
+    script calls, timeout defaults and system caps, with catch, finally and deterministic replay coverage.
+    Ticket 1154 documents recorded completions, reverse-order compensation after finally, preserved terminal
+    failures and separately ordered undo errors. Ticket 1156 shares canonical byte accounting across scripts
+    and programs, retains snapshot ownership, and propagates value_size and memory_budget without allocator
+    dependence. Unit regressions cover canonical numeric lengths and pinned/replaced value lifetimes.
+    Ticket 1156 round 2 documents callee input ownership and catch diagnostics charged only when read
+    as data. Ticket 1152 counts synchronous program nodes and propagates chain_budget through callers,
+    preserving independent trigger boundaries. Ticket 1156 round 4 centralises admission for every runtime
+    read and produced value, carries proven ownership through input collection and call results, retries
+    refused reads, and documents host-owned recordings and control metadata. Ticket 1276 documents timer_start
+    and timer_cancel steps. Ticket 1513 adds read-only access to the session's committed shared values
+    for its JSON boundary. Ticket 1515 keeps throttle windows in the Session for recorded-event steps.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -81662,7 +81666,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: 05599d9a9d7e40ccfd35536e53fec5f04f69e00fca3d494c8f2a03bdc7e8edf0
+  reviewed_sha256: fb48193f01107d1ef8f35aa429ce72e47e2ba44e83b3920dac36a905f77c07a7
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -92989,11 +92993,248 @@ files:
     reviewed_revision: 4
     review_note: Checks accepted and refused change-set entries.
   reviewed_sha256: 0ac2f3fbac579a635965b8afc50e3afcb419f9287d6ed8e1987112c4121cc166
+- path: capsuleer-schemas/oneof-cases.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss names
+    its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    report. Additional cases cover property refs, absent optional refs, numeric/null constants, dotted
+    keys and multi-value enums whose nested data must not identify an unknown op.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  reviewed_sha256: c836130700260d8bbee157904ee5cb4d745dca0a8e026b67cc13f381612886e5
+- path: capsuleer-schemas/oneof.mjs
+  role: implementation
+  mode: inline
+  reason: Ticket 1606 ports capc's intended_alternative into one shared helper for image and renderer-props
+    oneOf diagnostics; no unique discriminator leaves each checker's fallback unchanged.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Select schema branches consistently for image and renderer diagnostics.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Follow local and external schema references when collecting property constants.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Preserve validation while exposing the intended branch's specific failure.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: The diagnostic helper reads schemas without changing capsule organisation rules.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: The diagnostic helper preserves typed property checks and their reasons.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Renderer contracts retain their existing validation and fallback reports.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Renderer contract constants select their declared input branch.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Canonical JSON equality compares shared and matching constants.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Refusals retain the intended field and reason for diagnostic callers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Port the compiler's branch selection without changing capc or schemas.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Match the compiler's specific refusal rather than an unrelated branch's error.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Expose schema-owned bounds without changing run limits.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Keep the image and renderer checkers aligned with compiler diagnostics.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Image diagnostics retain schema validation and only select the reason reported.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Follow schema refs with cycle protection when collecting discriminators.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Keep admission unchanged while identifying the branch whose constraint failed.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Schema traversal changes diagnostic selection only, preserving organisation checks.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Missing discriminator values supply no matching evidence.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Share one JavaScript selector that ports capc's property/ref/allOf rules.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Report the intended branch's specific constraint while preserving validation.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Compare constants and prefer shallow distinguishing paths exactly as capc does.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Bring the two remaining JavaScript diagnostic paths into agreement with capc.
+  reviewed_sha256: 658ec1c3e0dbe217c03c4e250b77899937a6aeb23a1825b115c5ff54cfae240a
 - path: capsuleer-schemas/renderer-props.test.mjs
   role: test
   mode: inline
-  reason: Checks one renderer contract per catalogue renderer against the format, every example capsule's
-    props against its contract, and the refused props and contracts (ticket 123).
+  reason: Ticket 1606 uses the shared intended-branch selector for renderer contract oneOf misses; optional-without-default
+    now names its missing default, preserving all other refusal and fix controls.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -93088,7 +93329,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
       artifact's contract is unchanged.
-  reviewed_sha256: 8ee2b4fd49c1c8f49250df283cb22e581de6173fe046f65f09e4a42cea4af0ad
+  reviewed_sha256: 73c796039d6d6ddbb98c376626a90199c74a6f31de0bc1e371f3b7d1274305cc
 - path: capsuleer-schemas/schemas/renderer-contracts.json
   role: implementation
   mode: manifest
@@ -93282,8 +93523,8 @@ files:
 - path: capsuleer-schemas/app-image.test.mjs
   role: test
   mode: inline
-  reason: Checks the app image schema on its examples - the valid image passes, is canonical, matches
-    its world and every source resolves; each refused image fails for its reason (ticket 117).
+  reason: Ticket 1606 uses the shared intended-branch selector for image oneOf misses; locked-own-value
+    now names the locked branch's missing closed layer, preserving other image refusal and fix controls.
   references:
   - id: ARC-0009
     reviewed_revision: 3
@@ -93487,7 +93728,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: bcf06bd49ac026631397f9dc245ff3c0ef5d6c4bfb4694a7ceb76498920e94ba
+  reviewed_sha256: 3e00b82afee1783985c5eca5e22b903d7fbc83a5be0660472aff9aa03474f07a
 - path: capsuleer-schemas/examples/app-image/.gitattributes
   role: support
   mode: inline
@@ -99610,7 +99851,8 @@ files:
 - path: crates/capsule-runtime-wasm/README.md
   role: support
   mode: inline
-  reason: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test commands.
+  reason: Ticket 1599 documents optional instance strings, the default instance's unchanged shape, inspect's
+    named-instance map and per-instance state versus session-wide resources; retains the C ABI guide.
   references:
   - id: ARC-0013
     reviewed_revision: 4
@@ -99744,7 +99986,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
       commands.
-  reviewed_sha256: dcd99d93209558068d75b9b6d463e0259eeb6dbf983f45a5416ea2d185315f10
+  reviewed_sha256: 06b8551df0a56dc7df625315f1bdc9d1df46da7d6d20b059cbff1b13b34c0994
 - path: crates/capsule-runtime-wasm/harness.mjs
   role: test
   mode: inline
@@ -99919,7 +100161,8 @@ files:
 - path: crates/capsule-runtime-wasm/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  reason: Ticket 1599 validates and forwards instance only on machine operations, and groups inspection
+    by machine and instance while preserving the default-only shape; all operations reuse one session.
   references:
   - id: ARC-0013
     reviewed_revision: 4
@@ -100020,7 +100263,7 @@ files:
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
-  reviewed_sha256: 3a12f5e67fc8e748bde5732c5c6043e0acee81bda2ddc07480d302c885e1f192
+  reviewed_sha256: d3edc3b23d9a1ca43aa2f39bcead8dc7518d85697e7c79dde38b9ff9e4467b3b
 - path: crates/capsule-runtime-wasm/tests/abi.rs
   role: test
   mode: inline
@@ -100533,3 +100776,137 @@ files:
     review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
       cleanup.
   reviewed_sha256: 9ca50486787266124f0df83d4c1a8c1eba55643927f9e442369742ee56cf7adb
+- path: crates/capsule-runtime-wasm/tests/instances.rs
+  role: test
+  mode: inline
+  reason: Ticket 1599's boundary tests - an optional machine instance on start_machine and machine_event,
+    and inspect by instance. Also checks empty and special instance strings remain distinct from the default,
+    and null instances are refused without changing the session.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1599 spec - each capsule that uses a machine gets its own instance; state is kept
+      per instance.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Required origin of the machine items exercised by the ticket 1599 spec.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1599 spec - the boundary passes an optional instance to start_machine and machine_event.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1599 spec - inspect reports machine states by instance, keeping the default instance
+      shape.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1599 spec - two instances of one machine toggle independently; repeats and unstarted
+      instances refuse.
+  reviewed_sha256: 613082d3dcc339b64aa6a6e4e6cb7c484100c1f0efc0b8cc4415176ea9214931
