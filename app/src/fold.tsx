@@ -33,7 +33,7 @@ const deviceFold = (key: string): boolean | undefined => {
 export interface Folds { folded: (id: string) => boolean; toggle: (id: string) => void }
 export const FoldContext = createContext<Folds>({ folded: () => false, toggle: () => {} })
 // The store the app was started against (ticket 1666): its address, the world revision its image was emitted at and
-// the profile's person-state rows, read once at load.
+// the profile's person-state rows, read at load and again after each live update (src/live-store.ts).
 export interface FoldStore { address: StoreAddress; revision: number; rows: StoredState[] }
 
 // Which capsules are folded. Device folds use localStorage; unavailable storage leaves them in the session. Otherwise
@@ -63,6 +63,21 @@ export function useFolds(image: AppImage, root: string, elements: ReadonlyMap<st
   // The latest drawn folds, so a second toggle before the redraw starts from the first.
   const shown = useRef(changed)
   const show = useCallback((id: string, value: boolean) => { shown.current = new Map(shown.current).set(id, value); setChanged(shown.current) }, [])
+  // A live re-read (ticket 1741) brings new person-state rows and perhaps a new image. Kept folds follow the store's
+  // rows again, except a fold still being saved; a capsule the image no longer has drops its fold quietly.
+  const pending = useRef(new Map<string, number>())
+  const [seen, setSeen] = useState({ image, store })
+  if (seen.image !== image || seen.store !== store) {
+    const reread = store !== undefined && store !== seen.store
+    setSeen({ image, store })
+    if (reread) {
+      stored.current = new Map(store.rows.filter(row => row.field === FIELD).map(row => [row.capsule, { value: row.value, revision: row.revision }]))
+      world.current = Math.max(world.current, store.revision)
+    }
+    const next = new Map([...shown.current].filter(([id]) => Object.hasOwn(image.capsules, id) &&
+      !(reread && keptInStore(image.capsules[id]) && !pending.current.get(id))))
+    if (next.size !== shown.current.size) { shown.current = next; setChanged(next) }
+  }
   const folded = useCallback((id: string) => changed.get(id) ?? kept(id), [changed, kept])
   const toggle = useCallback((id: string) => {
     const capsule = image.capsules[id]
@@ -79,8 +94,10 @@ export function useFolds(image: AppImage, root: string, elements: ReadonlyMap<st
     }
     if (!store || !saved(id)) return
     const turn = dropped.current.get(id) ?? 0
+    pending.current.set(id, (pending.current.get(id) ?? 0) + 1)
+    const settled = () => { pending.current.set(id, pending.current.get(id)! - 1) }
     queue.current = queue.current.then(async () => {
-      if ((dropped.current.get(id) ?? 0) !== turn) return
+      if ((dropped.current.get(id) ?? 0) !== turn) return settled()
       const row = stored.current!.get(id)
       try {
         await saveState(store.address, world.current, { capsule: id, field: FIELD, value, replaces_revision: row?.revision ?? null },
@@ -93,7 +110,7 @@ export function useFolds(image: AppImage, root: string, elements: ReadonlyMap<st
         show(id, kept(id))
         setErrors(previous => [...previous.filter(error => error.capsule !== id),
           { capsule: id, setting: 'state.fold_kept', message: `The fold was not saved, so it is back as it was. ${(error as Error).message}` }])
-      }
+      } finally { settled() }
     })
   }, [image, elements, store, saved, kept, show, device, key])
   useEffect(() => {

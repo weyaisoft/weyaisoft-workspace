@@ -55,7 +55,10 @@ async function open(width, fixture = cas, values) {
   await page.bringToFront()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
-  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+  // The fake store answers HTTP only, so the app's live-update socket (ticket 1741) is refused and the browser logs
+  // that handshake; the app shows its reconnect note instead. Every other console error still fails the test.
+  const socket = new RegExp(`^WebSocket connection to '${origin.replace(/^http/, 'ws').replace(/[.]/g, '\\.')}/v1/database/capsules/subscribe\\b`)
+  page.on('console', message => { if (message.type() === 'error' && !socket.test(message.text())) errors.push(message.text()) })
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await page.route(`${origin}/__menu__.json`, route => route.fulfill({ json: fixture }))
   const store = values ? fakeStore({ image: fixture, values }) : undefined

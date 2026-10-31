@@ -70,6 +70,23 @@ saved there (Fold, below); a malformed `person_state` reply, or a row for anothe
 The store client is `src/store.ts`; tests use a fake Fork host
 (`src/fixtures/store.ts`), and live runs against a Fork host are the lead's. Without `store`, the app reads its static
 image as above.
+
+Started against a store, the app also updates live, without a reload (`src/live-store.ts`, ticket 1741). It connects
+to the same loopback store over the SpacetimeDB client's WebSocket and subscribes to `world_revision` only: the store's
+one public table, a single row of `world_revision` and `image_revision` that holds nothing private. No other table is
+subscribed to or read; personal data still comes only through `setting_values` and `person_state`, which filter by
+profile. When `image_revision` rises, the app reads the image, the stored values and the person state again; when
+only `world_revision` rises, the stored values and the person state. A revision that hasn't risen does nothing, and
+rises in quick succession, or during a read, end in one read of the newest. The open page, open menus and Help, keyboard
+focus and folds still being saved stay as they were where the capsule still exists; a capsule the new image doesn't
+have drops its menu, Help and fold quietly. A read that fails keeps the last good screen with one app-level error, and
+the next rise retries. A lost connection shows a small status note and reconnects with a backoff (one second, doubling
+to at most 30 seconds); after reconnecting the app reads again if the revision moved meanwhile. The bar and pop-out
+machines start again from their initial states when a new image arrives. Without `store`, nothing connects and the
+static image doesn't change. The client bindings in `src/module_bindings` are generated from the store module; never
+edit them. Regenerate them after a store change with
+`spacetimedb-cli generate --lang typescript --out-dir app/src/module_bindings --bin-path <capsule_store.wasm>`.
+
 The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
 not fabricate rows, series, values or actions. Focus and keys, the theme and right-click menus are below; other logic,

@@ -11053,7 +11053,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 7a490f5cc583800438539eaa064cb2529922376b317d723f1d91d60988b8f63e
+  reviewed_sha256: f7dcc75b64be37311bd28113ca48112d9635c8e6f731b69fa9f450a7ab79b9de
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -12988,7 +12988,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: f4e225e0c250d1cf1345adf4ad0e64dab5e2a48a3956637e9df9e183bfbb4af0
+  reviewed_sha256: 2ca9f86a328c44f559a45c2fabb84849c4df7082cd817aa3c486745db9451984
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -15392,7 +15392,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
-  reviewed_sha256: 25dab5538e7d0439c06ca4e259ce30ea7f77229c7f4d682b8f02849283d84d32
+  reviewed_sha256: 830959130bb55d722946234808b77dfa837757904ee65c3de87535d390781bc1
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -16820,7 +16820,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the fold items exercised by ticket 1158.
-  reviewed_sha256: 5633fce9bdbd187af1933649d4221674c960931cc8b0b0cfc198fdfbf3f38219
+  reviewed_sha256: ef001063304fe764749b6da4a549e677cae81b7f3096f3ef1c06fc0433ce8a72
 - path: app/src/forms-browser.test.mjs
   role: test
   mode: inline
@@ -17939,7 +17939,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: 20abea3d44f274ac79d60f714acd63808db8c1c91ca1c5163c4ba7f00c2c9c3a
+  reviewed_sha256: a26835cab7e44fd68345f368cae737fd61e455626a29119ad05bd03a6ec4a407
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -18804,6 +18804,129 @@ files:
     review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
       UI state, atomic failure and reconnect recovery.
   reviewed_sha256: 6e2da4942482b30b23dffd2994e50bf7a1ffb0ed266a373b51f7748bf741404f
+- path: app/src/live-store.ts
+  role: implementation
+  mode: inline
+  reason: Ticket 1741 - live updates from a local store - subscribe to world_revision only, re-read the
+    image or the profile's values and person state when it rises, coalesce, keep the last good view, reconnect
+    with backoff.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1741 - only the public world_revision table is subscribed to; personal data still
+      comes through the procedures that filter by profile.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1741 - CAS started against a store redraws the store's newest image without a
+      reload.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1741 - a change saved elsewhere shows once its revision rises, without a reload.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1741 - re-reads go through the store's existing read procedures.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1741 - a failed re-read keeps the last good screen and shows one app-level error.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1741 - the renderer engine takes a new image or new stored layers in place, keeping
+      page, menus, focus and unsaved folds.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1741 - the app subscribes to the capsule store's public world_revision table.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1741 - the store's revision reaches the app over the client's WebSocket, at the
+      same loopback address as its HTTP reads.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1741 - the engine's loader re-reads and resolves the image and stored values live.
+  reviewed_sha256: 12af301d9e6323516ce085887003a006b642c8f537c06a6f419f3d23b4109557
 - path: app/src/menu.test.tsx
   role: test
   mode: inline
@@ -19058,7 +19181,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
       Help work and every other item is disabled with a reason.
-  reviewed_sha256: 1c9619ae6e8f1e90137e32bb80f180ad69937974c5ffc3868c9d47ae44271962
+  reviewed_sha256: 7e17f651adb77d8cecb3b565a341c67e9fba4ccea9f9cc3a03b84fd028aaaefa
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -22086,7 +22209,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 850 - the browser verifies reduced motion and normal motion.
-  reviewed_sha256: 3fbae2785857e2ad37f29217be5b8fc2136e76c4b495278342123fd7def7f13a
+  reviewed_sha256: 8e3cdb116f92642d7b3cb0cebc7746540d0839a1d844b20e9fca24fa337153bd
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
