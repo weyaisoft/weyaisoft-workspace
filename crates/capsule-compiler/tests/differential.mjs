@@ -857,6 +857,7 @@ try {
   compare('world-revision-matched', reference([...files, worldPath], 7), await native(['--world-revision', '7', worldPath]))
   console.log('PASS resolve channels, ordered nearest names, private trials and revision aliases')
 
+  // trace: REQ-0037 TST-0022
   // Ticket 1527: the schema's own ceilings. Each refused example is otherwise valid, so the same document is accepted
   // at the ceiling (use.max_items 1024, loop.max_iterations 100000) and refused one above it, by both checkers.
   for (const [file, id, field, ceiling] of [['use-max-items-over', 'umi.caller.each', 'max_items', 1024],
@@ -867,7 +868,16 @@ try {
       const path = join(temporary, `${file}-${value}.json`)
       writeFileSync(path, JSON.stringify(doc))
       const expected = reference([...files, path]), actual = await native([path])
-      assert.equal(expected.accepted, value === ceiling, `${file}: ${field} ${value}`)
+      const accepted = value === ceiling, label = `${file}: ${field} ${value}`
+      assert.equal(expected.accepted, accepted, `${label}: validate.mjs verdict`)
+      assert.equal(actual.accepted, accepted, `${label}: capc verdict`)
+      const reasons = document(path).schema
+      if (accepted) assert.deepEqual(reasons, [], `${label}: validate.mjs has no schema refusal`)
+      else assert(reasons.some(reason => reason.includes(expectations[`${file}.json`])),
+        `${label}: validate.mjs gives expect.json's reason`)
+      // Lead clarification: capc currently reports the failed oneOf, without the reference's ceiling detail.
+      assert.deepEqual(actual.errors.map(error => [error.phase, error.code]),
+        accepted ? [] : [['schema', 'S_ALTERNATIVE']], `${label}: capc diagnostic`)
       compare(`schema ceiling ${file} ${value}`, expected, actual)
     }
   }

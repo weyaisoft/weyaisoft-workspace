@@ -74564,7 +74564,8 @@ files:
   reason: Ticket 339 - independently project and compare acceptance as the tenth verdict, retaining corpus
     coverage and adding fixed-control, stub and older-outcome probes to the worker pool. Ticket 1527 adds
     the schema-ceiling trials, accepting use.max_items 1024 and loop.max_iterations 100000 and refusing
-    one above each in both checkers.
+    one above each in both checkers. Round 2 asserts each checker's verdict, the reference's expected
+    ceiling reasons and capc's current S_ALTERNATIVE code, following the lead's narrowed diagnostic contract.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -74749,7 +74750,15 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 8de0e806c4ac094fe5df3e3048956755330494489bb8b8e2be10c3bc91b9e7e7
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1527 round 2 asserts both ceiling verdicts and each checker's agreed diagnostic
+      contract.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 1527 round 2 covers accepted ceilings, refused overflows, reference reasons and
+      native codes.
+  reviewed_sha256: 3c38650e6e2d38b60cbe887ad498f18781dc9f5d31fe9767415958bec0bd5088
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
