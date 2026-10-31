@@ -80240,218 +80240,288 @@ files:
 - path: crates/capsule-compiler/tests/state-change-cases.json
   role: test
   mode: manifest
-  reason: Ticket 1624 - shared person-state acceptance data for both checkers; JSON test data cannot carry trace comments.
+  reason: Ticket 1624 - shared person-state acceptance data for both checkers; JSON test data cannot carry
+    trace comments.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0017
     reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0026
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0032
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0033
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0034
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0035
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0036
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: REQ-0022
     reviewed_revision: 9
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: ARC-0014
     reviewed_revision: 4
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: IMP-0010
     reviewed_revision: 4
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: TST-0008
     reviewed_revision: 4
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   reviewed_sha256: e2c8e81df04a4e7fd0d9f415efdbd96746cfe860b967b81f528b265276e90479
 - path: crates/capsule-compiler/tests/state_changes.rs
   role: test
   mode: inline
-  reason: Ticket 1624 - person-state change acceptance, full/incremental parity, profile-local revisions, resets, dry runs and checkpoint recovery.
+  reason: Ticket 1624 - person-state change acceptance, full/incremental parity, profile-local revisions,
+    resets, dry runs and checkpoint recovery.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0017
     reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0026
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0032
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0033
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0034
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0035
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0036
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: REQ-0022
     reviewed_revision: 9
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: ARC-0014
     reviewed_revision: 4
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: IMP-0010
     reviewed_revision: 4
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: TST-0008
     reviewed_revision: 4
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   reviewed_sha256: a409794120d9071a342bd5a685347cce1d8cc4b4a48d2532235cf3c2a0ba4fd7
 - path: crates/capsule-compiler/tests/state_changes_edges.rs
   role: test
@@ -81080,110 +81150,145 @@ files:
 - path: capsuleer-schemas/state-changes.test.mjs
   role: test
   mode: inline
-  reason: Ticket 1624 - shared reference-checker cases, state-entry schema contracts, documentation and example-corpus acceptance.
+  reason: Ticket 1624 - shared reference-checker cases, state-entry schema contracts, documentation and
+    example-corpus acceptance.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0017
     reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0026
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0032
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0033
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0034
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0035
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0036
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: REQ-0022
     reviewed_revision: 9
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: ARC-0014
     reviewed_revision: 4
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: IMP-0010
     reviewed_revision: 4
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   - id: TST-0008
     reviewed_revision: 4
-    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
+    review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
+      and checked-session persistence.
   reviewed_sha256: ea13732ad45f6faaf1697f6b254ab24f154178cfc41edb9a8b7ea9c3ddb1cf7d
 - path: capsuleer-schemas/test-recordings.test.mjs
   role: test
@@ -89414,6 +89519,120 @@ files:
     review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
       reads without embedding personal values.
   reviewed_sha256: b5aebcf575eeb444df2221940dd4a1aec8045c532826ecf25acc7ab3caeb110a
+- path: fork/capsule-store/tests/person_state.rs
+  role: test
+  mode: inline
+  reason: Ticket 1643 spec - the store keeps each profile's person state from accepted change sets in
+    one transaction, reads it back for that profile only, and checks later change sets against it after
+    a restart.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1643 spec - required origin of REQ-0022 for the stored person-state tests.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1643 spec - each profile reads only its own person state; a read with no profile
+      returns nothing.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1643 spec - person state from an accepted change set is saved with its other writes
+      in one transaction.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1643 spec - stored rows are read back by profile, optionally narrowed to one capsule.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1643 spec - the change set stays the store's only write path for person state.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1643 spec - stored rows survive a restart from rows and from the checkpoint and
+      stay checked by the session.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1643 spec - save, read, reset, stale refusal, restart, check_only, stranded delete
+      and an unchanged app image.
+  reviewed_sha256: 86fbbaa3a02d04aa95d82b9e4ef8dc8cf5a6adb8158465dfbeab2dfa656a6bfe
 - path: fork/capsule-store/tests/setting_values.rs
   role: test
   mode: inline
@@ -95368,158 +95587,158 @@ files:
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: REQ-0007
     reviewed_revision: 2
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: REQ-0010
     reviewed_revision: 2
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: REQ-0011
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: REQ-0012
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: REQ-0014
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: REQ-0037
     reviewed_revision: 3
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: TST-0022
     reviewed_revision: 4
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   reviewed_sha256: c836130700260d8bbee157904ee5cb4d745dca0a8e026b67cc13f381612886e5
 - path: capsuleer-schemas/oneof.mjs
