@@ -22785,7 +22785,7 @@ files:
     review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
       and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
       and phone widths.'
-  reviewed_sha256: 391aea842412590120811f7ec4a96fff00f9b7b7baefa8283e1c2238d258bf5d
+  reviewed_sha256: 02eed1e97bdea44827fc89b9d88ffb0981a8446a4c89ad232c5b3413672d14a4
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline
