@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 REQ-0026 ARC-0014 IMP-0010
+// trace: BRN-0008 BRN-0009 BRN-0017 BRN-0020 BRN-0022 BRN-0026 BRN-0028 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0022
 //! S4's table-backed write path. The compiler alone decides whether a change set is sound.
 use capsule_compiler::{Report, Session, StateBinding};
 use serde_json::{json, Value};
@@ -56,6 +57,22 @@ pub struct SettingValue {
     pub locale: Option<String>,
     pub revision: u64,
     pub body: String,
+}
+/// One stored person-lifetime state value per capsule, field and profile (ticket 1643), written only from an accepted
+/// change set's `state` entries and removed by its `state_reset` entries. The id is the address as the compiler keys
+/// it; value is the value's JSON text. State isn't a source document: a session rebuilt from documents is seeded
+/// with these rows.
+#[table(accessor = stored_person_state)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct PersonState {
+    #[primary_key]
+    pub id: String,
+    #[index(btree)]
+    pub profile: String,
+    pub capsule: String,
+    pub field: String,
+    pub revision: u64,
+    pub value: String,
 }
 /// The last successfully emitted image. Its revision belongs to the world snapshot, not the image format.
 #[table(accessor = latest_app_image)]
@@ -125,6 +142,8 @@ pub struct Patch {
     pub delete_documents: Vec<u64>,
     pub delete_capsules: Vec<String>,
     pub delete_settings: Vec<String>,
+    pub states: Vec<PersonState>,
+    pub delete_states: Vec<String>,
     pub world: World,
     pub checkpoint: Option<CheckedState>,
     pub image: Option<AppImage>,
@@ -138,6 +157,10 @@ pub trait Backend {
     fn text(&self, id: &str) -> Option<TextEntry>;
     fn setting(&self, id: &str) -> Option<SettingValue>;
     fn settings(&self) -> Vec<SettingValue>;
+    /// Every stored person-state row, for seeding a rebuilt session; never a read path.
+    fn person_rows(&self) -> Vec<PersonState>;
+    /// One profile's stored person-state rows.
+    fn profile_rows(&self, profile: &str) -> Vec<PersonState>;
     /// Whether an active source document has this name.
     fn document_named(&self, name: &str) -> bool;
     fn checkpoint(&self) -> Option<CheckedState>;
@@ -180,6 +203,25 @@ pub fn setting_values(store: &impl Backend, capsule: Option<&str>, person: Optio
         .collect();
     values.sort_by(|a,b| a.id.cmp(&b.id));
     values
+}
+
+/// A person-state row's address, keyed as the compiler's held state keys it. Works for a state and a state_reset entry.
+pub fn person_state_id(entry: &Value) -> String { json!([entry["capsule"], entry["field"], entry["profile"]]).to_string() }
+/// The read path: only the given profile's person-state rows, optionally narrowed to one capsule. A call with no profile
+/// returns nothing, so no caller reads another profile's state (REQ-0022).
+pub fn person_states(store: &impl Backend, profile: Option<&str>, capsule: Option<&str>) -> Vec<PersonState> {
+    let Some(profile) = profile else { return vec![] };
+    let mut rows: Vec<_> = store.profile_rows(profile).into_iter()
+        .filter(|row| row.profile == profile && capsule.is_none_or(|c| row.capsule == c)).collect();
+    rows.sort_by(|a,b| a.id.cmp(&b.id));
+    rows
+}
+/// The stored rows in the form Session::seed_person_state takes.
+fn seed_rows(store: &impl Backend) -> Result<Vec<Value>,String> {
+    store.person_rows().into_iter().map(|row| {
+        let value: Value = serde_json::from_str(&row.value).map_err(|e| format!("person state {} has no JSON value: {e}", row.id))?;
+        Ok(json!({"capsule":row.capsule,"field":row.field,"profile":row.profile,"value":value,"revision":row.revision}))
+    }).collect()
 }
 
 pub fn app_image(store: &impl Backend) -> Option<AppImage> { store.image() }
@@ -423,12 +465,20 @@ fn prepare(store: &impl Backend, name: &str, change: &Value) -> Result<Patch,Str
         if let Some(old) = store.setting(&id) { patch.delete_documents.push(old.document); }
         patch.delete_settings.push(id);
     }
+    // Person state is a row per address, never a source document; the compiler's advance holds the same rows.
+    for entry in list(&change["state"]) {
+        let text = |field: &str| entry[field].as_str().unwrap_or("").to_string();
+        let replaces = entry["replaces_revision"].as_f64().map_or(0, |r| r as u64);
+        patch.states.push(PersonState { id:person_state_id(entry), profile:text("profile"), capsule:text("capsule"), field:text("field"),
+            revision:replaces + 1, value:entry["value"].to_string() });
+    }
+    for entry in list(&change["state_reset"]) { patch.delete_states.push(person_state_id(entry)); }
     patch.world.documents += patch.rows.documents.len() as u64;
     patch.world.documents -= patch.delete_documents.len() as u64;
     patch.world.revision += 1;
     Ok(patch)
 }
-/// set and reset are optional in a change set.
+/// set, reset, state and state_reset are optional in a change set.
 fn list(v: &Value) -> &[Value] { v.as_array().map(Vec::as_slice).unwrap_or(&[]) }
 /// Check first, then write one prepared transaction. No compiler rules are reimplemented here.
 pub fn apply_change_set(store: &mut impl Backend, name: &str, text: &str, meter: &mut impl Meter) -> Result<String,String> {
@@ -450,7 +500,10 @@ fn ensure_cached(store: &mut impl Backend, meter: &mut impl Meter, cache: &mut S
             None => materialize(store.rows()).and_then(|docs| {
                 let mut session = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&docs));
                 let checked = session.check_documents(&[], world.revision);
-                if checked.accepted() { Ok(session) } else { Err(report(&checked)) }
+                if !checked.accepted() { return Err(report(&checked)); }
+                // Documents carry no person state; hold the stored rows before any change set is checked.
+                let seeded = session.seed_person_state(&seed_rows(store)?, world.revision);
+                if seeded.accepted() { Ok(session) } else { Err(report(&seeded)) }
             }),
         };
         meter.end();
