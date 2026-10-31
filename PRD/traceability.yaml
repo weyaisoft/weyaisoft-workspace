@@ -10858,7 +10858,9 @@ files:
   mode: inline
   reason: Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image
     rebuild, and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level
-    runtime load errors from capsule-local machine startup errors.
+    runtime load errors from capsule-local machine startup errors. Ticket 1652 documents declared zero
+    opacity, composition with outer Design states and animations, and unchanged input and accessibility
+    policy. Round 3 documents owner opacity for opened menus and linked submenus.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11050,7 +11052,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 769093432122b4dd51312dd754462fe602966c49b85a8176753717e9a131fcfe
+  reviewed_sha256: null
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -12702,7 +12704,9 @@ files:
   role: test
   mode: inline
   reason: Real-browser right-click menu on CAS - opening routes, placement, viewport, theme, Fold and
-    Help. Round 2 checks focus and keyboard exit for separator-only menus and submenus.
+    Help. Round 2 checks focus and keyboard exit for separator-only menus and submenus. Ticket 1652 round
+    3 checks own and stored opacity, Design states, animations and retained geometry for menu levels,
+    including known-owner error views and their keyboard exit at both widths.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12824,7 +12828,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: b7820bfda4db9d47e40ab5e8d5862e626bc982e2c1ab6ef8f29d716191398753
+  reviewed_sha256: f4e225e0c250d1cf1345adf4ad0e64dab5e2a48a3956637e9df9e183bfbb4af0
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -12927,6 +12931,292 @@ files:
     reviewed_revision: 5
     review_note: Check both motion preferences in a real browser at both widths.
   reviewed_sha256: 2d04b7758fdb60b78fd6ca0e9e7dc0e03344f94b3c71e40f7559021d1b1ed6d5
+- path: app/opacity-browser.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input, focus
+    and accessible names. Round 2 adds outer Design state composition, nested capsules and independent
+    inner-part animation regressions for task-1663-finding-1.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
+      focus and accessible names.'
+  reviewed_sha256: 27c416b59cea5af379c31a53fb927b3e1e7f3e8514230000bca455773aa2f900
+- path: app/opacity-screen.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault injections.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
+      injections.'
+  reviewed_sha256: ae7d131a7ca3110be6275c9b22a7cad311d7a25c93198db2cab48fbd25a06fbc
 - path: app/package-lock.json
   role: implementation
   mode: manifest
@@ -13496,7 +13786,8 @@ files:
 - path: app/screen-check.mjs
   role: test
   mode: inline
-  reason: Headless screen and responsiveness acceptance check.
+  reason: Headless screen and responsiveness acceptance check. Ticket 1652 permits declared zero opacity
+    in drawing and keyboard checks while retaining CSS transparency and geometry fault detection.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -13650,7 +13941,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1158 - the keyboard pass names a capsule's fold control, a focus stop of its own.
-  reviewed_sha256: ed442342d7043b9726e9f5fe1c20124379d1af466cef79e7928c2c1a5709e1cb
+  reviewed_sha256: b3ab6ef726ad6f38fdfbef8a53a33ea8fd198dfdf8af35732c8809e7f1e980e7
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -13935,7 +14226,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
-  reviewed_sha256: 7243ad07749796a33e983f9137a90dfd03acb4bc08a0097ed875f7cc252e3001
+  reviewed_sha256: 9d9b67c161604f5e784e76fd778cb19c7a211262e349344c43f594fba3dd24ef
 - path: app/screenshots/cas-fold-1440x900.png
   role: test
   mode: generated
@@ -14604,7 +14895,8 @@ files:
   role: test
   mode: inline
   reason: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement, text
-    and box-map checks.
+    and box-map checks. Ticket 1652 adds opacity override precedence, off-policy and Design compatibility
+    checks, including multiplication with the outer Design part in round 2.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14753,13 +15045,16 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: 3fd427bf35928993485d430dd37d1f6d8964a573ce77abeb8b6bf77796fd8e5d
+  reviewed_sha256: 1bb31d76c78171ac8725ca544a9aa6b743f0ca29ae2d81853b1e93754c2107e2
 - path: app/src/App.tsx
   role: implementation
   mode: inline
   reason: Tickets 581, 641 and 643 - Attach the focus and key controller beside the box map, make drawn
     capsules focusable, keep CAS as the default image, and draw hosts through the frame arrangement. Ticket
-    1640 renders a runtime load error once on the app root without changing capsule forms.
+    1640 renders a runtime load error once on the app root without changing capsule forms. Ticket 1652
+    applies resolved capsule opacity while preserving frame and theme styles. Round 2 composes it with
+    outer Design state rules through stylesheets, retaining opacity on error boundaries too. Round 3 shares
+    its resolved opacity reader with opened menu views.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14937,7 +15232,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
-  reviewed_sha256: caa10fedc0f57892173f85aa41b1b035d604d8449986ed3da99316fdc2a0a0b3
+  reviewed_sha256: 25dab5538e7d0439c06ca4e259ce30ea7f77229c7f4d682b8f02849283d84d32
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -18035,7 +18330,9 @@ files:
   role: test
   mode: inline
   reason: Right-click menu opening, items, Design parts, keyboard, submenus, Fold, Help and disabled items.
-    Round 2 checks focus and keyboard exit for separator-only menus and submenus.
+    Round 2 checks focus and keyboard exit for separator-only menus and submenus. Ticket 1652 round 3
+    checks opacity and Design composition for top, inline and linked menu owners, and known-owner error
+    views.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18157,13 +18454,15 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: edafec80e87d094cd4ddb642d5876852a51a40676422b3424cd872454842130c
+  reviewed_sha256: 1a5c919796b32056b11457209e0efdb8edef01242618c0e6030e7185785ce2a3
 - path: app/src/menu.tsx
   role: implementation
   mode: inline
   reason: Ticket 1517 - opens a capsule's menu capsule by right-click or the keymap's open_menu action,
     draws its items as an ARIA menu with submenus, runs Fold and Help and shows the other items disabled.
-    Round 2 makes empty-of-items menu containers focusable for keyboard exit.
+    Round 2 makes empty-of-items menu containers focusable for keyboard exit. Ticket 1652 round 3 applies
+    each open menu owner's resolved opacity through the shared appearance helpers, including its error
+    view.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18281,7 +18580,150 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
       Help work and every other item is disabled with a reason.
-  reviewed_sha256: 0a1a35305578113e00c65be327fc906dc87aa65e52f8bc906153cae897af133b
+  reviewed_sha256: 1c9619ae6e8f1e90137e32bb80f180ad69937974c5ffc3868c9d47ae44271962
+- path: app/src/opacity.test.tsx
+  role: test
+  mode: inline
+  reason: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation and documented
+    input policy.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
+      and documented input policy.'
+  reviewed_sha256: 39e3f2b177101d1496e815d6b6dbd7378afc6288ff7499ff425eb736acbf2156
 - path: app/src/registry-check.ts
   role: implementation
   mode: inline
@@ -19687,7 +20129,8 @@ files:
 - path: app/src/style.css
   role: implementation
   mode: inline
-  reason: Ticket 581 - Mark the focused capsule with a visible outline.
+  reason: Ticket 581 - Mark the focused capsule with a visible outline. Ticket 1652 round 2 keeps pulse
+    animation opacity scaled by the capsule factor and resets that factor on inner Design parts.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -19823,12 +20266,13 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 850 - the browser verifies reduced motion and normal motion.
-  reviewed_sha256: e5c22ce81e550d24e9c7fa0ea76479f94afd9a605af14bc9a9c7c2de035685da
+  reviewed_sha256: 3fbae2785857e2ad37f29217be5b8fc2136e76c4b495278342123fd7def7f13a
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
   reason: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value resolution,
-    a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+    a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens. Ticket 1652
+    round 2 checks opacity composition on full, rail and strip bar parts.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -19970,12 +20414,14 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - the contrast check computes WCAG AA ratios from the dark theme's tokens;
       switching themes, theme rules and reduced motion are later IMP-0019 work.
-  reviewed_sha256: b77e032ecc41c60bd03ca75588e5a29a06801f830d8da5a869a95f4446bf659a
+  reviewed_sha256: b8cec4f3594b7fe59deed2d24a08db341367293d32dd67b16d4f834ba7393e5b
 - path: app/src/theme.ts
   role: implementation
   mode: inline
   reason: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root, and
-    resolve Design values to the parts they name.
+    resolve Design values to the parts they name. Ticket 1652 round 2 emits capsule opacity rules and
+    multiplies the outer Design part's opacity in every state without changing inner-part values. Round
+    3 shares the resolved reader and supports menu outer parts as an alternative to placed capsule tags.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -20113,7 +20559,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
       and resolve Design values to the parts they name.
-  reviewed_sha256: 8742ee249a532d480a8ceb05765e4b822aa7373c7eb71e88758313e2c0f8e0d2
+  reviewed_sha256: 7a0b344e7dd6009918f620bff31c5ea49ee8c235aec92df2c5b136547f14702a
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline

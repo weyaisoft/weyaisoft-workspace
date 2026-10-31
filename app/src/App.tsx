@@ -7,7 +7,7 @@
 import { Component, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { outerPart, renderers, type Renderer } from './renderers'
-import { designSheet, themeStyle } from './theme'
+import { capsuleOpacity, designSheet, opacitySheet, themeStyle } from './theme'
 import { drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
@@ -182,7 +182,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         ? <FrameHost image={image} host={host} ids={ids} entries={entries} draw={draw} />
         : <div className={`capsule-host host-${host}`} data-host={host}>{flowed(image.capsules, entries, child => draw(child.id, child.form))}</div>
     }
-    const design = designSheet(id, setting(capsule, 'design.parts'), image.theme)
+    const design = designSheet(id, setting(capsule, 'design.parts'), image.theme,
+      { part: outerPart(capsule.renderer, form), opacity: capsuleOpacity(capsule) })
     return <>{design && <style>{design}</style>}
       <RendererComponent title={title} inputs={inputs} hosts={hosts} form={form}
         readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
@@ -212,9 +213,12 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     try { shape = drawnForm(capsule, form) } catch (error) { problem = (error as Error).message }
     const title = image.text[locale]?.[capsule.text?.title_key]?.text
     if (alerted) shape = 'full'
+    const opacity = capsuleOpacity(capsule)
+    const opacityRule = opacitySheet(id, opacity)
     return <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
-      data-part={outerPart(capsule.renderer, shape)} data-part-of={id} style={style} tabIndex={0}
+      data-part={outerPart(capsule.renderer, shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
+      style={{ ...style, ...extra.style, '--capsule-opacity': opacity } as CSSProperties}
       {...popOut}
       onClick={event => { popOut.onClick?.(event); if (!event.defaultPrevented) extra.onClick?.(event) }}
       onKeyDown={event => {
@@ -224,6 +228,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         if (popOut.onKeyDown && event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) event.preventDefault()
       }}
       ref={element => { if (element) elements.set(id, element); else elements.delete(id) }}>
+      {opacityRule && <style>{opacityRule}</style>}
       {id === frame.root && frame.machines?.error && <p role="alert" className="capsule-error">{frame.machines.error}</p>}
       <CapsuleBoundary key={locale} reset={capsule} failed={setFailed}>
         <Content id={id} ancestors={ancestors} form={shape} problem={problem} />
