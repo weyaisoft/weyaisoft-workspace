@@ -58,13 +58,13 @@ impl ScriptRun {
 
 /// Why a walk along the flow stopped before running out of edges: a return, or a coded error that ends the run.
 #[derive(Clone)]
-enum Stop {
+pub(crate) enum Stop {
     Return,
     Fail(String, String),
     /// A caller's deadline crossed inside a callee: only the caller's catch may handle it.
     Expired(String),
 }
-fn fail(code: &str, reason: impl Into<String>) -> Stop {
+pub(crate) fn fail(code: &str, reason: impl Into<String>) -> Stop {
     Stop::Fail(code.into(), reason.into())
 }
 /// A value a step needs known: an error ends the run with its code, an unknown with unknown_input.
@@ -81,18 +81,18 @@ fn first(ins: &Ins, port: &str) -> Runtime {
 
 /// One running script: the one the trigger started, or one a use step called.
 #[derive(Clone)]
-struct Frame {
+pub(crate) struct Frame {
     script: String,
     /// Where its stateful values keep their state, as a program's nodes do under their path.
-    path: String,
+    pub(crate) path: String,
     interface: BTreeMap<String, Runtime>,
     /// Input ownership follows the frame (and undo snapshots); wired arguments share their producer's charge.
     interface_bytes: BTreeMap<String, Vec<Rc<crate::ValueBytes>>>,
-    values: BTreeMap<PortKey, Runtime>,
+    pub(crate) values: BTreeMap<PortKey, Runtime>,
     /// Validated host records which have not crossed the run's byte boundary or entered its public values.
     unread: BTreeMap<PortKey, Runtime>,
     /// Cached evaluation results, including failures: rereads must not repeat state changes or emits.
-    worked: BTreeMap<String, Result<(), Stop>>,
+    pub(crate) worked: BTreeMap<String, Result<(), Stop>>,
     /// Values being worked out (a wire back to one of them is an error).
     working: BTreeSet<String>,
     /// Sources of delayed stateful wires still needed for the next evaluation's snapshot.
@@ -106,13 +106,15 @@ struct Frame {
     entered: BTreeSet<String>,
     outputless: Vec<(String, BTreeSet<String>)>,
 }
-struct EffectBudget { script: String, limit: u64, taken: Cell<u64> }
+pub(crate) struct EffectBudget { script: String, limit: u64, taken: Cell<u64> }
 impl Frame {
-    fn new(image: &Image, script: &str, path: String, interface: BTreeMap<String, Runtime>, ancestors: &[Rc<EffectBudget>]) -> Self {
-        let max_effects = natural(&image.capsules[script].op["max_effects"]).expect("a loaded script has a compiled effect budget");
+    pub(crate) fn new(image: &Image, script: &str, path: String, interface: BTreeMap<String, Runtime>, ancestors: &[Rc<EffectBudget>]) -> Self {
+        // A machine declares no max_effects: its effects are bounded by its run's step budget, one per action.
+        let max_effects = if image.machines.contains_key(script) { u64::MAX }
+            else { natural(&image.capsules[script].op["max_effects"]).expect("a loaded script has a compiled effect budget") };
         let mut budgets = ancestors.to_vec();
         budgets.push(Rc::new(EffectBudget { script: script.into(), limit: max_effects, taken: Cell::new(0) }));
-        let sc = &image.scripts[script];
+        let sc = &image.body(script);
         let outputless = sc.members.iter()
             .filter(|m| !sc.steps.contains(*m) && !image.capsules[*m].op.is_null() && image.capsules[*m].ports.iter().all(|p| p.input))
             .map(|m| (m.clone(), read_steps(image, script, m)))
@@ -144,7 +146,7 @@ struct Undo {
 
 /// The steps a value of a script reads, through its wires and the values between them.
 fn read_steps(image: &Image, script: &str, id: &str) -> BTreeSet<String> {
-    let sc = &image.scripts[script];
+    let sc = &image.body(script);
     let (mut seen, mut todo, mut steps) = (BTreeSet::new(), vec![id.to_string()], BTreeSet::new());
     while let Some(to) = todo.pop() {
         for from in sc.wires.iter().filter(|x| x.to.0 == to && x.from.0 != script).map(|x| &x.from.0) {
@@ -159,13 +161,13 @@ fn read_steps(image: &Image, script: &str, id: &str) -> BTreeSet<String> {
 }
 
 /// What the whole run shares, its calls included.
-struct Walk<'i> {
+pub(crate) struct Walk<'i> {
     inputs: &'i Inputs,
-    taken: Vec<String>,
+    pub(crate) taken: Vec<String>,
     step_budget: i64,
     time_budget: i64,
-    effects: Vec<crate::Effect>,
-    emits: Vec<Emit>,
+    pub(crate) effects: Vec<crate::Effect>,
+    pub(crate) emits: Vec<Emit>,
     stack: Vec<String>,
     stats: Stats,
     now: Option<i64>,
@@ -221,8 +223,72 @@ impl<'a> Session<'a> {
     pub fn run(&mut self, script: &str, trigger: &str, inputs: &Inputs) -> Result<ScriptRun, Refusal> {
         let image = self.image;
         let sc = image.scripts.get(script).ok_or_else(|| Refusal::new("R_SCRIPT", format!("no script {script} in the image")))?;
+        self.check_recordings(inputs)?;
+        if !sc.members.iter().any(|m| m == trigger) || image.capsules[trigger].op["name"] != "trigger" {
+            return Err(Refusal::new("R_TRIGGER", format!("script {script} declares no trigger {trigger}")));
+        }
+        let mut payload = BTreeMap::new();
+        for port in image.capsules[trigger].ports.iter().filter(|p| !p.input) {
+            let given = inputs.port(trigger, &port.name).ok_or_else(|| Refusal::new("R_TRIGGER", format!("{trigger}'s payload has no {}", port.name)))?;
+            match admit(&port.value_type, given) {
+                Runtime::Error { code, reason } => {
+                    return Err(Refusal { value_code: Some(code.clone()), ..Refusal::new("R_TRIGGER", format!("{trigger}'s payload {}: {code}: {reason}", port.name)) })
+                }
+                r => payload.insert((trigger.to_string(), port.name.clone()), r),
+            };
+        }
+        let mut walk = self.walk(script, inputs)?;
+        let mut frame = Frame::new(image, script, format!("{script}/"), interface(image, script, inputs), &[]);
+        frame.unread = payload;
+        self.bytes = Some(crate::ByteBudget::new(image,script,inputs)?);
+        self.writes = Some(Writes { locals: vec![BTreeMap::new()], shared: BTreeMap::new() });
+        let stopped = self.frame(&mut frame, trigger, &mut walk).err();
+        // Like program evaluation, completed values remain available even when a later step fails.
+        self.remember(&frame.path, &frame.values);
+        let (failure, compensation_failures) = self.conclude(stopped, &mut frame, &mut walk);
+        let writes = self.writes.take().unwrap_or_default();
+        // Shared variables change only when the run ends without an error.
+        if failure.is_none() {
+            let changed: Vec<String> = writes.shared.keys().cloned().collect();
+            self.shared.extend(writes.shared);
+            self.queue_clock(walk.now);
+            self.queue_writes(inputs, &changed);
+        }
+        self.bytes = None;
+        Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures })
+    }
+
+    /// The coded failure a stopped run ends with, and its compensation after every finally path. Only the whole run's
+    /// final outcome decides compensation: a caller may have caught a callee's failure.
+    pub(crate) fn conclude(&mut self, stopped: Option<Stop>, frame: &mut Frame, walk: &mut Walk) -> (Option<Runtime>, Vec<(String, Runtime)>) {
+        let failure = match stopped {
+            Some(Stop::Fail(code, reason)) => Some(Runtime::error(&code, reason)),
+            Some(Stop::Expired(id)) => Some(Runtime::error("timeout", format!("{id} exceeded its recorded deadline"))),
+            _ => None,
+        };
+        let compensation_failures = if failure.is_some() { self.compensate(frame, walk) } else { vec![] };
+        (failure, compensation_failures)
+    }
+
+    /// A run's shared counters, with the step and time budgets its owner's settings resolve to. A type that turns one
+    /// off leaves the catalogue's default.
+    pub(crate) fn walk<'i>(&self, owner: &str, inputs: &'i Inputs) -> Result<Walk<'i>, Refusal> {
+        let image = self.image;
+        let limit = |id: &str| -> Result<i64, Refusal> {
+            let value = match image.setting(owner, id, inputs)? {
+                Resolved::Value { value, .. } => value,
+                Resolved::Off => image.settings[id]["default"].clone(),
+            };
+            crate::value::integer(&value).ok_or_else(|| Refusal::new("R_SETTING", format!("{owner} {id} is not a whole number")))
+        };
+        Ok(Walk { inputs, taken: vec![], step_budget: limit("logic.step_budget")?, time_budget: limit("logic.time_budget_ms")?, effects: vec![], emits: vec![], stack: vec![owner.into()], stats: Stats::default(), now: inputs.at, deadlines: vec![], events_used: BTreeSet::new(), completions_used: BTreeSet::new(), undos: vec![], compensating: None })
+    }
+
+    /// Validates the recorded clock and every recording before a run can change session state, even an unused or
+    /// late one.
+    pub(crate) fn check_recordings(&self, inputs: &Inputs) -> Result<(), Refusal> {
+        let image = self.image;
         recorded_time(inputs)?;
-        // Validate every recording before the run can change session state, even an unused or late one.
         static CORE: std::sync::OnceLock<serde_json::Value> = std::sync::OnceLock::new();
         let core = CORE.get_or_init(|| serde_json::from_str(crate::CORE).expect("shipped core is JSON"));
         for (event, _, payload) in &inputs.events {
@@ -245,52 +311,7 @@ impl<'a> Session<'a> {
                 .ok_or_else(|| Refusal::new("R_RECORDING", format!("{step} is not an effect step")))?;
             recorded_payload(capsule.ports.iter().filter(|p| !p.input && !matches!(p.name.as_str(), "error_code" | "error_reason")).map(|p| (p.name.as_str(), &p.value_type)), payload)?;
         }
-        if !sc.members.iter().any(|m| m == trigger) || image.capsules[trigger].op["name"] != "trigger" {
-            return Err(Refusal::new("R_TRIGGER", format!("script {script} declares no trigger {trigger}")));
-        }
-        let mut payload = BTreeMap::new();
-        for port in image.capsules[trigger].ports.iter().filter(|p| !p.input) {
-            let given = inputs.port(trigger, &port.name).ok_or_else(|| Refusal::new("R_TRIGGER", format!("{trigger}'s payload has no {}", port.name)))?;
-            match admit(&port.value_type, given) {
-                Runtime::Error { code, reason } => {
-                    return Err(Refusal { value_code: Some(code.clone()), ..Refusal::new("R_TRIGGER", format!("{trigger}'s payload {}: {code}: {reason}", port.name)) })
-                }
-                r => payload.insert((trigger.to_string(), port.name.clone()), r),
-            };
-        }
-        // The run's budgets are its script's settings; a type that turns one off leaves the catalogue's default.
-        let limit = |id: &str| -> Result<i64, Refusal> {
-            let value = match image.setting(script, id, inputs)? {
-                Resolved::Value { value, .. } => value,
-                Resolved::Off => image.settings[id]["default"].clone(),
-            };
-            crate::value::integer(&value).ok_or_else(|| Refusal::new("R_SETTING", format!("{script} {id} is not a whole number")))
-        };
-        let mut walk = Walk { inputs, taken: vec![], step_budget: limit("logic.step_budget")?, time_budget: limit("logic.time_budget_ms")?, effects: vec![], emits: vec![], stack: vec![script.into()], stats: Stats::default(), now: inputs.at, deadlines: vec![], events_used: BTreeSet::new(), completions_used: BTreeSet::new(), undos: vec![], compensating: None };
-        let mut frame = Frame::new(image, script, format!("{script}/"), interface(image, script, inputs), &[]);
-        frame.unread = payload;
-        self.bytes = Some(crate::ByteBudget::new(image,script,inputs)?);
-        self.writes = Some(Writes { locals: vec![BTreeMap::new()], shared: BTreeMap::new() });
-        let stopped = self.frame(&mut frame, trigger, &mut walk).err();
-        // Like program evaluation, completed values remain available even when a later step fails.
-        self.remember(&frame.path, &frame.values);
-        let failure = match stopped {
-            Some(Stop::Fail(code, reason)) => Some(Runtime::error(&code, reason)),
-            Some(Stop::Expired(id)) => Some(Runtime::error("timeout", format!("{id} exceeded its recorded deadline"))),
-            _ => None,
-        };
-        // Only the whole run's final outcome decides compensation: a caller may have caught a callee's failure.
-        let compensation_failures = if failure.is_some() { self.compensate(&mut frame, &mut walk) } else { vec![] };
-        let writes = self.writes.take().unwrap_or_default();
-        // Shared variables change only when the run ends without an error.
-        if failure.is_none() {
-            let changed: Vec<String> = writes.shared.keys().cloned().collect();
-            self.shared.extend(writes.shared);
-            self.queue_clock(walk.now);
-            self.queue_writes(inputs, &changed);
-        }
-        self.bytes = None;
-        Ok(ScriptRun { script: script.into(), trigger: trigger.into(), steps: walk.taken, values: frame.values, outputs: frame.outputs, effects: walk.effects, emits: walk.emits, failure, compensation_failures })
+        Ok(())
     }
 
     /// One nonrecursive pass after every finally path. Normal step/time/effect budgets, signatures, approval flags
@@ -302,7 +323,7 @@ impl<'a> Session<'a> {
             w.compensating = Some(undo.original);
             let stack = std::mem::replace(&mut w.stack, undo.stack);
             let writes = self.writes.replace(Writes { locals: vec![undo.locals], shared: undo.shared });
-            let valid = self.image.scripts[&undo.frame.script].members.contains(&undo.target)
+            let valid = self.image.body(&undo.frame.script).members.contains(&undo.target)
                 && self.image.capsules[&undo.target].op["name"] == "effect";
             let result = if valid { self.step(&mut undo.frame, &undo.target, w) }
                 else { Err(fail(REFUSED, format!("{} is not an effect step in {}", undo.target, undo.frame.script))) };
@@ -344,7 +365,7 @@ impl<'a> Session<'a> {
     fn frame(&mut self, f: &mut Frame, start: &str, w: &mut Walk) -> Result<(), Stop> {
         let outcome = match self.flow(f, start, w) { Err(Stop::Return) => Ok(()), other => other };
         if self.chain_exhausted() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
-        let cleanup = self.image.scripts[&f.script].finally.clone();
+        let cleanup = self.image.body(&f.script).finally.clone();
         if let Some(entry) = cleanup.filter(|entry| !f.entered.contains(entry)) {
             // An expired caller still unwinds every callee's finally path. Suspend only crossed deadlines while
             // unwinding; the original timeout is propagated after cleanup, and new cleanup calls have their own.
@@ -387,14 +408,14 @@ impl<'a> Session<'a> {
                 if let Err(error) = self.outputless(f, w, false) { taken = Err(error); }
             }
             let edge = match taken {
-                Ok(exit) => image.scripts[&f.script].edges.iter().find(|(a, e, _, _)| *a == step && e == exit),
+                Ok(exit) => image.body(&f.script).edges.iter().find(|(a, e, _, _)| *a == step && e == exit),
                 Err(Stop::Fail(code, reason)) => {
                     if self.chain_exhausted() { return Err(Stop::Fail(code, reason)); }
                     self.clear_byte_failure();
-                    if image.scripts[&f.script].finally.as_ref().is_some_and(|entry| f.entered.contains(entry)) {
+                    if image.body(&f.script).finally.as_ref().is_some_and(|entry| f.entered.contains(entry)) {
                         return Err(Stop::Fail(code, reason));
                     }
-                    let catch = image.scripts[&f.script].edges.iter().find(|(a, e, _, codes)| *a == step && e == "catch" && codes.as_ref().is_none_or(|codes| codes.contains(&code)));
+                    let catch = image.body(&f.script).edges.iter().find(|(a, e, _, codes)| *a == step && e == "catch" && codes.as_ref().is_none_or(|codes| codes.contains(&code)));
                     if catch.is_none() { return Err(Stop::Fail(code, reason)); }
                     let error = Outs::from([("error_code".into(),Runtime::Known(Value::Text(code))),
                         ("error_reason".into(),Runtime::Known(Value::Text(reason)))]);
@@ -414,7 +435,7 @@ impl<'a> Session<'a> {
     }
 
     /// Takes one step, within the run's budgets, and gives the exit it leaves through.
-    fn step(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<&'a str, Stop> {
+    pub(crate) fn step(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<&'a str, Stop> {
         let result = self.step_inner(f,id,w);
         let (exit,code) = match &result {
             Ok(exit) => (Some(*exit),None),
@@ -428,21 +449,7 @@ impl<'a> Session<'a> {
 
     fn step_inner(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<&'a str, Stop> {
         let image = self.image;
-        w.advance(w.reading(w.taken.len()));
-        w.expired()?;
-        if w.taken.len() as i64 >= w.step_budget {
-            return Err(fail(STEP_BUDGET, format!("the run took more than its step budget of {}", w.step_budget)));
-        }
-        if let Some(start) = w.inputs.at {
-            let now = w.now.unwrap_or(start);
-            if now - start > w.time_budget {
-                return Err(fail(TIME_BUDGET, format!("the run was at {} ms on its recorded clock, past its time budget of {} ms", now - start, w.time_budget)));
-            }
-        }
-        self.queue_clock(w.now);
-        if !self.chain_step() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
-        w.taken.push(id.to_string());
-        f.entered.insert(id.to_string());
+        self.take(f, id, w)?;
         let op = &image.capsules[id].op;
         let read = self.ins(f, id, w)?;
         let ins = &read.values;
@@ -548,6 +555,27 @@ impl<'a> Session<'a> {
         }
     }
 
+    /// One unit of a run's work within its step, time and chain budgets: a script step, or a machine's transition
+    /// dispatch or action.
+    pub(crate) fn take(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<(), Stop> {
+        w.advance(w.reading(w.taken.len()));
+        w.expired()?;
+        if w.taken.len() as i64 >= w.step_budget {
+            return Err(fail(STEP_BUDGET, format!("the run took more than its step budget of {}", w.step_budget)));
+        }
+        if let Some(start) = w.inputs.at {
+            let now = w.now.unwrap_or(start);
+            if now - start > w.time_budget {
+                return Err(fail(TIME_BUDGET, format!("the run was at {} ms on its recorded clock, past its time budget of {} ms", now - start, w.time_budget)));
+            }
+        }
+        self.queue_clock(w.now);
+        if !self.chain_step() { return Err(fail(crate::queue::CHAIN_BUDGET, crate::queue::CHAIN_REASON)); }
+        w.taken.push(id.to_string());
+        f.entered.insert(id.to_string());
+        Ok(())
+    }
+
     /// A step's or value's inputs: what its wires bring (from the script's interface, a step's outputs or a value
     /// worked out for it), else its binding, as a program node's are read.
     fn ins(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<crate::ReadInputs, Stop> {
@@ -562,7 +590,7 @@ impl<'a> Session<'a> {
         let mut read = crate::ReadInputs::default();
         for port in c.ports.iter().filter(|p| p.input && Some(p.name.as_str()) != replaced) {
             let mut values = vec![];
-            for wire in image.scripts[&f.script].wires.iter().filter(|x| x.to.0 == id && x.to.1 == port.name) {
+            for wire in image.body(&f.script).wires.iter().filter(|x| x.to.0 == id && x.to.1 == port.name) {
                 // A timer_start gives its started signal to its own timer when it runs (drive_timer); read again from
                 // an earlier run's values, it would start the timer again after it stops.
                 if image.capsules.get(&wire.from.0).is_some_and(|from| from.op["name"] == "timer_start" && from.op["timer"] == id) {
@@ -570,7 +598,7 @@ impl<'a> Session<'a> {
                 }
                 w.stats.wires += 1;
                 if c.stateful && wire.from.0 != f.script {
-                    if !image.scripts[&f.script].steps.contains(&wire.from.0) {
+                    if !image.body(&f.script).steps.contains(&wire.from.0) {
                         f.delayed.insert(wire.from.0.clone());
                     }
                     let value = self.previous.get(&format!("{}{}#{}", f.path, wire.from.0, wire.from.1)).cloned()
@@ -598,11 +626,11 @@ impl<'a> Session<'a> {
         Ok(read)
     }
 
-    fn source(&mut self, f: &mut Frame, from: &PortKey, w: &mut Walk) -> Result<(Runtime,Vec<Rc<crate::ValueBytes>>), Stop> {
+    pub(crate) fn source(&mut self, f: &mut Frame, from: &PortKey, w: &mut Walk) -> Result<(Runtime,Vec<Rc<crate::ValueBytes>>), Stop> {
         if from.0 == f.script {
             return self.read_interface(&f.interface,&mut f.interface_bytes,&from.1).map_err(|(code,reason)| Stop::Fail(code,reason));
         }
-        if !self.image.scripts[&f.script].steps.contains(&from.0) {
+        if !self.image.body(&f.script).steps.contains(&from.0) {
             self.work(f, &from.0, w)?;
         }
         let value = f.values.get(from).or_else(|| f.unread.get(from)).cloned()
@@ -617,7 +645,7 @@ impl<'a> Session<'a> {
 
     /// Works out a rule, cell, variable or use the steps read, as a program's node is worked out, until a set or
     /// script call, or a loop's next pass when it reads a step's outputs. A value a fail rule gives ends the run.
-    fn work(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<(), Stop> {
+    pub(crate) fn work(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<(), Stop> {
         if let Some(result) = f.worked.get(id) {
             return result.clone();
         }
@@ -675,7 +703,7 @@ impl<'a> Session<'a> {
     fn drive_timer(&mut self, f: &mut Frame, id: &str, input: &str, w: &mut Walk) -> Result<(), Stop> {
         let image = self.image;
         let timer = s(&image.capsules[id].op["timer"]);
-        if !image.scripts[&f.script].members.iter().any(|m| m == timer) || image.capsules[timer].op["name"] != "timer" {
+        if !image.body(&f.script).members.iter().any(|m| m == timer) || image.capsules[timer].op["name"] != "timer" {
             return Err(fail(REFUSED, format!("{id} names {timer}, which is not a timer rule in {}", f.script)));
         }
         let result = (|| {
@@ -706,7 +734,7 @@ impl<'a> Session<'a> {
     /// Forgets every worked-out value that reads a step's outputs, directly or through other values, so a loop's next
     /// pass works them out again from that pass's.
     fn forget(&self, f: &mut Frame) {
-        let sc = &self.image.scripts[&f.script];
+        let sc = &self.image.body(&f.script);
         let mut stale: BTreeSet<&str> = sc.steps.iter().map(String::as_str).collect();
         let mut grew = true;
         while grew {
@@ -747,7 +775,7 @@ impl<'a> Session<'a> {
         let image = self.image;
         let op = &image.capsules[id].op;
         let max = natural(&op["max_iterations"]).unwrap_or(0);
-        let body = image.scripts[&f.script].edges.iter().find(|(a, e, _, _)| a == id && e == "body").map(|e| e.2.as_str());
+        let body = image.body(&f.script).edges.iter().find(|(a, e, _, _)| a == id && e == "body").map(|e| e.2.as_str());
         match s(&op["kind"]) {
             "for_each" => {
                 let items = match needed(id, "items", first(&read.values, "items"))? {
