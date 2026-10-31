@@ -497,8 +497,8 @@ localStorage, by app, profile (or `default` without a store) and capsule, and se
 unavailable, including private mode or quota failures, folding still works for the session.
 `src/fold-store.test.tsx` checks this against the fake store; `fold-store-browser.test.mjs` folds CAS's navigation bar
 at 1440 and 375 px, reloads with the same profile and finds it still folded, while a second profile sees it unfolded.
-Live revision updates refresh the profile's stored folds. An acknowledgement of a local fold keeps any newer
-revisions already observed through a live read.
+Live revision updates refresh the profile's stored folds. When a capsule's last pending save settles, the app reads
+the store again; the returned person state replaces its optimistic fold override, without comparing revisions.
 
 `src/forms-browser.test.mjs` checks folding at 1440 and 375 px, CAS's navigation bar included. Run it with `CAPSULEER_CAPTURE=1` to write
 `screenshots/cas-fold-1440x900.png`, a folded CAS capsule.
