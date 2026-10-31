@@ -72,6 +72,34 @@ for(const width of [1440,375])for(const kind of ['setting','design','animation',
  } finally {await page.close()}
 },60000)
 
+// Round 4 (task 1764 finding 1): a lifted capsule keeps its ancestor's filter. The page shimmers (a brightness filter,
+// 1.3 at the keyframe's middle, 800 ms); the opaque #800000 navigation, lifted above the bar, paints 128 * 1.3 = 166.
+for (const width of [1440, 375]) test(`ancestor shimmer filter still brightens an elevated capsule at ${width}px`, async () => {
+  const image = fixture('design'), page = await browser.newPage({ viewport: { width, height: 900 } }), errors = []
+  setFixed(image.capsules[PAGE], 'design.parts', { page: { base: { animation: 'shimmer' } } })
+  setFixed(image.capsules[PANEL], 'design.parts', { bar: { base: { background: '#800000' } } })
+  setFixed(image.capsules[PANEL], 'appearance.opacity', 100)
+  page.on('pageerror', e => errors.push(e.message))
+  try {
+    await page.route(`${origin}/fixture.json`, r => r.fulfill({ json: image }))
+    await page.goto(`${origin}/?image=/fixture.json`); await page.waitForFunction(() => !!window.capsuleBoxes)
+    await page.locator(`[data-capsule-id="${PAGE}"]`).evaluate(e => { const a = e.getAnimations()[0]; a.pause(); a.currentTime = 800 })
+    expect(await page.locator(`[data-capsule-id="${PAGE}"]`).evaluate(e => getComputedStyle(e).filter)).toBe('brightness(1.3)')
+    const panel = page.locator(`[data-capsule-id="${PANEL}"]`)
+    await expect.poll(() => winner(page)).toBe(PANEL)
+    expect(await panel.evaluate(e => !!e.closest('[data-stack-surface]')?.matches(':popover-open'))).toBe(true)
+    const point = await panel.evaluate((e, barId) => { const a = e.getBoundingClientRect(), b = document.querySelector(`[data-capsule-id="${barId}"]`).getBoundingClientRect(); return { x: Math.ceil(Math.max(a.left, b.left)) + 4, y: Math.ceil(Math.max(a.top, b.top)) + 8 } }, BAR)
+    const pixel = async () => {
+      const shot = await page.screenshot({ clip: { ...point, width: 1, height: 1 } })
+      return page.evaluate(async encoded => { const img = new Image(); img.src = 'data:image/png;base64,' + encoded; await img.decode(); const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1; const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0); return [...ctx.getImageData(0, 0, 1, 1).data] }, shot.toString('base64'))
+    }
+    await expect.poll(pixel).toEqual([166, 0, 0, 255])
+    await panel.focus(); expect(await panel.evaluate(e => document.activeElement === e)).toBe(true)
+    expect(errors).toEqual([])
+    await page.screenshot({ path: join(tmpdir(), `stacking-shimmer-${width}.png`) })
+  } finally { await page.close() }
+}, 60000)
+
 // Exercise the production helper with both orders: an opaque ancestor is the control for the existing tie order.
 // Wrappers match StackSurface; the peer can also need elevation when the translucent branch comes first.
 for (const width of [1440,375]) for (const priority of ['on_top','layer']) for (const childLast of [false,true])

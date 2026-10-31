@@ -87,18 +87,23 @@ export function keepStacking(image: AppImage, root: HTMLElement, elements: Reado
       const box = anchor.getBoundingClientRect()
       if (!anchored) { surface.style.left = `${box.left}px`; surface.style.top = `${box.top}px`; surface.style.width = `${box.width}px` }
       // A top-layer surface is outside every ancestor's painting group. Carry their opacity once, separately from
-      // the capsule's own Design/setting opacity; sampling CSS also follows hover states and opacity animations.
+      // the capsule's own Design/setting opacity, and their filters (a Design shimmer is a brightness filter) in the
+      // order the browser applies nested ones, nearest first; sampling CSS also follows hover states and animations.
+      // An ancestor's translation (slide_in) needs nothing: the surface follows its anchor's box.
       let opacity = 1, zero: string | undefined
+      const filters: string[] = []
       let left = 0, top = 0, right = box.width, bottom = element.getBoundingClientRect().height
       for (let parent = anchor.parentElement; parent; parent = parent.parentElement) {
         if (parent.hasAttribute('data-stack-surface') || parent.hasAttribute('data-stack-anchor')) continue
         const style = css(parent); opacity *= Number(style.opacity)
+        if (style.filter && style.filter !== 'none') filters.push(style.filter)
         if (zeros.has(parent.dataset.capsuleId!)) zero = parent.dataset.capsuleId
         const rect = parent.getBoundingClientRect()
         if (clips(style.overflowX)) { left = Math.max(left,rect.left-box.left); right = Math.min(right,rect.right-box.left) }
         if (clips(style.overflowY)) { top = Math.max(top,rect.top-box.top); bottom = Math.min(bottom,rect.bottom-box.top) }
       }
       surface.style.opacity = String(opacity)
+      surface.style.filter = filters.join(' ')
       if (zero) surface.dataset.stackZeroFor = zero; else delete surface.dataset.stackZeroFor
       const height = element.getBoundingClientRect().height
       anchor.style.height = `${height}px`
