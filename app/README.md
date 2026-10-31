@@ -424,11 +424,13 @@ with a single `state` entry for the capsule's `folded` field and the profile (a 
 replaces (null for a first write) and the world revision the image was emitted at. Folds go one at a time, each at the
 revisions the last accepted one produced. If the store refuses one (a stale revision, another writer, an unreachable
 store), the fold goes back to what the store last kept and the capsule shows the reason; folds of it still waiting
-are dropped. A foldable capsule that doesn't declare the field folds for the session only, and so does every capsule
-without a store: a reload starts from its folded default again.
+are dropped. A foldable capsule that doesn't declare the field folds for the session only; a database fold without a
+store does too, starting from its folded default after a reload.
 
 Whether a declared fold is saved is the capsule's resolved `state.fold_kept`: `database` (the default) saves it to the
-store as above; `none` keeps it for the session only and sends nothing. `device` isn't built yet: it acts as `none`.
+store as above; `none` keeps it for the session only and sends nothing. `device` saves it in this browser's
+localStorage, by app, profile (or `default` without a store) and capsule, and sends nothing to the store. If storage is
+unavailable, including private mode or quota failures, folding still works for the session.
 `src/fold-store.test.tsx` checks this against the fake store; `fold-store-browser.test.mjs` folds CAS's navigation bar
 at 1440 and 375 px, reloads with the same profile and finds it still folded, while a second profile sees it unfolded.
 The app gets the world revision only from the `app_image` row, which can lag a change another writer made until the

@@ -3,7 +3,7 @@
 // Ticket 1666: started against a store, a capsule that declares the person-lifetime state field `folded` starts folded
 // or unfolded from the profile's stored row (or behaviour.folded_default without one), and each fold or unfold sends one
 // change set with a `state` entry to the store's apply_change_set reducer. A refusal puts the fold back and shows an
-// error on that capsule. state.fold_kept none (and device, not built yet) keeps the fold for the session only, as does a
+// error on that capsule. state.fold_kept none keeps the fold for the session only, as does a
 // capsule that doesn't declare the field, and without a store folding works as today.
 // The fake Fork host (fixtures/store.ts) answers person_state and apply_change_set as tickets 1624 and 1643 define them.
 // Expected red on the base commit: the app never reads person_state or sends apply_change_set, so the stored fold isn't
@@ -62,7 +62,7 @@ test('Done 1: every foldable CAS capsule declares the person-lifetime bool state
   }
 })
 
-test('Done 1 and 4: the README says how a fold is kept, when it is session-only, and that device acts as none', async () => {
+test('Done 1 and 4: the README says how a fold is kept and when it is session-only', async () => {
   // Typed in place, as forms.test.tsx does: the app has no Node type declarations for tsc -b.
   const { readFile } = await vi.importActual<{ readFile: (path: string, encoding: 'utf8') => Promise<string> }>('node:fs/promises')
   const paragraphs = (await readFile('README.md', 'utf8')).split(/\n\s*\n/)
@@ -169,10 +169,10 @@ test('Edge: two quick folds are sent one after the other, each at the revision t
 
 test.each<[string, (image: AppImage) => void, FakeStore['values']]>([
   ['state.fold_kept none', i => setFixed(i.capsules[TEXT], 'state.fold_kept', 'none'), []],
-  ['state.fold_kept device (not built yet: as none)', i => setFixed(i.capsules[TEXT], 'state.fold_kept', 'device'), []],
+  ['state.fold_kept device sends nothing to the store', i => setFixed(i.capsules[TEXT], 'state.fold_kept', 'device'), []],
   ['the profile\'s stored personal state.fold_kept none', i => setFixed(i.capsules[TEXT], 'state.fold_kept', 'database'),
     [stored(TEXT, 'state.fold_kept', 'personal', 'none', { person: ANN })]],
-])('Done 4: %s folds for the session and sends nothing', async (_, change, values) => {
+])('Done 4: %s folds and sends nothing to the store', async (_, change, values) => {
   const { container, changeSets, world } = start({ image: image(change), values, state: [row(true, 2)] })
   await drawn(container)
   await settle()
