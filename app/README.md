@@ -1,12 +1,14 @@
 <!-- trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0036 ARC-0012 IMP-0012 IMP-0013 IMP-0014 TST-0011 TST-0012 TST-0020 -->
 # The CAS app
 
-The React and Vite app draws a compiled app image (ARC-0012, IMP-0012). Stage one loads a complete image once;
-it does not read a raw world, evaluate logic or connect to the store.
+The React and Vite app draws a compiled app image (ARC-0012, IMP-0012). It loads a complete image once and runs
+CAS's bottom bar on the WebAssembly runtime. It does not read a raw world or connect to the store.
 
 ## Load an image
 
-Run `npm run dev` from `app/`, then open the URL Vite prints. The default image is `cas-image.json`.
+Install Rust's `wasm32-unknown-unknown` target first. `npm run dev`, `npm run build` and `npm test` build
+`crates/capsule-runtime-wasm` offline in release mode before starting Vite or the tests. Run `npm run dev`
+from `app/`, then open the URL Vite prints. The default image is `cas-image.json`.
 The climate example remains available in the dev server at `/?image=/demo-image.json`.
 To use another emitted file, put it under `app/` and open `/?image=/your-image.json`. A same-origin URL or a
 URL whose server permits browser CORS also works; URL-encode it as the `image` query parameter. Fetch and format
@@ -37,9 +39,33 @@ Settings resolve the image's fixed catalogue, type and own layers, respecting th
 Shared, personal and override descriptors are not invented values; subscription-backed layers come later.
 The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
-not fabricate rows, series, values or actions. Focus and keys, the theme and right-click menus are below; logic,
+not fabricate rows, series, values or actions. Focus and keys, the theme and right-click menus are below; other logic,
 pop-outs, drag and drop, and the menu actions that need the store (rename, hide, delete, move and the rest) remain
 later work.
+
+## Runtime and the first bar machine
+<!-- trace: REQ-0040 ARC-0013 -->
+
+`src/runtime.ts` loads the built module with the platform WebAssembly API. `loadRuntime(bytes | Response)`
+returns a runtime whose `open(imageJson, locale?)` creates a session. Sessions expose `start(machine)`,
+`event(machine, event, inputs?)`, `state(machine)`, `states()` and `close()`. Input maps are
+`{capsule: {port: value}}`; the wrapper translates these into the ABI's `ports` triples. Refusals throw
+`RuntimeRefusal` with the runtime's `.code`. Each request and result buffer is freed, including on refusal.
+Vite includes the cargo-built module as a hashed asset and serves it during development.
+
+`src/bar-runtime.ts` opens one session per loaded image, starts the bound machines before exposing the frame's
+controls, and closes the session when the image is replaced or unmounted. Its named `BAR_MACHINES` table pairs
+`cas.bar.bottom` with `casmachines.bar` until the frame capsules declare their own bindings (ticket 1548).
+The binding holds the machine's state names and press event. The bottom bar's pointer and keyboard presses,
+Escape, pointer-leave and window-blur closes all use that event; its open state is read from the session.
+Other bars still use view state. A runtime load or machine failure appears inside the affected capsule while the
+rest of the frame draws; failed runtime loads cannot fall back to opening that bar through React state.
+`window.capsuleMachines()` reads the started machines as `{machineId: state}`.
+
+`runtime.test.mjs` tests the wrapper against the built module. `runtime-browser.test.mjs` verifies the build
+and dev server, repeated pointer and keyboard cycles, other closes, and contained failed-module errors.
+`runtime-edges.test.mjs` checks session disposal, byte views and successful Responses, window blur, and network,
+ABI and machine-start failures.
 
 ## Theme and Design values
 <!-- trace: BRN-0007 BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0023 REQ-0033 ARC-0012 IMP-0012 IMP-0019 -->
@@ -126,7 +152,7 @@ that `design.parts.icon` colours the glyph. With `CAPSULEER_CAPTURE=1` it saves
 ## Frame: bars, docks and pages
 
 `src/frame.tsx` draws the frame from capsule settings (REQ-0028, IMP-0014). The choices made while the app runs
-(the shown page, open bars, dock choices, dragged thicknesses) live in the view and redraw in place, so focus
+(the shown page, bars without a runtime binding, dock choices, dragged thicknesses) live in the view and redraw in place, so focus
 stays where it was. They are not saved yet.
 
 When an app's contents include a bar, the app lays them out as a frame: bars on the edge `layout.edge` names,
@@ -140,7 +166,7 @@ bar closed to nothing, its 8 px edge zone, so the zone is exactly where the bar 
 
 - `behaviour.show`: `always` is open and never closes; `slide` starts closed and slides between closed and open;
   `hover` starts closed and opens when the pointer enters its slot (the rail, strip or zone).
-  A slide or hover bar closes when the pointer leaves its slot (bar and zone together, a native `pointerleave`)
+A slide or hover bar closes when the pointer leaves its slot (bar and zone together, a native `pointerleave`)
   and when the window loses focus.
 - `behaviour.opens` (slide and hover bars): `manual` opens and closes when the bar's own markup (its heading, rail
   or strip, not a child capsule) is clicked; `selection` opens when focus enters the bar and closes when it leaves.
@@ -250,7 +276,7 @@ node packages/cas/emit.mjs
 The emit helper prints and runs `cargo run --offline -p capsule-compiler --bin capc -- emit --output
 app/cas-image.json` followed by every JSON file in `packages/cas/frame/`, sorted by filename.
 The image includes the compiler's installed example world as well as CAS; the renderer selects `cas.app`.
-From `app/`, run `node screen-check.mjs cas-image.json` to check CAS at both widths and run the responsiveness gate.
+After `npm run build`, run `node screen-check.mjs cas-image.json` from `app/` to check CAS at both widths and run the responsiveness gate.
 The screen-check script's no-argument demo remains the climate fixture.
 
 Headless Chromium captures of the committed CAS image's default view, drawn in its dark theme, are [1440 by 900](screenshots/cas-frame-1440x900.png)
@@ -391,7 +417,8 @@ Do not hand-edit the generated image.
 ## Screen check
 <!-- trace: REQ-0032 TST-0016 -->
 
-From `app/`, run `node screen-check.mjs` for the demo, or pass image JSON paths as arguments. The script builds
+Run `npm run build` first to build the runtime module. From `app/`, run `node screen-check.mjs` for the demo,
+or pass image JSON paths as arguments. The script builds
 and serves the app locally, then uses a hidden headless browser at 1440 and 375 px. It checks the selected app's
 placed subtree, capsule tags, box geometry, console errors and phone-width horizontal overflow. Add `--faults`
 to exercise the injected outside element, hidden capsule, overflow and keyboard fault cases. It selects every page

@@ -1,0 +1,73 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012
+export type RuntimeInputs = Record<string, Record<string, unknown>>
+export interface MachineRun {
+  machine: string; event: string | null; state: string; transitions: [string, string][]
+  actions: string[]; effects: unknown[]; emits: unknown[]; failure: unknown; variables: Record<string, unknown>
+}
+export interface RuntimeSession {
+  start(machine: string, inputs?: RuntimeInputs): MachineRun
+  event(machine: string, event: string, inputs?: RuntimeInputs): MachineRun
+  state(machine: string): string | undefined
+  states(): Record<string, string>
+  close(): void
+}
+export interface Runtime { open(image: unknown, locale?: string): RuntimeSession }
+
+export class RuntimeRefusal extends Error {
+  constructor(public readonly code: string, reason: string) { super(`${code}: ${reason}`); this.name = 'RuntimeRefusal' }
+}
+interface RuntimeExports {
+  memory: WebAssembly.Memory
+  capr_alloc(length: number): number
+  capr_call(pointer: number, length: number): number
+  capr_free(pointer: number, length: number): void
+  capr_free_result(pointer: number): void
+}
+
+export async function loadRuntime(source: BufferSource | Response): Promise<Runtime> {
+  if (source instanceof Response) {
+    if (!source.ok) throw Error(`Cannot load runtime: HTTP ${source.status}.`)
+    source = await source.arrayBuffer()
+  }
+  const { instance } = await WebAssembly.instantiate(source, {})
+  const exports = instance.exports
+  if (!(exports.memory instanceof WebAssembly.Memory) ||
+      ['capr_alloc', 'capr_call', 'capr_free', 'capr_free_result'].some(name => typeof exports[name] !== 'function'))
+    throw Error('The WebAssembly module is missing the runtime ABI.')
+  const api = exports as unknown as RuntimeExports
+  const encoder = new TextEncoder(), decoder = new TextDecoder('utf-8', { fatal: true })
+  function call<T>(request: Record<string, unknown>): T {
+    const bytes = encoder.encode(JSON.stringify(request)), pointer = api.capr_alloc(bytes.length)
+    let result: number
+    try {
+      new Uint8Array(api.memory.buffer, pointer, bytes.length).set(bytes)
+      result = api.capr_call(pointer, bytes.length)
+    } finally { api.capr_free(pointer, bytes.length) }
+    try {
+      // Calls may grow memory. Reacquire views after the call, and free each result even on refusal.
+      const view = new DataView(api.memory.buffer), length = view.getUint32(result, true)
+      if (length < 1) throw Error('The runtime returned an invalid result length.')
+      const status = view.getUint8(result + 4)
+      const payload = JSON.parse(decoder.decode(new Uint8Array(api.memory.buffer, result + 5, length - 1)))
+      if (status === 1 || status === 2) throw new RuntimeRefusal(payload.code, payload.reason)
+      if (status !== 0) throw Error(`The runtime returned an unknown status: ${status}.`)
+      return payload as T
+    } finally { api.capr_free_result(result) }
+  }
+  // The public wrapper uses capsule/port maps; the ABI accepts ordinary JSON port triples.
+  const recorded = (inputs: RuntimeInputs = {}) => ({ ports: Object.entries(inputs).flatMap(([capsule, ports]) =>
+    Object.entries(ports).map(([port, value]) => [capsule, port, value])) })
+  return { open(image, locale = 'en-GB') {
+    const { session } = call<{ session: number }>({ op: 'open', image, locale })
+    let closed = false
+    const request = <T>(op: string, fields = {}) => call<T>({ op, session, ...fields })
+    const states = () => Object.fromEntries(Object.entries(request<{ machines: Record<string, { state: string }> }>('inspect').machines)
+      .map(([id, machine]) => [id, machine.state]))
+    return {
+      start: (machine, inputs) => request<MachineRun>('start_machine', { machine, inputs: recorded(inputs) }),
+      event: (machine, event, inputs) => request<MachineRun>('machine_event', { machine, event, inputs: recorded(inputs) }),
+      states, state: machine => states()[machine],
+      close() { if (!closed) { request('close'); closed = true } },
+    }
+  } }
+}
