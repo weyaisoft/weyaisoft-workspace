@@ -495,3 +495,15 @@ decisions:
     consequences:
       - Ticket 1546 builds the settings, core machines and checks; 1548 makes the app drive bars and pop-out from them, replacing 1519's one-table pairing.
       - Ticket 1533 (drag, layout, pop-out on the example machines) is cancelled.
+  - id: scout_stage_and_hosted_seats
+    date: "2026-10-31"
+    title: The code scout runs as its own stage, and three developer seats run on linux-host
+    status: accepted
+    context: owner asked InterChat how the scout is integrated (Lobby 7019). InterChat found every Capsuleer scout run since midnight had failed on the old trial path (missing clef and student servers). Separately, owner asked through InterChat (Lobby 7016) for this PC's CPU and memory to be freed by moving seats to linux-host.
+    decision: >-
+      Capsuleer uses InterChat's scout stage (rules tickets.scout_stage true, scout.enabled false) with seat cap-scout (engine scout, recipe cat030-scout-7/jev, dense embeddings from the Fork's server at 127.0.0.1:18291). The stage fails open, so it can't stall the board.
+      cap-dev, cap-fast and cap-fast-h run on linux-host. cap-review stays local, with a worktree, because it's the only seat that can build wasm32 and run the real-browser tests; tickets that need those are restricted to it, and the lead runs those checks at sign-off for other seats.
+    consequences:
+      - Supersedes interchat_scout's trial wiring; developers still rate the scout's list in their results.
+      - The linux-host cargo toolchain lacks wasm32 and its sandboxes deny loopback; a Rust image with the wasm32 target (InterChat's lead, Lobby 7018) needs a trial build of this workspace before the team's cargo entry switches to it.
+
