@@ -11095,7 +11095,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: null
+  reviewed_sha256: 5d9212d1988f09042fce9370bcc29c29e903b344086c516451f99dd9010d759a
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
