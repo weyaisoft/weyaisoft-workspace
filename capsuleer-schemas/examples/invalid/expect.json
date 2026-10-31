@@ -1,4 +1,7 @@
 {
+ "nearest-event.json": "debounce names unknown event lifetimes.inpt (nearest: lifetimes.input",
+ "nearest-effect.json": "effect names unknown action open_capsul (nearest: open_capsule",
+ "nearest-type.json": "type panl does not exist (nearest: panel",
  "state-change-capsule.json": "state[0]: state lifetimes.absent/person/ann: unknown capsule lifetimes.absent",
  "state-change-undeclared.json": "state[0]: state lifetimes.panel/absent/ann: undeclared state field absent",
  "state-change-lifetime.json": "state[0]: state lifetimes.panel/session/ann: only person-lifetime state can be stored",

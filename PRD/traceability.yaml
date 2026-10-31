@@ -34852,7 +34852,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 2a1bfaeefc8ee976b98bbb817148ef3dd3b48e6384b2e602c08a08343e568988
+  reviewed_sha256: 7d9f9683d5203dd536d262fb14cf46444cf4edb578bd875a10ef7bc19d16b8b0
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -39863,6 +39863,258 @@ files:
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
   reviewed_sha256: 8d0fce56b94ca6ae6fd08d4b63cc8d90cccd9553aa1c93d241e7fa023c76f8c1
+- path: capsuleer-schemas/examples/invalid/nearest-effect.json
+  role: test
+  mode: manifest
+  reason: JSON refusal fixture; misspelt effect must suggest the nearest installed name.
+  references:
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  reviewed_sha256: bb86d7f3d16b6f06f96aaa39fd0cfed4fe9ae0e80fba44afc359c93303dbf660
+- path: capsuleer-schemas/examples/invalid/nearest-event.json
+  role: test
+  mode: manifest
+  reason: JSON refusal fixture; misspelt event must suggest the nearest installed name.
+  references:
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  reviewed_sha256: 93ddef73c2861418bbd42a6d082dcfee28dfa696ddb350079409e38f415f5600
+- path: capsuleer-schemas/examples/invalid/nearest-type.json
+  role: test
+  mode: manifest
+  reason: JSON refusal fixture; misspelt type must suggest the nearest installed name.
+  references:
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  reviewed_sha256: f51f3006a4973d4ba30d2331ceec3aefb7b431ff03040c598d010f78abc1ab61
 - path: capsuleer-schemas/examples/invalid/observe-event-context-secret.json
   role: test
   mode: manifest
@@ -82063,7 +82315,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
-  reviewed_sha256: 3e22a133fb0079b6f5365b16f16dbed6e00639bd257c4580aeca338c1a21ca3a
+  reviewed_sha256: ea80b72736cd6c396e875d90797c5b8761418e7233238810198005d49379c934
 - path: crates/capsule-compiler/tests/machine_settings.rs
   role: test
   mode: inline
@@ -82959,6 +83211,342 @@ files:
     review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
       and checked-session persistence.
   reviewed_sha256: e2c8e81df04a4e7fd0d9f415efdbd96746cfe860b967b81f528b265276e90479
+- path: crates/capsule-compiler/tests/nearest-name-cases.json
+  role: test
+  mode: manifest
+  reason: JSON cases shared by compiler and reference acceptance tests.
+  references:
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  reviewed_sha256: a5c40816bce7bce840ea3bc557a35af36b06e09951b90a33b77f46f2516da9eb
+- path: crates/capsule-compiler/tests/nearest-name-catalogue.json
+  role: test
+  mode: manifest
+  reason: JSON package fixture supplies four close names per kind in reverse order.
+  references:
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  reviewed_sha256: ccd8b9f00fdab075e09846a268c14678c852040ad010eb14750982f211233ede
+- path: crates/capsule-compiler/tests/nearest_names.mjs
+  role: test
+  mode: inline
+  reason: Reference/native parity for every unknown-name entry point, ranking and distant-name suppression.
+  references:
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  reviewed_sha256: 8abdf09413bc3a4c282527cf97e8659913f02669c5f3e5b7699995764003ae47
+- path: crates/capsule-compiler/tests/nearest_names.rs
+  role: test
+  mode: inline
+  reason: Compiler acceptance tests for unchanged refusals, ranking, package types and distant-name suppression.
+  references:
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required brainstorm origin of the catalogue/compiler acceptance items.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+  reviewed_sha256: bf77b2cab11fca09844fce2d63b41a52684141580dcd93a70968d1388fa57595
 - path: crates/capsule-compiler/tests/person_state_seed.rs
   role: test
   mode: inline

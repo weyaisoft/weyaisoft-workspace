@@ -1,0 +1,13 @@
+[
+  {"name":"transition", "capsule":"machines.bar_show", "pointer":"/machine/transitions/0/event", "path":".machine.transitions[0].event", "kind":"event", "wrong":"nearestnames.event", "nearest":["nearestnames.eventz","nearestnames.eventaa","nearestnames.eventab"]},
+  {"name":"trigger", "capsule":"alerts.on_alert.start", "pointer":"/logic/op/ref", "path":".logic.op.ref", "kind":"event", "wrong":"nearestnames.event", "nearest":["nearestnames.eventz","nearestnames.eventaa","nearestnames.eventab"]},
+  {"name":"emit", "capsule":"matrixports.emit", "pointer":"/logic/op/event", "path":".logic.op.event", "kind":"event", "wrong":"nearestnames.event", "nearest":["nearestnames.eventz","nearestnames.eventaa","nearestnames.eventab"]},
+  {"name":"wait", "capsule":"lifetimes.run.wait", "pointer":"/logic/op/event", "path":".logic.op.event", "kind":"event", "wrong":"nearestnames.event", "nearest":["nearestnames.eventz","nearestnames.eventaa","nearestnames.eventab"]},
+  {"name":"debounce", "capsule":"lifetimes.run.debounce", "pointer":"/logic/op/event", "path":".logic.op.event", "kind":"event", "wrong":"nearestnames.event", "nearest":["nearestnames.eventz","nearestnames.eventaa","nearestnames.eventab"]},
+  {"name":"throttle", "capsule":"lifetimes.run.throttle", "pointer":"/logic/op/event", "path":".logic.op.event", "kind":"event", "wrong":"nearestnames.event", "nearest":["nearestnames.eventz","nearestnames.eventaa","nearestnames.eventab"]},
+  {"name":"effect", "capsule":"machines.pop_out.open", "pointer":"/logic/op/action", "path":".logic.op.action", "kind":"effect", "wrong":"nearestnames.effect", "nearest":["nearestnames.effectz","nearestnames.effectaa","nearestnames.effectab"]},
+  {"name":"effect_script", "capsule":"alerts.on_alert.tell", "pointer":"/logic/op/action", "path":".logic.op.action", "kind":"effect", "wrong":"nearestnames.effect", "nearest":["nearestnames.effectz","nearestnames.effectaa","nearestnames.effectab"]},
+  {"name":"package_type", "capsule":"lifetimes.panel", "pointer":"/type/id", "path":".type.id", "kind":"type", "wrong":"nearestnames.type", "nearest":["nearestnames.typez","nearestnames.typeaa","nearestnames.typeab"]},
+  {"name":"core_type", "capsule":"lifetimes.panel", "pointer":"/type/id", "path":".type.id", "kind":"type", "wrong":"panl", "first":"panel"},
+  {"name":"emit_renderer_event", "capsule":"matrixports.emit", "pointer":"/logic/op/event", "path":".logic.op.event", "kind":"event", "wrong":"gesture.pres", "first":"gesture.press"}
+]
