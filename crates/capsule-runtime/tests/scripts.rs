@@ -3388,3 +3388,170 @@ mod for_each_bytes {
         assert_eq!(error_code(&run(budget - 1)),"memory_budget");
     }
 }
+
+// trace: IMP-0011 REQ-0039 ARC-0013 TST-0024
+/// Ticket 1271: union and ranges branches take their arm, or default (capsuleer-schemas/README.md, the control-op
+/// forms). Main refuses both forms ("runs in a later stage"), so every case that expects an arm fails there.
+mod branch_arms {
+    use super::*;
+
+    const SCRIPT: &str = "qa.arms";
+    const GO: &str = "qa.arms.go";
+    const PICK: &str = "qa.arms.pick";
+    const RATIO: &str = "qa.arms.ratio";
+
+    fn int() -> Json {
+        json!({"kind":"int","min":-100,"max":100,"unit":"count"})
+    }
+    fn union_type() -> Json {
+        // idle is a case of the type that the branch doesn't list: it takes default.
+        json!({"kind":"union","cases":{"reading":int(),"ready":{"kind":"bool"},"idle":{"kind":"bool"}}})
+    }
+    fn union_op() -> Json {
+        json!({"name":"branch","kind":"union","value_type":union_type(),
+            "cases":[{"case":"reading","exit":"reading"},{"case":"ready","exit":"ready"}]})
+    }
+    /// [0, 10) then (5, 20], overlapping on (5, 10); `swapped` declares them the other way round.
+    fn ranges_op(swapped: bool) -> Json {
+        let mut ranges = vec![json!({"exit":"low","interval":{"lo":0,"hi":10,"lo_inclusive":true,"hi_inclusive":false}}),
+            json!({"exit":"mid","interval":{"lo":5,"hi":20,"lo_inclusive":false,"hi_inclusive":true}})];
+        if swapped { ranges.reverse(); }
+        json!({"name":"branch","kind":"ranges","value_type":int(),"ranges":ranges})
+    }
+
+    /// A script whose branch PICK has `op`, each exit leading to a return step named after it. Its value (or, for a
+    /// boolean branch, its when) comes from a host binding, or with `divide` from RATIO, a division of two bound ints,
+    /// so that a zero divisor gives it an error value: a union branch reads it through union_make, a boolean one
+    /// through compare.
+    fn arms(op: Json, exits: &[&str], divide: bool) -> Image {
+        let mut docs = compiler_support::base();
+        let kind = op["kind"].as_str().unwrap_or("boolean").to_string();
+        let input = if kind == "boolean" { "when" } else { "value" };
+        let mut script = probe(&docs,"script",SCRIPT,json!({"name":"script","max_effects":0}),None);
+        let mut flow = vec![json!({"from":GO,"exit":"next","to":PICK})];
+        let mut caps = vec![probe(&docs,"step",GO,json!({"name":"trigger","on":"call"}),Some(SCRIPT))];
+        for exit in exits {
+            let to = format!("qa.arms.{exit}");
+            flow.push(json!({"from":PICK,"exit":exit,"to":to}));
+            caps.push(probe(&docs,"step",&to,json!({"name":"return"}),Some(SCRIPT)));
+        }
+        script["flow"] = json!(flow);
+        let mut pick = probe(&docs,"step",PICK,op,Some(SCRIPT));
+        if divide {
+            let mut ratio = probe(&docs,"rule",RATIO,json!({"name":"math","fn":"div"}),Some(SCRIPT));
+            ratio["ports"] = json!([port("a","in",int()),port("b","in",int()),port("out","out",int())]);
+            ratio["bindings"] = json!([binding("a"),binding("b")]);
+            caps.push(ratio);
+            let (via, wires) = match kind.as_str() {
+                "union" => ("qa.arms.wrap", vec![wire(RATIO,"out","qa.arms.wrap","value"),wire("qa.arms.wrap","out",PICK,"value")]),
+                "boolean" => ("qa.arms.same", vec![wire(RATIO,"out","qa.arms.same","a"),wire(RATIO,"out","qa.arms.same","b"),
+                    wire("qa.arms.same","out",PICK,"when")]),
+                _ => ("", vec![wire(RATIO,"out",PICK,"value")]),
+            };
+            match via {
+                "qa.arms.wrap" => caps.push(probe(&docs,"rule",via,json!({"name":"union_make","value_type":union_type(),"case":"reading"}),Some(SCRIPT))),
+                "qa.arms.same" => {
+                    let mut same = probe(&docs,"rule",via,json!({"name":"compare","cmp":"eq"}),Some(SCRIPT));
+                    same["ports"] = json!([port("a","in",int()),port("b","in",int()),port("out","out",json!({"kind":"bool"}))]);
+                    caps.push(same);
+                }
+                _ => {}
+            }
+            script["wires"] = json!(wires);
+        } else {
+            pick["bindings"] = json!([binding(input)]);
+        }
+        caps.extend([script,pick]);
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+        compiled(&docs)
+    }
+
+    /// The exit a run left PICK by: the return step it ended on.
+    fn taken(image: &Image, inputs: &Inputs) -> String {
+        let run = Session::new(image,"en-GB").run(SCRIPT,GO,inputs).unwrap();
+        assert_eq!(run.failure,None,"{:?}",run.steps);
+        let last = run.steps.last().unwrap();
+        assert_eq!(run.steps,steps(&[GO,PICK,last.as_str()]));
+        last.strip_prefix("qa.arms.").unwrap().to_string()
+    }
+    fn valued(value: Json) -> Inputs {
+        Inputs::new().at(AT).json(PICK,"value",value)
+    }
+
+    #[test]
+    fn a_union_branch_takes_each_listed_case_and_default_for_an_unlisted_case() {
+        let image = arms(union_op(),&["reading","ready","default"],false);
+        assert_eq!(taken(&image,&valued(json!({"case":"reading","value":-100}))),"reading");
+        assert_eq!(taken(&image,&valued(json!({"case":"reading","value":7}))),"reading");
+        assert_eq!(taken(&image,&valued(json!({"case":"ready","value":false}))),"ready");
+        assert_eq!(taken(&image,&valued(json!({"case":"idle","value":true}))),"default");
+    }
+
+    #[test]
+    fn a_union_branch_with_an_unknown_value_takes_default() {
+        // The control: no binding given, a boolean branch's when is unknown and it takes else.
+        let boolean = arms(json!({"name":"branch"}),&["then","else"],false);
+        assert_eq!(taken(&boolean,&Inputs::new().at(AT)),"else");
+        let image = arms(union_op(),&["reading","ready","default"],false);
+        assert_eq!(taken(&image,&Inputs::new().at(AT)),"default");
+    }
+
+    #[test]
+    fn a_ranges_branch_takes_the_first_declared_range_holding_its_value() {
+        let image = arms(ranges_op(false),&["low","mid","default"],false);
+        for (value,exit) in [(0,"low"),(5,"low"),(7,"low"),(9,"low"),(10,"mid"),(11,"mid"),(20,"mid")] {
+            assert_eq!(taken(&image,&valued(json!(value))),exit,"{value}");
+        }
+        // Declaration order decides an overlap, not the narrower or the earlier-starting range.
+        let swapped = arms(ranges_op(true),&["low","mid","default"],false);
+        for (value,exit) in [(5,"low"),(6,"mid"),(7,"mid"),(10,"mid"),(0,"low"),(20,"mid")] {
+            assert_eq!(taken(&swapped,&valued(json!(value))),exit,"swapped {value}");
+        }
+    }
+
+    #[test]
+    fn a_ranges_branch_takes_default_outside_every_range_or_for_an_unknown_value() {
+        let image = arms(ranges_op(false),&["low","mid","default"],false);
+        for value in [-1,21,-100,100] {
+            assert_eq!(taken(&image,&valued(json!(value))),"default","{value}");
+        }
+        assert_eq!(taken(&image,&Inputs::new().at(AT)),"default");
+    }
+
+    #[test]
+    fn an_error_value_is_handled_as_a_boolean_branch_handles_one_on_when() {
+        let divide = |b: i64| Inputs::new().at(AT).json(RATIO,"a",json!(6)).json(RATIO,"b",json!(b));
+        let boolean = arms(json!({"name":"branch"}),&["then","else"],true);
+        // The control: today a division by zero reaches when as an error value, and the branch takes else.
+        assert_eq!(taken(&boolean,&divide(3)),"then");
+        assert_eq!(taken(&boolean,&divide(0)),"else");
+        let union = arms(union_op(),&["reading","ready","default"],true);
+        assert_eq!(taken(&union,&divide(3)),"reading");
+        assert_eq!(taken(&union,&divide(0)),"default");
+        let ranges = arms(ranges_op(false),&["low","mid","default"],true);
+        assert_eq!(taken(&ranges,&divide(3)),"low");
+        assert_eq!(taken(&ranges,&divide(0)),"default");
+    }
+
+    /// script-tests.json's scriptchecks.case_6 and case_7 bindings, run on the corpus scripts. Their pinned
+    /// expect.exits name each script's default step, which the README's rules contradict: reading is a listed case,
+    /// and -100 lies in negative's interval (hi 0, exclusive, no lower bound). These assert the README's arm.
+    #[test]
+    fn the_corpus_typeops_union_and_ranges_scripts_run_to_their_arm() {
+        let run = |script: &str, value: Option<Json>| {
+            let mut inputs = Inputs::new().at(AT);
+            if let Some(value) = value { inputs = inputs.json(&format!("{script}.branch"),"value",value); }
+            let result = Session::new(image(),"en-GB").run(script,&format!("{script}.start"),&inputs).unwrap();
+            assert_eq!(result.failure,None,"{script} {:?}",result.steps);
+            result.steps.last().unwrap().clone()
+        };
+        assert_eq!(run("typeops.union",Some(json!({"case":"reading","value":"-100"}))),"typeops.union.reading");
+        assert_eq!(run("typeops.union",Some(json!({"case":"ready","value":true}))),"typeops.union.ready");
+        assert_eq!(run("typeops.union",None),"typeops.union.default");
+        assert_eq!(run("typeops.ranges",Some(json!("-100"))),"typeops.ranges.negative");
+        // An omitted lo_inclusive is true: 0 belongs to positive, not to negative's open end.
+        assert_eq!(run("typeops.ranges",Some(json!("0"))),"typeops.ranges.positive");
+        assert_eq!(run("typeops.ranges",Some(json!("-0.01"))),"typeops.ranges.negative");
+        assert_eq!(run("typeops.ranges",None),"typeops.ranges.default");
+    }
+}
