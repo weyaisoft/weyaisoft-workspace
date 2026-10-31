@@ -79,7 +79,8 @@ profile. When `image_revision` rises, the app reads the image, the stored values
 only `world_revision` rises, the stored values and the person state. A revision that hasn't risen does nothing, and
 rises in quick succession, or during a read, end in one read of the newest. The open page, open menus and Help, keyboard
 focus and folds still being saved stay as they were where the capsule still exists; a capsule the new image doesn't
-have drops its menu, Help and fold quietly. A read that fails keeps the last good screen with one app-level error, and
+have drops its menu, Help and fold quietly. If the selected page disappears, the frame chooses a surviving page, or
+shows no page when none remain. A read that fails keeps the last good screen with one app-level error, and
 the next rise retries. A lost connection shows a small status note and reconnects with a backoff (one second, doubling
 to at most 30 seconds); after reconnecting the app reads again if the revision moved meanwhile. The bar and pop-out
 machines start again from their initial states when a new image arrives. Without `store`, nothing connects and the
@@ -443,12 +444,12 @@ With `behaviour.foldable` false there's no control, and the action does nothing:
 
 A capsule's fold is kept per person when it declares the person-lifetime bool state field `state_fields.folded`, as
 CAS's foldable capsules do (`packages/cas/frame`), and the app was started against a store (above). At load the app
-reads the profile's person state once, through the store's `person_state` procedure with the profile, and each such
+reads the profile's person state through the store's `person_state` procedure with the profile, and each such
 capsule starts from its stored row, or from `behaviour.folded_default` without one. Each fold or unfold, from the
 control, the keymap or the menu, sends one change set to the store's `apply_change_set` reducer on the same route,
 with a single `state` entry for the capsule's `folded` field and the profile (a Token), naming the stored revision it
-replaces (null for a first write) and the world revision the image was emitted at. Folds go one at a time, each at the
-revisions the last accepted one produced. If the store refuses one (a stale revision, another writer, an unreachable
+replaces (null for a first write) and the latest world revision it has observed. Folds go one at a time, using the
+latest revisions from accepted writes and live reads. If the store refuses one (a stale revision, another writer, an unreachable
 store), the fold goes back to what the store last kept and the capsule shows the reason; folds of it still waiting
 are dropped. A foldable capsule that doesn't declare the field folds for the session only; a database fold without a
 store does too, starting from its folded default after a reload.
@@ -459,8 +460,8 @@ localStorage, by app, profile (or `default` without a store) and capsule, and se
 unavailable, including private mode or quota failures, folding still works for the session.
 `src/fold-store.test.tsx` checks this against the fake store; `fold-store-browser.test.mjs` folds CAS's navigation bar
 at 1440 and 375 px, reloads with the same profile and finds it still folded, while a second profile sees it unfolded.
-The app gets the world revision only from the `app_image` row, which can lag a change another writer made until the
-store emits the image again, so a first fold after one can be refused as stale.
+Live revision updates refresh the profile's stored folds. An acknowledgement of a local fold keeps any newer
+revisions already observed through a live read.
 
 `src/forms-browser.test.mjs` checks folding at 1440 and 375 px, CAS's navigation bar included. Run it with `CAPSULEER_CAPTURE=1` to write
 `screenshots/cas-fold-1440x900.png`, a folded CAS capsule.

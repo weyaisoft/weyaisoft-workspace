@@ -99,11 +99,14 @@ export function useFolds(image: AppImage, root: string, elements: ReadonlyMap<st
     queue.current = queue.current.then(async () => {
       if ((dropped.current.get(id) ?? 0) !== turn) return settled()
       const row = stored.current!.get(id)
+      const base = world.current
       try {
-        await saveState(store.address, world.current, { capsule: id, field: FIELD, value, replaces_revision: row?.revision ?? null },
+        await saveState(store.address, base, { capsule: id, field: FIELD, value, replaces_revision: row?.revision ?? null },
           `${value ? 'Fold' : 'Unfold'} ${id}`)
-        stored.current!.set(id, { value, revision: (row?.revision ?? 0) + 1 })
-        world.current += 1
+        // A live read may already include this write, or a newer one, before its acknowledgement arrives.
+        const revision = (row?.revision ?? 0) + 1
+        if ((stored.current!.get(id)?.revision ?? 0) <= revision) stored.current!.set(id, { value, revision })
+        world.current = Math.max(world.current, base + 1)
         setErrors(previous => previous.filter(error => error.capsule !== id))
       } catch (error) {
         dropped.current.set(id, turn + 1)

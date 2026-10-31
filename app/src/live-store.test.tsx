@@ -63,6 +63,77 @@ function publish(fake: ReturnType<typeof fakeStore>, world: bigint, emitted: big
   act(() => live.publish(world, emitted))
 }
 
+// Review regressions: an accepted write can reach the subscription before its HTTP acknowledgement.
+test.each(['refresh before acknowledgement', 'refresh after acknowledgement', 'newer row before acknowledgement'])(
+  'fold revision reconciliation: %s', async order => {
+    const { container, source, fake } = await start()
+    let release!: () => void, accepted = false
+    const held = new Promise<void>(resolve => { release = resolve })
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const response = await fake.fetch(input, init)
+      if (!accepted && String(input).endsWith('/call/apply_change_set')) { accepted = true; await held }
+      return response
+    }))
+    const fold = () => at(container, NAV)!.querySelector<HTMLButtonElement>('.fold-toggle')!
+    try {
+      fireEvent.click(fold())
+      await waitFor(() => expect(accepted).toBe(true))
+      expect(fake.world.revision).toBe(4)
+      if (order === 'refresh after acknowledgement') { release(); await settle() }
+      if (order === 'newer row before acknowledgement')
+        fake.write({ capsule: NAV, field: 'folded', profile: PROFILE, value: false, revision: 2 })
+      const revision = fake.world.revision, rowRevision = fake.world.state[0].revision
+      source.image = image('Refresh observed during fold')
+      publish(fake, BigInt(revision), BigInt(revision))
+      await changed(container, 'Refresh observed during fold')
+      release(); await settle()
+      fireEvent.click(fold())
+      await waitFor(() => expect(fake.world.revision).toBe(revision + 1))
+      expect(fake.changeSets().map(change => change.base_world_revision)).toEqual([3, revision])
+      expect((fake.changeSets()[1].state as { replaces_revision: number }[])[0].replaces_revision).toBe(rowRevision)
+      expect(screen.queryAllByRole('alert')).toEqual([])
+    } finally { release(); await settle() }
+  })
+
+test.each(['tab', 'query'])(
+  'a live refresh drops a removed page selected by %s, even if it later returns', async selection => {
+    const source: FakeStore = { image: image(), values: [] }, fake = fakeStore(source)
+    window.history.replaceState(null, '', query() + (selection === 'query' ? '&page=cas.pages.settings' : ''))
+    vi.stubGlobal('fetch', fake.fetch)
+    const { container } = render(<App />)
+    await changed(container, 'Before live update')
+    await settle()
+    if (selection === 'tab') fireEvent.click(at(container, 'cas.header.settings')!)
+    expect(at(container, 'cas.pages.settings')).not.toBeNull()
+    const next = image('Selected page removed')
+    for (const id of Object.keys(next.capsules))
+      if (id === 'cas.pages.settings' || id.startsWith('cas.pages.settings.')) delete next.capsules[id]
+    source.image = next; publish(fake, 4n, 4n)
+    await changed(container, 'Selected page removed')
+    expect(at(container, 'cas.pages.settings')).toBeNull()
+    expect(at(container, 'cas.pages.home')).not.toBeNull()
+    expect(screen.queryAllByRole('alert')).toEqual([])
+    source.image = image('Removed page restored'); publish(fake, 5n, 5n)
+    await changed(container, 'Removed page restored')
+    expect(at(container, 'cas.pages.settings')).toBeNull()
+    expect(at(container, 'cas.pages.home')).not.toBeNull()
+  })
+
+test('a live refresh can remove every page and later restore them without restoring the old selection', async () => {
+  const { container, source, fake } = await start()
+  fireEvent.click(at(container, 'cas.header.settings')!)
+  const next = image('No pages remain')
+  for (const id of Object.keys(next.capsules)) if (id.startsWith('cas.pages.')) delete next.capsules[id]
+  source.image = next; publish(fake, 4n, 4n)
+  await changed(container, 'No pages remain')
+  expect(container.querySelector('[data-renderer="page"]')).toBeNull()
+  expect(screen.queryAllByRole('alert')).toEqual([])
+  source.image = image('Pages restored'); publish(fake, 5n, 5n)
+  await changed(container, 'Pages restored')
+  expect(at(container, 'cas.pages.home')).not.toBeNull()
+  expect(at(container, 'cas.pages.settings')).toBeNull()
+})
+
 test('fixture: the fake follows generated table names, typed queries and snapshot/update callbacks', async () => {
   const { DbConnection } = await import('./fixtures/live-connection')
   const { tables } = await import('./module_bindings')

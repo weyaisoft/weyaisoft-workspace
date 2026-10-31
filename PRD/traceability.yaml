@@ -11053,7 +11053,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: f7dcc75b64be37311bd28113ca48112d9635c8e6f731b69fa9f450a7ab79b9de
+  reviewed_sha256: 6ab37230d80ff39376cab12fd4ab99e93e6c41cc2908d14cfd7541b04bc3a280
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -16695,6 +16695,7 @@ files:
   mode: inline
   reason: Ticket 1158 - session fold state from resolved behaviour.foldable and behaviour.folded_default,
     the raised fold action and the heading's fold control.
+    Ticket 1741 - reconcile acknowledged fold revisions with newer live reads without counting a write twice.
   references:
   - id: REQ-0029
     reviewed_revision: 2
@@ -16820,7 +16821,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the fold items exercised by ticket 1158.
-  reviewed_sha256: ef001063304fe764749b6da4a549e677cae81b7f3096f3ef1c06fc0433ce8a72
+  reviewed_sha256: 5095d01506523ecbeb0dc9aa04c35705f373898550a75da9c69610bf257c843f
 - path: app/src/forms-browser.test.mjs
   role: test
   mode: inline
@@ -17427,6 +17428,7 @@ files:
   mode: inline
   reason: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and phone
     settings say, docks with one child in full, and page tabs that switch the shown page.
+    Ticket 1741 - forget a removed page selection and fall back to a surviving page during live refresh.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17590,7 +17592,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 6b746bd2371b387585f0abbea94c98025e7d17f62047cdc9f2a171eea0d03984
+  reviewed_sha256: 665d5593af6b06264f3a742453c6db9a4cc98909ae4afb63dd3b78d4254a015c
 - path: app/src/help.css
   role: implementation
   mode: inline
@@ -18650,6 +18652,7 @@ files:
   mode: inline
   reason: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved UI state,
     atomic failure and reconnect recovery.
+    Review regressions cover fold acknowledgement ordering, newer rows and removed page selections.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18803,7 +18806,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
       UI state, atomic failure and reconnect recovery.
-  reviewed_sha256: 6e2da4942482b30b23dffd2994e50bf7a1ffb0ed266a373b51f7748bf741404f
+  reviewed_sha256: 7e4ed9331cce145e139c5e4cf7f4ed3c855490bffc5eb72a43b2a90bb53df3c4
 - path: app/src/live-store.ts
   role: implementation
   mode: inline
