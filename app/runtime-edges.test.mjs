@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { loadRuntime, RuntimeRefusal } from './src/runtime'
+import { setting } from './src/image'
 
 const BAR = 'casmachines.bar', outDir = join(tmpdir(), `capsuleer-runtime-edges-${process.pid}`)
 let server, browser, origin, cas, bytes
@@ -90,7 +91,7 @@ for (const [failure, image, wasm, whole] of [
         return owner === null || owner.dataset.renderer === 'app'
       })).toBe(true)
       expect(await alert.innerText()).toMatch(failure === 'missing ABI' ? /missing.*runtime ABI/i : /fetch|network/i)
-      expect(await bar.getAttribute('data-form')).toBe('rail')
+      expect(await bar.getAttribute('data-form')).toBe(setting(cas.capsules['cas.bar.bottom'], 'behaviour.closed'))
       expect(await page.locator('[data-pop-out="floating"], [data-pop-out-marker]').count()).toBe(0)
     }
     expect(await alert.isVisible()).toBe(true)
@@ -100,7 +101,7 @@ for (const [failure, image, wasm, whole] of [
     if (!whole) expect(await page.evaluate(() => window.capsuleMachines()['cas.bar.bottom']?.show)).toBeUndefined()
     if (whole) {
       expect(await page.locator('[role="alert"]').count()).toBe(1)
-      expect(await bar.getAttribute('data-form')).toBe('rail')
+      expect(await bar.getAttribute('data-form')).toBe(setting(cas.capsules['cas.bar.bottom'], 'behaviour.closed'))
       expect(await page.evaluate(() => Object.values(window.capsuleMachines()).every(kinds =>
         Object.entries(kinds).every(([kind, state]) => state === (kind === 'show' ? 'hidden' : 'docked'))))).toBe(true)
     }

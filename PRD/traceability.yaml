@@ -10850,7 +10850,8 @@ files:
   role: support
   mode: inline
   reason: Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image
-    rebuild, and how bars, docks and page tabs follow their settings.
+    rebuild, and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level
+    runtime load errors from capsule-local machine startup errors.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11042,7 +11043,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 1118123c29a8d1a2100175a25d5544927f55a58d44f6b836859c0c97d4c87f51
+  reviewed_sha256: c93241697f38571ee9b33ee813951367f4a2d6d35a4ee652ff0bf8f323ca7411
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -13107,7 +13108,7 @@ files:
     reviewed_revision: 2
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
-  reviewed_sha256: 2a8324dffdc7ab38b29899e4cf05423079403fe83c7c8e05eb57dfaa89e2a8d3
+  reviewed_sha256: 1849b27840aa354a58277604fe15775649796e772427b6513624db2c23d0120b
 - path: app/runtime.test.mjs
   role: test
   mode: inline
@@ -14469,7 +14470,8 @@ files:
   role: implementation
   mode: inline
   reason: Tickets 581, 641 and 643 - Attach the focus and key controller beside the box map, make drawn
-    capsules focusable, keep CAS as the default image, and draw hosts through the frame arrangement.
+    capsules focusable, keep CAS as the default image, and draw hosts through the frame arrangement. Ticket
+    1640 renders a runtime load error once on the app root without changing capsule forms.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14647,12 +14649,12 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
-  reviewed_sha256: ed76eb6900695a2f2d7f476fee6c4bf2cf2facd22c4a882d719e5bf5a96787ad
+  reviewed_sha256: fc4f88961ac2ae6192abfae155fc68f934231c06f9fd6ba20f4086f620f1b646
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
   reason: Ticket 1548 - one app session for settings-bound bars and pop-out capsules, with per-capsule
-    errors.
+    errors. Ticket 1640 keeps runtime load failures separate from errors starting individual machines.
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -14801,7 +14803,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - the bar runtime opens the store's image as compiled.
-  reviewed_sha256: ed991941831bae5111fda27d62d1bc9f97be205c1c91a9023999701e2109f212
+  reviewed_sha256: 3894919f2358c2c5a6b14b6f643266b15851cc4181b8decf58082c4ea0d7fc43
 - path: app/src/capsule-machines.ts
   role: implementation
   mode: inline
