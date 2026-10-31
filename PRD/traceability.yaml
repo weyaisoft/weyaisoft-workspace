@@ -10864,7 +10864,8 @@ files:
     frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities. Round
     2 documents cross-context stacking, ancestor opacity composition and visible SVG paint. Ticket 1683
     documents device fold persistence and session fallback; reviewed together after merging main. Ticket
-    1786 documents positional SATS-JSON replies and the corrected fake host.'
+    1786 documents positional SATS-JSON replies and the corrected fake host. Ticket 1678 documents
+    one-command local store startup with saving; both merged store paragraphs reviewed together.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11056,7 +11057,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: null
+  reviewed_sha256: 611fd5e68a9ddf05ca76b2e43eee20ecb7b206b68cfee8ea27fcc11166359c4b
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
