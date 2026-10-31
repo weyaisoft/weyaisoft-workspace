@@ -15,6 +15,12 @@ const { BASE, VALID, newWorld, load, meaning, checkChangeSet, structure } = awai
 const here = fileURLToPath(new URL('.', import.meta.url))
 const catalogue = join(here, 'nearest-name-catalogue.json')
 const cases = JSON.parse(readFileSync(join(here, 'nearest-name-cases.json'), 'utf8'))
+// Lead decision, 2026-10-31: every kind retains the op policy, with no distance cut-off.
+const distantNearest = {
+  event: ['gesture.resize', 'nearestnames.eventz', 'alerts.alert'],
+  effect: ['nearestnames.effectz', 'nearestnames.effectaa', 'nearestnames.effectab'],
+  type: ['nearestnames.typez', 'acme.heatmap', 'app'],
+}
 const world = newWorld(), errors = []
 load([...BASE, ...VALID, catalogue], world, errors)
 world.changeSets = []
@@ -23,7 +29,7 @@ const temporary = mkdtempSync(join(tmpdir(), 'nearest-names-'))
 try {
   const probes = cases.flatMap(c => [
     { ...c, label: c.name },
-    { ...c, label: `distant_${c.name}`, wrong: 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', nearest: [] },
+    { ...c, label: `distant_${c.name}`, wrong: 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', nearest: distantNearest[c.kind] },
   ])
   assert(!only || probes.some(c => c.label === only), `unknown case ${only}`)
   for (const c of probes.filter(c => !only || c.label === only)) {
@@ -46,7 +52,7 @@ try {
     assert(message, `${c.label}: original reference refusal is retained: ${reference.join('; ')}`)
     const listed = /\(nearest: ([^)]*)\)/.exec(message)?.[1]
     const suggested = listed === undefined ? [] : listed.split(', ')
-    if (c.nearest) assert.deepEqual(suggested, c.nearest, `${c.label}: reference nearest first, lexical ties, at most three; no distant hints`)
+    if (c.nearest) assert.deepEqual(suggested, c.nearest, `${c.label}: reference nearest first, lexical ties, three hints even for distant names`)
     else {
       assert.equal(suggested[0], c.first, `${c.label}: reference suggests the closest catalogue name`)
       assert(suggested.length <= 3)

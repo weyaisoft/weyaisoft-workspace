@@ -1,7 +1,7 @@
 // trace: BRN-0007 BRN-0025 REQ-0024 ARC-0011 TST-0007 REQ-0007 REQ-0011 REQ-0012 REQ-0014
 // trace: IMP-0008 REQ-0025 REQ-0026
 // trace: BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0027 BRN-0028 BRN-0030 BRN-0038
-// Ticket 1748 spec: missing hints and distant-name suppression must fail before implementation.
+// Ticket 1748: the lead's no-cut-off policy keeps hints even for distant names, as ops already do.
 mod support;
 use serde_json::{json, Value};
 use support::*;
@@ -104,15 +104,21 @@ macro_rules! distant {
         fn $name() {
             let case = cases().into_iter().find(|c| c["name"] == $case).unwrap();
             let d = refusal(&case, "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
-            assert!(d.nearest.is_empty(), "nothing is close enough: {:?}", d.nearest);
+            let expected = match case["kind"].as_str().unwrap() {
+                "event" => ["gesture.resize", "nearestnames.eventz", "alerts.alert"],
+                "effect" => ["nearestnames.effectz", "nearestnames.effectaa", "nearestnames.effectab"],
+                "type" => ["nearestnames.typez", "acme.heatmap", "app"],
+                kind => panic!("unexpected name kind {kind}"),
+            };
+            assert_eq!(d.nearest, expected, "distant names use the same ranking without a cut-off");
         }
     };
 }
-distant!(distant_transition_has_no_hint, "transition");
-distant!(distant_trigger_has_no_hint, "trigger");
-distant!(distant_emit_has_no_hint, "emit");
-distant!(distant_wait_has_no_hint, "wait");
-distant!(distant_debounce_has_no_hint, "debounce");
-distant!(distant_throttle_has_no_hint, "throttle");
-distant!(distant_effect_has_no_hint, "effect");
-distant!(distant_type_has_no_hint, "package_type");
+distant!(distant_transition_keeps_ranked_hints, "transition");
+distant!(distant_trigger_keeps_ranked_hints, "trigger");
+distant!(distant_emit_keeps_ranked_hints, "emit");
+distant!(distant_wait_keeps_ranked_hints, "wait");
+distant!(distant_debounce_keeps_ranked_hints, "debounce");
+distant!(distant_throttle_keeps_ranked_hints, "throttle");
+distant!(distant_effect_keeps_ranked_hints, "effect");
+distant!(distant_type_keeps_ranked_hints, "package_type");

@@ -1179,18 +1179,7 @@ impl World {
                 }
             }
             if name == "emit" || EVENT_WAITS.contains(&name) {
-                let found = self.need(errors, "event", s(&o["event"]), id, &format!("{p}.event"));
-                if !found && name == "emit" {
-                    errors.last_mut().unwrap().nearest = nearest(
-                        s(&o["event"]),
-                        self.table("event")
-                            .iter()
-                            .filter(|(_, e)| {
-                                list(&e.value["raised_by"]).iter().any(|v| s(v) == "logic")
-                            })
-                            .map(|(k, _)| k.as_str()),
-                    );
-                }
+                self.need(errors, "event", s(&o["event"]), id, &format!("{p}.event"));
             }
             if name == "effect" {
                 self.need(

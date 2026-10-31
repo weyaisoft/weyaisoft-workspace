@@ -22452,7 +22452,11 @@ files:
   role: support
   mode: inline
   reason: Ticket 292 - document finite-double overflow refusal and retained zero/subnormal underflow behaviour.
+    Ticket 1748 documents catalogue suggestions and the lead's shared no-cut-off policy.
   references:
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 1748 documents up to three event, effect and capsule type hints, ranked like ops.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -22725,7 +22729,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 1d7a884d49999242ff866215c48d5b829daa697d5df0a2442cfef78598d9ec54
+  reviewed_sha256: c581cfe3cb3f9d0939a8c6fa5b3965db375d9d2a891b5e50900dbe8258a8df30
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -77880,7 +77884,14 @@ files:
   mode: inline
   reason: Ticket 292 - scan JSON number literals outside strings for finite-double overflow before decoding.
     Ticket 852 adds effective-style resolution and WCAG contrast checks for each theme and state.
+    Ticket 1748 adds event/type hints and ranks emit hints against all catalogued events without changing refusals.
   references:
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 1748 preserves source diagnostics while adding catalogue-derived suggestions.
+  - id: IMP-0008
+    reviewed_revision: 4
+    review_note: Ticket 1748 shares existing hint ranking across events, effects and installed capsule types.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -78158,7 +78169,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 8448a7484320c11c3bea63eab730ec5e1e4a68bf98679c891386bda27bb66ac4
+  reviewed_sha256: 6e6305df90236720195a235fc08c90e62895d4a072ad5593e8c00cb13111111c
 - path: changelog.yaml
   role: support
   mode: inline
@@ -80951,6 +80962,7 @@ files:
     Ticket 852 registers the shared contrast module. Ticket 990 shares incremental trial checking and
     advance with revision-preserving load batches and selects affected contrast styles. Ticket 918 includes
     text readers in dependency closure before recomputing semantic provenance.
+    Ticket 1748 ranks unknown emit events against the full event catalogue using the existing name resolver.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -81156,7 +81168,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 0b6bd975743db962c8b5ce5a0321ca44745ad1a1cae286276b4b9cb736a4274f
+  reviewed_sha256: 76018ebf642dda037244224df398a08b330465cd28d94a34b690b48ecbeff284
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -83382,7 +83394,8 @@ files:
 - path: crates/capsule-compiler/tests/nearest_names.mjs
   role: test
   mode: inline
-  reason: Reference/native parity for every unknown-name entry point, ranking and distant-name suppression.
+  reason: Reference/native parity for every unknown-name entry point and ranking, including distant-name hints
+    under the lead's 2026-10-31 no-cut-off decision for ticket 1748.
   references:
   - id: BRN-0010
     reviewed_revision: 1
@@ -83462,11 +83475,12 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
-  reviewed_sha256: 8abdf09413bc3a4c282527cf97e8659913f02669c5f3e5b7699995764003ae47
+  reviewed_sha256: 7a2139eeb05e7e8faf65b8684acd34a6ae709317c8dc082949a2944b904e8ac9
 - path: crates/capsule-compiler/tests/nearest_names.rs
   role: test
   mode: inline
-  reason: Compiler acceptance tests for unchanged refusals, ranking, package types and distant-name suppression.
+  reason: Compiler acceptance tests for unchanged refusals, ranking, package types and distant-name hints
+    under the lead's 2026-10-31 no-cut-off decision for ticket 1748.
   references:
   - id: BRN-0010
     reviewed_revision: 1
@@ -83546,7 +83560,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
-  reviewed_sha256: bf77b2cab11fca09844fce2d63b41a52684141580dcd93a70968d1388fa57595
+  reviewed_sha256: 0901ca7d49a537aab2078b293def7d68f6cf4df430a9867eeb93c8022b711e95
 - path: crates/capsule-compiler/tests/person_state_seed.rs
   role: test
   mode: inline

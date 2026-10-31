@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // trace: ARC-0014 IMP-0010 REQ-0022
+// trace: ARC-0011 IMP-0008 REQ-0024 REQ-0025 REQ-0026
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0033 ARC-0015 IMP-0019 TST-0017
 // trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0015 BRN-0016 REQ-0012 BRN-0019 REQ-0014 BRN-0020 REQ-0015
 // Capsuleer schema validator. No dependencies (Node 18+).
@@ -1145,7 +1146,7 @@ function meaning(world, resolvedPorts) {
   for (const [id, c] of world.capsules) {
     const L = `capsule ${id} (${c.label})`
     const t = world.types.get(c.type.id)
-    if (!t) { E(L, `type ${c.type.id} does not exist`); continue }
+    if (!t) { E(L, `type ${c.type.id} does not exist${nearest(c.type.id, [...world.types.keys()])}`); continue }
     if (t.version !== c.type.version) E(L, `type ${c.type.id} is version ${t.version}, not ${c.type.version}`)
     // Every capsule says what it is and why it exists, except a family member, which takes its family's.
     if (!c.family) {
@@ -1201,8 +1202,8 @@ function meaning(world, resolvedPorts) {
       if (!base.has(operation.message_key)) E(L, 'log needs a resolving message_key')
     }
     if (operation?.name === 'emit') {
-      const ev = world.events.get(operation.event), mine = [...world.events.values()].filter(x => x.raised_by.includes('logic')).map(x => x.id)
-      if (!ev) E(L, `emit names unknown event ${operation.event}; it raises only a catalogued event that logic may raise${nearest(operation.event ?? '', mine)}`)
+      const ev = world.events.get(operation.event)
+      if (!ev) E(L, `emit names unknown event ${operation.event}; it raises only a catalogued event that logic may raise${nearest(operation.event ?? '', [...world.events.keys()])}`)
       else if (!ev.raised_by.includes('logic')) E(L, `emit names ${operation.event}, which only the ${listed(ev.raised_by)} raises`)
       if (ev?.needs_approval && !operation.needs_approval) E(L, 'emit cannot lower its event approval requirement')
       if (operation.needs_approval === undefined) E(L, 'emit must declare needs_approval')
@@ -1240,7 +1241,7 @@ function meaning(world, resolvedPorts) {
         }
         for (const tr of m.transitions) {
           for (const end of ['from', 'to']) if (!states.has(tr[end])) E(L, `machine transition ${end} names unknown state ${tr[end]}`)
-          if (!world.events.has(tr.event)) E(L, `machine transition names unknown event ${tr.event}`)
+          if (!world.events.has(tr.event)) E(L, `machine transition names unknown event ${tr.event}${nearest(tr.event, [...world.events.keys()])}`)
           const key = JSON.stringify([tr.from, tr.event, tr.priority])
           if (priorities.has(key)) E(L, `machine transitions from ${tr.from} on ${tr.event} have equal priority ${tr.priority}`)
           priorities.add(key)
@@ -1382,7 +1383,7 @@ function meaning(world, resolvedPorts) {
       } else if (STEP_OPS.has(o.name) !== (t.id === 'step')) E(L, STEP_OPS.has(o.name) ? `${o.name} is a script step; only a step capsule runs it` : `a step capsule runs a script step, not ${o.name}`)
       if (STEP_OPS.has(o.name) && t.id === 'step' && op(container(id))?.name !== 'script'
         && !(op(container(id))?.name === 'state_machine' && ['set', 'effect'].includes(o.name))) E(L, `a ${o.name} step lives inside a script`)
-      if (EVENT_WAITS.has(o.name) && !world.events.has(o.event)) E(L, `${o.name} names unknown event ${o.event}`)
+      if (EVENT_WAITS.has(o.name) && !world.events.has(o.event)) E(L, `${o.name} names unknown event ${o.event}${nearest(o.event, [...world.events.keys()])}`)
       const call = o.name === 'use' && op(world.capsules.get(o.component))?.name === 'script'
       const timeoutSetting = o.name === 'effect' ? 'logic.effect_timeout_ms' : EVENT_WAITS.has(o.name) ? 'logic.wait_timeout_ms' : call ? 'logic.call_timeout_ms' : null
       if (timeoutSetting) {

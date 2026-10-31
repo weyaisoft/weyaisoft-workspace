@@ -347,6 +347,8 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   its event, an effect's from its action and a return's from its script's outputs.
   Each required input needs a wire or binding, including inferred ports. A fixed value comes from a wired const
   capsule. Component interface inputs are supplied at each use; declaring a port alone supplies no value.
+  Unknown event, effect and capsule type names suggest up to three catalogued names by edit distance, then lexical order, with no distance cut-off.
+<!-- trace: IMP-0008 REQ-0024 REQ-0025 REQ-0026 ARC-0011 -->
 - **Events.** The `events` section gives each event an id, a payload and who may raise it. The renderer raises a
   closed list of gestures, reported once each: `gesture.press`, `gesture.drag`, `gesture.long_press` and
   `gesture.resize`; every decision about them stays in capsule logic (decision `scripting_choices`). A trigger on
