@@ -1,0 +1,313 @@
+# trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0025 REQ-0026 ARC-0014 IMP-0010 TST-0008
+"""scripts/cas.py starts the local store and the app's Vite dev server with one command (#1884).
+
+The live run needs Fork and is the lead's. These tests drive the script against fakes: `dev_store.main`
+(the store), `dev_store.request` (the script's one HTTP call, answering only where something listens),
+`dev_store.process_creation_time` (the app server's identity) and `subprocess.Popen`/`subprocess.run`
+(every child).
+
+The interface the tests fix:
+- `main(argv) -> int`, options `--port` (the store, default 3299), `--db` (default capsuleer-dev),
+  `--profile` (default owner), `--app-port` (default 5173), `--data-dir` (default temp/cas) and `--stop`;
+- `dev_store`, the imported scripts/dev_store.py module. The store is started by calling
+  `dev_store.main([...])` with the same port, db, profile and data dir, never by spawning dev_store.py;
+- `dev_store.answers(url)`, the existing "is something listening" check, decides whether either port is up;
+- `dev_store.process_creation_time(pid, terminate_if=created)` verifies and stops the app process;
+- `HIDDEN`, the creation flags every child gets (CREATE_NO_WINDOW on Windows, 0 elsewhere);
+- `APP` (the app directory, whose node_modules must exist) and `RUNTIME`
+  (target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm), so the build checks can be pointed
+  at a temporary tree.
+"""
+import contextlib
+import io
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+from urllib.error import URLError
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import cas  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+STORE_PORT, APP_PORT = 3299, 5173
+STORE_SERVER = f"http://127.0.0.1:{STORE_PORT}"
+DEFAULT_ADDRESS = f"http://127.0.0.1:{APP_PORT}/?store={STORE_SERVER}&db=capsuleer-dev&profile=owner"
+CREATE_NO_WINDOW = 0x08000000
+
+
+class FakeProcess:
+    def __init__(self, pid):
+        self.pid, self.returncode = pid, None
+
+    def poll(self):
+        return self.returncode
+
+    def terminate(self):
+        self.returncode = -signal.SIGTERM
+
+    def kill(self):
+        self.returncode = -signal.SIGKILL
+
+    def wait(self, timeout=None):
+        return self.returncode
+
+
+class FakeHost:
+    """The store behind dev_store.main and everything listening on the store's and the app's ports."""
+
+    def __init__(self):
+        self.store_up, self.app_up = False, False
+        self.store_code = 0
+        self.store_calls, self.children, self.events = [], [], []
+        self.creation_times, self.alive, self.stopped = {}, set(), []
+        self.processes, self.next_pid = [], 4242
+        self.app_port = APP_PORT
+
+    def request(self, server, route, args=None):
+        server = str(server).rstrip("/")
+        if server == STORE_SERVER and self.store_up:
+            return 200, "", {}
+        if server == f"http://127.0.0.1:{self.app_port}" and self.app_up:
+            return 200, "<!doctype html>", {}
+        raise URLError(ConnectionRefusedError(111, "Connection refused"))
+
+    def store_main(self, argv=None):
+        self.store_calls.append([str(a) for a in (argv or [])])
+        self.events.append("store")
+        if self.store_code:
+            return self.store_code
+        if "--stop" in (argv or []):
+            self.store_up = False
+        else:
+            self.store_up = True
+        return 0
+
+    def popen(self, args, **kwargs):
+        argv = [str(a) for a in (args if not isinstance(args, str) else [args])]
+        self.children.append(("popen", argv, kwargs))
+        self.events.append("start")
+        pid = self.next_pid
+        self.next_pid += 1
+        self.creation_times[pid] = pid * 1000
+        self.alive.add(pid)
+        self.app_up = True
+        child = FakeProcess(pid)
+        self.processes.append(child)
+        return child
+
+    def run(self, args, **kwargs):
+        argv = [str(a) for a in (args if not isinstance(args, str) else [args])]
+        self.children.append(("run", argv, kwargs))
+        return subprocess.CompletedProcess(args, 0, stdout=b"", stderr=b"")
+
+    def process_creation_time(self, pid, *, terminate_if=None):
+        if pid not in self.creation_times:
+            raise ProcessLookupError(pid)
+        created = self.creation_times[pid]
+        if pid not in self.alive:
+            created += 1  # that PID now belongs to a different process
+        if terminate_if is not None and created == terminate_if:
+            self.stopped.append(pid)
+            self.alive.discard(pid)
+            self.app_up = False
+            self.events.append("stop-app")
+        return created
+
+    def launches(self):
+        return [(argv, kwargs) for kind, argv, kwargs in self.children if kind == "popen"]
+
+
+class CasTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="cas-test-"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.data = self.tmp / "cas"
+        self.app = self.tmp / "app"
+        (self.app / "node_modules").mkdir(parents=True)
+        self.runtime = self.tmp / "target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm"
+        self.runtime.parent.mkdir(parents=True)
+        self.runtime.write_bytes(b"")
+        self.host = FakeHost()
+
+    def main(self, *argv, hidden=None):
+        """Run the script against the fakes; returns its exit code, stdout and stderr."""
+        host = self.host
+        args = ["--port", str(STORE_PORT), "--db", "capsuleer-dev", "--profile", "owner",
+                "--app-port", str(host.app_port), "--data-dir", str(self.data)]
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(mock.patch.object(cas.dev_store, "main", host.store_main))
+            stack.enter_context(mock.patch.object(cas.dev_store, "request", host.request))
+            stack.enter_context(mock.patch.object(cas.dev_store, "process_creation_time", host.process_creation_time))
+            stack.enter_context(mock.patch.object(subprocess, "Popen", host.popen))
+            stack.enter_context(mock.patch.object(subprocess, "run", host.run))
+            stack.enter_context(mock.patch.object(cas, "APP", self.app))
+            stack.enter_context(mock.patch.object(cas, "RUNTIME", self.runtime))
+            if hidden is not None:
+                stack.enter_context(mock.patch.object(cas, "HIDDEN", hidden))
+            stack.enter_context(contextlib.redirect_stdout(out))
+            stack.enter_context(contextlib.redirect_stderr(err))
+            try:
+                code = cas.main(args + list(argv))
+            except SystemExit as exit:
+                code = exit.code if isinstance(exit.code, int) else (0 if exit.code is None else 1)
+        return code, out.getvalue(), err.getvalue()
+
+    def option(self, argv, flag):
+        for index, arg in enumerate(argv):
+            if arg == flag and index + 1 < len(argv):
+                return argv[index + 1]
+            if arg.startswith(flag + "="):
+                return arg.split("=", 1)[1]
+        return None
+
+    # Done when 1: one command starts the store, then the app, hidden, and prints the address.
+
+    def test_start_runs_the_store_through_dev_store_then_starts_the_app_and_prints_the_address(self):
+        code, out, err = self.main()
+        self.assertEqual(code, 0, err)
+        self.assertEqual(len(self.host.store_calls), 1)
+        store = self.host.store_calls[0]
+        self.assertEqual(self.option(store, "--port"), str(STORE_PORT))
+        self.assertEqual(self.option(store, "--db"), "capsuleer-dev")
+        self.assertEqual(self.option(store, "--profile"), "owner")
+        self.assertEqual(Path(self.option(store, "--data-dir")).resolve(), self.data.resolve())
+        self.assertEqual(len(self.host.launches()), 1)
+        self.assertLess(self.host.events.index("store"), self.host.events.index("start"))
+        self.assertIn(DEFAULT_ADDRESS, out.splitlines())
+        for _, argv, _ in self.host.children:
+            self.assertFalse(any("dev_store.py" in arg for arg in argv), f"shelled out to dev_store.py: {argv}")
+
+    def test_start_serves_the_app_on_loopback_at_the_requested_port(self):
+        code, out, err = self.main()
+        self.assertEqual(code, 0, err)
+        argv, _ = self.host.launches()[0]
+        joined = " ".join(argv)
+        self.assertTrue("vite" in joined or ("run" in argv and "dev" in argv), argv)
+        self.assertEqual(self.option(argv, "--host"), "127.0.0.1")
+        self.assertEqual(self.option(argv, "--port"), str(APP_PORT))
+        self.assertIn("--strictPort", argv)
+
+    def test_the_app_server_keeps_running_after_the_command_returns(self):
+        code, out, err = self.main()
+        self.assertEqual(code, 0, err)
+        self.assertTrue(self.host.processes)
+        self.assertIsNone(self.host.processes[0].returncode, "the command stopped the app server it started")
+
+    def test_a_custom_app_port_is_the_one_started_and_printed(self):
+        self.host.app_port = 5180
+        code, out, err = self.main()
+        self.assertEqual(code, 0, err)
+        argv, _ = self.host.launches()[0]
+        self.assertEqual(self.option(argv, "--port"), "5180")
+        self.assertIn(f"http://127.0.0.1:5180/?store={STORE_SERVER}&db=capsuleer-dev&profile=owner", out.splitlines())
+
+    def test_every_child_is_started_hidden(self):
+        self.assertEqual(cas.HIDDEN, getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        code, out, err = self.main(hidden=CREATE_NO_WINDOW)
+        self.assertEqual(code, 0, err)
+        self.assertTrue(self.host.children)
+        for kind, argv, kwargs in self.host.children:
+            self.assertEqual(kwargs.get("creationflags"), CREATE_NO_WINDOW, f"{kind} {argv}")
+            self.assertNotEqual(kwargs.get("shell"), True, f"{kind} {argv}")
+
+    # Done when 2: a second run reuses both; --stop stops only what this script started.
+
+    def test_a_second_run_reuses_the_running_store_and_app_and_prints_the_same_address(self):
+        self.assertEqual(self.main()[0], 0)
+        self.host.children, self.host.events = [], []
+        code, out, err = self.main()
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.host.launches(), [], "a second run started another app server")
+        self.assertIn(DEFAULT_ADDRESS, out.splitlines())
+        self.assertIn("--port", self.host.store_calls[-1], "the second run did not go through dev_store")
+
+    def test_stop_stops_the_app_this_script_started_and_the_store(self):
+        self.assertEqual(self.main()[0], 0)
+        pid = self.host.processes[0].pid
+        code, out, err = self.main("--stop")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.host.stopped, [pid])
+        self.assertIn(str(pid), out + err)
+        self.assertIn("--stop", self.host.store_calls[-1])
+
+    def test_stop_does_not_signal_a_process_it_did_not_start(self):
+        self.assertEqual(self.main()[0], 0)
+        pid = self.host.processes[0].pid
+        self.host.alive.discard(pid)  # that PID now belongs to something else
+        code, out, err = self.main("--stop")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.host.stopped, [])
+        self.assertIn(str(pid), out + err)
+
+    def test_stop_with_nothing_started_says_so_and_starts_nothing(self):
+        code, out, err = self.main("--stop")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.host.stopped, [])
+        self.assertEqual(self.host.launches(), [])
+        self.assertIn("nothing", (out + err).lower())
+
+    # Done when 4: the app README leads its local-store section with the one command; the repository README
+    # mentions it.
+
+    def store_section(self):
+        heading = "### Start against a local store"
+        text = (ROOT / "app/README.md").read_text(encoding="utf-8")
+        start = text.index(heading) + len(heading)
+        rest = text[start:].splitlines()
+        for index, line in enumerate(rest):
+            if line.startswith("#"):
+                return "\n".join(rest[:index])
+        return "\n".join(rest)
+
+    def test_app_readme_leads_the_local_store_section_with_the_one_command(self):
+        body = self.store_section()
+        self.assertIn("scripts/cas.py", body, "app/README.md's local-store section does not name the one command")
+        before = body.split("scripts/cas.py", 1)[0]
+        for old in ("npm run dev", "scripts/dev_store.py"):
+            self.assertNotIn(old, before, f"the local-store section still leads with {old!r}")
+
+    def test_repository_readme_mentions_the_one_command(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("scripts/cas.py", readme, "the repository README does not mention the one command")
+
+    # Done when 3: a missing build or a taken port starts nothing and says what to do.
+
+    def test_missing_app_dependencies_names_npm_ci_and_starts_nothing(self):
+        shutil.rmtree(self.app / "node_modules")
+        code, out, err = self.main()
+        self.assertNotEqual(code, 0)
+        self.assertIn("npm ci --offline --cache vendor/npm", out + err)
+        self.assertEqual(self.host.store_calls, [])
+        self.assertEqual(self.host.children, [])
+
+    def test_missing_runtime_module_names_the_cargo_build_and_starts_nothing(self):
+        self.runtime.unlink()
+        code, out, err = self.main()
+        self.assertNotEqual(code, 0)
+        self.assertIn("cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline", out + err)
+        self.assertEqual(self.host.store_calls, [])
+        self.assertEqual(self.host.children, [])
+
+    def test_a_taken_app_port_starts_nothing(self):
+        self.host.app_up = True  # something else answers, and this script has no record of starting it
+        code, out, err = self.main()
+        self.assertNotEqual(code, 0)
+        self.assertIn(str(APP_PORT), out + err)
+        self.assertEqual(self.host.store_calls, [], "the store was started before the taken port was noticed")
+        self.assertEqual(self.host.children, [])
+
+    def test_a_failed_store_start_starts_no_app(self):
+        self.host.store_code = 1
+        code, out, err = self.main()
+        self.assertNotEqual(code, 0)
+        self.assertEqual(self.host.launches(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
