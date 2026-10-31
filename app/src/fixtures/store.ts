@@ -5,6 +5,8 @@
 // arguments, in the host's JSON encoding of the module's return types (fork/capsule-store/src/lib.rs): an Option is
 // {"some": value} or {"none": []}, a row is an object keyed by its column names, and AppImage.image and
 // SettingValue.body are JSON text. Every other request fails, so a test sees any request it didn't expect.
+// Ticket 1666 adds the person_state(profile, capsule) procedure (PersonState rows, value as JSON text) and the
+// apply_change_set(name, change_set) reducer on the same route: 200 on acceptance, 530 with the report on refusal.
 import { vi } from 'vitest'
 
 export const STORE = 'http://127.0.0.1:3000'
@@ -43,30 +45,98 @@ export function row(doc: ValueDocument, index = 0) {
     person: option(doc.person), locale: option(doc.locale), revision: doc.revision, body: JSON.stringify(doc) }
 }
 
+// A stored person-state row (ticket 1643): one per capsule, field and profile, as the store keeps it.
+export interface StateRow { capsule: string; field: string; profile: string; value: unknown; revision: number }
+type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set'
 export interface FakeStore {
   image?: unknown | null // The compiled image JSON; null when the store has emitted none yet.
   values?: ValueDocument[]
+  // Ticket 1666: the profiles' stored person state, and the world revision app_image reports (3 unless given).
+  state?: StateRow[]
+  revision?: number
   // A procedure's raw reply text and HTTP status, replacing the encoded one.
-  reply?: Partial<Record<'app_image' | 'setting_values', { status?: number; body: string }>>
+  reply?: Partial<Record<Procedure, { status?: number; body: string }>>
   unreachable?: boolean
+  // Ticket 1666: only apply_change_set fails to reach the store (reads still answer).
+  unreachableWrites?: boolean
+  // Ticket 1666: milliseconds each reply waits, so overlapping writes can be probed.
+  latency?: number
+  // The store's origin; STORE unless given (a browser test serves the store from the app's own origin).
+  at?: string
 }
+const TOKEN = /^[a-z][a-z0-9_-]{0,63}$/
+// A refusal as the store's reducer returns it: HTTP 530 with the compiler's report (fork/capsule-store/run-fork.py).
+const refused = (code: string, path: string, message: string) => new Response(JSON.stringify({ refusals: [{ phase: 'resolve', code,
+  capsule: '', path, message, fix: '', nearest: [] }], skipped: [], documents: 0 }), { status: 530, headers: { 'Content-Type': 'application/json' } })
 export interface Call { url: string; method?: string; body: unknown; headers: Record<string, string> }
 export function fakeStore(store: FakeStore) {
   const calls: Call[] = []
+  // The store's mutable world: its revision and person-state rows, changed only by an accepted apply_change_set.
+  const world = { revision: store.revision ?? 3, state: (store.state ?? []).map(r => ({ ...r })) }
+  const at = store.at ?? STORE
   const fetch = vi.fn(async (input: RequestInfo | URL, init: RequestInit = {}) => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
     const body = typeof init.body === 'string' ? JSON.parse(init.body) : init.body
     calls.push({ url, method: init.method, body, headers: Object.fromEntries(new Headers(init.headers).entries()) })
+    if (store.latency) await new Promise(resolve => setTimeout(resolve, store.latency))
     if (store.unreachable) throw new TypeError('Failed to fetch')
-    const name = /\/v1\/database\/[^/]+\/call\/([a-z_]+)$/.exec(url)?.[1] as 'app_image' | 'setting_values' | undefined
-    if (!url.startsWith(STORE + '/v1/database/') || init.method !== 'POST' || !name) return new Response('not found', { status: 404 })
+    const name = /\/v1\/database\/[^/]+\/call\/([a-z_]+)$/.exec(url)?.[1] as Procedure | undefined
+    if (!url.startsWith(at + '/v1/database/') || init.method !== 'POST' || !name ||
+        !['app_image', 'setting_values', 'person_state', 'apply_change_set'].includes(name)) return new Response('not found', { status: 404 })
+    if (name === 'apply_change_set' && store.unreachableWrites) throw new TypeError('Failed to fetch')
     const raw = store.reply?.[name]
     if (raw) return new Response(raw.body, { status: raw.status ?? 200, headers: { 'Content-Type': 'application/json' } })
     if (name === 'app_image' && store.image === undefined) throw Error('fakeStore: no image configured')
     let reply: unknown
     if (name === 'app_image') {
       if (!Array.isArray(body) || body.length !== 0) return new Response('app_image takes no arguments', { status: 400 })
-      reply = option(store.image === null ? undefined : { singleton: 0, revision: 3, image: JSON.stringify(store.image) })
+      reply = option(store.image === null ? undefined : { singleton: 0, revision: world.revision, image: JSON.stringify(store.image) })
+    } else if (name === 'person_state') {
+      // person_state(profile, capsule) returns only that profile's rows, optionally for one capsule; with no profile,
+      // nothing (ticket 1643, REQ-0022).
+      const [profile, capsule] = Array.isArray(body) && body.length === 2 ? body.map(argument) : [false, false]
+      if (profile === false || capsule === false) return new Response('person_state takes two optional strings', { status: 400 })
+      reply = profile === undefined ? [] : world.state.filter(r => r.profile === profile && (capsule === undefined || r.capsule === capsule))
+        .map(r => ({ id: JSON.stringify([r.capsule, r.field, r.profile]), profile: r.profile, capsule: r.capsule, field: r.field,
+          revision: r.revision, value: JSON.stringify(r.value) }))
+    } else if (name === 'apply_change_set') {
+      // apply_change_set(name, change_set): the store checks a person-state change as the compiler does (tickets 1624,
+      // 1643) and writes it, or refuses with HTTP 530 and writes nothing. A fold change carries only state entries.
+      if (!Array.isArray(body) || body.length !== 2 || typeof body[0] !== 'string' || typeof body[1] !== 'string')
+        return new Response('apply_change_set takes a name and the change set text', { status: 400 })
+      let change: Record<string, unknown>
+      try { change = JSON.parse(body[1]) } catch { return refused('S_PARSE', body[0], 'the change set is not JSON') }
+      const required = ['schema', 'id', 'made_by', 'intent', 'base_world_revision', 'check_only', 'put', 'delete', 'text']
+      if (change.schema !== 'capsuleer/change-set@1' || required.some(k => !Object.hasOwn(change, k)) || typeof change.check_only !== 'boolean' ||
+          !Array.isArray(change.put) || !Array.isArray(change.delete) || typeof change.text !== 'object' || !TOKEN.test(String(change.id ?? '').split('.')[0]))
+        return refused('S_SCHEMA', body[0], 'not a capsuleer/change-set@1 document')
+      if (change.base_world_revision !== world.revision)
+        return refused('R_WORLD_REVISION', body[0], `expected world revision ${String(change.base_world_revision)}, current revision ${world.revision}`)
+      const capsules = (store.image as { capsules?: Record<string, { declaration?: { state_fields?: Record<string, { lifetime?: string; value_type?: { kind?: string } }> } }> })?.capsules ?? {}
+      const entries = (Array.isArray(change.state) ? change.state : []) as Record<string, unknown>[]
+      const seen = new Set<string>(), writes: StateRow[] = []
+      for (const [i, entry] of entries.entries()) {
+        const path = `${body[0]}.state[${i}]`, key = JSON.stringify([entry.capsule, entry.field, entry.profile])
+        if (typeof entry.profile !== 'string' || !TOKEN.test(entry.profile)) return refused('S_SCHEMA', `${path}.profile`, 'profile is not a Token')
+        if (seen.has(key)) return refused('R_DUPLICATE_STATE', path, `state ${key} occurs more than once in state/state_reset`)
+        seen.add(key)
+        const field = capsules[String(entry.capsule)]?.declaration?.state_fields?.[String(entry.field)]
+        if (!field) return refused('R_STATE_FIELD', path, `state ${key}: undeclared state field ${String(entry.field)}`)
+        if (field.lifetime !== 'person') return refused('R_STATE_LIFETIME', path, `state ${key}: only person-lifetime state can be stored`)
+        if (field.value_type?.kind === 'bool' && typeof entry.value !== 'boolean') return refused('T_VALUE', `${path}.value`, 'expected true/false')
+        const current = world.state.find(r => JSON.stringify([r.capsule, r.field, r.profile]) === key)
+        if ((entry.replaces_revision ?? null) !== (current?.revision ?? null))
+          return refused('R_REPLACES_REVISION', `${path}.replaces_revision`, `state ${key} replaces revision ${String(entry.replaces_revision)}, current revision ${current?.revision ?? null}`)
+        writes.push({ capsule: String(entry.capsule), field: String(entry.field), profile: entry.profile, value: entry.value,
+          revision: (current?.revision ?? 0) + 1 })
+      }
+      if (change.check_only) return new Response('', { status: 200 })
+      for (const write of writes) {
+        world.state = world.state.filter(r => !(r.capsule === write.capsule && r.field === write.field && r.profile === write.profile))
+        world.state.push(write)
+      }
+      world.revision += 1
+      return new Response('', { status: 200 })
     } else {
       // setting_values(capsule, person) filters as the store does (lead's rule, ticket 1596): by capsule when given;
       // every non-personal value, plus only the given person's personal values. With no person, no personal values.
@@ -82,5 +152,15 @@ export function fakeStore(store: FakeStore) {
   // Each setting_values call's decoded [capsule, person] arguments.
   const valueReads = () => calls.filter(call => call.url.endsWith('/call/setting_values') && Array.isArray(call.body))
     .map(call => (call.body as unknown[]).map(argument))
-  return { fetch, calls, procedures, valueReads }
+  // Ticket 1666: each apply_change_set call's parsed change set, and each person_state call's decoded arguments.
+  const changeSets = () => calls.filter(call => call.url.endsWith('/call/apply_change_set') && Array.isArray(call.body))
+    .map(call => JSON.parse((call.body as string[])[1]) as Record<string, unknown>)
+  const stateReads = () => calls.filter(call => call.url.endsWith('/call/person_state') && Array.isArray(call.body))
+    .map(call => (call.body as unknown[]).map(argument))
+  // Another writer changing a row behind the app's back, as a second tab would.
+  const write = (row: StateRow) => {
+    world.state = world.state.filter(r => !(r.capsule === row.capsule && r.field === row.field && r.profile === row.profile))
+    world.state.push(row); world.revision += 1
+  }
+  return { fetch, calls, procedures, valueReads, changeSets, stateReads, write, world }
 }

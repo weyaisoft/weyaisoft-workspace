@@ -12,11 +12,11 @@ import { drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
 import { HelpPanel, useHelp } from './help'
-import { FoldContext, foldable, useFolds } from './fold'
+import { FoldContext, foldable, useFolds, type FoldStore } from './fold'
 import { MenuLayer, useMenu } from './menu'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { floatingLabel } from './capsule-machines'
-import { loadStore, storeAddress, withStoredValues, type StoredValueError } from './store'
+import { loadPersonState, loadStore, storeAddress, withStoredValues, type StoredValueError } from './store'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -89,14 +89,19 @@ interface ImageViewProps {
   barRuntime?: BarRuntime
   // Stored values the store sent that don't fit their setting, each shown on its capsule (ticket 1596).
   storedErrors?: StoredValueError[]
+  // The store the app was started against, which keeps the profile's folds (ticket 1666).
+  store?: FoldStore
   registry?: Record<string, Renderer>; contracts?: Record<string, Contract>
 }
 const noErrors: StoredValueError[] = []
-export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, storedErrors: given = noErrors, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
+export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, storedErrors = noErrors, store, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
   const layout = useMemo(() => scene(image), [image])
   const elements = useRef(new Map<string, HTMLElement>())
   const roots = Object.entries(image.capsules).filter(([, c]) => c.renderer === 'app' && !c.home).map(([id]) => id).sort()
   const root = appId ?? roots[0]
+  const folds = useFolds(image, root, elements.current, store)
+  // A fold the store refused shows on its capsule as a stored-value error does.
+  const given = useMemo(() => folds.errors.length ? [...storedErrors, ...folds.errors] : storedErrors, [storedErrors, folds.errors])
   // A stored-value error shows on its capsule while that capsule is drawn. Every capsule the frame doesn't draw now
   // (not shown, on another page, in a folded or closed parent or a form without a body) is unmounted, so its error
   // shows on the app root instead, naming the capsule; no error is lost.
@@ -125,7 +130,6 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, 
   const theme = useMemo(() => { try { return { style: themeStyle(image.theme) } } catch (error) { return { error: (error as Error).message } } },
     [image.theme])
   const help = useHelp(image, root, elements.current)
-  const folds = useFolds(image, root, elements.current)
   const menu = useMenu(image, root, elements.current)
   if (!root || !roots.includes(root)) return <p role="alert">The image has no matching app capsule.</p>
   if (theme.error) return <p role="alert">{theme.error}</p>
@@ -296,20 +300,23 @@ const defaultImage = new URL('../cas-image.json', import.meta.url).href
 export function App() {
   const query = useMemo(() => new URLSearchParams(window.location.search), [])
   // compiled is the image as the store emitted it, which the runtime opens; image has the stored values in its layers.
-  const [loaded, setLoaded] = useState<{ image?: AppImage; compiled?: AppImage; errors?: StoredValueError[]; error?: string }>({})
+  const [loaded, setLoaded] = useState<{ image?: AppImage; compiled?: AppImage; errors?: StoredValueError[]; store?: FoldStore; error?: string }>({})
   const locale = query.get('locale') ?? 'en-GB'
   const barRuntime = useBarRuntime(loaded.image, locale, loaded.compiled)
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
       try {
-        // With ?store=, the image and its stored values come from the store (ticket 1596); a refused address or a
-        // failed read shows its error in place of the frame, and the static image is never drawn instead.
+        // With ?store=, the image and its stored values come from the store (ticket 1596), then the profile's person
+        // state, read once, which the folds start from (ticket 1666); a refused address or a failed read shows its
+        // error in place of the frame, and the static image is never drawn instead.
         const address = storeAddress(query)
         if (address) {
-          const { image, values } = await loadStore(address, (input, init) => fetch(input, { ...init, signal: controller.signal }))
+          const fetcher = (input: string, init: RequestInit) => fetch(input, { ...init, signal: controller.signal })
+          const { image, revision, values } = await loadStore(address, fetcher)
+          const rows = await loadPersonState(address, fetcher)
           const applied = withStoredValues(image, values, address.profile)
-          if (!controller.signal.aborted) setLoaded({ image: applied.image, compiled: image, errors: applied.errors })
+          if (!controller.signal.aborted) setLoaded({ image: applied.image, compiled: image, errors: applied.errors, store: { address, revision, rows } })
           return
         }
         const response = await fetch(query.get('image') ?? defaultImage, { signal: controller.signal })
@@ -324,6 +331,6 @@ export function App() {
   if (loaded.error) return <p role="alert">{loaded.error}</p>
   // Install the session before exposing interactive controls. A failed load still draws the frame and its error.
   if (!barRuntime.ready) return null
-  return loaded.image ? <ImageView image={loaded.image} locale={locale} barRuntime={barRuntime} storedErrors={loaded.errors}
+  return loaded.image ? <ImageView image={loaded.image} locale={locale} barRuntime={barRuntime} storedErrors={loaded.errors} store={loaded.store}
     appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} /> : null
 }
