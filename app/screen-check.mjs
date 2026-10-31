@@ -80,7 +80,7 @@ try {
       const placement = capsule => {
         const target = setting(capsule, 'placement.target')
         let parent = capsule.home?.capsule, host = capsule.home?.host
-        if (target !== 'home' && target !== undefined) {
+        if (target !== 'home' && target !== 'float' && target !== undefined) {
           if (typeof target !== 'string' || !/^[^/]+\/[^/]+$/.test(target)) throw Error('invalid placement target')
           ;[parent, host] = target.split('/')
         }
@@ -182,7 +182,8 @@ try {
           for (let current = owner; current; current = current.parentElement)
             if (Number(getComputedStyle(current).opacity) === 0) return false
           const before = scrollY
-          scrollTo({ left: scrollX, top: scrollY + rect.top + rect.height / 2 - innerHeight / 2, behavior: 'instant' })
+          const floating = !!owner.closest('[data-floating="true"]')
+          if (!floating) scrollTo({ left: scrollX, top: scrollY + rect.top + rect.height / 2 - innerHeight / 2, behavior: 'instant' })
           await paintedFrame()
           // rect was measured before scrolling; retain its document coordinates.
           const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2 - (scrollY - before))
@@ -209,6 +210,8 @@ try {
           return false
         }
         for (const owner of [element, ...element.querySelectorAll('*')]) {
+          // A floating subtree paints independently and cannot supply its logical home's missing content.
+          if (owner.closest('[data-floating="true"]') !== element.closest('[data-floating="true"]')) continue
           if (['STYLE', 'SCRIPT'].includes(owner.tagName)) continue
           const style = getComputedStyle(owner)
           const border = ['Top', 'Right', 'Bottom', 'Left'].some(side => parseFloat(style[`border${side}Width`]) > 0 &&
@@ -243,14 +246,21 @@ try {
           if (!await paintedContent(element)) return `${id}: not visible (frameless content)`
           continue
         }
-        scrollTo({ left: scrollX, top: scrollY + rect.top + rect.height / 2 - innerHeight / 2, behavior: 'instant' })
+        if (!element.closest('[data-floating="true"]'))
+          scrollTo({ left: scrollX, top: scrollY + rect.top + rect.height / 2 - innerHeight / 2, behavior: 'instant' })
         await paintedFrame()
         const visibleRect = element.getBoundingClientRect()
         const hit = document.elementFromPoint(visibleRect.left + visibleRect.width / 2, visibleRect.top + visibleRect.height / 2)
         if (!hit || (hit !== element && !element.contains(hit))) {
           // A declared higher layer can legitimately cover the centre of a lower capsule. Require an exposed
           // portion instead; an undeclared overlay or a completely covered capsule still fails.
-          const priority = capsule => Number(setting(capsule, 'layout.layer') ?? 1) + (setting(capsule, 'layout.on_top') === true ? 100 : 0)
+          const priority = capsule => {
+            const floating = setting(capsule,'placement.target') === 'float' ||
+              drawn.find(e => e.dataset.capsuleId === capsule.declaration.id)?.dataset.floating === 'true'
+            return floating ? 1000 + Number(setting(capsule,'layout.on_top') === true) * 1000000 +
+              Number(setting(capsule,'placement.float_layer') ?? 5) * 10000 + Number(setting(capsule,'layout.layer') ?? 1) * 100 :
+              Number(setting(capsule,'layout.layer') ?? 1) + Number(setting(capsule,'layout.on_top') === true) * 100
+          }
           let above = false
           for (let cover = hit?.closest('[data-capsule-id]'); cover; cover = cover.parentElement?.closest('[data-capsule-id]')) {
             const coverId = cover.getAttribute('data-capsule-id')

@@ -1560,3 +1560,21 @@ entries:
     evidence:
       - .agents/skills/capsuleer-seat-basics/SKILL.md
       - .claude/skills/capsuleer-team-ops/SKILL.md
+  - date: "2026-10-31"
+    task_id: milestones_2_and_3_live
+    summary: CAS now loads from a real local Fork store, saves folds there and updates live; 15 tickets and 5 lead pull requests merged on 2026-10-31 after 1624
+    status: verified
+    changes:
+      - "Tickets merged, by pull request: 1640 (254), 1643 (255), 1652 (256), 1666 (257), 1690 (258), 1683 (259), 1678 (260), 1685 (261), 1657 (262), 1725 (266), 1748 (267), 1741 (268), 1786 (271), 1848 (274), and 1693 (270, merged by the lead on GitHub after the bus refused its branch; see pattern lead_commit_on_seat_branch_blocks_the_bus)."
+      - "Lead pull requests: 263 (SpacetimeDB 2.7.0 client), 264 (generated store bindings), 265 (hosted app checks in the developer skill), 269 (browser tests use Chrome on Windows, fixing main's CI), 273 (capsuleer-seat-basics and capsuleer-team-ops skills)."
+      - "Milestone 2 (changes persist) and milestone 3 (live updates) now work against a real store: 1678 starts a local store with CAS loaded, 1786 reads the host's positional replies, and 1741 subscribes to world_revision."
+    verification:
+      - "Lead's live check, 19:34 UK, at main c4dca1e (app and store code as merged in 78fbe45): scripts/dev_store.py --port 3311 --reset loaded 84 documents, and the app ran under Vite at 127.0.0.1:5173. CAS loaded in about 0.6 s in two windows. Folding Navigation in window A saved to the store, and window B showed it 1.2 s later without a reload; it persisted after A reloaded, and folding it back worked the same way. The only console error was a missing favicon."
+      - "Main's post-merge Traceability runs passed for 1741 (PR 268), 1786 (PR 271) and PR 273. The runs for 1848 and 1693 were still in progress when this was written."
+    evidence:
+      - scripts/dev_store.py
+      - app/src/live-store.ts
+      - app/src/store.ts
+    remaining_work:
+      - "Open: 1830 (stored-values test speed-up, merge round), 1850 (update_trace_hashes.py edits hashes in place), 1866 (a clean merge keeps a valid hash)."
+      - "InterChat: a lead command to record a doc-only conflict fix on a seat branch, waiting on owner's freeze decision (InterChat #7414)."

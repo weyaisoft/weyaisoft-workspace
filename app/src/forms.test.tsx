@@ -98,8 +98,8 @@ test('inline capsules side by side flow as one run of text in their host; the ot
   const { at, container } = draw(formsImage(base))
   const runs = [...container.querySelectorAll('.capsule-flow')]
   expect(runs).toHaveLength(1)
-  expect([...runs[0].children].map(element => element.getAttribute('data-capsule-id'))).toEqual(['forms.before', 'forms.inline', 'forms.after'])
-  expect(at('forms.line')!.parentElement!.classList.contains('capsule-host')).toBe(true)
+  expect([...runs[0].querySelectorAll(':scope > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]')].map(element => element.getAttribute('data-capsule-id'))).toEqual(['forms.before', 'forms.inline', 'forms.after'])
+  expect(at('forms.line')!.closest('[data-stack-anchor]')!.parentElement!.classList.contains('capsule-host')).toBe(true)
 })
 
 test('the form comes from the resolved setting, type default then own value, never from the capsule\'s id', () => {

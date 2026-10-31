@@ -1,6 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0033 IMP-0019
 // trace: REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
+// trace: BRN-0012 REQ-0029 REQ-0030 ARC-0015 IMP-0017
 import core from '../../capsuleer-schemas/catalogue/core.json'
 // trace: REQ-0024 ARC-0011 IMP-0009
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
@@ -114,9 +115,10 @@ export interface Placement { parent: string; host: string; order: number }
 export function placement(capsule: Capsule): Placement | undefined {
   const target = setting(capsule, 'placement.target')
   let parent = capsule.home?.capsule, host = capsule.home?.host
-  if (target !== 'home' && target !== undefined) {
+  // A float keeps its logical home (and keyboard position), but no longer occupies a layout box there.
+  if (target !== 'home' && target !== 'float' && target !== undefined) {
     if (typeof target !== 'string' || !/^[^/]+\/[^/]+$/.test(target))
-      throw Error('Placement target must be home or capsule-id/host.')
+      throw Error('Placement target must be home, float or capsule-id/host.')
     ;[parent, host] = target.split('/')
   }
   if (!parent || !host) return undefined

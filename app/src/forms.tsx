@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 ARC-0012 IMP-0012 IMP-0015
+// trace: REQ-0030 ARC-0015 IMP-0017
 import core from '../../capsuleer-schemas/catalogue/core.json'
 import type { ReactNode } from 'react'
 import { setting, type Capsule } from './image'
@@ -63,15 +64,19 @@ export function Icon({ name, title, part }: { name: unknown; title: string; part
 // Children in the inline form flow in their host's text: each run of them is one block of text, so the host's grid
 // lays out the run, not each capsule as a row of its own.
 export function flowed<E extends { id: string; form: string }>(capsules: Record<string, Capsule>, entries: E[],
-  draw: (entry: E) => ReactNode): ReactNode[] {
+  draw: (entry: E) => ReactNode, floating = (id: string) => setting(capsules[id], 'placement.target') === 'float'): ReactNode[] {
   // A child whose form is bad draws in full, and so outside any run.
   const inline = (entry: E) => {
+    if (floating(entry.id)) return true
     try { return drawnForm(capsules[entry.id], entry.form) === 'inline' } catch { return false }
   }
   const out: ReactNode[] = []
   let run: E[] = []
   const close = () => {
-    if (run.length) out.push(<div key={`flow:${run[0].id}`} className="capsule-flow">{run.map(draw)}</div>)
+    if (run.length) {
+      if (run.some(entry => !floating(entry.id))) out.push(<div key={`flow:${run[0].id}`} className="capsule-flow">{run.map(draw)}</div>)
+      else out.push(...run.map(draw))
+    }
     run = []
   }
   for (const entry of entries) {
