@@ -203,7 +203,7 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
 // Focus leaving a selection bar or a bar closed to nothing closes it, as does the window losing focus.
 // Every close goes through shut(). When focus was inside the bar, it goes back to the bar's opener once the bar has
 // closed: its zone when closed to nothing, otherwise the bar itself (rail or strip). That focus doesn't reopen it.
-export function BarSlot({ image, id, form, label, children }: { image: AppImage; id: string; form: Form; label?: string; children: ReactNode }) {
+export function BarSlot({ image, id, form, label, children, showError }: { image: AppImage; id: string; form: Form; label?: string; children: ReactNode; showError?: boolean }) {
   const frame = useFrame()
   const slot = useRef<HTMLDivElement>(null), refocus = useRef<'bar' | 'opener'>()
   const bar = validBar(image.capsules[id], frame.phone)
@@ -263,7 +263,7 @@ export function BarSlot({ image, id, form, label, children }: { image: AppImage;
   if (!bar) return children
   const open = () => { refocus.current = 'bar'; setOpen(id, true) }
   return <div ref={slot} className={`bar-slot slot-${bar.edge}`} data-slot-for={id}>
-    {form === 'hidden'
+    {form === 'hidden' && !showError
       ? <div className={`frame-zone zone-${bar.edge}`} data-zone-for={id} data-focus-stop="" role="button" tabIndex={0}
         aria-label={label} aria-expanded="false" onClick={unconsumed(open)} onKeyDown={pressed(open)}
         onFocus={unconsumed(() => { if (!hushed(frame, id)) open() })} />

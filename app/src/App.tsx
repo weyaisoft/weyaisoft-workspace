@@ -146,6 +146,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       if (entries.some(child => child.id === id || ancestors.includes(child.id))) throw Error('Placement contains a cycle.')
       const draw = (child: string, childForm: Form) => image.capsules[child].renderer === 'bar'
         ? <BarSlot key={child} image={image} id={child} form={childForm}
+          showError={!!frame.machines?.error && frame.machines.has(child)}
           label={image.text[locale]?.[image.capsules[child].text?.title_key]?.text}>
           <Draw id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} /></BarSlot>
         : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} />
@@ -168,8 +169,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     const runtimeError = frame.machines && (frame.machines.has(id) || (id === frame.root && !frame.machines.hasBindings))
       ? frame.machines.error : undefined
     // A capsule showing its error draws in full, whatever its form, so no small form clips or hides the alert: a bar
-    // closed to a rail or strip opens to its thickness across its edge and takes the alert's height along it.
-    const frameForm: Form = (failed || runtimeError) && (form === 'rail' || form === 'strip') ? 'full' : form
+    // closed to a rail, strip or nothing takes its full size so the alert can be read.
+    const frameForm: Form = (failed || runtimeError) && (form === 'rail' || form === 'strip' || form === 'hidden') ? 'full' : form
     let extra: HTMLAttributes<HTMLElement> = {}, shape: Form = form, problem: string | undefined
     try { extra = frameProps(image, id, frameForm, parent, frame) } catch { /* Content reports the bad setting in place. */ }
     if ((failed || runtimeError) && extra.style?.height !== undefined) extra = { ...extra, style: { ...extra.style, height: undefined } }

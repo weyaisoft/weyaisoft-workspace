@@ -11860,7 +11860,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: 75def9111c46cd1de1c7c5c6f4d857ff51a79c383b7688fa4c420a36ee2076b2
+  reviewed_sha256: 6e7694adbfc35e294d5c0fb91b520c06e5d0fdea0b8f87c82ad3e3e8a33332bd
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -14234,7 +14234,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: d539b60f438ce3aeb7506817b55a1b26871408ce9225f44af1e14269f1e3306f
+  reviewed_sha256: ab360e6d24c8c79d3169aa9eacb362b9701401bac8805dd9985cb7a27f024436
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -15522,7 +15522,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 0eeae254c73eef91d3dbf9ab02064056834ac32bd1ef4f9ba55c50c68c9a2fb0
+  reviewed_sha256: 4e2b5104f231cb4835d802ee76a1d539af93af1ed683dfffe17ad21d526ace87
 - path: app/src/help.css
   role: implementation
   mode: inline
