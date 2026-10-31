@@ -1,0 +1,233 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0029 REQ-0030 REQ-0032 ARC-0012 ARC-0015 IMP-0017 TST-0016
+// @vitest-environment node
+// Ticket 1693 spec. Expected base failures: invalid float placement, unchanged flow, absent geometry/layers,
+// omitted descendants, no shipped float fixture, and missing float documentation. Production source is unchanged.
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import { readFile } from 'node:fs/promises'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { chromium } from 'playwright-core'
+import { build, preview } from 'vite'
+import { FLOAT, ROOT, HOME, floatingImage } from './src/fixtures/floating'
+import { setting } from './src/image'
+
+test('D8 app README explains float target and all four settings', async () => {
+  const readme = await readFile('README.md', 'utf8')
+  const placement = readme.split(/\r?\n\s*\r?\n/).filter(paragraph => paragraph.includes('placement.target')).join('\n')
+  expect(placement.includes('`float`')).toBe(true)
+  for (const key of ['float_x', 'float_y', 'float_width', 'float_layer']) expect(readme.includes(`placement.${key}`)).toBe(true)
+})
+test('D8 schema README Placement row explains float', async () => {
+  const readme = await readFile('../capsuleer-schemas/README.md', 'utf8')
+  const row = readme.split(/\r?\n/).find(line => /^\|\s*Placement\s*\|/i.test(line))
+  expect(/\bfloat\b/i.test(row ?? '')).toBe(true)
+  expect(/position|screen|overlay|viewport/i.test(row ?? '')).toBe(true)
+})
+
+test('D6 CAS or demo ships a float fixture and both screen checks pass with faults', async () => {
+  const images = await Promise.all(['cas-image.json', 'demo-image.json'].map(async path => JSON.parse(await readFile(path, 'utf8'))))
+  expect(images.some(image => Object.values(image.capsules).some(capsule => setting(capsule, 'placement.target') === 'float'))).toBe(true)
+  // Run only after the fixture assertion: otherwise a green screen check never exercises target float.
+  const { stdout, stderr } = await promisify(execFile)(process.execPath,
+    ['screen-check.mjs', '--faults', 'cas-image.json', 'demo-image.json'], { windowsHide: true, timeout: 240000, maxBuffer: 4 * 1024 * 1024 })
+  expect(stderr).not.toMatch(/screen-check:|failed to catch/)
+  expect(stdout).toContain('375px: caught')
+  expect(stdout).toContain('1440px: caught')
+}, 250000)
+
+describe('floating placement in the browser', () => {
+  const outDir = join(tmpdir(), `capsuleer-floating-browser-${process.pid}`)
+  let server, browser, origin, cas
+  beforeAll(async () => {
+    cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+    // A test-only entry supplies image/text content through ImageView's existing registry seam.
+    // ImageView, settings resolution, runtime, styling and keyboard routing are the production modules.
+    const harness = `import React from 'react'; import {createRoot} from 'react-dom/client';
+      import {ImageView} from '/src/App'; import {readImage} from '/src/image';
+      import {useBarRuntime} from '/src/bar-runtime'; import {withStoredValues} from '/src/store';
+      import {floatingRegistry} from '/src/fixtures/floating';
+      const compiled = await readImage(await (await fetch('/__float__.json')).json());
+      const values = await (await fetch('/__values__.json')).json();
+      const applied = withStoredValues(compiled, values, 'person.one');
+      function Fixture() { const machines = useBarRuntime(applied.image, 'en-GB', compiled);
+        return React.createElement(ImageView, {image: applied.image, appId: '${ROOT}',
+          registry: floatingRegistry, barRuntime: machines, storedErrors: applied.errors}); }
+      createRoot(document.getElementById('root')).render(React.createElement(Fixture));`
+    await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent',
+      plugins: [{ name: 'floating-acceptance-entry', transform(code, id) {
+        if (id.replaceAll('\\', '/').endsWith('/src/main.tsx')) return { code: harness, map: null }
+      } }], build: { outDir, emptyOutDir: true, target: 'esnext' } })
+    server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
+      preview: { host: '127.0.0.1', port: 0 } })
+    origin = `http://127.0.0.1:${server.httpServer.address().port}`
+    browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+  }, 120000)
+  afterAll(async () => {
+    await browser?.close()
+    if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
+  })
+  async function open(width, target = 'float', values = {}, stored = []) {
+    const image = floatingImage(cas, target, values)
+    const page = await browser.newPage({ viewport: { width, height: 900 } })
+    await page.route(`${origin}/__float__.json`, route => route.fulfill({ json: image }))
+    await page.route(`${origin}/__values__.json`, route => route.fulfill({ json: stored }))
+    await page.goto(origin)
+    await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+    return page
+  }
+  const at = (page, id = FLOAT) => page.locator(`[data-capsule-id="${id}"]`)
+  const rect = locator => locator.boundingBox()
+  const inside = (box, width, height = 900) => {
+    expect(box).not.toBeNull(); expect(box.width).toBeGreaterThan(0); expect(box.height).toBeGreaterThan(0)
+    expect(box.x).toBeGreaterThanOrEqual(-0.5); expect(box.y).toBeGreaterThanOrEqual(-0.5)
+    expect(box.x + box.width).toBeLessThanOrEqual(width + 0.5); expect(box.y + box.height).toBeLessThanOrEqual(height + 0.5)
+  }
+  const overlaps = (a, b) => {
+    expect(Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)).toBeGreaterThan(0)
+    expect(Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y)).toBeGreaterThan(0)
+  }
+  async function hit(page, box, owner) {
+    expect(await page.evaluate(({ x, y, owner }) => {
+      const element = document.elementFromPoint(x, y)
+      return !!element?.closest(`[data-capsule-id="${owner}"]`)
+    }, { x: box.x + box.width / 2, y: box.y + box.height / 2, owner })).toBe(true)
+  }
+
+  for (const width of [1440, 375]) {
+    test(`D1 D3 D5 D9 frameless image/text float overlays the page and follows home tab order at ${width}px`, async () => {
+      const page = await open(width)
+      try {
+        expect(await page.getByRole('alert').allTextContents()).toEqual([])
+        const panel = at(page), box = await rect(panel), content = await rect(page.locator('.frame-main'))
+        inside(box, width)
+        expect(box.width).toBeCloseTo(320, 0)
+        expect(box.x).toBeCloseTo(Math.min(content.x + 120, width - box.width), 0)
+        expect(box.y).toBeCloseTo(content.y + 100, 0)
+        expect(await panel.getByRole('img', { name: 'Floating sample' }).isVisible()).toBe(true)
+        expect(await panel.getByText('Image and text above the page.').isVisible()).toBe(true)
+        expect(await panel.locator(':scope > .capsule-heading').isVisible()).toBe(false)
+        const style = await panel.evaluate(e => { const s = getComputedStyle(e); return { border: s.borderTopWidth, shadow: s.boxShadow } })
+        expect(parseFloat(style.border)).toBe(0); expect(style.shadow).toBe('none')
+        overlaps(box, await rect(at(page, HOME))); await hit(page, box, FLOAT)
+        const before = await rect(at(page, 'float.before')), after = await rect(at(page, 'float.after'))
+        // The float consumes no grid row or gap: removing it entirely produces the same sibling/page rectangles.
+        const hidden = await open(width, 'float', { 'placement.shown': false })
+        try {
+          expect(await rect(at(hidden, 'float.before'))).toEqual(before)
+          expect(await rect(at(hidden, 'float.after'))).toEqual(after)
+          expect(await rect(at(hidden, HOME))).toEqual(await rect(at(page, HOME)))
+        } finally { await hidden.close() }
+        await at(page, 'float.before').focus(); await page.keyboard.press('Tab')
+        expect(await panel.evaluate(e => e === document.activeElement)).toBe(true)
+        await page.keyboard.press('Tab')
+        expect(await at(page, 'float.payload').evaluate(e => e === document.activeElement)).toBe(true)
+        await page.keyboard.press('Tab')
+        expect(await panel.getByRole('button', { name: 'Floating action' }).evaluate(e => e === document.activeElement)).toBe(true)
+        await page.keyboard.press('Tab')
+        expect(await at(page, 'float.after').evaluate(e => e === document.activeElement)).toBe(true)
+        const mapped = await page.evaluate(id => window.capsuleBoxes().find(box => box.id === id), FLOAT)
+        for (const key of ['x', 'y', 'width', 'height']) expect(mapped.box[key]).toBeCloseTo(box[key], 1)
+        await page.screenshot({ path: join(tmpdir(), `float-${width}.png`) })
+      } finally { await page.close() }
+    }, 60000)
+
+    test(`D3 extreme stored coordinates and width clamp on both axes and reclamp on resize at ${width}px`, async () => {
+      const page = await open(width, 'float', { 'placement.float_x': 10000, 'placement.float_y': 10000, 'placement.float_width': 2000 })
+      try {
+        expect(await page.getByRole('alert').count()).toBe(0)
+        inside(await rect(at(page)), width)
+        await page.setViewportSize({ width: width === 375 ? 1440 : 375, height: 500 })
+        await expect.poll(async () => {
+          const b = await rect(at(page)); return b.x >= 0 && b.y >= 0 && b.x + b.width <= (width === 375 ? 1440 : 375) + 0.5 && b.y + b.height <= 500.5
+        }).toBe(true)
+        await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+        inside(await rect(at(page)), width === 375 ? 1440 : 375, 500)
+      } finally { await page.close() }
+    }, 60000)
+  }
+
+  test('D2 a real pop-out machine floats, keeps its marker, then returns to its home geometry', async () => {
+    const page = await open(1440, 'home')
+    try {
+      await expect.poll(() => page.evaluate(id => ({ state: window.capsuleMachines?.()[id]?.pop_out,
+        alerts: [...document.querySelectorAll('[role="alert"]')].map(e => e.textContent) }), FLOAT)).toEqual({ state: 'docked', alerts: [] })
+      const docked = await rect(at(page)), after = await rect(at(page, 'float.after'))
+      await at(page).dispatchEvent('pointerdown', { button: 0, pointerId: 1 })
+      await expect.poll(() => at(page).getAttribute('data-pop-out')).toBe('floating')
+      await at(page).dispatchEvent('pointerup', { button: 0, pointerId: 1 })
+      expect(await at(page).locator('[data-pop-out-marker]').isVisible()).toBe(true)
+      const target = await open(1440)
+      try {
+        const actual = await rect(at(page)), expected = await rect(at(target))
+        for (const key of ['x', 'y', 'width']) expect(actual[key]).toBeCloseTo(expected[key], 1)
+      } finally { await target.close() }
+      expect((await rect(at(page, 'float.after'))).y).toBeLessThan(after.y)
+      await at(page).focus(); await page.keyboard.press('Enter')
+      await expect.poll(() => at(page).getAttribute('data-pop-out')).toBe('docked')
+      expect(await rect(at(page))).toEqual(docked)
+      expect(await rect(at(page, 'float.after'))).toEqual(after)
+    } finally { await page.close() }
+  }, 60000)
+
+  test('D7 a personal float_x overrides shared placement and still moves the capsule after reload', async () => {
+    const value = (scope, x) => ({ schema: 'capsuleer/setting-value@1', capsule: FLOAT, setting: 'placement.float_x',
+      scope, value: x, revision: 1, changed_ms: 1793059200000, changed_by: 'person.one', ...(scope === 'personal' ? { person: 'person.one' } : {}) })
+    const page = await open(1440, 'float', {}, [value('shared', 180), value('personal', 260)])
+    try {
+      for (const reload of [false, true]) {
+        if (reload) { await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function') }
+        expect(await page.getByRole('alert').allTextContents()).toEqual([])
+        const content = await rect(page.locator('.frame-main'))
+        expect((await rect(at(page))).x).toBeCloseTo(content.x + 260, 0)
+      }
+    } finally { await page.close() }
+  }, 60000)
+
+  test.each([
+    ['on_top first', { 'layout.on_top': true, 'placement.float_layer': 1 }, { 'placement.float_layer': 99 }],
+    ['float_layer second', { 'placement.float_layer': 6, 'layout.layer': 1 }, { 'placement.float_layer': 5, 'layout.layer': 99 }],
+    ['layout.layer third', { 'layout.layer': 9, 'placement.order': 1 }, { 'layout.layer': 1, 'placement.order': 9 }],
+    ['current order last', { 'placement.order': 9 }, { 'placement.order': 1 }],
+  ])('D4 overlapping floats hit-test in priority order: %s', async (_, higher, lower) => {
+    const image = floatingImage(cas, 'float', higher)
+    const other = floatingImage(cas, 'float', lower).capsules[FLOAT]
+    other.declaration.id = 'float.other'; other.text = { title_key: 'float.other.title' }
+    other.renderer = 'text'; other.declaration.type = { id: 'text', version: 1 }
+    image.capsules['float.other'] = other
+    image.text['en-GB']['float.other.title'] = { ...image.text['en-GB'][`${FLOAT}.title`], text: 'Other float' }
+    const page = await open(1440)
+    try {
+      await page.route(`${origin}/__float__.json`, route => route.fulfill({ json: image }))
+      await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+      expect(await page.getByRole('alert').allTextContents()).toEqual([])
+      const a = await rect(at(page)), b = await rect(at(page, 'float.other'))
+      overlaps(a, b)
+      // Sample the common area, so a displaced float cannot make this assertion pass.
+      const left = Math.max(a.x, b.x), top = Math.max(a.y, b.y)
+      await hit(page, { x: left, y: top, width: Math.min(a.x + a.width, b.x + b.width) - left,
+        height: Math.min(a.y + a.height, b.y + b.height) - top }, FLOAT)
+    } finally { await page.close() }
+  }, 60000)
+
+  test('D4 menus and dialogs hit-test above even the highest floating capsule', async () => {
+    const page = await open(1440, 'float', { 'layout.on_top': true, 'layout.layer': 99, 'placement.float_layer': 99 })
+    try {
+      expect(await page.getByRole('alert').count()).toBe(0)
+      const panel = at(page), box = await rect(panel)
+      await panel.click({ button: 'right', position: { x: 30, y: 30 } })
+      const menu = page.getByRole('menu').first()
+      await expect.poll(() => menu.count()).toBe(1)
+      const menuBox = await rect(menu); overlaps(box, menuBox)
+      expect(await menu.evaluate(e => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) })).toBe(true)
+      await page.keyboard.press('Escape')
+      await panel.focus(); await page.keyboard.press('F1')
+      const dialog = page.getByRole('dialog')
+      await expect.poll(() => dialog.isVisible()).toBe(true)
+      expect(await dialog.evaluate(e => { const r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) })).toBe(true)
+      await page.keyboard.press('Escape')
+      expect(await panel.evaluate(e => e === document.activeElement)).toBe(true)
+    } finally { await page.close() }
+  }, 60000)
+})
