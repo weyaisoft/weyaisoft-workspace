@@ -1545,3 +1545,18 @@ entries:
     remaining_work:
       - 1548 (bars and pop-out follow each capsule's own machine) is in its second fix round on cap-review; 1624 (change sets carry person state) is in its fix round.
       - The store's person-state rows and the app's fold write follow 1624. A live run against a Fork host is still to do.
+  - date: "2026-10-31"
+    task_id: seat_and_team_basics_skills
+    summary: Add two skills for the mechanical failures that stalled work on 2026-10-31, one for every seat and one for the lead's seat and team work
+    status: verified
+    changes:
+      - Add .agents/skills/capsuleer-seat-basics (all seats, every stage) covering read-only mail turns versus claimed tasks, merge rounds clearing trace-map hashes, editing one hash in place instead of committing update_trace_hashes.py's re-wrap, keeping both sides of a README conflict, listing every command in Tests, telling a load timeout from a regression, spec stages with no behaviour, and blocker IDs.
+      - Add .claude/skills/capsuleer-team-ops (lead) covering the seat line-up and its limits, giving every seat all the roles it can do, retiring a stuck ticket and opening a fresh one, skipping spec on docs-only tickets, merge order for tickets sharing files, one Windows check at a time in the merge worktree, and amendments stripping code blocks.
+      - Point the developer, reviewer and QA skills at capsuleer-seat-basics, point capsuleer-lead at capsuleer-team-ops and drop its stale seat list, and name both in AGENTS.md's delegation section.
+    verification:
+      - skill-creator quick_validate reports all six new or changed skills valid.
+      - validate_traceability.py --base origin/main passes (1236 files) with the two new files mapped and seven hashes set in place.
+      - Not run - behaviour evals with sub-agents, since sub-agent runs need owner's go-ahead.
+    evidence:
+      - .agents/skills/capsuleer-seat-basics/SKILL.md
+      - .claude/skills/capsuleer-team-ops/SKILL.md

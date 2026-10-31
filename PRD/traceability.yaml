@@ -22,7 +22,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 73e84c0a6a2698f4291ceea8424de6ef0f5e330b94f291e9de6baf9c1321a639
+  reviewed_sha256: fb5a87abdafe7894fb2e310f2df7eff9783c786e923cfe10b7850a6c75db4cd5
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -512,7 +512,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 2db6532fce2c41a8b301545357aca8330e02f32fce0f478442c1365ad246d803
+  reviewed_sha256: b608d7cd0366ccc7381884b2b4baf9be3d43eab5973222af940ff2592bac958e
 - path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/case.yaml
   role: test
   mode: inline
@@ -898,7 +898,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 3527cb7e68a8dd3c64428300abca225cb0653dff5c95e9e392633c0bcf026d6e
+  reviewed_sha256: 97bc53a512079b480733591896ee433ea7c1619d00400911acf4860c2ac0278d
 - path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/case.yaml
   role: test
   mode: inline
@@ -1289,6 +1289,24 @@ files:
     review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   reviewed_sha256: 4dfbec141e39d0611ddf400adc9c7432945fa8abb271ab5cdd3dcf2379f36d79
+- path: .agents/skills/capsuleer-seat-basics/SKILL.md
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 9084d099b9de5cd70179abb1fae334017d431f9b954ad049a610ba5544044fa4
 - path: .agents/skills/humanizer/LICENSE
   role: support
   mode: manifest
@@ -3243,7 +3261,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 3a016c45017e8bc22242dcfd9ba530151cf33609ddb9e213d912542ed8f89fc9
+  reviewed_sha256: 72abd55634d7957c0037289944832a781f63f369329a63f93ab29235554a597c
 - path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
@@ -4131,6 +4149,24 @@ files:
     reviewed_revision: 3
     review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: ca806b1d152fd1145ac6b745ee588ffb9bd196d04491d0138c4c027ed569c212
+- path: .claude/skills/capsuleer-team-ops/SKILL.md
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 4d008de95e2b4e97076fb8d720328d018b2199afcd31d59ee95904a67297894b
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
@@ -7544,7 +7580,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 18d33b76f2674dc109b052bb5ffe08c5cb3ddf15908ec473d1722a4a0d2e2808
+  reviewed_sha256: 117206bcb30c1e404a860ef803f31dc1b3e6b61f7c55c728f8b151454d283acd
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -79802,7 +79838,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b8dab449b582691eb834fd6dc68b106c87228a49ed29ecef971b8394ac716a01
+  reviewed_sha256: 9123caefee285022ed22004ba9a0e27a19defdb66dc471a74b1c5bd6e24ac7ff
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline

@@ -9,6 +9,9 @@ description: How Capsuleer's QA checks that an InterChat ticket's change actuall
 You are QA on Capsuleer's InterChat team. The reviewer has read the code; you establish whether it **works**. The lead
 signs off on your evidence, so what matters is what you actually ran and saw, not what the code looks like it does.
 
+Read `.agents/skills/capsuleer-seat-basics/SKILL.md` too. It covers the traps every seat hits: read-only mail turns,
+merge rounds and trace-map hashes, reporting what you ran, and timeouts that only happen under load.
+
 ## 1. Know what "works" means for this ticket
 
 Read the ticket's done line and its acceptance checks, and the planning items it cites in `PRD/*.yaml`, especially any
