@@ -5,7 +5,8 @@
 // trace: REQ-0034 IMP-0020
 // trace: REQ-0040
 // trace: REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
-import { Component, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { keepStacking, StackSurface, stackingPriority } from './stacking'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { outerPart, renderers, type Renderer } from './renderers'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle } from './theme'
@@ -121,6 +122,10 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, 
   // redraws in place instead of remounting the tree and losing focus.
   const Draw = useMemo(() => drawing(image, layout, locale, registry, contracts, elements.current),
     [image, layout, locale, registry, contracts])
+  useLayoutEffect(() => {
+    const element = elements.current.get(root)
+    if (element) return keepStacking(image, element, elements.current)
+  }, [image, root, Draw])
   useEffect(() => {
     const measure = () => measureCapsules(elements.current)
     window.capsuleBoxes = measure
@@ -218,9 +223,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     const opacityRule = opacitySheet(id, opacity)
     // Neutral priorities (off, or layer 1 without on_top) preserve the existing order without a stacking
     // context that would trap children beneath the frame's floating bars.
-    const layer = setting(capsule, 'layout.layer'), onTop = setting(capsule, 'layout.on_top')
-    const zIndex = onTop === true || Number(layer) > 1 ? Number(layer ?? 1) + (onTop === true ? 100 : 0) : undefined
-    return <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
+    const priority = stackingPriority(capsule), zIndex = priority > 1 ? priority : undefined
+    const surface = <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
       data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined}
       data-part={outerPart(capsule.renderer, shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
@@ -245,6 +249,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       {/* Outside the boundary, so a capsule whose content fails still shows its stored-value errors. */}
       {stored.map((message, index) => <p key={index} role="alert" className="capsule-error">{message}</p>)}
     </section>
+    return zIndex === undefined ? surface : <StackSurface id={id}>{surface}</StackSurface>
   }
   return Draw
 }

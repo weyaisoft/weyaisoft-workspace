@@ -67,7 +67,9 @@ try {
     return { page, errors }
   }
   async function inspect(page, image, width, errors, selectedPage) {
-    const problem = await page.evaluate(({ image, width, defaults, core, selectedPage, zeroOpacity }) => {
+    const problem = await page.evaluate(async ({ image, width, defaults, core, selectedPage, zeroOpacity }) => {
+      // Anchored top-layer surfaces take the browser's next scroll snapshot, just as sticky/composited content does.
+      const paintedFrame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       const setting = (capsule, id) => {
         const entry = capsule.settings?.[id]
         if (entry?.policy === 'off') return undefined
@@ -140,7 +142,8 @@ try {
           // Only this capsule's declared zero excuses its CSS transparency. Still check every ancestor, so a
           // transparent host or an undeclared transparent descendant cannot hide behind a declared zero.
           if (style.display === 'none' || style.visibility !== 'visible' ||
-              (Number(style.opacity) === 0 && !zeroOpacity.includes(current.dataset.capsuleId))) return true
+              (Number(style.opacity) === 0 && !zeroOpacity.includes(current.dataset.capsuleId) &&
+                !zeroOpacity.includes(current.dataset.stackZeroFor))) return true
           rect = current.getBoundingClientRect()
           const inset = /^inset\(([^)]*)\)$/.exec(style.clipPath)
           if (inset) {
@@ -171,8 +174,8 @@ try {
       // A transparent frame is drawn only if something inside it paints. Inspect actual text and painted
       // descendants, rather than its padded centre: content can lie elsewhere in a large, transparent box.
       const colourVisible = value => value !== 'transparent' && !/rgba\([^)]*,\s*0\s*\)$/.test(value)
-      const paintedContent = element => {
-        const exposed = (owner, rect) => {
+      const paintedContent = async element => {
+        const exposed = async (owner, rect) => {
           if (!rect.width || !rect.height || clippedAway(owner, rect)) return false
           // A declared zero on a descendant makes that descendant valid, but supplies no visible content
           // for its frameless parent. Only a zero on the parent or its ancestors excuses the whole surface.
@@ -180,9 +183,30 @@ try {
             if (Number(getComputedStyle(current).opacity) === 0) return false
           const before = scrollY
           scrollTo({ left: scrollX, top: scrollY + rect.top + rect.height / 2 - innerHeight / 2, behavior: 'instant' })
+          await paintedFrame()
           // rect was measured before scrolling; retain its document coordinates.
           const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2 - (scrollY - before))
           return !!hit && (hit === owner || owner.contains(hit))
+        }
+        const svgPaint = async (owner, style) => {
+          if (!(owner instanceof SVGGeometryElement)) return false
+          const colour = value => value.toLowerCase() === 'currentcolor' ? style.color : value
+          const fill = style.fill !== 'none' && colourVisible(colour(style.fill)) && Number(style.fillOpacity) > 0
+          const stroke = style.stroke !== 'none' && colourVisible(colour(style.stroke)) &&
+            Number(style.strokeOpacity) > 0 && parseFloat(style.strokeWidth) > 0
+          if (!fill && !stroke) return false
+          const bounds = owner.getBBox(), length = owner.getTotalLength()
+          if ((!bounds.width && !bounds.height) || !length) return false
+          const points = [new DOMPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2),
+            ...[0, length / 4, length / 2, length * 3 / 4].map(distance => owner.getPointAtLength(distance))]
+          for (const point of points) {
+            if (!(fill && owner.isPointInFill(point)) && !(stroke && owner.isPointInStroke(point))) continue
+            const matrix = owner.getScreenCTM()
+            if (!matrix) continue
+            const { x, y } = point.matrixTransform(matrix)
+            if (await exposed(owner, { left: x - 0.5, right: x + 0.5, top: y - 0.5, bottom: y + 0.5, width: 1, height: 1 })) return true
+          }
+          return false
         }
         for (const owner of [element, ...element.querySelectorAll('*')]) {
           if (['STYLE', 'SCRIPT'].includes(owner.tagName)) continue
@@ -190,15 +214,16 @@ try {
           const border = ['Top', 'Right', 'Bottom', 'Left'].some(side => parseFloat(style[`border${side}Width`]) > 0 &&
             !['none', 'hidden'].includes(style[`border${side}Style`]) && colourVisible(style[`border${side}Color`]))
           if (colourVisible(style.backgroundColor) || style.backgroundImage !== 'none' || border || style.boxShadow !== 'none' ||
-              ['IMG', 'SVG', 'CANVAS', 'VIDEO'].includes(owner.tagName.toUpperCase())) {
-            if (exposed(owner, owner.getBoundingClientRect())) return true
+              ['IMG', 'CANVAS', 'VIDEO'].includes(owner.tagName.toUpperCase())) {
+            if (await exposed(owner, owner.getBoundingClientRect())) return true
           }
+          if (owner instanceof SVGElement && await svgPaint(owner, style)) return true
           if (!colourVisible(style.color) || parseFloat(style.fontSize) === 0) continue
           for (const node of owner.childNodes) {
             if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue
             const range = document.createRange(); range.selectNodeContents(node)
-            for (const rect of range.getClientRects()) {
-              if (exposed(owner, rect)) return true
+            for (let line = 0; line < range.getClientRects().length; line++) {
+              if (await exposed(owner, range.getClientRects()[line])) return true
             }
           }
         }
@@ -215,15 +240,35 @@ try {
         for (let parent = element.parentElement; parent; parent = parent.parentElement) declaredInvisible.push(parent)
         if (setting(capsules[id], 'appearance.frameless') === true &&
             !declaredInvisible.some(parent => zeroOpacity.includes(parent.dataset.capsuleId))) {
-          if (!paintedContent(element)) return `${id}: not visible (frameless content)`
+          if (!await paintedContent(element)) return `${id}: not visible (frameless content)`
           continue
         }
         scrollTo({ left: scrollX, top: scrollY + rect.top + rect.height / 2 - innerHeight / 2, behavior: 'instant' })
+        await paintedFrame()
         const visibleRect = element.getBoundingClientRect()
         const hit = document.elementFromPoint(visibleRect.left + visibleRect.width / 2, visibleRect.top + visibleRect.height / 2)
-        if (!hit || (hit !== element && !element.contains(hit))) return `${id}: not visible at its centre`
+        if (!hit || (hit !== element && !element.contains(hit))) {
+          // A declared higher layer can legitimately cover the centre of a lower capsule. Require an exposed
+          // portion instead; an undeclared overlay or a completely covered capsule still fails.
+          const priority = capsule => Number(setting(capsule, 'layout.layer') ?? 1) + (setting(capsule, 'layout.on_top') === true ? 100 : 0)
+          let above = false
+          for (let cover = hit?.closest('[data-capsule-id]'); cover; cover = cover.parentElement?.closest('[data-capsule-id]')) {
+            const coverId = cover.getAttribute('data-capsule-id')
+            if (cover.contains(element) || !capsules[coverId]) continue
+            if (priority(capsules[coverId]) > priority(capsules[id]) || (priority(capsules[coverId]) === priority(capsules[id]) &&
+                !!(element.compareDocumentPosition(cover) & Node.DOCUMENT_POSITION_FOLLOWING))) { above = true; break }
+          }
+          const left = Math.max(0,visibleRect.left) + 1, right = Math.min(innerWidth,visibleRect.right) - 1
+          const top = Math.max(0,visibleRect.top) + 1, bottom = Math.min(innerHeight,visibleRect.bottom) - 1
+          const exposed = above && right > left && bottom > top && [[left,top],[right,top],[left,bottom],[right,bottom]].some(([x,y]) => {
+            const hit = document.elementFromPoint(x,y)
+            return hit && element.contains(hit) && !clippedAway(element,{left:x,right:x+1,top:y,bottom:y+1,width:1,height:1})
+          })
+          if (!exposed) return `${id}: not visible at its centre`
+        }
       }
       scrollTo(0, 0)
+      await paintedFrame()
       for (const element of drawn) if (!expected.has(element.getAttribute('data-capsule-id'))) return `${element.getAttribute('data-capsule-id')}: unexpected capsule`
       const nonempty = rect => rect.width > 0 && rect.height > 0
       for (const element of document.querySelectorAll('body *')) {
@@ -276,7 +321,8 @@ try {
           for (let p = e; p; p = p.parentElement) {
             const s = getComputedStyle(p)
             if (s.display === 'none' || s.visibility !== 'visible' ||
-                (Number(s.opacity) === 0 && !zeroOpacity.includes(p.dataset.capsuleId))) return false
+                (Number(s.opacity) === 0 && !zeroOpacity.includes(p.dataset.capsuleId) &&
+                  !zeroOpacity.includes(p.dataset.stackZeroFor))) return false
             r = p.getBoundingClientRect()
             const inset = /^inset\(([^)]*)\)$/.exec(s.clipPath)
             if (inset) {

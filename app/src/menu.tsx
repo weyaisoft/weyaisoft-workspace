@@ -107,6 +107,13 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
   elements: ReadonlyMap<string, HTMLElement>; close: () => void
 }) {
   const layer = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const element = layer.current
+    if (!element || typeof element.showPopover !== 'function') return
+    element.setAttribute('popover', 'manual')
+    element.showPopover()
+    return () => { if (element.matches(':popover-open')) element.hidePopover() }
+  }, [])
   const lists = useRef<(HTMLDivElement | null)[]>([])
   // The entry opened as a submenu at each level, and the entry to focus after the next draw (its first item when none).
   const [stack, setStack] = useState<number[]>([])

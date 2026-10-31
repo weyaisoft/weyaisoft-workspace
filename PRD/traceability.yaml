@@ -10861,7 +10861,8 @@ files:
     runtime load errors from capsule-local machine startup errors. Ticket 1652 documents declared zero
     opacity, composition with outer Design states and animations, and unchanged input and accessibility
     policy. Round 3 documents owner opacity for opened menus and linked submenus. Ticket 1657: document
-    frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities.'
+    frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities. Round
+    2 documents cross-context stacking, ancestor opacity composition and visible SVG paint.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11053,7 +11054,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 059c3a99ebd0d037cf4f4eac34a6233c0294a7cd7ae6c1d2eff9b006b4c71bfa
+  reviewed_sha256: 9803208438138c478e26f4bd7039c0e8626a3a6371a193be3d44e37c30fd1c6a
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -13978,7 +13979,9 @@ files:
   reason: 'Headless screen and responsiveness acceptance check. Ticket 1652 permits declared zero opacity
     in drawing and keyboard checks while retaining CSS transparency and geometry fault detection. Ticket
     1657: verify actual painted content of frameless capsules away from their centres; retain geometry,
-    clipping, transparency and declared-zero checks.'
+    clipping, transparency and declared-zero checks. Round 2 requires painted SVG geometry, waits for
+    scroll snapshots and permits exposed portions of deliberately overlapped capsules while retaining
+    overlay and transparency faults.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14140,7 +14143,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: verify actual painted content of frameless capsules away from their centres;
       retain geometry, clipping, transparency and declared-zero checks.'
-  reviewed_sha256: 93eb9fe93f883bcf50e298478d702c520e7643adbfe38e2acad9e0f4f2bd8319
+  reviewed_sha256: 98f58b9ef069317037fd07e04e78d07fd4c1a2e4a79da1d6d7dcbf247f2d090e
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -15254,7 +15257,8 @@ files:
     applies resolved capsule opacity while preserving frame and theme styles. Round 2 composes it with
     outer Design state rules through stylesheets, retaining opacity on error boundaries too. Round 3 shares
     its resolved opacity reader with opened menu views. Ticket 1657: resolved frameless surfaces and independent
-    on_top/layer priorities; layer 1 preserves existing order without trapping descendants.'
+    on_top/layer priorities; layer 1 preserves existing order without trapping descendants. Round 2 preserves
+    DOM ancestry and geometry while letting independent overlap priorities escape ancestor painting groups.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15440,7 +15444,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: resolved frameless surfaces and independent on_top/layer priorities; layer
       1 preserves existing order without trapping descendants.'
-  reviewed_sha256: 9cc7ec9348d322bdd66f6d00c95e680e5257a5a05349094ef472632319cbcaf5
+  reviewed_sha256: ff00c613bff3e50576848d211d0e7a709f979d020064c2aa9a981b7d69b8e914
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -17192,7 +17196,9 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and phone
-    settings say, docks with one child in full, and page tabs that switch the shown page.
+    settings say, docks with one child in full, and page tabs that switch the shown page. Ticket 1657
+    round 2 keeps bar close and focus-return handlers addressing the capsule through its optional stacking
+    surface.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17356,7 +17362,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 6b746bd2371b387585f0abbea94c98025e7d17f62047cdc9f2a171eea0d03984
+  reviewed_sha256: 17afb2bee03a1a4bc43a02842371a30357f1abb5e87222cad2fdcf4c2c71c127
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline
@@ -18460,7 +18466,8 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 1517 - the right-click menu's styles from the theme tokens, fixed over the frame, with
-    its Design parts left to design.parts.
+    its Design parts left to design.parts. Ticket 1657 round 2 resets native popover decoration on the
+    menu layer; only the compiled menu surfaces paint.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18578,7 +18585,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
       Help work and every other item is disabled with a reason.
-  reviewed_sha256: 43d922add98ed67d9656edde35c58fa2cd1d5c9318f5f13a5a06baa454ca6aa2
+  reviewed_sha256: da631f3d6ec6e7a6d350667907d3612bad8f0b49774bee122381a36501d2ada9
 - path: app/src/menu.test.tsx
   role: test
   mode: inline
@@ -18716,7 +18723,8 @@ files:
     Round 2 makes empty-of-items menu containers focusable for keyboard exit. Ticket 1652 round 3 applies
     each open menu owner''s resolved opacity through the shared appearance helpers, including its error
     view. Ticket 1657: opened menus and linked submenus use their own resolved frameless setting without
-    altering keyboard navigation.'
+    altering keyboard navigation. Round 2 places opened menus above independently elevated capsule surfaces
+    while retaining their keyboard and focus behaviour.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18842,7 +18850,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: opened menus and linked submenus use their own resolved frameless setting
       without altering keyboard navigation.'
-  reviewed_sha256: 4d470a7c46f6ae7400be7deb54f7a938c5b7904a15b39ca2a2951a35aae792a0
+  reviewed_sha256: a9b39f296649da8b155cba20f554986bc41f3f4acb2ed0b1af19ce8720c11f0b
 - path: app/src/opacity.test.tsx
   role: test
   mode: inline
@@ -19736,6 +19744,153 @@ files:
     review_note: Ticket 1051 round 2 - match the emitter's package types and default traversal while retaining
       legacy compatibility.
   reviewed_sha256: 4e302bf64f710ce4d9913a9f9a0bd178633cc5b9736516bea42d73258dee91c9
+- path: app/src/stacking.tsx
+  role: implementation
+  mode: inline
+  reason: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting groups,
+    with layout anchors, inherited opacity, native event ancestry and focus return.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  reviewed_sha256: d066b44505fd6f67fbe30a00d3ece0ee4e0aa9aad1f8fb1a7f795111de56f916
 - path: app/src/store.test.ts
   role: test
   mode: inline
@@ -20395,7 +20550,8 @@ files:
   reason: 'Ticket 581 - Mark the focused capsule with a visible outline. Ticket 1652 round 2 keeps pulse
     animation opacity scaled by the capsule factor and resets that factor on inner Design parts. Ticket
     1657: frameless removes only the outer decorations, retaining focus outlines, and float wrappers leave
-    stacking to individual capsules.'
+    stacking to individual capsules. Round 2 uses boxless wrappers until elevation is needed and retains
+    phone sizing through those wrappers.'
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -20539,7 +20695,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: frameless removes only the outer decorations, retaining focus outlines,
       and float wrappers leave stacking to individual capsules.'
-  reviewed_sha256: 3c9bbdd52b2d2b01661369d0461bfc46b904ff0b212e311a0d68b25d0bd404c6
+  reviewed_sha256: 67547f835cd4ec1ee8bc502f4e8dfc7b24cdf26e090a9aa6e02bc41d1b9237dd
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
@@ -20843,6 +20999,204 @@ files:
     review_note: 'Ticket 1657: share resolved frameless outer styles between placed capsules and opened
       menus, preserving all Design validation and opacity composition.'
   reviewed_sha256: 243dc9aed034a4ad6d34d421b7930b829840c136ee9b593e78b76e6c1fab89e9
+- path: app/stacking-browser.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested and
+    zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop and
+    phone widths.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  reviewed_sha256: e0065e51e3507f73f6195e48357fa773fe0887450a0f30e89de7161d737866c9
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline
@@ -105245,7 +105599,8 @@ files:
   role: test
   mode: inline
   reason: 'Ticket 1657: a transparent child supplies no painted content for a frameless parent; a declared
-    zero on the parent remains permitted by ticket 1652.'
+    zero on the parent remains permitted by ticket 1652. Round 2 adds transparent and visible SVG fill/stroke
+    controls at both widths and declared-zero elevation with a CSS-only transparency refusal.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -105391,4 +105746,4 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
       zero opacity, preserving the parent''s own declared-zero exception.'
-  reviewed_sha256: 9a916cf2dc520d2f188ee2d6262b6d4e0cea1e3d9febb36df3654d478b7e4e1d
+  reviewed_sha256: 87f086db60b1032987971b79ef9f2c383d789822766cceecb6f9ab5761db3e21

@@ -6,6 +6,7 @@
 :root { font-family: system-ui, sans-serif; }
 * { box-sizing: border-box; }
 body { margin: 0; }
+[data-stack-anchor], [data-stack-surface] { display: contents; }
 /* The theme: the app root carries color-scheme and one --theme-<token> custom property per token of the image's theme
    (src/theme.ts). These rules draw every capsule from those tokens; a capsule's design.parts restyle its own parts. */
 [data-capsule-id] { min-width: 0; max-width: 100%; padding: var(--theme-pad); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface_2); color: var(--theme-text); overflow-wrap: anywhere; }
@@ -67,7 +68,9 @@ body { margin: 0; }
 [data-edge="top"][data-form="full"] > .capsule-heading, [data-edge="bottom"][data-form="full"] > .capsule-heading { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 699px) {
   [data-edge="top"][data-form="full"], [data-edge="bottom"][data-form="full"] { flex-wrap: wrap; align-content: center; row-gap: 4px; }
-  [data-edge="top"] > .host-body > [data-capsule-id], [data-edge="bottom"] > .host-body > [data-capsule-id] { padding: 2px 8px; }
+  [data-edge="top"] > .host-body > [data-capsule-id], [data-edge="bottom"] > .host-body > [data-capsule-id],
+  [data-edge="top"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id],
+  [data-edge="bottom"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] { padding: 2px 8px; }
 }
 [data-form="rail"] { overflow: hidden; padding: 4px; }
 [data-form="rail"] .capsule-heading { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

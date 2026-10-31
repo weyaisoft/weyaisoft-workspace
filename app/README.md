@@ -59,6 +59,10 @@ Where existing placement overlaps capsules, such as a floating bar over a page, 
 ordinary capsules; within either group, a higher `layout.layer` (1–99) draws above a lower one. Equal priorities retain
 the frame's existing order. These settings do not move capsules or add free floating placement. A frameless capsule
 keeps its box-map entry; the screen check requires visibly drawn content unless zero opacity was explicitly declared.
+Overlapping priorities also work through an ancestor's opacity or Design painting group. The engine uses a top-layer
+surface with a layout anchor where needed, carrying ancestor opacity once while keeping the capsule's own opacity,
+DOM ancestry and keyboard routing. Menus and Help remain above these surfaces. SVG icons count as visible content
+only when their geometry has visible fill or stroke paint.
 
 ### Start against a local store
 
