@@ -1115,9 +1115,8 @@ catalogued `event`, integer `priority` and an optional `guard` port reference.
 An event takes at most one transition: the highest-priority eligible transition
 from the current state. Its exit actions run before the state changes, then its
 target's entry actions run. The same event is not re-checked from the new state.
-Initial entry runs when
-the machine starts. A guard selects only on a known true value; an omitted guard
-makes a transition unconditional for its event.
+Initial entry runs when the machine starts. A guard selects only on a known true
+value; an omitted guard makes a transition unconditional for its event.
 
 Guards read boolean output ports from children in the machine's `nodes` host.
 Actions run those children's catalogued ops. `set` and `effect` steps can be
@@ -1140,7 +1139,7 @@ and takes at most one transition per event. Runtime dispatch and action invocati
 consume the run's step budget. Guard evaluation,
 called components, time, memory and emitted causal chains share the run budgets;
 the runtime enforces these counters and fails an exhausted limit with its coded
-run error. This schema change does not execute machines.
+run error.
 
 For example, `casmachines.popout` in [state-machines.json](examples/valid/state-machines.json)
 starts `docked`. `gesture.long_press` moves it to `floating`, where ordered entry
