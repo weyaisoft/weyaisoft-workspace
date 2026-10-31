@@ -12339,6 +12339,199 @@ files:
     review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
       JSON has no comments.
   reviewed_sha256: 10adcf2eba1a4286bf8e130eaa97e3402bb7e0bfb388b07f192a3fd74a981a2d
+- path: app/runtime-browser.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1519 browser acceptance tests: the app loads the runtime module, and casmachines.bar
+    decides when CAS''s bottom bar is open.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1519 - the bar's open state is kept by a machine reacting to gesture.press.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1519 - the CAS bar machine works at runtime in the app, by pointer and keyboard.
+  reviewed_sha256: 6f55daa9b940c869174c9d4118cf4be0cc12f7f2ea261177c9e0cd6889737f37
+- path: app/runtime.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1519 unit acceptance tests for the app's runtime wrapper against the built runtime module.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1519 - the runtime wrapper starts and dispatches casmachines.bar.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1519 - a machine's state survives between events within one session.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1519 - the CAS bar machine starts, toggles and refuses bad calls through the wrapper.
+  reviewed_sha256: c60a7d67aecc7e1b890ae7b7dd2a5877b0330e33cfebf4bd41d84dea4a81cb46
 - path: app/screen-check.mjs
   role: test
   mode: inline
