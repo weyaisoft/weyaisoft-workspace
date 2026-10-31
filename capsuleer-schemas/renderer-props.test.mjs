@@ -9,6 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 // Importing validate.mjs also audits every top-level schema, the two renderer contract files included, against its subset.
 import { BASE, VALID, ROOT, canonical, newWorld, load, add, meaning } from './validate.mjs'
+import { assertIntendedBranches } from './oneof-cases.mjs'
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
 const jsonIn = dir => readdirSync(dir).filter(f => f.endsWith('.json')).sort()
@@ -76,6 +77,8 @@ function check(s, v, path, base, errs) {
   if (s.not) { const e = []; check(s.not, v, path, base, e); if (!e.length) errs.push(`${path}: must not match`) }
 }
 const format = schemas.get('urn:capsuleer:renderer-props:1')
+// Ticket 1606: a oneOf miss names the branch capc names (oneof-cases.mjs).
+const oneOfCases = assertIntendedBranches(check, 'renderer props checker')
 
 // A value against a value type, by validate.mjs's own value checker. It runs that checker on a capsule's setting
 // values, so a probe world gets one setting with the value type and one capsule holding the value, and only that
@@ -161,9 +164,23 @@ for (const name of refusedProps) {
 }
 // A refused contract's fix (JSON Pointer changes) makes it valid, so it fails only for its stated flaw.
 const refusedContracts = jsonIn(join(EXAMPLES, 'invalid-contracts'))
+// Ticket 1606: the reason each refused contract's oneOf miss names, which capc names too (crates/capsule-compiler/tests/
+// renderer_props.rs). required: false picks the optional input's branch, so optional-without-default's reason is its
+// missing default, not the required branch's "must be true". The other misses keep their reason: required-with-default's
+// discriminator picks the branch with the fewest errors anyway, and the rest have no unique discriminator.
+const ONE_OF_REASONS = {
+  'optional-without-default.json': ['.props.key: missing "default"', '.props.key.required: must be true'],
+  'no-props-unstated.json': [': missing "no_props"'],
+  'required-with-default.json': ['.props.key: unknown field "default"'],
+  'unknown-value-type.json': ['.props.key.value_type.kind: must be "date"'],
+}
 for (const name of refusedContracts) {
   const spec = read(join(EXAMPLES, 'invalid-contracts', name)), errs = checkContracts(spec.contract, '#/$defs/Contract', name)
   assert(errs.some(e => e.includes(spec.expect)), `${name} is refused with "${spec.expect}"; got ${JSON.stringify(errs)}`)
+  const [reason, not] = ONE_OF_REASONS[name] ?? []
+  if (errs.some(e => e.includes(' of oneOf'))) assert(reason, `${name}: its oneOf miss's reason is listed in ONE_OF_REASONS`)
+  if (reason) assert(errs.some(e => e.includes(name + reason)), `${name} names "${reason}"; got ${JSON.stringify(errs)}`)
+  if (not) assert(!errs.some(e => e.includes(name + not)), `${name} doesn't name "${not}"; got ${JSON.stringify(errs)}`)
   const fixed = structuredClone(spec.contract)
   for (const change of spec.fix) {
     const keys = change.path.split('/').slice(1).map(p => p.replaceAll('~1', '/').replaceAll('~0', '~'))
@@ -173,4 +190,4 @@ for (const name of refusedContracts) {
   assert.deepEqual(checkContracts(fixed, '#/$defs/Contract', name), [], `${name} passes once fixed`)
 }
 const unused = Object.keys(contracts).filter(r => !used.has(r)).sort()
-console.log(`PASS renderer contracts: ${Object.keys(contracts).length} renderers, ${world.capsules.size} example capsules (no example uses ${unused.join(', ')}), ${validProps.length} valid and ${refusedProps.length} refused props, ${refusedContracts.length} refused contracts`)
+console.log(`PASS renderer contracts: ${Object.keys(contracts).length} renderers, ${world.capsules.size} example capsules (no example uses ${unused.join(', ')}), ${validProps.length} valid and ${refusedProps.length} refused props, ${refusedContracts.length} refused contracts, ${oneOfCases} oneOf branch cases`)
