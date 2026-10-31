@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012
 import { object, setting, type AppImage } from './image'
-import { type MachineRun, type Runtime, type RuntimeInputs } from './runtime'
+import { type MachineRun, type Runtime, type RuntimeInputs, type RuntimeSnapshot } from './runtime'
 
 export type MachineKind = 'show' | 'pop_out'
 export type CapsuleStates = Record<string, Partial<Record<MachineKind, string>>>
@@ -8,6 +8,8 @@ export const isShown = (state?: string) => state === 'visible'
 export const isFloating = (state?: string) => state === 'floating'
 export const floatingLabel = 'Floating'
 const contracts = { show: ['hidden', 'visible'], pop_out: ['docked', 'floating'] }
+export const machineStatesFor = (setting: string) => setting === 'behaviour.show_machine' ? contracts.show :
+  setting === 'behaviour.pop_out_machine' ? contracts.pop_out : undefined
 
 export function machineBindings(image: AppImage) {
   const show: Record<string, string> = {}, popOut: Record<string, string> = {}
@@ -23,7 +25,8 @@ export function machineBindings(image: AppImage) {
 
 export interface CapsuleMachines {
   bindings: ReturnType<typeof machineBindings>
-  errors: Record<string, string>
+  errors: CapsuleStates
+  draw(id: string): boolean
   state(id: string, kind: MachineKind): string | undefined
   states(): CapsuleStates
   press(id: string, kind: MachineKind): void
@@ -32,10 +35,12 @@ export interface CapsuleMachines {
 }
 
 // One app session, with the capsule id selecting each machine instance. Only these two contracts interpret states.
-export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?: string): CapsuleMachines {
-  const bindings = machineBindings(image), errors: Record<string, string> = {}
-  const session = runtime.open(image, locale)
+export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?: string, compiled = image): CapsuleMachines {
+  const bindings = machineBindings(image), errors: CapsuleStates = {}
+  const session = runtime.open(compiled, locale)
   const active = new Map<string, Partial<Record<MachineKind, string>>>()
+  const started = new Set<string>()
+  let snapshot: RuntimeSnapshot | undefined
   const machines = (image as unknown as { machines?: Record<string, { states: unknown; nodes: { capsule: string }[] }> }).machines
   const checked = (run: MachineRun, kind: MachineKind) => {
     if (run.failure != null) throw Error(`The capsule machine failed: ${JSON.stringify(run.failure)}`)
@@ -56,8 +61,14 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     }
     return inputs
   }
-  for (const kind of ['show', 'pop_out'] as const) {
-    for (const [id, machine] of Object.entries(kind === 'show' ? bindings.show : bindings.popOut)) {
+  function draw(id: string) {
+    if (started.has(id) || !(Object.hasOwn(bindings.show, id) || Object.hasOwn(bindings.popOut, id))) return false
+    started.add(id)
+    snapshot = undefined
+    for (const kind of ['show', 'pop_out'] as const) {
+      const map = kind === 'show' ? bindings.show : bindings.popOut
+      if (!Object.hasOwn(map, id)) continue
+      const machine = map[id]
       try {
         const definition = machines?.[machine]
         if (typeof machine !== 'string' || !definition || !object(definition.states) ||
@@ -66,21 +77,25 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
           throw Error(`The ${kind} machine must have exactly ${contracts[kind].join('/')} states.`)
         checked(session.start(machine, inputsFor(machine, id), id), kind)
         active.set(id, { ...active.get(id), [kind]: machine })
-      } catch (cause) { errors[id] = (cause as Error).message }
+      } catch (cause) { (errors[id] ??= {})[kind] = (cause as Error).message }
     }
+    return true
   }
   const state = (id: string, kind: MachineKind) => {
     const machine = active.get(id)?.[kind]
-    return machine === undefined ? undefined : session.state(machine, id)
+    if (machine === undefined) return undefined
+    snapshot ??= session.snapshot()
+    return snapshot[machine]?.instances?.[id]?.state
   }
   function event(id: string, kind: MachineKind, event: string) {
     const machine = active.get(id)?.[kind]
-    if (errors[id]) throw Error(errors[id])
+    if (errors[id]?.[kind]) throw Error(errors[id][kind])
     if (machine === undefined) throw Error(`No ${kind} machine is bound to ${id}.`)
     // Refusals and failed runs preserve runtime state and leave the working capsule on screen.
+    snapshot = undefined
     checked(session.event(machine, event, inputsFor(machine, id), id), kind)
   }
-  return { bindings, errors, state,
+  return { bindings, errors, draw, state,
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),
     press: (id, kind) => event(id, kind, 'gesture.press'),

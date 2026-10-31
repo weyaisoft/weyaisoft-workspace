@@ -3,7 +3,8 @@
 // trace: REQ-0029 IMP-0015
 // trace: REQ-0034 IMP-0020
 // trace: REQ-0040
-import { Component, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+// trace: REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
+import { Component, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { outerPart, renderers, type Renderer } from './renderers'
 import { designSheet, themeStyle } from './theme'
@@ -15,6 +16,7 @@ import { FoldContext, foldable, useFolds } from './fold'
 import { MenuLayer, useMenu } from './menu'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { floatingLabel } from './capsule-machines'
+import { loadStore, storeAddress, withStoredValues, type StoredValueError } from './store'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -85,13 +87,27 @@ function scene(image: AppImage): Scene {
 interface ImageViewProps {
   image: AppImage; locale?: string; appId?: string; pageId?: string
   barRuntime?: BarRuntime
+  // Stored values the store sent that don't fit their setting, each shown on its capsule (ticket 1596).
+  storedErrors?: StoredValueError[]
   registry?: Record<string, Renderer>; contracts?: Record<string, Contract>
 }
-export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
+const noErrors: StoredValueError[] = []
+export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, storedErrors: given = noErrors, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
   const layout = useMemo(() => scene(image), [image])
   const elements = useRef(new Map<string, HTMLElement>())
   const roots = Object.entries(image.capsules).filter(([, c]) => c.renderer === 'app' && !c.home).map(([id]) => id).sort()
   const root = appId ?? roots[0]
+  // A stored-value error shows on its capsule while that capsule is drawn. Every capsule the frame doesn't draw now
+  // (not shown, on another page, in a folded or closed parent or a form without a body) is unmounted, so its error
+  // shows on the app root instead, naming the capsule; no error is lost.
+  const [drawn, setDrawn] = useState<ReadonlyMap<string, number>>(new Map())
+  const mark = useCallback((id: string, change: number) => setDrawn(previous => {
+    const next = new Map(previous), count = (next.get(id) ?? 0) + change
+    if (count > 0) next.set(id, count); else next.delete(id)
+    return next
+  }), [])
+  const stored = useMemo(() => ({ errors: given, root, mark, undrawn: given.filter(error => error.capsule !== root && !drawn.has(error.capsule)) }),
+    [given, root, mark, drawn])
   const pages = useMemo(() => [...layout.children.get(root)?.values() ?? []].flat()
     .filter(id => image.capsules[id].renderer === 'page'), [image, layout, root])
   const frame = useFrameState(root, pages, pageId, barRuntime)
@@ -113,20 +129,27 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, 
   const menu = useMenu(image, root, elements.current)
   if (!root || !roots.includes(root)) return <p role="alert">The image has no matching app capsule.</p>
   if (theme.error) return <p role="alert">{theme.error}</p>
-  if (setting(image.capsules[root], 'placement.shown') === false) return null
+  if (setting(image.capsules[root], 'placement.shown') === false)
+    return given.length ? <>{given.map((error, index) => <p key={index} role="alert">{`${error.capsule}: ${error.message}`}</p>)}</> : null
   // The Help panel and the right-click menu are the app root's siblings, outside every capsule, so the keymap leaves
   // their keys to them.
-  return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><Draw id={root} ancestors={[]} style={theme.style} />
+  return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><StoredContext.Provider value={stored}>
+    <Draw id={root} ancestors={[]} style={theme.style} />
     {menu.open && <MenuLayer key={menu.open.serial} image={image} locale={locale} open={menu.open} style={theme.style}
       elements={elements.current} close={menu.close} />}
     {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}
-  </FoldContext.Provider></FrameContext.Provider>
+  </StoredContext.Provider></FoldContext.Provider></FrameContext.Provider>
 }
+
+// The stored-value errors and which capsules are drawn. A context, so errors moving to the root as capsules mount and
+// unmount redraw in place rather than rebuilding the drawing components.
+const StoredContext = createContext<{ errors: StoredValueError[]; root?: string; mark: (id: string, change: number) => void; undrawn: StoredValueError[] }>(
+  { errors: [], mark: () => {}, undrawn: [] })
 
 function drawing(image: AppImage, layout: Scene, locale: string, registry: Record<string, Renderer>,
   contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
   function Content({ id, ancestors, form, problem }: { id: string; ancestors: string[]; form: Form; problem?: string }) {
-    const frame = useFrame(), folds = useContext(FoldContext)
+    const frame = useFrame(), folds = useContext(FoldContext), stored = useContext(StoredContext)
     const capsule = image.capsules[id]
     if (ancestors.includes(id)) throw Error('Placement contains a cycle.')
     if (layout.errors.has(id)) throw Error(layout.errors.get(id))
@@ -147,7 +170,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       if (entries.some(child => child.id === id || ancestors.includes(child.id))) throw Error('Placement contains a cycle.')
       const draw = (child: string, childForm: Form) => image.capsules[child].renderer === 'bar'
         ? <BarSlot key={child} image={image} id={child} form={childForm}
-          showError={!!frame.machines?.errorFor(child)}
+          showError={!!frame.machines?.errorFor(child) || stored.errors.some(error => error.capsule === child)}
           label={image.text[locale]?.[image.capsules[child].text?.title_key]?.text}>
           <Draw id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} /></BarSlot>
         : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} />
@@ -164,22 +187,27 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>
   }
   function Draw({ id, ancestors, parent, form = 'full', style }: { id: string; ancestors: string[]; parent?: string; form?: Form; style?: CSSProperties }) {
-    const frame = useFrame()
+    const frame = useFrame(), context = useContext(StoredContext), { mark } = context
     const capsule = image.capsules[id]
     const [failed, setFailed] = useState(false)
+    useEffect(() => { frame.machines?.draw?.(id) }, [id, frame.machines?.draw])
     const runtimeError = frame.machines?.errorFor(id) ?? (id === frame.root && !frame.machines?.hasBindings ? frame.machines?.error : undefined)
     const popOut = usePopOutGestures(id, capsule, frame.machines)
     const floating = frame.machines?.floating(id)
+    useEffect(() => { mark(id, 1); return () => mark(id, -1) }, [id, mark])
+    const stored = [...context.errors.filter(error => error.capsule === id).map(error => error.message),
+      ...(id === context.root ? context.undrawn.map(error => `${error.capsule}: ${error.message}`) : [])]
+    const alerted = failed || !!runtimeError || stored.length > 0
     // A capsule showing its error draws in full, whatever its form, so no small form clips or hides the alert: a bar
     // closed to a rail, strip or nothing takes its full size so the alert can be read.
-    const frameForm: Form = (failed || runtimeError) && (form === 'rail' || form === 'strip' || form === 'hidden') ? 'full' : form
+    const frameForm: Form = alerted && (form === 'rail' || form === 'strip' || form === 'hidden') ? 'full' : form
     let extra: HTMLAttributes<HTMLElement> = {}, shape: Form = form, problem: string | undefined
     try { extra = frameProps(image, id, frameForm, parent, frame) } catch { /* Content reports the bad setting in place. */ }
-    if ((failed || runtimeError) && extra.style?.height !== undefined) extra = { ...extra, style: { ...extra.style, height: undefined } }
+    if (alerted && extra.style?.height !== undefined) extra = { ...extra, style: { ...extra.style, height: undefined } }
     // A bad placement.display draws the capsule in full, with the error inside its own boundary.
     try { shape = drawnForm(capsule, form) } catch (error) { problem = (error as Error).message }
-    if (failed || runtimeError) shape = 'full'
     const title = image.text[locale]?.[capsule.text?.title_key]?.text
+    if (alerted) shape = 'full'
     return <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
       data-part={outerPart(capsule.renderer, shape)} data-part-of={id} style={style} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
@@ -198,6 +226,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         {floating && <span data-pop-out-marker="" className="pop-out-marker" aria-hidden="true">↗ {floatingLabel}</span>}
         {capsule.renderer === 'bar' && <BarGrip id={id} capsule={capsule} />}
       </CapsuleBoundary>
+      {/* Outside the boundary, so a capsule whose content fails still shows its stored-value errors. */}
+      {stored.map((message, index) => <p key={index} role="alert" className="capsule-error">{message}</p>)}
     </section>
   }
   return Draw
@@ -206,7 +236,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
 // A held pointer is one long press, without the click on release also becoming a press. Child capsules and native
 // controls own their gestures. Keymaps run first (keys.ts, capture phase); consumed events never reach a machine.
 function usePopOutGestures(id: string, capsule: Parameters<typeof setting>[0], machines?: BarRuntime): HTMLAttributes<HTMLElement> {
-  const hold = useRef<{ timer: ReturnType<typeof setTimeout>; detach: () => void; pointer: number; x: number; y: number }>()
+  const hold = useRef<{ timer: ReturnType<typeof setTimeout>; detach: () => void; pointer: number }>()
   const suppressClick = useRef(false)
   const cancel = () => {
     if (hold.current) { clearTimeout(hold.current.timer); hold.current.detach() }
@@ -216,7 +246,7 @@ function usePopOutGestures(id: string, capsule: Parameters<typeof setting>[0], m
     window.addEventListener('blur', cancel)
     return () => { cancel(); window.removeEventListener('blur', cancel) }
   }, [id, capsule, machines?.ready])
-  if (!machines?.hasPopOut(id) || machines.errorFor(id)) return {}
+  if (!machines?.hasPopOut(id) || machines.errorFor(id, 'pop_out')) return {}
   const owns = (event: { target: EventTarget; currentTarget: HTMLElement }) => event.target instanceof Element &&
     event.target.closest('[data-capsule-id]') === event.currentTarget &&
     !event.target.closest('button, input, select, textarea, a[href], [contenteditable], [data-bar-grip]')
@@ -230,7 +260,7 @@ function usePopOutGestures(id: string, capsule: Parameters<typeof setting>[0], m
       // A keymap's long-press dispatch takes precedence over this generic mechanic, just as its click does.
       const consumed = () => { cancel(); element.removeEventListener('capsule-dispatch', consumed) }
       element.addEventListener('capsule-dispatch', consumed, { once: true })
-      hold.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY,
+      hold.current = { pointer: event.pointerId,
         detach: () => element.removeEventListener('capsule-dispatch', consumed), timer: setTimeout(() => {
         cancel()
         if (!element.isConnected) return
@@ -239,7 +269,8 @@ function usePopOutGestures(id: string, capsule: Parameters<typeof setting>[0], m
       }, ms) }
     },
     onPointerMove(event) {
-      if (hold.current && (event.pointerId !== hold.current.pointer || event.clientX !== hold.current.x || event.clientY !== hold.current.y)) cancel()
+      // As in keys.ts, jitter stays a hold; leaving the capsule or the browser's pan cancellation ends it.
+      if (hold.current && (event.pointerId !== hold.current.pointer || !owns(event))) cancel()
     },
     onPointerUp: cancel, onPointerCancel: cancel, onPointerLeave: cancel, onLostPointerCapture: cancel,
     onClick(event) {
@@ -258,13 +289,23 @@ function usePopOutGestures(id: string, capsule: Parameters<typeof setting>[0], m
 const defaultImage = new URL('../cas-image.json', import.meta.url).href
 export function App() {
   const query = useMemo(() => new URLSearchParams(window.location.search), [])
-  const [loaded, setLoaded] = useState<{ image?: AppImage; error?: string }>({})
+  // compiled is the image as the store emitted it, which the runtime opens; image has the stored values in its layers.
+  const [loaded, setLoaded] = useState<{ image?: AppImage; compiled?: AppImage; errors?: StoredValueError[]; error?: string }>({})
   const locale = query.get('locale') ?? 'en-GB'
-  const barRuntime = useBarRuntime(loaded.image, locale)
+  const barRuntime = useBarRuntime(loaded.image, locale, loaded.compiled)
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
       try {
+        // With ?store=, the image and its stored values come from the store (ticket 1596); a refused address or a
+        // failed read shows its error in place of the frame, and the static image is never drawn instead.
+        const address = storeAddress(query)
+        if (address) {
+          const { image, values } = await loadStore(address, (input, init) => fetch(input, { ...init, signal: controller.signal }))
+          const applied = withStoredValues(image, values, address.profile)
+          if (!controller.signal.aborted) setLoaded({ image: applied.image, compiled: image, errors: applied.errors })
+          return
+        }
         const response = await fetch(query.get('image') ?? defaultImage, { signal: controller.signal })
         if (!response.ok) throw Error(`Cannot load app image: HTTP ${response.status}.`)
         const image = await readImage(await response.json())
@@ -277,6 +318,6 @@ export function App() {
   if (loaded.error) return <p role="alert">{loaded.error}</p>
   // Install the session before exposing interactive controls. A failed load still draws the frame and its error.
   if (!barRuntime.ready) return null
-  return loaded.image ? <ImageView image={loaded.image} locale={locale} barRuntime={barRuntime}
+  return loaded.image ? <ImageView image={loaded.image} locale={locale} barRuntime={barRuntime} storedErrors={loaded.errors}
     appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} /> : null
 }

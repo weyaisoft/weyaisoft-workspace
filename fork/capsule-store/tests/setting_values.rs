@@ -70,6 +70,10 @@ fn stored(store: &MemoryStore, capsule: Option<&str>, person: Option<&str>) -> V
         body
     }).collect())
 }
+/// A person's own personal values, out of what their read returns (which also holds every non-personal value).
+fn personal(store: &MemoryStore, person: &str) -> Vec<Value> {
+    stored(store, None, Some(person)).into_iter().filter(|v| v["scope"] == "personal").collect()
+}
 /// The ways a restarted module rebuilds its session: from the rows (no checkpoint at this revision yet), from the
 /// persisted checkpoint, and from the rows again when that checkpoint belongs to another build. A copied store
 /// starts with an empty memory cache, as a restart does.
@@ -87,18 +91,20 @@ fn restarts(store: &mut MemoryStore) -> Vec<(&'static str, MemoryStore)> {
 #[test]
 fn personal_shared_locale_and_override_values_are_saved_and_read_back() {
     let mut store = loaded();
-    assert_eq!(stored(&store, None, Some("owner")), vec![owner()], "a value loaded with the world is a stored row");
+    assert_eq!(personal(&store, "owner"), vec![owner()], "a value loaded with the world is a stored row");
     apply(&mut store, change(0, vec![set(shared(), None), set(ann(1), None), set(locale(), None),
         set(opacity_off(), Some(3)), set(system_limit(), Some(1))], vec![])).unwrap();
     assert_eq!(store.metadata.revision, 1);
-    assert_eq!(stored(&store, Some("rooms.main"), None), sorted(vec![shared(), ann(1), locale(), owner()]));
-    assert_eq!(stored(&store, None, Some("ann")), vec![ann(1)]);
-    assert_eq!(stored(&store, Some("rooms.main"), Some("ann")), vec![ann(1)]);
+    // Ticket 1596: a read with no person holds no personal values; a person's read adds only their own.
+    assert_eq!(stored(&store, Some("rooms.main"), None), sorted(vec![shared(), locale()]));
+    assert_eq!(personal(&store, "ann"), vec![ann(1)]);
+    assert_eq!(stored(&store, Some("rooms.main"), Some("ann")), sorted(vec![shared(), ann(1), locale()]));
     assert_eq!(stored(&store, Some("header"), None), vec![opacity_off()], "the replaced override keeps one row");
     assert_eq!(stored(&store, Some("*"), None), vec![system_limit()], "the replaced system value keeps one row");
     let all = stored(&store, None, None);
-    assert_eq!(all.len(), 7, "four loaded values, two replaced, and three new: {all:?}");
+    assert_eq!(all.len(), 5, "three loaded non-personal values (two replaced) and two new ones: {all:?}");
     assert!(all.contains(&baseline("examples/valid/secret-setting-value.json")), "a secret value keeps its flag");
+    assert!(all.iter().all(|v| v["scope"] != "personal"), "{all:?}");
 }
 
 /// Done 2: values, a reset, a put and its text commit in one transaction. A write failure at any point leaves every
@@ -125,8 +131,8 @@ fn values_resets_puts_and_text_commit_together_or_not_at_all() {
     assert_eq!(store.metadata.revision, 1);
     assert!(store.capsules.contains_key("spec.stored"));
     assert_eq!(store.text[&text_id("en-GB", "spec.stored.title")].value, "Stored together");
-    assert_eq!(stored(&store, None, Some("ann")), vec![ann(1)]);
-    assert_eq!(stored(&store, None, Some("owner")), Vec::<Value>::new());
+    assert_eq!(personal(&store, "ann"), vec![ann(1)]);
+    assert_eq!(personal(&store, "owner"), Vec::<Value>::new());
     assert_eq!(stored(&store, Some("header"), None), vec![opacity_off()]);
 }
 
@@ -139,8 +145,8 @@ fn a_reset_removes_one_value_and_no_restart_brings_it_back() {
     apply(&mut store, change(0, vec![set(shared(), None), set(ann(1), None)], vec![])).unwrap();
     apply(&mut store, change(1, vec![], vec![reset(&ann(1), 1), reset(&owner(), 1)])).unwrap();
     assert_eq!(store.metadata.revision, 2);
-    assert_eq!(stored(&store, None, Some("ann")), Vec::<Value>::new());
-    assert_eq!(stored(&store, None, Some("owner")), Vec::<Value>::new());
+    assert_eq!(personal(&store, "ann"), Vec::<Value>::new());
+    assert_eq!(personal(&store, "owner"), Vec::<Value>::new());
     assert_eq!(stored(&store, Some("rooms.main"), None), vec![shared()]);
     for (how, mut restarted) in restarts(&mut store) {
         assert_eq!(stored(&restarted, Some("rooms.main"), None), vec![shared()], "{how}");
@@ -175,11 +181,11 @@ fn stale_replacements_and_resets_are_refused_with_nothing_written() {
             let error = apply(&mut store, refused.clone()).unwrap_err();
             assert!(error.contains(code), "{how}: expected {code}: {error}");
             assert!(store == before, "{how}: a refused change set writes nothing ({code})");
-            assert_eq!(stored(&store, None, None), stored(&before, None, None), "{how}");
+            assert_eq!(stored(&store, None, Some("ann")), stored(&before, None, Some("ann")), "{how}");
         }
         apply(&mut store, change(1, vec![set(ann(2), Some(1))], vec![])).unwrap_or_else(|error| panic!("{how}: {error}"));
         assert_eq!(store.metadata.revision, 2);
-        assert_eq!(stored(&store, None, Some("ann")), vec![ann(2)], "{how}");
+        assert_eq!(personal(&store, "ann"), vec![ann(2)], "{how}");
     }
 }
 
@@ -216,13 +222,13 @@ fn check_only_writes_no_values() {
     let before = store.clone();
     apply_change_set(&mut store, "dry", &dry(values.clone()), &mut NoMeter).unwrap();
     assert!(store == before);
-    assert_eq!(stored(&store, None, None), stored(&before, None, None));
+    for person in ["ann", "owner"] { assert_eq!(stored(&store, None, Some(person)), stored(&before, None, Some(person))); }
     apply(&mut store, values).unwrap();
     let before = store.clone();
     apply_change_set(&mut store, "dry", &dry(change(1, vec![set(ann(2), Some(1))], vec![reset(&shared(), 1)])), &mut NoMeter).unwrap();
     assert!(store == before);
     assert_eq!(store.metadata.revision, 1);
-    assert_eq!(stored(&store, None, Some("ann")), vec![ann(1)]);
+    assert_eq!(personal(&store, "ann"), vec![ann(1)]);
 }
 
 /// Edge: JSON Schema integers include 1.0. Whatever the compiler decides for a value revision spelled 1.0, a refusal
@@ -237,9 +243,9 @@ fn a_value_revision_spelled_as_a_float_is_stored_as_its_integer() {
         Err(_) => assert!(store == before),
         Ok(_) => {
             let rows = setting_values(&store, None, Some("ann"));
-            assert_eq!(rows.iter().map(|row| row.revision).collect::<Vec<_>>(), vec![1]);
+            assert_eq!(rows.iter().filter(|row| row.scope == "personal").map(|row| row.revision).collect::<Vec<_>>(), vec![1]);
             apply(&mut store, change(1, vec![set(ann(2), Some(1))], vec![])).unwrap();
-            assert_eq!(stored(&store, None, Some("ann")), vec![ann(2)]);
+            assert_eq!(personal(&store, "ann"), vec![ann(2)]);
         }
     }
 }
@@ -263,7 +269,7 @@ fn a_generated_value_source_name_collision_writes_nothing() {
     assert_eq!(store.cache.revision(), Some(0), "the refusal keeps the warm session");
     apply_change_set(&mut store, "collision", &change(0, vec![set(system_limit(), Some(1))], vec![]).to_string(), &mut NoMeter).unwrap();
     apply_change_set(&mut store, "distinct", &change(1, vec![set(shared(), None)], vec![]).to_string(), &mut NoMeter).unwrap();
-    assert_eq!(stored(&store, Some("rooms.main"), None), sorted(vec![shared(), owner()]));
+    assert_eq!(stored(&store, Some("rooms.main"), Some("owner")), sorted(vec![shared(), owner()]));
     assert_eq!(store.metadata.revision, 2);
 }
 
@@ -283,4 +289,26 @@ fn two_loaded_values_at_one_address_refuse_the_load() {
     let error = load_world_batch(&mut store, &json!({"sequence":1,"total":2,"documents":[duplicate]}).to_string(), true).unwrap_err();
     assert!(error.contains("occurs more than once"), "{error}");
     assert!(store == before);
+}
+
+/// Ticket 1596 (REQ-0022): a person's read returns every non-personal value and only their own personal values; a
+/// read with no person returns no personal values at all, so no caller can read another profile's personal values.
+#[test]
+fn each_profile_reads_only_its_own_personal_values() {
+    let mut store = loaded();
+    let ben = value("rooms.main", "layout.width", "personal", json!({"person":"ben"}), json!(1500), 1);
+    apply(&mut store, change(0, vec![set(shared(), None), set(ann(1), None), set(ben.clone(), None),
+        set(opacity_off(), Some(3))], vec![])).unwrap();
+    let public = stored(&store, None, None);
+    assert!(public.iter().all(|v| v["scope"] != "personal"), "the no-person read holds no personal value: {public:?}");
+    assert!(public.contains(&shared()) && public.contains(&opacity_off()));
+    for (person, own) in [("ann", ann(1)), ("ben", ben.clone()), ("owner", owner())] {
+        let read = stored(&store, None, Some(person));
+        assert_eq!(personal(&store, person), vec![own], "{person}'s personal values");
+        assert!(read.iter().all(|v| v["scope"] != "personal" || v["person"] == person), "{person} reads another's value: {read:?}");
+        assert_eq!(read.iter().filter(|v| v["scope"] != "personal").cloned().collect::<Vec<_>>(), public, "{person}");
+    }
+    // Narrowed to one capsule, a person still sees only their own personal value there.
+    assert_eq!(stored(&store, Some("rooms.main"), Some("ben")), sorted(vec![shared(), ben]));
+    assert_eq!(stored(&store, Some("rooms.main"), Some("nobody")), vec![shared()]);
 }

@@ -5,8 +5,8 @@
 // behaviour.show_machine names, and each capsule whose behaviour.pop_out is on runs one instance of the machine its
 // behaviour.pop_out_machine names (ticket 1546's settings and contracts: hidden/visible, docked/floating).
 //   machineBindings(image) -> { show: {capsule: machine}, popOut: {capsule: machine} }
-//   startCapsuleMachines(runtime, image, locale?) -> { states(), state(capsule, kind), press(capsule, kind),
-//     longPress(capsule), errors: {capsule: message}, close() }, where kind is 'show' or 'pop_out' and states() is
+//   startCapsuleMachines(runtime, image, locale?) -> { draw(capsule), states(), state(capsule, kind), press(capsule, kind),
+//     longPress(capsule), errors: {capsule: {show?, pop_out?}}, close() }, where kind is 'show' or 'pop_out' and states() is
 //     { capsule: { show?, pop_out? } }, the shape window.capsuleMachines() returns.
 // On the spec's base commit every test fails at import: src/capsule-machines.ts doesn't exist. Ticket 1599 now
 // supplies named instances; the app must pass each capsule's id and read its state through that instance.
@@ -43,7 +43,11 @@ function twoBars() {
 }
 function withMachines(image, run) {
   const machines = startCapsuleMachines(runtime, image)
-  try { return run(machines) } finally { machines.close() }
+  try {
+    // These are the capsules the following wiring probes draw; undisplayed logic never starts instances.
+    for (const id of [BOTTOM, SECOND, NOTES, ACTIVITY]) if (image.capsules[id]) machines.draw(id)
+    return run(machines)
+  } finally { machines.close() }
 }
 
 test('bindings come from each capsule\'s resolved settings: the catalogue defaults, and a capsule\'s own machine', () => {
@@ -102,7 +106,7 @@ test('a machine that fails to start, or breaks its contract\'s states, is that c
     own(image, BOTTOM, 'behaviour.show_machine', machine)
     withMachines(image, machines => {
       expect(Object.keys(machines.errors)).toEqual([BOTTOM])
-      expect(machines.errors[BOTTOM]).toEqual(expect.any(String))
+      expect(machines.errors[BOTTOM].show).toEqual(expect.any(String))
       expect(machines.state(BOTTOM, 'show')).not.toBe('visible')
       const before = machines.states()
       expect(() => machines.press(BOTTOM, 'show')).toThrow()

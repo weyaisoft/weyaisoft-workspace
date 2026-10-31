@@ -60,6 +60,10 @@ for (const width of [1440, 375]) test(`CAS's bottom bar opens and closes twice a
     for (let round = 0; round < 2; round++) {
       await capsule(BOTTOM).click()
       await expect.poll(both).toEqual(['open', 'visible'])
+      if (round === 0) {
+        await capsule(BOTTOM).evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
+        await page.screenshot({ path: join(tmpdir(), `capsule-bar-${width}.png`) })
+      }
       await capsule(BOTTOM).click()
       await expect.poll(both).toEqual(['closed', 'hidden'])
     }
@@ -96,8 +100,8 @@ test('two bars on one machine open and close separately at 1440 px', async () =>
   } finally { await page.close() }
 }, 60000)
 
-test('a long press floats a capsule and a press docks it, shown on the capsule with a marker and its accessible name, at 1440 px', async () => {
-  const { page, errors, machine, capsule } = await open()
+for (const width of [1440, 375]) test(`a long press with pointer drift floats a capsule and a press docks it, shown on the capsule with a marker and its accessible name, at ${width} px`, async () => {
+  const { page, errors, machine, capsule } = await open(cas, width)
   try {
     const text = capsule(TEXT), marker = text.locator('[data-pop-out-marker]')
     await expect.poll(() => machine(TEXT, 'pop_out')).toBe('docked')
@@ -112,6 +116,7 @@ test('a long press floats a capsule and a press docks it, shown on the capsule w
     const box = await text.boundingBox()
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
     await page.mouse.down()
+    await page.mouse.move(box.x + box.width / 2 + 1, box.y + box.height / 2)
     await page.waitForTimeout(LONG_PRESS_MS)
     await page.mouse.up()
     await expect.poll(() => machine(TEXT, 'pop_out')).toBe('floating')
@@ -122,6 +127,7 @@ test('a long press floats a capsule and a press docks it, shown on the capsule w
     const floating = await text.getAttribute('aria-label')
     expect(floating).not.toBe(docked)
     expect(floating.toLowerCase()).toContain('floating')
+    await page.screenshot({ path: join(tmpdir(), `capsule-pop-out-${width}.png`) })
     // No pop-out window is invented: the page opens nothing new.
     expect(page.context().pages()).toHaveLength(1)
     await text.click()
@@ -129,6 +135,43 @@ test('a long press floats a capsule and a press docks it, shown on the capsule w
     expect(await text.getAttribute('data-pop-out')).toBe('docked')
     expect(await marker.count()).toBe(0)
     expect(await text.getAttribute('aria-label')).toBe(docked)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
+test('a failed pop-out machine on a bar leaves its working show machine interactive', async () => {
+  const image = structuredClone(cas)
+  own(image, BOTTOM, 'behaviour.pop_out_machine', 'machines.nowhere')
+  const { page, errors, capsule, bar } = await open(image)
+  try {
+    const bottom = capsule(BOTTOM)
+    await expect.poll(() => bottom.locator('[role="alert"]').isVisible()).toBe(true)
+    await bottom.click()
+    await expect.poll(bar(BOTTOM)).toEqual(['open', 'visible'])
+    await bottom.click()
+    await expect.poll(bar(BOTTOM)).toEqual(['closed', 'hidden'])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
+test('a failed show machine leaves pop-out gestures working on that same bar', async () => {
+  const image = structuredClone(cas)
+  own(image, BOTTOM, 'behaviour.show_machine', 'machines.nowhere')
+  const { page, errors, machine, capsule } = await open(image)
+  try {
+    const bottom = capsule(BOTTOM)
+    await expect.poll(() => machine(BOTTOM, 'pop_out')).toBe('docked')
+    const box = await bottom.boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.waitForTimeout(LONG_PRESS_MS)
+    await page.mouse.up()
+    await expect.poll(() => machine(BOTTOM, 'pop_out')).toBe('floating')
+    expect(await bottom.locator('[data-pop-out-marker]').isVisible()).toBe(true)
+    expect(await machine(BOTTOM, 'show')).toBeUndefined()
+    await bottom.click()
+    await expect.poll(() => machine(BOTTOM, 'pop_out')).toBe('docked')
+    expect(await bottom.locator('[role="alert"]').isVisible()).toBe(true)
     expect(errors).toEqual([])
   } finally { await page.close() }
 }, 60000)

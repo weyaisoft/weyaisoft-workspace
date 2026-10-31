@@ -2,7 +2,8 @@
 # The CAS app
 
 The React and Vite app draws a compiled app image (ARC-0012, IMP-0012). It loads a complete image once and runs
-each hand-opened bar and pop-out capsule on the WebAssembly runtime. It does not read a raw world or connect to the store.
+each hand-opened bar and pop-out capsule on the WebAssembly runtime. It does not read a raw world. Started against a local capsule store, it
+reads the store's emitted image and stored setting values instead (below); it doesn't write to the store yet.
 
 ## Load an image
 
@@ -35,8 +36,29 @@ a capsule and its subtree, and `placement.order` orders siblings, with id breaki
 is shown; `?page=page-id` selects another placed page at load time. Bars, docks and page tabs are below;
 persisted selections come later.
 
-Settings resolve the image's fixed catalogue, type and own layers, respecting the compiled off/closed layers.
-Shared, personal and override descriptors are not invented values; subscription-backed layers come later.
+Settings resolve the image's layers in its order: catalogue default, type default, own, shared, personal and
+global override, respecting the compiled off and closed layers. A static image's shared, personal and override
+layers are descriptors with no value, so they don't apply; only a store's stored values fill them (below).
+
+### Start against a local store
+
+`/?store=<url>&db=<database>&profile=<local profile id>` loads the image from the capsule store's `app_image`
+procedure and the stored values from `setting_values` with the profile as the person, on the Fork host's
+`POST <url>/v1/database/<db>/call/<name>` route (as `fork/capsule-store/run-fork.py` calls it). For example,
+`/?store=http://127.0.0.1:3299&db=capsuleer-s4-check&profile=person.one`. The store must be loopback over http or https
+(127.0.0.1, ::1 or localhost); anything else, or a store without its `db` and `profile`, is refused with an error and
+no request. No redirect is followed, so a store can't send the app's requests anywhere else. The store returns every
+non-personal value and only that profile's own personal values; it never sends another profile's, and the app refuses
+one that arrives. Each value document must match `setting-value.schema.json` and name its person (personal) or locale
+(locale), and only an override has `enabled`. The app puts shared values, the profile's personal values and enabled
+overrides into each open layer. A stored value that doesn't fit its setting's value type, as `validate.mjs` checks it
+(styles against the design schema and theme, menus and keymaps against their schemas and meaning), is left out with
+an error on its capsule. That error shows even on a closed or hidden bar, and on the app root, naming the capsule,
+when the capsule isn't drawn. The runtime opens the image as the store emitted it; the stored values are for drawing.
+A store that can't be reached, has no image yet or replies with anything malformed shows its error in place of the
+frame; the static image is never drawn instead. The store client is `src/store.ts`; tests use a fake Fork host
+(`src/fixtures/store.ts`), and live runs against a Fork host are the lead's. Without `store`, the app reads its static
+image as above.
 The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
 not fabricate rows, series, values or actions. Focus and keys, the theme and right-click menus are below; other logic,
@@ -48,25 +70,28 @@ later work.
 
 `src/runtime.ts` loads the built module with the platform WebAssembly API. `loadRuntime(bytes | Response)`
 returns a runtime whose `open(imageJson, locale?)` creates a session. Sessions expose `start(machine, inputs?, instance?)`,
-`event(machine, event, inputs?, instance?)`, `state(machine, instance?)`, `states(instance?)` and `close()`. Omitting
+`event(machine, event, inputs?, instance?)`, `state(machine, instance?)`, `states(instance?)`, `snapshot()` and `close()`. Omitting
 `instance` selects the default instance; a string selects that named instance. Input maps are
 `{capsule: {port: value}}`; the wrapper translates these into the ABI's `ports` triples. Refusals throw
 `RuntimeRefusal` with the runtime's `.code`. Each request and result buffer is freed, including on refusal.
 Vite includes the cargo-built module as a hashed asset and serves it during development.
 
 `src/capsule-machines.ts` resolves each hand-opened bar's `behaviour.show_machine` and each capsule with
-`behaviour.pop_out` on's `behaviour.pop_out_machine`. It starts one instance per capsule, passing the capsule's id
+`behaviour.pop_out` on's `behaviour.pop_out_machine`. It starts each instance when its capsule is first drawn, passing the capsule's id
 as the runtime instance key. `src/bar-runtime.ts` keeps them in one session per loaded image and closes that session
 when the image is replaced or unmounted. Two capsules naming the same machine keep separate state while sharing
 the app session's variables and budgets. The contracts module reads only hidden/visible for bars and docked/floating
 for pop-out; machine ids come from resolved settings. Initial states and transitions are the machines' decisions.
+Instances survive redraws and temporary unmounts until the image's session closes. State reads share one inspection
+snapshot, refreshed after a start or event, so drawing several capsules does not repeatedly inspect the session.
 
 The bar's pointer and keyboard presses, Escape, pointer-leave and window-blur closes report `gesture.press`.
 A held pointer reports `gesture.long_press` after the capsule's `interaction.long_press_ms`; the click on release
 is suppressed. A short pointer press, Enter or Space reports `gesture.press`. Child capsules and native controls
 own their gestures, and consumed keymap events take precedence. The host fills declared `event.target_matches`
 and `event.capsule` context inputs for the targeted instance; it does not force guards or transitions. Refused events leave the screen
-unchanged. A machine that fails to start shows an error in that capsule's boundary while other capsules keep running.
+unchanged. Startup errors stay separate for show and pop-out: the capsule shows every error and its other machine
+keeps running. Small pointer movements within the capsule keep a hold alive; leaving, cancellation or blur ends it.
 Failed runtime loads cannot fall back to opening a hand-opened bar through React state.
 
 There is no pop-out window yet. The floating state shows on the capsule as a visible “Floating” marker and in its

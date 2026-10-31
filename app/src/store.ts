@@ -1,0 +1,346 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012
+// trace: REQ-0040
+// The capsule store client (ticket 1596). A loopback store's read procedures give the app its image and the stored
+// setting values the active profile resolves with. Later write tickets add their calls here.
+import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
+import { object, opName, readImage, type AppImage, type Fields } from './image'
+import { fitsSchema } from './keys'
+import { machineStatesFor } from './capsule-machines'
+
+export interface StoreAddress { store: string; db: string; profile: string }
+// A stored setting-value document (capsuleer/setting-value@1), as the store keeps it.
+export interface StoredValue {
+  schema: 'capsuleer/setting-value@1'; capsule: string; setting: string
+  scope: 'system' | 'shared' | 'personal' | 'locale' | 'override'
+  value: unknown; person?: string; locale?: string; enabled?: boolean
+}
+export interface StoredValueError { capsule: string; setting: string; message: string }
+
+const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]'])
+// ?store=<url>&db=<database>&profile=<id>. No store parameter means the static image; a store that isn't loopback
+// http(s), or a store without its db and profile, is refused before any request.
+export function storeAddress(query: URLSearchParams): StoreAddress | undefined {
+  if (!query.has('store')) return undefined
+  let url: URL
+  try { url = new URL(query.get('store') ?? '') } catch { throw Error('The store address must be a loopback http or https URL.') }
+  if ((url.protocol !== 'http:' && url.protocol !== 'https:') || !LOOPBACK.has(url.hostname) || url.username || url.password)
+    throw Error('The store address must be a loopback http or https URL (127.0.0.1, ::1 or localhost).')
+  const db = query.get('db'), profile = query.get('profile')
+  if (!db) throw Error('A store needs its database: add &db=<database>.')
+  if (!profile) throw Error('A store needs a profile: add &profile=<local profile id>.')
+  return { store: url.origin + url.pathname.replace(/\/+$/, ''), db, profile }
+}
+
+type Fetcher = (input: string, init: RequestInit) => Promise<Response>
+// One read procedure over the Fork host's HTTP API, as fork/capsule-store/run-fork.py calls it. A redirect could lead
+// off loopback, so none is followed: fetch refuses it, and a reply that says it was redirected is refused too.
+async function call(address: StoreAddress, name: string, args: unknown[], fetcher: Fetcher): Promise<unknown> {
+  const url = `${address.store}/v1/database/${encodeURIComponent(address.db)}/call/${name}`
+  let response: Response
+  try {
+    response = await fetcher(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(args), redirect: 'error' })
+  } catch (error) { throw Error(`Cannot reach the store at ${address.store}: ${(error as Error).message}`) }
+  if (response.redirected || response.type === 'opaqueredirect' || (response.url !== '' && response.url !== new URL(url).href))
+    throw Error(`The store's ${name} redirected away from ${address.store}; the app follows no redirect.`)
+  if (!response.ok) throw Error(`The store's ${name} failed: HTTP ${response.status}.`)
+  try { return JSON.parse(await response.text()) } catch { throw Error(`The store's ${name} reply is not JSON.`) }
+}
+const some = (value: string) => ({ some: value }), none = { none: [] }
+
+// A stored value document, checked against setting-value.schema.json and the fields its scope needs, as validate.mjs
+// checks a stored value: a personal value names its person, a locale value its locale, and only an override has
+// enabled. The store sends no other person's personal values (REQ-0022), so one that arrives is refused.
+function storedValue(body: unknown, profile: string): StoredValue {
+  let doc: unknown
+  try { doc = JSON.parse(String(body)) } catch { throw Error('A stored setting value is not JSON.') }
+  if (!fitsSchema('urn:capsuleer:setting-value:1', undefined, doc))
+    throw Error('A stored setting value is not a capsuleer/setting-value@1 document.')
+  const value = doc as unknown as StoredValue, at = `The stored ${value.scope} value of ${value.capsule}/${value.setting}`
+  if (value.scope === 'personal' && !value.person) throw Error(`${at} names no person.`)
+  if (value.scope === 'locale' && !value.locale) throw Error(`${at} names no locale.`)
+  if (value.scope !== 'override' && Object.hasOwn(value, 'enabled')) throw Error(`${at} has enabled, which only an override has.`)
+  if (value.scope === 'personal' && value.person !== profile) throw Error(`${at} belongs to another person; the store must not send it.`)
+  return value
+}
+
+// The store's image and the values the profile resolves with: every non-personal value and the profile's own personal
+// values, which setting_values returns for that person (it never returns another person's). Anything missing or
+// malformed is refused; no stale or guessed image is returned.
+export async function loadStore(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)):
+  Promise<{ image: AppImage; values: StoredValue[] }> {
+  const reply = await call(address, 'app_image', [], fetcher)
+  if (!object(reply) || Object.keys(reply).length !== 1 || !(Object.hasOwn(reply, 'some') || Object.hasOwn(reply, 'none')))
+    throw Error('The store\'s app_image reply is not an optional image.')
+  if (!Object.hasOwn(reply, 'some')) throw Error('The store has no app image yet.')
+  const row = reply.some
+  if (!object(row) || typeof row.image !== 'string') throw Error('The store\'s app_image row has no image.')
+  let parsed: unknown
+  try { parsed = JSON.parse(row.image) } catch { throw Error('The store\'s app image is not JSON.') }
+  const image = await readImage(parsed)
+  const rows = await call(address, 'setting_values', [none, some(address.profile)], fetcher)
+  if (!Array.isArray(rows)) throw Error('The store\'s setting_values reply is not a list.')
+  const values = rows.map(entry => {
+    if (!object(entry) || typeof entry.body !== 'string') throw Error('A stored setting value row has no body.')
+    return storedValue(entry.body, address.profile)
+  })
+  return { image, values }
+}
+
+// ---------- value types ----------
+// Whether a stored value fits its setting, as validate.mjs's checkSettingValue and checkValue decide it, with the image
+// standing in for the world: its capsules, its theme, and the catalogue's and its own package settings.
+const TOKEN = /^[a-z][a-z0-9_-]{0,63}$/, DOTTED = /^[a-z][a-z0-9_-]*(\.[a-z0-9_-]+)*$/, DECIMAL = /^-?(0|[1-9][0-9]{0,26})(\.[0-9]{1,9})?$/
+interface Definition { value_type: Fields; scopes?: unknown }
+const definitions = new Map<string, Definition>(catalogue.settings.map(s => [s.id, s as unknown as Definition]))
+const definition = (image: AppImage, id: string): Definition | undefined =>
+  definitions.get(id) ?? (image.settings?.[id]?.definition as Definition | undefined)
+const typeOf = (v: unknown) => v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v
+const canonical = (value: unknown): string => Array.isArray(value) ? `[${value.map(canonical).join(',')}]`
+  : object(value) ? `{${Object.keys(value).sort().map(k => `${JSON.stringify(k)}:${canonical(value[k])}`).join(',')}}` : JSON.stringify(value)
+const decimalInteger = (value: string) => {
+  const negative = value.startsWith('-'), [whole, fraction = ''] = (negative ? value.slice(1) : value).split('.')
+  return (negative ? -1n : 1n) * (BigInt(whole) * 1000000000n + BigInt(fraction.padEnd(9, '0')))
+}
+const DESIGN_TOKEN_KIND: Record<string, string> = { background: 'colour', text_colour: 'colour',
+  border_colour: 'colour', border_width: 'px', radius: 'px', padding: 'px', shadow: 'shadow', font_family: 'font', font_size: 'font_size', animation: 'animation' }
+function checkToken(image: AppImage, ref: Fields, want: string | undefined, path: string, errs: string[]) {
+  const token = Object.hasOwn(image.theme.tokens, String(ref.token)) ? image.theme.tokens[String(ref.token)] : undefined
+  if (!token) errs.push(`${path}: theme token "${String(ref.token)}" is not in the theme`)
+  else if (token.kind !== want) errs.push(`${path}: token "${String(ref.token)}" is a ${token.kind} token, not ${want}`)
+}
+function checkStyle(image: AppImage, v: unknown, path: string, errs: string[]) {
+  if (!fitsSchema('urn:capsuleer:design:1', 'PartStyle', v)) { errs.push(`${path}: does not match the design schema`); return }
+  for (const [state, props] of Object.entries(v as Record<string, Fields>)) for (const [prop, val] of Object.entries(props)) {
+    for (const r of Array.isArray(val) ? val : [val]) if (object(r) && 'token' in r)
+      checkToken(image, r, Object.hasOwn(DESIGN_TOKEN_KIND, prop) ? DESIGN_TOKEN_KIND[prop] : undefined, `${path}.${state}.${prop}`, errs)
+  }
+}
+function machineSetting(image: AppImage, setting: string, value: unknown): string | undefined {
+  const states = machineStatesFor(setting)?.slice().sort()
+  if (!states || typeof value !== 'string' || !DOTTED.test(value)) return undefined
+  const machine = Object.hasOwn(image.capsules, value) ? image.capsules[value] : undefined
+  if (!machine) return `${setting} names ${value}, which does not exist`
+  if (opName(machine) !== 'state_machine') return `${setting} names ${value}, a ${machine.declaration.type.id}, not a state_machine`
+  const declared = (machine.declaration as Fields).machine
+  const names = (object(declared) && Array.isArray(declared.states) ? declared.states : []).map(s => (s as Fields).name).sort()
+  if (names.length !== states.length || names.some((name, i) => name !== states[i]))
+    return `${setting} names ${value}, whose states ${names.join(', ')} are not exactly ${states.join(', ')}`
+  return undefined
+}
+
+const RESERVED = new Set(['ctrl+w', 'ctrl+t', 'ctrl+n', 'ctrl+shift+n', 'ctrl+shift+t', 'ctrl+shift+w', 'ctrl+tab', 'ctrl+shift+tab',
+  'alt+f4', 'ctrl+alt+delete', 'meta+l', 'meta+d', 'meta+tab', 'alt+tab', 'ctrl+escape', 'ctrl+shift+escape'])
+const STEPPABLE_ACTIONS = new Set(['switch_layout', 'switch_page', 'switch_tab', 'switch_theme', 'zoom'])
+const ORDER = ['ctrl', 'alt', 'shift', 'meta']
+const mods = (list: unknown) => [...(list as string[] ?? [])].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b))
+const chordName = (c: Fields) => [...mods(c.modifiers), c.key].join('+')
+function triggerName(tr: Fields): string {
+  if (tr.kind === 'chord') return chordName(tr.chord as Fields)
+  if (tr.kind === 'sequence') return (tr.steps as Fields[]).map(chordName).join(' then ')
+  if (tr.kind === 'hold_wheel') return `${mods(tr.hold).join('+')}+wheel`
+  if (tr.kind === 'hold_click') return `${mods(tr.hold).join('+')}+${String(tr.button)}_click`
+  return 'long_press'
+}
+const isMenu = (image: AppImage, id: unknown) => typeof id === 'string' && Object.hasOwn(image.capsules, id) ? image.capsules[id].declaration.type.id === 'menu' : undefined
+function checkKeymapValue(image: AppImage, v: Fields, path: string, errs: string[]) {
+  const seen = new Map<string, string>()
+  for (const [n, b] of (v.bindings as Fields[]).entries()) {
+    const at = `${path}.bindings[${n}]`, trigger = b.trigger as Fields, tg = b.target as Fields, name = triggerName(trigger)
+    const first = trigger.kind === 'chord' ? name : trigger.kind === 'sequence' ? chordName((trigger.steps as Fields[])[0]) : null
+    if (first && RESERVED.has(first)) errs.push(`${at}: ${first} is kept by the browser or operating system and would never reach the app`)
+    if (b.enabled !== false) {
+      const key = `${String(b.scope)} ${name}`
+      if (seen.has(key)) errs.push(`${at}: ${name} is already bound in this keymap (${seen.get(key)}) for the same scope`)
+      else seen.set(key, `bindings[${n}]`)
+    }
+    if (tg.kind === 'setting') {
+      const d = definition(image, String(tg.setting))
+      if (!d) { errs.push(`${at}: binds unknown setting ${String(tg.setting)}`); continue }
+      const k = d.value_type.kind
+      if (tg.do === 'toggle' && k !== 'bool') errs.push(`${at}: toggles ${String(tg.setting)}, which is not on/off`)
+      if (tg.do === 'cycle' && k !== 'choice') errs.push(`${at}: cycles ${String(tg.setting)}, which is not a choice`)
+      if (tg.do === 'step' && k !== 'int' && k !== 'decimal') errs.push(`${at}: steps ${String(tg.setting)}, which is not a number`)
+      if (tg.do === 'step' && tg.step === undefined) errs.push(`${at}: a step binding needs its step`)
+      if (tg.do === 'set') { if (!('value' in tg)) errs.push(`${at}: a set binding needs its value`); else checkValue(image, d.value_type, tg.value, `${at}.value`, errs) }
+      if (tg.scope && !(Array.isArray(d.scopes) && d.scopes.includes(tg.scope))) errs.push(`${at}: writes ${String(tg.setting)} as ${String(tg.scope)}, which it doesn't allow`)
+    }
+    if (tg.kind === 'menu') {
+      const menu = isMenu(image, tg.menu)
+      if (menu === undefined) errs.push(`${at}: menu capsule ${String(tg.menu)} does not exist`)
+      else if (!menu) errs.push(`${at}: ${String(tg.menu)} is not a menu`)
+    }
+    if ((tg.kind === 'capsule' || tg.capsule) && !Object.hasOwn(image.capsules, String(tg.capsule))) errs.push(`${at}: capsule ${String(tg.capsule)} does not exist`)
+    if (trigger.kind === 'hold_wheel') {
+      const steps = (tg.kind === 'action' && STEPPABLE_ACTIONS.has(String(tg.action))) || (tg.kind === 'setting' && (tg.do === 'step' || tg.do === 'cycle'))
+      if (!steps) errs.push(`${at}: the wheel steps forward and back, but ${tg.kind === 'action' ? String(tg.action) : tg.kind === 'setting' ? `${String(tg.do)} ${String(tg.setting)}` : String(tg.kind)} can't`)
+    }
+  }
+}
+function* menuItems(items: Fields[], path: string): Generator<{ item: Fields; at: string }> {
+  for (const [n, item] of items.entries()) {
+    yield { item, at: `${path}[${n}]` }
+    if (item.kind === 'submenu') yield* menuItems(item.items as Fields[], `${path}[${n}]`)
+  }
+}
+
+function checkValue(image: AppImage, vt: Fields, v: unknown, path: string, errs: string[]): void {
+  const t = typeOf(v), n = v as number, s = v as string, r = v as Fields
+  const bad = (msg: string) => { errs.push(`${path}: ${msg}`) }
+  switch (vt.kind) {
+    case 'bool': if (t !== 'boolean') bad(`expected true/false, got ${JSON.stringify(v)}`); break
+    case 'int':
+      if (t !== 'integer') { bad(`expected a whole number, got ${JSON.stringify(v)}`); break }
+      if ((n < (vt.min as number) || n > (vt.max as number)) && !((vt.special ?? []) as Fields[]).some(x => x.value === v))
+        bad(`${n} is outside ${String(vt.min)}..${String(vt.max)}${vt.unit ? ' ' + String(vt.unit) : ''}`)
+      break
+    case 'decimal':
+      if (t !== 'string' || !DECIMAL.test(s)) { bad(`expected an exact decimal string, got ${JSON.stringify(v)}`); break }
+      if (vt.min !== undefined && decimalInteger(s) < decimalInteger(String(vt.min))) bad(`${s} is below ${String(vt.min)}`)
+      if (vt.max !== undefined && decimalInteger(s) > decimalInteger(String(vt.max))) bad(`${s} is above ${String(vt.max)}`)
+      break
+    case 'optional':
+      if (v !== null) checkValue(image, vt.of as Fields, v, path, errs)
+      break
+    case 'union': {
+      if (t !== 'object') { bad('expected a tagged union record'); break }
+      for (const k of Object.keys(r)) if (k !== 'case' && k !== 'value') bad(`unknown union field "${k}"`)
+      const cases = vt.cases as Record<string, Fields>
+      if (typeof r.case !== 'string' || !Object.hasOwn(cases, r.case)) { bad(`unknown union case ${JSON.stringify(r.case)}`); break }
+      if (!Object.hasOwn(r, 'value')) bad('union is missing "value"')
+      else checkValue(image, cases[r.case], r.value, `${path}.value`, errs)
+      break
+    }
+    case 'interval': {
+      if (t !== 'object') { bad('expected an interval record'); break }
+      const before = errs.length, of = vt.of as Fields
+      for (const k of Object.keys(r)) if (!['lo', 'hi', 'best', 'lo_inclusive', 'hi_inclusive'].includes(k)) bad(`unknown interval field "${k}"`)
+      for (const k of ['lo_inclusive', 'hi_inclusive']) if (Object.hasOwn(r, k) && typeof r[k] !== 'boolean') bad(`${k} must be true/false`)
+      if (Object.hasOwn(r, 'best') && !vt.with_best) bad('best requires with_best: true')
+      for (const k of ['lo', 'hi', 'best']) if (Object.hasOwn(r, k)) checkValue(image, of, r[k], `${path}.${k}`, errs)
+      if (errs.length !== before) break
+      const number = (x: unknown) => of.kind === 'decimal' ? decimalInteger(x as string) : x as number
+      const has = (k: string) => Object.hasOwn(r, k)
+      if (has('lo') && has('hi') && number(r.lo) > number(r.hi)) bad('interval lo is above hi')
+      if (has('best')) {
+        if (has('lo') && (number(r.best) < number(r.lo) || (number(r.best) === number(r.lo) && r.lo_inclusive === false))) bad('interval best is below its lower bound')
+        if (has('hi') && (number(r.best) > number(r.hi) || (number(r.best) === number(r.hi) && r.hi_inclusive === false))) bad('interval best is above its upper bound')
+      }
+      break
+    }
+    case 'date': {
+      const m = typeof v === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(v)
+      if (!m) { bad('expected date YYYY-MM-DD'); break }
+      const year = +m[1], month = +m[2], day = +m[3]
+      const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
+      const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+      if (month < 1 || month > 12 || day < 1 || day > days[month - 1]) bad(`invalid calendar date ${s}`)
+      break
+    }
+    case 'time_of_day':
+      if (t !== 'integer' || n < 0 || n > 86399999) bad('expected time_of_day 0..86399999 ms after midnight')
+      break
+    case 'zone':
+      if (typeof v !== 'string' || !/^[A-Za-z][A-Za-z0-9_+-]*(\/[A-Za-z][A-Za-z0-9_+-]*)*$/.test(v)) bad('expected an IANA-shaped zone name')
+      break
+    case 'text': {
+      if (t !== 'string') { bad(`expected text, got ${JSON.stringify(v)}`); break }
+      const bytes = new TextEncoder().encode(s).length
+      if (bytes > (vt.max_bytes as number)) bad(`text is ${bytes} bytes, over ${String(vt.max_bytes)}`)
+      if (vt.format === 'token' && !TOKEN.test(s)) bad(`${JSON.stringify(v)} is not a token`)
+      if (vt.format === 'text_key' && !DOTTED.test(s)) bad(`${JSON.stringify(v)} is not a text key`)
+      if (vt.format === 'uri' && !/^https:\/\/[^\s]+$/.test(s)) bad(`${JSON.stringify(v)} is not an https address`)
+      break
+    }
+    case 'choice': if (!(vt.values as unknown[]).includes(v)) bad(`${JSON.stringify(v)} is not one of ${(vt.values as unknown[]).join(', ')}`); break
+    case 'colour':
+      if (t === 'string') { if (!/^#[0-9a-f]{6}([0-9a-f]{2})?$/.test(s)) bad(`${JSON.stringify(v)} is not #rrggbb or #rrggbbaa`) }
+      else if (t === 'object' && Object.keys(r).length === 1 && typeof r.token === 'string') checkToken(image, r, 'colour', path, errs)
+      else bad('expected a colour or {"token": name}')
+      break
+    case 'length': {
+      const m = t === 'string' && /^(?:(\d+)(px|%)|auto)$/.exec(s)
+      if (!m) { bad('expected "<n>px", "<n>%" or "auto"'); break }
+      const unit = s === 'auto' ? 'auto' : m[2] === 'px' ? 'px' : 'percent'
+      if (!(vt.units as string[]).includes(unit)) bad(`${unit} is not allowed here`)
+      if (unit === 'px' && ((vt.min_px !== undefined && +m[1] < (vt.min_px as number)) || (vt.max_px !== undefined && +m[1] > (vt.max_px as number)))) bad(`${s} is out of range`)
+      break
+    }
+    case 'duration': if (t !== 'integer' || n < (vt.min_ms as number) || n > (vt.max_ms as number)) bad(`expected ${String(vt.min_ms)}..${String(vt.max_ms)} ms, got ${JSON.stringify(v)}`); break
+    case 'timestamp': if (t !== 'integer' || n < 0) bad(`expected milliseconds since 1970, got ${JSON.stringify(v)}`); break
+    case 'ref':
+      if (t !== 'string' || !(vt.to === 'token' || vt.to === 'part' ? TOKEN : DOTTED).test(s)) { bad(`expected a ${String(vt.to)} id, got ${JSON.stringify(v)}`); break }
+      if (vt.to === 'setting' && !definition(image, s)) bad(`setting "${s}" does not exist`)
+      // The image carries the types its capsules use, not the whole world's.
+      if (vt.to === 'type' && !Object.values(image.capsules).some(c => c.declaration.type.id === s)) bad(`type "${s}" is not in the image`)
+      if (vt.to === 'capsule' && !Object.hasOwn(image.capsules, s)) bad(`capsule "${s}" does not exist`)
+      break
+    case 'list': {
+      if (t !== 'array') { bad('expected a list'); break }
+      const list = v as unknown[]
+      if (list.length > (vt.max_items as number)) bad(`more than ${String(vt.max_items)} items`)
+      if (vt.min_items !== undefined && list.length < (vt.min_items as number)) bad(`fewer than ${String(vt.min_items)} items`)
+      if (vt.unique && new Set(list.map(canonical)).size !== list.length) bad('items repeat')
+      list.forEach((x, i) => checkValue(image, vt.item as Fields, x, `${path}[${i}]`, errs))
+      break
+    }
+    case 'map':
+      if (t !== 'object') { bad('expected keyed entries'); break }
+      if (Object.keys(r).length > (vt.max_entries as number)) bad(`more than ${String(vt.max_entries)} entries`)
+      for (const [k, x] of Object.entries(r)) { if (!TOKEN.test(k)) bad(`key ${JSON.stringify(k)} is not a token`); checkValue(image, vt.value as Fields, x, `${path}.${k}`, errs) }
+      break
+    case 'object': {
+      if (t !== 'object') { bad('expected a record'); break }
+      const fields = vt.fields as Record<string, Fields>
+      for (const k of Object.keys(r)) if (!Object.hasOwn(fields, k)) bad(`unknown field "${k}"`)
+      for (const k of (vt.required ?? []) as string[]) if (!Object.hasOwn(r, k)) bad(`missing "${k}"`)
+      for (const [k, x] of Object.entries(r)) if (Object.hasOwn(fields, k)) checkValue(image, fields[k], x, `${path}.${k}`, errs)
+      break
+    }
+    case 'signal': bad('a signal has no stored value'); break
+    case 'secret': bad('a secret has no value here; a record names only its handle and revision'); break
+    case 'style': checkStyle(image, v, path, errs); break
+    case 'keymap':
+      if (!fitsSchema('urn:capsuleer:keymap:1', 'Keymap', v)) bad('does not match the keymap schema')
+      else checkKeymapValue(image, r, path, errs)
+      break
+    case 'menu':
+      if (!fitsSchema('urn:capsuleer:menu:1', 'Menu', v)) bad('does not match the menu schema')
+      else for (const { item, at } of menuItems(r.items as Fields[], path))
+        if (item.kind === 'setting' && !definition(image, String(item.setting))) errs.push(`${at}: menu offers unknown setting ${String(item.setting)}`)
+      break
+    default: bad(`unknown value type ${String(vt.kind)}`)
+  }
+}
+// Why a stored value doesn't fit its setting, or undefined when it fits.
+function misfit(image: AppImage, setting: string, type: Fields, value: unknown): string | undefined {
+  const errs: string[] = [], machine = machineSetting(image, setting, value)
+  if (!(machine && typeof value === 'string' && !Object.hasOwn(image.capsules, value))) checkValue(image, type, value, 'value', errs)
+  if (machine) errs.push(`value: ${machine}`)
+  return errs.length ? errs.join('; ') : undefined
+}
+
+const LAYER: Record<string, string> = { shared: 'shared', personal: 'personal', override: 'global_override' }
+// The image with the stored values in each capsule's shared, personal and global_override layers for the profile:
+// shared values, the profile's own personal values and enabled overrides. A layer the image marks closed, a setting
+// whose policy is off and a setting the capsule doesn't carry take nothing. A value that doesn't fit its setting is
+// left out with an error on its capsule. The given image is not changed: it stays the compiled image the runtime
+// opens, while the returned one is for drawing (its store layers carry values the image schema doesn't allow).
+export function withStoredValues(image: AppImage, values: StoredValue[], profile: string): { image: AppImage; errors: StoredValueError[] } {
+  const result = structuredClone(image), errors: StoredValueError[] = []
+  for (const stored of values) {
+    const layer = LAYER[stored.scope]
+    if (!layer || (stored.scope === 'personal' && stored.person !== profile) || (stored.scope === 'override' && stored.enabled !== true)) continue
+    const entry = result.capsules[stored.capsule]?.settings?.[stored.setting]
+    const slot = entry?.layers?.[layer] as Fields | undefined
+    if (!entry || entry.policy === 'off' || !slot || Object.hasOwn(slot, 'closed')) continue
+    const type = definition(image, stored.setting)?.value_type
+    const why = type ? misfit(image, stored.setting, type, stored.value) : 'the setting has no known value type'
+    if (why) {
+      errors.push({ capsule: stored.capsule, setting: stored.setting,
+        message: `${stored.setting}: the stored ${stored.scope} value ${JSON.stringify(stored.value)} is ignored: ${why}.` })
+      continue
+    }
+    entry.layers![layer] = { ...slot, value: structuredClone(stored.value) }
+  }
+  return { image: result, errors }
+}
