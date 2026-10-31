@@ -1,6 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 ARC-0012 IMP-0014 TST-0012
 // trace: REQ-0033 REQ-0036 IMP-0012 IMP-0019
 // @vitest-environment node
+// trace: REQ-0040 ARC-0013 TST-0025
 // Real-browser regressions for hover bars at 1440 px: on each edge, a hover bar ordered second opens when the pointer
 // enters its zone (closed to nothing), rail or strip, exactly where it opens, and closes when the pointer leaves the
 // app. Run by npm test; it builds the app into a temporary folder and needs the same browser as screen-check.mjs.
@@ -28,12 +29,25 @@ afterAll(async () => {
   if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
 })
 
+// Ticket 1640: a load fault belongs to the app and must not force any capsule out of its normal form.
+const capsuleForms = page => page.locator('[data-capsule-id]').evaluateAll(elements => elements.map(element => ({
+  id: element.dataset.capsuleId, renderer: element.dataset.renderer, form: element.dataset.form,
+  state: element.getAttribute('data-state'), name: element.getAttribute('aria-label'),
+})).sort((a, b) => a.id.localeCompare(b.id)))
 for (const width of [1440, 375]) for (const closed of ['hidden', 'rail', 'strip']) {
-  test(`a ${closed} bottom bar shows a contained runtime error at ${width}px`, async () => {
+  test(`a ${closed} bottom bar keeps its normal form with one app-level runtime error at ${width}px`, async () => {
     const image = structuredClone(cas)
     const capsule = image.capsules['cas.bar.bottom']
-    const entry = capsule.settings['behaviour.closed']
     setFixed(capsule, 'behaviour.closed', closed)
+    const control = await browser.newPage({ viewport: { width, height: 900 } })
+    let normal
+    try {
+      await control.route(`${origin}/__frame__.json`, route => route.fulfill({ json: image }))
+      await control.goto(`${origin}/?image=/__frame__.json`)
+      await control.waitForFunction(() => window.capsuleMachines?.()['cas.bar.bottom']?.show === 'hidden')
+      expect(await control.locator('[role="alert"]').count()).toBe(0)
+      normal = await capsuleForms(control)
+    } finally { await control.close() }
     const page = await browser.newPage({ viewport: { width, height: 900 } })
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
@@ -43,17 +57,39 @@ for (const width of [1440, 375]) for (const closed of ['hidden', 'rail', 'strip'
       await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: image }))
       await page.goto(`${origin}/?image=/__frame__.json`)
       const bar = page.locator('[data-capsule-id="cas.bar.bottom"]')
-      const alert = bar.locator('[role="alert"]')
+      const opener = closed === 'hidden' ? page.locator('[data-zone-for="cas.bar.bottom"]') : bar
+      const alert = page.locator('[role="alert"]')
+      await expect.poll(() => alert.count()).toBe(1)
       await expect.poll(() => alert.isVisible()).toBe(true)
-      expect(await alert.innerText()).toContain('Cannot run capsule logic')
-      expect(await bar.getAttribute('data-state')).toBe('closed')
+      expect(await alert.innerText()).toMatch(/HTTP 404/i)
+      expect(await alert.evaluate(element => {
+        const owner = element.closest('[data-capsule-id]')
+        return owner === null || owner.dataset.renderer === 'app'
+      })).toBe(true)
+      await expect.poll(() => capsuleForms(page)).toEqual(normal)
+      const initial = async () => {
+        expect(await bar.count()).toBe(closed === 'hidden' ? 0 : 1)
+        if (closed !== 'hidden') {
+          expect(await bar.getAttribute('data-state')).toBe('closed')
+          expect(await bar.getAttribute('data-form')).toBe(closed)
+        }
+        expect(await opener.isVisible()).toBe(true)
+        expect(await capsuleForms(page)).toEqual(normal)
+        expect(await page.locator('[data-pop-out="floating"], [data-pop-out-marker]').count()).toBe(0)
+        expect(await alert.count()).toBe(1)
+      }
+      await initial()
       expect(await page.locator('[data-capsule-id="cas.header"]').isVisible()).toBe(true)
       const box = await alert.boundingBox()
       expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.y).toBeGreaterThanOrEqual(0)
       expect(box.x + box.width).toBeLessThanOrEqual(width)
+      expect(box.y + box.height).toBeLessThanOrEqual(900)
       if (closed === 'hidden') await page.screenshot({ path: join(tmpdir(), `runtime-error-${width}.png`) })
-      await bar.click()
-      expect(await bar.getAttribute('data-state')).toBe('closed')
+      await opener.click(); await page.waitForTimeout(150); await initial()
+      for (const key of ['Enter', ' ']) {
+        await opener.focus(); await page.keyboard.press(key); await page.waitForTimeout(150); await initial()
+      }
       expect(errors).toEqual([])
     } finally { await page.close() }
   }, 60000)
