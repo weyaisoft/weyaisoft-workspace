@@ -78524,8 +78524,8 @@ files:
 - path: crates/capsule-runtime/src/machine.rs
   role: implementation
   mode: inline
-  reason: 'Ticket 1268 - state machines run by a Session: loading the image''s machines, start and event
-    dispatch, rollback of a failed run. Ticket 1513 adds read-only inspection of started states and locals.'
+  reason: Ticket 1599 keys machine state and locals by machine and optional instance, namespaces stateful
+    rule history, and preserves the default start/event/inspection API and session-wide run machinery.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -78727,7 +78727,7 @@ files:
     review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
       by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
       and rollback. Ticket 1513 exposes a read-only iterator for the JSON host boundary; dispatch is unchanged.'
-  reviewed_sha256: e6a0384f9945085d331d1bb67619d1361cfa9b721c49246d8ca13f311472b65e
+  reviewed_sha256: 6b34e1297b953609e2f26894232976f6a708dd00731ede95c590957b03c5bdb6
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -79264,7 +79264,8 @@ files:
   reason: 'Ticket 1268 acceptance tests for state machines run by a Session: the four CAS machines, transition
     priority, guarded cycles, rollback and budgets. Ticket 1571 accepts a machine event on a package event
     that only a debounce or throttle step names, and keeps an event no step names refused with R_EVENT.
-    Ticket 1599 appends the per-instance machine acceptance tests.'
+    Ticket 1599 adds per-instance acceptance tests and regressions for stateful guard history, failed
+    starts, per-run budgets, recorded-clock refusals and identical instance names on different machines.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -79439,7 +79440,7 @@ files:
       1 applies the lead''s correction (one transition per event): bar and layout toggle one step with
       the guard true, and the exact-limit case becomes an at-most-one-transition case; adds rule-action
       and shared-write regressions.'
-  reviewed_sha256: 6297ca0e09f88fc3e132411c6153c6eaf395fbd7a47fab4efcd77e8698915bb7
+  reviewed_sha256: 6b6d2195caa1d00b278f623994080951db6a1531bf18671d67610924fcce470e
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -80727,22 +80728,23 @@ files:
 - path: crates/capsule-runtime/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 379 - image load and refusals, setting layers, host inputs and program evaluation. Ticket
-    733 round 4 shares use argument/output handling and previous-value updates with script evaluation.
-    Ticket 1051 round 2 resolves shared package defaults and tests typed defaults carried only in that
-    table. Ticket 1150 adds recorded waits and host completions, bounded script calls, timeout defaults
-    and system caps, with catch, finally and deterministic replay coverage. Ticket 1154 documents recorded
-    completions, reverse-order compensation after finally, preserved terminal failures and separately
-    ordered undo errors. Ticket 1156 shares canonical byte accounting across scripts and programs, retains
-    snapshot ownership, and propagates value_size and memory_budget without allocator dependence. Unit
-    regressions cover canonical numeric lengths and pinned/replaced value lifetimes. Ticket 1156 round
-    2 documents callee input ownership and catch diagnostics charged only when read as data. Ticket 1152
-    counts synchronous program nodes and propagates chain_budget through callers, preserving independent
-    trigger boundaries. Ticket 1156 round 4 centralises admission for every runtime read and produced
-    value, carries proven ownership through input collection and call results, retries refused reads,
-    and documents host-owned recordings and control metadata. Ticket 1276 documents timer_start and timer_cancel
-    steps. Ticket 1513 adds read-only access to the session's committed shared values for its JSON boundary.
-    Ticket 1515 keeps throttle windows in the Session for recorded-event steps.
+  reason: Ticket 1599 stores started machines by (machine, optional instance) while shared variables,
+    recordings and run machinery remain per session. Ticket 379 - image load and refusals, setting layers,
+    host inputs and program evaluation. Ticket 733 round 4 shares use argument/output handling and previous-value
+    updates with script evaluation. Ticket 1051 round 2 resolves shared package defaults and tests typed
+    defaults carried only in that table. Ticket 1150 adds recorded waits and host completions, bounded
+    script calls, timeout defaults and system caps, with catch, finally and deterministic replay coverage.
+    Ticket 1154 documents recorded completions, reverse-order compensation after finally, preserved terminal
+    failures and separately ordered undo errors. Ticket 1156 shares canonical byte accounting across scripts
+    and programs, retains snapshot ownership, and propagates value_size and memory_budget without allocator
+    dependence. Unit regressions cover canonical numeric lengths and pinned/replaced value lifetimes.
+    Ticket 1156 round 2 documents callee input ownership and catch diagnostics charged only when read
+    as data. Ticket 1152 counts synchronous program nodes and propagates chain_budget through callers,
+    preserving independent trigger boundaries. Ticket 1156 round 4 centralises admission for every runtime
+    read and produced value, carries proven ownership through input collection and call results, retries
+    refused reads, and documents host-owned recordings and control metadata. Ticket 1276 documents timer_start
+    and timer_cancel steps. Ticket 1513 adds read-only access to the session's committed shared values
+    for its JSON boundary. Ticket 1515 keeps throttle windows in the Session for recorded-event steps.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -80924,7 +80926,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: 05599d9a9d7e40ccfd35536e53fec5f04f69e00fca3d494c8f2a03bdc7e8edf0
+  reviewed_sha256: fb48193f01107d1ef8f35aa429ce72e47e2ba44e83b3920dac36a905f77c07a7
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -98872,7 +98874,8 @@ files:
 - path: crates/capsule-runtime-wasm/README.md
   role: support
   mode: inline
-  reason: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test commands.
+  reason: Ticket 1599 documents optional instance strings, the default instance's unchanged shape, inspect's
+    named-instance map and per-instance state versus session-wide resources; retains the C ABI guide.
   references:
   - id: ARC-0013
     reviewed_revision: 4
@@ -99006,7 +99009,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
       commands.
-  reviewed_sha256: dcd99d93209558068d75b9b6d463e0259eeb6dbf983f45a5416ea2d185315f10
+  reviewed_sha256: 06b8551df0a56dc7df625315f1bdc9d1df46da7d6d20b059cbff1b13b34c0994
 - path: crates/capsule-runtime-wasm/harness.mjs
   role: test
   mode: inline
@@ -99181,7 +99184,8 @@ files:
 - path: crates/capsule-runtime-wasm/src/lib.rs
   role: implementation
   mode: inline
-  reason: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  reason: Ticket 1599 validates and forwards instance only on machine operations, and groups inspection
+    by machine and instance while preserving the default-only shape; all operations reuse one session.
   references:
   - id: ARC-0013
     reviewed_revision: 4
@@ -99282,7 +99286,7 @@ files:
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
-  reviewed_sha256: 3a12f5e67fc8e748bde5732c5c6043e0acee81bda2ddc07480d302c885e1f192
+  reviewed_sha256: d3edc3b23d9a1ca43aa2f39bcead8dc7518d85697e7c79dde38b9ff9e4467b3b
 - path: crates/capsule-runtime-wasm/tests/abi.rs
   role: test
   mode: inline
@@ -99799,7 +99803,8 @@ files:
   role: test
   mode: inline
   reason: Ticket 1599's boundary tests - an optional machine instance on start_machine and machine_event,
-    and inspect by instance.
+    and inspect by instance. Also checks empty and special instance strings remain distinct from the default,
+    and null instances are refused without changing the session.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -99927,4 +99932,4 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1599 spec - two instances of one machine toggle independently; repeats and unstarted
       instances refuse.
-  reviewed_sha256: 524b627dbbf75680725e5142a27548fe13c8ef163d370d41f8e7d7d85d8d667a
+  reviewed_sha256: 613082d3dcc339b64aa6a6e4e6cb7c484100c1f0efc0b8cc4415176ea9214931

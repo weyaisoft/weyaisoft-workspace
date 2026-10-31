@@ -714,4 +714,55 @@ mod instances {
         session.machine_event_instance(POPOUT, a, PRESS, &guard(POPOUT, true)).unwrap();
         assert_eq!(session.shared(POPOUT_VALUE).map(Runtime::to_json), known(json!("docked")));
     }
+
+    #[test]
+    fn stateful_rule_history_is_isolated_between_instances_and_the_default() {
+        let image = machines(|docs| {
+            let allowed = compiler_support::capsule_mut(docs, "casmachines.bar.allowed");
+            allowed["logic"]["op"] = json!({"name":"latch"});
+            allowed["bindings"] = json!([{"port":"set","source":{"kind":"context","ref":"event.target_matches"}}]);
+        });
+        let mut session = Session::new(&image, "en-GB");
+        let (a, b) = (Some("bar/\"one"), Some("bar"));
+        let input = |set| at().json("casmachines.bar.allowed", "set", json!(set));
+        for instance in [a, b, None] {
+            session.start_machine_instance(BAR, instance, &at()).unwrap();
+            assert_eq!(session.machine_event_instance(BAR, instance, PRESS, &at()).unwrap().state, "visible");
+        }
+        assert_eq!(session.machine_event_instance(BAR, a, PRESS, &input(true)).unwrap().state, "hidden");
+        for instance in [b, None] {
+            let run = session.machine_event_instance(BAR, instance, PRESS, &input(false)).unwrap();
+            assert_eq!(run.failure, None);
+            assert_eq!(run.state, "visible", "another instance's latch must not close this bar");
+        }
+        session.machine_event_instance(BAR, a, PRESS, &at()).unwrap();
+        assert_eq!(session.machine_event_instance(BAR, a, PRESS, &input(false)).unwrap().state, "hidden",
+            "a's own latch persists between its events");
+    }
+
+    #[test]
+    fn instance_run_failures_leave_other_instances_and_their_budgets_alone() {
+        let mut session = Session::new(corpus(), "en-GB");
+        let small = at().stored("override", BAR, "logic.value_bytes", json!(1));
+        let failed = session.start_machine_instance(BAR, RIGHT, &small).unwrap();
+        assert_eq!(code!(failed), "value_size");
+        assert!(session.machine_state(BAR, RIGHT).is_none(), "a failed start can be retried");
+        session.start_machine_instance(BAR, RIGHT, &at()).unwrap();
+        for instance in [RIGHT, BOTTOM] {
+            session.start_machine_instance(POPOUT, instance, &at()).unwrap();
+        }
+        let failed = session.machine_event_instance(POPOUT, RIGHT, LONG_PRESS,
+            &open_popout().stored("override", POPOUT, "logic.step_budget", json!(2))).unwrap();
+        assert_eq!(code!(failed), "step_budget");
+        assert_eq!(state(&session, POPOUT, RIGHT).as_deref(), Some("docked"));
+        let bad_clock = at().clock([AT - 1]);
+        assert_eq!(session.machine_event_instance(POPOUT, RIGHT, PRESS, &bad_clock).unwrap_err().code, "R_TIME");
+        for instance in [BOTTOM, RIGHT] {
+            let run = session.machine_event_instance(POPOUT, instance, LONG_PRESS,
+                &open_popout().stored("override", POPOUT, "logic.step_budget", json!(3))).unwrap();
+            assert_eq!(run.failure, None, "each event gets the existing full run budget");
+            assert_eq!(run.state, "floating");
+        }
+        assert_eq!(state(&session, BAR, RIGHT).as_deref(), Some("hidden"), "the key includes the machine too");
+    }
 }

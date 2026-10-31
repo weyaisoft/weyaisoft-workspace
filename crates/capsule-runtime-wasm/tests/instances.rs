@@ -186,3 +186,23 @@ fn the_readme_documents_the_instance_field() {
     let row = readme.lines().find(|line| line.starts_with("| `inspect`")).unwrap();
     assert!(row.contains("instances"), "inspect's row shows the per-instance report: {row}");
 }
+
+#[test]
+fn empty_and_special_instance_names_are_distinct_and_null_is_refused() {
+    let id = open();
+    for instance in [None, Some(""), Some("default"), Some("a/\"b"), Some("__proto__")] {
+        ok(start(id, instance));
+    }
+    ok(press(id, Some(""), true));
+    let before = inspect(id);
+    assert_eq!(before["machines"][BAR]["state"], "hidden");
+    assert_eq!(before["machines"][BAR]["instances"][""]["state"], "visible");
+    for instance in ["default", "a/\"b", "__proto__"] {
+        assert_eq!(before["machines"][BAR]["instances"][instance]["state"], "hidden");
+    }
+    for mut bad in [start(id, None), press(id, None, true)] {
+        bad["instance"] = Json::Null;
+        assert_eq!(refused(bad, 2)["code"], "R_REQUEST");
+    }
+    assert_eq!(inspect(id), before);
+}

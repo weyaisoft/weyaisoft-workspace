@@ -68,8 +68,10 @@
 //! state for that event whose guard is a known true (an omitted guard always qualifies), running the from-state's exit
 //! actions, the state change, then the to-state's entry actions. Each start or event is one run, with a script's step,
 //! time, effect, byte and chain budgets; the dispatch and each action take a step. Actions run as script steps do (set
-//! and effect) or as rules are worked out. The Session keeps each machine's state and local variables; a failed run
-//! keeps those of before it and commits no shared write.
+//! and effect) or as rules are worked out. The Session keeps state and local variables per (machine, instance).
+//! [`Session::start_machine_instance`] and [`Session::machine_event_instance`] take an optional instance id;
+//! the original methods use the default instance. A failed run keeps its instance's previous state and locals
+//! and commits no shared write; recordings, shared variables and run budgets remain in the same Session.
 //! Left for later stages: package effect actions (which end the run with refused); snapshots taken at a
 //! run's start, the store write of shared variables, a program's
 //! max_effects and traces; waking a program when a timer or cycle comes due, which is the run queue's; and zone rules
@@ -882,8 +884,8 @@ pub struct Session<'a> {
     writes: Option<Writes>,
     queue: Option<queue::Queue>,
     bytes: Option<ByteBudget>,
-    /// Each started machine's current state and local variables, kept between its events.
-    machines: BTreeMap<String, machine::Current>,
+    /// Each started (machine, instance) pair's state and locals; None is the default instance.
+    machines: BTreeMap<(String, Option<String>), machine::Current>,
     throttle_windows: BTreeMap<String, i64>,
     test: Option<Box<test::Test>>,
 }

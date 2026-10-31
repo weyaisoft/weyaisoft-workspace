@@ -54,17 +54,30 @@ Replace `{}` with the complete app image; an empty image is refused. Success ret
 
 | op | Other fields | Result |
 | --- | --- | --- |
-| `start_machine` | `machine`, optional `inputs` | `MachineRun` |
-| `machine_event` | `machine`, `event`, optional `inputs` | `MachineRun` |
+| `start_machine` | `machine`, optional string `instance`, optional `inputs` | `MachineRun` |
+| `machine_event` | `machine`, `event`, optional string `instance`, optional `inputs` | `MachineRun` |
 | `run` | `script`, `trigger`, optional `inputs` | `ScriptRun` |
 | `evaluate` | `program`, optional `inputs` | `Evaluation::to_json()` |
-| `inspect` | none | `{shared: {id: Runtime}, machines: {id: {state, variables: {id: Runtime}}}}` |
+| `inspect` | none | `{shared: {id: Runtime}, machines: {id: {state?, variables?, instances?: {instance: {state, variables}}}}}` |
 | `close` | none | `{closed: id}` |
 
 Machine and script results use their Rust structs' field names, including effects, emits and
 failures. Runtime values use `Runtime::to_json()`. Port values use `capsule#port` keys, as evaluation
 results do. Script compensation failures are `[step, Runtime]` pairs. Inspection includes only
-started machines and committed shared variables. Machines' local variables stay with their machine.
+started machines and committed shared variables. Machines' local variables stay with their instance.
+
+Omitting `instance` selects the machine's default instance and preserves the original result and inspection
+shape: `machines[id] = {state, variables}`. Named instances appear under `machines[id].instances[instance]`,
+each with its own `{state, variables}`. A machine with only named instances has no default `state` or
+`variables`; one with only the default instance has no `instances` key. An empty string is a named instance,
+distinct from the default. Other non-string instance values, including null, are malformed requests.
+Only the two machine operations accept `instance`.
+
+Each (machine, instance) pair starts once and keeps its state, local variables and stateful rule history apart.
+An event to an unstarted pair is refused with `R_MACHINE`. Every start or event has the existing run budgets;
+all instances use the same session's shared variables, recorded inputs, clock and run machinery. A failed run
+rolls back that instance's state and local writes and commits no shared write. MachineRun results retain their
+original fields; the request selects the instance.
 
 Each session retains its own loaded image and runtime state. `close` releases both and invalidates
 the handle; handles are never reused. Dropping a WASM instance releases all its sessions. Native
