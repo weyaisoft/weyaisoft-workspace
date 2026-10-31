@@ -8,11 +8,11 @@
 //! - One open menu is role menu, named by its menu capsule's title. Its items are role menuitem, in content.menu.items
 //!   order, with role separator between them. A submenu item has aria-haspopup="menu" and aria-expanded; opening it
 //!   draws a second role menu.
-//! - An item's name comes from the text table: its own label_key, else the conventions the catalogue already uses
-//!   for these things (an action's label is keys.<action>, as help.tsx names the close action by keys.close; a
-//!   setting's is setting.<id>.label; a part's is part.<name>; a linked menu's is that menu capsule's title).
+//! - An item's name comes from the text table: its own label_key, else the conventions the catalogue uses for these
+//!   things (an action's label is action.<action>.label, the lead's decision on task 1518; a setting's is
+//!   setting.<id>.label; a part's is part.<name>; a linked menu's is that menu capsule's title).
 //! - A disabled item is aria-disabled="true", stays focusable (WAI-ARIA menu pattern), and carries the text table's
-//!   menu.unavailable reason in its text or its aria-describedby description. UNAVAILABLE names that key once here.
+//!   action.unavailable reason in its text or its aria-describedby description. UNAVAILABLE names that key once here.
 //! - The menu's own Design parts are marked data-part / data-part-of with the menu capsule's id, so the existing
 //!   designSheet path (src/theme.ts) styles them.
 // Where the menu sits (pointer or anchored), the viewport and the theme's colours need layout: menu-browser.test.mjs.
@@ -23,7 +23,7 @@ import type { AppImage, Capsule } from './image'
 import demo from '../demo-image.json'
 
 // The text key of a disabled item's reason (see the contract above).
-const UNAVAILABLE = 'menu.unavailable'
+const UNAVAILABLE = 'action.unavailable'
 
 // jsdom has no PointerEvent. This stand-in carries the one field the key controller reads beyond MouseEvent's.
 class TestPointerEvent extends MouseEvent {
@@ -35,8 +35,12 @@ beforeEach(async () => {
   vi.stubGlobal('PointerEvent', TestPointerEvent)
   // jsdom has no native dialog API; help-browser.test.mjs checks the real modal.
   HTMLDialogElement.prototype.showModal = function () { this.open = true }
+  HTMLDialogElement.prototype.close = function () { this.open = false }
 })
-afterEach(() => { cleanup(); Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal'); vi.restoreAllMocks(); vi.unstubAllGlobals() })
+afterEach(() => {
+  cleanup(); Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal'); Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
+  vi.restoreAllMocks(); vi.unstubAllGlobals()
+})
 
 function capsule(id: string, renderer = 'text', parent = 'app', host = 'contents'): Capsule {
   const type = renderer === 'frame' ? 'panel' : renderer
@@ -67,8 +71,8 @@ const DEFAULT_ITEMS = [
 ]
 const DEFAULT_NAMES = ['Fold', 'Help', 'Rename', 'Look', 'Place', 'Shown']
 const text: Record<string, string> = {
-  'keys.fold': 'Fold', 'keys.help': 'Help', 'keys.rename': 'Rename', 'keys.pin': 'Pin', 'keys.move': 'Move',
-  'keys.hide': 'Hide', 'keys.close': 'Close', 'menu.look': 'Look', 'part.head': 'Head', 'menu.own_help': 'About this',
+  'action.fold.label': 'Fold', 'action.help.label': 'Help', 'action.rename.label': 'Rename', 'action.pin.label': 'Pin',
+  'action.move.label': 'Move', 'action.hide.label': 'Hide', 'keys.close': 'Close', 'menu.look': 'Look', 'part.head': 'Head', 'menu.own_help': 'About this',
   'setting.placement.shown.label': 'Shown', [UNAVAILABLE]: 'Not available yet',
 }
 function fixture(change?: (capsules: Record<string, Capsule>) => void): AppImage {

@@ -1,0 +1,249 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0018
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { object, setting, text, type AppImage } from './image'
+import { designSheet } from './theme'
+import { foldable } from './fold'
+import type { Raised } from './keys'
+import './menu.css'
+
+// A capsule's right-click menu (capsuleer-schemas/README.md, "Right-click menus"): the menu capsule its
+// interaction.menu resolves to, drawn from that capsule's content.menu.items and placed as its content.menu.opens says.
+// A right-click opens it at the pointer; the keymap's open_menu action (keys.ts raises it for the context-menu key and
+// Shift+F10) opens it against the capsule. Fold and Help work through the same capsule-dispatch path the keymap uses;
+// every other item needs the store or a setting editor, so it shows as disabled with the text table's reason.
+
+const WORKING = new Set(['fold', 'help'])
+// Linked menus are followed to six levels, as the menu schema allows.
+const DEPTH = 6
+
+interface Entry { label: string; reason?: string; run?: () => void; submenu?: Level }
+interface Level { owner: string; title: string; entries: (Entry | 'separator')[] }
+export interface Opening { capsule: string; at: { x: number; y: number } | null; serial: number }
+
+// The capsule whose menu is open, and where. Opening again replaces the open menu.
+export function useMenu(image: AppImage, root: string, elements: ReadonlyMap<string, HTMLElement>) {
+  const [open, setOpen] = useState<Opening>()
+  const serial = useRef(0)
+  useEffect(() => {
+    const element = elements.get(root)
+    if (!element) return
+    const show = (capsule: string, at: Opening['at']) => setOpen({ capsule, at, serial: ++serial.current })
+    const raised = (event: Event) => {
+      const detail = (event as CustomEvent<Raised>).detail
+      if (detail?.target?.kind !== 'action' || detail.target.action !== 'open_menu') return
+      const id = typeof detail.target.capsule === 'string' ? detail.target.capsule : detail.capsule
+      if (Object.hasOwn(image.capsules, id)) show(id, null)
+    }
+    // The innermost drawn capsule under the pointer; a binding that took the right button (keys.ts) wins.
+    const context = (event: MouseEvent) => {
+      if (event.defaultPrevented) return
+      let node = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-capsule-id]') : null
+      while (node) {
+        const id = node.dataset.capsuleId!
+        if (elements.get(id) === node) {
+          event.preventDefault()
+          show(id, { x: event.clientX, y: event.clientY })
+          return
+        }
+        node = node.parentElement?.closest<HTMLElement>('[data-capsule-id]') ?? null
+      }
+    }
+    element.addEventListener('capsule-dispatch', raised)
+    element.addEventListener('contextmenu', context)
+    return () => { element.removeEventListener('capsule-dispatch', raised); element.removeEventListener('contextmenu', context) }
+  }, [image, root, elements])
+  const close = useCallback(() => {
+    if (open) elements.get(open.capsule)?.focus()
+    setOpen(undefined)
+  }, [open, elements])
+  return { open, close }
+}
+
+type Item = Record<string, unknown>
+const items = (value: unknown): Item[] => object(value) && Array.isArray(value.items) ? value.items.filter(object) : []
+
+// Builds a menu capsule's level, and its submenus with it, for the capsule whose menu it is. A label comes from the
+// item's own label_key, else the catalogue's name for what it is: action.<name>.label, setting.<id>.label,
+// part.<name>, or a linked menu's title. Fold works where folding hides something; Help always does.
+interface Acts { run: (action: string) => void; folds: boolean }
+function level(image: AppImage, locale: string, owner: string, title: string, list: Item[], act: Acts, path: string[]): Level {
+  const word = (key: unknown) => text(image, locale, String(key))
+  const reason = word('action.unavailable')
+  const entries = list.map((item): Entry | 'separator' => {
+    const own = typeof item.label_key === 'string' ? item.label_key : undefined
+    switch (item.kind) {
+      case 'separator': return 'separator'
+      case 'action': {
+        const action = String(item.action), label = word(own ?? `action.${action}.label`)
+        const works = WORKING.has(action) && (action !== 'fold' || act.folds)
+        return works ? { label, run: () => act.run(action) } : { label, reason }
+      }
+      case 'setting': return { label: word(own ?? `setting.${String(item.setting)}.label`), reason }
+      case 'part_style': return { label: word(own ?? `part.${String(item.part)}`), reason }
+      case 'submenu': {
+        const label = word(own)
+        return { label, submenu: level(image, locale, owner, label, items(item), act, path) }
+      }
+      case 'menu': {
+        const id = String(item.menu), linked = image.capsules[id]
+        if (!linked || linked.renderer !== 'menu') throw Error(`The menu links ${id}, which isn't a menu capsule.`)
+        const label = word(own ?? linked.text.title_key)
+        // A link back into a menu already open, or past the depth the schema allows, isn't followed.
+        if (path.includes(id) || path.length >= DEPTH) return { label, reason }
+        return { label, submenu: level(image, locale, id, word(linked.text.title_key),
+          items(setting(linked, 'content.menu.items')), act, [...path, id]) }
+      }
+      default: throw Error(`Unknown menu item kind ${String(item.kind)}.`)
+    }
+  })
+  return { owner, title, entries }
+}
+
+// One menu, as WAI-ARIA's menu pattern: arrow keys move through its items (disabled ones too), Home and End jump,
+// Right, Enter or Space open a submenu, Left or Escape close it, and Enter, Space or a click activate an item.
+export function MenuLayer({ image, locale, open, style, elements, close }: {
+  image: AppImage; locale: string; open: Opening; style?: CSSProperties
+  elements: ReadonlyMap<string, HTMLElement>; close: () => void
+}) {
+  const layer = useRef<HTMLDivElement>(null)
+  const lists = useRef<(HTMLDivElement | null)[]>([])
+  // The entry opened as a submenu at each level, and the entry to focus after the next draw (its first item when none).
+  const [stack, setStack] = useState<number[]>([])
+  const focus = useRef<{ level: number; entry?: number }>({ level: 0 })
+  const run = useCallback((action: string) => {
+    const element = elements.get(open.capsule)
+    close()
+    // The same action the keymap raises (keys.ts), so fold.tsx and help.tsx act on it as they do for a key.
+    element?.dispatchEvent(new CustomEvent('capsule-dispatch', { bubbles: true,
+      detail: { capsule: open.capsule, target: { kind: 'action', action, capsule: open.capsule } } }))
+  }, [elements, open.capsule, close])
+  const model = useMemo(() => {
+    try {
+      const capsule = image.capsules[open.capsule], id = setting(capsule, 'interaction.menu')
+      const menu = typeof id === 'string' ? image.capsules[id] : undefined
+      if (!menu || menu.renderer !== 'menu') throw Error('The capsule\'s menu isn\'t a menu capsule.')
+      const opens = setting(menu, 'content.menu.opens')
+      // Surface marks the heading of a capsule whose fold hides something (src/renderers.tsx).
+      const folds = foldable(capsule) && !!elements.get(open.capsule)?.querySelector(':scope > .capsule-heading[data-folds]')
+      return { opens, top: level(image, locale, id as string, text(image, locale, menu.text.title_key),
+        items(setting(menu, 'content.menu.items')), { run, folds }, [id as string]) }
+    } catch (error) { return { error: (error as Error).message } }
+  }, [image, locale, open.capsule, run, elements])
+  const levels: Level[] = []
+  if (model.top) {
+    levels.push(model.top)
+    for (const index of stack) {
+      const entry = levels.at(-1)!.entries[index]
+      if (entry === 'separator' || !entry?.submenu) break
+      levels.push(entry.submenu)
+    }
+  }
+  // Each open menu capsule's design.parts, through the same designSheet path a placed capsule's parts take.
+  const sheets = [...new Set(levels.map(l => l.owner))].map(id => {
+    try { return designSheet(id, setting(image.capsules[id], 'design.parts'), image.theme) } catch { return '' }
+  }).filter(Boolean).join('\n')
+  const entryOf = (list: HTMLElement | null | undefined, entry?: number) =>
+    list?.querySelector<HTMLElement>(entry === undefined ? '[role="menuitem"]' : `[role="menuitem"][data-index="${entry}"]`)
+
+  // Each menu sits inside the viewport: the first at the pointer, or against its capsule when it opens anchored or
+  // pinned or from the keyboard; a submenu beside its item, on whichever side has room.
+  useLayoutEffect(() => {
+    const doc = document.documentElement, width = doc.clientWidth, height = doc.clientHeight
+    const fit = (left: number, top: number, w: number, h: number) =>
+      left >= 0 && top >= 0 && left + w <= width && top + h <= height
+    const clamp = (value: number, size: number, limit: number) => Math.max(0, Math.min(value, limit - size))
+    lists.current.slice(0, levels.length).forEach((list, n) => {
+      if (!list) return
+      const { width: w, height: h } = list.getBoundingClientRect()
+      let left = 0, top = 0
+      if (n === 0) {
+        const anchor = elements.get(open.capsule)?.getBoundingClientRect()
+        if ((open.at && model.opens !== 'anchored' && model.opens !== 'pinned') || !anchor) {
+          const { x, y } = open.at ?? { x: 0, y: 0 }
+          left = x + w <= width ? x : x - w
+          top = y + h <= height ? y : y - h
+        } else {
+          const places = [[anchor.left, anchor.bottom], [anchor.left, anchor.top - h],
+            [anchor.right, anchor.top], [anchor.left - w, anchor.top]].map(([x, y], i) => i < 2
+            ? [clamp(x, w, width), y] : [x, clamp(y, h, height)])
+          ;[left, top] = places.find(([x, y]) => fit(x, y, w, h)) ?? places[0]
+        }
+      } else {
+        const parent = lists.current[n - 1]!.getBoundingClientRect()
+        const item = entryOf(lists.current[n - 1], stack[n - 1])?.getBoundingClientRect() ?? parent
+        left = parent.right + w <= width ? parent.right : parent.left - w
+        top = item.top
+      }
+      list.style.left = `${clamp(left, w, width)}px`
+      list.style.top = `${clamp(top, h, height)}px`
+    })
+    const wanted = lists.current[focus.current.level]
+    ;(entryOf(wanted, focus.current.entry) ?? wanted)?.focus()
+  }, [stack, open, model, elements, levels.length])
+
+  // A press outside every open menu closes them all and gives focus back to the capsule, before the press can move it.
+  useEffect(() => {
+    const outside = (event: MouseEvent) => {
+      if (layer.current?.contains(event.target as Node)) return
+      event.preventDefault()
+      close()
+    }
+    document.addEventListener('mousedown', outside, true)
+    return () => document.removeEventListener('mousedown', outside, true)
+  }, [close])
+
+  const enter = (n: number, entry: number) => { focus.current = { level: n + 1 }; setStack([...stack.slice(0, n), entry]) }
+  const leave = (n: number) => { focus.current = { level: n - 1, entry: stack[n - 1] }; setStack(stack.slice(0, n - 1)) }
+  const activate = (n: number, index: number) => {
+    const entry = levels[n].entries[index]
+    if (entry === 'separator') return
+    if (entry.submenu) enter(n, index)
+    else entry.run?.()
+  }
+  const key = (n: number) => (event: KeyboardEvent<HTMLDivElement>) => {
+    const all = [...event.currentTarget.querySelectorAll<HTMLElement>(':scope > [role="menuitem"]')]
+    const at = all.indexOf(document.activeElement as HTMLElement)
+    const index = (entry: HTMLElement) => Number(entry.dataset.index)
+    const move = (to: number) => all[(to + all.length) % all.length]?.focus()
+    switch (event.key) {
+      case 'ArrowDown': move(at + 1); break
+      case 'ArrowUp': move(at < 0 ? all.length - 1 : at - 1); break
+      case 'Home': move(0); break
+      case 'End': move(all.length - 1); break
+      case 'ArrowRight': {
+        const entry = at >= 0 ? levels[n].entries[index(all[at])] : undefined
+        if (entry && entry !== 'separator' && entry.submenu) enter(n, index(all[at]))
+        break
+      }
+      case 'ArrowLeft': if (n > 0) leave(n); break
+      case 'Escape': if (n > 0) leave(n); else close(); break
+      case 'Enter': case ' ': if (at >= 0) activate(n, index(all[at])); break
+      case 'Tab': close(); break
+      default: return
+    }
+    event.preventDefault()
+    event.stopPropagation()
+  }
+
+  return <div ref={layer} className="menu-layer" style={style} data-over-frame="" onContextMenu={event => event.preventDefault()}>
+    {sheets && <style>{sheets}</style>}
+    {model.error !== undefined
+      ? <div ref={element => { lists.current[0] = element }} className="capsule-menu" role="alert" tabIndex={-1} onKeyDown={key(0)}>
+        <p className="capsule-error">{model.error}</p></div>
+      : levels.map((l, n) => <div key={n} ref={element => { lists.current[n] = element }} className="capsule-menu" role="menu"
+        aria-label={l.title} aria-orientation="vertical" data-part="menu" data-part-of={l.owner} onKeyDown={key(n)}>
+        {l.entries.map((entry, index) => entry === 'separator'
+          ? <div key={index} role="separator" className="menu-separator" data-part="separator" data-part-of={l.owner} />
+          : <div key={index} role="menuitem" tabIndex={-1} className="menu-item" data-index={index} data-part="item" data-part-of={l.owner}
+            aria-disabled={entry.reason ? true : undefined}
+            aria-describedby={entry.reason ? `menu-${open.serial}-${n}-${index}` : undefined}
+            {...entry.submenu ? { 'aria-haspopup': 'menu' as const, 'aria-expanded': stack[n] === index } : {}}
+            onClick={() => { if (!entry.reason) activate(n, index) }}>
+            <span className="menu-label" data-part="label" data-part-of={l.owner}>{entry.label}</span>
+            {entry.reason && <span className="menu-reason" id={`menu-${open.serial}-${n}-${index}`} aria-hidden="true">{entry.reason}</span>}
+            {entry.submenu && <span className="menu-arrow" data-part="submenu_arrow" data-part-of={l.owner} aria-hidden="true">
+              <svg viewBox="0 0 16 16"><path d="M6 4l4 4-4 4" /></svg></span>}
+          </div>)}
+      </div>)}
+  </div>
+}

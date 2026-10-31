@@ -6,7 +6,7 @@
 // keeps the frame still, draws its parts through the theme, and its Fold and Help items work. Run by npm test; it
 // builds the app into a temporary folder and needs the same browser as screen-check.mjs. On main nothing opens a menu,
 // so each test fails at its first menu query. The labels and the disabled reason use the text keys src/menu.test.tsx
-// names: keys.<action> for an action without its own label_key, and menu.unavailable.
+// names: action.<action>.label for an action without its own label_key, and action.unavailable.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -36,9 +36,9 @@ const word = key => cas.text['en-GB'][key]?.text
 const actions = ['settings', 'move', 'fold', 'rename', 'help', 'hide']
 const working = ['fold', 'help']
 function labels() {
-  for (const key of [...actions.map(name => `keys.${name}`), 'menu.unavailable'])
+  for (const key of [...actions.map(name => `action.${name}.label`), 'action.unavailable'])
     expect(word(key), `CAS's text table names ${key}`).toBeTypeOf('string')
-  return actions.map(name => word(`keys.${name}`))
+  return actions.map(name => word(`action.${name}.label`))
 }
 // Changes menus.default's own settings in a copy of CAS.
 function withMenu(values) {
@@ -102,7 +102,7 @@ for (const width of [1440, 375]) test(`at ${width} px a right-click on CAS's nav
       const said = await entry.evaluate(element => [element.textContent, ...(element.getAttribute('aria-describedby') ?? '')
         .split(/\s+/).filter(Boolean).map(id => document.getElementById(id)?.textContent ?? '')].join(' '))
       expect(await entry.getAttribute('aria-disabled') === 'true', action).toBe(!working.includes(action))
-      expect(said.includes(word('menu.unavailable')), action).toBe(!working.includes(action))
+      expect(said.includes(word('action.unavailable')), action).toBe(!working.includes(action))
       // A target at least 24 px tall (WCAG 2.2).
       expect((await box(entry)).height).toBeGreaterThanOrEqual(24)
     }

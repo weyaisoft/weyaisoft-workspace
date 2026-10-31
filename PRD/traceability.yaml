@@ -11025,7 +11025,11 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: 3998c1b585eace56b468ad961f5ee265a904a73f7c06f2e824b9ef4b35cbb91e
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 1517 documents right-click menus - opening, keyboard, labels, the working Fold
+      and Help actions and the disabled store actions.
+  reviewed_sha256: 247641025c3c6a88f657a386632b1c08888f60663189686093daf0d7739bf390
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -11309,7 +11313,7 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 40fa72f1776f9bd9276a190167030cd60de5362bef420f6342aff5d61f29b292
+  reviewed_sha256: 00f3596d7415ea56324c19605f87f31c118ea7dec9f4fd1d41dad0d029089fe1
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -11551,7 +11555,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 12347e53b6bd11d535e6298d3459f0ce5e0a96aa3e7e40a4642fae05a00cf88e
+  reviewed_sha256: 899061e5027ccf7094791b98a4a696c7ebfa7f2aea065f067e6eee013c7667ce
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -12175,7 +12179,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: 1d2f46f5e42acecad236b0e005f66880784fd19d99eec8f3b50508c6c52497b3
+  reviewed_sha256: efba0cdef643542b55c2c19cb6cbc0f23c06760f794d84b03e801ea2c2ddfbdc
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -13888,7 +13892,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: e6aa33ca0e69803d3efa413c0c361b58a4c7ba293b6796396dd67c9e426d0725
+  reviewed_sha256: 511c0ff106588c579af260090b380472d7a9ec3006bba794964875afd85b1ed5
 - path: app/src/fixtures/forms.ts
   role: test
   mode: inline
@@ -15957,6 +15961,129 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   reviewed_sha256: d24697db61572f1ff54013cd5157d52682746028929ec11b71f53f7c5ce706ca
+- path: app/src/menu.css
+  role: implementation
+  mode: inline
+  reason: Ticket 1517 - the right-click menu's styles from the theme tokens, fixed over the frame, with
+    its Design parts left to design.parts.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the CAS shell opens a capsule's menu capsule from the compiled image without
+      moving the frame.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the menu's Fold item folds a capsule whose fold hides something, through
+      the fold path, and is disabled elsewhere.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the menu opens by right-click and by keyboard, works by keyboard, and Escape
+      or a press outside gives focus back.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1517 - item labels and the disabled reason come from the text table, never a raw
+      key.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1517 - the menu is driven only by capsule settings (interaction.menu, content.menu.items,
+      content.menu.opens) and its parts take design.parts through the theme.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1517 - keys open the menu through keys.ts's open_menu routing; the menu sits outside
+      every capsule so the keymap leaves its keys to it.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1517 - the shell draws the opened menu capsule, its submenus and its Design parts,
+      fixed over the frame and inside the viewport.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
+      Help work and every other item is disabled with a reason.
+  reviewed_sha256: 43d922add98ed67d9656edde35c58fa2cd1d5c9318f5f13a5a06baa454ca6aa2
 - path: app/src/menu.test.tsx
   role: test
   mode: inline
@@ -16082,7 +16209,130 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: 096437f2d8279d65df827d6bc73a6421419a76cbc51ae348d001ad572b9e4659
+  reviewed_sha256: 99ea9a86b38d8066fd373f2740e1e89e6f357b6b3d0332d69c813e3e699caf3e
+- path: app/src/menu.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 1517 - opens a capsule's menu capsule by right-click or the keymap's open_menu action,
+    draws its items as an ARIA menu with submenus, runs Fold and Help and shows the other items disabled.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the CAS shell opens a capsule's menu capsule from the compiled image without
+      moving the frame.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the menu's Fold item folds a capsule whose fold hides something, through
+      the fold path, and is disabled elsewhere.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the menu opens by right-click and by keyboard, works by keyboard, and Escape
+      or a press outside gives focus back.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1517 - item labels and the disabled reason come from the text table, never a raw
+      key.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1517 - the menu is driven only by capsule settings (interaction.menu, content.menu.items,
+      content.menu.opens) and its parts take design.parts through the theme.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1517 - keys open the menu through keys.ts's open_menu routing; the menu sits outside
+      every capsule so the keymap leaves its keys to it.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1517 - the shell draws the opened menu capsule, its submenus and its Design parts,
+      fixed over the frame and inside the viewport.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
+      Help work and every other item is disabled with a reason.
+  reviewed_sha256: c18fadd4c2b3a11a205e9600c383507e22b3cd052cba264b416d7d16d7227c1d
 - path: app/src/registry-check.ts
   role: implementation
   mode: inline
@@ -16460,7 +16710,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1158 - a foldable capsule's heading carries its fold control, and a folded capsule
       draws only its heading.
-  reviewed_sha256: d02021b5b84551b380cce83f1d52f51527ff139e2dd0d2166a2f8ea700611a24
+  reviewed_sha256: 4f85490ce6c39610d3cc31d1b32093475321612887af77ad33686f935fdb35f1
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -18202,7 +18452,7 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Retained merged state-machine acceptance checks.
-  reviewed_sha256: f19a1d35f9e987f027e8199d7d5903ac6f564ced39259c2620bf3a40eb25eed3
+  reviewed_sha256: d00ca7d605ce374186311b830d434185c6940370626d253672c9a41276ed0160
 - path: capsuleer-schemas/examples/app-image/invalid/missing-residual-pin.json
   role: support
   mode: manifest
