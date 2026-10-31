@@ -857,6 +857,22 @@ try {
   compare('world-revision-matched', reference([...files, worldPath], 7), await native(['--world-revision', '7', worldPath]))
   console.log('PASS resolve channels, ordered nearest names, private trials and revision aliases')
 
+  // Ticket 1527: the schema's own ceilings. Each refused example is otherwise valid, so the same document is accepted
+  // at the ceiling (use.max_items 1024, loop.max_iterations 100000) and refused one above it, by both checkers.
+  for (const [file, id, field, ceiling] of [['use-max-items-over', 'umi.caller.each', 'max_items', 1024],
+                                             ['loop-max-iterations-over', 'lmi.s.spin', 'max_iterations', 100000]]) {
+    for (const value of [ceiling, ceiling + 1]) {
+      const doc = JSON.parse(readFileSync(join(root, 'examples/invalid', `${file}.json`), 'utf8'))
+      doc.capsules.find(c => c.id === id).logic.op[field] = value
+      const path = join(temporary, `${file}-${value}.json`)
+      writeFileSync(path, JSON.stringify(doc))
+      const expected = reference([...files, path]), actual = await native([path])
+      assert.equal(expected.accepted, value === ceiling, `${file}: ${field} ${value}`)
+      compare(`schema ceiling ${file} ${value}`, expected, actual)
+    }
+  }
+  console.log('PASS schema ceilings: use.max_items 1024 and loop.max_iterations 100000 accepted, one above refused')
+
   const type = structuredClone(world.types.get('rule')); delete type.label
   type.id = 'resolveprobe_type'; type.policy['group:absent'] = 'off'
   const groupPath = join(temporary, 'resolve-group.json')
