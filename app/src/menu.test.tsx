@@ -1,0 +1,367 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0018 TST-0016
+//! Ticket 1517 acceptance tests: a right-click, the context-menu key or Shift+F10 on a capsule opens the menu capsule
+//! its interaction.menu resolves to (capsuleer-schemas/README.md, "Right-click menus"). The menu is drawn from that
+//! capsule's content.menu.items as an ARIA menu; fold and help work, every other item is disabled with a reason.
+//! Production code is unchanged: on main nothing opens a menu, so every test fails at its first menu query.
+//!
+//! The contract these tests read, all through ImageView as a person meets it:
+//! - One open menu is role menu, named by its menu capsule's title. Its items are role menuitem, in content.menu.items
+//!   order, with role separator between them. A submenu item has aria-haspopup="menu" and aria-expanded; opening it
+//!   draws a second role menu.
+//! - An item's name comes from the text table: its own label_key, else the conventions the catalogue already uses
+//!   for these things (an action's label is keys.<action>, as help.tsx names the close action by keys.close; a
+//!   setting's is setting.<id>.label; a part's is part.<name>; a linked menu's is that menu capsule's title).
+//! - A disabled item is aria-disabled="true", stays focusable (WAI-ARIA menu pattern), and carries the text table's
+//!   menu.unavailable reason in its text or its aria-describedby description. UNAVAILABLE names that key once here.
+//! - The menu's own Design parts are marked data-part / data-part-of with the menu capsule's id, so the existing
+//!   designSheet path (src/theme.ts) styles them.
+// Where the menu sits (pointer or anchored), the viewport and the theme's colours need layout: menu-browser.test.mjs.
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { ImageView } from './App'
+import type { AppImage, Capsule } from './image'
+import demo from '../demo-image.json'
+
+// The text key of a disabled item's reason (see the contract above).
+const UNAVAILABLE = 'menu.unavailable'
+
+// jsdom has no PointerEvent. This stand-in carries the one field the key controller reads beyond MouseEvent's.
+class TestPointerEvent extends MouseEvent {
+  pointerId: number
+  constructor(type: string, init: PointerEventInit = {}) { super(type, init); this.pointerId = init.pointerId ?? 0 }
+}
+beforeEach(async () => {
+  vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto)
+  vi.stubGlobal('PointerEvent', TestPointerEvent)
+  // jsdom has no native dialog API; help-browser.test.mjs checks the real modal.
+  HTMLDialogElement.prototype.showModal = function () { this.open = true }
+})
+afterEach(() => { cleanup(); Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal'); vi.restoreAllMocks(); vi.unstubAllGlobals() })
+
+function capsule(id: string, renderer = 'text', parent = 'app', host = 'contents'): Capsule {
+  const type = renderer === 'frame' ? 'panel' : renderer
+  return { declaration: { id, revision: 1, type: { id: type, version: 1 } }, renderer,
+    text: { title_key: `capsule.${id}.title` }, ports: [], settings: {},
+    ...(parent ? { home: { capsule: parent, revision: 1, host } } : {}) }
+}
+function own(c: Capsule, key: string, value: unknown) { c.settings[key] = { policy: 'on', layers: { own: { value } } }; return c }
+// A menu capsule is unplaced, as CAS's menus are: it is drawn only when it opens.
+function menu(id: string, items: unknown[]) { return own(capsule(id, 'menu', ''), 'content.menu.items', { items }) }
+const chord = (key: string, ...modifiers: string[]) => ({ kind: 'chord', chord: { key, modifiers } })
+const action = (name: string) => ({ kind: 'action', action: name })
+// keymaps.default's bindings as CAS ships them (app/cas-image.json): the menu opens through the key controller.
+const keys = [
+  { trigger: chord('context_menu'), target: action('open_menu'), scope: 'focused' },
+  { trigger: chord('f10', 'shift'), target: action('open_menu'), scope: 'focused' },
+  { trigger: chord('escape'), target: action('close'), scope: 'focused' },
+  { trigger: chord('f1'), target: action('help'), scope: 'focused' },
+]
+
+// panel folds and holds inner; plain doesn't fold; own names its own menu. menus.default is what interaction.menu's
+// catalogue default resolves to (capsuleer-schemas/catalogue/settings.json), so panel, inner and plain all use it.
+const DEFAULT_ITEMS = [
+  action('fold'), action('help'), { kind: 'separator' }, action('rename'),
+  { kind: 'submenu', label_key: 'menu.look', items: [action('pin'), { kind: 'part_style', part: 'head' }] },
+  { kind: 'menu', menu: 'menus.place' },
+  { kind: 'setting', setting: 'placement.shown', show: 'field' },
+]
+const DEFAULT_NAMES = ['Fold', 'Help', 'Rename', 'Look', 'Place', 'Shown']
+const text: Record<string, string> = {
+  'keys.fold': 'Fold', 'keys.help': 'Help', 'keys.rename': 'Rename', 'keys.pin': 'Pin', 'keys.move': 'Move',
+  'keys.hide': 'Hide', 'keys.close': 'Close', 'menu.look': 'Look', 'part.head': 'Head', 'menu.own_help': 'About this',
+  'setting.placement.shown.label': 'Shown', [UNAVAILABLE]: 'Not available yet',
+}
+function fixture(change?: (capsules: Record<string, Capsule>) => void): AppImage {
+  const entries = [capsule('app', 'app', ''), own(capsule('panel', 'frame'), 'behaviour.foldable', true),
+    capsule('inner', 'text', 'panel', 'children'), capsule('plain'),
+    own(capsule('own'), 'interaction.menu', 'menus.own'),
+    menu('menus.default', DEFAULT_ITEMS), menu('menus.place', [action('move')]),
+    menu('menus.own', [{ kind: 'action', action: 'help', label_key: 'menu.own_help' }, action('hide')]),
+    own(capsule('keymaps.default', 'keymap', ''), 'content.keymap.bindings', { bindings: keys })]
+  const capsules = Object.fromEntries(entries.map(c => [c.declaration.id, c]))
+  change?.(capsules)
+  const titles: Record<string, string> = { app: 'My app', 'menus.default': 'Capsule menu', 'menus.place': 'Place', 'menus.own': 'Own menu' }
+  return { schema: 'capsuleer/app-image@1', format_version: 1, built_against: demo.built_against, theme: demo.theme as AppImage['theme'],
+    capsules, text: { 'en-GB': Object.fromEntries([
+      ...entries.map(c => [c.text.title_key, { text: titles[c.declaration.id] ?? `Title ${c.declaration.id}` }]),
+      ...Object.entries(text).map(([key, value]) => [key, { text: value }])]) } }
+}
+function draw(image = fixture()) {
+  const view = render(<ImageView image={image} />)
+  const at = (id: string) => view.container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)!
+  return { ...view, at }
+}
+
+const menus = () => screen.queryAllByRole('menu')
+const only = () => { const open = menus(); expect(open).toHaveLength(1); return open[0] }
+// The items a menu draws itself, not those of a submenu opened inside it.
+const items = (m: HTMLElement) => within(m).queryAllByRole('menuitem').filter(item => item.closest('[role="menu"]') === m)
+// A disabled item may say its reason in its own text, so its name only has to start with its label.
+const named = (label: string) => new RegExp('^' + label.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&') + '(\\s|$)')
+const item = (m: HTMLElement, label: string) => {
+  const found = within(m).queryAllByRole('menuitem', { name: named(label) }).filter(i => i.closest('[role="menu"]') === m)
+  expect(found, `menu item ${label}`).toHaveLength(1)
+  return found[0]
+}
+const labelled = (m: HTMLElement, labels: string[]) => labels.map(label => item(m, label))
+// What a person hears or sees for an item: its own text and its aria-describedby description.
+const said = (element: HTMLElement) => [element.textContent ?? '', ...(element.getAttribute('aria-describedby') ?? '').split(/\s+/)
+  .filter(Boolean).map(id => document.getElementById(id)?.textContent ?? '')].join(' ')
+const press = (key: string, init: KeyboardEventInit = {}) => fireEvent.keyDown(document.activeElement ?? document.body, { key, ...init })
+const rightClick = (element: HTMLElement, x = 40, y = 30) => fireEvent.contextMenu(element, { button: 2, clientX: x, clientY: y })
+const focusOn = (element: HTMLElement) => act(() => element.focus())
+// The built-in actions raised while a test runs (keys.ts and the menu both raise capsule-dispatch).
+const listening: ((event: Event) => void)[] = []
+afterEach(() => { for (const listener of listening.splice(0)) document.removeEventListener('capsule-dispatch', listener, true) })
+const dispatched = () => {
+  const seen: string[] = [], listener = (event: Event) => seen.push(String((event as CustomEvent).detail?.target?.action))
+  document.addEventListener('capsule-dispatch', listener, true)
+  listening.push(listener)
+  return seen
+}
+
+// Done line 1: a right-click opens the capsule's menu in place of the browser's own.
+test('a right-click on a capsule opens the menu its interaction.menu resolves to, and focus moves into it', () => {
+  const { at } = draw()
+  expect(menus()).toEqual([])
+  const native = rightClick(at('plain'))
+  expect(native, 'the browser\'s own context menu is prevented').toBe(false)
+  const open = only()
+  expect(open.getAttribute('aria-label') ?? (open.getAttribute('aria-labelledby') &&
+    document.getElementById(open.getAttribute('aria-labelledby')!)?.textContent)).toBe('Capsule menu')
+  expect(items(open)).toEqual(labelled(open, DEFAULT_NAMES))
+  expect(document.activeElement).toBe(items(open)[0])
+  // A capsule naming its own menu gets that one, drawn from its own items with its own label_key.
+  press('Escape')
+  rightClick(at('own'))
+  expect(items(only())).toEqual(labelled(only(), ['About this', 'Hide']))
+})
+
+test('a right-click opens the innermost capsule\'s menu, and a second right-click replaces the first menu', () => {
+  const { at } = draw()
+  rightClick(at('inner'))
+  // inner doesn't fold, so its Fold item is disabled; panel's would be enabled.
+  expect(item(only(), 'Fold').getAttribute('aria-disabled')).toBe('true')
+  rightClick(at('panel').querySelector<HTMLElement>('.capsule-heading')!)
+  expect(item(only(), 'Fold').getAttribute('aria-disabled')).not.toBe('true')
+})
+
+test('the context-menu key and Shift+F10 open the focused capsule\'s menu through keymaps.default', () => {
+  const { at } = draw()
+  for (const open of [() => press('ContextMenu'), () => press('F10', { shiftKey: true })]) {
+    focusOn(at('plain'))
+    open()
+    const shown = only()
+    expect(shown.contains(document.activeElement)).toBe(true)
+    expect(document.activeElement).toBe(items(shown)[0])
+    press('Escape')
+    expect(menus()).toEqual([])
+    expect(document.activeElement).toBe(at('plain'))
+  }
+})
+
+test('the menu keys are the keymap\'s: without an open_menu binding Shift+F10 opens nothing, and a rebinding works', () => {
+  const rebound = fixture(capsules => {
+    capsules['keymaps.default'] = own(capsule('keymaps.default', 'keymap', ''), 'content.keymap.bindings', { bindings: [
+      { trigger: chord('m', 'alt'), target: action('open_menu'), scope: 'focused' }] })
+  })
+  const { at } = draw(rebound)
+  focusOn(at('plain'))
+  press('F10', { shiftKey: true })
+  press('ContextMenu')
+  expect(menus()).toEqual([])
+  press('m', { altKey: true })
+  expect(only().contains(document.activeElement)).toBe(true)
+})
+
+test('Escape or a click outside closes the menu and gives focus back to the capsule; it opens again after', () => {
+  const { at } = draw()
+  rightClick(at('plain'))
+  only()
+  press('Escape')
+  expect(menus()).toEqual([])
+  expect(document.activeElement).toBe(at('plain'))
+  rightClick(at('plain'))
+  only()
+  fireEvent.pointerDown(document.body, { button: 0 })
+  fireEvent.mouseDown(document.body, { button: 0 })
+  fireEvent.click(document.body, { button: 0 })
+  expect(menus()).toEqual([])
+  expect(document.activeElement).toBe(at('plain'))
+  rightClick(at('plain'))
+  expect(menus()).toHaveLength(1)
+})
+
+// Done line 2: content.menu.items in order, with labels from the text table and its Design parts marked.
+test('items draw in order with their text-table labels, separators and submenu arrows, and no raw key or id', () => {
+  const { at } = draw()
+  rightClick(at('panel'))
+  const open = only()
+  const order = labelled(open, DEFAULT_NAMES)
+  expect(items(open)).toEqual(order)
+  // The separator sits between Help and Rename, as the items list it.
+  const separators = within(open).getAllByRole('separator')
+  expect(separators).toHaveLength(1)
+  expect(order[1].compareDocumentPosition(separators[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(separators[0].compareDocumentPosition(order[2]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  // Look is written in place and Place links menus.place; both open beside the menu.
+  for (const label of ['Look', 'Place']) {
+    expect(item(open, label).getAttribute('aria-haspopup')).toBe('menu')
+    expect(item(open, label).getAttribute('aria-expanded')).toBe('false')
+  }
+  for (const label of ['Fold', 'Help', 'Rename', 'Shown']) expect(item(open, label).hasAttribute('aria-haspopup')).toBe(false)
+  expect(open.textContent).not.toMatch(/keys\.|menu\.|setting\.|menus\.|placement\.shown|_key/)
+})
+
+test('the menu\'s Design parts are marked for its own capsule and its design.parts reach them', () => {
+  const styled = fixture(capsules => own(capsules['menus.default'], 'design.parts', {
+    menu: { base: { padding: 4 } }, item: { base: { background: { token: 'surface_2' } } },
+    label: { base: { font_weight: 600 } }, separator: { base: { opacity: 50 } }, submenu_arrow: { base: { opacity: 80 } } }))
+  const { at } = draw(styled)
+  rightClick(at('plain'))
+  const open = only()
+  const part = (element: Element | null) => [element?.getAttribute('data-part'), element?.getAttribute('data-part-of')]
+  expect(part(open.closest('[data-part="menu"]'))).toEqual(['menu', 'menus.default'])
+  for (const entry of items(open)) expect(part(entry.closest('[data-part="item"]'))).toEqual(['item', 'menus.default'])
+  expect(part(open.querySelector('[data-part="label"]'))).toEqual(['label', 'menus.default'])
+  expect(part(within(open).getByRole('separator').closest('[data-part="separator"]'))).toEqual(['separator', 'menus.default'])
+  expect(part(item(open, 'Look').querySelector('[data-part="submenu_arrow"]'))).toEqual(['submenu_arrow', 'menus.default'])
+  // The same designSheet rules a placed capsule gets (src/theme.ts) are on the page for the menu capsule.
+  const sheets = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n')
+  for (const name of ['menu', 'item', 'label', 'separator', 'submenu_arrow'])
+    expect(sheets).toContain(`[data-part-of="menus.default"][data-part="${name}"]`)
+})
+
+// Done line 3: the keyboard, the WAI-ARIA menu pattern.
+test('arrow keys move through every item, disabled ones included, and Home and End jump', () => {
+  const { at } = draw()
+  rightClick(at('panel'))
+  const list = items(only())
+  expect(list).toHaveLength(DEFAULT_NAMES.length)
+  expect(document.activeElement).toBe(list[0])
+  for (let n = 1; n < list.length; n++) { press('ArrowDown'); expect(document.activeElement).toBe(list[n]) }
+  press('ArrowUp')
+  expect(document.activeElement).toBe(list[list.length - 2])
+  press('Home')
+  expect(document.activeElement).toBe(list[0])
+  press('End')
+  expect(document.activeElement).toBe(list[list.length - 1])
+  // Separators never take focus.
+  expect(within(only()).getAllByRole('separator').every(s => s !== document.activeElement && !(s.tabIndex >= 0))).toBe(true)
+})
+
+test('Right, Enter and Space open a submenu beside it; Left and Escape close only that submenu', () => {
+  const { at } = draw()
+  rightClick(at('panel'))
+  const top = only(), look = item(top, 'Look')
+  for (const open of [() => press('ArrowRight'), () => press('Enter'), () => press(' ')]) {
+    act(() => look.focus())
+    open()
+    expect(menus()).toHaveLength(2)
+    expect(look.getAttribute('aria-expanded')).toBe('true')
+    const sub = menus().find(m => m !== top)!
+    expect(items(sub)).toEqual(labelled(sub, ['Pin', 'Head']))
+    expect(document.activeElement).toBe(items(sub)[0])
+    press('ArrowDown')
+    expect(document.activeElement).toBe(items(sub)[1])
+    press('ArrowLeft')
+    expect(menus()).toEqual([top])
+    expect(look.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(look)
+  }
+  press('ArrowRight')
+  press('Escape')
+  expect(menus()).toEqual([top])
+  expect(document.activeElement).toBe(look)
+  press('Escape')
+  expect(menus()).toEqual([])
+  expect(document.activeElement).toBe(at('panel'))
+})
+
+test('a linked menu capsule opens as a submenu with its own items, named by its title', () => {
+  const { at } = draw()
+  rightClick(at('panel'))
+  const top = only()
+  act(() => item(top, 'Place').focus())
+  press('ArrowRight')
+  const sub = menus().find(m => m !== top)!
+  expect(sub).toBeDefined()
+  expect(items(sub)).toEqual(labelled(sub, ['Move']))
+  // Move needs the store, so it is disabled inside the linked menu too.
+  expect(item(sub, 'Move').getAttribute('aria-disabled')).toBe('true')
+})
+
+// Done line 4: fold and help work; everything else is disabled with a reason and does nothing.
+test('Fold folds the capsule whose menu it is, by click, Enter or Space, and gives focus back to it', () => {
+  const { at } = draw()
+  const activations = [(entry: HTMLElement) => fireEvent.click(entry), () => press('Enter'), () => press(' ')]
+  let shown = true
+  for (const activate of activations) {
+    rightClick(at('panel').querySelector<HTMLElement>('.capsule-heading')!)
+    const fold = item(only(), 'Fold')
+    expect(fold.getAttribute('aria-disabled')).not.toBe('true')
+    act(() => fold.focus())
+    activate(fold)
+    shown = !shown
+    expect(at('inner') !== null, 'inner is drawn only while panel is unfolded').toBe(shown)
+    expect(menus()).toEqual([])
+    expect(document.activeElement).toBe(at('panel'))
+  }
+})
+
+test('Help opens the Help panel for the capsule whose menu it is, and closing it gives focus back', () => {
+  const { at } = draw()
+  for (const [id, title] of [['plain', 'Title plain'], ['inner', 'Title inner']]) {
+    rightClick(at(id))
+    const help = item(only(), 'Help')
+    act(() => help.focus())
+    press('Enter')
+    expect(menus()).toEqual([])
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByRole('heading', { level: 2 }).textContent).toBe(title)
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(at(id))
+  }
+})
+
+test('every other action, setting and part item is disabled with the text table\'s reason and does nothing', () => {
+  const { at, container } = draw()
+  const seen = dispatched()
+  const before = container.innerHTML
+  rightClick(at('panel'))
+  const top = only()
+  const reason = text[UNAVAILABLE]
+  for (const label of ['Rename', 'Shown']) {
+    const entry = item(top, label)
+    expect(entry.getAttribute('aria-disabled')).toBe('true')
+    expect(said(entry)).toContain(reason)
+    act(() => entry.focus())
+    for (const activate of [() => fireEvent.click(entry), () => press('Enter'), () => press(' ')]) activate()
+  }
+  act(() => item(top, 'Look').focus())
+  press('ArrowRight')
+  const sub = menus().find(m => m !== top)!
+  for (const label of ['Pin', 'Head']) {
+    const entry = item(sub, label)
+    expect(entry.getAttribute('aria-disabled')).toBe('true')
+    expect(said(entry)).toContain(reason)
+    fireEvent.click(entry)
+  }
+  // Nothing was raised, nothing folded, no Help opened; the enabled items carry no reason.
+  expect(seen.filter(name => !['fold', 'help'].includes(name))).toEqual([])
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(at('inner')).not.toBeNull()
+  for (const label of ['Fold', 'Help']) expect(said(item(top, label))).not.toContain(reason)
+  press('Escape'); press('Escape')
+  expect(container.innerHTML).toBe(before)
+})
+
+test('Fold is disabled with the reason on a capsule that doesn\'t fold, and Help never is', () => {
+  const { at } = draw()
+  rightClick(at('plain'))
+  const open = only()
+  expect(item(open, 'Fold').getAttribute('aria-disabled')).toBe('true')
+  expect(said(item(open, 'Fold'))).toContain(text[UNAVAILABLE])
+  expect(item(open, 'Help').getAttribute('aria-disabled')).not.toBe('true')
+})

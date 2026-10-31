@@ -12049,6 +12049,133 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: f8c12f29e07892ba7de706e5f800036d02f44379901f51b4b4d29a3bf43ef1b0
+- path: app/menu-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Real-browser right-click menu on CAS - opening routes, placement, viewport, theme, Fold and
+    Help.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - the CAS shell opens a capsule menu drawn from the compiled image without
+      moving the frame.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - the menu Fold item folds a foldable capsule through the fold path
+      and is disabled on one that does not fold.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - every menu action is reached by right-click and by keyboard, with
+      Escape and focus return.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - menu labels and the disabled reason come from the text table, never
+      a raw key.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1517 spec - the menu opens from capsule settings (interaction.menu, content.menu.items,
+      content.menu.opens) and its parts take design.parts through the theme.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1517 spec - the menu opens through the keymap routing in keys.ts; submenus step
+      in and out by keyboard.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1517 spec - the shell draws the opened menu capsule, its Design parts and its
+      submenus without moving the frame.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 1517 spec - right-click, context-menu key and Shift+F10 open the menu; submenus,
+      Escape and focus return.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
+      steps out, focus returns.
+  reviewed_sha256: 1d2f46f5e42acecad236b0e005f66880784fd19d99eec8f3b50508c6c52497b3
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -15830,6 +15957,132 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   reviewed_sha256: d24697db61572f1ff54013cd5157d52682746028929ec11b71f53f7c5ce706ca
+- path: app/src/menu.test.tsx
+  role: test
+  mode: inline
+  reason: Right-click menu opening, items, Design parts, keyboard, submenus, Fold, Help and disabled items.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - the CAS shell opens a capsule menu drawn from the compiled image without
+      moving the frame.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - the menu Fold item folds a foldable capsule through the fold path
+      and is disabled on one that does not fold.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - every menu action is reached by right-click and by keyboard, with
+      Escape and focus return.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - menu labels and the disabled reason come from the text table, never
+      a raw key.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1517 spec - the menu opens from capsule settings (interaction.menu, content.menu.items,
+      content.menu.opens) and its parts take design.parts through the theme.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1517 spec - the menu opens through the keymap routing in keys.ts; submenus step
+      in and out by keyboard.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1517 spec - the shell draws the opened menu capsule, its Design parts and its
+      submenus without moving the frame.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 1517 spec - right-click, context-menu key and Shift+F10 open the menu; submenus,
+      Escape and focus return.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
+      steps out, focus returns.
+  reviewed_sha256: 096437f2d8279d65df827d6bc73a6421419a76cbc51ae348d001ad572b9e4659
 - path: app/src/registry-check.ts
   role: implementation
   mode: inline
@@ -78949,8 +79202,8 @@ files:
     effects. Round 2 covers successful and failing lazy calls, cached success and failure rereads, input-admission
     failures in both evaluators, and successful program use exits. Ticket 1278 expects cases 0, 2, 14
     and 15 to pass with their recordings, and runs case_2's compensation regressions with its recording
-    and stub timestamps removed. Its merge with ticket 1276 keeps review_4, which has no recording,
-    refused at its wait.
+    and stub timestamps removed. Its merge with ticket 1276 keeps review_4, which has no recording, refused
+    at its wait.
   references:
   - id: BRN-0017
     reviewed_revision: 2
