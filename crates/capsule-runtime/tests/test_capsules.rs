@@ -440,8 +440,21 @@ passing_examples! {
 // had them refused for want of a recorded clock and events; those refusals are replaced, not weakened.
 #[test] fn example_case_0_passes_with_its_recording() { example("scriptchecks.case_0",None); }
 #[test] fn example_case_2_passes_with_its_recording() { example("scriptchecks.case_2",None); }
-#[test] fn example_case_6_refuses_union_branch() { example("scriptchecks.case_6",Some(("typeops.union.branch","union branch runs in a later stage"))); }
-#[test] fn example_case_7_refuses_ranges_branch() { example("scriptchecks.case_7",Some(("typeops.ranges.branch","ranges branch runs in a later stage"))); }
+// Ticket 1271 runs these branches; retain the runner's outcome and no-dispatch checks as well as the chosen arm.
+#[test]
+fn example_case_6_takes_the_union_arm() {
+    let r = report(&mut Session::new(corpus(),"en-GB"),"scriptchecks.case_6");
+    passed(&r);
+    assert_eq!(r["runs"][0]["steps"],json!(["typeops.union.start","typeops.union.branch","typeops.union.reading"]));
+    assert_eq!(r["runs"][0]["exits"][1]["exit"],"reading");
+}
+#[test]
+fn example_case_7_takes_the_ranges_arm() {
+    let r = report(&mut Session::new(corpus(),"en-GB"),"scriptchecks.case_7");
+    passed(&r);
+    assert_eq!(r["runs"][0]["steps"],json!(["typeops.ranges.start","typeops.ranges.branch","typeops.ranges.negative"]));
+    assert_eq!(r["runs"][0]["exits"][1]["exit"],"negative");
+}
 #[test] fn example_case_14_passes_with_its_recording() { example("scriptchecks.case_14",None); }
 #[test] fn example_case_15_passes_with_its_nested_wait_recorded() { example("scriptchecks.case_15",None); }
 #[test] fn example_review_4_refuses_wait_without_recordings() { example("scriptchecks.review_4",Some(("lifetimes.run.wait","recorded time"))); }

@@ -384,11 +384,7 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
             (a, b) => Err(refused(format!("interval_math needs two intervals, not {} and {}", a.kind(), b.kind()))),
         },
         "interval_contains" => match (get(ins, "interval")?, get(ins, "value")?) {
-            (Value::Interval(i), v) => {
-                let above = i.lo.as_ref().map_or(Ok(true), |lo| v.order(lo).map(|o| o.is_gt() || (o.is_eq() && i.lo_inclusive))).map_err(refused)?;
-                let below = i.hi.as_ref().map_or(Ok(true), |hi| v.order(hi).map(|o| o.is_lt() || (o.is_eq() && i.hi_inclusive))).map_err(refused)?;
-                known("out", Value::Bool(above && below))
-            }
+            (Value::Interval(i), v) => known("out", Value::Bool(holds(i, v).map_err(refused)?)),
             (v, _) => Err(refused(format!("interval_contains needs an interval, not {}", v.kind()))),
         },
         "date_add" => match (get(ins, "date")?, get(ins, "days")?, get(ins, "zone")?) {
@@ -497,6 +493,13 @@ pub(crate) fn arith(f: &str, a: &Value, b: &Value) -> Result<Value, Runtime> {
         }
         _ => Err(refused(format!("{} and {} don't share one numeric type and unit", a.described(), b.described()))),
     }
+}
+
+/// Whether an interval holds v; an absent bound is an open end. Ranges branches use it too.
+pub(crate) fn holds(i: &Interval, v: &Value) -> Result<bool, String> {
+    let above = i.lo.as_ref().map_or(Ok(true), |lo| v.order(lo).map(|o| o.is_gt() || (o.is_eq() && i.lo_inclusive)))?;
+    let below = i.hi.as_ref().map_or(Ok(true), |hi| v.order(hi).map(|o| o.is_lt() || (o.is_eq() && i.hi_inclusive)))?;
+    Ok(above && below)
 }
 
 /// Bounds of a op b for every a and b inside two intervals; an open end stays open.
