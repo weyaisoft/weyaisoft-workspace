@@ -2,8 +2,9 @@
 # Capsule-store spike S4
 
 This module tests the compiler inside the capsule store's write transaction. The host probe defaults to Fork build 97.
-It stores capsule declarations, locale text and stored setting values (system, shared, personal, locale and
-override scopes), with source-document templates/order and world metadata.
+It stores capsule declarations, locale text, stored setting values (system, shared, personal, locale and
+override scopes) and each local profile's person-lifetime state, with source-document templates/order and world
+metadata.
 Schemas are embedded at build time. Image emission runs after commit; production caller authorization belongs to
 later store work.
 
@@ -34,13 +35,17 @@ The load and write reducers are:
 - `apply_change_set(name, change_set)`: `name` is the source label used in compiler diagnostics;
   `change_set` is the original JSON string. The compiler checks before any writes. A refusal returns its complete
   report JSON as the reducer error, with no table changes. A saving call writes every put, delete, locale entry,
-  stored setting value (`set`) and reset, and advances the world revision once, in the same Fork transaction.
+  stored setting value (`set`) and reset, person-state write (`state`) and reset (`state_reset`), and advances the
+  world revision once, in the same Fork transaction.
   `check_only: true` returns the same verdict with no writes or revision increment. Backend errors propagate, so
   the Fork rolls back earlier writes as well.
 - `setting_values(capsule, person)` (a procedure): returns every non-personal stored value (system, shared, locale
   and override scopes) plus only that person's own personal values, optionally narrowed to one capsule. A call with
   no person returns no personal values, so no caller reads another profile's personal values (REQ-0022). The native
   harness calls the same Rust function.
+- `person_state(profile, capsule)` (a procedure): returns only that local profile's stored person-state rows,
+  optionally narrowed to one capsule. A call with no profile returns nothing, and another profile's rows are never
+  returned (REQ-0022). The native harness calls the same `person_states(&store, profile, capsule)` function.
 - `app_image()` (a procedure): returns the last successfully emitted image as an optional `AppImage` row, with
   `revision` (the world revision it was built from) and `image` (the compiler's UTF-8 output), or no row before
   the first successful emit. `singleton` is always zero. The native harness calls `app_image(&store)`.
@@ -68,7 +73,8 @@ A later accepted saving call ensures a job exists if one is no longer scheduled.
 Stored personal values advance the world revision, but app images only point at the personal layer; they do not
 embed its values. The app must combine the image with the `setting_values` read path. A personal value alone can
 therefore produce identical image bytes at a newer revision; edits to capsule declarations or their text change
-the emitted bytes.
+the emitted bytes. Person-state writes and resets never change the image: it declares a capsule's state fields, not
+any profile's values, and state rows aren't source documents.
 
 The table adapter and native harness call the same Rust functions. They do not mirror compiler rules.
 Document reconstruction keeps original source names, capsule-array order and locale declarations, so the
@@ -88,6 +94,17 @@ they address, since those documents declare no id or name. The compiler keeps ac
 and checkpoint, but not in its source documents, and a warm session's diagnostics cite a value by its change-set
 entry path, where a full-check restart cites the store's source name. Deleting a capsule that still has stored values
 is a compiler refusal, so the store never keeps orphaned rows.
+
+Person-lifetime state (ticket 1624's `state` and `state_reset` entries) has its own `stored_person_state` table, one
+row per capsule, field and profile, keyed as the compiler keys its held state, with the value's JSON text and its
+revision (the replaced revision plus one, or 1 for a first write). A reset removes the row. State rows are not source
+documents, and no world document carries them, so a load adds none (a baseline trial change set with state entries is
+checked, not applied). The checkpoint holds the compiler's held rows. A restart that rebuilds the session from rows
+(no current checkpoint, or one from another build) checks the documents and then calls
+`Session::seed_person_state` with every stored row before any change set is checked, so later revisions and the
+compiler's stranded-row rule (deleting a capsule, or putting it without the field, refuses unless the same change set
+resets its rows) hold after every kind of restart. A row the rebuilt world no longer accepts refuses the seed, and the
+call reports why.
 
 ## State and the current compiler API
 
@@ -140,7 +157,8 @@ cargo build --release --target wasm32-unknown-unknown --offline
 
 The ordinary tests compare reports with `capc`, check dry runs and refused sets leave every table unchanged,
 inject write failures, and exercise a capsule/text commit followed by deletion. `tests/setting_values.rs` saves,
-reads back, resets and restarts stored setting values, and refuses stale replacements.
+reads back, resets and restarts stored setting values, and refuses stale replacements. `tests/person_state.rs` does
+the same for each profile's person state, reads it back per profile only, and checks stranded rows and the image.
 `tests/app_image.rs` checks byte equality with capc, revisions, coalescing and recovery, and
 `tests/image_edges.rs` checks request flags, independent checkpoint work, rollback boundaries, failed compilation
 and the monotonic revision guard. The measurement/export tests

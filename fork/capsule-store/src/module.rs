@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 REQ-0026 ARC-0014 IMP-0010
+// trace: BRN-0008 BRN-0009 BRN-0017 BRN-0020 BRN-0022 BRN-0026 BRN-0028 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0022
 //! Fork adapters: table reads and one reducer transaction, with host-side timers.
 use super::*;
 use spacetimedb::{procedure, reducer, ProcedureContext, ReducerContext, Table, log, log_stopwatch::LogStopwatch};
@@ -31,6 +32,8 @@ impl Backend for Tables<'_> {
     fn text(&self,id: &str) -> Option<TextEntry> { self.0.db.text_entry().id().find(id.to_string()) }
     fn setting(&self,id: &str) -> Option<SettingValue> { self.0.db.setting_value().id().find(id.to_string()) }
     fn settings(&self) -> Vec<SettingValue> { self.0.db.setting_value().iter().collect() }
+    fn person_rows(&self) -> Vec<PersonState> { self.0.db.stored_person_state().iter().collect() }
+    fn profile_rows(&self, profile: &str) -> Vec<PersonState> { self.0.db.stored_person_state().profile().filter(profile).collect() }
     fn document_named(&self, name: &str) -> bool { self.0.db.document().name().filter(name).any(|d| d.active) }
     fn checkpoint(&self) -> Option<CheckedState> { self.0.db.checked_state().singleton().find(0) }
     fn image(&self) -> Option<AppImage> { self.0.db.latest_app_image().singleton().find(0) }
@@ -55,6 +58,11 @@ impl Backend for Tables<'_> {
         for row in patch.rows.settings {
             if !loading { self.0.db.setting_value().id().delete(&row.id); }
             self.0.db.setting_value().try_insert(row).map_err(|e| e.to_string())?;
+        }
+        for id in patch.delete_states { self.0.db.stored_person_state().id().delete(id); }
+        for row in patch.states {
+            self.0.db.stored_person_state().id().delete(&row.id);
+            self.0.db.stored_person_state().try_insert(row).map_err(|e| e.to_string())?;
         }
         if let Some(state) = patch.checkpoint {
             self.0.db.checked_state().singleton().delete(0);
@@ -125,6 +133,12 @@ pub fn load_world_batch(ctx: &ReducerContext, batch: String, finish: bool) -> Re
 #[procedure]
 pub fn setting_values(ctx: &mut ProcedureContext, capsule: Option<String>, person: Option<String>) -> Vec<SettingValue> {
     ctx.with_tx(|tx| super::setting_values(&Tables(tx), capsule.as_deref(), person.as_deref()))
+}
+/// Clients read a profile's person state through this procedure: only that profile's rows, optionally for one capsule.
+/// With no profile it returns nothing; another profile's rows are never returned (REQ-0022).
+#[procedure]
+pub fn person_state(ctx: &mut ProcedureContext, profile: Option<String>, capsule: Option<String>) -> Vec<PersonState> {
+    ctx.with_tx(|tx| super::person_states(&Tables(tx), profile.as_deref(), capsule.as_deref()))
 }
 #[procedure]
 pub fn app_image(ctx: &mut ProcedureContext) -> Option<AppImage> {
