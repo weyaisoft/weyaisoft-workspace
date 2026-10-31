@@ -95,7 +95,18 @@ export function useFolds(image: AppImage, root: string, elements: ReadonlyMap<st
     if (!store || !saved(id)) return
     const turn = dropped.current.get(id) ?? 0
     pending.current.set(id, (pending.current.get(id) ?? 0) + 1)
-    const settled = () => { pending.current.set(id, pending.current.get(id)! - 1) }
+    // While any save of this capsule is pending, the drawn fold is the person's latest toggle. When the last one settles
+    // the fold follows the stored row again: this save's own value, a newer row a live read brought meanwhile, or, after
+    // a refusal, the row as the store kept it.
+    const settled = () => {
+      const left = pending.current.get(id)! - 1
+      pending.current.set(id, left)
+      if (left === 0 && shown.current.has(id)) {
+        const next = new Map(shown.current)
+        next.delete(id)
+        shown.current = next; setChanged(next)
+      }
+    }
     queue.current = queue.current.then(async () => {
       if ((dropped.current.get(id) ?? 0) !== turn) return settled()
       const row = stored.current!.get(id)

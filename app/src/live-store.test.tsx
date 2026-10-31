@@ -87,6 +87,8 @@ test.each(['refresh before acknowledgement', 'refresh after acknowledgement', 'n
       publish(fake, BigInt(revision), BigInt(revision))
       await changed(container, 'Refresh observed during fold')
       release(); await settle()
+      // Round 3 (task 1776): once the save settles, the fold shows the stored row, the newer one if a live read brought it.
+      expect(fold().getAttribute('aria-expanded')).toBe(order === 'newer row before acknowledgement' ? 'true' : 'false')
       fireEvent.click(fold())
       await waitFor(() => expect(fake.world.revision).toBe(revision + 1))
       expect(fake.changeSets().map(change => change.base_world_revision)).toEqual([3, revision])
@@ -94,6 +96,31 @@ test.each(['refresh before acknowledgement', 'refresh after acknowledgement', 'n
       expect(screen.queryAllByRole('alert')).toEqual([])
     } finally { release(); await settle() }
   })
+
+// Round 3 (task 1776): queued edits keep the latest toggle drawn until the last of their saves settles.
+test('queued folds keep the latest toggle until their last save settles, then follow the stored row', async () => {
+  const { container, fake } = await start()
+  const releases: (() => void)[] = []
+  let sent = 0
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (String(input).endsWith('/call/apply_change_set') && sent++ < 2) await new Promise<void>(resolve => releases.push(resolve))
+    return fake.fetch(input, init)
+  }))
+  const fold = () => at(container, NAV)!.querySelector<HTMLButtonElement>('.fold-toggle')!
+  try {
+    fireEvent.click(fold()); fireEvent.click(fold()); fireEvent.click(fold()) // fold, unfold, fold
+    expect(fold().getAttribute('aria-expanded')).toBe('false')
+    await waitFor(() => expect(releases).toHaveLength(1))
+    act(() => releases[0]()); await waitFor(() => expect(releases).toHaveLength(2))
+    await settle()
+    expect(fold().getAttribute('aria-expanded'), 'two saves still pending: the latest toggle stays drawn').toBe('false')
+    act(() => releases[1]())
+    await waitFor(() => expect(fake.world.state).toEqual([{ capsule: NAV, field: 'folded', profile: PROFILE, value: true, revision: 3 }]))
+    await settle()
+    expect(fold().getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryAllByRole('alert')).toEqual([])
+  } finally { releases.forEach(release => release()); await settle() }
+})
 
 test.each(['tab', 'query'])(
   'a live refresh drops a removed page selected by %s, even if it later returns', async selection => {
