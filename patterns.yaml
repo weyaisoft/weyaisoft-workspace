@@ -322,6 +322,7 @@ patterns:
     examples:
       - 2026-10-30 - ticket 1268's PR showed dirty on GitHub while it merged cleanly here; the lead merged main in with the driver and pushed (bfe2ab7).
       - 2026-10-30 - 1271's seat merged main with the driver but didn't refresh the three null hashes, so QA failed on traceability (task 1483).
+      - 2026-10-31 - app/README.md alone sent 1741 (round 6), 1786 (rounds 2 and 3) and 1693 (round 6) round again, even though every README merge was clean. update_trace_hashes.py also re-wraps unrelated entries, so seats had to set the one hash by hand. Tickets 1850 (in-place hash refresh) and 1866 (keep a valid hash after a clean merge) fix the cause.
   - id: overlapping_merge_discards_checks
     name: Merging a ticket throws away running checks on tickets that touch the same files
     context: InterChat releases a review or QA with "main changed during the check" when an overlapping merge lands before the check closes, even after the seat has written its verdict.
@@ -348,3 +349,27 @@ patterns:
     examples:
       - 2026-10-31 - 1519's review round 2 caught it before merge; the lead widened the ticket to .github/workflows/traceability.yml.
       - 2026-10-31 - seats couldn't build the store without SPACETIMEDB_NIX_BUILD_GIT_COMMIT; PR 240 pinned it in fork/.cargo/config.toml.
+  - id: lead_commit_on_seat_branch_blocks_the_bus
+    name: A commit the lead pushes to a seat branch stops the bus from integrating that ticket
+    context: InterChat only accepts its own main-merge commits on a seat branch (a two-parent commit with an InterChat-Main trailer whose tree equals a clean merge). Anything else counts as unreported work, and the next review or QA can't prepare its checkout. ticket_repoint refuses once the round has a passing check, and ticket_rework needs a sign-off.
+    approach: When owner wants a doc-only conflict fixed directly, fix it on the PR branch, merge the PR on GitHub once its check is green, and cancel the ticket with the evidence. Don't leave the ticket to run more stages on that branch, and never force-push it. The capsuleer-team-ops skill has the steps.
+    examples:
+      - 2026-10-31 - the lead set 1693's README hash on its branch (6b184fc). The bus's own merge (93a9de7) was rejected as non-fast-forward, and after joining the two (f0120e41) QA failed twice with "unreported work". PR 270 was merged on GitHub as 99933313 and the ticket cancelled (InterChat #7414).
+  - id: restart_notice_outlives_the_reboot
+    name: A PC-restart notice stays live after the reboot and keeps stopping seat turns
+    context: pc_restart asks every running seat turn to save and stop, and that keeps happening until someone cancels the notice. Rebooting doesn't clear it.
+    approach: As soon as the PC is back, cancel the notice (pc_restart with cancel), then check services and task_list for stages cut by the restart.
+    examples:
+      - 2026-10-31 - the lead's 20:14 notice was still live after owner's reboot. The supervisor's ticks failed until InterChat cancelled it at 20:33, and 1830, 1850 and 1866 were cut mid-turn.
+  - id: full_windows_suite_times_out_slow_tests
+    name: A slow test can pass alone and time out in the full Windows app suite
+    context: vitest's default timeout is 5 s. On the lead's PC, a full npm test pushes a test that takes about 1.4 s alone past it, especially when another suite or a dev server runs alongside.
+    approach: Rerun the failing file alone before calling it a regression; if it passes alone, it's load. Make the test faster (ticket 1830 copied a 2.8 MB image once per value) rather than raising the timeout. Run one full suite at a time in the merge worktree.
+    examples:
+      - 2026-10-31 - stored-values 'every own value in the emitted cas image' timed out in three of the lead's Windows runs (1741, and 1786 twice) and passed alone both times it was rerun on its own. 1830 took it from 2,079 ms to 56 ms.
+  - id: amendments_strip_code_blocks
+    name: Ticket amendments drop fenced code blocks
+    context: InterChat strips a fenced block from ticket_amend text, so a seat sees the text up to the opening fence and nothing after it.
+    approach: Give a patch as a path to a file in the repo, or as indented lines, never inside triple backticks.
+    examples:
+      - 2026-10-31 - the lead's DeepSeek patch for 1741 round 3 reached the seat as an empty "```diff". cap-dev-2 wrote its own fix and said so.
