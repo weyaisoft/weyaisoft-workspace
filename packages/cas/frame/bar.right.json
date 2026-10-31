@@ -31,6 +31,16 @@
     "behaviour.push": "float",
     "placement.phone": "hide"
   },
+  "state_fields": {
+    "folded": {
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "lifetime": "person",
+      "audience": "local"
+    }
+  },
   "origin": {
     "made_by": {
       "kind": "agent",
