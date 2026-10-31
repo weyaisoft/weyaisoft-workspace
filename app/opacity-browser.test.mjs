@@ -93,3 +93,84 @@ for (const width of [1440, 375]) for (const [name, id, value, scope] of [
     expect(errors).toEqual([])
   } finally { await page.close() }
 }, 60000)
+
+// Round 2, task-1663-finding-1: capsule opacity composes with the outer Design part in every state.
+async function compositionPage(width, image) {
+  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+  await page.route(`${origin}/__composition__.json`, route => route.fulfill({ json: image }))
+  await page.goto(`${origin}/?image=/__composition__.json`)
+  await page.waitForFunction(() => typeof window.capsuleBoxes === 'function' && window.capsuleMachines?.()['cas.bar.bottom']?.show === 'hidden')
+  expect(await page.locator('[role="alert"]').count()).toBe(0)
+  return page
+}
+const computedOpacity = locator => locator.evaluate(element => Number(getComputedStyle(element).opacity))
+for (const width of [1440, 375]) test(`nested capsules apply their own opacity once at ${width}px`, async () => {
+  const image = structuredClone(cas)
+  setFixed(image.capsules[PAGE], OPACITY, 50)
+  setFixed(image.capsules[TEXT], OPACITY, 50)
+  setFixed(image.capsules[TEXT], 'design.parts', { frame: { base: { opacity: 25 } } })
+  const page = await compositionPage(width, image)
+  try {
+    const capsule = page.locator(`[data-capsule-id="${TEXT}"]`)
+    expect(await computedOpacity(capsule)).toBeCloseTo(0.125)
+    expect(await capsule.evaluate(element => {
+      let opacity = 1
+      for (let current = element; current; current = current.parentElement) opacity *= Number(getComputedStyle(current).opacity)
+      return opacity
+    })).toBeCloseTo(0.0625)
+  } finally { await page.close() }
+}, 60000)
+
+for (const width of [1440, 375]) for (const percent of [50, 0]) {
+  test(`Design states multiply capsule ${percent}% at ${width}px`, async () => {
+    const image = structuredClone(cas), factor = percent / 100
+    setFixed(image.capsules[TEXT], OPACITY, percent)
+    const states = { hover: 100, active: 80, focus: 60, selected: 40, disabled: 20 }
+    setFixed(image.capsules[TEXT], 'design.parts', { frame: {
+      base: { opacity: 25 }, ...Object.fromEntries(Object.entries(states).map(([state, opacity]) => [state, { opacity }])),
+    } })
+    const page = await compositionPage(width, image)
+    try {
+      const capsule = page.locator(`[data-capsule-id="${TEXT}"]`), before = await boxes(page)
+      await page.mouse.move(0, 0)
+      expect(await computedOpacity(capsule)).toBeCloseTo(0.25 * factor)
+      for (const [state, value] of Object.entries(states)) {
+        await capsule.evaluate(element => { element.blur(); element.removeAttribute('data-selected'); element.removeAttribute('aria-disabled') })
+        await page.mouse.move(0, 0)
+        if (state === 'hover' || state === 'active') await capsule.hover()
+        if (state === 'active') {
+          await page.mouse.down()
+          // The pointer also focuses a capsule; isolate :active from the existing, higher-priority focus rule.
+          await capsule.evaluate(element => element.blur())
+        }
+        if (state === 'focus') await capsule.focus()
+        if (state === 'selected') await capsule.evaluate(element => { element.dataset.selected = 'true' })
+        if (state === 'disabled') await capsule.evaluate(element => element.setAttribute('aria-disabled', 'true'))
+        expect(await computedOpacity(capsule), state).toBeCloseTo(value / 100 * factor)
+        if (state === 'active') await page.mouse.up()
+        expect(await boxes(page), state).toEqual(before)
+      }
+      if (percent === 50) await page.screenshot({ path: join(tmpdir(), `opacity-composed-${width}.png`) })
+    } finally { await page.close() }
+  }, 60000)
+
+  test(`opacity animations retain capsule ${percent}% and do not multiply inner parts twice at ${width}px`, async () => {
+    const image = structuredClone(cas), factor = percent / 100
+    setFixed(image.capsules[TEXT], OPACITY, percent)
+    setFixed(image.capsules[TEXT], 'design.parts', {
+      frame: { base: { opacity: 25, animation: 'pulse' } }, title: { base: { opacity: 50, animation: 'pulse' } },
+    })
+    const page = await compositionPage(width, image)
+    try {
+      const capsule = page.locator(`[data-capsule-id="${TEXT}"]`), title = capsule.locator('[data-part="title"]')
+      for (const part of [capsule, title]) await part.evaluate(element => {
+        const animations = element.getAnimations()
+        if (animations.length !== 1) throw Error(`expected one opacity animation, found ${animations.length}`)
+        animations[0].pause(); animations[0].currentTime = 800
+      })
+      expect(await computedOpacity(capsule)).toBeCloseTo(0.6 * factor)
+      expect(await computedOpacity(title)).toBeCloseTo(0.6)
+    } finally { await page.close() }
+  }, 60000)
+}

@@ -108,9 +108,14 @@ const states: Record<string, [string, 'part' | 'capsule']> = { base: ['', 'part'
   selected: ['[data-selected="true"]', 'capsule'] }
 const quote = (text: string) => `"${text.replace(/["\\]/g, '\\$&')}"`
 
+// A stylesheet keeps Design's outer-part state rules free to compose with capsule opacity.
+export function opacitySheet(id: string, opacity: number): string {
+  return opacity === 1 ? '' : `[data-capsule-id=${quote(id)}] { opacity: ${opacity}; }`
+}
+
 // The capsule's design.parts as rules on the parts it draws (data-part, data-part-of; renderers.tsx). Every value is
 // checked here, so a bad one is the capsule's own error even when its renderer doesn't draw that part yet.
-export function designSheet(id: string, parts: unknown, theme: Theme): string {
+export function designSheet(id: string, parts: unknown, theme: Theme, outer?: { part: string; opacity: number }): string {
   if (parts === undefined) return ''
   if (!object(parts)) throw Error('design.parts must map parts to styles.')
   const rules: string[] = []
@@ -127,7 +132,7 @@ export function designSheet(id: string, parts: unknown, theme: Theme): string {
         if ('literal' in read) {
           const literal = read.literal(value)
           if (literal === undefined) throw Error(`${where} is not a valid value.`)
-          return `${css}: ${literal};`
+          return `${css}: ${property === 'opacity' && part === outer?.part ? Number(literal) * outer.opacity : literal};`
         }
         const sides = read.box && Array.isArray(value) ? value : [value]
         if (sides.length !== 1 && sides.length !== 4) throw Error(`${where} takes one value or four.`)

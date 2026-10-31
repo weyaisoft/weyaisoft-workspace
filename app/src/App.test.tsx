@@ -48,6 +48,16 @@ test('capsule opacity follows the final override layer', () => {
   expect(getComputedStyle(element(container, 'panel')).opacity).toBe('0.5')
 })
 
+test('50% capsule opacity multiplies the outer Design opacity and leaves inner parts independent', () => {
+  const panel = own(capsule('panel', 'frame'), 'design.parts', {
+    frame: { base: { opacity: 25 } }, title: { base: { opacity: 50 } },
+  })
+  own(panel, 'appearance.opacity', 50)
+  const { container } = render(<ImageView image={image(panel)} />)
+  expect(getComputedStyle(element(container, 'panel')).opacity).toBe('0.125')
+  expect(getComputedStyle(element(container, 'panel').querySelector('[data-part="title"]')!).opacity).toBe('0.5')
+})
+
 test('the emitted demo renders its app and placed descendants without errors or invented capsules', async () => {
   const errors = vi.spyOn(console, 'error')
   const compiled = await readImage(demo)

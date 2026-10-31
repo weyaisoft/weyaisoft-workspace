@@ -10859,7 +10859,8 @@ files:
   reason: Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image
     rebuild, and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level
     runtime load errors from capsule-local machine startup errors. Ticket 1652 documents declared zero
-    opacity and its unchanged input and accessibility policy.
+    opacity, composition with outer Design states and animations, and unchanged input and accessibility
+    policy.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11051,7 +11052,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: a78e08e982a28a3a1b5e60c0c11001400f78a1928050dac0c169d0a6a21979da
+  reviewed_sha256: e8ac5ab9ab234785b6141257023f54dd0a53e03cba1faf963c2ef4111ea6891b
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -12651,7 +12652,8 @@ files:
   role: test
   mode: inline
   reason: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input, focus
-    and accessible names.'
+    and accessible names. Round 2 adds outer Design state composition, nested capsules and independent
+    inner-part animation regressions for task-1663-finding-1.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12789,7 +12791,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
       focus and accessible names.'
-  reviewed_sha256: 358f95b20b2ab6f8f6668bc0f1c96806b582b8cbf2659e4dc71d3d9920b6aaa4
+  reviewed_sha256: 27c416b59cea5af379c31a53fb927b3e1e7f3e8514230000bca455773aa2f900
 - path: app/opacity-screen.test.mjs
   role: test
   mode: inline
@@ -14611,7 +14613,7 @@ files:
   mode: inline
   reason: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement, text
     and box-map checks. Ticket 1652 adds opacity override precedence, off-policy and Design compatibility
-    checks.
+    checks, including multiplication with the outer Design part in round 2.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14760,14 +14762,15 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: 1ce434526a04303aa5e4dc2a7a084f98bbf0e621df8c9556b447ef90d8ac6916
+  reviewed_sha256: 1bb31d76c78171ac8725ca544a9aa6b743f0ca29ae2d81853b1e93754c2107e2
 - path: app/src/App.tsx
   role: implementation
   mode: inline
   reason: Tickets 581, 641 and 643 - Attach the focus and key controller beside the box map, make drawn
     capsules focusable, keep CAS as the default image, and draw hosts through the frame arrangement. Ticket
     1640 renders a runtime load error once on the app root without changing capsule forms. Ticket 1652
-    applies resolved capsule opacity while preserving frame and theme styles.
+    applies resolved capsule opacity while preserving frame and theme styles. Round 2 composes it with
+    outer Design state rules through stylesheets, retaining opacity on error boundaries too.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14945,7 +14948,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
-  reviewed_sha256: 1bc638bf002cd4a826eff5b54965189203f28c7190df7dbffe5c30b19786ac6c
+  reviewed_sha256: b20b645c7674137c5a957c12f1046681b90f77418b2f5806122d28facca29636
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -19526,7 +19529,8 @@ files:
 - path: app/src/style.css
   role: implementation
   mode: inline
-  reason: Ticket 581 - Mark the focused capsule with a visible outline.
+  reason: Ticket 581 - Mark the focused capsule with a visible outline. Ticket 1652 round 2 keeps pulse
+    animation opacity scaled by the capsule factor and resets that factor on inner Design parts.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -19662,12 +19666,13 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 850 - the browser verifies reduced motion and normal motion.
-  reviewed_sha256: e5c22ce81e550d24e9c7fa0ea76479f94afd9a605af14bc9a9c7c2de035685da
+  reviewed_sha256: 3fbae2785857e2ad37f29217be5b8fc2136e76c4b495278342123fd7def7f13a
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
   reason: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value resolution,
-    a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens.
+    a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens. Ticket 1652
+    round 2 checks opacity composition on full, rail and strip bar parts.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -19809,12 +19814,13 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - the contrast check computes WCAG AA ratios from the dark theme's tokens;
       switching themes, theme rules and reduced motion are later IMP-0019 work.
-  reviewed_sha256: b77e032ecc41c60bd03ca75588e5a29a06801f830d8da5a869a95f4446bf659a
+  reviewed_sha256: b8cec4f3594b7fe59deed2d24a08db341367293d32dd67b16d4f834ba7393e5b
 - path: app/src/theme.ts
   role: implementation
   mode: inline
   reason: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root, and
-    resolve Design values to the parts they name.
+    resolve Design values to the parts they name. Ticket 1652 round 2 emits capsule opacity rules and
+    multiplies the outer Design part's opacity in every state without changing inner-part values.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -19952,7 +19958,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
       and resolve Design values to the parts they name.
-  reviewed_sha256: 8742ee249a532d480a8ceb05765e4b822aa7373c7eb71e88758313e2c0f8e0d2
+  reviewed_sha256: 08f9635de6a952d41320837ca340c080eed7ca5079f9c6aa89c3a33fba25e467
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline
