@@ -83,6 +83,18 @@ hosted turns refuse chained commands (`a && b`), so `cd capsuleer-schemas` and `
 <python> -B -m unittest discover -s scripts/tests -f
 ```
 
+The app's checks run in a hosted seat too; "no npm" or "no cargo" is not a reason to skip them. npm's `pretest`
+calls cargo, which the node tool doesn't have, so build the runtime module first and skip the script hooks:
+
+```
+cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline
+npm ci --offline --ignore-scripts --cache vendor/npm          (in app/)
+npm --ignore-scripts test -- --bail 1                         (in app/; add a file path to run one file)
+node screen-check.mjs --faults cas-image.json demo-image.json  (in app/)
+```
+
+The node tool is the Playwright image, so the browser tests run inside `npm test`.
+
 If the validator reports "revision decreased", or a stale review, on a planning file your ticket doesn't change, your
 branch is behind main: other tickets merged after it was cut. You can't merge on a seat checkout (Git can't create
 its lock file there). Leave your edits and say `drift: <file> branch revision X, main revision Y` in `tests`; the
