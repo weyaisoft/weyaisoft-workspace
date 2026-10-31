@@ -5,16 +5,23 @@
 // forms.inline, the text it flows in.
 import type { AppImage, Capsule } from '../image'
 import { displays } from '../forms'
+import { setFixed } from './compiled'
 
 type Values = Record<string, unknown>
 export function formsImage(base: AppImage, values: Record<string, Values> = {}): AppImage {
   const image = structuredClone(base)
   const add = (id: string, type: string, renderer: string, title: string, home?: { capsule: string; host: string }, own: Values = {}) => {
-    const settings: Capsule['settings'] = {}
-    for (const [key, value] of Object.entries({ ...own, ...values[id] })) settings[key] = { policy: 'on', layers: { own: { value } } }
-    image.capsules[id] = { declaration: { id, revision: 1, type: { id: type, version: 1 } }, renderer,
-      text: { title_key: `${id}.title` }, ports: [], settings, ...(home ? { home: { ...home, revision: 1 } } : {}) }
-    image.text['en-GB'][`${id}.title`] = { text: title }
+    const samples = Object.values(base.capsules)
+    // The climate image has no frame/text renderer samples; an app supplies the same compiled capsule envelope.
+    const sample = structuredClone((samples.find(c => c.renderer === renderer) ?? samples.find(c => c.renderer === 'app'))!)
+    const capsule = { ...sample, declaration: { ...sample.declaration, id, revision: 1, type: { id: type, version: 1 } }, renderer,
+      text: { title_key: `${id}.title` }, ports: [], settings: {} as Capsule['settings'], source: { capsule: id, path: '' } }
+    delete capsule.home
+    if (home) capsule.home = { ...home, revision: 1 }
+    for (const [key, value] of Object.entries({ ...own, ...values[id] })) setFixed(capsule, key, value)
+    image.capsules[id] = capsule
+    const entry = { text: title, source: { text: 'en-GB', path: `/entries/${id}.title` } }
+    image.text['en-GB'][`${id}.title`] = entry
   }
   add('forms.app', 'app', 'app', 'Forms')
   for (const [order, form] of displays.entries()) {

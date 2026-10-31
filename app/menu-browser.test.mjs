@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
+import { setFixed } from './src/fixtures/compiled'
 
 const outDir = join(tmpdir(), `capsuleer-menu-browser-${process.pid}`)
 let server, browser, origin, cas
@@ -43,8 +44,7 @@ function labels() {
 // Changes menus.default's own settings in a copy of CAS.
 function withMenu(values) {
   const fixture = structuredClone(cas), menu = fixture.capsules['menus.default']
-  for (const [key, value] of Object.entries(values)) menu.settings[key] = { ...menu.settings[key], policy: 'on',
-    layers: { ...menu.settings[key]?.layers, own: { value } } }
+  for (const [key, value] of Object.entries(values)) setFixed(menu, key, value)
   return fixture
 }
 

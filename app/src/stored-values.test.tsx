@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // trace: REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012 TST-0008
+// trace: REQ-0040 TST-0025
 // Ticket 1596, review round 1: the runtime opens the compiled image, never the drawn copy with stored values; no
 // redirect is followed; every value type a setting declares is checked, structured ones included; a stored-value
 // error stays visible on a hidden or closed bar and on a capsule the frame doesn't draw; and each value document is
@@ -25,14 +26,22 @@ vi.mock('./runtime', async original => {
         if (object(layer) && Object.hasOwn(layer, 'store') && Object.hasOwn(layer, 'value'))
           throw new actual.RuntimeRefusal('R_SHAPE', `not an app image: ${id} ${name} has a value in a store layer`)
     runtime.opened.push(image)
-    const states: Record<string, string> = {}
+    const states: Record<string, { instances: Record<string, { state: string }> }> = {}
     return {
-      start(machine: string) { states[machine] = 'hidden'; return run(machine, 'hidden') },
-      event(machine: string, event: string) {
-        runtime.events.push(`${machine} ${event}`); states[machine] = states[machine] === 'hidden' ? 'visible' : 'hidden'
-        return run(machine, states[machine])
+      start(machine: string, _inputs: unknown, instance: string) {
+        const state = (image as AppImage & { machines: Record<string, { initial: string }> }).machines[machine].initial
+        ;(states[machine] ??= { instances: {} }).instances[instance] = { state }
+        return run(machine, state)
       },
-      state: (machine: string) => states[machine], states: () => ({ ...states }), close() {},
+      event(machine: string, event: string, _inputs: unknown, instance: string) {
+        runtime.events.push(`${machine} ${event}`)
+        const current = states[machine].instances[instance]
+        current.state = ['docked', 'floating'].includes(current.state)
+          ? event === 'gesture.long_press' ? 'floating' : 'docked'
+          : current.state === 'hidden' ? 'visible' : 'hidden'
+        return run(machine, current.state)
+      },
+      snapshot: () => structuredClone(states), close() {},
     }
   } }) }
 })
@@ -66,8 +75,9 @@ test('with stored values, the bar runtime opens the store\'s compiled image and 
   expect(alerts(container).filter(text => text.includes('bar logic'))).toEqual([])
   const bar = section(container, BOTTOM)!
   expect(bar.dataset.state).toBe('closed')
+  await waitFor(() => expect(window.capsuleMachines?.()[BOTTOM]?.pop_out).toBe('docked'))
   fireEvent.click(bar)
-  expect(runtime.events).toEqual(['casmachines.bar gesture.press'])
+  expect(runtime.events).toEqual(['machines.pop_out gesture.press', 'machines.bar_show gesture.press'])
   await waitFor(() => expect(section(container, BOTTOM)!.dataset.state).toBe('open'))
   // The drawn bar has the stored thickness.
   expect(section(container, BOTTOM)!.style.height).toBe('60px')

@@ -12,6 +12,7 @@ import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { displays } from './forms'
 import { formsImage } from './fixtures/forms'
+import { setFixed } from './fixtures/compiled'
 
 const outDir = join(tmpdir(), `capsuleer-forms-browser-${process.pid}`)
 let server, browser, origin, image
@@ -36,15 +37,16 @@ function foldImage(foldable = true, folded = false) {
   const fixture = structuredClone(image)
   const panel = fixture.capsules['forms.full']
   for (const [key, value] of Object.entries({ 'behaviour.foldable': foldable, 'behaviour.folded_default': folded,
-    'interaction.keymap': 'forms.fold.keys' })) panel.settings[key] = { policy: 'on', layers: { own: { value } } }
-  fixture.capsules['forms.fold.keys'] = { declaration: { id: 'forms.fold.keys', revision: 1, type: { id: 'keymap', version: 1 } },
-    renderer: 'keymap', text: { title_key: 'forms.fold.keys.title' }, ports: [], settings: {
-      'content.keymap.bindings': { policy: 'on', layers: { own: { value: { bindings: [
+    'interaction.keymap': 'forms.fold.keys' })) setFixed(panel, key, value)
+  fixture.capsules['forms.fold.keys'] = structuredClone(fixture.capsules['keymaps.default'])
+  const keys = fixture.capsules['forms.fold.keys']
+  keys.declaration.id = 'forms.fold.keys'
+  keys.text = { title_key: 'forms.fold.keys.title' }
+  setFixed(keys, 'content.keymap.bindings', { bindings: [
         { trigger: { kind: 'chord', chord: { key: 'f', modifiers: ['alt'] } },
           target: { kind: 'action', action: 'fold' }, scope: 'focused' },
-      ] } } } },
-    } }
-  fixture.text['en-GB']['forms.fold.keys.title'] = { text: 'Fold keys' }
+      ] })
+  fixture.text['en-GB']['forms.fold.keys.title'] = { text: 'Fold keys', source: { text: 'en-GB', path: '/entries/forms.fold.keys.title' } }
   for (const [key, entry] of Object.entries(fixture.text['en-GB'])) if (key.includes('fold')) entry.text = 'Fold fixture'
   return fixture
 }
@@ -239,7 +241,8 @@ for (const [name, settings, folded] of [
     const panel = fixture.capsules['forms.full']
     delete panel.settings['behaviour.foldable']
     delete panel.settings['behaviour.folded_default']
-    Object.assign(panel.settings, settings)
+    for (const [key, entry] of Object.entries(settings)) for (const [layer, fixed] of Object.entries(entry.layers))
+      setFixed(panel, key, fixed.value, layer)
   } })
   try {
     await foldBody(page, !folded)
@@ -328,10 +331,7 @@ test('at 1440 px all eight forms draw on one page, visible, themed and as their 
 // others a Design token the theme lacks; CAS's navigation closed to a rail and its status bar to a strip.
 function broken() {
   const error = { 'design.parts': { head: { base: { background: { token: 'sunset' } } } } }
-  const own = (capsule, key, value) => {
-    const entry = capsule.settings[key]
-    capsule.settings[key] = { ...entry, policy: entry?.policy ?? 'on', layers: { ...entry?.layers, own: { value } } }
-  }
+  const own = setFixed
   const json = formsImage(image, { 'forms.icon': { 'appearance.icon': 'star' }, 'forms.control': error, 'forms.line': error, 'forms.inline': error })
   for (const [id, values] of [['cas.navigation', { 'behaviour.show': 'slide', 'behaviour.closed': 'rail', ...error }], ['cas.bar.bottom', error]])
     for (const [key, value] of Object.entries(values)) own(json.capsules[id], key, value)

@@ -208,6 +208,8 @@ export function BarSlot({ image, id, form, label, children, showError }: { image
   const slot = useRef<HTMLDivElement>(null), refocus = useRef<'bar' | 'opener'>()
   const bar = validBar(image.capsules[id], frame.phone)
   const show = bar?.show, closed = bar?.closed, opens = bar?.opens, setOpen = frame.setOpen
+  // An edge opener represents a drawn bar even while its capsule body is absent.
+  useEffect(() => { if (form === 'hidden') frame.machines?.draw?.(id) }, [id, form, frame.machines?.draw])
   useEffect(() => {
     const element = slot.current
     if (!element || show === undefined || show === 'always') return

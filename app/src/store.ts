@@ -1,9 +1,11 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012
+// trace: REQ-0040
 // The capsule store client (ticket 1596). A loopback store's read procedures give the app its image and the stored
 // setting values the active profile resolves with. Later write tickets add their calls here.
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
 import { object, opName, readImage, type AppImage, type Fields } from './image'
 import { fitsSchema } from './keys'
+import { machineStatesFor } from './capsule-machines'
 
 export interface StoreAddress { store: string; db: string; profile: string }
 // A stored setting-value document (capsuleer/setting-value@1), as the store keeps it.
@@ -113,9 +115,8 @@ function checkStyle(image: AppImage, v: unknown, path: string, errs: string[]) {
       checkToken(image, r, Object.hasOwn(DESIGN_TOKEN_KIND, prop) ? DESIGN_TOKEN_KIND[prop] : undefined, `${path}.${state}.${prop}`, errs)
   }
 }
-const MACHINES: Record<string, string[]> = { 'behaviour.show_machine': ['hidden', 'visible'], 'behaviour.pop_out_machine': ['docked', 'floating'] }
 function machineSetting(image: AppImage, setting: string, value: unknown): string | undefined {
-  const states = MACHINES[setting]
+  const states = machineStatesFor(setting)?.slice().sort()
   if (!states || typeof value !== 'string' || !DOTTED.test(value)) return undefined
   const machine = Object.hasOwn(image.capsules, value) ? image.capsules[value] : undefined
   if (!machine) return `${setting} names ${value}, which does not exist`

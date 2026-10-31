@@ -11042,7 +11042,332 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: a74fc2d01ecfc81962dc2e1e89d118e3db23af01ff0547c5d959fbdced335762
+  reviewed_sha256: 1118123c29a8d1a2100175a25d5544927f55a58d44f6b836859c0c97d4c87f51
+- path: app/capsule-machine-edges.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1548 - host wiring, refusals, gesture cancellation and floating presentation alongside
+    WASM acceptance tests. Expected start refusals show local alerts without browser error events.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
+      ownership.
+  reviewed_sha256: 52e45c5178c5f5ccb5d7a0a0b52b0137a74842c0024dfdcb365b6c925aaae08c
+- path: app/capsule-machines-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1548 browser acceptance tests - CAS's bars and a pop-out capsule follow the machine each
+    capsule's settings name, one instance per capsule, at 1440 and 375 px.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1548 - bars and pop-out follow their own machine instances by press, keyboard
+      and long press.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1548 - two bars on one machine, a pop-out round trip and a contained start failure
+      in a browser.
+  reviewed_sha256: 0b48d7803101c56534ea49d08e49d57182c8ec17a6afeea9efb63256c22f319d
+- path: app/capsule-machines.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1548 unit acceptance tests for the per-capsule machine wiring through the runtime wrapper,
+    with the boundary's default-instance compatibility control. Fixture edits retain compiled sources
+    and all six setting layers so the runtime can check the image before testing the instances.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1548 - each capsule runs the machine its settings name, one instance each.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1548 - bindings from settings, two bars on one machine, a pop-out round trip and
+      refused events.
+  reviewed_sha256: c754233064dc83c33cfe9dd06795ad85702e1806a475f93078ae28d8660da7df
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -11865,7 +12190,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: 6e7694adbfc35e294d5c0fb91b520c06e5d0fdea0b8f87c82ad3e3e8a33332bd
+  reviewed_sha256: 024ac3cb043f8fc521a303e5877b4f2331c3e5b9aa433c307792556816c4fef4
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -11984,7 +12309,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: bf96912e1ca97b5565a136738c3bb40cb1bfb41e5ae61e3deed68a694494730a
+  reviewed_sha256: 0100731cf2f694254b7bd90c70005a465dca84e1b53fc02df5eecc5d5589a19e
 - path: app/index.html
   role: implementation
   mode: inline
@@ -12194,7 +12519,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: 123d88e2f011708a29b74e3fa886f67a2890aaca14d914d794f9d188ef3149cc
+  reviewed_sha256: b7820bfda4db9d47e40ab5e8d5862e626bc982e2c1ab6ef8f29d716191398753
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -12497,7 +12822,7 @@ files:
   role: test
   mode: inline
   reason: 'Ticket 1519 browser acceptance tests: the app loads the runtime module, and casmachines.bar
-    decides when CAS''s bottom bar is open.'
+    decides when CAS''s bottom bar is open. Ticket 1548 reads the bar''s own machine instance per capsule.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12589,12 +12914,13 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Ticket 1519 - the CAS bar machine works at runtime in the app, by pointer and keyboard.
-  reviewed_sha256: 6f55daa9b940c869174c9d4118cf4be0cc12f7f2ea261177c9e0cd6889737f37
+  reviewed_sha256: 2971ec2f2b25a3ebf8e64845fdf87a2d7bf57083807447c6eac50f53cb059b74
 - path: app/runtime-edges.test.mjs
   role: test
   mode: inline
   reason: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained
-    failures.
+    failures. Ticket 1548 reads the bar's own instance and removes the setting's machine for the missing-machine
+    case.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12716,7 +13042,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 3da938a3e5a1103b6317645018c7757653b7c5eabafa21ee0a383ce3c97883a0
+  reviewed_sha256: b4b65f09919b2794a02055700f2506c7e58539c470d4f28b185d9ba93170aa22
 - path: app/runtime.test.mjs
   role: test
   mode: inline
@@ -14256,12 +14582,12 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
-  reviewed_sha256: fc4594c6be9f145e50b2a33f27b6c817d4b0e3d88ff723a815e946e14464e3dd
+  reviewed_sha256: ed76eb6900695a2f2d7f476fee6c4bf2cf2facd22c4a882d719e5bf5a96787ad
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
-  reason: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained
-    failures.
+  reason: Ticket 1548 - one app session for settings-bound bars and pop-out capsules, with per-capsule
+    errors.
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -14410,7 +14736,248 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - the bar runtime opens the store's image as compiled.
-  reviewed_sha256: ae0ce2d749e4b304e3c883da6606e850815d57f475d903865cc703ecf9a097fb
+  reviewed_sha256: ed991941831bae5111fda27d62d1bc9f97be205c1c91a9023999701e2109f212
+- path: app/src/capsule-machines.ts
+  role: implementation
+  mode: inline
+  reason: Ticket 1548 - settings-bound show and pop-out contracts with named instances in one app session.
+  references:
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
+      and startup errors stay per capsule.
+  reviewed_sha256: 09ff963904ea3928d90a210ed04eefb37454975e52438b024682db404e353e48
+- path: app/src/fixtures/compiled.ts
+  role: test
+  mode: inline
+  reason: Ticket 1548 - Preserve compiled setting layers and sources in rendering fixtures that now also
+    load into the runtime.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  reviewed_sha256: fa91ec19646a90750504ebd5221fa5f4b176073e8b574118c3faf38d197a13a7
 - path: app/src/fixtures/forms.ts
   role: test
   mode: inline
@@ -14557,7 +15124,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
       on a copy of a compiled image.
-  reviewed_sha256: d2cebd9d09e112543de87ccfd04aa3c5c9524bfaa307b2d08b678a32f6949f4e
+  reviewed_sha256: cd5a3eb7f13dc8d57130c923bcdbe667bbc98eeeffc8cece5f2c3b71f07e1491
 - path: app/src/fixtures/frame.ts
   role: test
   mode: inline
@@ -15124,7 +15691,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
       themed and shaped as each form says.
-  reviewed_sha256: 43c81912f20791f2e026856a159107f631af15c5748bda3c52dc3e9db8cb79d4
+  reviewed_sha256: bad4064ba396c8e98d986d93d3cffd8c84492574596a474e3c22e2428d8fac29
 - path: app/src/forms.test.tsx
   role: test
   mode: inline
@@ -15742,7 +16309,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 4e2b5104f231cb4835d802ee76a1d539af93af1ed683dfffe17ad21d526ace87
+  reviewed_sha256: 6b746bd2371b387585f0abbea94c98025e7d17f62047cdc9f2a171eea0d03984
 - path: app/src/help.css
   role: implementation
   mode: inline
@@ -17540,7 +18107,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 03ab806a6be1570ef7d764026da7afb8638a44ac20e658638a72af76445c678c
+  reviewed_sha256: 1c1045af46b9882bf56dd1f5fe999881b906cba9d3224878ef313b16f9110efd
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -18001,6 +18568,9 @@ files:
   reason: Ticket 1596 - the capsule store client - the loopback address rule, the app_image and setting_values
     reads over the Fork call route, and stored values put into a capsule's open layers with type checks.
   references:
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1548 round 2 - stored machine references share the renderer's exact state contracts.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
@@ -18115,7 +18685,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 1596 - the engine's loader and resolver take the store's image and stored values.
-  reviewed_sha256: 6f5be7b86c837d68945e23dfbee8e18fd0a0406cd4fc65448c6e07ed58f73179
+  reviewed_sha256: be2291f51c35629ad899563a3a6289e64e66f9e80e6036ab3fab7bd1d37ebfc8
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -18321,6 +18891,13 @@ files:
     no redirect is followed, every value type is checked, stored-value errors stay visible and each value
     document is checked whole.
   references:
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1548 round 2 - the stored-value runtime double uses capsule instances and snapshots.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1548 round 2 - preserve the store's compiled-image regression with settings-driven
+      machine events.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
@@ -18439,12 +19016,15 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - regressions for the five review findings.
-  reviewed_sha256: cd1e47971eb07c494f8ab1b3d5cd225debf80c5062df855696c1c2834f183726
+  reviewed_sha256: 66b901c9f23e2b3d0fb9d40f7bbc8cdddb58578ab838b902c349ba7ce68e6392
 - path: app/src/style.css
   role: implementation
   mode: inline
   reason: Ticket 581 - Mark the focused capsule with a visible outline.
   references:
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1548 - show floating machine state with a visible marker inside its capsule.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 581 - Mark the focused capsule with a visible outline.
@@ -18576,7 +19156,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 850 - the browser verifies reduced motion and normal motion.
-  reviewed_sha256: 27edb2d3e9244e9fcd9feadbec1c4920698a99d2cc67b204c9cc926390f6faec
+  reviewed_sha256: e5c22ce81e550d24e9c7fa0ea76479f94afd9a605af14bc9a9c7c2de035685da
 - path: app/src/theme.test.tsx
   role: test
   mode: inline

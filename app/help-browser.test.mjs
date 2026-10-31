@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
+import { setFixed } from './src/fixtures/compiled'
 
 const outDir = join(tmpdir(), `capsuleer-help-browser-${process.pid}`)
 let server, browser, origin, cas
@@ -30,8 +31,8 @@ afterAll(async () => {
 // CAS hides its tool bar on a phone; at the narrow widths the test keeps it, so a dock tab can take focus there too.
 function image(width) {
   if (width >= 700) return cas
-  const kept = structuredClone(cas), capsule = kept.capsules['cas.bar.right'], entry = capsule.settings['placement.phone']
-  capsule.settings['placement.phone'] = { ...entry, policy: entry?.policy ?? 'on', layers: { ...entry?.layers, own: { value: 'keep' } } }
+  const kept = structuredClone(cas), capsule = kept.capsules['cas.bar.right']
+  setFixed(capsule, 'placement.phone', 'keep')
   return kept
 }
 const heights = { 1440: 900, 375: 812, 320: 568 }
@@ -66,7 +67,7 @@ const boxes = page => page.evaluate(() => ['cas.app', 'cas.bar.right', 'cas.dock
 
 test('a missing close name uses the base table to name the close button', async () => {
   const fixture = structuredClone(cas)
-  fixture.text['en-GB']['keys.close'] = { text: 'Dismiss' }
+  fixture.text['en-GB']['keys.close'] = { ...fixture.text['en-GB']['keys.close'], text: 'Dismiss' }
   fixture.text['fr-FR'] = structuredClone(fixture.text['en-GB'])
   delete fixture.text['fr-FR']['keys.close']
   const { page, focused, errors } = await focusedTab(1440, fixture, 'fr-FR')
@@ -111,7 +112,7 @@ test('adding a CAS global F1 binding clashes with the built-in focused F1 bindin
     target: { kind: 'action', action: 'help' }, scope: 'global',
   }]
   fixture.capsules['cas.help.keys'] = keymap
-  fixture.capsules['cas.dock.activity'].settings['interaction.keymap'] = { policy: 'on', layers: { own: { value: 'cas.help.keys' } } }
+  setFixed(fixture.capsules['cas.dock.activity'], 'interaction.keymap', 'cas.help.keys')
   const { page } = await focusedTab(1440, fixture)
   try {
     await page.keyboard.press('F1')

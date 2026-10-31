@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
+import { setFixed } from './src/fixtures/compiled'
 
 const outDir = join(tmpdir(), `capsuleer-frame-browser-${process.pid}`)
 let server, browser, origin, cas
@@ -32,7 +33,7 @@ for (const width of [1440, 375]) for (const closed of ['hidden', 'rail', 'strip'
     const image = structuredClone(cas)
     const capsule = image.capsules['cas.bar.bottom']
     const entry = capsule.settings['behaviour.closed']
-    capsule.settings['behaviour.closed'] = { ...entry, layers: { ...entry?.layers, own: { value: closed } } }
+    setFixed(capsule, 'behaviour.closed', closed)
     const page = await browser.newPage({ viewport: { width, height: 900 } })
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
@@ -44,7 +45,7 @@ for (const width of [1440, 375]) for (const closed of ['hidden', 'rail', 'strip'
       const bar = page.locator('[data-capsule-id="cas.bar.bottom"]')
       const alert = bar.locator('[role="alert"]')
       await expect.poll(() => alert.isVisible()).toBe(true)
-      expect(await alert.innerText()).toContain('Cannot run bar logic')
+      expect(await alert.innerText()).toContain('Cannot run capsule logic')
       expect(await bar.getAttribute('data-state')).toBe('closed')
       expect(await page.locator('[data-capsule-id="cas.header"]').isVisible()).toBe(true)
       const box = await alert.boundingBox()
@@ -62,16 +63,13 @@ for (const width of [1440, 375]) for (const closed of ['hidden', 'rail', 'strip'
 // always (edge order 1) and the hover bar under test (edge order 2).
 function edgeImage(edge, closed, show = 'hover') {
   const image = structuredClone(cas)
-  const own = (capsule, key, value) => {
-    const entry = capsule.settings[key]
-    capsule.settings[key] = { ...entry, policy: entry?.policy ?? 'on', layers: { ...entry?.layers, own: { value } } }
-  }
+  const own = setFixed
   for (const id of ['cas.header', 'cas.navigation', 'cas.bar.right', 'cas.bar.bottom']) own(image.capsules[id], 'placement.shown', false)
   const bar = (id, values) => {
     const capsule = structuredClone(cas.capsules['cas.bar.bottom'])
     capsule.declaration.id = id
     capsule.text = { ...capsule.text, title_key: `${id}.title` }
-    image.text['en-GB'][`${id}.title`] = { text: id }
+    image.text['en-GB'][`${id}.title`] = { ...image.text['en-GB'][cas.capsules['cas.bar.bottom'].text.title_key], text: id }
     for (const [key, value] of Object.entries({ 'layout.edge': edge, 'placement.phone': 'keep', 'behaviour.push': 'push', ...values }))
       own(capsule, key, value)
     image.capsules[id] = capsule
@@ -137,8 +135,7 @@ async function keyboardPage(image) {
 function frameFixture(edge, options = {}) {
   const image = edgeImage(edge, 'hidden', 'always')
   const set = (id, key, value) => {
-    const capsule = image.capsules[id], entry = capsule.settings[key]
-    capsule.settings[key] = { ...entry, policy: entry?.policy ?? 'on', layers: { ...entry?.layers, own: { value } } }
+    setFixed(image.capsules[id], key, value)
   }
   set('test.first', 'placement.shown', false)
   for (const [key, value] of Object.entries({ 'layout.thickness': 200, 'layout.min_thickness': 80,
@@ -199,8 +196,7 @@ for (const width of [1440, 375]) test(`at ${width}px push consumes page width wh
       ...(mode === 'none' ? { 'placement.shown': false } : {}) })
     const first = image.capsules['test.first']
     for (const [key, value] of Object.entries({ 'placement.shown': true, 'layout.edge': 'right', 'behaviour.push': 'float' })) {
-      const entry = first.settings[key]
-      first.settings[key] = { ...entry, policy: entry?.policy ?? 'on', layers: { ...entry?.layers, own: { value } } }
+      setFixed(first, key, value)
     }
     const { page, errors } = await keyboardPage(image)
     try {

@@ -2,7 +2,7 @@
 # The CAS app
 
 The React and Vite app draws a compiled app image (ARC-0012, IMP-0012). It loads a complete image once and runs
-CAS's bottom bar on the WebAssembly runtime. It does not read a raw world. Started against a local capsule store, it
+each hand-opened bar and pop-out capsule on the WebAssembly runtime. It does not read a raw world. Started against a local capsule store, it
 reads the store's emitted image and stored setting values instead (below); it doesn't write to the store yet.
 
 ## Load an image
@@ -62,27 +62,41 @@ image as above.
 The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
 not fabricate rows, series, values or actions. Focus and keys, the theme and right-click menus are below; other logic,
-pop-outs, drag and drop, and the menu actions that need the store (rename, hide, delete, move and the rest) remain
+pop-out windows, drag and drop, and the menu actions that need the store (rename, hide, delete, move and the rest) remain
 later work.
 
-## Runtime and the first bar machine
+## Runtime and capsule machines
 <!-- trace: REQ-0040 ARC-0013 -->
 
 `src/runtime.ts` loads the built module with the platform WebAssembly API. `loadRuntime(bytes | Response)`
-returns a runtime whose `open(imageJson, locale?)` creates a session. Sessions expose `start(machine)`,
-`event(machine, event, inputs?)`, `state(machine)`, `states()` and `close()`. Input maps are
+returns a runtime whose `open(imageJson, locale?)` creates a session. Sessions expose `start(machine, inputs?, instance?)`,
+`event(machine, event, inputs?, instance?)`, `state(machine, instance?)`, `states(instance?)`, `snapshot()` and `close()`. Omitting
+`instance` selects the default instance; a string selects that named instance. Input maps are
 `{capsule: {port: value}}`; the wrapper translates these into the ABI's `ports` triples. Refusals throw
 `RuntimeRefusal` with the runtime's `.code`. Each request and result buffer is freed, including on refusal.
 Vite includes the cargo-built module as a hashed asset and serves it during development.
 
-`src/bar-runtime.ts` opens one session per loaded image, starts the bound machines before exposing the frame's
-controls, and closes the session when the image is replaced or unmounted. Its named `BAR_MACHINES` table pairs
-`cas.bar.bottom` with `casmachines.bar` until the frame capsules declare their own bindings (ticket 1548).
-The binding holds the machine's state names and press event. The bottom bar's pointer and keyboard presses,
-Escape, pointer-leave and window-blur closes all use that event; its open state is read from the session.
-Other bars still use view state. A runtime load or machine failure appears inside the affected capsule while the
-rest of the frame draws; failed runtime loads cannot fall back to opening that bar through React state.
-`window.capsuleMachines()` reads the started machines as `{machineId: state}`.
+`src/capsule-machines.ts` resolves each hand-opened bar's `behaviour.show_machine` and each capsule with
+`behaviour.pop_out` on's `behaviour.pop_out_machine`. It starts each instance when its capsule is first drawn, passing the capsule's id
+as the runtime instance key. `src/bar-runtime.ts` keeps them in one session per loaded image and closes that session
+when the image is replaced or unmounted. Two capsules naming the same machine keep separate state while sharing
+the app session's variables and budgets. The contracts module reads only hidden/visible for bars and docked/floating
+for pop-out; machine ids come from resolved settings. Initial states and transitions are the machines' decisions.
+Instances survive redraws and temporary unmounts until the image's session closes. State reads share one inspection
+snapshot, refreshed after a start or event, so drawing several capsules does not repeatedly inspect the session.
+
+The bar's pointer and keyboard presses, Escape, pointer-leave and window-blur closes report `gesture.press`.
+A held pointer reports `gesture.long_press` after the capsule's `interaction.long_press_ms`; the click on release
+is suppressed. A short pointer press, Enter or Space reports `gesture.press`. Child capsules and native controls
+own their gestures, and consumed keymap events take precedence. The host fills declared `event.target_matches`
+and `event.capsule` context inputs for the targeted instance; it does not force guards or transitions. Refused events leave the screen
+unchanged. Startup errors stay separate for show and pop-out: the capsule shows every error and its other machine
+keeps running. Small pointer movements within the capsule keep a hold alive; leaving, cancellation or blur ends it.
+Failed runtime loads cannot fall back to opening a hand-opened bar through React state.
+
+There is no pop-out window yet. The floating state shows on the capsule as a visible “Floating” marker and in its
+accessible name; a press can dock it again if its machine allows it. `window.capsuleMachines()` reads instance states
+as `{capsuleId: {show?, pop_out?}}`.
 
 `runtime.test.mjs` tests the wrapper against the built module. `runtime-browser.test.mjs` verifies the build
 and dev server, repeated pointer and keyboard cycles, other closes, and contained failed-module errors.
