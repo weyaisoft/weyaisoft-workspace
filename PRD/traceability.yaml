@@ -20871,7 +20871,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: d17e32e17716ca8ffe1c732e5f4a65b84386fb68989f339efb957e2602edc1ca
+  reviewed_sha256: 106cd2034e8b7cd83183f700b53d7bef46d88bd63787544ba7d7c3dcc9022fc2
 - path: app/test-setup.mjs
   role: support
   mode: inline
@@ -90504,7 +90504,7 @@ files:
     reviewed_revision: 4
     review_note: npm packages (React 18, Vite 7, Vitest 3 and their dependencies) vendored for offline
       installs of the app the renderer engine is built in.
-  reviewed_sha256: bba9547be96ed74b375ddf75cbf5cbed80e63ceb01a359d1cbf49d991bb2e81f
+  reviewed_sha256: 3e8d120b79216f15987cd86e779c04e64a8f8279d2445869e2e546f04f59f5db
 - path: fork/capsule-store/src/module.rs
   role: implementation
   mode: inline
