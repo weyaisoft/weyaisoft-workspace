@@ -284,6 +284,39 @@ class MapNewFilesTests(unittest.TestCase):
         self.assertEqual(self.manifest_path.read_bytes(), before)
 
     # Implement-stage edges; the spec's acceptance tests above are unchanged.
+    def test_multiline_existing_paths_keep_bytes_and_use_the_complete_path_for_ordering(self):
+        prefix = "k" * 90
+        old, new = prefix + " z.py", prefix + " y.py"
+        self.new_source(old)
+        self.add_mapping(old, ["BRN-0001", "REQ-0001", "ARC-0001", "IMP-0001"], role="implementation")
+        self.save()
+        self.files.insert(0, self.files.pop())  # The first later path is out of order.
+        original = yaml.safe_dump([{"path": old}], sort_keys=False, width=60)
+        self.assertIn("\n    z.py\n", original, "safe_dump must wrap the fixture path")
+        spellings = {
+            "plain": original,
+            "single quoted": f"- path: '{prefix}\n    z.py'\n",
+            "double quoted": f'- path: "{prefix}\n    z.py"\n',
+            "folded": f"- path: >-\n    {prefix}\n    z.py\n",
+            "literal": f"- path: |-\n    {old}\n",
+        }
+        for name, spelling in spellings.items():
+            for newline in ("\n", "\r\n"):
+                with self.subTest(spelling=name, newline=repr(newline)):
+                    before = self.kept_manifest(newline)
+                    anchor = spelling.replace("\n", newline).encode()
+                    before = before.replace(original.replace("\n", newline).encode(), anchor, 1)
+                    self.manifest_path.write_bytes(before)
+                    trace.validate(self.root)
+                    self.new_source(new)
+                    result = self.run_script()
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(list(self.entries())[:2], [new, old])
+                    self.assertEqual(self.manifest_path.read_bytes(),
+                                     before.replace(anchor, self.entry_bytes(self.new_entry(new), newline) + anchor, 1))
+                    self.assertEqual(self.entries()[new], self.new_entry(new))
+                    (self.root / new).unlink()
+
     def test_append_precedes_an_explicit_yaml_document_end_and_keeps_footer_comments(self):
         before = self.kept_manifest() + b"# Kept footer.\n... # End of this manifest.\n# Kept after the document.\n"
         self.manifest_path.write_bytes(before)

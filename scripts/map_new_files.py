@@ -112,8 +112,10 @@ def write(root, manifest, added):
     path = root / MAP
     lines = path.read_bytes().splitlines(keepends=True)
     newline = next((line[len(line.rstrip(b"\r\n")):] for line in lines if line.endswith((b"\r", b"\n"))), b"\n")
-    boundaries = [(load_yaml(line[len(PATH):].decode("utf-8"), MAP), i)
-                  for i, line in enumerate(lines) if line.startswith(PATH)]
+    starts = [i for i, line in enumerate(lines) if line.startswith(PATH)]
+    require(len(starts) == len(manifest["files"]), f"{MAP}: could not locate every entry's path line")
+    # Path scalars can span lines. Pair their text boundaries with the complete values already read by the loader.
+    boundaries = [(entry["path"], i) for entry, i in zip(manifest["files"], starts)]
     end = next((i for i, line in enumerate(lines) if line.split(b"#", 1)[0].rstrip() == b"..."), len(lines))
     insertions, files = {}, list(manifest["files"])
     for entry in sorted(added, key=lambda entry: entry["path"]):
