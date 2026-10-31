@@ -1,4 +1,7 @@
 {
+ "nearest-event.json": "debounce names unknown event lifetimes.inpt (nearest: lifetimes.input",
+ "nearest-effect.json": "effect names unknown action open_capsul (nearest: open_capsule",
+ "nearest-type.json": "type panl does not exist (nearest: panel",
  "state-change-capsule.json": "state[0]: state lifetimes.absent/person/ann: unknown capsule lifetimes.absent",
  "state-change-undeclared.json": "state[0]: state lifetimes.panel/absent/ann: undeclared state field absent",
  "state-change-lifetime.json": "state[0]: state lifetimes.panel/session/ann: only person-lifetime state can be stored",
@@ -281,7 +284,7 @@
  "op-port-unknown.json": "compare has no port \"result\" (nearest: out",
  "compare-type-mismatch.json": "compare's a and b must share one value type",
  "trigger-unknown-event.json": "trigger names unknown event gesture.tap",
- "emit-uncatalogued.json": "emit names unknown event eu.saved",
+ "emit-uncatalogued.json": "emit names unknown event eu.saved; it raises only a catalogued event that logic may raise (nearest: alerts.alert, lifetimes.input, lifetimes.finished)",
  "effect-unknown-action.json": "effect names unknown action send_email",
  "effect-lowers-money.json": "effect ml.pay moves money in the catalogue, so this step can't say it doesn't",
  "script-over-effects.json": "may run up to 3 effects, over its max_effects of 2",

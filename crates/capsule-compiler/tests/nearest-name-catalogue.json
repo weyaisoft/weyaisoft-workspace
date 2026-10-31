@@ -1,0 +1,23 @@
+{
+  "schema":"capsuleer/package@1", "name":"nearestnames", "version":"1.0.0", "publisher":"capsuleer",
+  "requires":{"schema_versions":{},"renderers":["frame"]},
+  "events":[
+    {"id":"nearestnames.eventac","purpose":"Ordering witness.","raised_by":["logic"],"payload":[]},
+    {"id":"nearestnames.eventab","purpose":"Ordering witness.","raised_by":["logic"],"payload":[]},
+    {"id":"nearestnames.eventaa","purpose":"Ordering witness.","raised_by":["logic"],"payload":[]},
+    {"id":"nearestnames.eventz","purpose":"Nearest witness despite sorting after aa.","raised_by":["logic"],"payload":[]}
+  ],
+  "effects":[
+    {"id":"nearestnames.effectac","purpose":"Ordering witness.","handler":"notice","ports":[],"moves_money":false,"needs_approval":false},
+    {"id":"nearestnames.effectab","purpose":"Ordering witness.","handler":"notice","ports":[],"moves_money":false,"needs_approval":false},
+    {"id":"nearestnames.effectaa","purpose":"Ordering witness.","handler":"notice","ports":[],"moves_money":false,"needs_approval":false},
+    {"id":"nearestnames.effectz","purpose":"Nearest witness despite sorting after aa.","handler":"notice","ports":[],"moves_money":false,"needs_approval":false},
+    {"id":"nearestnames.money","purpose":"Money and approval restriction witness.","handler":"request","ports":[],"moves_money":true,"needs_approval":true}
+  ],
+  "types":[
+    {"schema":"capsuleer/capsule-type@1","id":"nearestnames.typeac","version":1,"label_key":"capsule.lifetimes.panel.title","purpose":"Ordering witness.","renderer":"frame","forms":["full"],"policy":{"*":"on"},"parts":[]},
+    {"schema":"capsuleer/capsule-type@1","id":"nearestnames.typeab","version":1,"label_key":"capsule.lifetimes.panel.title","purpose":"Ordering witness.","renderer":"frame","forms":["full"],"policy":{"*":"on"},"parts":[]},
+    {"schema":"capsuleer/capsule-type@1","id":"nearestnames.typeaa","version":1,"label_key":"capsule.lifetimes.panel.title","purpose":"Ordering witness.","renderer":"frame","forms":["full"],"policy":{"*":"on"},"parts":[]},
+    {"schema":"capsuleer/capsule-type@1","id":"nearestnames.typez","version":1,"label_key":"capsule.lifetimes.panel.title","purpose":"Nearest witness despite sorting after aa.","renderer":"frame","forms":["full"],"policy":{"*":"on"},"parts":[],"logic":{"op":"emit"}}
+  ]
+}
