@@ -21480,6 +21480,126 @@ files:
     review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
       groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
   reviewed_sha256: 076e09b626469a7affcd63089d3b7d1c4777b9bbd241483e2c766d6d24f18d96
+- path: app/src/store-encoding.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  reviewed_sha256: dddc140620e1f8106a79e7279e6821af405c8243fc34ef1ac2f14d77d2736b88
 - path: app/src/store.test.ts
   role: test
   mode: inline
