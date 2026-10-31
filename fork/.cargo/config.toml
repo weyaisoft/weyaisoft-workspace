@@ -11,3 +11,8 @@ replace-with = "fork-vendored"
 
 [source.fork-vendored]
 directory = "vendor"
+
+# The vendored spacetimedb-lib stamps the Fork commit it was built from. Without this it runs `git rev-parse HEAD`,
+# which names this repository's commit, and panics where cargo runs without git (the seats' remote builds).
+[env]
+SPACETIMEDB_NIX_BUILD_GIT_COMMIT = "3cf21913b0bf2e222318a066b4eb4c950ef3357e"
