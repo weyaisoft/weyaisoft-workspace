@@ -81525,7 +81525,7 @@ files:
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 54513125b250f86c05c54a247113c7620028548bee999c28510ed3c37fd4362f
+  reviewed_sha256: 474a13e6ab761da285fe71a32c4961c3c9ba120f7c1130ec5170d50360de8879
 - path: fork/capsule-store/Cargo.lock
   role: implementation
   mode: manifest
