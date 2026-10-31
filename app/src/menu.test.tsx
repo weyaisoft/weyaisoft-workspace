@@ -286,6 +286,18 @@ test('arrow keys move through every item, disabled ones included, and Home and E
   expect(within(only()).getAllByRole('separator').every(s => s !== document.activeElement && !(s.tabIndex >= 0))).toBe(true)
 })
 
+test('a redraw while the menu is open leaves focus on the item the person moved to', () => {
+  const image = fixture(), view = draw(image)
+  rightClick(view.at('panel'))
+  press('ArrowDown')
+  press('ArrowDown')
+  const list = items(only())
+  expect(document.activeElement).toBe(list[2])
+  // A new image object redraws the frame and the menu, as a live update or a fold changing a capsule's box does.
+  view.rerender(<ImageView image={{ ...image }} />)
+  expect(document.activeElement).toBe(items(only())[2])
+})
+
 test('Right, Enter and Space open a submenu beside it; Left and Escape close only that submenu', () => {
   const { at } = draw()
   rightClick(at('panel'))

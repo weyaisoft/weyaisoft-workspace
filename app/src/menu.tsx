@@ -177,9 +177,17 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
       list.style.left = `${clamp(left, w, width)}px`
       list.style.top = `${clamp(top, h, height)}px`
     })
+  }, [stack, open, model, elements, levels.length])
+  // Focus moves only when a menu opens or closes, never on a redraw (a live image or a capsule's box changing) or when
+  // React runs the effect again for the same opening (StrictMode does, a moment later), so it stays on the item the
+  // person moved to.
+  const placed = useRef<{ open: Opening; stack: number[] }>()
+  useLayoutEffect(() => {
+    if (placed.current?.open === open && placed.current.stack === stack) return
+    placed.current = { open, stack }
     const wanted = lists.current[focus.current.level]
     ;(entryOf(wanted, focus.current.entry) ?? wanted)?.focus()
-  }, [stack, open, model, elements, levels.length])
+  }, [stack, open])
 
   // A press outside every open menu closes them all and gives focus back to the capsule, before the press can move it.
   useEffect(() => {
