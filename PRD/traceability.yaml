@@ -12011,6 +12011,165 @@ files:
     review_note: Ticket 555 round 3 - Reproduce the ordinary full-corpus capc demo without selecting a
       narrower baseline.
   reviewed_sha256: 174e1074b58f21cf888a58733ef365ce8d12322ae031f0baff76fc76fcbfa6b5
+- path: app/fold-store-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1666 spec - in a real browser at 1440 and 375 px, a fold persists for its profile across
+    a reload and another profile sees it unfolded.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
+      the fake store.
+  reviewed_sha256: 77038de76587786a14e3697e63ee48b85101c7a973adc986bec11d4f2ccef9f0
 - path: app/frame-browser.test.mjs
   role: test
   mode: inline
@@ -15512,7 +15671,166 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
       and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
-  reviewed_sha256: ed01a8643d5c9e690433251f0f3b910836cabeb7f89009332549ed3f8a3811fe
+  reviewed_sha256: 57b66f96c3a8ef202cf811138613881a2925092ff27a6c5f649b5af73cb07878
+- path: app/src/fold-store.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 1666 spec - a stored fold starts folded, each fold sends one person-state change set,
+    refusals put it back, and fold_kept none or no store keep it for the session.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
+      refusal, fold_kept and no store.
+  reviewed_sha256: 60378a37dbc489b4ec1b818fee9961bc259c13cbe3e0481754ee298ed56db326
 - path: app/src/fold.tsx
   role: implementation
   mode: inline
