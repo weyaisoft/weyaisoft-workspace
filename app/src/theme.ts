@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0033 REQ-0036 ARC-0012 IMP-0012 IMP-0019
 import type { CSSProperties } from 'react'
-import { object } from './image'
+import { object, setting, type Capsule } from './image'
 
 export type TokenKind = 'colour' | 'px' | 'font' | 'font_size' | 'shadow' | 'animation'
 export interface Theme {
@@ -108,9 +108,18 @@ const states: Record<string, [string, 'part' | 'capsule']> = { base: ['', 'part'
   selected: ['[data-selected="true"]', 'capsule'] }
 const quote = (text: string) => `"${text.replace(/["\\]/g, '\\$&')}"`
 
+export const capsuleOpacity = (capsule: Capsule) => Number(setting(capsule, 'appearance.opacity') ?? 100) / 100
+// Menu views use their outer part instead of a placement tag, so they leave the placed capsule map and key routing alone.
+const surface = (id: string, part?: string) => part === undefined ? `[data-capsule-id=${quote(id)}]` :
+  `[data-part-of=${quote(id)}][data-part=${quote(part)}]`
+// A stylesheet keeps Design's outer-part state rules free to compose with capsule opacity.
+export function opacitySheet(id: string, opacity: number, part?: string): string {
+  return opacity === 1 ? '' : `${surface(id, part)} { opacity: ${opacity}; }`
+}
+
 // The capsule's design.parts as rules on the parts it draws (data-part, data-part-of; renderers.tsx). Every value is
 // checked here, so a bad one is the capsule's own error even when its renderer doesn't draw that part yet.
-export function designSheet(id: string, parts: unknown, theme: Theme): string {
+export function designSheet(id: string, parts: unknown, theme: Theme, outer?: { part: string; opacity: number; overlay?: boolean }): string {
   if (parts === undefined) return ''
   if (!object(parts)) throw Error('design.parts must map parts to styles.')
   const rules: string[] = []
@@ -127,7 +136,7 @@ export function designSheet(id: string, parts: unknown, theme: Theme): string {
         if ('literal' in read) {
           const literal = read.literal(value)
           if (literal === undefined) throw Error(`${where} is not a valid value.`)
-          return `${css}: ${literal};`
+          return `${css}: ${property === 'opacity' && part === outer?.part ? Number(literal) * outer.opacity : literal};`
         }
         const sides = read.box && Array.isArray(value) ? value : [value]
         if (sides.length !== 1 && sides.length !== 4) throw Error(`${where} takes one value or four.`)
@@ -135,7 +144,7 @@ export function designSheet(id: string, parts: unknown, theme: Theme): string {
       })
       const element = `[data-part-of=${quote(id)}][data-part=${quote(part)}]`, [suffix, holder] = states[state]
       // A capsule state matches the part on the capsule's own element or inside it.
-      const capsule = `[data-capsule-id=${quote(id)}]${suffix}`
+      const capsule = `${surface(id, outer?.overlay ? outer.part : undefined)}${suffix}`
       const selector = holder === 'part' ? element + suffix : `${capsule}${element}, ${capsule} ${element}`
       if (declarations.length) rules.push(`${selector} { ${declarations.join(' ')} }`)
     }
