@@ -104,6 +104,11 @@ pub(crate) fn load(json: &Json, capsules: &BTreeMap<String, Capsule>) -> Result<
 }
 
 impl Session<'_> {
+    /// Started machines' current states and locals, for read-only host inspection.
+    pub fn machine_states(&self) -> impl Iterator<Item = (&str, &str, &BTreeMap<String, Runtime>)> {
+        self.machines.iter().map(|(id, current)| (id.as_str(), current.state.as_str(), &current.locals))
+    }
+
     /// Starts a machine: it enters its initial state and runs that state's entry actions, in order. A machine this
     /// Session has started already, or one the image doesn't hold, is refused.
     pub fn start_machine(&mut self, machine: &str, inputs: &Inputs) -> Result<MachineRun, Refusal> {
