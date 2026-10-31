@@ -181,3 +181,26 @@ test('Done 3 and 5: pointer up saves the drawn position once, relative to the co
     expect(await page.locator('[role="alert"]').count()).toBe(0)
   } finally { await page.close() }
 }, 60000)
+
+// Implement round 2 (review task 1921, finding 2), with a real pointer: an arrow key, then a drag held past the
+// keyboard delay, saves nothing until the release, then once, where the drag ended.
+test('Edge: a drag started during the keyboard delay saves nothing while held, then once on release', async () => {
+  const fake = fakeStore({ image: cas, values: [] })
+  const { page } = await open(1440, { fake })
+  try {
+    const handle = await grip(page)
+    await handle.focus()
+    await page.keyboard.press('ArrowRight')
+    await drag(page, handle, 120, 80, false)
+    await page.waitForTimeout(900)
+    expect(fake.changeSets(), 'no save while the pointer is held').toEqual([])
+    await page.mouse.up()
+    await expect.poll(() => fake.changeSets().length, { timeout: 3000 }).toBe(1)
+    const dropped = await box(capsule(page)), at = await contentOrigin(page)
+    const set = Object.fromEntries(fake.changeSets()[0].set.map(e => [e.value.setting, e.value.value]))
+    expect(set['placement.float_x']).toBeCloseTo(dropped.x - at.x, 0)
+    expect(set['placement.float_y']).toBeCloseTo(dropped.y - at.y, 0)
+    await page.waitForTimeout(800)
+    expect(fake.changeSets()).toHaveLength(1)
+  } finally { await page.close() }
+}, 60000)

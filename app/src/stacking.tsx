@@ -80,11 +80,12 @@ export const movable = (capsule: Capsule) => setting(capsule, 'placement.moves')
 export interface FloatMoves {
   at: (id: string) => Point | undefined
   subscribe: (listener: () => void) => () => void
-  // A move in progress (dragged, or by arrow keys); drop ends it and saves where it ended.
-  move: (id: string, at: Point) => void
-  drop: (id: string) => void
+  // An arrow-key step: moves the capsule and drops it 600 ms after the last step.
+  step: (id: string, dx: number, dy: number) => void
+  // A drag from the grip, followed on the window until the pointer is released; the release drops it.
+  grab: (id: string, event: globalThis.PointerEvent) => void
 }
-export const MoveContext = createContext<FloatMoves>({ at: () => undefined, subscribe: () => () => {}, move: () => {}, drop: () => {} })
+export const MoveContext = createContext<FloatMoves>({ at: () => undefined, subscribe: () => () => {}, step: () => {}, grab: () => {} })
 // The session position of one capsule, so only that capsule redraws while it moves.
 export function useMoved(id: string): Point | undefined {
   const moves = useContext(MoveContext)
@@ -98,12 +99,19 @@ const SETTINGS = ['placement.float_x', 'placement.float_y'] as const
 // first. A refused or failed save puts the capsule back where the store last had it, shows the reason on it and drops
 // its moves already waiting. A new store snapshot (a live update) takes over every position that isn't being moved or
 // saved, so the capsule then draws at what the store keeps.
-export function useFloatMoves(image: AppImage, store?: FoldStore): { moves: FloatMoves; errors: StoredValueError[] } {
+// The gestures live here, not in the grip: a live update that brings a new store snapshot or rebuilds the drawing
+// (remounting the grip) neither ends a move nor saves it early. A drag that starts while arrow-key steps wait for
+// their drop takes them over, and only its release saves.
+export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyMap<string, HTMLElement>, store?: FoldStore):
+  { moves: FloatMoves; errors: StoredValueError[] } {
   const positions = useRef(new Map<string, Point>()), listeners = useRef(new Set<() => void>())
   const notify = () => { for (const listener of listeners.current) listener() }
   const set = useCallback((next: Map<string, Point>) => { positions.current = next; notify() }, [])
   const latest = useRef(store), stale = useRef(false), queue = useRef(Promise.resolve())
   const moving = useRef(new Set<string>()), pending = useRef(new Map<string, number>()), dropped = useRef(new Map<string, number>())
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>()), drags = useRef(new Map<string, () => void>())
+  const current = useRef({ image, root, store })
+  current.current = { image, root, store }
   const [errors, setErrors] = useState<StoredValueError[]>([])
   const seen = useRef(store)
   useLayoutEffect(() => {
@@ -114,17 +122,26 @@ export function useFloatMoves(image: AppImage, store?: FoldStore): { moves: Floa
       !(reread && !moving.current.has(id) && !pending.current.get(id))))
     if (next.size !== positions.current.size) set(next)
   }, [image, store, set])
-  const moves = useMemo<FloatMoves>(() => ({
-    at: id => positions.current.get(id),
-    subscribe: listener => { listeners.current.add(listener); return () => listeners.current.delete(listener) },
-    move: (id, at) => {
+  const moves = useMemo<FloatMoves & { end: () => void }>(() => {
+    const box = (id: string) => {
+      const capsule = current.current.image.capsules[id]
+      return capsule && floatBox(capsule, current.current.root, elements, positions.current.get(id))
+    }
+    // A drawn position as float_x/float_y: inside the viewport, and not above or left of the content origin.
+    const to = (b: NonNullable<ReturnType<typeof box>>, left: number, top: number): Point => {
+      const px = (n: number) => clamp(Math.round(n), 0, 10000)
+      return { x: px(clamp(left, 0, window.innerWidth - b.width) - b.origin.left),
+        y: px(clamp(top, 0, window.innerHeight - b.height) - b.origin.top) }
+    }
+    const move = (id: string, at: Point) => {
       moving.current.add(id)
       const old = positions.current.get(id)
       if (old?.x !== at.x || old?.y !== at.y) set(new Map(positions.current).set(id, at))
-    },
-    drop: id => {
+    }
+    const wait = (id: string) => { clearTimeout(timers.current.get(id)); return timers.current.delete(id) }
+    const drop = (id: string) => {
       moving.current.delete(id)
-      const at = positions.current.get(id)
+      const at = positions.current.get(id), store = current.current.store
       if (!store || !at) return
       const turn = dropped.current.get(id) ?? 0
       pending.current.set(id, (pending.current.get(id) ?? 0) + 1)
@@ -151,8 +168,52 @@ export function useFloatMoves(image: AppImage, store?: FoldStore): { moves: Floa
             message: `The position was not saved, so the capsule is back where it was. ${(error as Error).message}` }])
         } finally { settled() }
       })
-    },
-  }), [store, set])
+    }
+    return {
+      at: id => positions.current.get(id),
+      subscribe: listener => { listeners.current.add(listener); return () => listeners.current.delete(listener) },
+      step: (id, dx, dy) => {
+        const b = box(id)
+        if (!b) return
+        move(id, to(b, b.left + dx, b.top + dy))
+        wait(id)
+        // While a drag holds the capsule, its release is the drop.
+        if (!drags.current.has(id)) timers.current.set(id, setTimeout(() => { timers.current.delete(id); drop(id) }, DROP_MS))
+      },
+      grab: (id, event) => {
+        const b = box(id)
+        if (!b) return
+        drags.current.get(id)?.()
+        // Arrow-key steps still waiting for their drop are carried into this drag and saved with its release.
+        let moved = wait(id)
+        const start = { x: event.clientX, y: event.clientY, left: b.left, top: b.top }
+        const follow = (e: globalThis.PointerEvent) => {
+          if (e.pointerId !== event.pointerId) return
+          const now = box(id)
+          if (!now) return
+          moved = true
+          move(id, to(now, start.left + e.clientX - start.x, start.top + e.clientY - start.y))
+        }
+        const release = (e: globalThis.PointerEvent) => { if (e.pointerId === event.pointerId) end() }
+        const end = () => {
+          window.removeEventListener('pointermove', follow); window.removeEventListener('pointerup', release)
+          window.removeEventListener('pointercancel', release)
+          drags.current.delete(id)
+          if (moved) drop(id)
+        }
+        // On the window, so the drag goes on when a live update redraws the grip under the pointer.
+        window.addEventListener('pointermove', follow); window.addEventListener('pointerup', release)
+        window.addEventListener('pointercancel', release)
+        drags.current.set(id, end)
+      },
+      end: () => {
+        for (const end of [...drags.current.values()]) end()
+        for (const id of [...timers.current.keys()]) { wait(id); drop(id) }
+      },
+    }
+  }, [elements, set])
+  // An app that stops drawing (a new view) still saves each move where it ended.
+  useEffect(() => () => moves.end(), [moves])
   return { moves, errors }
 }
 
@@ -161,48 +222,21 @@ const DROP_MS = 600
 // A floating capsule's move grip: drag it, or with it focused press an arrow key (10 px, Shift 50 px). The capsule
 // stays inside the viewport and doesn't go above or left of the content origin its position is measured from, so a
 // saved position is never negative. A drop is the pointer's release, or 600 ms after the last arrow key.
-export function MoveGrip({ capsule, root, elements, label }: { capsule: Capsule; root: string;
-  elements: ReadonlyMap<string, HTMLElement>; label: string }) {
-  const moves = useContext(MoveContext), id = capsule.declaration.id
-  const drag = useRef<{ pointer: number; x: number; y: number; left: number; top: number; moved: boolean }>()
-  const timer = useRef<ReturnType<typeof setTimeout>>()
-  // A capsule that stops drawing mid-move still saves where it ended.
-  useEffect(() => () => { if (timer.current !== undefined) { clearTimeout(timer.current); moves.drop(id) } }, [moves, id])
-  const box = () => floatBox(capsule, root, elements, moves.at(id))
-  const to = (left: number, top: number): Point => {
-    const b = box(), px = (n: number) => clamp(Math.round(n), 0, 10000)
-    return { x: px(clamp(left, 0, window.innerWidth - b.width) - b.origin.left),
-      y: px(clamp(top, 0, window.innerHeight - b.height) - b.origin.top) }
-  }
-  const end = (event: PointerEvent) => {
-    const held = drag.current
-    if (!held || held.pointer !== event.pointerId) return
-    drag.current = undefined
-    if (held.moved) moves.drop(id)
-  }
+export function MoveGrip({ id, label }: { id: string; label: string }) {
+  const moves = useContext(MoveContext)
   return <button type="button" className="move-grip" aria-label={label} title={label}
     onPointerDown={event => {
       if (event.button !== 0) return
       event.preventDefault() // no text selection or native drag while moving
       event.currentTarget.setPointerCapture?.(event.pointerId)
-      const b = box()
-      drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, left: b.left, top: b.top, moved: false }
+      moves.grab(id, event.nativeEvent)
     }}
-    onPointerMove={event => {
-      const held = drag.current
-      if (!held || held.pointer !== event.pointerId) return
-      held.moved = true
-      moves.move(id, to(held.left + event.clientX - held.x, held.top + event.clientY - held.y))
-    }}
-    onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
     onKeyDown={event => {
       const step = STEPS[event.key]
       if (!step || event.ctrlKey || event.altKey || event.metaKey) return
       event.preventDefault()
-      const b = box(), n = event.shiftKey ? 50 : 10
-      moves.move(id, to(b.left + step[0] * n, b.top + step[1] * n))
-      clearTimeout(timer.current)
-      timer.current = setTimeout(() => { timer.current = undefined; moves.drop(id) }, DROP_MS)
+      const n = event.shiftKey ? 50 : 10
+      moves.step(id, step[0] * n, step[1] * n)
     }}>
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v14M1 8h14M8 1 6 3M8 1l2 2M8 15l-2-2M8 15l2-2M1 8l2-2M1 8l2 2M15 8l-2-2M15 8l-2 2" /></svg>
   </button>

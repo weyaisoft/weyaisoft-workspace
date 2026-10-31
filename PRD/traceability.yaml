@@ -12195,7 +12195,8 @@ files:
   role: test
   mode: inline
   reason: Ticket 1901 spec - dragging CAS's floating capsule by its grip in the built app at 1440 and 375 px,
-    its focus ring and arrow keys, no grip for "nowhere", and the pointer-up save and reload.
+    its focus ring and arrow keys, no grip for "nowhere", and the pointer-up save and reload. Implement
+    round 2 adds a real drag started during the keyboard delay, saved once on release.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12294,7 +12295,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1901 - move rules enforced on drop and by keyboard, at 1440 and 375 px, for floats.
-  reviewed_sha256: 0c5ddacc6b90e1ddd34879c7f399c106289d09b95b1c2abaaf5acba394264d59
+  reviewed_sha256: 1f4110c79e775987281c521897c378e47c8a498e24d9a45550e1be414786c7c9
 - path: app/floating-browser.test.mjs
   role: test
   mode: inline
@@ -16020,7 +16021,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: resolved frameless surfaces and independent on_top/layer priorities; layer
       1 preserves existing order without trapping descendants.'
-  reviewed_sha256: 4a4faea41742824b5d34a3a65e2cd7cbe923b5446e7e25acee6ec601a797b525
+  reviewed_sha256: 742f51e83596a66d91a198e36075fed2ae685aeb2566923519d5248707fbd646
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -17179,7 +17180,7 @@ files:
   mode: inline
   reason: Ticket 1901 spec - a floating capsule's move grip by move rule, arrow-key steps and viewport bounds,
     the drop's change set of two personal set entries, refusal rollback, no save without a store, reload and
-    a second window.
+    a second window. Implement round 2 adds live updates and drags during the keyboard delay saving nothing early.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17278,7 +17279,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1901 - move rules enforced by keyboard and placements surviving a reload, for floats.
-  reviewed_sha256: 8cb677b82fda8e4a0443369575741cf0706d526746994667e366e540d86500aa
+  reviewed_sha256: 97eac8da70dc1b017a114e44e50ecb49d584fb2826db2a685a9175653da071d4
 - path: app/src/floating.test.tsx
   role: test
   mode: inline
@@ -22817,7 +22818,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1693 - resolved settings supply float coordinates, width and stacking.
-  reviewed_sha256: ed9d9cc89e31f602712f5594538e7e12d76fd997c99c275cc4d9388abdb661dc
+  reviewed_sha256: 84c43d85f903c7d09166548ebf11d3ca0bb7f5b18da499e742b2f95c9be7ffa9
 - path: app/src/store-encoding.test.tsx
   role: test
   mode: inline

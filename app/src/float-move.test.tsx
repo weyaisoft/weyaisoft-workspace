@@ -308,3 +308,68 @@ test('Done 5: a second window follows the move through the live world revision',
   await waitFor(() => expect(position(section(second.container, CAS_FLOAT))).toEqual({ left: 130, top: 260 }))
   expect(position(first.at())).toEqual({ left: 130, top: 260 })
 })
+
+// ---------- implement round 2: regressions for review task 1921 ----------
+// Finding 1: a live update during the keyboard delay (a new store snapshot, or a new image that redraws the grip)
+// neither saves the move early nor drops it; the one save comes 600 ms after the last key, at the newest revision.
+test.each(['a world-only rise (new store snapshot)', 'an image rise (the grip is redrawn)'] as const)(
+  'Edge: %s during the keyboard delay saves nothing early and keeps the move', async kind => {
+    const { at, grip: button, fake } = await start()
+    press(button(), 'ArrowRight', true)
+    await settle(250)
+    fake.world.revision = 4
+    act(() => live.publish(4n, kind.startsWith('an image') ? 4n : 3n))
+    await settle(200)
+    expect(fake.changeSets(), 'no save before 600 ms after the last key').toEqual([])
+    expect(position(at()), "the move survives the update").toEqual({ left: 230, top: 260 })
+    press(button(), 'ArrowDown')
+    await settle(450)
+    expect(fake.changeSets()).toEqual([])
+    await waitFor(() => expect(fake.changeSets()).toHaveLength(1), { timeout: 2000 })
+    await settle(800)
+    expect(fake.changeSets()).toHaveLength(1)
+    const change = fake.changeSets()[0], [x, y] = sets(change)
+    expect([change.base_world_revision, x.value.value, y.value.value]).toEqual([4, 230, 270])
+    expect(position(at())).toEqual({ left: 230, top: 270 })
+  })
+
+// jsdom has no PointerEvent; this stand-in carries pointerId beyond MouseEvent's fields (as frame.test.tsx does).
+class TestPointerEvent extends MouseEvent {
+  pointerId: number
+  constructor(type: string, init: PointerEventInit = {}) { super(type, init); this.pointerId = init.pointerId ?? 0 }
+}
+
+// Finding 2: a drag that starts while arrow-key steps wait for their drop takes them over: nothing is saved while
+// the pointer is held, and its release saves once, where the drag ended.
+test('Edge: a drag started during the keyboard delay saves nothing while held, then once on release', async () => {
+  vi.stubGlobal('PointerEvent', TestPointerEvent)
+  const { at, grip: button, fake } = await start()
+  press(button(), 'ArrowRight')
+  await settle(200)
+  fireEvent.pointerDown(button(), { button: 0, pointerId: 7, clientX: 100, clientY: 100 })
+  fireEvent.pointerMove(button(), { pointerId: 7, clientX: 140, clientY: 130 })
+  await settle(900)
+  expect(fake.changeSets(), 'no save while the pointer is held').toEqual([])
+  expect(position(at())).toEqual({ left: 230, top: 290 })
+  fireEvent.pointerUp(button(), { pointerId: 7, clientX: 140, clientY: 130 })
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1), { timeout: 2000 })
+  await settle(800)
+  expect(fake.changeSets()).toHaveLength(1)
+  const [x, y] = sets(fake.changeSets()[0])
+  expect([x.value.value, y.value.value]).toEqual([230, 290])
+})
+
+// Finding 2, the other order: a keyboard step during a held drag leaves the drop to the release.
+test('Edge: an arrow key during a held drag leaves the save to the release', async () => {
+  vi.stubGlobal('PointerEvent', TestPointerEvent)
+  const { grip: button, fake } = await start()
+  fireEvent.pointerDown(button(), { button: 0, pointerId: 8, clientX: 100, clientY: 100 })
+  fireEvent.pointerMove(button(), { pointerId: 8, clientX: 120, clientY: 100 })
+  press(button(), 'ArrowDown')
+  await settle(900)
+  expect(fake.changeSets()).toEqual([])
+  fireEvent.pointerUp(button(), { pointerId: 8 })
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1), { timeout: 2000 })
+  const [x, y] = sets(fake.changeSets()[0])
+  expect([x.value.value, y.value.value]).toEqual([200, 270])
+})

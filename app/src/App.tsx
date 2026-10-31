@@ -105,7 +105,7 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, 
   const roots = Object.entries(image.capsules).filter(([, c]) => c.renderer === 'app' && !c.home).map(([id]) => id).sort()
   const root = appId ?? roots[0]
   const folds = useFolds(image, root, elements.current, store)
-  const moved = useFloatMoves(image, store)
+  const moved = useFloatMoves(image, root, elements.current, store)
   // A fold or a move the store refused shows on its capsule as a stored-value error does.
   const given = useMemo(() => folds.errors.length || moved.errors.length ? [...storedErrors, ...folds.errors, ...moved.errors] : storedErrors,
     [storedErrors, folds.errors, moved.errors])
@@ -264,7 +264,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         {capsule.renderer === 'bar' && <BarGrip id={id} capsule={capsule} />}
       </CapsuleBoundary>
       {/* Outside the boundary, so a capsule whose content fails can still be moved. */}
-      {floats && movable(capsule) && <MoveGrip capsule={capsule} root={frame.root} elements={elements}
+      {floats && movable(capsule) && <MoveGrip id={id}
         label={image.text[locale]?.[MOVE_KEY]?.text ?? 'Move'} />}
       {/* Outside the boundary, so a capsule whose content fails still shows its stored-value errors. */}
       {stored.map((message, index) => <p key={index} role="alert" className="capsule-error">{message}</p>)}
