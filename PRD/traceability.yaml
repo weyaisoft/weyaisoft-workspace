@@ -99369,8 +99369,9 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: IMP-0005
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 3e0610b4ddbb0b57c6d905d2edb769a1d8317eb5e2ce3c4a8347962bf475276d
+    review_note: Ticket 1882 - quarantines on the project's drive and copies across drives without leaving
+      a partial copy (revision 1).
+  reviewed_sha256: dbb5ca3c77c1150dbfbaf9f11f6ab975085481d585d9f4eb85c12c4ab841a15c
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
