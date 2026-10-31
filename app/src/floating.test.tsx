@@ -202,3 +202,25 @@ test.each(['target', 'machine'] as const)('a page floated by its %s draws while 
   floating(view.at('float.second'), 40, 300, 240)
   expect(screen.queryAllByRole('alert')).toEqual([])
 })
+
+test.each(['target', 'machine'] as const)('float origin uses the content host when the last bar floats by %s (task 1811 finding 1)', kind => {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    const main = this.classList.contains('frame-main'), host = this.classList.contains('host-contents')
+    const x = main ? (this.parentElement?.classList.contains('frame-undocked') ? 0 : 48) : host ? 24 : 0
+    const y = main ? (this.parentElement?.classList.contains('frame-undocked') ? 0 : 120) : host ? 32 : 0
+    return { x, y, left: x, top: y, right: x + 600, bottom: y + 400, width: 600, height: 400, toJSON() {} }
+  })
+  const image = fixture('float', { 'placement.float_x': 0, 'placement.float_y': 0, 'placement.float_width': 200 })
+  if (kind === 'target') setFixed(image.capsules['float.header'], 'placement.target', 'float')
+  const view = draw(image, kind === 'machine' ? floats('float.header') : floats())
+  // jsdom has no ResizeObserver; measure after the app root's ref has been installed.
+  act(() => window.dispatchEvent(new Event('resize')))
+  floating(view.at(), 24, 32, 200)
+  if (kind === 'machine') {
+    for (const [runtime, x, y] of [[floats(), 48, 120], [floats('float.header'), 24, 32]] as const) {
+      view.rerender(<ImageView {...view.props} barRuntime={runtime} />)
+      act(() => window.dispatchEvent(new Event('resize')))
+      floating(view.at(), x, y, 200)
+    }
+  }
+})

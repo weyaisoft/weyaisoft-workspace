@@ -11055,7 +11055,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: null
+  reviewed_sha256: 4fc7f961938d3f0177b91407c51107bd39db26e014d9c90a225de3a24b95b3d9
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -12142,7 +12142,8 @@ files:
 - path: app/floating-browser.test.mjs
   role: test
   mode: inline
-  reason: Ticket 1693 spec - failing acceptance tests for floating placement.
+  reason: Ticket 1693 spec and regressions - floating placement, content-host coordinates at both widths,
+    and stable page identity across the last bar floating and docking.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12274,7 +12275,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: 72eb79bfafdaec2889ec8d094d3b593b434a357a8d912ef2a048dee0193956fc
+  reviewed_sha256: e956352ba6b208516e36515fa27d0fb0c00a58ad606acad171e96842dcb74bc4
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -16700,7 +16701,8 @@ files:
 - path: app/src/floating.test.tsx
   role: test
   mode: inline
-  reason: Ticket 1693 spec - failing acceptance tests for floating placement.
+  reason: Ticket 1693 spec and regressions - floating placement, target and machine content origins,
+    stable page subtrees and floating unselected pages.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -16832,7 +16834,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: 416deb10bfb622500300010cf9753d50e3e10df82155787060141ef2261d558e
+  reviewed_sha256: d28ab02546d688bd4a7fd62e051aca7bbe997f6c5144aae121dac18e712b9ccd
 - path: app/src/fold-store.test.tsx
   role: test
   mode: inline
@@ -21785,7 +21787,8 @@ files:
   mode: inline
   reason: 'Ticket 1657: preserve individual overlap priorities across ancestor painting groups, with layout
     anchors, inherited opacity, native event ancestry and focus return. Round 3 uses the same priority
-    and DOM-order comparator for conflict detection, peer elevation and painting.'
+    and DOM-order comparator for conflict detection, peer elevation and painting. Ticket 1693 measures
+    the content host when the main area is boxless and observes both across docking transitions.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -21933,7 +21936,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1693 - resolved settings supply float coordinates, width and stacking.
-  reviewed_sha256: 4cb38746e7733ee53a1d7ba46d81ba90ca69fedcf3f1a38e19b8a08a3095ca59
+  reviewed_sha256: 151670d5150198b10332cd2529940351759337c7e6cf73473fef88114af1b1ea
 - path: app/src/store.test.ts
   role: test
   mode: inline

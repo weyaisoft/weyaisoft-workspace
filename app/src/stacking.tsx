@@ -28,7 +28,9 @@ export function floatingPriorities(image: AppImage): Map<string, number> {
 export function useFloatingGeometry(enabled: boolean, capsule: Capsule, root: string,
   elements: ReadonlyMap<string, HTMLElement>): CSSProperties | undefined {
   const id = capsule.declaration.id
-  const content = () => elements.get(root)?.querySelector('.frame-main') ?? elements.get(root)?.querySelector(':scope > .host-contents')
+  const host = () => elements.get(root)?.querySelector(':scope > .host-contents')
+  // The undocked frame keeps its main subtree with display: contents; its host supplies the actual content box.
+  const content = () => host()?.querySelector(':scope:not(.frame-undocked) > .frame-main') ?? host()
   const measure = () => {
     const element = elements.get(id), origin = content()?.getBoundingClientRect()
     const width = Math.min(Number(setting(capsule, 'placement.float_width') ?? 380), window.innerWidth)
@@ -40,13 +42,18 @@ export function useFloatingGeometry(enabled: boolean, capsule: Capsule, root: st
   const [box, setBox] = useState(measure)
   useLayoutEffect(() => {
     if (!enabled) return
-    const update = () => { const next = measure(); setBox(old => Object.keys(next).every(key =>
-      next[key as keyof typeof next] === old[key as keyof typeof old]) ? old : next) }
-    update()
+    const watched = new Set<Element>()
     const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(update)
-    const element = elements.get(id), area = content()
-    if (element) observer?.observe(element)
-    if (area) observer?.observe(area)
+    function update() {
+      // Ancestor refs arrive after this child's layout effect. Watch both content boxes once they arrive,
+      // including the boxless main, so the last bar floating/docking updates an already floating capsule.
+      const area = host()
+      for (const element of [elements.get(id), area, area?.querySelector(':scope > .frame-main')])
+        if (element && !watched.has(element)) { observer?.observe(element); watched.add(element) }
+      const next = measure(); setBox(old => Object.keys(next).every(key =>
+        next[key as keyof typeof next] === old[key as keyof typeof old]) ? old : next)
+    }
+    update()
     window.addEventListener('resize',update); window.addEventListener('scroll',update,true)
     return () => { observer?.disconnect(); window.removeEventListener('resize',update); window.removeEventListener('scroll',update,true) }
   }, [enabled, capsule, root, elements, id])

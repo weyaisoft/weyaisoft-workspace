@@ -196,6 +196,60 @@ describe('floating placement in the browser', () => {
     } finally { await page.close() }
   }, 60000)
 
+  // Round 3 (task 1811 finding 1): display: contents has no box; floats still use the app's content origin.
+  test.each([1440, 375])('all bars targeted to float use the content host origin at %ipx', async width => {
+    const page = await open(width, 'float', { 'placement.float_x': 0, 'placement.float_y': 0, 'placement.float_width': 200 }, [], image => {
+      for (const [key, value] of Object.entries({ 'placement.target': 'float', 'placement.float_x': 0,
+        'placement.float_y': 0, 'placement.float_width': 200 })) setFixed(image.capsules['float.header'], key, value)
+    })
+    try {
+      const content = await rect(at(page, ROOT).locator(':scope > .host-contents'))
+      expect(content.x).toBeGreaterThan(0); expect(content.y).toBeGreaterThan(0)
+      for (const id of [FLOAT, 'float.header']) {
+        await expect.poll(async () => {
+          const box = await rect(at(page, id))
+          return { x: box.x, y: box.y }
+        }).toEqual({ x: content.x, y: content.y })
+        inside(await rect(at(page, id)), width)
+      }
+      expect(await page.getByRole('alert').allTextContents()).toEqual([])
+    } finally { await page.close() }
+  }, 60000)
+
+  test.each([1440, 375])('float origins follow the last bar floating and docking at %ipx', async width => {
+    const page = await open(width, 'float', { 'placement.float_x': 0, 'placement.float_y': 0, 'placement.float_width': 200 }, [], image => {
+      for (const [key, value] of Object.entries({ 'behaviour.pop_out': true, 'placement.float_x': 0,
+        'placement.float_y': 0, 'placement.float_width': 200 })) setFixed(image.capsules['float.header'], key, value)
+    })
+    try {
+      const bar = at(page, 'float.header'), home = await at(page, HOME).elementHandle()
+      const followsContent = async floating => {
+        const content = await rect(at(page, ROOT).locator(floating ? ':scope > .host-contents' : ':scope > .frame > .frame-main'))
+        expect(content.x).toBeGreaterThan(0); expect(content.y).toBeGreaterThan(0)
+        for (const id of floating ? [FLOAT, 'float.header'] : [FLOAT]) {
+          await expect.poll(async () => {
+            const box = await rect(at(page, id))
+            return { x: box.x, y: box.y }
+          }).toEqual({ x: content.x, y: content.y })
+          inside(await rect(at(page, id)), width)
+        }
+        expect(await home.evaluate(e => e === document.querySelector(`[data-capsule-id="${e.dataset.capsuleId}"]`))).toBe(true)
+      }
+      await expect.poll(() => bar.getAttribute('data-pop-out')).toBe('docked')
+      await followsContent(false)
+      await bar.dispatchEvent('pointerdown', { button: 0, pointerId: 1 })
+      await expect.poll(() => bar.getAttribute('data-pop-out')).toBe('floating')
+      await bar.dispatchEvent('pointerup', { button: 0, pointerId: 1 })
+      await followsContent(true)
+      await bar.dispatchEvent('click', { button: 0 })
+      await expect.poll(() => bar.getAttribute('data-pop-out')).toBe('docked')
+      await followsContent(false)
+      expect(await page.getByRole('alert').allTextContents()).toEqual([])
+      await mkdir('../temp', { recursive: true })
+      await page.screenshot({ path: join('..', 'temp', `floating-origin-${width}.png`) })
+    } finally { await page.close() }
+  }, 60000)
+
   test('D7 a personal float_x overrides shared placement and still moves the capsule after reload', async () => {
     const value = (scope, x) => ({ schema: 'capsuleer/setting-value@1', capsule: FLOAT, setting: 'placement.float_x',
       scope, value: x, revision: 1, changed_ms: 1793059200000, changed_by: 'person.one', ...(scope === 'personal' ? { person: 'person.one' } : {}) })
