@@ -47,7 +47,8 @@ const stripPx = 8
 
 export function useFrameState(root: string, pages: string[], pageId?: string, machines?: BarRuntime): Frame {
   const [phone, setPhone] = useState(() => window.innerWidth < phoneWidth)
-  const [chosen, setChosen] = useState<{ from?: string; page: string }>()
+  const [chosen, setChosen] = useState<{ from?: string; page?: string }>()
+  const [previousPages, setPreviousPages] = useState(pages)
   const [open, setOpenState] = useState<Record<string, boolean>>({})
   const [docked, setDocked] = useState<Record<string, string>>({})
   const [thickness, setThickness] = useState<Record<string, number>>({})
@@ -64,7 +65,13 @@ export function useFrameState(root: string, pages: string[], pageId?: string, ma
     setOpenState(previous => previous[bar] === value ? previous : { ...previous, [bar]: value })
   }, [machines])
   // A new ?page= value replaces a page chosen under the old one.
-  const page = chosen && chosen.from === pageId ? chosen.page : pageId ?? pages[0]
+  const page = chosen && chosen.from === pageId ? chosen.page ?? pages[0] : pageId ?? pages[0]
+  if (previousPages !== pages) {
+    setPreviousPages(pages)
+    // Drop a page removed by a new image, including one selected through ?page=; it must not return on its own.
+    if (page && previousPages.includes(page) && !pages.includes(page))
+      setChosen({ from: pageId, page: pageId && pages.includes(pageId) ? pageId : pages[0] })
+  }
   return { root, pages, page, phone, machines,
     choosePage: next => setChosen({ from: pageId, page: next }),
     open, setOpen,

@@ -11055,7 +11055,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 4fc7f961938d3f0177b91407c51107bd39db26e014d9c90a225de3a24b95b3d9
+  reviewed_sha256: 65e2845886deacc1d29caafe1ab302ca1bf1e5a96453d783f7ec833770c50b0b
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -13151,6 +13151,165 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: f8c12f29e07892ba7de706e5f800036d02f44379901f51b4b4d29a3bf43ef1b0
+- path: app/live-store-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload, preserving
+    its menu and focus.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
+      preserving its menu and focus.
+  reviewed_sha256: aa1fee2bba6cf915fd691a0839df8050501072a395ea7c6848a7156a7071b6f0
 - path: app/menu-browser.test.mjs
   role: test
   mode: inline
@@ -13279,7 +13438,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: f4e225e0c250d1cf1345adf4ad0e64dab5e2a48a3956637e9df9e183bfbb4af0
+  reviewed_sha256: 2ca9f86a328c44f559a45c2fabb84849c4df7082cd817aa3c486745db9451984
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -15705,7 +15864,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: resolved frameless surfaces and independent on_top/layer priorities; layer
       1 preserves existing order without trapping descendants.'
-  reviewed_sha256: 46de7357b80c1cf784d20e77774a7bf2744f166f281d9fde075c17b68ed80c7c
+  reviewed_sha256: 7bbffdafcb0adec6e9823c7a38f40ddf6b232c926db4ba8da2ab5cd65578b13e
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -16539,6 +16698,165 @@ files:
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
   reviewed_sha256: a3a8d53264cd6ccb98c7f1accc4de81d72844543ec644bdbeaae9c34741a3d08
+- path: app/src/fixtures/live-connection.ts
+  role: test
+  mode: inline
+  reason: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots, updates
+    and connection failures.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
+      updates and connection failures.
+  reviewed_sha256: 15694e68861538634e6f10cf976f7903cca3beb6ec78d42333bf0a63e0eb5cb6
 - path: app/src/fixtures/store.ts
   role: test
   mode: inline
@@ -16697,7 +17015,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
       and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
-  reviewed_sha256: 57b66f96c3a8ef202cf811138613881a2925092ff27a6c5f649b5af73cb07878
+  reviewed_sha256: 29a413e4d5cc05d863a2e6ca64a82fe6e7d7f5fba30b8ead29281b6578d66224
 - path: app/src/floating.test.tsx
   role: test
   mode: inline
@@ -17121,7 +17439,8 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 1158 - session fold state from resolved behaviour.foldable and behaviour.folded_default,
-    the raised fold action and the heading's fold control.
+    the raised fold action and the heading's fold control. Ticket 1741 - reconcile acknowledged fold revisions
+    with newer live reads without counting a write twice.
   references:
   - id: REQ-0029
     reviewed_revision: 2
@@ -17247,7 +17566,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the fold items exercised by ticket 1158.
-  reviewed_sha256: 5633fce9bdbd187af1933649d4221674c960931cc8b0b0cfc198fdfbf3f38219
+  reviewed_sha256: 69ef8db1cfcc3952f3da5529127956476d1e98b5e1d504a6cf3a64811f9a88d3
 - path: app/src/forms-browser.test.mjs
   role: test
   mode: inline
@@ -17864,7 +18183,8 @@ files:
   reason: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and phone
     settings say, docks with one child in full, and page tabs that switch the shown page. Ticket 1657
     round 2 keeps bar close and focus-return handlers addressing the capsule through its optional stacking
-    surface.
+    surface. Ticket 1741 - forget a removed page selection and fall back to a surviving page during live
+    refresh. Merge round 5 retains the floating placement links and the live page-selection change.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18037,7 +18357,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1693 - floating leaves no reserved bar slot or inline row.
-  reviewed_sha256: 9acb51a02cb35fbe36faffed9bb7d29bb8582f82dcb0901fe3ce062f56d41901
+  reviewed_sha256: f3feecf01fbd21b26315f4f925e6f4268e01fbf2dd6a6864dcb59d6ff166017f
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline
@@ -18545,7 +18865,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: 20abea3d44f274ac79d60f714acd63808db8c1c91ca1c5163c4ba7f00c2c9c3a
+  reviewed_sha256: a26835cab7e44fd68345f368cae737fd61e455626a29119ad05bd03a6ec4a407
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -19282,6 +19602,289 @@ files:
     review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
       Help work and every other item is disabled with a reason.
   reviewed_sha256: da631f3d6ec6e7a6d350667907d3612bad8f0b49774bee122381a36501d2ada9
+- path: app/src/live-store.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved UI state,
+    atomic failure and reconnect recovery. Review regressions cover fold acknowledgement ordering, newer
+    rows and removed page selections.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
+      UI state, atomic failure and reconnect recovery.
+  reviewed_sha256: 799b420d57826282154002c1c6050e3ee6c6fd3ec6b4795a63f59bd9c57e81b0
+- path: app/src/live-store.ts
+  role: implementation
+  mode: inline
+  reason: Ticket 1741 - live updates from a local store - subscribe to world_revision only, re-read the
+    image or the profile's values and person state when it rises, coalesce, keep the last good view, reconnect
+    with backoff.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1741 - an origin of the store and engine items the live updates serve.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1741 - only the public world_revision table is subscribed to; personal data still
+      comes through the procedures that filter by profile.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1741 - CAS started against a store redraws the store's newest image without a
+      reload.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1741 - a change saved elsewhere shows once its revision rises, without a reload.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1741 - re-reads go through the store's existing read procedures.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1741 - a failed re-read keeps the last good screen and shows one app-level error.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1741 - the renderer engine takes a new image or new stored layers in place, keeping
+      page, menus, focus and unsaved folds.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1741 - the app subscribes to the capsule store's public world_revision table.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1741 - the store's revision reaches the app over the client's WebSocket, at the
+      same loopback address as its HTTP reads.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1741 - the engine's loader re-reads and resolves the image and stored values live.
+  reviewed_sha256: ac07b43da5265c54724ac1cfc2d9e226ac78e37b79a01a0dcc2be7f0e78a4c26
 - path: app/src/menu.test.tsx
   role: test
   mode: inline
@@ -19546,7 +20149,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: opened menus and linked submenus use their own resolved frameless setting
       without altering keyboard navigation.'
-  reviewed_sha256: a9b39f296649da8b155cba20f554986bc41f3f4acb2ed0b1af19ce8720c11f0b
+  reviewed_sha256: 46a46ca6b22896b6e81d91c45eb188a701d40ac1cd5bb35f3a7d9ef744a9de63
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -22134,7 +22737,7 @@ files:
     review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
       profile, the image and stored values read over the Fork call route, and every missing, unreachable
       or malformed reply refused.
-  reviewed_sha256: 5912f81f4cfb380fbfad18ca952d068bc0a669ac9f89c086e43816971d9808eb
+  reviewed_sha256: 1d07bed0c44dd65552cb52bbad8f3208a14055830c22983c431e29542237fc2c
 - path: app/src/store.ts
   role: implementation
   mode: inline
@@ -22258,7 +22861,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 1596 - the engine's loader and resolver take the store's image and stored values.
-  reviewed_sha256: 4542be85262cc898bd29572070b579e16fc035cb905e49c6c2ef3230e846c741
+  reviewed_sha256: 58b2bb249434b6b9a8f9a2bddc9ef9c2abf81323eecc233185d61b5ddd68cb3a
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -22741,7 +23344,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: frameless removes only the outer decorations, retaining focus outlines,
       and float wrappers leave stacking to individual capsules.'
-  reviewed_sha256: 3243d9c8adb1e9aba19c88ce9b8fb8c1306a3301e5ccb3f71fc4b7bd4a94f14d
+  reviewed_sha256: 2bbb94ed5285cff89affa970ac0c037c920e69e9cfb1a09219df171f18cef1e9
 - path: app/src/theme.test.tsx
   role: test
   mode: inline

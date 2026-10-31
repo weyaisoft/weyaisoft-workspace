@@ -19,7 +19,8 @@ import { FoldContext, foldable, useFolds, type FoldStore } from './fold'
 import { MenuLayer, useMenu } from './menu'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { floatingLabel } from './capsule-machines'
-import { loadPersonState, loadStore, storeAddress, withStoredValues, type StoredValueError } from './store'
+import { type StoredValueError } from './store'
+import { useKeepFocus, useLiveStore } from './live-store'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -322,24 +323,22 @@ export function App() {
   const query = useMemo(() => new URLSearchParams(window.location.search), [])
   // compiled is the image as the store emitted it, which the runtime opens; image has the stored values in its layers.
   const [loaded, setLoaded] = useState<{ image?: AppImage; compiled?: AppImage; errors?: StoredValueError[]; store?: FoldStore; error?: string }>({})
+  // With ?store=, the image, its stored values and the profile's person state come from the store and follow its
+  // world_revision live (src/live-store.ts, tickets 1596, 1666 and 1741); a refused address or a failed first read shows
+  // its error in place of the frame, and the static image is never drawn instead.
+  const live = useLiveStore(query)
+  const view = live.active ? { ...live.view, error: live.error } : loaded
   const locale = query.get('locale') ?? 'en-GB'
-  const barRuntime = useBarRuntime(loaded.image, locale, loaded.compiled)
+  const barRuntime = useBarRuntime(view.image, locale, view.compiled)
+  // Once installed, the frame stays up while a live update's new image opens its session.
+  const installed = useRef(false)
+  if (barRuntime.ready) installed.current = true
+  useKeepFocus(view.image)
   useEffect(() => {
+    if (live.active) return
     const controller = new AbortController()
     async function load() {
       try {
-        // With ?store=, the image and its stored values come from the store (ticket 1596), then the profile's person
-        // state, read once, which the folds start from (ticket 1666); a refused address or a failed read shows its
-        // error in place of the frame, and the static image is never drawn instead.
-        const address = storeAddress(query)
-        if (address) {
-          const fetcher = (input: string, init: RequestInit) => fetch(input, { ...init, signal: controller.signal })
-          const { image, revision, values } = await loadStore(address, fetcher)
-          const rows = await loadPersonState(address, fetcher)
-          const applied = withStoredValues(image, values, address.profile)
-          if (!controller.signal.aborted) setLoaded({ image: applied.image, compiled: image, errors: applied.errors, store: { address, revision, rows } })
-          return
-        }
         const response = await fetch(query.get('image') ?? defaultImage, { signal: controller.signal })
         if (!response.ok) throw Error(`Cannot load app image: HTTP ${response.status}.`)
         const image = await readImage(await response.json())
@@ -348,10 +347,14 @@ export function App() {
     }
     void load()
     return () => controller.abort()
-  }, [query])
-  if (loaded.error) return <p role="alert">{loaded.error}</p>
+  }, [query, live.active])
+  if (view.error) return <p role="alert">{view.error}</p>
   // Install the session before exposing interactive controls. A failed load still draws the frame and its error.
-  if (!barRuntime.ready) return null
-  return loaded.image ? <ImageView image={loaded.image} locale={locale} barRuntime={barRuntime} storedErrors={loaded.errors} store={loaded.store}
-    appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} /> : null
+  if (!installed.current) return null
+  return view.image ? <>
+    {live.problem && <p role="alert" className="capsule-error live-problem">{live.problem}</p>}
+    {live.offline && <p role="status" className="live-status">The store's live updates are disconnected; reconnecting.</p>}
+    <ImageView image={view.image} locale={locale} barRuntime={barRuntime} storedErrors={view.errors} store={view.store}
+      appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} />
+  </> : null
 }

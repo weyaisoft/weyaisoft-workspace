@@ -35,6 +35,11 @@ body { margin: 0; }
 .host-toolbar, .host-filters { display: flex; flex-wrap: wrap; }
 .node-ports { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; color: var(--theme-text_2); }
 .capsule-error { color: var(--theme-loss); background: var(--theme-surface); padding: 8px; margin: 0; }
+/* A live store's notes (src/live-store.ts) lie over the frame, so the frame keeps its place, and let the pointer through
+   to what they cover. They sit outside the app root and its theme, so they draw in the browser's own colours. */
+.live-problem, .live-status { pointer-events: none; position: fixed; left: 8px; bottom: 8px; z-index: 10; max-width: calc(100vw - 16px); padding: 6px 10px; margin: 0; border: 1px solid; border-radius: 4px; background: Canvas; color: CanvasText; font-size: 0.85em; }
+.live-problem { color: #b3261e; }
+.live-problem + .live-status { bottom: 48px; }
 .chart-space { width: 100%; border-bottom: 1px solid var(--theme-line_2); }
 @media (max-width: 699px) { .capsule-host { gap: calc(var(--theme-pad) * 2 / 3); } [data-capsule-id] { padding: calc(var(--theme-pad) * 2 / 3); } }
 /* The frame: bars on their edges around the main area; floating bars lie over it. It fills the app's height. */
