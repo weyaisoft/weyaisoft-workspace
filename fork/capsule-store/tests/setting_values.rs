@@ -243,3 +243,44 @@ fn a_value_revision_spelled_as_a_float_is_stored_as_its_integer() {
         }
     }
 }
+
+/// Edge (implement round 1): a new value's generated source name colliding with a loaded source refuses with
+/// R_DOCUMENT_NAME, keeps every row and the warm session, and a replacement under that label adds no source.
+#[test]
+fn a_generated_value_source_name_collision_writes_nothing() {
+    let mut sources = sources();
+    let package = sources.iter_mut().find(|(_, text)| serde_json::from_str::<Value>(text).unwrap()["schema"] == "capsuleer/package@1").unwrap();
+    package.0 = "collision@1.set[0].value".into();
+    let mut store = MemoryStore::default();
+    load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
+    let saving = change(0, vec![set(shared(), None)], vec![]);
+    apply_change_set(&mut store, "prime", &dry(saving.clone()), &mut NoMeter).unwrap();
+    assert_eq!(store.cache.revision(), Some(0));
+    let before = store.clone();
+    let error = apply_change_set(&mut store, "collision", &saving.to_string(), &mut NoMeter).unwrap_err();
+    assert!(error.contains("R_DOCUMENT_NAME") && error.contains("collision@1.set[0].value"), "{error}");
+    assert!(store == before);
+    assert_eq!(store.cache.revision(), Some(0), "the refusal keeps the warm session");
+    apply_change_set(&mut store, "collision", &change(0, vec![set(system_limit(), Some(1))], vec![]).to_string(), &mut NoMeter).unwrap();
+    apply_change_set(&mut store, "distinct", &change(1, vec![set(shared(), None)], vec![]).to_string(), &mut NoMeter).unwrap();
+    assert_eq!(stored(&store, Some("rooms.main"), None), sorted(vec![shared(), owner()]));
+    assert_eq!(store.metadata.revision, 2);
+}
+
+/// Edge (implement round 1): two loaded values at one address can't share a row, so the load refuses and writes
+/// nothing, whether they arrive in one batch or the second in a later one.
+#[test]
+fn two_loaded_values_at_one_address_refuse_the_load() {
+    let duplicate = ("duplicate-width.json".to_string(), owner().to_string());
+    let mut one = sources();
+    one.push(duplicate.clone());
+    let mut store = MemoryStore::default();
+    let error = load_world_batch(&mut store, &json!(one).to_string(), true).unwrap_err();
+    assert!(error.contains("occurs more than once"), "{error}");
+    assert!(store == MemoryStore::default());
+    load_world_batch(&mut store, &json!({"sequence":0,"total":2,"documents":sources()}).to_string(), false).unwrap();
+    let before = store.clone();
+    let error = load_world_batch(&mut store, &json!({"sequence":1,"total":2,"documents":[duplicate]}).to_string(), true).unwrap_err();
+    assert!(error.contains("occurs more than once"), "{error}");
+    assert!(store == before);
+}
