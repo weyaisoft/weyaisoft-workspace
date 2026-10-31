@@ -27,6 +27,37 @@ afterAll(async () => {
   if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
 })
 
+for (const width of [1440, 375]) for (const closed of ['hidden', 'rail', 'strip']) {
+  test(`a ${closed} bottom bar shows a contained runtime error at ${width}px`, async () => {
+    const image = structuredClone(cas)
+    const capsule = image.capsules['cas.bar.bottom']
+    const entry = capsule.settings['behaviour.closed']
+    capsule.settings['behaviour.closed'] = { ...entry, layers: { ...entry?.layers, own: { value: closed } } }
+    const page = await browser.newPage({ viewport: { width, height: 900 } })
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    try {
+      await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+      await page.route(url => url.pathname.endsWith('.wasm'), route => route.fulfill({ status: 404, body: 'missing' }))
+      await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: image }))
+      await page.goto(`${origin}/?image=/__frame__.json`)
+      const bar = page.locator('[data-capsule-id="cas.bar.bottom"]')
+      const alert = bar.locator('[role="alert"]')
+      await expect.poll(() => alert.isVisible()).toBe(true)
+      expect(await alert.innerText()).toContain('Cannot run bar logic')
+      expect(await bar.getAttribute('data-state')).toBe('closed')
+      expect(await page.locator('[data-capsule-id="cas.header"]').isVisible()).toBe(true)
+      const box = await alert.boundingBox()
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(width)
+      if (closed === 'hidden') await page.screenshot({ path: join(tmpdir(), `runtime-error-${width}.png`) })
+      await bar.click()
+      expect(await bar.getAttribute('data-state')).toBe('closed')
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  }, 60000)
+}
+
 // CAS's compiled image with its own bars taken off and two bars cloned from cas.bar.bottom on one edge: one shown
 // always (edge order 1) and the hover bar under test (edge order 2).
 function edgeImage(edge, closed, show = 'hover') {

@@ -4,8 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline",
     "dev": "vite --configLoader runner",
+    "prebuild": "cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline",
     "build": "tsc -b && vite build --configLoader runner",
+    "pretest": "cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline",
     "test": "vitest run --configLoader runner"
   },
   "dependencies": {

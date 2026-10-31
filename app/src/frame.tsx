@@ -2,9 +2,11 @@
 // trace: REQ-0033 IMP-0019
 // trace: REQ-0029 IMP-0015
 // trace: REQ-0034 IMP-0020
+// trace: REQ-0040
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import { setting, type AppImage, type Capsule } from './image'
 import { drawsBody, flowed, type Display } from './forms'
+import type { BarRuntime } from './bar-runtime'
 
 // How a drawn capsule appears: one of the display forms (src/forms.tsx), or a closed bar's rail, strip or hidden
 // (hidden draws only the bar's edge zone). The frame chooses compact for a dock's unchosen tab and a rail's children,
@@ -22,6 +24,7 @@ export interface Bar {
 
 // The frame's live choices: the shown page, open bars, each dock's chosen child and dragged thicknesses.
 export interface Frame {
+  machines?: BarRuntime
   root: string; pages: string[]; page?: string; phone: boolean
   choosePage: (page: string) => void
   open: Record<string, boolean>; setOpen: (bar: string, open: boolean) => void
@@ -41,7 +44,7 @@ export function useFrame(): Frame {
 export const phoneWidth = 700
 const stripPx = 8
 
-export function useFrameState(root: string, pages: string[], pageId?: string): Frame {
+export function useFrameState(root: string, pages: string[], pageId?: string, machines?: BarRuntime): Frame {
   const [phone, setPhone] = useState(() => window.innerWidth < phoneWidth)
   const [chosen, setChosen] = useState<{ from?: string; page: string }>()
   const [open, setOpenState] = useState<Record<string, boolean>>({})
@@ -55,11 +58,13 @@ export function useFrameState(root: string, pages: string[], pageId?: string): F
     return () => window.removeEventListener('resize', measure)
   }, [])
   // Stable, so a bar slot's native listeners stay attached across redraws.
-  const setOpen = useCallback((bar: string, value: boolean) =>
-    setOpenState(previous => previous[bar] === value ? previous : { ...previous, [bar]: value }), [])
+  const setOpen = useCallback((bar: string, value: boolean) => {
+    if (machines?.has(bar)) { machines.setOpen(bar, value); return }
+    setOpenState(previous => previous[bar] === value ? previous : { ...previous, [bar]: value })
+  }, [machines])
   // A new ?page= value replaces a page chosen under the old one.
   const page = chosen && chosen.from === pageId ? chosen.page : pageId ?? pages[0]
-  return { root, pages, page, phone,
+  return { root, pages, page, phone, machines,
     choosePage: next => setChosen({ from: pageId, page: next }),
     open, setOpen,
     docked, chooseDocked: (dock, child) => setDocked(previous => ({ ...previous, [dock]: child })),
@@ -105,7 +110,8 @@ export function validBar(capsule: Capsule, phone: boolean): Bar | undefined {
   try { return barSettings(capsule, phone) } catch { return undefined }
 }
 // A bar shown always never closes; the others start closed.
-export const isOpen = (id: string, bar: Bar, frame: Frame) => bar.show === 'always' || frame.open[id] === true
+export const isOpen = (id: string, bar: Bar, frame: Frame) =>
+  frame.machines?.has(id) ? frame.machines.isOpen(id) : bar.show === 'always' || frame.open[id] === true
 function barForm(id: string, bar: Bar, frame: Frame): Form | undefined {
   if (bar.phoneHidden) return undefined
   return isOpen(id, bar, frame) ? 'full' : bar.closed
@@ -145,7 +151,7 @@ export function pageTab(capsule: Capsule, frame: Frame): string | undefined {
 }
 
 const owns = (event: { target: EventTarget; currentTarget: Element }) =>
-  event.target instanceof Element && event.target.closest('[data-capsule-id]') === event.currentTarget && !event.target.closest('.bar-grip')
+  event.target instanceof Element && event.target.closest('[data-capsule-id]') === event.currentTarget
 // Every frame action runs through this. An event a keymap binding in keys.ts already consumed (a bound key, a pending
 // sequence, a hold + click, the click that ends a long press) has its default prevented, and the frame leaves it alone.
 export const unconsumed = <E extends { defaultPrevented: boolean }>(run: (event: E) => void) =>
@@ -197,7 +203,7 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
 // Focus leaving a selection bar or a bar closed to nothing closes it, as does the window losing focus.
 // Every close goes through shut(). When focus was inside the bar, it goes back to the bar's opener once the bar has
 // closed: its zone when closed to nothing, otherwise the bar itself (rail or strip). That focus doesn't reopen it.
-export function BarSlot({ image, id, form, label, children }: { image: AppImage; id: string; form: Form; label?: string; children: ReactNode }) {
+export function BarSlot({ image, id, form, label, children, showError }: { image: AppImage; id: string; form: Form; label?: string; children: ReactNode; showError?: boolean }) {
   const frame = useFrame()
   const slot = useRef<HTMLDivElement>(null), refocus = useRef<'bar' | 'opener'>()
   const bar = validBar(image.capsules[id], frame.phone)
@@ -257,7 +263,7 @@ export function BarSlot({ image, id, form, label, children }: { image: AppImage;
   if (!bar) return children
   const open = () => { refocus.current = 'bar'; setOpen(id, true) }
   return <div ref={slot} className={`bar-slot slot-${bar.edge}`} data-slot-for={id}>
-    {form === 'hidden'
+    {form === 'hidden' && !showError
       ? <div className={`frame-zone zone-${bar.edge}`} data-zone-for={id} data-focus-stop="" role="button" tabIndex={0}
         aria-label={label} aria-expanded="false" onClick={unconsumed(open)} onKeyDown={pressed(open)}
         onFocus={unconsumed(() => { if (!hushed(frame, id)) open() })} />
@@ -268,21 +274,26 @@ export function BarSlot({ image, id, form, label, children }: { image: AppImage;
 // The drag handle on an open, resizable bar's inner edge. It is the bar's own markup, so it stays inside the capsule.
 export function BarGrip({ id, capsule }: { id: string; capsule: Capsule }) {
   const frame = useFrame()
+  const dragged = useRef(false)
   const bar = barSettings(capsule, frame.phone)
   if (!bar.resizable || !isOpen(id, bar, frame)) return null
   const start = unconsumed((event: ReactMouseEvent) => {
     event.preventDefault()
+    dragged.current = false
     const from = bar.edge === 'left' || bar.edge === 'right' ? event.clientX : event.clientY
     const base = frame.thickness[id] ?? bar.thickness, sign = bar.edge === 'left' || bar.edge === 'top' ? 1 : -1
     const move = (next: MouseEvent) => {
       const at = bar.edge === 'left' || bar.edge === 'right' ? next.clientX : next.clientY
+      if (at !== from) dragged.current = true
       frame.resize(id, Math.min(bar.max, Math.max(bar.min, base + sign * (at - from))))
     }
     const stop = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', stop) }
     window.addEventListener('mousemove', move)
     window.addEventListener('mouseup', stop)
   })
-  return <div className={`bar-grip grip-${bar.edge}`} aria-hidden="true" onMouseDown={start} />
+  // A press on the grip is still a bar press. Only a drag consumes the following click.
+  return <div className={`bar-grip grip-${bar.edge}`} aria-hidden="true" onMouseDown={start}
+    onClick={event => { if (dragged.current) event.preventDefault() }} />
 }
 
 // The app's contents when bars are placed in it: bar slots on their edges in edge order, pushing the main area or
