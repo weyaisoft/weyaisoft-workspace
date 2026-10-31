@@ -536,3 +536,233 @@ fn waits_and_event_triggers_still_name_events_and_unnamed_events_are_refused() {
     refused(&silent, QUIET, "declared but named by no step");
     refused(&silent, "qaevents.undeclared", "undeclared");
 }
+
+// trace: REQ-0040 ARC-0013 IMP-0011 TST-0025
+/// Ticket 1599: a Session runs one instance of a machine per capsule that uses it, keyed by an instance id. On main a
+/// Session keeps one state per machine id, so every test below fails at the missing API's fallback.
+///
+/// Contract, as inherent Session methods beside today's (which keep meaning the default instance):
+/// - `start_machine_instance(machine, instance: Option<&str>, &Inputs) -> Result<MachineRun, Refusal>` and
+///   `machine_event_instance(machine, instance: Option<&str>, event, &Inputs) -> Result<MachineRun, Refusal>`.
+///   `None` is the machine's default instance, the one `start_machine` and `machine_event` use.
+/// - `machine_state(machine, instance: Option<&str>) -> Option<(state, locals)>`: a started instance's current state
+///   and machine-local variables, or None for an instance not started.
+mod instances {
+    use super::*;
+
+    const BAR: &str = "casmachines.bar";
+    const BAR_VALUE: &str = "casmachines.bar.value";
+    const POPOUT: &str = "casmachines.popout";
+    const POPOUT_VALUE: &str = "casmachines.popout.value";
+    const RIGHT: Option<&str> = Some("cas.bar.right");
+    const BOTTOM: Option<&str> = Some("cas.bar.bottom");
+
+    #[allow(dead_code)]
+    trait MissingInstanceApi {
+        fn start_machine_instance(&mut self, machine: &str, instance: Option<&str>, inputs: &Inputs) -> Result<PendingMachineRun, Refusal>;
+        fn machine_event_instance(&mut self, machine: &str, instance: Option<&str>, event: &str, inputs: &Inputs)
+            -> Result<PendingMachineRun, Refusal>;
+        fn machine_state(&self, machine: &str, instance: Option<&str>) -> Option<(String, BTreeMap<String, Runtime>)>;
+    }
+    impl MissingInstanceApi for Session<'_> {
+        fn start_machine_instance(&mut self, _: &str, _: Option<&str>, _: &Inputs) -> Result<PendingMachineRun, Refusal> {
+            panic!("ticket 1599: Session::start_machine_instance is missing")
+        }
+        fn machine_event_instance(&mut self, _: &str, _: Option<&str>, _: &str, _: &Inputs) -> Result<PendingMachineRun, Refusal> {
+            panic!("ticket 1599: Session::machine_event_instance is missing")
+        }
+        fn machine_state(&self, _: &str, _: Option<&str>) -> Option<(String, BTreeMap<String, Runtime>)> {
+            panic!("ticket 1599: Session::machine_state is missing")
+        }
+    }
+
+    /// An instance's current state, and one of its machine-local variables, through the state read.
+    fn state(session: &Session, machine: &str, instance: Option<&str>) -> Option<String> {
+        session.machine_state(machine, instance).map(|(state, _)| state.to_string())
+    }
+    fn local(session: &Session, machine: &str, instance: Option<&str>, variable: &str) -> Option<Json> {
+        session.machine_state(machine, instance).and_then(|(_, locals)| locals.get(variable).map(|r| r.to_json()))
+    }
+    fn open_popout() -> Inputs {
+        at().json("casmachines.popout.open", "capsule", json!(POPOUT))
+    }
+
+    /// Done 1, 4 and 5: two instances of the bar machine start hidden and each press moves only its own instance; each
+    /// keeps its own machine-local value.
+    #[test]
+    fn two_instances_of_one_machine_toggle_independently() {
+        let mut session = Session::new(corpus(), "en-GB");
+        for instance in [RIGHT, BOTTOM] {
+            let start = session.start_machine_instance(BAR, instance, &at()).unwrap();
+            assert_eq!(start.failure, None, "{instance:?}");
+            assert_eq!(start.state, "hidden", "{instance:?}");
+        }
+        let right = session.machine_event_instance(BAR, RIGHT, PRESS, &guard(BAR, true)).unwrap();
+        assert_eq!(right.failure, None);
+        assert_eq!(right.state, "visible");
+        assert_eq!(right.transitions, pairs(&[("hidden", "visible")]));
+        assert_eq!(var!(right, BAR_VALUE), known(json!("visible")));
+        assert_eq!(state(&session, BAR, RIGHT).as_deref(), Some("visible"));
+        assert_eq!(state(&session, BAR, BOTTOM).as_deref(), Some("hidden"), "the other instance didn't move");
+        assert_eq!(local(&session, BAR, BOTTOM, BAR_VALUE), known(json!("hidden")));
+        let bottom = session.machine_event_instance(BAR, BOTTOM, PRESS, &guard(BAR, true)).unwrap();
+        assert_eq!(bottom.state, "visible");
+        let back = session.machine_event_instance(BAR, RIGHT, PRESS, &guard(BAR, true)).unwrap();
+        assert_eq!(back.state, "hidden");
+        assert_eq!(state(&session, BAR, BOTTOM).as_deref(), Some("visible"));
+        assert_eq!(local(&session, BAR, RIGHT, BAR_VALUE), known(json!("hidden")));
+        assert_eq!(local(&session, BAR, BOTTOM, BAR_VALUE), known(json!("visible")));
+        assert_eq!(state(&session, BAR, None), None, "no default instance was started");
+    }
+
+    /// Done 1 and 5: starting the same (machine, instance) pair twice is refused as today and leaves it as it was; a
+    /// second instance of the same machine, and the default instance, still start.
+    #[test]
+    fn the_same_pair_started_twice_is_refused_and_another_instance_starts() {
+        let mut session = Session::new(corpus(), "en-GB");
+        session.start_machine_instance(BAR, RIGHT, &at()).unwrap();
+        session.machine_event_instance(BAR, RIGHT, PRESS, &guard(BAR, true)).unwrap();
+        let again = session.start_machine_instance(BAR, RIGHT, &at()).err().expect("the same pair can't start twice");
+        assert_eq!(again.code, "R_MACHINE");
+        assert!(again.message.contains(BAR), "{}", again.message);
+        assert_eq!(state(&session, BAR, RIGHT).as_deref(), Some("visible"), "the refused start changed nothing");
+        assert_eq!(session.start_machine_instance(BAR, BOTTOM, &at()).unwrap().state, "hidden");
+        assert_eq!(session.start_machine(BAR, &at()).unwrap().state, "hidden");
+        assert_eq!(session.start_machine(BAR, &at()).err().expect("the default instance can't start twice").code, "R_MACHINE");
+    }
+
+    /// Done 1 and 5: an event to an instance that hasn't started is refused with R_MACHINE, starts nothing and leaves the
+    /// started instances alone.
+    #[test]
+    fn an_event_to_an_unstarted_instance_is_refused_with_r_machine() {
+        let mut session = Session::new(corpus(), "en-GB");
+        session.start_machine(BAR, &at()).unwrap();
+        session.start_machine_instance(BAR, RIGHT, &at()).unwrap();
+        let refused = session.machine_event_instance(BAR, BOTTOM, PRESS, &guard(BAR, true)).err().expect("bottom never started");
+        assert_eq!(refused.code, "R_MACHINE");
+        assert_eq!(state(&session, BAR, BOTTOM), None, "a refused event doesn't start the instance");
+        assert_eq!(state(&session, BAR, None).as_deref(), Some("hidden"));
+        assert_eq!(state(&session, BAR, RIGHT).as_deref(), Some("hidden"));
+        let unknown = session.start_machine_instance("casmachines.absent", RIGHT, &at()).err().expect("no such machine");
+        assert_eq!(unknown.code, "R_MACHINE");
+    }
+
+    /// Done 2 and 5: leaving the instance out is the default instance. start_machine and start_machine_instance(None)
+    /// are one instance, and its runs match today's API in a twin session field for field.
+    #[test]
+    fn the_default_instance_is_todays_machine() {
+        let mut session = Session::new(corpus(), "en-GB");
+        let mut today = Session::new(corpus(), "en-GB");
+        let started = session.start_machine(BAR, &at()).unwrap();
+        assert_eq!(session.start_machine_instance(BAR, None, &at()).err().expect("None is the started default").code, "R_MACHINE");
+        let expected = today.start_machine(BAR, &at()).unwrap();
+        assert_eq!((started.state, started.actions, started.variables), (expected.state, expected.actions, expected.variables));
+        for allowed in [true, false, true] {
+            let run = session.machine_event_instance(BAR, None, PRESS, &guard(BAR, allowed)).unwrap();
+            let expected = today.machine_event(BAR, PRESS, &guard(BAR, allowed)).unwrap();
+            assert_eq!((run.state, run.transitions, run.actions, run.failure, run.variables),
+                (expected.state, expected.transitions, expected.actions, expected.failure, expected.variables), "{allowed}");
+        }
+        assert_eq!(state(&session, BAR, None).as_deref(), Some("hidden"));
+        // Today's API keeps reaching the same default instance.
+        assert_eq!(session.machine_event(BAR, PRESS, &guard(BAR, true)).unwrap().state, "visible");
+        assert_eq!(state(&session, BAR, None).as_deref(), Some("visible"));
+        assert_eq!(state(&session, BAR, RIGHT), None);
+    }
+
+    /// Done 4 and 5: pop-out's machine-local mode is kept per instance, and a failing event on one instance rolls back
+    /// only that instance.
+    #[test]
+    fn a_machine_local_variable_is_kept_per_instance() {
+        let (a, b) = (Some("cas.dock.notes"), Some("cas.dock.activity"));
+        let mut session = Session::new(corpus(), "en-GB");
+        session.start_machine_instance(POPOUT, a, &at()).unwrap();
+        session.start_machine_instance(POPOUT, b, &at()).unwrap();
+        let opened = session.machine_event_instance(POPOUT, a, LONG_PRESS, &open_popout()).unwrap();
+        assert_eq!(opened.failure, None);
+        assert_eq!(opened.state, "floating");
+        assert_eq!(var!(opened, POPOUT_VALUE), known(json!("floating")));
+        assert_eq!(local(&session, POPOUT, a, POPOUT_VALUE), known(json!("floating")));
+        assert_eq!(local(&session, POPOUT, b, POPOUT_VALUE), known(json!("docked")), "b's local is its own");
+        // b's long press without the open capsule fails at its effect and rolls back b alone.
+        let failed = session.machine_event_instance(POPOUT, b, LONG_PRESS, &at()).unwrap();
+        assert_eq!(code!(failed), "unknown_input");
+        assert_eq!(state(&session, POPOUT, b).as_deref(), Some("docked"));
+        assert_eq!(local(&session, POPOUT, b, POPOUT_VALUE), known(json!("docked")));
+        assert_eq!(state(&session, POPOUT, a).as_deref(), Some("floating"));
+        assert_eq!(local(&session, POPOUT, a, POPOUT_VALUE), known(json!("floating")));
+    }
+
+    /// Done 4: a shared variable stays one per session whichever instance writes it, and isn't one of an instance's
+    /// machine-local variables.
+    #[test]
+    fn shared_variables_stay_one_per_session_across_instances() {
+        let image = machines(|docs| {
+            compiler_support::capsule_mut(docs, POPOUT_VALUE)["logic"]["op"]["audience"] = json!("shared");
+        });
+        let (a, b) = (Some("cas.dock.notes"), Some("cas.dock.activity"));
+        let mut session = Session::new(&image, "en-GB");
+        assert!(session.start_machine_instance(POPOUT, a, &at()).unwrap().variables.is_empty());
+        session.start_machine_instance(POPOUT, b, &at()).unwrap();
+        session.machine_event_instance(POPOUT, a, LONG_PRESS, &open_popout()).unwrap();
+        assert_eq!(session.shared(POPOUT_VALUE).map(Runtime::to_json), known(json!("floating")));
+        assert_eq!(state(&session, POPOUT, b).as_deref(), Some("docked"));
+        assert_eq!(local(&session, POPOUT, b, POPOUT_VALUE), None, "a shared variable isn't an instance's local");
+        // b's own failed event commits no shared write; a's guarded press back writes the one shared value.
+        session.machine_event_instance(POPOUT, b, LONG_PRESS, &at()).unwrap();
+        assert_eq!(session.shared(POPOUT_VALUE).map(Runtime::to_json), known(json!("floating")));
+        session.machine_event_instance(POPOUT, a, PRESS, &guard(POPOUT, true)).unwrap();
+        assert_eq!(session.shared(POPOUT_VALUE).map(Runtime::to_json), known(json!("docked")));
+    }
+
+    #[test]
+    fn stateful_rule_history_is_isolated_between_instances_and_the_default() {
+        let image = machines(|docs| {
+            let allowed = compiler_support::capsule_mut(docs, "casmachines.bar.allowed");
+            allowed["logic"]["op"] = json!({"name":"latch"});
+            allowed["bindings"] = json!([{"port":"set","source":{"kind":"context","ref":"event.target_matches"}}]);
+        });
+        let mut session = Session::new(&image, "en-GB");
+        let (a, b) = (Some("bar/\"one"), Some("bar"));
+        let input = |set| at().json("casmachines.bar.allowed", "set", json!(set));
+        for instance in [a, b, None] {
+            session.start_machine_instance(BAR, instance, &at()).unwrap();
+            assert_eq!(session.machine_event_instance(BAR, instance, PRESS, &at()).unwrap().state, "visible");
+        }
+        assert_eq!(session.machine_event_instance(BAR, a, PRESS, &input(true)).unwrap().state, "hidden");
+        for instance in [b, None] {
+            let run = session.machine_event_instance(BAR, instance, PRESS, &input(false)).unwrap();
+            assert_eq!(run.failure, None);
+            assert_eq!(run.state, "visible", "another instance's latch must not close this bar");
+        }
+        session.machine_event_instance(BAR, a, PRESS, &at()).unwrap();
+        assert_eq!(session.machine_event_instance(BAR, a, PRESS, &input(false)).unwrap().state, "hidden",
+            "a's own latch persists between its events");
+    }
+
+    #[test]
+    fn instance_run_failures_leave_other_instances_and_their_budgets_alone() {
+        let mut session = Session::new(corpus(), "en-GB");
+        let small = at().stored("override", BAR, "logic.value_bytes", json!(1));
+        let failed = session.start_machine_instance(BAR, RIGHT, &small).unwrap();
+        assert_eq!(code!(failed), "value_size");
+        assert!(session.machine_state(BAR, RIGHT).is_none(), "a failed start can be retried");
+        session.start_machine_instance(BAR, RIGHT, &at()).unwrap();
+        for instance in [RIGHT, BOTTOM] {
+            session.start_machine_instance(POPOUT, instance, &at()).unwrap();
+        }
+        let failed = session.machine_event_instance(POPOUT, RIGHT, LONG_PRESS,
+            &open_popout().stored("override", POPOUT, "logic.step_budget", json!(2))).unwrap();
+        assert_eq!(code!(failed), "step_budget");
+        assert_eq!(state(&session, POPOUT, RIGHT).as_deref(), Some("docked"));
+        let bad_clock = at().clock([AT - 1]);
+        assert_eq!(session.machine_event_instance(POPOUT, RIGHT, PRESS, &bad_clock).unwrap_err().code, "R_TIME");
+        for instance in [BOTTOM, RIGHT] {
+            let run = session.machine_event_instance(POPOUT, instance, LONG_PRESS,
+                &open_popout().stored("override", POPOUT, "logic.step_budget", json!(3))).unwrap();
+            assert_eq!(run.failure, None, "each event gets the existing full run budget");
+            assert_eq!(run.state, "floating");
+        }
+        assert_eq!(state(&session, BAR, RIGHT).as_deref(), Some("hidden"), "the key includes the machine too");
+    }
+}

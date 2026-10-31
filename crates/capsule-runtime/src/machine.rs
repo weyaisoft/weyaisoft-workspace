@@ -113,37 +113,59 @@ pub(crate) fn load(json: &Json, capsules: &BTreeMap<String, Capsule>) -> Result<
 }
 
 impl Session<'_> {
-    /// Started machines' current states and locals, for read-only host inspection.
+    /// Default instances' current states and locals, preserving the original host inspection API.
     pub fn machine_states(&self) -> impl Iterator<Item = (&str, &str, &BTreeMap<String, Runtime>)> {
-        self.machines.iter().map(|(id, current)| (id.as_str(), current.state.as_str(), &current.locals))
+        self.machine_instances().filter_map(|(id, instance, state, locals)| instance.is_none().then_some((id, state, locals)))
     }
 
-    /// Starts a machine: it enters its initial state and runs that state's entry actions, in order. A machine this
-    /// Session has started already, or one the image doesn't hold, is refused.
+    /// Every started instance's current state and committed locals, for read-only host inspection.
+    pub fn machine_instances(&self) -> impl Iterator<Item = (&str, Option<&str>, &str, &BTreeMap<String, Runtime>)> {
+        self.machines.iter().map(|((id, instance), current)|
+            (id.as_str(), instance.as_deref(), current.state.as_str(), &current.locals))
+    }
+
+    /// The state and committed locals of one started instance. None selects the default instance.
+    pub fn machine_state(&self, machine: &str, instance: Option<&str>) -> Option<(&str, &BTreeMap<String, Runtime>)> {
+        self.machines.get(&(machine.into(), instance.map(str::to_string)))
+            .map(|current| (current.state.as_str(), &current.locals))
+    }
+
+    /// Starts the default instance: enters its initial state and runs entry actions in order.
+    /// An already started default instance, or a machine the image doesn't hold, is refused.
     pub fn start_machine(&mut self, machine: &str, inputs: &Inputs) -> Result<MachineRun, Refusal> {
+        self.start_machine_instance(machine, None, inputs)
+    }
+
+    /// Starts one instance; only a repeated (machine, instance) pair is refused.
+    pub fn start_machine_instance(&mut self, machine: &str, instance: Option<&str>, inputs: &Inputs) -> Result<MachineRun, Refusal> {
         let m = self.image.machines.get(machine).ok_or_else(|| Refusal::new("R_MACHINE", format!("no machine {machine} in the image")))?;
-        if self.machines.contains_key(machine) {
+        if self.machines.contains_key(&(machine.into(), instance.map(str::to_string))) {
             return Err(Refusal::new("R_MACHINE", format!("machine {machine} has already started")));
         }
         self.check_recordings(inputs)?;
-        self.machine_run(machine, None, Current { state: m.initial.clone(), locals: BTreeMap::new() }, inputs)
+        self.machine_run(machine, instance, None, Current { state: m.initial.clone(), locals: BTreeMap::new() }, inputs)
     }
 
-    /// Dispatches one event to a started machine: the highest-priority transition from its current state for that
+    /// Dispatches one event to the default instance: the highest-priority transition from its current state for that
     /// event whose guard reads a known true (an omitted guard always qualifies) runs the from-state's exit actions, the
     /// state change, then the to-state's entry actions. That ends the event: it takes at most one transition. No
     /// eligible transition leaves the machine as it was. An uncatalogued event, or a machine not started, is refused.
     pub fn machine_event(&mut self, machine: &str, event: &str, inputs: &Inputs) -> Result<MachineRun, Refusal> {
+        self.machine_event_instance(machine, None, event, inputs)
+    }
+
+    /// Dispatches an event to one started instance, using the same per-run budgets and session resources.
+    pub fn machine_event_instance(&mut self, machine: &str, instance: Option<&str>, event: &str, inputs: &Inputs) -> Result<MachineRun, Refusal> {
         if !self.image.machines.contains_key(machine) {
             return Err(Refusal::new("R_MACHINE", format!("no machine {machine} in the image")));
         }
-        let current = self.machines.get(machine).cloned()
+        let current = self.machines.get(&(machine.into(), instance.map(str::to_string))).cloned()
             .ok_or_else(|| Refusal::new("R_MACHINE", format!("machine {machine} has not started")))?;
         if !self.known_event(event) {
             return Err(Refusal::new("R_EVENT", format!("{event} is not a catalogued event")));
         }
         self.check_recordings(inputs)?;
-        self.machine_run(machine, Some(event), current, inputs)
+        self.machine_run(machine, instance, Some(event), current, inputs)
     }
 
     /// A core event, or a package event a loaded transition or listener names.
@@ -160,10 +182,16 @@ impl Session<'_> {
 
     /// One run of a machine: its start or one event, with a script run's budgets. The Session keeps the outcome only
     /// when the run succeeds; a failed start leaves the machine unstarted.
-    fn machine_run(&mut self, id: &str, event: Option<&str>, before: Current, inputs: &Inputs) -> Result<MachineRun, Refusal> {
+    fn machine_run(&mut self, id: &str, instance: Option<&str>, event: Option<&str>, before: Current, inputs: &Inputs) -> Result<MachineRun, Refusal> {
         let image = self.image;
         let mut walk = self.walk(id, inputs)?;
-        let mut frame = Frame::new(image, id, format!("{id}/"), BTreeMap::new(), &[]);
+        // Stateful rules and delayed wires use the frame path too. Encode the pair
+        // without delimiter collisions, retaining the original default path.
+        let path = match instance {
+            None => format!("{id}/"),
+            Some(instance) => format!("@machine:{}/", serde_json::json!([id, instance])),
+        };
+        let mut frame = Frame::new(image, id, path, BTreeMap::new(), &[]);
         self.bytes = Some(crate::ByteBudget::new(image, id, inputs)?);
         self.writes = Some(Writes { locals: vec![before.locals.clone()], shared: BTreeMap::new() });
         let (mut state, mut transitions, mut actions) = (before.state.clone(), vec![], vec![]);
@@ -183,7 +211,7 @@ impl Session<'_> {
         self.bytes = None;
         let variables = self.machine_variables(id, &after, inputs);
         if failure.is_none() || event.is_some() {
-            self.machines.insert(id.into(), after.clone());
+            self.machines.insert((id.into(), instance.map(str::to_string)), after.clone());
         }
         Ok(MachineRun { machine: id.into(), event: event.map(str::to_string), state: after.state, transitions, actions,
             effects: walk.effects, emits: walk.emits, failure, variables })
