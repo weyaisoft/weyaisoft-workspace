@@ -11313,7 +11313,7 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 00f3596d7415ea56324c19605f87f31c118ea7dec9f4fd1d41dad0d029089fe1
+  reviewed_sha256: e1151d0d59f1ca1b5cb3da7405da698b49be356dbd071ef1f67274782fd3be1c
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -11555,7 +11555,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 899061e5027ccf7094791b98a4a696c7ebfa7f2aea065f067e6eee013c7667ce
+  reviewed_sha256: fa45357a6a9f9c7da49d4deedc7870197ba2cb07b2305a46a51a67cab7bf8625
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -12057,7 +12057,7 @@ files:
   role: test
   mode: inline
   reason: Real-browser right-click menu on CAS - opening routes, placement, viewport, theme, Fold and
-    Help.
+    Help. Round 2 checks focus and keyboard exit for separator-only menus and submenus.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12179,7 +12179,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: efba0cdef643542b55c2c19cb6cbc0f23c06760f794d84b03e801ea2c2ddfbdc
+  reviewed_sha256: 123d88e2f011708a29b74e3fa886f67a2890aaca14d914d794f9d188ef3149cc
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -16088,6 +16088,7 @@ files:
   role: test
   mode: inline
   reason: Right-click menu opening, items, Design parts, keyboard, submenus, Fold, Help and disabled items.
+    Round 2 checks focus and keyboard exit for separator-only menus and submenus.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -16209,12 +16210,13 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: 99ea9a86b38d8066fd373f2740e1e89e6f357b6b3d0332d69c813e3e699caf3e
+  reviewed_sha256: 26711f4d674efab2b471244e252e6090db82a4ade9070dc75051f2920b3969ec
 - path: app/src/menu.tsx
   role: implementation
   mode: inline
   reason: Ticket 1517 - opens a capsule's menu capsule by right-click or the keymap's open_menu action,
     draws its items as an ARIA menu with submenus, runs Fold and Help and shows the other items disabled.
+    Round 2 makes empty-of-items menu containers focusable for keyboard exit.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -16332,7 +16334,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
       Help work and every other item is disabled with a reason.
-  reviewed_sha256: c18fadd4c2b3a11a205e9600c383507e22b3cd052cba264b416d7d16d7227c1d
+  reviewed_sha256: d83f47d0ca97f813023d118089bd5635a74785f10008892009420cc9a3f1cac4
 - path: app/src/registry-check.ts
   role: implementation
   mode: inline
@@ -65703,7 +65705,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 7c0a28305b6d1d6a15a9c1e9fdbc3954cd2739d395446179f504e5178b5d6a73
+  reviewed_sha256: 986d34e5b40f61483d6205e37ad59aeb30e690fb9b0fdb12058f3d0c306a0bc3
 - path: capsuleer-schemas/examples/valid/secret-setting-value.json
   role: test
   mode: manifest
@@ -77152,7 +77154,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 38108f8eee730777e0d93becd508d37e5b34f318a3bc2802390625c4104afee9
+  reviewed_sha256: b47d9722fbe8939b7a416e766e0daafae5dffae116fa647f4fdab93350f6fcca
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -77502,7 +77504,8 @@ files:
     direct bindings, stored settings and defaults, repeated failed reads, program inputs, call returns,
     queued and emitted requests, waits, pre-step guards and completion-record validation. Existing acceptance
     assertions are unchanged. Ticket 1266 specifies that a for_each item shares its list's memory charge
-    while a value the body builds from it is still charged.
+    while a value the body builds from it is still charged. Ticket 1271 specifies union and ranges branches
+    taking their arm or default.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -77660,7 +77663,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
       a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
-      refused triggers.
+      refused triggers. Ticket 1271 tests union cases and default, first-declared overlapping ranges,
+      bound edges, unknown and error values, and the corpus typeops scripts.
   - id: REQ-0040
     reviewed_revision: 3
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -77676,7 +77680,7 @@ files:
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
       a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
       refused triggers. Ticket 1266 specifies one owner-sharing charge for a for_each item and a list
-      op's item.
+      op's item. Ticket 1271 specifies the runtime's union and ranges branch arms.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
@@ -77734,6 +77738,10 @@ files:
     review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
       for caller deadlines, shared budgets, approval flags, cleanup effects, stale state and invalid compensation
       targets.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Ticket 1271 checks union and ranges branches compute their arm at run time on fixed inputs,
+      default for unlisted, outside, unknown and error values, matching the boolean branch.
   - id: BRN-0017
     reviewed_revision: 2
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
@@ -77755,7 +77763,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 17f60492c3882c1b747053aad0fd00eeb35fb8e9048644e3aa8e3ff5f2514e31
+  reviewed_sha256: 9058408642902e19025db688982e9a20eb03ee86ea4e9bd6a740a6088e52207d
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -78949,7 +78957,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: f0150e8acd5a384cd29fc14a58d4b21e14b1ea23b23f2b9587da7e4352f5eb20
+  reviewed_sha256: f65776064ae1bc7fd200841fb785c665d7f7b45a6687abd8b5cf99b460de19e3
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -79054,7 +79062,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - each program op's results, with unknown and error carried through.
-  reviewed_sha256: cbf79938ce5acd7d21141c0881e8dc6b8f95923e08b72227bf448ca3613018b0
+  reviewed_sha256: 4879b3c9a8a0b4a75a0a5ef4f77f515cc113e254f6a59742a81a8a3018359df0
 - path: crates/capsule-runtime/src/test.rs
   role: implementation
   mode: inline
@@ -79453,7 +79461,8 @@ files:
     failures in both evaluators, and successful program use exits. Ticket 1278 expects cases 0, 2, 14
     and 15 to pass with their recordings, and runs case_2's compensation regressions with its recording
     and stub timestamps removed. Its merge with ticket 1276 keeps review_4, which has no recording, refused
-    at its wait.
+    at its wait. Ticket 1271's merge replaces obsolete union and ranges refusals with passing corpus results
+    and explicit chosen-exit and step-order assertions.
   references:
   - id: BRN-0017
     reviewed_revision: 2
@@ -79621,7 +79630,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
       output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
-  reviewed_sha256: 0945c3205ec442745a6f81ea1183b218e755f16e7bcc83f03a4210a98868bd3a
+  reviewed_sha256: 8d9396fddb6bf5d5961c376a074c81b0c31b3c56ffb2de6fbe5434a05874e5c9
 - path: crates/capsule-runtime/tests/timer_steps.rs
   role: test
   mode: inline
@@ -84215,7 +84224,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0a8407fd4e7b4cc4495bb909e63e4e3272332eaeaa5ea248bb40b4f855a2eaea
+  reviewed_sha256: 12a5bf640196d38db8fee2b9db1a50b916ab04879989ffed4251e8108cb0f6da
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

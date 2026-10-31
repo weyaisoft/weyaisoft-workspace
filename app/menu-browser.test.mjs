@@ -70,6 +70,40 @@ async function open(width, fixture = cas) {
 const frame = page => page.evaluate(() => window.capsuleBoxes().map(({ id, box }) => ({ id, box })))
 const box = locator => locator.evaluate(element => element.getBoundingClientRect().toJSON())
 const near = (a, b) => Math.abs(a - b) <= 2
+
+test('separator-only menus keep focus for Escape and submenu Left at 375 px', async () => {
+  const fixture = withMenu({ 'content.menu.items': { items: [{ kind: 'separator' }] } })
+  const { page, nav, menus } = await open(375, fixture)
+  try {
+    await nav.focus()
+    await page.keyboard.press('Shift+F10')
+    await expect.poll(() => menus.count()).toBe(1)
+    expect(await menus.first().evaluate(element => element === document.activeElement)).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect.poll(() => menus.count()).toBe(0)
+    expect(await nav.evaluate(element => element === document.activeElement)).toBe(true)
+  } finally { await page.close() }
+
+  const nested = withMenu({ 'content.menu.items': { items: [
+    { kind: 'submenu', label_key: 'action.help.label', items: [{ kind: 'separator' }] }] } })
+  const view = await open(375, nested)
+  try {
+    await view.nav.focus()
+    await view.page.keyboard.press('Shift+F10')
+    await expect.poll(() => view.menus.count()).toBe(1)
+    const parent = view.menus.first().getByRole('menuitem').first()
+    for (const closeKey of ['ArrowLeft', 'Escape']) {
+      await view.page.keyboard.press('ArrowRight')
+      await expect.poll(() => view.menus.count()).toBe(2)
+      expect(await view.menus.nth(1).evaluate(element => element === document.activeElement)).toBe(true)
+      await view.page.keyboard.press(closeKey)
+      await expect.poll(() => view.menus.count()).toBe(1)
+      expect(await parent.evaluate(element => element === document.activeElement)).toBe(true)
+    }
+    await view.page.keyboard.press('Escape')
+    expect(await view.nav.evaluate(element => element === document.activeElement)).toBe(true)
+  } finally { await view.page.close() }
+}, 120000)
 // Inside the viewport, with nothing spilling sideways from the page.
 async function fits(page, menu, width) {
   const shown = await box(menu)

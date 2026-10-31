@@ -124,6 +124,38 @@ const dispatched = () => {
   return seen
 }
 
+test('separator-only menus retain keyboard focus and return it on Escape or Left', () => {
+  const image = fixture(capsules => {
+    own(capsules['menus.default'], 'content.menu.items', { items: [{ kind: 'separator' }] })
+  })
+  const { at, unmount } = draw(image)
+  focusOn(at('plain'))
+  press('F10', { shiftKey: true })
+  expect(document.activeElement).toBe(only())
+  press('Escape')
+  expect(menus()).toHaveLength(0)
+  expect(document.activeElement).toBe(at('plain'))
+  unmount()
+
+  const nested = fixture(capsules => {
+    own(capsules['menus.default'], 'content.menu.items', { items: [
+      { kind: 'submenu', label_key: 'menu.look', items: [{ kind: 'separator' }] }] })
+  })
+  const view = draw(nested)
+  rightClick(view.at('plain'))
+  const parent = item(only(), 'Look')
+  for (const closeKey of ['ArrowLeft', 'Escape']) {
+    press('ArrowRight')
+    expect(menus()).toHaveLength(2)
+    expect(document.activeElement).toBe(menus()[1])
+    press(closeKey)
+    expect(menus()).toHaveLength(1)
+    expect(document.activeElement).toBe(parent)
+  }
+  press('Escape')
+  expect(document.activeElement).toBe(view.at('plain'))
+})
+
 // Done line 1: a right-click opens the capsule's menu in place of the browser's own.
 test('a right-click on a capsule opens the menu its interaction.menu resolves to, and focus moves into it', () => {
   const { at } = draw()

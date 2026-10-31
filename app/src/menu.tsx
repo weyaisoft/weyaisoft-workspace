@@ -230,7 +230,7 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
     {model.error !== undefined
       ? <div ref={element => { lists.current[0] = element }} className="capsule-menu" role="alert" tabIndex={-1} onKeyDown={key(0)}>
         <p className="capsule-error">{model.error}</p></div>
-      : levels.map((l, n) => <div key={n} ref={element => { lists.current[n] = element }} className="capsule-menu" role="menu"
+      : levels.map((l, n) => <div key={n} ref={element => { lists.current[n] = element }} className="capsule-menu" role="menu" tabIndex={-1}
         aria-label={l.title} aria-orientation="vertical" data-part="menu" data-part-of={l.owner} onKeyDown={key(n)}>
         {l.entries.map((entry, index) => entry === 'separator'
           ? <div key={index} role="separator" className="menu-separator" data-part="separator" data-part-of={l.owner} />
