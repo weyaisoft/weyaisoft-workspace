@@ -1530,3 +1530,18 @@ entries:
       - The Linux seats' Rust toolchain has no wasm32 target, so their QA can't build the runtime or store modules; the lead ran those checks on Windows for 1513, 1519 and 1573.
       - The live Fork host's handling of a failed scheduled image emit is unchecked.
       - Ticket 1533 was cancelled (drag, layout and pop-out on the example machines) and 1535 declined (no event catalogue in an app image).
+  - date: "2026-10-31"
+    task_id: cas_usable_board_2026_10_31_morning
+    summary: The app reads the store, machines run one instance per capsule, capc names the real reason for a schema miss, and main's post-merge gate fits its time limit again
+    status: verified
+    changes:
+      - Compiler and checkers - 1584 capc reports the intended branch's own reason when a value matches no oneOf branch (PR 244, 23f9b01); 1606 validate.mjs's image and renderer-props checks pick that branch the same way (PR 248, c656a9e).
+      - Runtime - 1599 a session runs one instance of a state machine per capsule, keyed by an optional instance id, with the default instance unchanged (PR 245, bc764b8).
+      - App and store - 1596 started with a loopback store address, the app loads the store's image and setting values and resolves the shared, personal and override layers; a profile's read never returns another profile's personal values (PR 247, 72a85f6).
+      - Lead's fixes - tests build at opt-level 1, after the compiler test step passed the 60-minute post-merge limit and cancelled the runs for PRs 238, 243 and 244 (PR 249, 3c1e336); .env.example names BOAT_API_KEY and BOAT_API_BASE (PR 246, 487bc35).
+    verification:
+      - Each ticket passed review, QA and the lead's sign-off and merged by ticket merge. Where the Linux QA seats couldn't build wasm32 or run the browser tests, the lead ran them on Windows at sign-off (1599 acceptance runner, 1596 app suite 397 passed and the screen check).
+      - PR 249 - cargo test -p capsule-compiler --test incremental took 374 s at the default and 77 s at opt-level 1; the whole cargo test from a clean target passed in 212 s. The post-merge runs for PRs 248, 246, 245 and 247 then passed.
+    remaining_work:
+      - 1548 (bars and pop-out follow each capsule's own machine) is in its second fix round on cap-review; 1624 (change sets carry person state) is in its fix round.
+      - The store's person-state rows and the app's fold write follow 1624. A live run against a Fork host is still to do.
