@@ -1112,8 +1112,10 @@ A `state_machine` capsule declares `machine.states`, `initial`, `transitions` an
 `max_steps_per_event`. Each state has a token `name` and ordered `entry` and `exit`
 arrays of owned action capsule IDs. Each transition declares `from`, `to`, a
 catalogued `event`, integer `priority` and an optional `guard` port reference.
-The highest priority eligible transition runs first. Its exit actions run before
-the state changes, then its target's entry actions run. Initial entry runs when
+An event takes at most one transition: the highest-priority eligible transition
+from the current state. Its exit actions run before the state changes, then its
+target's entry actions run. The same event is not re-checked from the new state.
+Initial entry runs when
 the machine starts. A guard selects only on a known true value; an omitted guard
 makes a transition unconditional for its event.
 
@@ -1127,10 +1129,15 @@ component-depth limits. An effect or set child must appear in an entry or exit.
 
 Unknown states or events, ambiguous equal priorities for one state/event,
 unreachable states and cycles consisting entirely of unguarded transitions are
-refused. Guarded cycles have the explicit per-event transition limit. That limit
-cannot exceed the catalogue's `logic.step_budget` ceiling. The checker also
-bounds transition dispatches plus entry/exit action invocations against the
-effective run step budget, including applicable system overrides. Guard evaluation,
+refused. Guarded cycles can progress across events. Both `validate.mjs` and the
+compiler require `max_steps_per_event` not to exceed the catalogue's
+`logic.step_budget` ceiling. Both also multiply it by the largest transition cost
+(one dispatch plus the source's exit and target's entry action counts, at least
+one), add the initial state's entry action count, and require the result not to
+exceed the effective `logic.step_budget`, including applicable system overrides.
+This is a conservative static bound; the runtime ignores `max_steps_per_event`
+and takes at most one transition per event. Runtime dispatch and action invocations
+consume the run's step budget. Guard evaluation,
 called components, time, memory and emitted causal chains share the run budgets;
 the runtime enforces these counters and fails an exhausted limit with its coded
 run error. This schema change does not execute machines.

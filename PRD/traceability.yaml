@@ -20568,7 +20568,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 14124247664b194ffff7f168385263ac645b0d1959cd2e51fa69b789d5edc0d9
+  reviewed_sha256: baf5ca723cc12a87b9ecf0f33024d927d971f96e0cf61d0e69f9fa0c79a1d5c7
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -75749,7 +75749,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: d5815330f7e7166729ccd4d3a6ccefc4700543519753d144f2edf6ce8ce525a7
+  reviewed_sha256: 8448a7484320c11c3bea63eab730ec5e1e4a68bf98679c891386bda27bb66ac4
 - path: changelog.yaml
   role: support
   mode: inline
