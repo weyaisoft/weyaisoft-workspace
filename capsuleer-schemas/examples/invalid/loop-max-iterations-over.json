@@ -1,0 +1,175 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "lmi",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "lmi.s",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "lmi"
+   },
+   "text": {
+    "title_key": "capsule.lmi.s.title",
+    "intent": "Test fixture: a script capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It repeats one loop until its input is true."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 0
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "lmi"
+    },
+    "created_ms": 1793059200000
+   },
+   "flow": [
+    {
+     "from": "lmi.s.go",
+     "exit": "next",
+     "to": "lmi.s.spin"
+    },
+    {
+     "from": "lmi.s.spin",
+     "exit": "done",
+     "to": "lmi.s.end"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "lmi.s.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "lmi"
+   },
+   "text": {
+    "title_key": "capsule.lmi.s.go.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It starts the script on a call."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "lmi"
+    },
+    "created_ms": 1793059200000
+   },
+   "home": {
+    "capsule": "lmi.s",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "lmi.s.spin",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "lmi"
+   },
+   "text": {
+    "title_key": "capsule.lmi.s.spin.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It repeats its body until its input is true, one pass over the schema ceiling of 100000."
+   },
+   "logic": {
+    "op": {
+     "name": "loop",
+     "kind": "repeat_until",
+     "max_iterations": 100001
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "lmi"
+    },
+    "created_ms": 1793059200000
+   },
+   "home": {
+    "capsule": "lmi.s",
+    "host": "steps"
+   },
+   "bindings": [
+    {
+     "port": "until",
+     "source": {
+      "kind": "context",
+      "ref": "example.input"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "lmi.s.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "lmi"
+   },
+   "text": {
+    "title_key": "capsule.lmi.s.end.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It ends the script."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "lmi"
+    },
+    "created_ms": 1793059200000
+   },
+   "home": {
+    "capsule": "lmi.s",
+    "host": "steps"
+   }
+  }
+ ],
+ "text": {
+  "capsule.lmi.s.title": "s",
+  "capsule.lmi.s.go.title": "s go",
+  "capsule.lmi.s.spin.title": "s spin",
+  "capsule.lmi.s.end.title": "s end"
+ }
+}
