@@ -82,13 +82,16 @@ test.each(['refresh before acknowledgement', 'refresh after acknowledgement', 'n
       if (order === 'refresh after acknowledgement') { release(); await settle() }
       if (order === 'newer row before acknowledgement')
         fake.write({ capsule: NAV, field: 'folded', profile: PROFILE, value: false, revision: 2 })
+      // Round 4: the settled save is read back from the store at once, so a new image comes with its own revision, as
+      // the store emits one (the fake's image revision is its world revision).
+      if (order === 'refresh after acknowledgement') fake.world.revision += 1
       const revision = fake.world.revision, rowRevision = fake.world.state[0].revision
       source.image = image('Refresh observed during fold')
       publish(fake, BigInt(revision), BigInt(revision))
       await changed(container, 'Refresh observed during fold')
       release(); await settle()
       // Round 3 (task 1776): once the save settles, the fold shows the stored row, the newer one if a live read brought it.
-      expect(fold().getAttribute('aria-expanded')).toBe(order === 'newer row before acknowledgement' ? 'true' : 'false')
+      await waitFor(() => expect(fold().getAttribute('aria-expanded')).toBe(order === 'newer row before acknowledgement' ? 'true' : 'false'))
       fireEvent.click(fold())
       await waitFor(() => expect(fake.world.revision).toBe(revision + 1))
       expect(fake.changeSets().map(change => change.base_world_revision)).toEqual([3, revision])
@@ -96,6 +99,41 @@ test.each(['refresh before acknowledgement', 'refresh after acknowledgement', 'n
       expect(screen.queryAllByRole('alert')).toEqual([])
     } finally { release(); await settle() }
   })
+
+// Round 4 (task 1782): the store, not an older acknowledgement, decides the fold. A fold is accepted at world revision 4
+// and its acknowledgement waits; meanwhile another writer resets the row (no row: the default, unfolded), or resets it and
+// recreates it at revision 1 with false. After the acknowledgement the fold shows the store's state, and the next fold
+// replaces exactly the row the store holds.
+test.each(['reset', 'reset and recreated'] as const)('a newer remote %s wins over an older fold acknowledgement', async kind => {
+  const { container, fake } = await start()
+  let release!: () => void, accepted = false
+  const held = new Promise<void>(resolve => { release = resolve })
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const response = await fake.fetch(input, init)
+    if (!accepted && String(input).endsWith('/call/apply_change_set')) { accepted = true; await held }
+    return response
+  }))
+  const fold = () => at(container, NAV)!.querySelector<HTMLButtonElement>('.fold-toggle')!
+  try {
+    fireEvent.click(fold())
+    await waitFor(() => expect(accepted).toBe(true))
+    expect(fake.world.revision).toBe(4)
+    fake.world.state = kind === 'reset' ? [] : [{ capsule: NAV, field: 'folded', profile: PROFILE, value: false, revision: 1 }]
+    publish(fake, 5n, 3n)
+    await waitFor(() => expect(fake.stateReads().length).toBeGreaterThanOrEqual(2))
+    expect(fold().getAttribute('aria-expanded'), 'the save is still pending: the toggle stays drawn').toBe('false')
+    release()
+    await waitFor(() => expect(fold().getAttribute('aria-expanded')).toBe('true'))
+    await settle()
+    expect(fold().getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(fold())
+    await waitFor(() => expect(fake.changeSets()).toHaveLength(2))
+    expect(fake.changeSets()[1].base_world_revision).toBe(5)
+    expect((fake.changeSets()[1].state as { replaces_revision: number | null }[])[0].replaces_revision).toBe(kind === 'reset' ? null : 1)
+    await waitFor(() => expect(fake.world.revision).toBe(6))
+    expect(screen.queryAllByRole('alert')).toEqual([])
+  } finally { release(); await settle() }
+})
 
 // Round 3 (task 1776): queued edits keep the latest toggle drawn until the last of their saves settles.
 test('queued folds keep the latest toggle until their last save settles, then follow the stored row', async () => {

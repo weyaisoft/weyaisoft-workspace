@@ -11053,7 +11053,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 6ab37230d80ff39376cab12fd4ab99e93e6c41cc2908d14cfd7541b04bc3a280
+  reviewed_sha256: e68aac861c87abe67cabd515b39b6312e1f4317c5a6ef0b1abf43d90f60cd731
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -16407,7 +16407,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
       and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
-  reviewed_sha256: 57b66f96c3a8ef202cf811138613881a2925092ff27a6c5f649b5af73cb07878
+  reviewed_sha256: 29a413e4d5cc05d863a2e6ca64a82fe6e7d7f5fba30b8ead29281b6578d66224
 - path: app/src/fold-store.test.tsx
   role: test
   mode: inline
@@ -16821,7 +16821,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the fold items exercised by ticket 1158.
-  reviewed_sha256: 70b088aee3234da68cda5c7a7a492efe46d6530a2e2faf98d04c84272ac7ce34
+  reviewed_sha256: 69ef8db1cfcc3952f3da5529127956476d1e98b5e1d504a6cf3a64811f9a88d3
 - path: app/src/forms-browser.test.mjs
   role: test
   mode: inline
@@ -18806,7 +18806,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
       UI state, atomic failure and reconnect recovery.
-  reviewed_sha256: d51233e68263305cea537049ab50f90f3d6c5782ad4f2039508ed8273f91447c
+  reviewed_sha256: 799b420d57826282154002c1c6050e3ee6c6fd3ec6b4795a63f59bd9c57e81b0
 - path: app/src/live-store.ts
   role: implementation
   mode: inline
@@ -18929,7 +18929,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 1741 - the engine's loader re-reads and resolves the image and stored values live.
-  reviewed_sha256: 12af301d9e6323516ce085887003a006b642c8f537c06a6f419f3d23b4109557
+  reviewed_sha256: ac07b43da5265c54724ac1cfc2d9e226ac78e37b79a01a0dcc2be7f0e78a4c26
 - path: app/src/menu.test.tsx
   role: test
   mode: inline
@@ -21616,7 +21616,7 @@ files:
     review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
       profile, the image and stored values read over the Fork call route, and every missing, unreachable
       or malformed reply refused.
-  reviewed_sha256: 94ab2ad106fa781553157d709a24f4c210a21c045c831d8d3279bdb8db095ee4
+  reviewed_sha256: 1d07bed0c44dd65552cb52bbad8f3208a14055830c22983c431e29542237fc2c
 - path: app/src/store.ts
   role: implementation
   mode: inline
@@ -21740,7 +21740,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 1596 - the engine's loader and resolver take the store's image and stored values.
-  reviewed_sha256: 5327f9e1f771e0dd91066f48614ac4025ff23e83a6f06bda6cfe1ea927f3c994
+  reviewed_sha256: 58b2bb249434b6b9a8f9a2bddc9ef9c2abf81323eecc233185d61b5ddd68cb3a
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline

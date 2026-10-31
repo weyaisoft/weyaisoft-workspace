@@ -10,7 +10,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { AppImage } from './image'
 import type { FoldStore } from './fold'
 import { DbConnection, tables } from './module_bindings'
-import { loadPersonState, loadStore, loadStoredValues, storeAddress, withStoredValues, type StoreAddress,
+import { loadPersonState, loadStore, loadStoredValues, loadWorldRevision, storeAddress, withStoredValues, type StoreAddress,
   type StoredValueError } from './store'
 
 export interface StoreView { image: AppImage; compiled: AppImage; errors: StoredValueError[]; store: FoldStore }
@@ -48,6 +48,9 @@ class Live {
   private latest?: Revision
   private applied?: Revision
   private compiled?: AppImage
+  // refresh() callers, each waiting for a read that reaches the revision the store reported when it was asked.
+  private waiters: { target: Revision; resolve: (store?: FoldStore) => void }[] = []
+  private forced = false
   private readonly controller = new AbortController()
   private readonly fetcher = (input: string, init: RequestInit) => fetch(input, { ...init, signal: this.controller.signal })
 
@@ -63,6 +66,7 @@ class Live {
     this.generation++
     clearTimeout(this.retry); clearTimeout(this.timer)
     this.controller.abort()
+    this.release(undefined)
     this.connection?.disconnect()
     this.connection = undefined
   }
@@ -97,6 +101,24 @@ class Live {
       .build()
   }
 
+  // A fresh read of the profile's values and person state at least as new as the store's revision now (ticket 1741).
+  // A saved fold uses it: the store, not the save's acknowledgement, says what is kept. It joins any read already
+  // planned, and resolves with the store snapshot that read applied, or undefined when the store couldn't be read.
+  readonly refresh = async (): Promise<FoldStore | undefined> => {
+    let row: { world: number; image: number }
+    try { row = await loadWorldRevision(this.address, this.fetcher) } catch { return undefined }
+    if (this.disposed) return undefined
+    const target = { world: BigInt(row.world), image: BigInt(row.image) }
+    this.latest = this.latest ? { world: max(this.latest.world, target.world), image: max(this.latest.image, target.image) } : target
+    return new Promise(resolve => { this.waiters.push({ target, resolve }); this.forced = true; this.schedule() })
+  }
+
+  private release(store: FoldStore | undefined, reached?: Revision) {
+    const done = this.waiters.filter(w => !reached || !above(w.target, reached))
+    this.waiters = this.waiters.filter(w => !done.includes(w))
+    for (const waiter of done) waiter.resolve(store)
+  }
+
   // A row from the subscription: a revision that rose schedules a read.
   private seen(row: Row) {
     const next = { world: row.worldRevision, image: row.imageRevision ?? -1n }
@@ -108,8 +130,8 @@ class Live {
 
   // One read at a time, started after the current task so a burst of rises ends in one read of the newest.
   private schedule() {
-    if (this.disposed || this.reading || this.timer !== undefined || !this.behind()) return
-    if (this.failed && this.latest && !above(this.latest, this.failed)) return
+    if (this.disposed || this.reading || this.timer !== undefined || !(this.behind() || this.forced)) return
+    if (!this.forced && this.failed && this.latest && !above(this.latest, this.failed)) return
     this.timer = setTimeout(() => { this.timer = undefined; void this.read(false) }, 0)
   }
 
@@ -121,6 +143,7 @@ class Live {
   private async read(first: boolean) {
     if (this.disposed || this.reading) return
     const target = this.latest
+    this.forced = false
     const image = first || !this.applied || !this.compiled || (target !== undefined && target.image > this.applied.image)
     this.reading = true
     try {
@@ -143,13 +166,15 @@ class Live {
       this.compiled = compiled
       this.failed = undefined
       const world = Number(max(this.applied.world, loaded))
-      this.set({ view: { image: applied.image, compiled, errors: applied.errors, store: { address: this.address, revision: world, rows } },
-        error: undefined, problem: undefined })
+      const store: FoldStore = { address: this.address, revision: world, rows, refresh: this.refresh }
+      this.set({ view: { image: applied.image, compiled, errors: applied.errors, store }, error: undefined, problem: undefined })
+      this.release(store, this.applied)
     } catch (error) {
       if (this.disposed) return
       this.failed = target ?? { world: -1n, image: -1n }
       const message = (error as Error).message
       this.set(this.compiled ? { problem: `The store's latest changes couldn't be read: ${message}` } : { error: message })
+      this.release(undefined)
     } finally {
       this.reading = false
       if (!this.disposed) this.schedule()

@@ -448,8 +448,11 @@ reads the profile's person state through the store's `person_state` procedure wi
 capsule starts from its stored row, or from `behaviour.folded_default` without one. Each fold or unfold, from the
 control, the keymap or the menu, sends one change set to the store's `apply_change_set` reducer on the same route,
 with a single `state` entry for the capsule's `folded` field and the profile (a Token), naming the stored revision it
-replaces (null for a first write) and the latest world revision it has observed. Folds go one at a time, using the
-latest revisions from accepted writes and live reads. If the store refuses one (a stale revision, another writer, an unreachable
+replaces (null for a first write) and the world revision of the newest store read. Folds go one at a time, and the
+store is the only source of what is kept: after a save settles, the app reads the store again (its `read_world_revision`
+procedure, then the same coalesced read a live update does) before the next save, and nothing is worked out from the
+save's acknowledgement. While a capsule's saves are pending it shows the person's latest toggle; once none is, it shows
+what that read returns, and a row that is gone means `behaviour.folded_default`. If the store refuses one (a stale revision, another writer, an unreachable
 store), the fold goes back to what the store last kept and the capsule shows the reason; folds of it still waiting
 are dropped. A foldable capsule that doesn't declare the field folds for the session only; a database fold without a
 store does too, starting from its folded default after a reload.

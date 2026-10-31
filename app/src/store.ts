@@ -108,6 +108,21 @@ export async function loadStore(address: StoreAddress, fetcher: Fetcher = (input
   return { image, revision: row.revision as number, values }
 }
 
+// The store's current world and image revisions, through read_world_revision (ticket 1741): the same public row the
+// live subscription follows. image is -1 while the store has emitted no image. Anything malformed is refused.
+export async function loadWorldRevision(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)):
+  Promise<{ world: number; image: number }> {
+  const reply = await call(address, 'read_world_revision', [], fetcher)
+  const whole = (value: unknown) => Number.isSafeInteger(value) && (value as number) >= 0
+  const row = object(reply) && Object.keys(reply).length === 1 && Object.hasOwn(reply, 'some') ? reply.some : undefined
+  const emitted = object(row) ? row.image_revision : undefined
+  const image = object(emitted) && Object.keys(emitted).length === 1 ? (Object.hasOwn(emitted, 'some') ? emitted.some
+    : Object.hasOwn(emitted, 'none') ? -1 : undefined) : undefined
+  if (!object(row) || !whole(row.world_revision) || !(image === -1 || whole(image)))
+    throw Error('The store\'s read_world_revision reply is not a world revision row.')
+  return { world: row.world_revision as number, image: image as number }
+}
+
 // A person-state row the store keeps for the profile (ticket 1643): one per capsule and state field.
 export interface StoredState { capsule: string; field: string; value: unknown; revision: number }
 // The profile's person state, read once at load through person_state(profile, none). The store returns only that

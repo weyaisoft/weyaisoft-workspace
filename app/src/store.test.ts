@@ -4,7 +4,7 @@
 // that isn't loopback; loadStore reads the image and the stored values through the store's read procedures. Ticket
 // 1666 adds the world revision, loadPersonState and saveState.
 import { beforeEach, expect, test, vi } from 'vitest'
-import { loadPersonState, loadStore, loadStoredValues, saveState, storeAddress } from './store'
+import { loadPersonState, loadStore, loadStoredValues, loadWorldRevision, saveState, storeAddress } from './store'
 import { readImage } from './image'
 import cas from '../cas-image.json'
 import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
@@ -73,6 +73,15 @@ test('stored values can be read for the active profile without rereading the ima
   expect(await loadStoredValues(address(), store.fetch)).toEqual(values)
   expect(store.procedures()).toEqual(['setting_values'])
   expect(store.valueReads()).toEqual([[undefined, PROFILE]])
+})
+
+// Ticket 1741 round 4: the store's current revisions, which a saved fold is read back at.
+test('loadWorldRevision reads the store\'s world_revision row and refuses a malformed one', async () => {
+  expect(await loadWorldRevision(address(), fakeStore({ image: cas, revision: 7 }).fetch)).toEqual({ world: 7, image: 7 })
+  expect(await loadWorldRevision(address(), fakeStore({ image: null, revision: 2 }).fetch)).toEqual({ world: 2, image: -1 })
+  for (const body of ['{"none":[]}', '[]', '{"some":{"singleton":0,"world_revision":-1,"image_revision":{"none":[]}}}',
+    '{"some":{"singleton":0,"world_revision":3}}', '{"some":{"singleton":0,"world_revision":3,"image_revision":4}}', 'nope'])
+    await expect(loadWorldRevision(address(), fakeStore({ image: cas, reply: { read_world_revision: { body } } }).fetch), body).rejects.toThrow(/\S/)
 })
 
 test('the database name is encoded into the route and a trailing slash on the store adds no empty segment', async () => {
