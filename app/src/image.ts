@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0033 IMP-0019
+// trace: REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 import core from '../../capsuleer-schemas/catalogue/core.json'
 // trace: REQ-0024 ARC-0011 IMP-0009
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
@@ -66,12 +67,15 @@ export function text(image: AppImage, locale: string, key: string): string {
   return entry.text
 }
 
-// Store-backed layers are descriptors, not values. Stage one resolves only values actually in the image.
+// Every layer in the image's resolution order. A static image's store-backed layers are descriptors with no value, so
+// they resolve as before; store.ts's withStoredValues puts the store's values into the open ones (ticket 1596). A
+// closed layer carries no value, so it never applies.
+const LAYERS = ['catalogue_default', 'type_default', 'own', 'shared', 'personal', 'global_override']
 export function setting(capsule: Capsule, id: string): unknown {
   const entry = capsule.settings?.[id]
   if (entry?.policy === 'off') return undefined
   let value: unknown = defaults.get(id)
-  for (const layer of ['catalogue_default', 'type_default', 'own']) {
+  for (const layer of LAYERS) {
     const fixed = entry?.layers?.[layer]
     if (fixed && Object.hasOwn(fixed, 'value')) value = fixed.value
   }
