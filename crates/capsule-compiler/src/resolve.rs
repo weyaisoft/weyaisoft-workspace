@@ -1,4 +1,5 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007
+// trace: REQ-0040
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
 // trace: TST-0007 BRN-0022 BRN-0024 BRN-0028
 //! Name lookup and private trial worlds. Value/port compatibility and execution graphs belong to later phases.
@@ -475,6 +476,26 @@ impl World {
             Value::Null
         }
     }
+    fn machine_setting(&self, setting: &str, value: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
+        let expected = match setting {
+            "behaviour.show_machine" => ["hidden", "visible"],
+            "behaviour.pop_out_machine" => ["docked", "floating"],
+            _ => return,
+        };
+        let Some(name) = value.as_str() else { return; };
+        if !matches!(crate::pattern::matches("^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*$", name), Ok(true)) { return; }
+        let message = match self.get("capsule", name) {
+            None => Some(format!("{setting} names {name}, which does not exist")),
+            Some(machine) if s(&self.op(machine)["name"]) != "state_machine" =>
+                Some(format!("{setting} names {name}, a {}, not a state_machine", s(&machine["type"]["id"]))),
+            Some(machine) => {
+                let mut states: Vec<_> = list(&machine["machine"]["states"]).iter().map(|state| s(&state["name"])).collect();
+                states.sort();
+                (states != expected).then(|| format!("{setting} names {name}, whose states {} are not exactly {}", states.join(", "), expected.join(", ")))
+            }
+        };
+        if let Some(message) = message { issue(errors, "R_MACHINE_SETTING", cap, path, message, "Choose a state machine with the required states."); }
+    }
     fn insert(
         &mut self,
         kind: &'static str,
@@ -728,14 +749,16 @@ impl World {
         }
         for e in self.table("setting").values() {
             let d = &e.value;
-            self.value_refs(
+            if ["behaviour.show_machine", "behaviour.pop_out_machine"].contains(&s(&d["id"])) {
+                self.machine_setting(s(&d["id"]), &d["default"], "", &format!("{}.default", e.path), errors);
+            } else { self.value_refs(
                 &d["value_type"],
                 &d["default"],
                 "",
                 &format!("{}.default", e.path),
                 schemas,
                 errors,
-            );
+            ); }
             for (i, dep) in list(&d["depends_on"]).iter().enumerate() {
                 self.need(
                     errors,
@@ -807,14 +830,16 @@ impl World {
                     &format!("{}.defaults.{k}", e.path),
                 );
                 if let Some(d) = self.get("setting", k) {
-                    self.value_refs(
+                    if ["behaviour.show_machine", "behaviour.pop_out_machine"].contains(&k.as_str()) {
+                        self.machine_setting(k, v, "", &format!("{}.defaults.{k}", e.path), errors);
+                    } else { self.value_refs(
                         &d["value_type"],
                         v,
                         "",
                         &format!("{}.defaults.{k}", e.path),
                         schemas,
                         errors,
-                    );
+                    ); }
                 }
             }
             for (i, h) in list(&t["hosts"]).iter().enumerate() {
@@ -978,14 +1003,16 @@ impl World {
             for (k, v) in entries(&c["values"]) {
                 self.need(errors, "setting", k, id, &format!("{path}.values.{k}"));
                 if let Some(d) = self.get("setting", k) {
-                    self.value_refs(
+                    if ["behaviour.show_machine", "behaviour.pop_out_machine"].contains(&k.as_str()) {
+                        self.machine_setting(k, v, id, &format!("{path}.values.{k}"), errors);
+                    } else { self.value_refs(
                         &d["value_type"],
                         v,
                         id,
                         &format!("{path}.values.{k}"),
                         schemas,
                         errors,
-                    );
+                    ); }
                 }
             }
             for (field, d) in entries(&c["state_fields"]) {
@@ -1204,6 +1231,13 @@ impl World {
                     );
                 }
             }
+            for setting in ["behaviour.show_machine", "behaviour.pop_out_machine"] {
+                if policy(t, setting) != "off" && c["values"].get(setting).is_none() {
+                    if let Some(v) = t["defaults"].get(setting).or_else(|| self.get("setting", setting).and_then(|d| d.get("default"))) {
+                        self.machine_setting(setting, v, id, &format!("{path}.values.{setting}"), errors);
+                    }
+                }
+            }
             // Menus and keymaps are capsule references even when supplied by an inherited default.
             for setting in ["interaction.menu", "interaction.keymap"] {
                 if policy(t, setting) == "off" {
@@ -1266,14 +1300,16 @@ impl World {
                 );
             }
             if let Some(d) = self.get("setting", s(&v["setting"])) {
-                self.value_refs(
+                if ["behaviour.show_machine", "behaviour.pop_out_machine"].contains(&s(&v["setting"])) {
+                    self.machine_setting(s(&v["setting"]), &v["value"], s(&v["capsule"]), &format!("{}.value", e.path), errors);
+                } else { self.value_refs(
                     &d["value_type"],
                     &v["value"],
                     s(&v["capsule"]),
                     &format!("{}.value", e.path),
                     schemas,
                     errors,
-                );
+                ); }
             }
         }
         for e in &self.migrations {

@@ -1014,6 +1014,26 @@
    "help_key": "setting.behaviour.folded_default.help"
   },
   {
+   "id": "behaviour.pop_out_machine",
+   "group": "behaviour",
+   "value_type": { "kind": "ref", "to": "capsule" },
+   "default": "machines.pop_out",
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.pop_out_machine.label",
+   "since": 1,
+   "help_key": "setting.behaviour.pop_out_machine.help"
+  },
+  {
+   "id": "behaviour.show_machine",
+   "group": "behaviour",
+   "value_type": { "kind": "ref", "to": "capsule" },
+   "default": "machines.bar_show",
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.behaviour.show_machine.label",
+   "since": 1,
+   "help_key": "setting.behaviour.show_machine.help"
+  },
+  {
    "id": "behaviour.pop_out",
    "group": "behaviour",
    "value_type": {
