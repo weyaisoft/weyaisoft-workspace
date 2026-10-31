@@ -208,9 +208,11 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     try { shape = drawnForm(capsule, form) } catch (error) { problem = (error as Error).message }
     const title = image.text[locale]?.[capsule.text?.title_key]?.text
     if (alerted) shape = 'full'
+    const opacity = Number(setting(capsule, 'appearance.opacity') ?? 100) / 100
     return <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
-      data-part={outerPart(capsule.renderer, shape)} data-part-of={id} style={style} tabIndex={0}
+      data-part={outerPart(capsule.renderer, shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
+      style={{ ...style, ...extra.style, opacity: opacity === 1 ? undefined : opacity }}
       {...popOut}
       onClick={event => { popOut.onClick?.(event); if (!event.defaultPrevented) extra.onClick?.(event) }}
       onKeyDown={event => {

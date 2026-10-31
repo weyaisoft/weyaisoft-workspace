@@ -30,6 +30,24 @@ function own(c: Capsule, key: string, value: unknown) { c.settings[key] = { poli
 function element(container: HTMLElement, id: string): HTMLElement { return container.querySelector(`[data-capsule-id="${id}"]`)! }
 function quietErrors() { return vi.spyOn(console, 'error').mockImplementation(() => {}) }
 
+test('100% capsule opacity preserves Design opacity and an off setting ignores its layers', () => {
+  const panel = own(capsule('panel', 'frame'), 'design.parts', { frame: { base: { opacity: 25 } } })
+  own(panel, 'appearance.opacity', 100)
+  const view = render(<ImageView image={image(panel)} />)
+  expect(getComputedStyle(element(view.container, 'panel')).opacity).toBe('0.25')
+  panel.settings['appearance.opacity'] = { policy: 'off', layers: { own: { value: 0 } } }
+  view.rerender(<ImageView image={image(panel)} />)
+  expect(getComputedStyle(element(view.container, 'panel')).opacity).toBe('0.25')
+})
+
+test('capsule opacity follows the final override layer', () => {
+  const panel = own(capsule('panel', 'frame'), 'appearance.opacity', 0)
+  panel.settings['appearance.opacity'].layers!.personal = { value: 25 }
+  panel.settings['appearance.opacity'].layers!.global_override = { value: 50 }
+  const { container } = render(<ImageView image={image(panel)} />)
+  expect(getComputedStyle(element(container, 'panel')).opacity).toBe('0.5')
+})
+
 test('the emitted demo renders its app and placed descendants without errors or invented capsules', async () => {
   const errors = vi.spyOn(console, 'error')
   const compiled = await readImage(demo)

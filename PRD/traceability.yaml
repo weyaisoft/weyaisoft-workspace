@@ -10858,7 +10858,8 @@ files:
   mode: inline
   reason: Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image
     rebuild, and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level
-    runtime load errors from capsule-local machine startup errors.
+    runtime load errors from capsule-local machine startup errors. Ticket 1652 documents declared zero
+    opacity and its unchanged input and accessibility policy.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11050,7 +11051,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: c93241697f38571ee9b33ee813951367f4a2d6d35a4ee652ff0bf8f323ca7411
+  reviewed_sha256: a78e08e982a28a3a1b5e60c0c11001400f78a1928050dac0c169d0a6a21979da
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -13500,7 +13501,8 @@ files:
 - path: app/screen-check.mjs
   role: test
   mode: inline
-  reason: Headless screen and responsiveness acceptance check.
+  reason: Headless screen and responsiveness acceptance check. Ticket 1652 permits declared zero opacity
+    in drawing and keyboard checks while retaining CSS transparency and geometry fault detection.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -13654,7 +13656,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1158 - the keyboard pass names a capsule's fold control, a focus stop of its own.
-  reviewed_sha256: ed442342d7043b9726e9f5fe1c20124379d1af466cef79e7928c2c1a5709e1cb
+  reviewed_sha256: b3ab6ef726ad6f38fdfbef8a53a33ea8fd198dfdf8af35732c8809e7f1e980e7
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -14608,7 +14610,8 @@ files:
   role: test
   mode: inline
   reason: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement, text
-    and box-map checks.
+    and box-map checks. Ticket 1652 adds opacity override precedence, off-policy and Design compatibility
+    checks.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14757,13 +14760,14 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: 3fd427bf35928993485d430dd37d1f6d8964a573ce77abeb8b6bf77796fd8e5d
+  reviewed_sha256: 1ce434526a04303aa5e4dc2a7a084f98bbf0e621df8c9556b447ef90d8ac6916
 - path: app/src/App.tsx
   role: implementation
   mode: inline
   reason: Tickets 581, 641 and 643 - Attach the focus and key controller beside the box map, make drawn
     capsules focusable, keep CAS as the default image, and draw hosts through the frame arrangement. Ticket
-    1640 renders a runtime load error once on the app root without changing capsule forms.
+    1640 renders a runtime load error once on the app root without changing capsule forms. Ticket 1652
+    applies resolved capsule opacity while preserving frame and theme styles.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14941,7 +14945,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
-  reviewed_sha256: fc4f88961ac2ae6192abfae155fc68f934231c06f9fd6ba20f4086f620f1b646
+  reviewed_sha256: 1bc638bf002cd4a826eff5b54965189203f28c7190df7dbffe5c30b19786ac6c
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline

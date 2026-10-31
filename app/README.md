@@ -40,6 +40,12 @@ Settings resolve the image's layers in its order: catalogue default, type defaul
 global override, respecting the compiled off and closed layers. A static image's shared, personal and override
 layers are descriptors with no value, so they don't apply; only a store's stored values fill them (below).
 
+`appearance.opacity` applies the resolved percentage to the capsule's outer element, including stored shared and
+personal layers. At 0% the capsule is invisible but keeps its placement, size and box-map entry. Pointer input,
+keyboard focus and screen-reader exposure follow the capsule's other settings, not its opacity. At 100% its
+normal appearance is unchanged, including any Design-part opacity. The screen check accepts declared zero opacity
+on a capsule or its ancestors while still refusing undeclared CSS transparency, hiding and missing geometry.
+
 ### Start against a local store
 
 `/?store=<url>&db=<database>&profile=<local profile id>` loads the image from the capsule store's `app_image`
