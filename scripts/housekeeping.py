@@ -123,6 +123,13 @@ def delete(path):
             writable_retry(os.unlink, path, sys.exc_info())
 
 
+def copy_path(source, target):
+    """Copy a file or tree through the same entry point, including every file inside a tree."""
+    if os.path.isdir(source) and not os.path.islink(source):
+        return shutil.copytree(source, target, symlinks=True, copy_function=copy_path)
+    return shutil.copy2(source, target, follow_symlinks=False)
+
+
 def relocate(path, target):
     """Rename path to target; across drives, copy it whole and then delete it. A copy that fails is removed again and
     the source is left as it was."""
@@ -134,10 +141,7 @@ def relocate(path, target):
         if exc.errno != errno.EXDEV:  # only another drive needs a copy; any other refusal is reported as it is
             raise OSError(f"could not quarantine {path}; it was left in place: {exc}") from exc
     try:
-        if os.path.isdir(source) and not os.path.islink(source):
-            shutil.copytree(source, copy, symlinks=True)
-        else:
-            shutil.copy2(source, copy, follow_symlinks=False)
+        copy_path(source, copy)
     except BaseException as exc:  # an interrupted copy is as partial as a failed one
         try:
             delete(copy)
