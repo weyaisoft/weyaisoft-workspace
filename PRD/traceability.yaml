@@ -11052,7 +11052,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: null
+  reviewed_sha256: 4bd2c8fa924b345b677214f8f9cb571dffca315d28a63322fde1574112d8e896
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -15110,7 +15110,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
-  reviewed_sha256: null
+  reviewed_sha256: 25dab5538e7d0439c06ca4e259ce30ea7f77229c7f4d682b8f02849283d84d32
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
