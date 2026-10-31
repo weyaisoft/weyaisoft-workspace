@@ -1,0 +1,227 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
+// trace: REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012
+// Live updates from a local store (ticket 1741). The app reads the store through its procedures (src/store.ts) and
+// subscribes, over the generated client's WebSocket, to the one public table, world_revision, which holds nothing
+// private. When its image_revision rises the image, the stored values and the person state are read again; when only
+// its world_revision rises, the stored values and the person state. Rises in quick succession, or during a read, end in
+// one read of the newest revision. A failed read keeps the last good view and reports one error; the next rise retries.
+// A lost connection shows a status note and reconnects with a backoff.
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { AppImage } from './image'
+import type { FoldStore } from './fold'
+import { DbConnection, tables } from './module_bindings'
+import { loadPersonState, loadStore, loadStoredValues, loadWorldRevision, storeAddress, withStoredValues, type StoreAddress,
+  type StoredValueError } from './store'
+
+export interface StoreView { image: AppImage; compiled: AppImage; errors: StoredValueError[]; store: FoldStore }
+export interface LiveStore {
+  // Started with ?store=: the static image isn't read.
+  active: boolean
+  view?: StoreView
+  // The first read failed (or the address was refused): it shows in place of the frame.
+  error?: string
+  // A later read failed: the last good view stays, with this one app-level error.
+  problem?: string
+  // The connection is down and being retried.
+  offline?: boolean
+}
+interface Revision { world: bigint; image: bigint }
+interface Row { worldRevision: bigint; imageRevision?: bigint }
+
+// Reconnect delays double from one second to at most half a minute, each with some jitter.
+const RETRY_MS = 1000, RETRY_MAX_MS = 30000
+
+// The WebSocket address of a store the app accepted (storeAddress keeps it to loopback http or https).
+export function socketAddress(address: StoreAddress): string {
+  return address.store.replace(/^http/, 'ws')
+}
+
+class Live {
+  private disposed = false
+  private generation = 0
+  private connection?: DbConnection
+  private retry?: ReturnType<typeof setTimeout>
+  private attempt = 0
+  private timer?: ReturnType<typeof setTimeout>
+  private reading = false
+  private failed?: Revision
+  private latest?: Revision
+  private applied?: Revision
+  private compiled?: AppImage
+  // refresh() callers, each waiting for a read that reaches the revision the store reported when it was asked.
+  private waiters: { target: Revision; resolve: (store?: FoldStore) => void }[] = []
+  private forced = false
+  private readonly controller = new AbortController()
+  private readonly fetcher = (input: string, init: RequestInit) => fetch(input, { ...init, signal: this.controller.signal })
+
+  constructor(private readonly address: StoreAddress, private readonly set: (patch: Partial<LiveStore>) => void) {}
+
+  start() {
+    this.connect()
+    void this.read(true)
+  }
+
+  dispose() {
+    this.disposed = true
+    this.generation++
+    clearTimeout(this.retry); clearTimeout(this.timer)
+    this.controller.abort()
+    this.release(undefined)
+    this.connection?.disconnect()
+    this.connection = undefined
+  }
+
+  private connect() {
+    const generation = ++this.generation
+    const current = () => !this.disposed && generation === this.generation
+    const lost = () => {
+      if (!current()) return
+      this.generation++
+      this.connection = undefined
+      this.set({ offline: true })
+      const delay = Math.min(RETRY_MAX_MS, RETRY_MS * 2 ** this.attempt) * (0.5 + Math.random() / 2)
+      this.attempt++
+      this.retry = setTimeout(() => { if (!this.disposed) this.connect() }, delay)
+    }
+    this.connection = DbConnection.builder()
+      .withUri(socketAddress(this.address))
+      .withDatabaseName(this.address.db)
+      .onConnect(connection => {
+        if (!current()) return
+        this.attempt = 0
+        this.set({ offline: false })
+        const table = connection.db.world_revision
+        table.onInsert((_context, row) => { if (current()) this.seen(row) })
+        table.onUpdate((_context, _old, row) => { if (current()) this.seen(row) })
+        connection.subscriptionBuilder().onError(() => { if (current()) { connection.disconnect(); lost() } })
+          .subscribe(tables.world_revision)
+      })
+      .onConnectError(lost)
+      .onDisconnect(lost)
+      .build()
+  }
+
+  // A fresh read of the profile's values and person state at least as new as the store's revision now (ticket 1741).
+  // A saved fold uses it: the store, not the save's acknowledgement, says what is kept. It joins any read already
+  // planned, and resolves with the store snapshot that read applied, or undefined when the store couldn't be read.
+  readonly refresh = async (): Promise<FoldStore | undefined> => {
+    let row: { world: number; image: number }
+    try { row = await loadWorldRevision(this.address, this.fetcher) } catch { return undefined }
+    if (this.disposed) return undefined
+    const target = { world: BigInt(row.world), image: BigInt(row.image) }
+    this.latest = this.latest ? { world: max(this.latest.world, target.world), image: max(this.latest.image, target.image) } : target
+    return new Promise(resolve => { this.waiters.push({ target, resolve }); this.forced = true; this.schedule() })
+  }
+
+  private release(store: FoldStore | undefined, reached?: Revision) {
+    const done = this.waiters.filter(w => !reached || !above(w.target, reached))
+    this.waiters = this.waiters.filter(w => !done.includes(w))
+    for (const waiter of done) waiter.resolve(store)
+  }
+
+  // A row from the subscription: a revision that rose schedules a read.
+  private seen(row: Row) {
+    const next = { world: row.worldRevision, image: row.imageRevision ?? -1n }
+    const previous = this.latest
+    this.latest = previous ? { world: max(previous.world, next.world), image: max(previous.image, next.image) } : next
+    if (previous && this.latest.world === previous.world && this.latest.image === previous.image) return
+    this.schedule()
+  }
+
+  // One read at a time, started after the current task so a burst of rises ends in one read of the newest.
+  private schedule() {
+    if (this.disposed || this.reading || this.timer !== undefined || !(this.behind() || this.forced)) return
+    if (!this.forced && this.failed && this.latest && !above(this.latest, this.failed)) return
+    this.timer = setTimeout(() => { this.timer = undefined; void this.read(false) }, 0)
+  }
+
+  private behind() {
+    if (!this.latest) return false
+    return !this.applied || above(this.latest, this.applied)
+  }
+
+  private async read(first: boolean) {
+    if (this.disposed || this.reading) return
+    const target = this.latest
+    this.forced = false
+    const image = first || !this.applied || !this.compiled || (target !== undefined && target.image > this.applied.image)
+    this.reading = true
+    try {
+      let compiled = this.compiled!, values, revision: number
+      if (image) {
+        const loaded = await loadStore(this.address, this.fetcher)
+        compiled = loaded.image; values = loaded.values; revision = loaded.revision
+      } else {
+        values = await loadStoredValues(this.address, this.fetcher)
+        revision = Number(target!.world)
+      }
+      const rows = await loadPersonState(this.address, this.fetcher)
+      if (this.disposed) return
+      const applied = withStoredValues(compiled, values, this.address.profile)
+      const loaded = BigInt(revision)
+      // The first read reflects the revision its image row names; a later one the revision it was started for.
+      const reached = target && !first ? target : { world: loaded, image: loaded }
+      this.applied = this.applied ? { world: max(this.applied.world, reached.world), image: image ? max(reached.image, loaded) : this.applied.image }
+        : { world: reached.world, image: reached.image }
+      this.compiled = compiled
+      this.failed = undefined
+      const world = Number(max(this.applied.world, loaded))
+      const store: FoldStore = { address: this.address, revision: world, rows, refresh: this.refresh }
+      this.set({ view: { image: applied.image, compiled, errors: applied.errors, store }, error: undefined, problem: undefined })
+      this.release(store, this.applied)
+    } catch (error) {
+      if (this.disposed) return
+      this.failed = target ?? { world: -1n, image: -1n }
+      const message = (error as Error).message
+      this.set(this.compiled ? { problem: `The store's latest changes couldn't be read: ${message}` } : { error: message })
+      this.release(undefined)
+    } finally {
+      this.reading = false
+      if (!this.disposed) this.schedule()
+    }
+  }
+}
+const max = (a: bigint, b: bigint) => a > b ? a : b
+const above = (a: Revision, b: Revision) => a.world > b.world || a.image > b.image
+
+// The store the app was started against, kept live. Without ?store= it does nothing; a refused address is an error
+// before any request or connection.
+export function useLiveStore(query: URLSearchParams): LiveStore {
+  const active = query.has('store')
+  const address = useMemo(() => {
+    try { return { address: active ? storeAddress(query) : undefined } } catch (error) { return { error: (error as Error).message } }
+  }, [query, active])
+  const [state, setState] = useState<Omit<LiveStore, 'active'>>({})
+  useEffect(() => {
+    if (!address.address) return
+    const live = new Live(address.address, patch => setState(previous => ({ ...previous, ...patch })))
+    live.start()
+    return () => live.dispose()
+  }, [address])
+  return useMemo(() => ({ active, ...state, ...(address.error ? { error: address.error } : {}) }), [active, state, address])
+}
+
+// Keyboard focus on a capsule that a new view redrew goes back to that capsule (or the same part of it), so a live
+// update doesn't move the keyboard. Focus outside the capsules, in a menu or dialog, is left where it is.
+export function useKeepFocus(view: unknown) {
+  const last = useRef<{ capsule: string; part?: string }>()
+  useEffect(() => {
+    const track = (event: FocusEvent) => {
+      const target = event.target instanceof HTMLElement ? event.target : null
+      const section = target?.closest<HTMLElement>('[data-capsule-id]')
+      if (!target || !section) { last.current = undefined; return }
+      const part = target !== section && target.dataset.part && target.dataset.partOf ? target.dataset.part : undefined
+      last.current = { capsule: section.dataset.capsuleId!, part }
+    }
+    document.addEventListener('focusin', track)
+    return () => document.removeEventListener('focusin', track)
+  }, [])
+  useLayoutEffect(() => {
+    const at = last.current, active = document.activeElement
+    if (!at || (active && active !== document.body)) return
+    const section = [...document.querySelectorAll<HTMLElement>('[data-capsule-id]')].find(s => s.dataset.capsuleId === at.capsule)
+    const part = at.part ? [...section?.querySelectorAll<HTMLElement>('[data-part]') ?? []]
+      .find(p => p.dataset.part === at.part && p.dataset.partOf === at.capsule) : undefined
+    ;(part ?? section)?.focus()
+  }, [view])
+}

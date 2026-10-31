@@ -5,9 +5,9 @@
 // "system",[1,[]],[1,[]],1,"{...}"]]. Full JSON payloads below replace the recording's ellipses.
 // PersonState's six positions come from fork/capsule-store/src/lib.rs, not a separate live recording.
 // Expected red: the client accepts named objects and rejects these arrays; the shared fake emits named objects.
-// read_world_revision is not read by this HTTP client; the generated SDK path is outside this ticket.
+// read_world_revision (recorded [0,[0,0,[0,0]]]) is read over HTTP since 1741; the generated SDK path is outside this ticket.
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { loadPersonState, loadStore, saveState } from './store'
+import { loadPersonState, loadStore, loadStoredValues, loadWorldRevision, saveState } from './store'
 import { readImage } from './image'
 import cas from '../cas-image.json'
 import { DB, STORE, fakeStore, stored } from './fixtures/store'
@@ -131,6 +131,30 @@ test.each([
   ['parsed value instead of text', [...stateRow.slice(0, 5), true]],
 ])('PersonState decoder refuses malformed positional row: %s', async (_, row) => {
   await expect(loadPersonState(address, replies({ person_state: [row] }))).rejects.toThrow(/person-state row.*malformed/i)
+})
+
+// Merge with 1741: a world-only refresh reads setting_values through the same SettingValue decoder.
+test('SettingValue decoder serves the world-only values read and refuses its old named row', async () => {
+  expect(await loadStoredValues(address, replies({ setting_values: [systemRow] }))).toEqual([system])
+  const named = { id: 'v', document: 59, capsule: '*', setting: 'logic.max_nodes', scope: 'system',
+    person: { none: [] }, locale: { none: [] }, revision: 1, body: JSON.stringify(system) }
+  await expect(loadStoredValues(address, replies({ setting_values: [named] }))).rejects.toThrow(/stored setting value/i)
+})
+
+// Merge with 1741: read_world_revision is now read over HTTP (a saved fold is read back at it), so it decodes too.
+test('WorldRevision decoder accepts the recorded reply and a None image revision', async () => {
+  expect(await loadWorldRevision(address, replies({ read_world_revision: [0, [0, 0, [0, 0]]] }))).toEqual({ world: 0, image: 0 })
+  expect(await loadWorldRevision(address, replies({ read_world_revision: [0, [0, 5, [1, []]]] }))).toEqual({ world: 5, image: -1 })
+})
+
+test.each([
+  ['old named row', { some: { singleton: 0, world_revision: 0, image_revision: { some: 0 } } }],
+  ['named row inside Some', [0, { singleton: 0, world_revision: 0, image_revision: [0, 0] }]],
+  ['named image Option', [0, [0, 0, { some: 0 }]]], ['None', [1, []]], ['bare image revision', [0, [0, 0, 0]]],
+  ['missing field', [0, [0, 0]]], ['extra field', [0, [0, 0, [0, 0], 9]]], ['non-singleton key', [0, [1, 0, [0, 0]]]],
+  ['negative world revision', [0, [0, -1, [0, 0]]]], ['string image revision', [0, [0, 0, [0, '0']]]],
+])('WorldRevision decoder refuses %s', async (_, reply) => {
+  await expect(loadWorldRevision(address, replies({ read_world_revision: reply }))).rejects.toThrow(/world revision row/i)
 })
 
 test('PersonState decoder refuses invalid JSON text with the existing contextual error', async () => {

@@ -57,7 +57,10 @@ export function useMenu(image: AppImage, root: string, elements: ReadonlyMap<str
     if (open) elements.get(open.capsule)?.focus()
     setOpen(undefined)
   }, [open, elements])
-  return { open, close }
+  // A live update (ticket 1741) whose image no longer has the menu's capsule drops the menu quietly.
+  const gone = open !== undefined && !Object.hasOwn(image.capsules, open.capsule)
+  useEffect(() => { if (gone) setOpen(undefined) }, [gone])
+  return { open: gone ? undefined : open, close }
 }
 
 type Item = Record<string, unknown>

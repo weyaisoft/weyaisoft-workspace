@@ -62,7 +62,7 @@ async function call(address: StoreAddress, name: string, args: unknown[], fetche
 const some = (value: string) => ({ some: value }), none = { none: [] }
 
 // HTTP calls return positional SATS-JSON, not the SDK's named records. Field order is defined by
-// AppImage, SettingValue and PersonState in fork/capsule-store/src/lib.rs.
+// AppImage, SettingValue, PersonState and WorldRevision in fork/capsule-store/src/lib.rs.
 function optional<T>(value: unknown, decode: (value: unknown) => T, message: string): T | undefined {
   if (Array.isArray(value) && value.length === 2) {
     if (value[0] === 0) return decode(value[1])
@@ -96,6 +96,12 @@ function personStateRow(value: unknown, profile: string): StoredState {
   try { parsed = JSON.parse(body) } catch { throw Error(`The stored state of ${capsule}.${field} is not JSON.`) }
   return { capsule, field, revision, value: parsed }
 }
+// WorldRevision: singleton, world_revision, image_revision (an option; -1 while no image is emitted).
+function worldRevisionRow(value: unknown, message: string): { world: number; image: number } {
+  if (!Array.isArray(value) || value.length !== 3 || value[0] !== 0 || !unsigned(value[1])) throw Error(message)
+  const image = optional(value[2], v => { if (!unsigned(v)) throw Error(message); return v }, message)
+  return { world: value[1], image: image ?? -1 }
+}
 
 // A stored value document, checked against setting-value.schema.json and the fields its scope needs, as validate.mjs
 // checks a stored value: a personal value names its person, a locale value its locale, and only an override has
@@ -113,6 +119,14 @@ function storedValue(body: unknown, profile: string): StoredValue {
   return value
 }
 
+// Read the active profile's settings independently of the image, for a world-only refresh.
+export async function loadStoredValues(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)):
+  Promise<StoredValue[]> {
+  const rows = await call(address, 'setting_values', [none, some(address.profile)], fetcher)
+  if (!Array.isArray(rows)) throw Error('The store\'s setting_values reply is not a list.')
+  return rows.map(entry => settingValueRow(entry, address.profile))
+}
+
 // The store's image, the world revision it was emitted at (a change set names it as its base), and the values the
 // profile resolves with: every non-personal value and the profile's own personal values, which setting_values returns
 // for that person (it never returns another person's). Anything missing or malformed is refused; no stale or guessed
@@ -125,10 +139,18 @@ export async function loadStore(address: StoreAddress, fetcher: Fetcher = (input
   let parsed: unknown
   try { parsed = JSON.parse(row.image) } catch { throw Error('The store\'s app image is not JSON.') }
   const image = await readImage(parsed)
-  const rows = await call(address, 'setting_values', [none, some(address.profile)], fetcher)
-  if (!Array.isArray(rows)) throw Error('The store\'s setting_values reply is not a list.')
-  const values = rows.map(entry => settingValueRow(entry, address.profile))
+  const values = await loadStoredValues(address, fetcher)
   return { image, revision: row.revision, values }
+}
+
+// The store's current world and image revisions, through read_world_revision (ticket 1741): the same public row the
+// live subscription follows. image is -1 while the store has emitted no image. Anything malformed is refused.
+export async function loadWorldRevision(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)):
+  Promise<{ world: number; image: number }> {
+  const message = 'The store\'s read_world_revision reply is not a world revision row.'
+  const row = optional(await call(address, 'read_world_revision', [], fetcher), value => worldRevisionRow(value, message), message)
+  if (!row) throw Error(message)
+  return row
 }
 
 // A person-state row the store keeps for the profile (ticket 1643): one per capsule and state field.

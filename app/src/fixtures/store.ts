@@ -7,6 +7,7 @@
 // SettingValue.body are JSON text. Every other request fails, so a test sees any request it didn't expect.
 // Ticket 1666 adds the person_state(profile, capsule) procedure (PersonState rows, value as JSON text) and the
 // apply_change_set(name, change_set) reducer on the same route: 200 on acceptance, 530 with the report on refusal.
+// Ticket 1741 adds read_world_revision(), the store's one WorldRevision row ([singleton, world_revision, image_revision]).
 import { vi } from 'vitest'
 
 export const STORE = 'http://127.0.0.1:3000'
@@ -51,7 +52,7 @@ export function row(doc: ValueDocument, index = 0) {
 
 // A stored person-state row (ticket 1643): one per capsule, field and profile, as the store keeps it.
 export interface StateRow { capsule: string; field: string; profile: string; value: unknown; revision: number }
-type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set'
+type Procedure = 'app_image' | 'setting_values' | 'person_state' | 'apply_change_set' | 'read_world_revision'
 export interface FakeStore {
   image?: unknown | null // The compiled image JSON; null when the store has emitted none yet.
   values?: ValueDocument[]
@@ -86,7 +87,7 @@ export function fakeStore(store: FakeStore) {
     if (store.unreachable) throw new TypeError('Failed to fetch')
     const name = /\/v1\/database\/[^/]+\/call\/([a-z_]+)$/.exec(url)?.[1] as Procedure | undefined
     if (!url.startsWith(at + '/v1/database/') || init.method !== 'POST' || !name ||
-        !['app_image', 'setting_values', 'person_state', 'apply_change_set'].includes(name)) return new Response('not found', { status: 404 })
+        !['app_image', 'setting_values', 'person_state', 'apply_change_set', 'read_world_revision'].includes(name)) return new Response('not found', { status: 404 })
     if (name === 'apply_change_set' && store.unreachableWrites) throw new TypeError('Failed to fetch')
     const raw = store.reply?.[name]
     if (raw) return new Response(raw.body, { status: raw.status ?? 200, headers: { 'Content-Type': 'application/json' } })
@@ -95,6 +96,10 @@ export function fakeStore(store: FakeStore) {
     if (name === 'app_image') {
       if (!Array.isArray(body) || body.length !== 0) return new Response('app_image takes no arguments', { status: 400 })
       reply = option(store.image === null ? undefined : [0, world.revision, JSON.stringify(store.image)])
+    } else if (name === 'read_world_revision') {
+      // Ticket 1741: the store's WorldRevision row; the fake emits its image at every world revision, as app_image says.
+      if (!Array.isArray(body) || body.length !== 0) return new Response('read_world_revision takes no arguments', { status: 400 })
+      reply = option([0, world.revision, option(store.image === null ? undefined : world.revision)])
     } else if (name === 'person_state') {
       // person_state(profile, capsule) returns only that profile's rows, optionally for one capsule; with no profile,
       // nothing (ticket 1643, REQ-0022).

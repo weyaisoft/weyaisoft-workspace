@@ -51,7 +51,10 @@ export function useHelp(image: AppImage, root: string, elements: ReadonlyMap<str
     if (shown) elements.get(shown)?.focus()
     setShown(undefined)
   }, [shown, elements])
-  return { shown, close }
+  // A live update (ticket 1741) whose image no longer has the capsule closes its Help quietly.
+  const gone = shown !== undefined && !Object.hasOwn(image.capsules, shown)
+  useEffect(() => { if (gone) setShown(undefined) }, [gone])
+  return { shown: gone ? undefined : shown, close }
 }
 
 // A modal dialog in the top layer, so the frame behind it neither moves nor resizes; data-over-frame keeps the frame's
