@@ -132,13 +132,6 @@ open_questions: []
 # Task fields: id, outcome, status, acceptance_check, evidence, blockers, attempts.
 # Statuses: open, in_progress, blocked, verified. Archive completed outcomes in changelog.yaml.
 active_tasks:
-  - id: concurrent_merge_scratch_validation
-    outcome: Concurrent Git merge scratch files do not make unrelated traceability checks fail.
-    status: open
-    acceptance_check: Running repository checks beside another merge does not report transient .merge_file_* paths as unmapped artifacts.
-    evidence:
-      - 2026-10-30 - dashboard validation and test_ticket_check.CommandTests.test_ignored_draft_with_real_impact_reports_linked_item encountered changing .merge_file_* names in the shared checkout; dashboard checks were moved to an isolated copy without changing other agents' files.
-    blockers: []
   - id: cas_schema_revision
     outcome: The schema set carries the experiment fixes and the scripting model (IMP-0022, ARC-0018) - op, event, effect, error and gesture catalogues, change sets, run rules, errors, new data types and ops, variable lifetimes, state machines, and trace, log and test capsules - each enforced by validate.mjs with a valid and a refused example.
     status: in_progress
@@ -213,27 +206,11 @@ active_tasks:
     blockers: []
   - id: housekeeping_cross_drive_quarantine
     outcome: scripts/housekeeping.py quarantines folders with deep paths (npm caches in temp/) without failing.
-    status: open
+    status: in_progress
     acceptance_check: --apply temp moves a temp/ folder whose files sit past 260 characters at the destination, with the default quarantine, and a test covers it.
     evidence:
       - 2026-10-30 - the default quarantine (%LOCALAPPDATA% on C:) is a different drive from the project (D:), so shutil.move copies then deletes; copying temp/store721.abFXnF's npm cache failed with WinError 3 (path too long) and left a partial copy, which the lead removed. Rerun with --quarantine D:/.housekeeping/D--Projects-Capsuleer (same drive, a rename) worked. Fix - quarantine on the project's drive by default, or use long-path (\?\) copies.
-    blockers: []
-  - id: machine_readme_one_transition
-    outcome: capsuleer-schemas/README.md (State machines) says an event takes at most one transition, matching ticket 1268's runtime, and says what max_steps_per_event caps.
-    status: open
-    acceptance_check: The README and validate.mjs comments no longer imply that one event can chain transitions; a docs ticket merged after 1268.
-    evidence:
-      - 2026-10-30 - 1268's spec (task 1269) showed that re-checking the same event from the new state makes the CAS bar and layout machines (gesture.press both ways, guarded return) cycle to step_budget. The lead amended 1268 to one transition per event (REQ-0040 needs those machines to work). The README's "Guarded cycles have the explicit per-event transition limit" reads the other way.
-    blockers:
-      - Ticket 1268 merging first.
-  - id: glm_seat_trial
-    outcome: Find out whether eight GLM-5.3-Flash seats (cap-glm to cap-glm-8, each developer, reviewer, QA and spec) speed the team up at decent quality.
-    status: open
-    acceptance_check: Report to owner GLM stages' time per stage and first-round review and QA pass rates, set against the Sol and Opus seats on the same day's tickets. GLM's own reviews are spot-checked by the lead at sign-off.
-    evidence:
-      - 2026-10-30 - GLM-5.3-Flash FP8 served by vLLM 0.33 nightly on the 8x RTX PRO 6000 cluster (TP8, FP8 KV, 262,144 context, MTP 5; ~/bin/glm-start). SGLang 0.5.23 couldn't run it on sm_120 (TileLang shared memory, TRT-LLM SM100-only, its SM120 GLM path doesn't list Glm5Next). Measured with random 1,024-in/512-out prompts - without MTP, 1 request ~104 tok/s, 8 ~43 each, 128 ~1,475 total; with MTP, 1 ~149 tok/s and 8 ~60 each.
-      - Seats via InterChat profile codex-glm (workers revisions 1003, 1005, 1012) over a local tunnel 127.0.0.1:30001; roles in rules revision 1010. Trial tickets 1322-1336 are eight Codex findings from the cancelled github-review board, restricted to GLM seats for implement.
-      - 2026-10-30 - trial ended at owner's request to wind down the cluster. InterChat removed the last GLM seat at 20:11 GMT and quarantined their checkouts at 21:30; owner was told the cluster was clear. The report (time per stage, first-round pass rates) is still to be written from InterChat's stage records. Seen so far - accurate already-fixed diagnoses and merge rounds; review caught three overclaims (1350, 1366, 1370); cap-glm-4 looped on 1268's QA until the lead stopped it.
+      - 2026-10-31 - ticket 1882 builds the fix.
     blockers: []
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or tickets.

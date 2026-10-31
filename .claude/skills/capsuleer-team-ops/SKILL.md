@@ -25,6 +25,11 @@ without being asked.
   from both lists, when the trial ends.
 - **Settings scope:** `chat.py settings set` is global unless you pass `--scope project:capsuleer`.
 
+## How many tickets run at once
+
+At most six tickets in flight, and open a new one only after another has merged (decision `tickets_in_flight_cap`,
+owner, 2026-10-31). An idle seat beside a full board is fine; don't open work to fill it.
+
 ## Give every seat every role it can do
 
 A ticket needs three different seats: the implementer, a reviewer and QA, and none may check its own work. With five

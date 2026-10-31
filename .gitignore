@@ -83,6 +83,8 @@ $RECYCLE.BIN/
 *.swp
 *.swo
 *~
+# Git's scratch copies while a merge driver runs
+.merge_file_*
 
 # Scratch workspace; retain the directory guide
 /temp/*

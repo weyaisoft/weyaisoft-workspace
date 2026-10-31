@@ -7,8 +7,10 @@ Usage (Git fills in the placeholders; PRD/README.md shows the registration):
 
 An entry changed, added or deleted on one side only takes that side, and the same change on both sides is taken once.
 If both sides changed an entry, everything but reviewed_sha256 is merged the same way, and a reviewed_sha256 that both
-sides changed differently becomes null, which update_trace_hashes.py fills in after the merge (the validator refuses
-the null until then). Any other difference between the sides, a deletion against a change, or different text above or
+sides changed differently is hashed from Git's merged tree with the validator's entry_hash. The driver previews
+that tree because Git need not have written the merged files yet. Conflicted files and files holding conflict
+markers stay null for review.
+Any other difference between the sides, a deletion against a change, or different text above or
 below the files list (schema_version, other top-level keys) is a conflict: that block alone gets standard conflict
 markers and the driver exits 1.
 
@@ -17,12 +19,13 @@ their side, so nothing untouched is re-wrapped or moved. Input that can't be spl
 message, and Git's ordinary line merge (git merge-file) is left in the file instead, exiting 1.
 """
 from pathlib import Path
+import os
 import subprocess
 import sys
+import tempfile
 
-import yaml
-
-from validate_traceability import HIDDEN, TraceError, load_yaml, require
+from update_trace_hashes import set_hashes
+from validate_traceability import HIDDEN, TraceError, entry_hash, git, load_yaml, require, safe_path
 
 HASH = "reviewed_sha256"
 
@@ -95,8 +98,9 @@ def entry(base, ours, theirs):
         content, conflicted = pick(b and {**b, HASH: None}, {**o, HASH: None}, {**t, HASH: None})
         if not conflicted:
             digest, stale = pick(b and b.get(HASH), o.get(HASH), t.get(HASH))
-            merged = {**content, HASH: digest}
-            text = yaml.safe_dump([merged], sort_keys=False, width=100)
+            # Keep the chosen side's spelling, comments, wrapping and line endings; only its hash can differ.
+            text = ours[0] if content == {**o, HASH: None} else theirs[0]
+            text = set_hashes(text.encode("utf-8"), {content["path"]: digest}).decode("utf-8")
             return text, "hash" if stale else "clean"
     return conflict(ours[0] if ours else "", theirs[0] if theirs else ""), "conflict"
 
@@ -135,6 +139,61 @@ def read(path):
         return handle.read()
 
 
+def merged_hashes(root, ours_text, theirs_text, merged, cleared):
+    """Hash only this driver's cleared entries from Git's merged tree, without changing the real index or files.
+
+    Git exposes the other merge head as GITHEAD_<commit>. Check both input maps against those parents so a recursive
+    ancestor merge cannot be mistaken for the final merge. Disable this driver in the preview to avoid recursion;
+    the map itself is never hashed. Unsupported merge contexts leave nulls for a person's review.
+    """
+    heads = [key[8:] for key in os.environ if key.startswith("GITHEAD_")]
+    if len(heads) != 1:
+        return merged, []
+    manifest = "PRD/traceability.yaml"
+    for revision, text in (("HEAD", ours_text), (heads[0], theirs_text)):
+        if git(root, "show", f"{revision}:{manifest}").replace("\r\n", "\n") != text.replace("\r\n", "\n"):
+            return merged, []
+    preview = subprocess.run(["git", "-c", "merge.tracemap.driver=true", "merge-tree", "--write-tree",
+                              "--name-only", "--no-messages", "-z", "HEAD", heads[0]], cwd=root,
+                             capture_output=True, creationflags=HIDDEN)
+    require(preview.returncode in (0, 1), f"merge-tree failed: {preview.stderr.decode('utf-8', errors='replace')}")
+    fields = preview.stdout.decode("utf-8").split("\0")
+    tree, conflicted = fields[0], set(fields[1:]) - {""}
+    digests = {}
+    work = root / "temp"
+    work.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="trace-merge-", dir=work) as directory:
+        scratch = Path(directory)
+        env = {**os.environ, "GIT_INDEX_FILE": str(scratch / "index")}
+
+        def index(*args, data=None):
+            result = subprocess.run(["git", *args], cwd=root, env=env, input=data,
+                                    capture_output=True, creationflags=HIDDEN)
+            require(result.returncode == 0, result.stderr.decode("utf-8", errors="replace"))
+            return result.stdout
+
+        index("read-tree", tree)
+        materialized = scratch / "files"
+        materialized.mkdir()
+        for item in load_yaml(merged, manifest)["files"]:
+            name = item["path"]
+            if name not in cleared or name == manifest or any(p == name or p.startswith(name + "/") for p in conflicted):
+                continue
+            members = index("ls-files", "-z", "--", name)
+            inventory = set(members.decode("utf-8").split("\0")) - {""}
+            if not inventory:
+                continue
+            index("checkout-index", "--force", f"--prefix={materialized.as_posix()}/", "-z", "--stdin", data=members)
+            try:
+                if any(line.startswith((b"<<<<<<<", b"|||||||", b"=======", b">>>>>>>"))
+                       for member in inventory for line in safe_path(materialized, member).read_bytes().splitlines()):
+                    continue
+                digests[name] = entry_hash(materialized, item, inventory)
+            except (TraceError, OSError) as exc:
+                print(f"merge_trace_map: {name}: left null for review: {exc}", file=sys.stderr)
+    return set_hashes(merged.encode("utf-8"), digests).decode("utf-8"), list(digests)
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) != 3:
@@ -142,19 +201,28 @@ def main(argv=None):
         return 2
     base, ours, theirs = (Path(arg) for arg in argv)
     try:
-        merged, conflicts, cleared = merge(read(base), read(ours), read(theirs))
+        ours_text, theirs_text = read(ours), read(theirs)
+        merged, conflicts, cleared = merge(read(base), ours_text, theirs_text)
     except (TraceError, UnicodeDecodeError) as exc:
         print(f"merge_trace_map: can't merge PRD/traceability.yaml entry by entry: {exc}\n"
               "Left Git's line merge in the file instead; resolve it by hand.", file=sys.stderr)
         subprocess.run(["git", "merge-file", "-L", "ours", "-L", "base", "-L", "theirs", str(ours), str(base),
                         str(theirs)], capture_output=True, creationflags=HIDDEN)
         return 1
+    recorded = []
+    if cleared and not conflicts:
+        try:
+            root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel").strip())
+            merged, recorded = merged_hashes(root, ours_text, theirs_text, merged, cleared)
+        except (TraceError, OSError, UnicodeError) as exc:
+            print(f"merge_trace_map: couldn't inspect the merged tree; review and refresh manually: {exc}",
+                  file=sys.stderr)
     # Disable platform translation; chunks already carry their original line endings.
     with open(ours, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(merged)
     for path in cleared:
-        print(f"merge_trace_map: {path}: both sides changed reviewed_sha256, now null; run "
-              "scripts/update_trace_hashes.py after the merge", file=sys.stderr)
+        state = "recorded clean merged content" if path in recorded else "left null; review and run scripts/update_trace_hashes.py"
+        print(f"merge_trace_map: {path}: {state}", file=sys.stderr)
     for path in conflicts:
         print(f"merge_trace_map: {path}: changed differently on both sides; resolve the marked block",
               file=sys.stderr)
