@@ -13,7 +13,9 @@ would corrupt data, leak a secret or break main. The rest fail it for the same f
 here saves a whole round.
 
 The repository's rules are in `AGENTS.md` and its planning method is in `PRD/README.md`. Read the parts the ticket
-touches; this skill tells you how they apply to an implement stage.
+touches; this skill tells you how they apply to an implement stage. Read `.agents/skills/capsuleer-seat-basics/SKILL.md`
+too. It covers the traps every seat hits: read-only mail turns, merge rounds and trace-map hashes, reporting what you
+ran, and timeouts that only happen under load.
 
 ## 1. Understand the ticket before touching anything
 
