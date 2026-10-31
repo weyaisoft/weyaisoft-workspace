@@ -1,0 +1,28 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "smx.popout",
+ "type": {
+  "id": "bar",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.bar.left.title",
+  "intent": "Test fixture: a bar whose show machine has the pop-out states instead of hidden and visible.",
+  "description": "Part of a refused example in capsuleer-schemas: behaviour.show_machine names casmachines.popout."
+ },
+ "values": {
+  "behaviour.show_machine": "casmachines.popout"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
+ }
+}

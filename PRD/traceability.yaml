@@ -29579,7 +29579,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 695037303729e2e28b63767eb1231ffb861b79c951b6d60a8ee48817825e819f
+  reviewed_sha256: 5f711697f601ebc076f8be4630192083fc17f76d228423e605af411f105fb448
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -49109,6 +49109,456 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 66d255e9b65b9cf7765b5c67f5145abfa22f888d3c01b4bd3d2c4f066591b3ab
+- path: capsuleer-schemas/examples/invalid/pop-out-machine-missing.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1546 spec - a capsule names the machine that opens its bar or pops it out, and
+      the checkers refuse a bad one.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1546 spec - the engine mechanic is chosen by a catalogued ref-to-capsule setting,
+      as menus and keymaps are.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1546 spec - core ships machines.bar_show and machines.pop_out with the example
+      machines behaviour.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - catalogue settings and core machines for bar showing and pop-out,
+      with their state contracts.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - a machine setting value outside its contract is refused, with one
+      reason in both checkers.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - the bar and pop-out machines a capsule names keep the states the engine
+      reads.
+  reviewed_sha256: df2c63f401ed845d4847adefc170d611868664699922c70c336fd7315501864e
+- path: capsuleer-schemas/examples/invalid/pop-out-machine-not-machine.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1546 spec - a capsule names the machine that opens its bar or pops it out, and
+      the checkers refuse a bad one.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1546 spec - the engine mechanic is chosen by a catalogued ref-to-capsule setting,
+      as menus and keymaps are.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1546 spec - core ships machines.bar_show and machines.pop_out with the example
+      machines behaviour.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - catalogue settings and core machines for bar showing and pop-out,
+      with their state contracts.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - a machine setting value outside its contract is refused, with one
+      reason in both checkers.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - the bar and pop-out machines a capsule names keep the states the engine
+      reads.
+  reviewed_sha256: a0e76fbf94e3aabfb1a1d913f126a79f4e04ed37b2cc8990cda3b339b241d774
+- path: capsuleer-schemas/examples/invalid/pop-out-machine-wrong-states.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1546 spec - a capsule names the machine that opens its bar or pops it out, and
+      the checkers refuse a bad one.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1546 spec - the engine mechanic is chosen by a catalogued ref-to-capsule setting,
+      as menus and keymaps are.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1546 spec - core ships machines.bar_show and machines.pop_out with the example
+      machines behaviour.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - catalogue settings and core machines for bar showing and pop-out,
+      with their state contracts.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - a machine setting value outside its contract is refused, with one
+      reason in both checkers.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - the bar and pop-out machines a capsule names keep the states the engine
+      reads.
+  reviewed_sha256: 0062fa039a446e3cd1a419ad62a4630893380b226c3aa9afb6c34e0fa54dc75d
 - path: capsuleer-schemas/examples/invalid/request-action-no-approval.json
   role: test
   mode: manifest
@@ -54065,6 +54515,456 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: e9e5689ef564a5857934ac083fb2bb80e1d8a7e861e78b68d1230d285464122d
+- path: capsuleer-schemas/examples/invalid/show-machine-missing.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1546 spec - a capsule names the machine that opens its bar or pops it out, and
+      the checkers refuse a bad one.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1546 spec - the engine mechanic is chosen by a catalogued ref-to-capsule setting,
+      as menus and keymaps are.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1546 spec - core ships machines.bar_show and machines.pop_out with the example
+      machines behaviour.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - catalogue settings and core machines for bar showing and pop-out,
+      with their state contracts.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - a machine setting value outside its contract is refused, with one
+      reason in both checkers.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - the bar and pop-out machines a capsule names keep the states the engine
+      reads.
+  reviewed_sha256: 2f1458fb0d268539cffabff0b0c32e500906bf330d3f88023d4a902b48b3164f
+- path: capsuleer-schemas/examples/invalid/show-machine-not-machine.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1546 spec - a capsule names the machine that opens its bar or pops it out, and
+      the checkers refuse a bad one.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1546 spec - the engine mechanic is chosen by a catalogued ref-to-capsule setting,
+      as menus and keymaps are.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1546 spec - core ships machines.bar_show and machines.pop_out with the example
+      machines behaviour.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - catalogue settings and core machines for bar showing and pop-out,
+      with their state contracts.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - a machine setting value outside its contract is refused, with one
+      reason in both checkers.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - the bar and pop-out machines a capsule names keep the states the engine
+      reads.
+  reviewed_sha256: ef41e535c88aef1101cc20b68f7aca4a5c26257ef1e2782caeb50efe6b02d0a8
+- path: capsuleer-schemas/examples/invalid/show-machine-wrong-states.json
+  role: support
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1546 spec - a capsule names the machine that opens its bar or pops it out, and
+      the checkers refuse a bad one.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1546 spec - the engine mechanic is chosen by a catalogued ref-to-capsule setting,
+      as menus and keymaps are.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1546 spec - core ships machines.bar_show and machines.pop_out with the example
+      machines behaviour.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - catalogue settings and core machines for bar showing and pop-out,
+      with their state contracts.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - a machine setting value outside its contract is refused, with one
+      reason in both checkers.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - the bar and pop-out machines a capsule names keep the states the engine
+      reads.
+  reviewed_sha256: 180f318a6f58b6d78e1a8aceb6386329ad0cc76bcf70f1c1461349678230ef9c
 - path: capsuleer-schemas/examples/invalid/state-all-writes-self-trigger.json
   role: test
   mode: manifest
@@ -74701,6 +75601,156 @@ files:
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
   reviewed_sha256: 3e22a133fb0079b6f5365b16f16dbed6e00639bd257c4580aeca338c1a21ca3a
+- path: crates/capsule-compiler/tests/machine_settings.rs
+  role: test
+  mode: inline
+  reason: Ticket 1546 - machine settings, core default machines, their contracts and refusals.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1546 spec - a capsule names the machine that opens its bar or pops it out, and
+      the checkers refuse a bad one.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1546 spec - the engine mechanic is chosen by a catalogued ref-to-capsule setting,
+      as menus and keymaps are.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Required origin of the machine-setting items exercised by the ticket 1546 spec.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1546 spec - core ships machines.bar_show and machines.pop_out with the example
+      machines behaviour.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - catalogue settings and core machines for bar showing and pop-out,
+      with their state contracts.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - a machine setting value outside its contract is refused, with one
+      reason in both checkers.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1546 spec - the bar and pop-out machines a capsule names keep the states the engine
+      reads.
+  reviewed_sha256: abfac06169ff32861455254f4715d69fa5264450bc9587aaa4a92c7eaaba3121
 - path: crates/capsule-compiler/tests/matrix_views.rs
   role: test
   mode: inline
