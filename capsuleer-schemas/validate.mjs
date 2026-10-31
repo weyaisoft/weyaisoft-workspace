@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// trace: ARC-0014 IMP-0010 REQ-0022
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0033 ARC-0015 IMP-0019 TST-0017
 // trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0015 BRN-0016 REQ-0012 BRN-0019 REQ-0014 BRN-0020 REQ-0015
 // Capsuleer schema validator. No dependencies (Node 18+).
@@ -219,7 +220,16 @@ function structure(doc, label) {
 
 // ---------- the world: catalogue, core, themes, documents ----------
 const GROUPS = ['identity', 'text', 'content', 'structure', 'placement', 'layout', 'behaviour', 'lifecycle', 'appearance', 'design', 'interaction', 'attention', 'data', 'logic', 'settings', 'access', 'state']
-function newWorld(revision = 0) { return { revision, changeSets: [], traces: [], logLevels: new Set(), settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), ops: new Map(), triggerKinds: new Map(), events: new Map(), effects: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null } }
+const stateAddress = entry => JSON.stringify([entry.capsule, entry.field, entry.profile])
+function newWorld(revision = 0, heldState = null) {
+  // Index once when constructing the snapshot; a declaration edit reads only that capsule's rows.
+  const personState = new Map()
+  for (const row of heldState ?? []) {
+    if (!personState.has(row.capsule)) personState.set(row.capsule, new Map())
+    personState.get(row.capsule).set(stateAddress(row), structuredClone(row))
+  }
+  return { revision, personState, personStateKnown: heldState !== null, changeSets: [], traces: [], logLevels: new Set(), settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), ops: new Map(), triggerKinds: new Map(), events: new Map(), effects: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null }
+}
 const BASE_LOCALE = 'en-GB'
 // Only declared document references are locale keys. Typed payloads are ordinary data.
 const TEXT_KEYS = new Set(['title_key', 'purpose_key', 'help_key', 'label_key', 'locked_reason_key', 'reason_key', 'text_key', 'message_key'])
@@ -448,7 +458,10 @@ function checkValue(world, vt, v, path, errs) {
     case 'bool': if (t !== 'boolean') bad(`expected true/false, got ${JSON.stringify(v)}`); break
     case 'int':
       if (t !== 'integer') { bad(`expected a whole number, got ${JSON.stringify(v)}`); break }
-      if ((v < vt.min || v > vt.max) && !(vt.special ?? []).some(s => s.value === v)) bad(`${v} is outside ${vt.min}..${vt.max}${vt.unit ? ' ' + vt.unit : ''}`)
+      if ((v < vt.min || v > vt.max) && !(vt.special ?? []).some(s => s.value === v)) {
+        const bounds = vt.min === undefined ? `${v} is above ${vt.max}` : vt.max === undefined ? `${v} is below ${vt.min}` : `${v} is outside ${vt.min}..${vt.max}`
+        bad(`${bounds}${vt.unit ? ' ' + vt.unit : ''}`)
+      }
       break
     case 'decimal':
       if (t !== 'string' || !DECIMAL.test(v)) { bad(`expected an exact decimal string, got ${JSON.stringify(v)}`); break }
@@ -2050,6 +2063,14 @@ function meaning(world, resolvedPorts) {
 }
 
 // ---------- change sets: checks on a private world, never writes ----------
+function personStateField(world, entry, path, errs) {
+  const name = `${entry.capsule}/${entry.field}/${entry.profile}`
+  const capsule = world.capsules.get(entry.capsule), field = ownField(capsule?.state_fields, entry.field)
+  if (!capsule) errs.push(`${path}: state ${name}: unknown capsule ${entry.capsule}`)
+  else if (!field) errs.push(`${path}: state ${name}: undeclared state field ${entry.field}`)
+  else if (field.lifetime !== 'person') errs.push(`${path}: state ${name}: only person-lifetime state can be stored`)
+  else return field
+}
 function checkChangeSet(world, doc, label) {
   const errs = structure(doc, label)
   if (errs.length) {
@@ -2117,6 +2138,41 @@ function checkChangeSet(world, doc, label) {
     const current = settle(entry, path)
     if (current === null) errs.push(`${path}: setting value ${name} has no stored value to reset`)
     else if (entry.revision !== current) errs.push(`${path}: setting value ${name} resets revision ${entry.revision}, current revision ${current}`)
+  }
+  // State is addressed by its declared field and local profile, never inferred from the value's shape.
+  // File worlds have no state-row documents. A supplied held snapshot also checks revisions and surviving rows.
+  const stateAddresses = new Set(), stateCounts = new Map(), removedState = new Set()
+  for (const kind of ['state', 'state_reset']) for (const entry of doc[kind] ?? []) {
+    const key = stateAddress(entry); stateCounts.set(key, (stateCounts.get(key) ?? 0) + 1)
+  }
+  for (const kind of ['state', 'state_reset']) for (const [i, entry] of (doc[kind] ?? []).entries()) {
+    const path = `${label}.${kind}[${i}]`, name = `${entry.capsule}/${entry.field}/${entry.profile}`
+    if (unchecked(entry, path)) continue
+    const key = stateAddress(entry), current = world.personState?.get(entry.capsule)?.get(key)
+    if (stateAddresses.has(key)) errs.push(`${path}: state ${name} occurs more than once in state/state_reset`)
+    stateAddresses.add(key)
+    // A held row can be reset even when this change removes its capsule or declaration.
+    const field = kind === 'state_reset' && current ? null : personStateField(trial, entry, path, errs)
+    if (!field && !(kind === 'state_reset' && current)) continue
+    if (kind === 'state') {
+      checkValue(trial, field.value_type, entry.value, `${path}.value`, errs)
+      if (world.personStateKnown && stateCounts.get(key) === 1 && entry.replaces_revision !== (current?.revision ?? null))
+        errs.push(`${path}: state ${name} replaces revision ${entry.replaces_revision}, current revision ${current?.revision ?? null}`)
+    } else if (world.personStateKnown && stateCounts.get(key) === 1) {
+      if (!current) errs.push(`${path}: state ${name} has no stored value to reset`)
+      else if (entry.revision !== current.revision) errs.push(`${path}: state ${name} resets revision ${entry.revision}, current revision ${current.revision}`)
+      else removedState.add(key)
+    }
+  }
+  const stateTouches = [...validPuts.map(({ entry, i }) => [entry.capsule.id, `${label}.put[${i}]`]),
+    ...doc.delete.map((entry, i) => [entry.id, `${label}.delete[${i}]`])]
+  for (const [id, path] of stateTouches) for (const held of world.personState?.get(id)?.values() ?? []) {
+    if (removedState.has(stateAddress(held))) continue
+    const field = personStateField(trial, held, path, errs)
+    if (field) {
+      const invalid = []; checkValue(trial, field.value_type, held.value, `${path}.value`, invalid)
+      errs.push(...invalid.map(error => `${error} (state ${held.capsule}/${held.field}/${held.profile})`))
+    }
   }
   trial.keys = trial.keys.filter(k => !touched.has(k.capsule))
   for (const { entry, i } of validPuts) collectKeys(trial, entry.capsule, `${label}.put[${i}].capsule`)

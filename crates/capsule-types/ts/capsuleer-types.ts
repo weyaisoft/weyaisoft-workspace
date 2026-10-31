@@ -970,7 +970,7 @@ export namespace app_image {
 export namespace change_set {
 
   /**
-   * Checks capsule puts, deletions, locale text, stored setting values and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
+   * Checks capsule puts, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
    */
   export interface ChangeSet {
     schema: ChangeSetSchema;
@@ -992,6 +992,14 @@ export namespace change_set {
      * Stored setting values to remove, each named by its address and the revision it removes.
      */
     reset?: Array<ChangeSetResetItem>;
+    /**
+     * Person-lifetime state to add or replace for one local profile. Each capsule, field and profile address may occur only once across state and state_reset. The checked session assigns revision 1 to a first write, otherwise the replaced revision plus one.
+     */
+    state?: Array<ChangeSetStateItem>;
+    /**
+     * Person-lifetime state to remove for one local profile, named by its capsule, field, profile and stored revision. Resetting removes the stored value so the declared default applies again.
+     */
+    state_reset?: Array<ChangeSetStateResetItem>;
     /**
      * Text entries to add or replace, keyed by locale; applied before checking capsule text references.
      */
@@ -1029,6 +1037,33 @@ export namespace change_set {
     locale?: string;
     /**
      * The stored value's revision; a different one is stale.
+     */
+    revision: number;
+  }
+
+  export interface ChangeSetStateItem {
+    capsule: string;
+    field: value_types.Token;
+    /**
+     * Token naming the local profile that owns this person-lifetime state.
+     */
+    profile: value_types.Token;
+    value: unknown;
+    /**
+     * Null for a first write at this capsule, field and profile; otherwise the stored state revision it replaces.
+     */
+    replaces_revision: number | null;
+  }
+
+  export interface ChangeSetStateResetItem {
+    capsule: string;
+    field: value_types.Token;
+    /**
+     * Token naming the local profile whose person-lifetime state is reset.
+     */
+    profile: value_types.Token;
+    /**
+     * The stored state revision to remove; a missing value or different revision is refused by the incremental session.
      */
     revision: number;
   }
