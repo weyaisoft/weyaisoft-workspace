@@ -4166,7 +4166,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 4d008de95e2b4e97076fb8d720328d018b2199afcd31d59ee95904a67297894b
+  reviewed_sha256: 27f0cb646ec127e012496f0ea56e089be8d15a7cb89978876c7e240159fc9fe5
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
@@ -10901,8 +10901,9 @@ files:
     2 documents cross-context stacking, ancestor opacity composition and visible SVG paint. Ticket 1683
     documents device fold persistence and session fallback; reviewed together after merging main. Ticket
     1786 documents positional SATS-JSON replies, WorldRevision included after merging 1741, and the corrected
-    fake host. Ticket 1678 documents one-command local store startup with saving and ticket 1741 live updates;
-    the three merged store paragraphs reviewed together.'
+    fake host. Ticket 1678 documents one-command local store startup with saving and ticket 1741 live
+    updates; the three merged store paragraphs reviewed together. Ticket 1693 documents floating placement
+    and its four settings; retained alongside the merged store paragraphs.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11094,7 +11095,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 31e050e96fca2149fb0336673e48b562500a9f130130aa3916756ef5b1cf9b74
+  reviewed_sha256: 5d9212d1988f09042fce9370bcc29c29e903b344086c516451f99dd9010d759a
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11688,6 +11689,7 @@ files:
   - packages/cas/frame/dock.json
   - packages/cas/frame/dock.notes.json
   - packages/cas/frame/dock.reference.json
+  - packages/cas/frame/floating.json
   - packages/cas/frame/header.help.json
   - packages/cas/frame/header.home.json
   - packages/cas/frame/header.json
@@ -11704,7 +11706,7 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 8c331b867072a2d10581a8c3a99e0b4e167e31caf6fe0c243e7bb099e69b9568
+  reviewed_sha256: d0c34d3b9a0d72cdfe03b01104570498d7b9513a0c61f7b4db82054e6de14e9e
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -12177,6 +12179,143 @@ files:
     review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser, and another
       context starts unfolded.
   reviewed_sha256: 5480b56c8fb99f4b4959ae7fdf9ba055198e50d2da82f1fa7313d09fe9392816
+- path: app/floating-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1693 spec and regressions - floating placement, content-host coordinates at both widths,
+    and stable page identity across the last bar floating and docking.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Test floating capsules as part of the generic shell.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Test settings-driven placement with the production renderer engine.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Test explicit stacking priorities and current-order ties.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Test floating form, subtree content and docking.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Test position, viewport bounds and stored placement resolution.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Test keyboard reachability and menus above floating content.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Exercise ImageView, its registry seam, runtime and measured box map.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Require CAS or demo coverage without changing package behaviour.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Specify floating placement and size without implementing movement.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Require home-relative tab order and working controls over the page.
+  reviewed_sha256: e956352ba6b208516e36515fa27d0fb0c00a58ad606acad171e96842dcb74bc4
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -12539,7 +12678,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
-  reviewed_sha256: e8f26053d29a957a3d65e3569344c700a02342069323a677d43954911a367089
+  reviewed_sha256: edf08c243d867170e59b34bf614b81551c95a21ca3c354e9c46f7c01ca6b5411
 - path: app/frameless-browser.test.mjs
   role: test
   mode: inline
@@ -14464,7 +14603,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: verify actual painted content of frameless capsules away from their centres;
       retain geometry, clipping, transparency and declared-zero checks.'
-  reviewed_sha256: 98f58b9ef069317037fd07e04e78d07fd4c1a2e4a79da1d6d7dcbf247f2d090e
+  reviewed_sha256: bc4c199282b9f032eaa02d9b42b8e44389b46b9200e9a6e66bf2cf948611f769
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -15765,7 +15904,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: resolved frameless surfaces and independent on_top/layer priorities; layer
       1 preserves existing order without trapping descendants.'
-  reviewed_sha256: 42b6b11b4d40cf84a54ec127e90ed21747e6d6a30107d856180330110d00be7b
+  reviewed_sha256: 7bbffdafcb0adec6e9823c7a38f40ddf6b232c926db4ba8da2ab5cd65578b13e
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -16161,6 +16300,142 @@ files:
     review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
       instances.
   reviewed_sha256: fa91ec19646a90750504ebd5221fa5f4b176073e8b574118c3faf38d197a13a7
+- path: app/src/fixtures/floating.tsx
+  role: test
+  mode: inline
+  reason: Ticket 1693 spec - failing acceptance tests for floating placement.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Test floating capsules as part of the generic shell.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Test settings-driven placement with the production renderer engine.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Test explicit stacking priorities and current-order ties.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Test floating form, subtree content and docking.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Test position, viewport bounds and stored placement resolution.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Test keyboard reachability and menus above floating content.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Exercise ImageView, its registry seam, runtime and measured box map.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Require CAS or demo coverage without changing package behaviour.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Specify floating placement and size without implementing movement.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Require home-relative tab order and working controls over the page.
+  reviewed_sha256: bff9a539dfd93d3fe2596d94c266471d38929ef37f7a1fc0bc2addb47dfb625b
 - path: app/src/fixtures/forms.ts
   role: test
   mode: inline
@@ -16782,6 +17057,143 @@ files:
     review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
       and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   reviewed_sha256: 8d9bad93179399839ee8eb6964eae1cf9b6be20d77bd178cca01bd6d925b9a6a
+- path: app/src/floating.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 1693 spec and regressions - floating placement, target and machine content origins,
+    stable page subtrees and floating unselected pages.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1693 - inherited engine and keyboard origins; test floating geometry, focus and
+      box maps.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Test floating capsules as part of the generic shell.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Test settings-driven placement with the production renderer engine.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Test explicit stacking priorities and current-order ties.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Test floating form, subtree content and docking.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Test position, viewport bounds and stored placement resolution.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Test keyboard reachability and menus above floating content.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Exercise ImageView, its registry seam, runtime and measured box map.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Require CAS or demo coverage without changing package behaviour.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Specify floating placement and size without implementing movement.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Require home-relative tab order and working controls over the page.
+  reviewed_sha256: d28ab02546d688bd4a7fd62e051aca7bbe997f6c5144aae121dac18e712b9ccd
 - path: app/src/fold-store.test.tsx
   role: test
   mode: inline
@@ -17498,7 +17910,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1158 retains the fold persistence limit as a documentation acceptance test.
-  reviewed_sha256: ae6f36b8d204f6b935ae4dc12da97142f2556524cbe7be864746eb5c4144cbce
+  reviewed_sha256: 656bd7b687c62c6d642dd7f27caca63d066b8043b608b91cfb65232c2bc6f343
 - path: app/src/forms.tsx
   role: implementation
   mode: inline
@@ -17641,7 +18053,16 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
       its type and draw the icon form.
-  reviewed_sha256: 689d556e4303a2a19843638154ea9d03c2f36369adfbae4b7c4fab59bf6cd08f
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1693 - a run containing only floats reserves no inline row.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1693 - target and machine floats leave their home's flow.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1693 - preserve home order while omitting floating layout boxes.
+  reviewed_sha256: c4f9d2a293e6a8f0cfe11fa1784f79c26e7b7f50cd798e217aff08f27d9a089c
 - path: app/src/frame.test.tsx
   role: test
   mode: inline
@@ -17804,7 +18225,7 @@ files:
     settings say, docks with one child in full, and page tabs that switch the shown page. Ticket 1657
     round 2 keeps bar close and focus-return handlers addressing the capsule through its optional stacking
     surface. Ticket 1741 - forget a removed page selection and fall back to a surviving page during live
-    refresh.
+    refresh. Merge round 5 retains the floating placement links and the live page-selection change.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17968,7 +18389,16 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: ca4ecb459dc8ceae6d27f9701c3448030fabf1e0bae39fb4d475a8b89ad56689
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1693 - floating bars release their edge slots and draw their content in full.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1693 - bar placement uses the same resolved floating settings as other capsules.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1693 - floating leaves no reserved bar slot or inline row.
+  reviewed_sha256: f3feecf01fbd21b26315f4f925e6f4268e01fbf2dd6a6864dcb59d6ff166017f
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline
@@ -18645,7 +19075,19 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's values reach the resolver's six layers.
-  reviewed_sha256: 1b3357285e1ee0064f5f8e573e947d5ca30f90b6d55e320cf1819f571599c26f
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1693 - float retains its logical home for subtree and keyboard order.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1693 - accept float alongside home and explicit host targets.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1693 - placement remains driven by resolved capsule settings.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1693 - float geometry leaves stored placement values intact.
+  reviewed_sha256: 6d1ee15eee12fd7917ef07cc1301416f89991be186830833e6fa5fc744312daa
 - path: app/src/keys.test.tsx
   role: test
   mode: inline
@@ -18986,7 +19428,16 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: commit native keymap action effects before the next keyboard command, including
       title-less Fold and Help.'
-  reviewed_sha256: 5cfebfdb0652161e5f906de89ffde848e9590f57bb14f470153cb906d69fcac8
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1693 - float controls participate in their home's keyboard order.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1693 - Tab reaches native controls inside floating capsules.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1693 - preserve DOM and keyboard ancestry for floating placement.
+  reviewed_sha256: c3409ce99ae323a93afe7a073e1511375dbf687628921906f36f811c76837077
 - path: app/src/main.tsx
   role: implementation
   mode: inline
@@ -21980,7 +22431,8 @@ files:
   mode: inline
   reason: 'Ticket 1657: preserve individual overlap priorities across ancestor painting groups, with layout
     anchors, inherited opacity, native event ancestry and focus return. Round 3 uses the same priority
-    and DOM-order comparator for conflict detection, peer elevation and painting.'
+    and DOM-order comparator for conflict detection, peer elevation and painting. Ticket 1693 measures
+    the content host when the main area is boxless and observes both across docking transitions.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22122,7 +22574,13 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
       groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
-  reviewed_sha256: 076e09b626469a7affcd63089d3b7d1c4777b9bbd241483e2c766d6d24f18d96
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1693 - target and machine floats share viewport geometry and top-layer painting.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1693 - resolved settings supply float coordinates, width and stacking.
+  reviewed_sha256: 151670d5150198b10332cd2529940351759337c7e6cf73473fef88114af1b1ea
 - path: app/src/store-encoding.test.tsx
   role: test
   mode: inline
@@ -23055,7 +23513,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: frameless removes only the outer decorations, retaining focus outlines,
       and float wrappers leave stacking to individual capsules.'
-  reviewed_sha256: 17f86fc01bffe621c00765f81be92b616b2f579485ac2f53052d3ea7b1b779c5
+  reviewed_sha256: 2bbb94ed5285cff89affa970ac0c037c920e69e9cfb1a09219df171f18cef1e9
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
@@ -24110,7 +24568,8 @@ files:
   references:
   - id: IMP-0008
     reviewed_revision: 4
-    review_note: Ticket 1748 documents up to three valid event, effect and capsule type hints, ranked like ops.
+    review_note: Ticket 1748 documents up to three valid event, effect and capsule type hints, ranked
+      like ops.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -24383,7 +24842,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: fa706d819fabf86386662ccc10879fc4163dd975fcb6e8df2c6177214f0851ec
+  reviewed_sha256: ffb98af6ba0c4c8965411ae2459a754c1fa9b167bc93a3a286a6783d3d498114
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -79842,7 +80301,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 9123caefee285022ed22004ba9a0e27a19defdb66dc471a74b1c5bd6e24ac7ff
+  reviewed_sha256: 1abc260fcff4f2967bfa783a5a4fc5684abcc52b2299a0d4c69c8bdb66684775
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -96454,6 +96913,28 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 9250e5eb4e533f009ab99bb2244d5290f9322b4d877161ceec6c634ff0f4b641
+- path: packages/cas/frame/floating.json
+  role: support
+  mode: manifest
+  reason: Ticket 1693 - compiler input fixture exercises floating placement in CAS Home and the screen
+    check.
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1693 - floating capsule fixture.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1693 - capsule form comes from settings.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1693 - viewport sizing and stacking fixture.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1693 - floating form appears in the shipped shell.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1693 - resolved floating placement is screen checked.
+  reviewed_sha256: f433332aa3931e1b2183d62bcf31dcea5f6c8780d2fc0066b203e099d01a2b7b
 - path: packages/cas/frame/header.help.json
   role: implementation
   mode: manifest
@@ -98085,13 +98566,13 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 2c1b021e0317b8d4c97d86f038375deb0fa357563997387166b217088ca65b56
+  reviewed_sha256: 5ae6ff1f57b618138bbc4be3a358cba57648f0991ad7e0e71c0878cb7ef1cf51
 - path: packages/cas/manual.md
   role: support
   mode: generated
   reason: Generated with cargo run --offline -p capsule-compiler --bin capc -- manual --output packages/cas/manual.md
     $(find packages/cas/frame -maxdepth 1 -type f -name '*.json' ! -name 'text.en-GB.json' | LC_ALL=C
-    sort).
+    sort). Ticket 1693 regenerated the manual including the floating fixture.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -98203,6 +98684,7 @@ files:
   - packages/cas/frame/dock.json
   - packages/cas/frame/dock.notes.json
   - packages/cas/frame/dock.reference.json
+  - packages/cas/frame/floating.json
   - packages/cas/frame/header.help.json
   - packages/cas/frame/header.home.json
   - packages/cas/frame/header.json
@@ -98219,7 +98701,7 @@ files:
   - packages/cas/frame/pages.support.json
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 0649996e23c3412a8047f44c1bb1c2f05f7b5f1e9b398664a74022bf40cfd1a0
+  reviewed_sha256: eac8bafadf19a5e11d7b22da889e26ded2b088d3c8447793beea363d4fea62d3
 - path: patterns.yaml
   role: support
   mode: inline
@@ -98237,7 +98719,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 23e008cc9889751ca478c238548bc18122ded848294b38dcf689e5f086a3a0a0
+  reviewed_sha256: 87e135af8449000601109131e00443e932eda3c2089cebaf5ec10b20a4625c48
 - path: scripts/README.md
   role: support
   mode: inline

@@ -2,6 +2,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0028 IMP-0014
 // trace: REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
+// trace: BRN-0012 REQ-0029 REQ-0032 ARC-0015
 import { flushSync } from 'react-dom'
 import { object, setting, type AppImage, type Fields } from './image'
 import keymapSchema from '../../capsuleer-schemas/schemas/keymap.schema.json'
@@ -129,8 +130,11 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   let press: { pointer: number; capsule: string; timer: ReturnType<typeof setTimeout> } | undefined
   let suppressClick = false
   // A frame control marked data-focus-stop (a closed bar's edge zone, in its parent's markup) is a Tab stop of its own.
-  const stop = (e: EventTarget | null) => e instanceof HTMLElement && e.hasAttribute('data-focus-stop')
-  const drawn = (stops = false) => [...root.querySelectorAll<HTMLElement>(stops ? '[data-capsule-id], [data-focus-stop]' : '[data-capsule-id]')].concat(root)
+  const controls = 'button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), a[href], [contenteditable="true"], [tabindex]'
+  const floatControl = (e: EventTarget | null) => e instanceof HTMLElement && !e.hasAttribute('data-capsule-id') &&
+    !!e.closest('[data-floating="true"]') && e.matches(controls) && !e.matches(':disabled') && e.tabIndex >= 0
+  const stop = (e: EventTarget | null) => e instanceof HTMLElement && (e.hasAttribute('data-focus-stop') || floatControl(e))
+  const drawn = (stops = false) => [...root.querySelectorAll<HTMLElement>(stops ? `[data-capsule-id], [data-focus-stop], ${controls}` : '[data-capsule-id]')].concat(root)
     .filter(e => (stop(e) || elements.get(e.dataset.capsuleId!) === e) && e.isConnected && !e.closest('[hidden], [inert]'))
     .filter(e => { for (let p: HTMLElement | null = e; p; p = p.parentElement) {
       const style = getComputedStyle(p); if (style.display === 'none' || style.visibility === 'hidden') return false

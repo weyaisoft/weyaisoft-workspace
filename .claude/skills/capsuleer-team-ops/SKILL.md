@@ -66,8 +66,17 @@ seat given a spec stage for one stops with "conflicting instructions".
 
 ## Tickets that share files
 
-- **Merge in order:** land one ticket, then rework the next (`ticket_rework` with the resolution spelled out). Tickets
-  that touch the same README section or `PRD/traceability.yaml` entry always collide.
+- **Merge what's ready.** Never hold a signed-off ticket back to protect another that touches the same README; owner
+  rejects that. A clash that's only docs or a trace-map hash is yours to fix (owner, 2026-10-31: "just edit the readme
+yourself and merge it").
+- **Fixing a doc-only clash yourself:**
+  1. Merge origin/main into the PR's branch and set the cleared hash in place.
+  2. Push the branch, then merge the PR on GitHub once its check is green.
+  3. Cancel the ticket on InterChat, with the evidence in the note.
+  Don't leave the ticket running stages on that branch: the bus treats your commit as unreported work, and its review
+  or QA can't start (pattern `lead_commit_on_seat_branch_blocks_the_bus`). Never force-push.
+- **Code clashes** get a merge round: `ticket_rework` with the resolution spelled out. Tickets that touch the same
+  README section or `PRD/traceability.yaml` entry always collide.
 - **The rework reason:**
   - Spell out the resolution: keep every paragraph from both sides, main's first.
   - Edit only the clashing hash, in place.
@@ -95,6 +104,12 @@ happens.
   the stage's result template.
 - **Other repos' config:** that's theirs. Editing `D:/Projects/CLIProxyAPI/config.yaml` replaced the file and broke
   the proxy's config watcher. Ask InterChat, which owns the proxy now, before touching it.
+
+## PC restarts
+
+When owner restarts his PC, announce it with `pc_restart` on his behalf. As soon as the PC is back, cancel the notice
+(`pc_restart` with `cancel`): it outlives the reboot and keeps stopping seat turns until someone cancels it (pattern
+`restart_notice_outlives_the_reboot`). Then check `services` and `task_list` for stages the restart cut.
 
 ## Before telling owner anything about the team
 

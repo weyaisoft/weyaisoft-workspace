@@ -203,6 +203,13 @@
 - Intent: Keep reference material within reach.
 - Description: Reference is a workspace tool in the three-child dock.
 
+### cas.floating
+
+- Type: text
+- Title: Floating note
+- Intent: Show a floating capsule over the Home page.
+- Description: A screen-check fixture for viewport-clamped floating placement.
+
 ### cas.header
 
 - Type: bar

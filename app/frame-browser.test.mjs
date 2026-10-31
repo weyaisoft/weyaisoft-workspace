@@ -305,7 +305,7 @@ for (const width of [320, 375, 1440]) test(`at ${width} px CAS's header keeps it
       while (walker.nextNode()) texts.push(walker.currentNode)
       const tops = texts.flatMap(node => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()] })
         .map(rect => Math.round(rect.top))
-      const controls = [...bar.querySelectorAll(':scope > .host-body > [data-capsule-id]')].map(element => {
+      const controls = [...bar.querySelectorAll(':scope > .host-body > [data-capsule-id], :scope > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]')].map(element => {
         const rect = box(element)
         // Reachable: the pointer at its centre lands on the control itself, not on something drawn over it.
         const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)?.closest('[data-capsule-id]') === element

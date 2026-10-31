@@ -57,7 +57,7 @@ key) and choose Fold. F1 and the menu's Help action still open Help. The hidden 
 
 Where existing placement overlaps capsules, such as a floating bar over a page, `layout.on_top` puts a capsule above
 ordinary capsules; within either group, a higher `layout.layer` (1–99) draws above a lower one. Equal priorities retain
-the frame's existing order. These settings do not move capsules or add free floating placement. A frameless capsule
+the frame's existing order. A frameless capsule
 keeps its box-map entry; the screen check requires visibly drawn content unless zero opacity was explicitly declared.
 Overlapping priorities also work through an ancestor's opacity or Design painting group. The engine uses a top-layer
 surface with a layout anchor where needed, carrying ancestor opacity once while keeping the capsule's own opacity,
@@ -151,9 +151,18 @@ Capsules keep their normal forms. Bound bars stay closed and pop-outs stay docke
 ignored until a runtime session is available. The app never falls back to opening a bound bar through React state.
 Failures starting an individual capsule's machine still show on that capsule, separately for show and pop-out.
 
-There is no pop-out window yet. The floating state shows on the capsule as a visible “Floating” marker and in its
-accessible name; a press can dock it again if its machine allows it. `window.capsuleMachines()` reads instance states
+There is no pop-out window yet. The pop-out machine's floating state draws the capsule over the page using the same geometry as `placement.target: float`,
+with a visible “Floating” marker and an accessible name; a press can dock it again if its machine allows it. `window.capsuleMachines()` reads instance states
 as `{capsuleId: {show?, pop_out?}}`.
+
+Set `placement.target` to `float` to draw a capsule and its subtree over the page, outside its home's flow.
+`placement.float_x` and `placement.float_y` are pixel offsets from the app content area's top-left (default 0).
+`placement.float_width` is its width in pixels (default 380), and `placement.float_layer` sets its floating layer
+(default 5). These use the usual resolved settings, including shared and personal values. The engine narrows and
+clamps the drawn box inside the viewport without changing stored values; tall content scrolls inside it.
+Floating capsules draw above docked content, ordered by `layout.on_top`, then float layer, then `layout.layer`,
+then current order. Menus and dialogs stay above them. Keyboard focus follows the capsule's home position,
+including its controls, and the box map reports its drawn position. CAS Home includes a floating note fixture.
 
 `runtime.test.mjs` tests the wrapper against the built module. `runtime-browser.test.mjs` verifies the build
 and dev server, repeated pointer and keyboard cycles, other closes, and app-level failed-module errors at both widths.
