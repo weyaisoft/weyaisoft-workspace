@@ -67,6 +67,12 @@
       "replaces_revision": 3
     }
   ],
+  "state": [
+    { "capsule": "lifetimes.panel", "field": "person", "profile": "ann", "value": true, "replaces_revision": null }
+  ],
+  "state_reset": [
+    { "capsule": "lifetimes.panel", "field": "person", "profile": "ben", "revision": 1 }
+  ],
   "reset": [
     {
       "capsule": "rooms.main",

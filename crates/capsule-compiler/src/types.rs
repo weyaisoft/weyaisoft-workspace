@@ -402,7 +402,13 @@ fn value_inner(
                     || n > integer(&vt["max"]).unwrap_or(f64::INFINITY))
                     && !list(&vt["special"]).iter().any(|s| same(&s["value"], v))
                 {
-                    bad(errors, "integer outside declared bounds".into());
+                    let bounds = match (vt.get("min"), vt.get("max")) {
+                        (Some(min), Some(max)) => format!("{v} is outside {min}..{max}"),
+                        (Some(min), None) => format!("{v} is below {min}"),
+                        (None, Some(max)) => format!("{v} is above {max}"),
+                        (None, None) => unreachable!("an unbounded integer cannot be outside its bounds"),
+                    };
+                    bad(errors, format!("integer outside declared bounds: {bounds}"));
                 }
             }
         },
@@ -562,7 +568,7 @@ fn value_inner(
         "text" => {
             if let Some(text) = v.as_str() {
                 if text.len() as f64 > integer(&vt["max_bytes"]).unwrap_or(f64::INFINITY) {
-                    bad(errors, "text exceeds byte limit".into());
+                    bad(errors, format!("text exceeds byte limit: {} bytes, over {}", text.len(), vt["max_bytes"]));
                 }
                 let pattern = match s(&vt["format"]) {
                     "token" => Some("^[a-z][a-z0-9_-]{0,63}$"),
@@ -2132,6 +2138,10 @@ mod tests {
                     let mut errors = vec![];
                     value(&w, &schemas, &ty, &v, "probe", "$", &mut errors, &mut ValueCache::new());
                     assert_eq!(errors.is_empty(), valid, "{field}={spelling}: {v}");
+                    if !valid && ty["kind"] == "int" {
+                        assert!(!errors[0].message.contains("null"), "{}", errors[0].message);
+                        assert!(errors[0].message.contains(if field == "min" { "below" } else { "above" }), "{}", errors[0].message);
+                    }
                 }
             }
         }

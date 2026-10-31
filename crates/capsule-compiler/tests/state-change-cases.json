@@ -1,0 +1,160 @@
+{
+  "capsule": {
+    "schema": "capsuleer/capsule@1",
+    "id": "stateprobe.panel",
+    "type": {
+      "id": "panel",
+      "version": 1
+    },
+    "revision": 1,
+    "owner": {
+      "kind": "system",
+      "id": "capsuleer"
+    },
+    "origin": {
+      "made_by": {
+        "kind": "system",
+        "id": "capsuleer"
+      },
+      "created_ms": 1793059200000
+    },
+    "text": {
+      "title_key": "capsule.menus.default.title",
+      "intent": "Exercise profile-owned state changes.",
+      "description": "A test-only capsule with typed state fields and no logic override."
+    },
+    "state_fields": {
+      "folded": {
+        "value_type": {
+          "kind": "bool"
+        },
+        "default": false,
+        "lifetime": "person",
+        "audience": "local"
+      },
+      "count": {
+        "value_type": {
+          "kind": "int",
+          "min": 0,
+          "max": 9
+        },
+        "default": 0,
+        "lifetime": "person",
+        "audience": "local"
+      },
+      "optional": {
+        "value_type": {
+          "kind": "optional",
+          "of": {
+            "kind": "bool"
+          }
+        },
+        "default": null,
+        "lifetime": "person",
+        "audience": "local"
+      },
+      "label": {
+        "value_type": {
+          "kind": "text",
+          "max_bytes": 4,
+          "format": "plain"
+        },
+        "default": "",
+        "lifetime": "person",
+        "audience": "local"
+      },
+      "record": {
+        "value_type": {
+          "kind": "object",
+          "fields": {
+            "capsule": {
+              "kind": "text",
+              "max_bytes": 160,
+              "format": "plain"
+            },
+            "port": {
+              "kind": "text",
+              "max_bytes": 64,
+              "format": "token"
+            }
+          },
+          "required": [
+            "capsule",
+            "port"
+          ]
+        },
+        "default": {
+          "capsule": "ordinary.data",
+          "port": "out"
+        },
+        "lifetime": "person",
+        "audience": "local"
+      },
+      "run": {
+        "value_type": {
+          "kind": "bool"
+        },
+        "default": false,
+        "lifetime": "run",
+        "audience": "local"
+      },
+      "session": {
+        "value_type": {
+          "kind": "bool"
+        },
+        "default": false,
+        "lifetime": "session",
+        "audience": "local"
+      },
+      "device": {
+        "value_type": {
+          "kind": "bool"
+        },
+        "default": false,
+        "lifetime": "device",
+        "audience": "local"
+      },
+      "world": {
+        "value_type": {
+          "kind": "bool"
+        },
+        "default": false,
+        "lifetime": "world",
+        "audience": "local"
+      }
+    }
+  },
+  "cases": [
+    {"name":"state-only","state":[{"capsule":"stateprobe.panel","field":"folded","profile":"ann","value":true,"replaces_revision":null}],"state_reset":[],"path":"","reason":null},
+    {"name":"profiles-and-fields-are-distinct","state":[{"capsule":"stateprobe.panel","field":"folded","profile":"ann","value":true,"replaces_revision":null},{"capsule":"stateprobe.panel","field":"folded","profile":"ben","value":false,"replaces_revision":null},{"capsule":"stateprobe.panel","field":"count","profile":"ann","value":9,"replaces_revision":null}],"state_reset":[],"path":"","reason":null},
+    {"name":"capsules-are-distinct","state":[{"capsule":"stateprobe.panel","field":"folded","profile":"ann","value":true,"replaces_revision":null},{"capsule":"stateprobe.other","field":"folded","profile":"ann","value":false,"replaces_revision":null}],"state_reset":[],"path":"","reason":null,"prepare":"second-capsule"},
+    {"name":"nullable-value-is-present","state":[{"capsule":"stateprobe.panel","field":"optional","profile":"ann","value":null,"replaces_revision":null}],"state_reset":[],"path":"","reason":null},
+    {"name":"integer-boundaries-and-spellings","state":[{"capsule":"stateprobe.panel","field":"count","profile":"ann","value":0,"replaces_revision":null},{"capsule":"stateprobe.panel","field":"count","profile":"ben","value":9,"replaces_revision":null},{"capsule":"stateprobe.panel","field":"count","profile":"cy","value":1.0,"replaces_revision":null},{"capsule":"stateprobe.panel","field":"count","profile":"dee","value":1e0,"replaces_revision":null}],"state_reset":[],"path":"","reason":null},
+    {"name":"utf8-byte-boundary","state":[{"capsule":"stateprobe.panel","field":"label","profile":"ann","value":"éé","replaces_revision":null}],"state_reset":[],"path":"","reason":null},
+    {"name":"descriptor-shaped-ordinary-data","state":[{"capsule":"stateprobe.panel","field":"record","profile":"ann","value":{"capsule":"not.a.reference","port":"out"},"replaces_revision":null}],"state_reset":[],"path":"","reason":null},
+    {"name":"capsule-created-in-same-change","state":[{"capsule":"stateprobe.panel","field":"folded","profile":"ann","value":true,"replaces_revision":null}],"state_reset":[],"path":"","reason":null,"prepare":"create"},
+    {"name":"field-replaced-in-same-change","state":[{"capsule":"stateprobe.panel","field":"folded","profile":"ann","value":7,"replaces_revision":null}],"state_reset":[],"path":"","reason":null,"prepare":"replace-field"},
+    {"name":"unknown-capsule-write","state":[{"capsule":"stateprobe.missing","field":"folded","profile":"ann","value":true,"replaces_revision":null}],"state_reset":[],"path":"state[0]","reason":[["does not exist","unknown capsule"]]},
+    {"name":"unknown-field-write","state":[{"capsule":"stateprobe.panel","field":"missing","profile":"ann","value":true,"replaces_revision":null}],"state_reset":[],"path":"state[0]","reason":[["undeclared state field","unknown state field","does not declare","not declared"]]},
+    {"name":"non-person-run-write","state":[{"capsule":"stateprobe.panel","field":"run","profile":"ann","value":true,"replaces_revision":null}],"state_reset":[],"path":"state[0]","reason":[["person"]]},
+    {"name":"non-person-session-write","state":[{"capsule":"stateprobe.panel","field":"session","profile":"ann","value":true,"replaces_revision":null}],"state_reset":[],"path":"state[0]","reason":[["person"]]},
+    {"name":"non-person-device-write","state":[{"capsule":"stateprobe.panel","field":"device","profile":"ann","value":true,"replaces_revision":null}],"state_reset":[],"path":"state[0]","reason":[["person"]]},
+    {"name":"non-person-world-write","state":[{"capsule":"stateprobe.panel","field":"world","profile":"ann","value":true,"replaces_revision":null}],"state_reset":[],"path":"state[0]","reason":[["person"]]},
+    {"name":"deleted-capsule-write","state":[{"capsule":"stateprobe.panel","field":"folded","profile":"ann","value":true,"replaces_revision":null}],"state_reset":[],"path":"state[0]","reason":[["does not exist","unknown capsule"]],"prepare":"delete"},
+    {"name":"unknown-capsule-reset","state":[],"state_reset":[{"capsule":"stateprobe.missing","field":"folded","profile":"ann","revision":1}],"path":"state_reset[0]","reason":[["does not exist","unknown capsule"]]},
+    {"name":"unknown-field-reset","state":[],"state_reset":[{"capsule":"stateprobe.panel","field":"missing","profile":"ann","revision":1}],"path":"state_reset[0]","reason":[["undeclared state field","unknown state field","does not declare","not declared"]]},
+    {"name":"non-person-run-reset","state":[],"state_reset":[{"capsule":"stateprobe.panel","field":"run","profile":"ann","revision":1}],"path":"state_reset[0]","reason":[["person"]]},
+    {"name":"non-person-session-reset","state":[],"state_reset":[{"capsule":"stateprobe.panel","field":"session","profile":"ann","revision":1}],"path":"state_reset[0]","reason":[["person"]]},
+    {"name":"non-person-device-reset","state":[],"state_reset":[{"capsule":"stateprobe.panel","field":"device","profile":"ann","revision":1}],"path":"state_reset[0]","reason":[["person"]]},
+    {"name":"non-person-world-reset","state":[],"state_reset":[{"capsule":"stateprobe.panel","field":"world","profile":"ann","revision":1}],"path":"state_reset[0]","reason":[["person"]]},
+    {"name":"deleted-capsule-reset","state":[],"state_reset":[{"capsule":"stateprobe.panel","field":"folded","profile":"ann","revision":1}],"path":"state_reset[0]","reason":[["does not exist","unknown capsule"]],"prepare":"delete"},
+    {"name":"wrong-boolean","state":[{"capsule":"stateprobe.panel","field":"folded","profile":"ann","value":"yes","replaces_revision":null}],"state_reset":[],"path":"state[0]","reason":[["expected true/false"]]},
+    {"name":"out-of-range","state":[{"capsule":"stateprobe.panel","field":"count","profile":"ann","value":10,"replaces_revision":null}],"state_reset":[],"path":"state[0]","reason":[["outside 0..9","above 9","out of range"]]},
+    {"name":"nested-record-type","state":[{"capsule":"stateprobe.panel","field":"record","profile":"ann","value":{"capsule":"ordinary.data","port":7},"replaces_revision":null}],"state_reset":[],"path":"state[0]","reason":[["expected text"]]},
+    {"name":"utf8-byte-overflow","state":[{"capsule":"stateprobe.panel","field":"label","profile":"ann","value":"ééé","replaces_revision":null}],"state_reset":[],"path":"state[0]","reason":[["bytes"],["over 4","exceeds 4","at most 4"]]},
+    {"name":"duplicate-writes","state":[{"capsule":"stateprobe.panel","field":"folded","profile":"ann","value":true,"replaces_revision":null},{"capsule":"stateprobe.panel","field":"folded","profile":"ann","value":false,"replaces_revision":null}],"state_reset":[],"path":"state[1]","reason":[["occurs more than once","duplicate"]]},
+    {"name":"duplicate-write-reset","state":[{"capsule":"stateprobe.panel","field":"folded","profile":"ann","value":true,"replaces_revision":null}],"state_reset":[{"capsule":"stateprobe.panel","field":"folded","profile":"ann","revision":1}],"path":"state_reset[0]","reason":[["occurs more than once","duplicate"]]},
+    {"name":"duplicate-resets","state":[],"state_reset":[{"capsule":"stateprobe.panel","field":"folded","profile":"ann","revision":1},{"capsule":"stateprobe.panel","field":"folded","profile":"ann","revision":1}],"path":"state_reset[1]","reason":[["occurs more than once","duplicate"]]},
+    {"name":"failed-put-is-unchecked","state":[{"capsule":"stateprobe.panel","field":"folded","profile":"ann","value":true,"replaces_revision":null}],"state_reset":[],"path":"state[0]","reason":[["unchecked"]],"prepare":"failed-put"}
+  ]
+}

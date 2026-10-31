@@ -1,4 +1,5 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007
+// trace: REQ-0022
 // trace: REQ-0040
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
 // trace: TST-0007 BRN-0022 BRN-0024 BRN-0028
@@ -334,6 +335,7 @@ struct World {
     // Prepared once for an immutable checked snapshot, never reused across edits.
     component_children: Option<BTreeMap<String, Vec<String>>>,
     values: Vec<Entry>,
+    person_state: Arc<BTreeMap<String, Entry>>,
     migrations: Vec<Entry>,
     changes: Vec<Entry>,
     traces: Vec<Entry>,
@@ -350,13 +352,13 @@ struct World {
 impl Codec for World {
     fn encode(&self, out: &mut dyn Sink) {
         self.tables.encode(out); self.component_children.encode(out);
-        self.values.encode(out); self.migrations.encode(out); self.changes.encode(out); self.traces.encode(out);
+        self.values.encode(out); self.person_state.encode(out); self.migrations.encode(out); self.changes.encode(out); self.traces.encode(out);
         self.themes.encode(out); self.revision.encode(out); self.text.encode(out);
         self.catalogues.encode(out); self.ledger.encode(out); self.packages.encode(out);
     }
     fn decode(input: &mut Reader<'_>) -> Result<Self, String> {
         Ok(Self { tables: Codec::decode(input)?, component_children: Codec::decode(input)?,
-            values: Codec::decode(input)?, migrations: Codec::decode(input)?, changes: Codec::decode(input)?, traces: Codec::decode(input)?,
+            values: Codec::decode(input)?, person_state: Codec::decode(input)?, migrations: Codec::decode(input)?, changes: Codec::decode(input)?, traces: Codec::decode(input)?,
             themes: Codec::decode(input)?, revision: Codec::decode(input)?, text: Codec::decode(input)?,
             catalogues: Codec::decode(input)?, ledger: Codec::decode(input)?, packages: Codec::decode(input)?, ..Self::default() })
     }
@@ -1795,6 +1797,9 @@ pub fn check(
     let mut confidentiality_errors = vec![];
     let mut w = if reused { cache.held.as_ref().unwrap().1.clone() } else { World {
         revision,
+        // State has no file document: a full audit at this revision still reads the session's held rows.
+        person_state: cache.held.as_ref().filter(|(r,_)| *r == revision)
+            .map(|(_,w)| w.person_state.clone()).unwrap_or_default(),
         ..World::default()
     }};
     if !reused {
@@ -2051,6 +2056,8 @@ pub fn check(
             trial.tables.get_mut("capsule").unwrap().remove(id);
         }
         settings(d, path, &sound, &w, &mut trial, &mut errors);
+        person_state(d, path, &sound, &w, &mut trial, schemas,
+            cache.capture_trial || !w.person_state.is_empty(), &mut errors, &mut type_errors);
         trial.prepare_components();
         if !loading { trial.text.apply(d, &sound, path, &touched); }
         let mut resolve_profile = Some(crate::Profile::new("trial.resolve"));
@@ -2272,6 +2279,118 @@ fn settings(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, trial: 
         }
     }
 }
+fn person_state_field<'a>(world: &'a World, row: &Value, path: &str, errors: &mut Vec<Diagnostic>) -> Option<&'a Value> {
+    let (id, field, profile) = (s(&row["capsule"]), s(&row["field"]), s(&row["profile"]));
+    let name = format!("{id}/{field}/{profile}");
+    let Some(capsule) = world.get("capsule", id) else {
+        issue(errors, "R_STATE_CAPSULE", id, path, format!("state {name}: unknown capsule {id}"),
+            "Name a capsule that exists after the change set, or reset its held state in this change set.");
+        return None;
+    };
+    let Some(declaration) = capsule["state_fields"].get(field) else {
+        issue(errors, "R_STATE_FIELD", id, path, format!("state {name}: undeclared state field {field}"),
+            "Name a declared state field, or reset its held state in this change set.");
+        return None;
+    };
+    if declaration["lifetime"] != "person" {
+        issue(errors, "R_STATE_LIFETIME", id, path, format!("state {name}: only person-lifetime state can be stored"),
+            "Store only person-lifetime state, or reset its held state in this change set.");
+        return None;
+    }
+    Some(declaration)
+}
+/// Person state uses the setting-value trial/advance boundary. File worlds have no state-row documents;
+/// revision checks require the explicit incremental session, whose held world owns these rows.
+fn person_state(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, trial: &mut World,
+    schemas: &Schemas, revisions: bool, errors: &mut Vec<Diagnostic>, type_errors: &mut Vec<Diagnostic>) {
+    let refused: BTreeSet<&str> = list(&d["put"]).iter().enumerate()
+        .filter(|(i, _)| !sound.iter().any(|(j, _)| j == i))
+        .filter_map(|(_, entry)| entry["capsule"]["id"].as_str()).collect();
+    let mut addressed = BTreeSet::new();
+    let mut removed = BTreeSet::new();
+    let mut values = types::ValueCache::new();
+    let address = |entry: &Value| json!([entry["capsule"], entry["field"], entry["profile"]]).to_string();
+    let mut counts = BTreeMap::<String, usize>::new();
+    for kind in ["state", "state_reset"] {
+        for entry in list(&d[kind]) { *counts.entry(address(entry)).or_default() += 1; }
+    }
+    for kind in ["state", "state_reset"] {
+        for (i, entry) in list(&d[kind]).iter().enumerate() {
+            let p = format!("{path}.{kind}[{i}]");
+            let (id, field, profile) = (s(&entry["capsule"]), s(&entry["field"]), s(&entry["profile"]));
+            let name = format!("{id}/{field}/{profile}");
+            if refused.contains(id) {
+                issue(errors, "R_UNCHECKED", id, &p, format!("unchecked: the put of capsule {id} was refused"),
+                    "Correct that capsule's put; this entry is checked once it passes.");
+                continue;
+            }
+            let key = address(entry);
+            // A duplicate has no single proposed revision; report the address conflict before stale checks.
+            let revisions = revisions && counts[&key] == 1;
+            if !addressed.insert(key.clone()) {
+                issue(errors, "R_DUPLICATE_STATE", id, &p,
+                    format!("state {name} occurs more than once in state/state_reset"),
+                    "Write or reset each capsule, field and profile once per change set.");
+            }
+            let current = w.person_state.get(&key).map(|e| e.value["revision"].clone()).unwrap_or(Value::Null);
+            // A held row authorises its reset even if this change removes its capsule or field declaration.
+            if kind == "state" || current.is_null() {
+                let Some(declaration) = person_state_field(trial, entry, &p, errors) else { continue; };
+                if kind == "state" {
+                    types::value(trial, schemas, &declaration["value_type"], &entry["value"], id,
+                        &format!("{p}.value"), type_errors, &mut values);
+                    trial.value_refs(&declaration["value_type"], &entry["value"], id, &format!("{p}.value"), schemas, errors);
+                }
+            }
+            if kind == "state" {
+                if revisions && !revision_equal(&entry["replaces_revision"], &current) {
+                    issue(errors, "R_REPLACES_REVISION", id, &format!("{p}.replaces_revision"),
+                        format!("state {name} replaces revision {}, current revision {current}", entry["replaces_revision"]),
+                        "Use the stored state revision, or null for a first write.");
+                }
+                let mut stored = entry.clone();
+                stored.as_object_mut().unwrap().remove("replaces_revision");
+                stored["revision"] = json!(integer(&entry["replaces_revision"]).unwrap_or(0.0) + 1.0);
+                Arc::make_mut(&mut trial.person_state).insert(key, Entry { value: stored, path: p });
+            } else {
+                if revisions {
+                    if current.is_null() {
+                        issue(errors, "R_RESET_MISSING", id, &p, format!("state {name} has no stored value to reset"),
+                            "Reset only state that is stored for this profile.");
+                    } else if !revision_equal(&entry["revision"], &current) {
+                        issue(errors, "R_RESET_REVISION", id, &format!("{p}.revision"),
+                            format!("state {name} resets revision {}, current revision {current}", entry["revision"]),
+                            "Use the stored state revision for this profile.");
+                    } else {
+                        removed.insert(key.clone());
+                    }
+                }
+                Arc::make_mut(&mut trial.person_state).remove(&key);
+            }
+        }
+    }
+    // The encoded address sorts by capsule first. Seek directly to each changed capsule's range, instead of
+    // scanning unrelated profiles/capsules. A new value cannot hide an incompatible held row: reset it explicitly.
+    let touched = sound.iter().map(|(i, entry)| (s(&entry["capsule"]["id"]), format!("{path}.put[{i}]")))
+        .chain(list(&d["delete"]).iter().enumerate().map(|(i, entry)| (s(&entry["id"]), format!("{path}.delete[{i}]"))));
+    for (id, p) in touched {
+        let prefix = format!("[{},", json!(id));
+        for (key, held) in w.person_state.range(prefix.clone()..).take_while(|(key,_)| key.starts_with(&prefix)) {
+            if removed.contains(key) { continue; }
+            let row = &held.value;
+            let Some(declaration) = person_state_field(trial, row, &p, errors) else { continue; };
+            let name = format!("{}/{}/{}", s(&row["capsule"]), s(&row["field"]), s(&row["profile"]));
+            let mut invalid_types = vec![];
+            let mut invalid_refs = vec![];
+            types::value(trial, schemas, &declaration["value_type"], &row["value"], id,
+                &format!("{p}.value"), &mut invalid_types, &mut values);
+            trial.value_refs(&declaration["value_type"], &row["value"], id, &format!("{p}.value"), schemas, &mut invalid_refs);
+            for e in invalid_types.iter_mut().chain(&mut invalid_refs) { e.message.push_str(&format!(" (state {name})")); }
+            type_errors.extend(invalid_types);
+            errors.extend(invalid_refs);
+        }
+    }
+}
 fn revision_equal(a: &Value, b: &Value) -> bool {
     (a.is_null() && b.is_null()) || (a.is_number() && b.is_number() && integer(a) == integer(b))
 }
@@ -2279,6 +2398,25 @@ fn revision_equal(a: &Value, b: &Value) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn held_state_checks_only_the_touched_capsule_range() {
+        let mut w = World::default();
+        w.tables.insert("capsule", Table::new());
+        let capsule = json!({"id":"stateprobe.panel","state_fields":{"folded":{
+            "value_type":{"kind":"bool"},"lifetime":"person"}}});
+        w.tables.get_mut("capsule").unwrap().insert("stateprobe.panel".into(), Entry { value:capsule.clone(),path:"panel.json".into() });
+        for id in ["stateprobe.panel", "stateprobe.panel.child", "stateprobe.panel_extra", "unrelated.panel"] {
+            let row = json!({"capsule":id,"field":"folded","profile":"ann","value":true,"revision":1});
+            Arc::make_mut(&mut w.person_state).insert(json!([id,"folded","ann"]).to_string(),Entry { value:row,path:"held".into() });
+        }
+        // The other rows have no capsule declaration: checking beyond the selected range would refuse this edit.
+        let mut trial=w.clone();
+        let d=json!({"put":[{"capsule":capsule}],"delete":[]});
+        let mut errors=vec![];let mut types=vec![];
+        person_state(&d,"edit.json",&[(0,&d["put"][0])],&w,&mut trial,&Schemas::default(),true,&mut errors,&mut types);
+        assert!(errors.is_empty() && types.is_empty(),"{errors:?} {types:?}");
+        assert!(Arc::ptr_eq(&w.person_state,&trial.person_state),"a declaration-only check shares the unchanged rows");
+    }
     #[test]
     fn indexed_component_reach_keeps_groups_calls_cycles_and_snapshot_isolation() {
         let mut w = World::default();

@@ -1,4 +1,9 @@
 {
+ "state-change-capsule.json": "state[0]: state lifetimes.absent/person/ann: unknown capsule lifetimes.absent",
+ "state-change-undeclared.json": "state[0]: state lifetimes.panel/absent/ann: undeclared state field absent",
+ "state-change-lifetime.json": "state[0]: state lifetimes.panel/session/ann: only person-lifetime state can be stored",
+ "state-change-type.json": "state[0].value: expected true/false",
+ "state-change-duplicate.json": "state_reset[0]: state lifetimes.panel/person/ann occurs more than once in state/state_reset",
  "contrast-normal.json": "T_CONTRAST: theme dark capsule contrast.normal part title state base",
  "contrast-large.json": "T_CONTRAST: theme dark capsule contrast.large part title state base",
  "contrast-border.json": "T_CONTRAST: theme dark capsule contrast.border part title state base",
