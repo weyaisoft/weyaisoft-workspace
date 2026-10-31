@@ -1,3 +1,4 @@
+// trace: REQ-0030 IMP-0017
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0036 ARC-0012 IMP-0013 IMP-0014 TST-0011 TST-0012 TST-0020
 // trace: REQ-0029 REQ-0032 ARC-0015 IMP-0012 IMP-0015 TST-0016
 // Run from app/: node screen-check.mjs [--faults] [image.json ...]
@@ -131,8 +132,8 @@ try {
       if (setting(capsules[root], 'placement.shown') !== false) visit(root)
       const drawn = [...document.querySelectorAll('[data-capsule-id]')]
       if (width === 375 && document.documentElement.scrollWidth > document.documentElement.clientWidth) return `app: horizontal overflow (${document.documentElement.scrollWidth}px)`
-      const clippedAway = element => {
-        let rect = element.getBoundingClientRect()
+      const clippedAway = (element, bounds = element.getBoundingClientRect()) => {
+        let rect = bounds
         let left = rect.left, right = rect.right, top = rect.top, bottom = rect.bottom
         for (let current = element; current; current = current.parentElement) {
           const style = getComputedStyle(current)
@@ -167,6 +168,42 @@ try {
         }
         return false
       }
+      // A transparent frame is drawn only if something inside it paints. Inspect actual text and painted
+      // descendants, rather than its padded centre: content can lie elsewhere in a large, transparent box.
+      const colourVisible = value => value !== 'transparent' && !/rgba\([^)]*,\s*0\s*\)$/.test(value)
+      const paintedContent = element => {
+        const exposed = (owner, rect) => {
+          if (!rect.width || !rect.height || clippedAway(owner, rect)) return false
+          // A declared zero on a descendant makes that descendant valid, but supplies no visible content
+          // for its frameless parent. Only a zero on the parent or its ancestors excuses the whole surface.
+          for (let current = owner; current; current = current.parentElement)
+            if (Number(getComputedStyle(current).opacity) === 0) return false
+          const before = scrollY
+          scrollTo({ left: scrollX, top: scrollY + rect.top + rect.height / 2 - innerHeight / 2, behavior: 'instant' })
+          // rect was measured before scrolling; retain its document coordinates.
+          const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2 - (scrollY - before))
+          return !!hit && (hit === owner || owner.contains(hit))
+        }
+        for (const owner of [element, ...element.querySelectorAll('*')]) {
+          if (['STYLE', 'SCRIPT'].includes(owner.tagName)) continue
+          const style = getComputedStyle(owner)
+          const border = ['Top', 'Right', 'Bottom', 'Left'].some(side => parseFloat(style[`border${side}Width`]) > 0 &&
+            !['none', 'hidden'].includes(style[`border${side}Style`]) && colourVisible(style[`border${side}Color`]))
+          if (colourVisible(style.backgroundColor) || style.backgroundImage !== 'none' || border || style.boxShadow !== 'none' ||
+              ['IMG', 'SVG', 'CANVAS', 'VIDEO'].includes(owner.tagName.toUpperCase())) {
+            if (exposed(owner, owner.getBoundingClientRect())) return true
+          }
+          if (!colourVisible(style.color) || parseFloat(style.fontSize) === 0) continue
+          for (const node of owner.childNodes) {
+            if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue
+            const range = document.createRange(); range.selectNodeContents(node)
+            for (const rect of range.getClientRects()) {
+              if (exposed(owner, rect)) return true
+            }
+          }
+        }
+        return false
+      }
       for (const id of expected) {
         const matches = drawn.filter(element => element.getAttribute('data-capsule-id') === id)
         if (matches.length !== 1) return `${id}: expected once, found ${matches.length}`
@@ -174,6 +211,13 @@ try {
         if (!rect.width || !rect.height || rect.right <= 0 || rect.left >= innerWidth ||
             rect.bottom + scrollY <= 0 || rect.top + scrollY >= document.documentElement.scrollHeight || clippedAway(element)) return `${id}: not visible`
         if (matches[0].getAttribute('data-renderer') !== capsules[id].renderer) return `${id}: wrong renderer`
+        const declaredInvisible = [element]
+        for (let parent = element.parentElement; parent; parent = parent.parentElement) declaredInvisible.push(parent)
+        if (setting(capsules[id], 'appearance.frameless') === true &&
+            !declaredInvisible.some(parent => zeroOpacity.includes(parent.dataset.capsuleId))) {
+          if (!paintedContent(element)) return `${id}: not visible (frameless content)`
+          continue
+        }
         scrollTo({ left: scrollX, top: scrollY + rect.top + rect.height / 2 - innerHeight / 2, behavior: 'instant' })
         const visibleRect = element.getBoundingClientRect()
         const hit = document.elementFromPoint(visibleRect.left + visibleRect.width / 2, visibleRect.top + visibleRect.height / 2)

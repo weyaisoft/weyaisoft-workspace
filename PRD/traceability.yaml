@@ -10856,11 +10856,12 @@ files:
 - path: app/README.md
   role: support
   mode: inline
-  reason: Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image
+  reason: 'Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image
     rebuild, and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level
     runtime load errors from capsule-local machine startup errors. Ticket 1652 documents declared zero
     opacity, composition with outer Design states and animations, and unchanged input and accessibility
-    policy. Round 3 documents owner opacity for opened menus and linked submenus.
+    policy. Round 3 documents owner opacity for opened menus and linked submenus. Ticket 1657: document
+    frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11052,7 +11053,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 4bd2c8fa924b345b677214f8f9cb571dffca315d28a63322fde1574112d8e896
+  reviewed_sha256: 059c3a99ebd0d037cf4f4eac34a6233c0294a7cd7ae6c1d2eff9b006b4c71bfa
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -13974,8 +13975,10 @@ files:
 - path: app/screen-check.mjs
   role: test
   mode: inline
-  reason: Headless screen and responsiveness acceptance check. Ticket 1652 permits declared zero opacity
-    in drawing and keyboard checks while retaining CSS transparency and geometry fault detection.
+  reason: 'Headless screen and responsiveness acceptance check. Ticket 1652 permits declared zero opacity
+    in drawing and keyboard checks while retaining CSS transparency and geometry fault detection. Ticket
+    1657: verify actual painted content of frameless capsules away from their centres; retain geometry,
+    clipping, transparency and declared-zero checks.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14129,7 +14132,15 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1158 - the keyboard pass names a capsule's fold control, a focus stop of its own.
-  reviewed_sha256: b3ab6ef726ad6f38fdfbef8a53a33ea8fd198dfdf8af35732c8809e7f1e980e7
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: verify actual painted content of frameless capsules away from their centres;
+      retain geometry, clipping, transparency and declared-zero checks.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657: verify actual painted content of frameless capsules away from their centres;
+      retain geometry, clipping, transparency and declared-zero checks.'
+  reviewed_sha256: 93eb9fe93f883bcf50e298478d702c520e7643adbfe38e2acad9e0f4f2bd8319
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -15237,12 +15248,13 @@ files:
 - path: app/src/App.tsx
   role: implementation
   mode: inline
-  reason: Tickets 581, 641 and 643 - Attach the focus and key controller beside the box map, make drawn
+  reason: 'Tickets 581, 641 and 643 - Attach the focus and key controller beside the box map, make drawn
     capsules focusable, keep CAS as the default image, and draw hosts through the frame arrangement. Ticket
     1640 renders a runtime load error once on the app root without changing capsule forms. Ticket 1652
     applies resolved capsule opacity while preserving frame and theme styles. Round 2 composes it with
     outer Design state rules through stylesheets, retaining opacity on error boundaries too. Round 3 shares
-    its resolved opacity reader with opened menu views.
+    its resolved opacity reader with opened menu views. Ticket 1657: resolved frameless surfaces and independent
+    on_top/layer priorities; layer 1 preserves existing order without trapping descendants.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15420,7 +15432,15 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
-  reviewed_sha256: 25dab5538e7d0439c06ca4e259ce30ea7f77229c7f4d682b8f02849283d84d32
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: resolved frameless surfaces and independent on_top/layer priorities; layer
+      1 preserves existing order without trapping descendants.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657: resolved frameless surfaces and independent on_top/layer priorities; layer
+      1 preserves existing order without trapping descendants.'
+  reviewed_sha256: 9cc7ec9348d322bdd66f6d00c95e680e5257a5a05349094ef472632319cbcaf5
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -18190,8 +18210,9 @@ files:
 - path: app/src/keys.ts
   role: implementation
   mode: inline
-  reason: Ticket 581 round 7 - Restore unset or stale hover scope from pointer movement after window refocus,
-    using the same scope transitions as pointerover.
+  reason: 'Ticket 581 round 7 - Restore unset or stale hover scope from pointer movement after window
+    refocus, using the same scope transitions as pointerover. Ticket 1657: commit native keymap action
+    effects before the next keyboard command, including title-less Fold and Help.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18345,7 +18366,15 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - fitsSchema exposes the keymap reader's schema check to store.ts.
-  reviewed_sha256: 5b7ff7766a56456de43f196c417fd8189e1afb9e3686b610eb8c0730d50fa457
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: commit native keymap action effects before the next keyboard command, including
+      title-less Fold and Help.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657: commit native keymap action effects before the next keyboard command, including
+      title-less Fold and Help.'
+  reviewed_sha256: 5cfebfdb0652161e5f906de89ffde848e9590f57bb14f470153cb906d69fcac8
 - path: app/src/main.tsx
   role: implementation
   mode: inline
@@ -18682,11 +18711,12 @@ files:
 - path: app/src/menu.tsx
   role: implementation
   mode: inline
-  reason: Ticket 1517 - opens a capsule's menu capsule by right-click or the keymap's open_menu action,
+  reason: 'Ticket 1517 - opens a capsule''s menu capsule by right-click or the keymap''s open_menu action,
     draws its items as an ARIA menu with submenus, runs Fold and Help and shows the other items disabled.
     Round 2 makes empty-of-items menu containers focusable for keyboard exit. Ticket 1652 round 3 applies
-    each open menu owner's resolved opacity through the shared appearance helpers, including its error
-    view.
+    each open menu owner''s resolved opacity through the shared appearance helpers, including its error
+    view. Ticket 1657: opened menus and linked submenus use their own resolved frameless setting without
+    altering keyboard navigation.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18804,7 +18834,15 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
       Help work and every other item is disabled with a reason.
-  reviewed_sha256: 1c9619ae6e8f1e90137e32bb80f180ad69937974c5ffc3868c9d47ae44271962
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: opened menus and linked submenus use their own resolved frameless setting
+      without altering keyboard navigation.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657: opened menus and linked submenus use their own resolved frameless setting
+      without altering keyboard navigation.'
+  reviewed_sha256: 4d470a7c46f6ae7400be7deb54f7a938c5b7904a15b39ca2a2951a35aae792a0
 - path: app/src/opacity.test.tsx
   role: test
   mode: inline
@@ -19177,7 +19215,8 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image text
-    and compiled host contents.
+    and compiled host contents. Ticket 1657 hides headings through resolved appearance.show_title while
+    retaining the Fold marker for keyboard and menu actions.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -20353,8 +20392,10 @@ files:
 - path: app/src/style.css
   role: implementation
   mode: inline
-  reason: Ticket 581 - Mark the focused capsule with a visible outline. Ticket 1652 round 2 keeps pulse
-    animation opacity scaled by the capsule factor and resets that factor on inner Design parts.
+  reason: 'Ticket 581 - Mark the focused capsule with a visible outline. Ticket 1652 round 2 keeps pulse
+    animation opacity scaled by the capsule factor and resets that factor on inner Design parts. Ticket
+    1657: frameless removes only the outer decorations, retaining focus outlines, and float wrappers leave
+    stacking to individual capsules.'
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -20490,7 +20531,15 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 850 - the browser verifies reduced motion and normal motion.
-  reviewed_sha256: 3fbae2785857e2ad37f29217be5b8fc2136e76c4b495278342123fd7def7f13a
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: frameless removes only the outer decorations, retaining focus outlines,
+      and float wrappers leave stacking to individual capsules.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657: frameless removes only the outer decorations, retaining focus outlines,
+      and float wrappers leave stacking to individual capsules.'
+  reviewed_sha256: 3c9bbdd52b2d2b01661369d0461bfc46b904ff0b212e311a0d68b25d0bd404c6
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
@@ -20642,10 +20691,12 @@ files:
 - path: app/src/theme.ts
   role: implementation
   mode: inline
-  reason: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root, and
+  reason: 'Ticket 707 - read the image theme, apply its tokens as custom properties on the app root, and
     resolve Design values to the parts they name. Ticket 1652 round 2 emits capsule opacity rules and
-    multiplies the outer Design part's opacity in every state without changing inner-part values. Round
+    multiplies the outer Design part''s opacity in every state without changing inner-part values. Round
     3 shares the resolved reader and supports menu outer parts as an alternative to placed capsule tags.
+    Ticket 1657: share resolved frameless outer styles between placed capsules and opened menus, preserving
+    all Design validation and opacity composition.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -20783,7 +20834,15 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
       and resolve Design values to the parts they name.
-  reviewed_sha256: 7a0b344e7dd6009918f620bff31c5ea49ee8c235aec92df2c5b136547f14702a
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: share resolved frameless outer styles between placed capsules and opened
+      menus, preserving all Design validation and opacity composition.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657: share resolved frameless outer styles between placed capsules and opened
+      menus, preserving all Design validation and opacity composition.'
+  reviewed_sha256: 243dc9aed034a4ad6d34d421b7930b829840c136ee9b593e78b76e6c1fab89e9
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline
@@ -105023,3 +105082,313 @@ files:
     review_note: Ticket 1599 spec - two instances of one machine toggle independently; repeats and unstarted
       instances refuse.
   reviewed_sha256: 613082d3dcc339b64aa6a6e4e6cb7c484100c1f0efc0b8cc4415176ea9214931
+- path: app/src/frameless-edges.test.tsx
+  role: test
+  mode: inline
+  reason: 'Ticket 1657 regressions: native Fold/Help commands commit before the next command and opened
+    frameless menus preserve linked menus'' own surfaces.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  reviewed_sha256: 590a290664458e360f9d958765cea9f8b2f2f6e82cefa06f83f0ebfd1432a8ec
+- path: app/frameless-edges-screen.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1657: a transparent child supplies no painted content for a frameless parent; a declared
+    zero on the parent remains permitted by ticket 1652.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  reviewed_sha256: 9a916cf2dc520d2f188ee2d6262b6d4e0cea1e3d9febb36df3654d478b7e4e1d
