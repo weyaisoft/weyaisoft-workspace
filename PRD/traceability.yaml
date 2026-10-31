@@ -10856,12 +10856,14 @@ files:
 - path: app/README.md
   role: support
   mode: inline
-  reason: Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image
+  reason: 'Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image
     rebuild, and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level
     runtime load errors from capsule-local machine startup errors. Ticket 1652 documents declared zero
     opacity, composition with outer Design states and animations, and unchanged input and accessibility
-    policy. Round 3 documents owner opacity for opened menus and linked submenus. Ticket 1683 documents
-    device fold persistence and session fallback; reviewed together after merging main.
+    policy. Round 3 documents owner opacity for opened menus and linked submenus. Ticket 1657: document
+    frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities. Round
+    2 documents cross-context stacking, ancestor opacity composition and visible SVG paint. Ticket 1683
+    documents device fold persistence and session fallback; reviewed together after merging main.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11053,7 +11055,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 7a490f5cc583800438539eaa064cb2529922376b317d723f1d91d60988b8f63e
+  reviewed_sha256: d2151e0e3c461c9434c53f667cc5d01fdea547b28b0a32f90746629f751e8a1c
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -12499,6 +12501,316 @@ files:
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
   reviewed_sha256: e8f26053d29a957a3d65e3569344c700a02342069323a677d43954911a367089
+- path: app/frameless-browser.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and tie
+    order, stored settings, and keyboard Fold and Help at both widths.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  reviewed_sha256: 372970f458de73686869daac67ceb4598ca2faf4e5465d3650e6617574e6f7c3
+- path: app/frameless-screen.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent box
+    and hidden, clipped or undeclared transparent content are refused.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  reviewed_sha256: 886b6016a0d348c405f1a71a1dd8ba61138c245c287061daf6f6a489508db132
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -13787,8 +14099,12 @@ files:
 - path: app/screen-check.mjs
   role: test
   mode: inline
-  reason: Headless screen and responsiveness acceptance check. Ticket 1652 permits declared zero opacity
-    in drawing and keyboard checks while retaining CSS transparency and geometry fault detection.
+  reason: 'Headless screen and responsiveness acceptance check. Ticket 1652 permits declared zero opacity
+    in drawing and keyboard checks while retaining CSS transparency and geometry fault detection. Ticket
+    1657: verify actual painted content of frameless capsules away from their centres; retain geometry,
+    clipping, transparency and declared-zero checks. Round 2 requires painted SVG geometry, waits for
+    scroll snapshots and permits exposed portions of deliberately overlapped capsules while retaining
+    overlay and transparency faults.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -13942,7 +14258,15 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1158 - the keyboard pass names a capsule's fold control, a focus stop of its own.
-  reviewed_sha256: b3ab6ef726ad6f38fdfbef8a53a33ea8fd198dfdf8af35732c8809e7f1e980e7
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: verify actual painted content of frameless capsules away from their centres;
+      retain geometry, clipping, transparency and declared-zero checks.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657: verify actual painted content of frameless capsules away from their centres;
+      retain geometry, clipping, transparency and declared-zero checks.'
+  reviewed_sha256: 98f58b9ef069317037fd07e04e78d07fd4c1a2e4a79da1d6d7dcbf247f2d090e
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -15050,12 +15374,14 @@ files:
 - path: app/src/App.tsx
   role: implementation
   mode: inline
-  reason: Tickets 581, 641 and 643 - Attach the focus and key controller beside the box map, make drawn
+  reason: 'Tickets 581, 641 and 643 - Attach the focus and key controller beside the box map, make drawn
     capsules focusable, keep CAS as the default image, and draw hosts through the frame arrangement. Ticket
     1640 renders a runtime load error once on the app root without changing capsule forms. Ticket 1652
     applies resolved capsule opacity while preserving frame and theme styles. Round 2 composes it with
     outer Design state rules through stylesheets, retaining opacity on error boundaries too. Round 3 shares
-    its resolved opacity reader with opened menu views.
+    its resolved opacity reader with opened menu views. Ticket 1657: resolved frameless surfaces and independent
+    on_top/layer priorities; layer 1 preserves existing order without trapping descendants. Round 2 preserves
+    DOM ancestry and geometry while letting independent overlap priorities escape ancestor painting groups.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15233,7 +15559,15 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
-  reviewed_sha256: 25dab5538e7d0439c06ca4e259ce30ea7f77229c7f4d682b8f02849283d84d32
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: resolved frameless surfaces and independent on_top/layer priorities; layer
+      1 preserves existing order without trapping descendants.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657: resolved frameless surfaces and independent on_top/layer priorities; layer
+      1 preserves existing order without trapping descendants.'
+  reviewed_sha256: ff00c613bff3e50576848d211d0e7a709f979d020064c2aa9a981b7d69b8e914
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -17108,7 +17442,9 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 643 - Draw bars on their edges as their show, opens, closed, push, thickness and phone
-    settings say, docks with one child in full, and page tabs that switch the shown page.
+    settings say, docks with one child in full, and page tabs that switch the shown page. Ticket 1657
+    round 2 keeps bar close and focus-return handlers addressing the capsule through its optional stacking
+    surface.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17272,7 +17608,166 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 6b746bd2371b387585f0abbea94c98025e7d17f62047cdc9f2a171eea0d03984
+  reviewed_sha256: 17afb2bee03a1a4bc43a02842371a30357f1abb5e87222cad2fdcf4c2c71c127
+- path: app/src/frameless.test.tsx
+  role: test
+  mode: inline
+  reason: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal priorities,
+    closed page policies, preserved actions and README instructions.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  reviewed_sha256: dcbd0da701c8957b6b58feaf592d84df894f1b23e1de6cae8771d95f6c9a3f54
 - path: app/src/help.css
   role: implementation
   mode: inline
@@ -17967,8 +18462,9 @@ files:
 - path: app/src/keys.ts
   role: implementation
   mode: inline
-  reason: Ticket 581 round 7 - Restore unset or stale hover scope from pointer movement after window refocus,
-    using the same scope transitions as pointerover.
+  reason: 'Ticket 581 round 7 - Restore unset or stale hover scope from pointer movement after window
+    refocus, using the same scope transitions as pointerover. Ticket 1657: commit native keymap action
+    effects before the next keyboard command, including title-less Fold and Help.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18122,7 +18618,15 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - fitsSchema exposes the keymap reader's schema check to store.ts.
-  reviewed_sha256: 5b7ff7766a56456de43f196c417fd8189e1afb9e3686b610eb8c0730d50fa457
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: commit native keymap action effects before the next keyboard command, including
+      title-less Fold and Help.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657: commit native keymap action effects before the next keyboard command, including
+      title-less Fold and Help.'
+  reviewed_sha256: 5cfebfdb0652161e5f906de89ffde848e9590f57bb14f470153cb906d69fcac8
 - path: app/src/main.tsx
   role: implementation
   mode: inline
@@ -18208,7 +18712,8 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 1517 - the right-click menu's styles from the theme tokens, fixed over the frame, with
-    its Design parts left to design.parts.
+    its Design parts left to design.parts. Ticket 1657 round 2 resets native popover decoration on the
+    menu layer; only the compiled menu surfaces paint.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18326,7 +18831,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
       Help work and every other item is disabled with a reason.
-  reviewed_sha256: 43d922add98ed67d9656edde35c58fa2cd1d5c9318f5f13a5a06baa454ca6aa2
+  reviewed_sha256: da631f3d6ec6e7a6d350667907d3612bad8f0b49774bee122381a36501d2ada9
 - path: app/src/menu.test.tsx
   role: test
   mode: inline
@@ -18459,11 +18964,13 @@ files:
 - path: app/src/menu.tsx
   role: implementation
   mode: inline
-  reason: Ticket 1517 - opens a capsule's menu capsule by right-click or the keymap's open_menu action,
+  reason: 'Ticket 1517 - opens a capsule''s menu capsule by right-click or the keymap''s open_menu action,
     draws its items as an ARIA menu with submenus, runs Fold and Help and shows the other items disabled.
     Round 2 makes empty-of-items menu containers focusable for keyboard exit. Ticket 1652 round 3 applies
-    each open menu owner's resolved opacity through the shared appearance helpers, including its error
-    view.
+    each open menu owner''s resolved opacity through the shared appearance helpers, including its error
+    view. Ticket 1657: opened menus and linked submenus use their own resolved frameless setting without
+    altering keyboard navigation. Round 2 places opened menus above independently elevated capsule surfaces
+    while retaining their keyboard and focus behaviour.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18581,7 +19088,15 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
       Help work and every other item is disabled with a reason.
-  reviewed_sha256: 1c9619ae6e8f1e90137e32bb80f180ad69937974c5ffc3868c9d47ae44271962
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: opened menus and linked submenus use their own resolved frameless setting
+      without altering keyboard navigation.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657: opened menus and linked submenus use their own resolved frameless setting
+      without altering keyboard navigation.'
+  reviewed_sha256: a9b39f296649da8b155cba20f554986bc41f3f4acb2ed0b1af19ce8720c11f0b
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -20296,7 +20811,8 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image text
-    and compiled host contents.
+    and compiled host contents. Ticket 1657 hides headings through resolved appearance.show_title while
+    retaining the Fold marker for keyboard and menu actions.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -20444,7 +20960,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1158 - a foldable capsule's heading carries its fold control, and a folded capsule
       draws only its heading.
-  reviewed_sha256: 4f85490ce6c39610d3cc31d1b32093475321612887af77ad33686f935fdb35f1
+  reviewed_sha256: aa386e4d42c0188c4759fa2465ae542a7ecc4e889f289de8eddbf2c07636c217
 - path: app/src/runtime.ts
   role: implementation
   mode: inline
@@ -20816,6 +21332,154 @@ files:
     review_note: Ticket 1051 round 2 - match the emitter's package types and default traversal while retaining
       legacy compatibility.
   reviewed_sha256: 4e302bf64f710ce4d9913a9f9a0bd178633cc5b9736516bea42d73258dee91c9
+- path: app/src/stacking.tsx
+  role: implementation
+  mode: inline
+  reason: 'Ticket 1657: preserve individual overlap priorities across ancestor painting groups, with layout
+    anchors, inherited opacity, native event ancestry and focus return. Round 3 uses the same priority
+    and DOM-order comparator for conflict detection, peer elevation and painting.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
+      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+  reviewed_sha256: 076e09b626469a7affcd63089d3b7d1c4777b9bbd241483e2c766d6d24f18d96
 - path: app/src/store.test.ts
   role: test
   mode: inline
@@ -21472,8 +22136,11 @@ files:
 - path: app/src/style.css
   role: implementation
   mode: inline
-  reason: Ticket 581 - Mark the focused capsule with a visible outline. Ticket 1652 round 2 keeps pulse
-    animation opacity scaled by the capsule factor and resets that factor on inner Design parts.
+  reason: 'Ticket 581 - Mark the focused capsule with a visible outline. Ticket 1652 round 2 keeps pulse
+    animation opacity scaled by the capsule factor and resets that factor on inner Design parts. Ticket
+    1657: frameless removes only the outer decorations, retaining focus outlines, and float wrappers leave
+    stacking to individual capsules. Round 2 uses boxless wrappers until elevation is needed and retains
+    phone sizing through those wrappers.'
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -21609,7 +22276,15 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 850 - the browser verifies reduced motion and normal motion.
-  reviewed_sha256: 3fbae2785857e2ad37f29217be5b8fc2136e76c4b495278342123fd7def7f13a
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: frameless removes only the outer decorations, retaining focus outlines,
+      and float wrappers leave stacking to individual capsules.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657: frameless removes only the outer decorations, retaining focus outlines,
+      and float wrappers leave stacking to individual capsules.'
+  reviewed_sha256: 67547f835cd4ec1ee8bc502f4e8dfc7b24cdf26e090a9aa6e02bc41d1b9237dd
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
@@ -21761,10 +22436,12 @@ files:
 - path: app/src/theme.ts
   role: implementation
   mode: inline
-  reason: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root, and
+  reason: 'Ticket 707 - read the image theme, apply its tokens as custom properties on the app root, and
     resolve Design values to the parts they name. Ticket 1652 round 2 emits capsule opacity rules and
-    multiplies the outer Design part's opacity in every state without changing inner-part values. Round
+    multiplies the outer Design part''s opacity in every state without changing inner-part values. Round
     3 shares the resolved reader and supports menu outer parts as an alternative to placed capsule tags.
+    Ticket 1657: share resolved frameless outer styles between placed capsules and opened menus, preserving
+    all Design validation and opacity composition.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -21902,7 +22579,213 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
       and resolve Design values to the parts they name.
-  reviewed_sha256: 7a0b344e7dd6009918f620bff31c5ea49ee8c235aec92df2c5b136547f14702a
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: share resolved frameless outer styles between placed capsules and opened
+      menus, preserving all Design validation and opacity composition.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657: share resolved frameless outer styles between placed capsules and opened
+      menus, preserving all Design validation and opacity composition.'
+  reviewed_sha256: 243dc9aed034a4ad6d34d421b7930b829840c136ee9b593e78b76e6c1fab89e9
+- path: app/stacking-browser.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1657 regressions: ancestor setting and Design opacity, animation, nested and zero opacity,
+    pixel composition, menu focus, equal-priority peers, resize and removal at desktop and phone widths.
+    Round 3 covers both DOM orders of equal on_top and layer priorities through ancestor opacity.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
+      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
+      and phone widths.'
+  reviewed_sha256: 391aea842412590120811f7ec4a96fff00f9b7b7baefa8283e1c2238d258bf5d
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline
@@ -106770,3 +107653,314 @@ files:
     review_note: Ticket 1599 spec - two instances of one machine toggle independently; repeats and unstarted
       instances refuse.
   reviewed_sha256: 613082d3dcc339b64aa6a6e4e6cb7c484100c1f0efc0b8cc4415176ea9214931
+- path: app/src/frameless-edges.test.tsx
+  role: test
+  mode: inline
+  reason: 'Ticket 1657 regressions: native Fold/Help commands commit before the next command and opened
+    frameless menus preserve linked menus'' own surfaces.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
+      and frames are hidden.'
+  reviewed_sha256: 590a290664458e360f9d958765cea9f8b2f2f6e82cefa06f83f0ebfd1432a8ec
+- path: app/frameless-edges-screen.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1657: a transparent child supplies no painted content for a frameless parent; a declared
+    zero on the parent remains permitted by ticket 1652. Round 2 adds transparent and visible SVG fill/stroke
+    controls at both widths and declared-zero elevation with a CSS-only transparency refusal.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
+      zero opacity, preserving the parent''s own declared-zero exception.'
+  reviewed_sha256: 87f086db60b1032987971b79ef9f2c383d789822766cceecb6f9ab5761db3e21

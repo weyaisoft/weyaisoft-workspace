@@ -1,3 +1,4 @@
+// trace: REQ-0030 IMP-0017
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0033 REQ-0036 ARC-0012 IMP-0012 IMP-0019
 import type { CSSProperties } from 'react'
 import { object, setting, type Capsule } from './image'
@@ -109,6 +110,8 @@ const states: Record<string, [string, 'part' | 'capsule']> = { base: ['', 'part'
 const quote = (text: string) => `"${text.replace(/["\\]/g, '\\$&')}"`
 
 export const capsuleOpacity = (capsule: Capsule) => Number(setting(capsule, 'appearance.opacity') ?? 100) / 100
+export const framelessStyle = (capsule: Capsule): CSSProperties => setting(capsule, 'appearance.frameless') === true
+  ? { background: 'none', border: '0px solid transparent', boxShadow: 'none', backdropFilter: 'none' } : {}
 // Menu views use their outer part instead of a placement tag, so they leave the placed capsule map and key routing alone.
 const surface = (id: string, part?: string) => part === undefined ? `[data-capsule-id=${quote(id)}]` :
   `[data-part-of=${quote(id)}][data-part=${quote(part)}]`

@@ -213,7 +213,7 @@ export function BarSlot({ image, id, form, label, children, showError }: { image
   useEffect(() => {
     const element = slot.current
     if (!element || show === undefined || show === 'always') return
-    const section = () => [...element.children].find(child => child.getAttribute('data-capsule-id') === id)
+    const section = () => [...element.querySelectorAll('[data-capsule-id]')].find(child => child.getAttribute('data-capsule-id') === id)
     const shut = (holdsFocus = !!section()?.contains(document.activeElement)) => {
       if (section()?.getAttribute('data-state') !== 'open') return false
       if (holdsFocus) refocus.current = 'opener'
@@ -257,7 +257,7 @@ export function BarSlot({ image, id, form, label, children, showError }: { image
     if (!want || !element || (want === 'bar' ? form !== 'full' : form === 'full')) return
     refocus.current = undefined
     const target = form === 'hidden' ? element.querySelector('[data-zone-for]')
-      : [...element.children].find(child => child.getAttribute('data-capsule-id') === id)
+      : [...element.querySelectorAll('[data-capsule-id]')].find(child => child.getAttribute('data-capsule-id') === id)
     if (!(target instanceof HTMLElement) || document.activeElement === target) return
     if (want === 'opener') frame.quiet.current = id
     target.focus()

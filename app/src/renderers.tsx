@@ -50,7 +50,10 @@ function Surface({ view, head, title, children }: { view: RendererView; head?: s
   const folded = folds && view.folded === true
   let name: string | undefined
   if (folds) try { name = view.word('part.fold_toggle') } catch { name = undefined }
-  return <><header className="capsule-heading" {...(head && view.part(head))} {...(folds && { 'data-folds': '' })}>
+  // Keep the heading in the DOM so the menu can still discover its fold action when the title is hidden.
+  const hideTitle = view.readSetting('appearance.show_title') === false
+  return <><header className="capsule-heading" hidden={hideTitle} style={hideTitle ? { display: 'none' } : undefined}
+    {...(head && view.part(head))} {...(folds && { 'data-folds': '' })}>
     {title ? <span {...view.part(title)}>{view.title}</span> : view.title}
     {name !== undefined && <FoldToggle name={name} folded={folded} toggle={view.fold!} part={view.part('fold_toggle')} />}
   </header>{drawsBody(view.form) && !folded && children}</>

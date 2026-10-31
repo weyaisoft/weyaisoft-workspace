@@ -49,6 +49,21 @@ on a capsule or its ancestors while still refusing undeclared CSS transparency, 
 Opened menus use their menu capsule's opacity too: inline submenus share that owner, while linked menus use their own
 capsule's resolved opacity and Design. Menu geometry, pointer input, keyboard navigation and focus return are unchanged.
 
+`appearance.frameless` removes the capsule's own background, border and shadow, including its outer Design styles;
+its contents and child capsules keep their normal appearance. `appearance.show_title: false` hides its heading.
+Both settings use the same resolved shared and personal layers as opacity. A title-less capsule keeps its accessible
+name and keyboard focus. Focus it and use the keymap's Fold action or open its menu with Shift+F10 (or the context-menu
+key) and choose Fold. F1 and the menu's Help action still open Help. The hidden heading's fold button is not a Tab stop.
+
+Where existing placement overlaps capsules, such as a floating bar over a page, `layout.on_top` puts a capsule above
+ordinary capsules; within either group, a higher `layout.layer` (1–99) draws above a lower one. Equal priorities retain
+the frame's existing order. These settings do not move capsules or add free floating placement. A frameless capsule
+keeps its box-map entry; the screen check requires visibly drawn content unless zero opacity was explicitly declared.
+Overlapping priorities also work through an ancestor's opacity or Design painting group. The engine uses a top-layer
+surface with a layout anchor where needed, carrying ancestor opacity once while keeping the capsule's own opacity,
+DOM ancestry and keyboard routing. Menus and Help remain above these surfaces. SVG icons count as visible content
+only when their geometry has visible fill or stroke paint.
+
 ### Start against a local store
 
 `/?store=<url>&db=<database>&profile=<local profile id>` loads the image from the capsule store's `app_image`
