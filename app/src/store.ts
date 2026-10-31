@@ -61,6 +61,42 @@ async function call(address: StoreAddress, name: string, args: unknown[], fetche
 }
 const some = (value: string) => ({ some: value }), none = { none: [] }
 
+// HTTP calls return positional SATS-JSON, not the SDK's named records. Field order is defined by
+// AppImage, SettingValue and PersonState in fork/capsule-store/src/lib.rs.
+function optional<T>(value: unknown, decode: (value: unknown) => T, message: string): T | undefined {
+  if (Array.isArray(value) && value.length === 2) {
+    if (value[0] === 0) return decode(value[1])
+    if (value[0] === 1 && Array.isArray(value[1]) && value[1].length === 0) return undefined
+  }
+  throw Error(message)
+}
+const unsigned = (value: unknown, min = 0): value is number => Number.isSafeInteger(value) && (value as number) >= min
+function appImageRow(value: unknown): { revision: number; image: string } {
+  if (!Array.isArray(value) || value.length !== 3 || value[0] !== 0 || typeof value[2] !== 'string')
+    throw Error('The store\'s app_image row has no image.')
+  if (!unsigned(value[1])) throw Error('The store\'s app_image row has no world revision.')
+  return { revision: value[1], image: value[2] }
+}
+function settingValueRow(value: unknown, profile: string): StoredValue {
+  const message = 'A stored setting value row is malformed.'
+  if (!Array.isArray(value) || value.length !== 9 || typeof value[0] !== 'string' || !unsigned(value[1]) ||
+      !value.slice(2, 5).every(v => typeof v === 'string') || !unsigned(value[7], 1) || typeof value[8] !== 'string')
+    throw Error(message)
+  const string = (v: unknown) => { if (typeof v !== 'string') throw Error(message); return v }
+  optional(value[5], string, message)
+  optional(value[6], string, message)
+  return storedValue(value[8], profile)
+}
+function personStateRow(value: unknown, profile: string): StoredState {
+  if (!Array.isArray(value) || value.length !== 6 || !value.slice(0, 4).every(v => typeof v === 'string') ||
+      !unsigned(value[4], 1) || typeof value[5] !== 'string') throw Error('A stored person-state row is malformed.')
+  const [, owner, capsule, field, revision, body] = value
+  if (owner !== profile) throw Error(`The stored state of ${capsule}.${field} belongs to another profile; the store must not send it.`)
+  let parsed: unknown
+  try { parsed = JSON.parse(body) } catch { throw Error(`The stored state of ${capsule}.${field} is not JSON.`) }
+  return { capsule, field, revision, value: parsed }
+}
+
 // A stored value document, checked against setting-value.schema.json and the fields its scope needs, as validate.mjs
 // checks a stored value: a personal value names its person, a locale value its locale, and only an override has
 // enabled. The store sends no other person's personal values (REQ-0022), so one that arrives is refused.
@@ -83,23 +119,16 @@ function storedValue(body: unknown, profile: string): StoredValue {
 // image is returned.
 export async function loadStore(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)):
   Promise<{ image: AppImage; revision: number; values: StoredValue[] }> {
-  const reply = await call(address, 'app_image', [], fetcher)
-  if (!object(reply) || Object.keys(reply).length !== 1 || !(Object.hasOwn(reply, 'some') || Object.hasOwn(reply, 'none')))
-    throw Error('The store\'s app_image reply is not an optional image.')
-  if (!Object.hasOwn(reply, 'some')) throw Error('The store has no app image yet.')
-  const row = reply.some
-  if (!object(row) || typeof row.image !== 'string') throw Error('The store\'s app_image row has no image.')
-  if (!Number.isSafeInteger(row.revision) || (row.revision as number) < 0) throw Error('The store\'s app_image row has no world revision.')
+  const row = optional(await call(address, 'app_image', [], fetcher), appImageRow,
+    'The store\'s app_image reply is not an optional image.')
+  if (!row) throw Error('The store has no app image yet.')
   let parsed: unknown
   try { parsed = JSON.parse(row.image) } catch { throw Error('The store\'s app image is not JSON.') }
   const image = await readImage(parsed)
   const rows = await call(address, 'setting_values', [none, some(address.profile)], fetcher)
   if (!Array.isArray(rows)) throw Error('The store\'s setting_values reply is not a list.')
-  const values = rows.map(entry => {
-    if (!object(entry) || typeof entry.body !== 'string') throw Error('A stored setting value row has no body.')
-    return storedValue(entry.body, address.profile)
-  })
-  return { image, revision: row.revision as number, values }
+  const values = rows.map(entry => settingValueRow(entry, address.profile))
+  return { image, revision: row.revision, values }
 }
 
 // A person-state row the store keeps for the profile (ticket 1643): one per capsule and state field.
@@ -109,14 +138,7 @@ export interface StoredState { capsule: string; field: string; value: unknown; r
 export async function loadPersonState(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<StoredState[]> {
   const rows = await call(address, 'person_state', [some(address.profile), none], fetcher)
   if (!Array.isArray(rows)) throw Error('The store\'s person_state reply is not a list.')
-  return rows.map(entry => {
-    if (!object(entry) || typeof entry.capsule !== 'string' || typeof entry.field !== 'string' || typeof entry.value !== 'string' ||
-        !Number.isSafeInteger(entry.revision) || (entry.revision as number) < 1) throw Error('A stored person-state row is malformed.')
-    if (entry.profile !== address.profile) throw Error(`The stored state of ${entry.capsule}.${entry.field} belongs to another profile; the store must not send it.`)
-    let value: unknown
-    try { value = JSON.parse(entry.value) } catch { throw Error(`The stored state of ${entry.capsule}.${entry.field} is not JSON.`) }
-    return { capsule: entry.capsule, field: entry.field, value, revision: entry.revision as number }
-  })
+  return rows.map(entry => personStateRow(entry, address.profile))
 }
 
 // Saves one person-state value for the profile: one change set (capsuleer/change-set@1) with a single state entry,

@@ -189,3 +189,35 @@ test('positional reads provide the world and row revisions used by a fold save a
   expect(await loadPersonState(address, store.fetch)).toEqual([{ ...state, value: true, revision: 3 }])
   expect((await loadStore(address, store.fetch)).revision).toBe(8)
 })
+
+test.each(['0', 1, null])('AppImage decoder refuses a non-singleton key %s', async singleton => {
+  await expect(loadStore(address, replies({ app_image: [0, [singleton, 0, imageText]] }))).rejects.toThrow(/app_image row/i)
+})
+
+test.each<[string, number, unknown]>([
+  ['id', 0, null], ['document', 1, -1], ['fractional document', 1, 1.5],
+  ['unsafe document', 1, Number.MAX_SAFE_INTEGER + 1], ['capsule', 2, 7], ['setting', 3, null], ['scope', 4, []],
+  ['zero revision', 7, 0], ['fractional revision', 7, 1.5], ['unsafe revision', 7, Number.MAX_SAFE_INTEGER + 1],
+  ['Some person with nontext', 5, [0, 7]], ['Some locale with null', 6, [0, null]],
+  ['unknown person tag', 5, [2, []]], ['extra locale Option field', 6, [1, [], 0]],
+])('SettingValue decoder refuses malformed %s metadata', async (_, index, value) => {
+  const row: unknown[] = [...systemRow]
+  row[index] = value
+  await expect(loadStore(address, replies({ setting_values: [row] }))).rejects.toThrow(/stored setting value row/i)
+})
+
+test.each([0, 1, 2, 3])('PersonState decoder refuses a nontext field at position %i', async index => {
+  const row: unknown[] = [...stateRow]
+  row[index] = null
+  await expect(loadPersonState(address, replies({ person_state: [row] }))).rejects.toThrow(/person-state row.*malformed/i)
+})
+
+test('fake HTTP optional filters also accept the host\'s positional argument encoding', async () => {
+  const value = stored('cas.navigation', 'layout.thickness', 'personal', 260, { person: 'ann' })
+  const store = fakeStore({ values: [value], state: [
+    { capsule: 'cas.navigation', field: 'folded', profile: 'ann', revision: 2, value: true }] })
+  expect(await wire(store, 'setting_values', [[1, []], [0, 'ann']])).toEqual([
+    [expect.any(String), expect.any(Number), value.capsule, value.setting, value.scope,
+      [0, 'ann'], [1, []], value.revision, JSON.stringify(value)]])
+  expect(await wire(store, 'person_state', [[0, 'ann'], [1, []]])).toEqual([stateRow])
+})

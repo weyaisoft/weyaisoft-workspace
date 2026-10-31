@@ -10863,7 +10863,8 @@ files:
     policy. Round 3 documents owner opacity for opened menus and linked submenus. Ticket 1657: document
     frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities. Round
     2 documents cross-context stacking, ancestor opacity composition and visible SVG paint. Ticket 1683
-    documents device fold persistence and session fallback; reviewed together after merging main.'
+    documents device fold persistence and session fallback; reviewed together after merging main.
+    Ticket 1786 documents positional SATS-JSON replies and the corrected fake host.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11055,7 +11056,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: d2151e0e3c461c9434c53f667cc5d01fdea547b28b0a32f90746629f751e8a1c
+  reviewed_sha256: 64983aae16c0b0d11664fdc6c30abcdf6470f90d464c8d8a3070ae61b0693a6e
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -16269,7 +16270,8 @@ files:
   role: test
   mode: inline
   reason: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-    on the call route, in the host JSON encoding, filtering values as the store does.
+    on the call route, in the host JSON encoding, filtering values as the store does. Ticket 1786 corrects
+    AppImage, SettingValue and PersonState replies to positional SATS-JSON from the Rust structs.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -16423,7 +16425,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
       and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
-  reviewed_sha256: 57b66f96c3a8ef202cf811138613881a2925092ff27a6c5f649b5af73cb07878
+  reviewed_sha256: dd336c39d652440f3c8496242222999cfe6ef906022090f18252a6b65ac3011a
 - path: app/src/fold-store.test.tsx
   role: test
   mode: inline
@@ -21484,6 +21486,7 @@ files:
   role: test
   mode: inline
   reason: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+    Implementation regressions also check metadata types, singleton keys and positional filter arguments.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -21599,7 +21602,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
-  reviewed_sha256: dddc140620e1f8106a79e7279e6821af405c8243fc34ef1ac2f14d77d2736b88
+  reviewed_sha256: ab84739361e154496a87dbbb76f211b5b8c5951a7ae05b27cee74b1a18a4c8fd
 - path: app/src/store.test.ts
   role: test
   mode: inline
@@ -21803,6 +21806,7 @@ files:
   mode: inline
   reason: Ticket 1596 - the capsule store client - the loopback address rule, the app_image and setting_values
     reads over the Fork call route, and stored values put into a capsule's open layers with type checks.
+    Ticket 1786 decodes positional AppImage, SettingValue and PersonState rows, preserving JSON and profile checks.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -21921,7 +21925,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 1596 - the engine's loader and resolver take the store's image and stored values.
-  reviewed_sha256: 4542be85262cc898bd29572070b579e16fc035cb905e49c6c2ef3230e846c741
+  reviewed_sha256: c77157e71be5559a20e9ed7045fcd6bc991c0fbbf7606a2f2f9a8c271cca1a44
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -22125,7 +22129,7 @@ files:
   mode: inline
   reason: Ticket 1596 round 2 - Regressions for the review findings - the runtime opens the compiled image,
     no redirect is followed, every value type is checked, stored-value errors stay visible and each value
-    document is checked whole.
+    document is checked whole. Ticket 1786 keeps malformed-document probes inside positional SettingValue rows.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -22252,7 +22256,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - regressions for the five review findings.
-  reviewed_sha256: 66b901c9f23e2b3d0fb9d40f7bbc8cdddb58578ab838b902c349ba7ce68e6392
+  reviewed_sha256: c2275682d2fc1cda0a08c09332a2de0a1ace898e9a3c0ff8b83cd0d6430ed831
 - path: app/src/style.css
   role: implementation
   mode: inline
