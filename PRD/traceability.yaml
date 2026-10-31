@@ -20433,13 +20433,121 @@ files:
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Test setup supports the capsule-based application.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1683 - inherited CAS and renderer origins; jsdom storage supports fold persistence
+      tests.
   - id: REQ-0022
     reviewed_revision: 9
     review_note: Test setup permits the app's device-fold persistence tests to run.
   - id: ARC-0012
     reviewed_revision: 3
     review_note: Test setup supplies browser storage to renderer tests.
-  reviewed_sha256: 8a6430ae85e6cf8d8fdeefd69980016eb4790fbd8b85901cc7d39a21898aec0b
+  reviewed_sha256: 0cf0baf4086fc536d4c8a4b279fc523dffd7df2328bed27ea476952f6b3c76c2
 - path: app/vite.config.ts
   role: implementation
   mode: inline
