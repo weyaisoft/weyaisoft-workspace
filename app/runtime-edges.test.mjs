@@ -52,7 +52,8 @@ async function open(image = cas, wasm) {
   await page.goto(`${origin}/?image=/__edge__.json`)
   await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
   const bar = page.locator('[data-capsule-id="cas.bar.bottom"]')
-  const both = async () => [await bar.getAttribute('data-state'), await page.evaluate(id => window.capsuleMachines()[id], BAR)]
+  // Ticket 1548: the bar's own machine instance, read per capsule.
+  const both = async () => [await bar.getAttribute('data-state'), await page.evaluate(id => window.capsuleMachines()[id]?.show, 'cas.bar.bottom')]
   return { page, bar, both, errors }
 }
 
@@ -70,10 +71,12 @@ test('window blur closes the machine, restores focus, and the next press still o
   } finally { await page.close() }
 }, 60000)
 
-for (const [failure, image, wasm] of [
-  ['network failure', () => cas, route => route.abort()],
-  ['missing ABI', () => cas, route => route.fulfill({ contentType: 'application/wasm', body: Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]) })],
-  ['missing machine', () => { const image = structuredClone(cas); delete image.machines[BAR]; return image }],
+// Ticket 1548: the missing machine is the one the bar's behaviour.show_machine resolves to (the catalogue default). A
+// whole-runtime failure leaves no machine running; a missing bar machine is that bar's alone.
+for (const [failure, image, wasm, whole] of [
+  ['network failure', () => cas, route => route.abort(), true],
+  ['missing ABI', () => cas, route => route.fulfill({ contentType: 'application/wasm', body: Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]) }), true],
+  ['missing machine', () => { const image = structuredClone(cas); delete image.machines['machines.bar_show']; return image }, undefined, false],
 ]) test(`${failure} stays inside the bar and cannot open it through view state`, async () => {
   const { page, bar, errors } = await open(image(), wasm)
   try {
@@ -82,7 +85,8 @@ for (const [failure, image, wasm] of [
     expect(await page.locator('[data-capsule-id="cas.header"]').isVisible()).toBe(true)
     await bar.focus(); await page.keyboard.press('Enter'); await bar.click()
     expect(await bar.getAttribute('data-state')).toBe('closed')
-    expect(await page.evaluate(() => window.capsuleMachines())).toEqual({})
+    expect(await page.evaluate(() => window.capsuleMachines()['cas.bar.bottom']?.show)).toBeUndefined()
+    if (whole) expect(await page.evaluate(() => window.capsuleMachines())).toEqual({})
     expect(errors).toEqual([])
   } finally { await page.close() }
 }, 60000)

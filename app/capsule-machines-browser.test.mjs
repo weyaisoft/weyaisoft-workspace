@@ -1,0 +1,151 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0040 TST-0025
+// @vitest-environment node
+// Ticket 1548 acceptance tests in a real browser: CAS's bars and pop-out capsules follow the machine each capsule's
+// settings name, one instance per capsule. window.capsuleMachines() reads { capsule: { show?, pop_out? } }. The bar
+// is checked at 1440 and 375 px, a pop-out capsule at 1440 px. Run by npm test; it builds the app into a temporary
+// folder and needs the same browser as screen-check.mjs. On the base commit every test fails: capsuleMachines() is
+// keyed by machine id ({'casmachines.bar': ...}), nothing runs a pop-out machine and a long press does nothing.
+import { afterAll, beforeAll, expect, test } from 'vitest'
+import { readFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { chromium } from 'playwright-core'
+import { build, preview } from 'vite'
+
+const outDir = join(tmpdir(), `capsuleer-capsule-machines-${process.pid}`)
+const BOTTOM = 'cas.bar.bottom', SECOND = 'cas.bar.second', TEXT = 'cas.pages.home.text'
+// interaction.long_press_ms's catalogue default is 550 ms; hold well past it.
+const LONG_PRESS_MS = 900
+let server, browser, origin, cas
+
+beforeAll(async () => {
+  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
+  server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
+    preview: { host: '127.0.0.1', port: 0 } })
+  origin = `http://127.0.0.1:${server.httpServer.address().port}`
+  browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+}, 120000)
+afterAll(async () => {
+  await browser?.close()
+  if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
+})
+
+function own(image, id, key, value) {
+  const capsule = image.capsules[id], entry = capsule.settings[key]
+  capsule.settings[key] = { ...entry, policy: entry?.policy ?? 'on', layers: { ...entry?.layers, own: { value } } }
+}
+
+// CAS at `width` x 900, with any page errors and the machine state each capsule's instance reads.
+async function open(image = cas, width = 1440) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+  await page.route(`${origin}/__machines__.json`, route => route.fulfill({ json: image }))
+  await page.goto(`${origin}/?image=/__machines__.json`)
+  await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+  const machine = (id, kind) => page.evaluate(([id, kind]) => window.capsuleMachines?.()[id]?.[kind], [id, kind])
+  const capsule = id => page.locator(`[data-capsule-id="${id}"]`)
+  // A bar's drawn state and its own instance's state, together.
+  const bar = id => async () => [await capsule(id).getAttribute('data-state'), await machine(id, 'show')]
+  return { page, errors, machine, capsule, bar }
+}
+
+for (const width of [1440, 375]) test(`CAS's bottom bar opens and closes twice at ${width} px by its own instance of machines.bar_show`, async () => {
+  const { page, errors, capsule, bar } = await open(cas, width)
+  try {
+    const both = bar(BOTTOM)
+    await expect.poll(both).toEqual(['closed', 'hidden'])
+    for (let round = 0; round < 2; round++) {
+      await capsule(BOTTOM).click()
+      await expect.poll(both).toEqual(['open', 'visible'])
+      await capsule(BOTTOM).click()
+      await expect.poll(both).toEqual(['closed', 'hidden'])
+    }
+    // The keyboard reaches the same instance.
+    await capsule(BOTTOM).focus()
+    await page.keyboard.press('Enter')
+    await expect.poll(both).toEqual(['open', 'visible'])
+    await page.keyboard.press(' ')
+    await expect.poll(both).toEqual(['closed', 'hidden'])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
+test('two bars on one machine open and close separately at 1440 px', async () => {
+  const image = structuredClone(cas)
+  const clone = structuredClone(cas.capsules[BOTTOM])
+  clone.declaration.id = SECOND
+  clone.text = { ...clone.text, title_key: `${SECOND}.title` }
+  image.text['en-GB'][`${SECOND}.title`] = { text: 'Second bar' }
+  image.capsules[SECOND] = clone
+  own(image, SECOND, 'layout.edge_order', 2)
+  const { page, errors, capsule, bar } = await open(image)
+  try {
+    await expect.poll(async () => [await bar(BOTTOM)(), await bar(SECOND)()])
+      .toEqual([['closed', 'hidden'], ['closed', 'hidden']])
+    await capsule(BOTTOM).click()
+    await expect.poll(async () => [await bar(BOTTOM)(), await bar(SECOND)()])
+      .toEqual([['open', 'visible'], ['closed', 'hidden']])
+    await capsule(SECOND).focus()
+    await page.keyboard.press('Enter')
+    await expect.poll(async () => [await bar(BOTTOM)(), await bar(SECOND)()])
+      .toEqual([['open', 'visible'], ['open', 'visible']])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
+test('a long press floats a capsule and a press docks it, shown on the capsule with a marker and its accessible name, at 1440 px', async () => {
+  const { page, errors, machine, capsule } = await open()
+  try {
+    const text = capsule(TEXT), marker = text.locator('[data-pop-out-marker]')
+    await expect.poll(() => machine(TEXT, 'pop_out')).toBe('docked')
+    expect(await text.getAttribute('data-pop-out')).toBe('docked')
+    const docked = await text.getAttribute('aria-label')
+    expect(await marker.count()).toBe(0)
+    // A short press on a docked capsule takes no transition.
+    await text.click()
+    await page.waitForTimeout(300)
+    expect(await machine(TEXT, 'pop_out')).toBe('docked')
+    // A held press is gesture.long_press; the click that ends it isn't also a press, so the capsule stays floating.
+    const box = await text.boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.waitForTimeout(LONG_PRESS_MS)
+    await page.mouse.up()
+    await expect.poll(() => machine(TEXT, 'pop_out')).toBe('floating')
+    await page.waitForTimeout(300)
+    expect(await machine(TEXT, 'pop_out')).toBe('floating')
+    expect(await text.getAttribute('data-pop-out')).toBe('floating')
+    expect(await marker.isVisible()).toBe(true)
+    const floating = await text.getAttribute('aria-label')
+    expect(floating).not.toBe(docked)
+    expect(floating.toLowerCase()).toContain('floating')
+    // No pop-out window is invented: the page opens nothing new.
+    expect(page.context().pages()).toHaveLength(1)
+    await text.click()
+    await expect.poll(() => machine(TEXT, 'pop_out')).toBe('docked')
+    expect(await text.getAttribute('data-pop-out')).toBe('docked')
+    expect(await marker.count()).toBe(0)
+    expect(await text.getAttribute('aria-label')).toBe(docked)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
+test('a bar whose machine fails to start shows a contained error on that bar alone; other capsules still run', async () => {
+  const image = structuredClone(cas)
+  own(image, BOTTOM, 'behaviour.show_machine', 'machines.nowhere')
+  const { page, errors, machine, capsule } = await open(image)
+  try {
+    const alert = capsule(BOTTOM).locator('[role="alert"]')
+    await expect.poll(() => alert.isVisible()).toBe(true)
+    expect(await page.locator('[role="alert"]').count()).toBe(1)
+    await capsule(BOTTOM).click()
+    await page.waitForTimeout(300)
+    expect(await capsule(BOTTOM).getAttribute('data-state')).toBe('closed')
+    expect(await machine(BOTTOM, 'show')).toBeUndefined()
+    await expect.poll(() => machine(TEXT, 'pop_out')).toBe('docked')
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)

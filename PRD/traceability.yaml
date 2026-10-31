@@ -11042,6 +11042,203 @@ files:
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
   reviewed_sha256: 3acc2e5926317034609b7020b6c801b4d958d20a98015079e6997b75d08264e9
+- path: app/capsule-machines-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1548 browser acceptance tests - CAS's bars and a pop-out capsule follow the machine each
+    capsule's settings name, one instance per capsule, at 1440 and 375 px.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine browser tests.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1548 - bars and pop-out follow their own machine instances by press, keyboard
+      and long press.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1548 - two bars on one machine, a pop-out round trip and a contained start failure
+      in a browser.
+  reviewed_sha256: f91098d12cb2b8c4704dc88fddbd7febfb46aa21327152d8bbf64a8ec3079660
+- path: app/capsule-machines.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1548 unit acceptance tests for the per-capsule machine wiring through the runtime wrapper,
+    with the boundary's one-instance-per-machine control.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1548 - an origin of TST-0025, cited for the per-capsule machine wiring tests.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1548 - each capsule runs the machine its settings name, one instance each.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1548 - bindings from settings, two bars on one machine, a pop-out round trip and
+      refused events.
+  reviewed_sha256: 7aa8962526cc07904b3272316e17d42614df5f6979dabce455a071a7771dfa74
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -12496,7 +12693,7 @@ files:
   role: test
   mode: inline
   reason: 'Ticket 1519 browser acceptance tests: the app loads the runtime module, and casmachines.bar
-    decides when CAS''s bottom bar is open.'
+    decides when CAS''s bottom bar is open. Ticket 1548 reads the bar''s own machine instance per capsule.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12588,12 +12785,13 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Ticket 1519 - the CAS bar machine works at runtime in the app, by pointer and keyboard.
-  reviewed_sha256: 6f55daa9b940c869174c9d4118cf4be0cc12f7f2ea261177c9e0cd6889737f37
+  reviewed_sha256: 180cc250d493b582879447a98c72c0437ccaa4fde4ff2ee82cdd9e2d62b7168b
 - path: app/runtime-edges.test.mjs
   role: test
   mode: inline
   reason: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained
-    failures.
+    failures. Ticket 1548 reads the bar's own instance and removes the setting's machine for the missing-machine
+    case.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12715,7 +12913,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 3da938a3e5a1103b6317645018c7757653b7c5eabafa21ee0a383ce3c97883a0
+  reviewed_sha256: b4b65f09919b2794a02055700f2506c7e58539c470d4f28b185d9ba93170aa22
 - path: app/runtime.test.mjs
   role: test
   mode: inline

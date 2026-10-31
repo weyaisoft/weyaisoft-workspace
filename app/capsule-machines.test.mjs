@@ -1,0 +1,151 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0040 TST-0025
+// @vitest-environment node
+// Ticket 1548 acceptance tests for the per-capsule machine wiring (src/capsule-machines.ts) through the runtime wrapper
+// (src/runtime.ts) against the built .wasm. Each hand-opened bar runs one instance of the machine its resolved
+// behaviour.show_machine names, and each capsule whose behaviour.pop_out is on runs one instance of the machine its
+// behaviour.pop_out_machine names (ticket 1546's settings and contracts: hidden/visible, docked/floating).
+//   machineBindings(image) -> { show: {capsule: machine}, popOut: {capsule: machine} }
+//   startCapsuleMachines(runtime, image, locale?) -> { states(), state(capsule, kind), press(capsule, kind),
+//     longPress(capsule), errors: {capsule: message}, close() }, where kind is 'show' or 'pop_out' and states() is
+//     { capsule: { show?, pop_out? } }, the shape window.capsuleMachines() returns.
+// On the base commit every test fails at import: src/capsule-machines.ts doesn't exist. Once it does, the two-instance
+// tests also fail while the runtime keys a session's machines by machine id (see the boundary control below).
+import { existsSync } from 'node:fs'
+import { readdir, readFile } from 'node:fs/promises'
+import { beforeAll, expect, test } from 'vitest'
+import { loadRuntime, RuntimeRefusal } from './src/runtime'
+import { machineBindings, startCapsuleMachines } from './src/capsule-machines'
+
+const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
+const BOTTOM = 'cas.bar.bottom', SECOND = 'cas.bar.second', NOTES = 'cas.dock.notes', ACTIVITY = 'cas.dock.activity'
+let runtime, cas
+beforeAll(async () => {
+  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  if (!existsSync(modulePath)) throw Error(`The runtime module isn't built: ${modulePath} is missing.`)
+  runtime = await loadRuntime(await readFile(modulePath))
+})
+
+// A capsule's own setting value, over its type and catalogue layers.
+function own(image, id, key, value) {
+  const capsule = image.capsules[id], entry = capsule.settings[key]
+  capsule.settings[key] = { ...entry, policy: entry?.policy ?? 'on', layers: { ...entry?.layers, own: { value } } }
+}
+// CAS with a second hand-opened bar cloned from its bottom bar; neither names a machine, so both resolve to the default.
+function twoBars() {
+  const image = structuredClone(cas)
+  const capsule = structuredClone(cas.capsules[BOTTOM])
+  capsule.declaration.id = SECOND
+  capsule.text = { ...capsule.text, title_key: `${SECOND}.title` }
+  image.text['en-GB'][`${SECOND}.title`] = { text: 'Second bar' }
+  image.capsules[SECOND] = capsule
+  own(image, SECOND, 'layout.edge_order', 2)
+  return image
+}
+function withMachines(image, run) {
+  const machines = startCapsuleMachines(runtime, image)
+  try { return run(machines) } finally { machines.close() }
+}
+
+test('bindings come from each capsule\'s resolved settings: the catalogue defaults, and a capsule\'s own machine', () => {
+  const { show, popOut } = machineBindings(cas)
+  // CAS's bottom bar opens by hand and names no machine, so it takes machines.bar_show; its hover bar isn't bound.
+  expect(show[BOTTOM]).toBe('machines.bar_show')
+  expect(show['cas.bar.right']).toBeUndefined()
+  // Pop-out is on by default; the app and its pages turn it off by type policy.
+  expect(popOut[NOTES]).toBe('machines.pop_out')
+  for (const id of ['cas.app', 'cas.pages.home']) expect(popOut[id]).toBeUndefined()
+  const named = structuredClone(cas)
+  own(named, BOTTOM, 'behaviour.show_machine', 'casmachines.bar')
+  own(named, NOTES, 'behaviour.pop_out_machine', 'casmachines.popout')
+  own(named, ACTIVITY, 'behaviour.pop_out', false)
+  const rebound = machineBindings(named)
+  expect(rebound.show[BOTTOM]).toBe('casmachines.bar')
+  expect(rebound.popOut[NOTES]).toBe('casmachines.popout')
+  expect(rebound.popOut[ACTIVITY]).toBeUndefined()
+})
+
+test('a bar and a pop-out capsule start in their contracts\' first states, read per capsule', () => withMachines(cas, machines => {
+  expect(machines.errors).toEqual({})
+  expect(machines.state(BOTTOM, 'show')).toBe('hidden')
+  expect(machines.state(NOTES, 'pop_out')).toBe('docked')
+  expect(machines.states()[BOTTOM]).toMatchObject({ show: 'hidden' })
+  expect(machines.states()[NOTES]).toEqual({ pop_out: 'docked' })
+}))
+
+test('two bars naming the same machine keep separate state, each through its own instance', () => withMachines(twoBars(), machines => {
+  expect(machineBindings(twoBars()).show).toMatchObject({ [BOTTOM]: 'machines.bar_show', [SECOND]: 'machines.bar_show' })
+  expect(machines.errors).toEqual({})
+  machines.press(BOTTOM, 'show')
+  expect([machines.state(BOTTOM, 'show'), machines.state(SECOND, 'show')]).toEqual(['visible', 'hidden'])
+  machines.press(SECOND, 'show')
+  expect([machines.state(BOTTOM, 'show'), machines.state(SECOND, 'show')]).toEqual(['visible', 'visible'])
+  machines.press(BOTTOM, 'show')
+  expect([machines.state(BOTTOM, 'show'), machines.state(SECOND, 'show')]).toEqual(['hidden', 'visible'])
+}))
+
+test('a pop-out round trip: a long press floats a capsule, a press docks it, and its neighbour stays docked', () => withMachines(cas, machines => {
+  // A press on a docked capsule and a long press on a floating one take no transition.
+  machines.press(NOTES, 'pop_out')
+  expect(machines.state(NOTES, 'pop_out')).toBe('docked')
+  machines.longPress(NOTES)
+  expect(machines.state(NOTES, 'pop_out')).toBe('floating')
+  expect(machines.state(ACTIVITY, 'pop_out')).toBe('docked')
+  machines.longPress(NOTES)
+  expect(machines.state(NOTES, 'pop_out')).toBe('floating')
+  machines.press(NOTES, 'pop_out')
+  expect(machines.state(NOTES, 'pop_out')).toBe('docked')
+}))
+
+test('a machine that fails to start, or breaks its contract\'s states, is that capsule\'s error alone, and its events are refused with no change', () => {
+  for (const machine of ['machines.nowhere', 'casmachines.popout']) {
+    const image = structuredClone(cas)
+    own(image, BOTTOM, 'behaviour.show_machine', machine)
+    withMachines(image, machines => {
+      expect(Object.keys(machines.errors)).toEqual([BOTTOM])
+      expect(machines.errors[BOTTOM]).toEqual(expect.any(String))
+      expect(machines.state(BOTTOM, 'show')).not.toBe('visible')
+      const before = machines.states()
+      expect(() => machines.press(BOTTOM, 'show')).toThrow()
+      expect(machines.states()).toEqual(before)
+      // Every other capsule still runs.
+      machines.longPress(NOTES)
+      expect(machines.state(NOTES, 'pop_out')).toBe('floating')
+    })
+  }
+})
+
+test('an event for a capsule with no machine of that kind is refused and changes nothing', () => withMachines(cas, machines => {
+  const before = machines.states()
+  for (const call of [() => machines.press('cas.app', 'pop_out'), () => machines.longPress('cas.pages.home'),
+    () => machines.press('cas.bar.right', 'show')]) expect(call).toThrow()
+  expect(machines.states()).toEqual(before)
+}))
+
+// Done 4's evidence, passing on the base commit: one runtime session runs one instance per machine id, so a second
+// start of machines.pop_out is refused. Two capsules on one machine need the boundary to grow an instance key (or the
+// lead's leave for one session per instance); see the ticket's spec note.
+test('boundary control: a session refuses to start a machine twice', () => {
+  const session = runtime.open(cas)
+  try {
+    expect(session.start('machines.pop_out').state).toBe('docked')
+    let error
+    try { session.start('machines.pop_out') } catch (caught) { error = caught }
+    expect(error).toBeInstanceOf(RuntimeRefusal)
+    expect(error.code).toBe('R_MACHINE')
+    expect(error.message).toContain('already started')
+  } finally { session.close() }
+})
+
+test('state names and machine ids are read through one contracts module, and 1519\'s table is gone', async () => {
+  const sources = (await readdir('src')).filter(name => /\.tsx?$/.test(name) && !/\.test\./.test(name))
+  for (const name of sources) {
+    const text = await readFile(`src/${name}`, 'utf8')
+    expect(text, name).not.toMatch(/BAR_MACHINES|casmachines\.|machines\.bar_show|machines\.pop_out/)
+    if (name !== 'capsule-machines.ts') expect(text, name).not.toMatch(/['"](visible|docked|floating)['"]/)
+  }
+  const readme = await readFile('README.md', 'utf8')
+  expect(readme).not.toContain('BAR_MACHINES')
+  for (const words of ['behaviour.show_machine', 'behaviour.pop_out_machine', 'gesture.long_press']) expect(readme).toContain(words)
+  // There is no pop-out window yet: the README says the floating state shows on the capsule.
+  expect(readme).toMatch(/no pop-out window/i)
+})
