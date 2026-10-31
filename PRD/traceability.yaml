@@ -100533,7 +100533,8 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0005
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 1882 - adds the default quarantine on the project's drive, deep-folder moves and
+      a failed cross-drive copy that leaves nothing partial (revision 1).
   - id: BRN-0006
     reviewed_revision: 1
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
@@ -100554,7 +100555,7 @@ files:
     reviewed_revision: 1
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
       stay unchanged.
-  reviewed_sha256: 96dce614e243b5ed290bd76d34b72c7e0e6b5c0d63192378ce40cac435e7a23a
+  reviewed_sha256: fb611784054fef9f9dad1bdfdc528811ea7cace3b70ef25d6488583902524cba
 - path: scripts/tests/test_machine_schema_description.py
   role: test
   mode: inline
