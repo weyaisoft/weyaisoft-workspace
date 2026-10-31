@@ -8,6 +8,8 @@
 // Ticket 1666 adds the person_state(profile, capsule) procedure (PersonState rows, value as JSON text) and the
 // apply_change_set(name, change_set) reducer on the same route: 200 on acceptance, 530 with the report on refusal.
 // Ticket 1741 adds read_world_revision(), the store's one WorldRevision row ([singleton, world_revision, image_revision]).
+// Ticket 1901 adds apply_change_set's set entries: each stored setting value replaces its address's stored revision (or
+// none) with exactly the next one, and an accepted change set keeps them in values, which setting_values then returns.
 import { vi } from 'vitest'
 
 export const STORE = 'http://127.0.0.1:3000'
@@ -139,10 +141,30 @@ export function fakeStore(store: FakeStore) {
         writes.push({ capsule: String(entry.capsule), field: String(entry.field), profile: entry.profile, value: entry.value,
           revision: (current?.revision ?? 0) + 1 })
       }
+      const values = store.values ??= [], sets = (Array.isArray(change.set) ? change.set : []) as Record<string, unknown>[]
+      const address = (doc: ValueDocument) => JSON.stringify([doc.capsule, doc.setting, doc.scope, doc.person ?? null, doc.locale ?? null])
+      const madeBy = (change.made_by as { id?: unknown } | undefined)?.id, setWrites: ValueDocument[] = []
+      for (const [i, entry] of sets.entries()) {
+        const path = `${body[0]}.set[${i}]`, doc = entry.value as ValueDocument | undefined
+        if (!doc || doc.schema !== 'capsuleer/setting-value@1' || !Object.hasOwn(entry, 'replaces_revision') || Object.keys(entry).length !== 2)
+          return refused('S_SCHEMA', path, 'a set entry is { value, replaces_revision }')
+        if (setWrites.some(w => address(w) === address(doc))) return refused('R_DUPLICATE_SET', path, `${address(doc)} occurs more than once in set`)
+        if (doc.scope === 'personal' && doc.person !== madeBy) return refused('R_PERSON', `${path}.value.person`, 'a personal value belongs to the person who makes the change')
+        const current = values.find(v => address(v) === address(doc))
+        if ((entry.replaces_revision ?? null) !== (current?.revision ?? null))
+          return refused('R_REPLACES_REVISION', `${path}.replaces_revision`, `${address(doc)} replaces revision ${String(entry.replaces_revision)}, current revision ${current?.revision ?? null}`)
+        if (doc.revision !== (current?.revision ?? 0) + 1)
+          return refused('R_REVISION', `${path}.value.revision`, `${address(doc)} must be revision ${(current?.revision ?? 0) + 1}`)
+        setWrites.push(doc)
+      }
       if (change.check_only) return new Response('', { status: 200 })
       for (const write of writes) {
         world.state = world.state.filter(r => !(r.capsule === write.capsule && r.field === write.field && r.profile === write.profile))
         world.state.push(write)
+      }
+      for (const doc of setWrites) {
+        const index = values.findIndex(v => address(v) === address(doc))
+        if (index < 0) values.push(doc); else values[index] = doc
       }
       world.revision += 1
       return new Response('', { status: 200 })
@@ -172,5 +194,12 @@ export function fakeStore(store: FakeStore) {
     world.state = world.state.filter(r => !(r.capsule === row.capsule && r.field === row.field && r.profile === row.profile))
     world.state.push(row); world.revision += 1
   }
-  return { fetch, calls, procedures, valueReads, changeSets, stateReads, write, world }
+  // Ticket 1901: another writer storing a setting value behind the app's back.
+  const writeValue = (doc: ValueDocument) => {
+    const values = store.values ??= [], key = (v: ValueDocument) => [v.capsule, v.setting, v.scope, v.person].join('\0')
+    const index = values.findIndex(v => key(v) === key(doc))
+    if (index < 0) values.push(doc); else values[index] = doc
+    world.revision += 1
+  }
+  return { fetch, calls, procedures, valueReads, changeSets, stateReads, write, writeValue, world }
 }

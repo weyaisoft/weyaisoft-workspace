@@ -12179,6 +12179,110 @@ files:
     review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser, and another
       context starts unfolded.
   reviewed_sha256: 5480b56c8fb99f4b4959ae7fdf9ba055198e50d2da82f1fa7313d09fe9392816
+- path: app/float-move-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1901 spec - dragging CAS's floating capsule by its grip in the built app at 1440 and 375 px,
+    its focus ring and arrow keys, no grip for "nowhere", and the pointer-up save and reload.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - capsules move by mouse or keyboard where their move rule allows; the saved
+      placement survives a reload.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1901 - placement keeps a floating capsule inside the viewport while it is dragged.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - the first move slice of placement, a floating capsule by grip and keyboard.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 1901 - move rules enforced on drop and by keyboard, at 1440 and 375 px, for floats.
+  reviewed_sha256: 0c5ddacc6b90e1ddd34879c7f399c106289d09b95b1c2abaaf5acba394264d59
 - path: app/floating-browser.test.mjs
   role: test
   mode: inline
@@ -16902,7 +17006,8 @@ files:
   mode: inline
   reason: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
     on the call route, in the host JSON encoding, filtering values as the store does. Ticket 1786 corrects
-    AppImage, SettingValue and PersonState replies to positional SATS-JSON from the Rust structs.
+    AppImage, SettingValue and PersonState replies to positional SATS-JSON from the Rust structs. Ticket 1901
+    keeps apply_change_set's set entries, refusing a wrong replaces_revision, revision or person.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17056,7 +17161,112 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
       and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
-  reviewed_sha256: 8d9bad93179399839ee8eb6964eae1cf9b6be20d77bd178cca01bd6d925b9a6a
+  reviewed_sha256: e50013576d896b9bca604f3344fc86e6f3ee14e25679d476c0998989f2c16305
+- path: app/src/float-move.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 1901 spec - a floating capsule's move grip by move rule, arrow-key steps and viewport bounds,
+    the drop's change set of two personal set entries, refusal rollback, no save without a store, reload and
+    a second window.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - capsules move by keyboard where their move rule allows; the saved placement
+      survives a reload.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1901 - placement saves a floating capsule's position as the person's own values.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - the first move slice of placement, a floating capsule by grip and keyboard.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 1901 - move rules enforced by keyboard and placements surviving a reload, for floats.
+  reviewed_sha256: 8cb677b82fda8e4a0443369575741cf0706d526746994667e366e540d86500aa
 - path: app/src/floating.test.tsx
   role: test
   mode: inline
