@@ -77103,7 +77103,8 @@ files:
     1276 runs timer_start and timer_cancel steps by evaluating the named timer rule with a start or stop
     signal, through its own op and state. Round 2 reads the timer's other inputs through ordinary snapshot
     admission and caches the actual timer result, including input, byte-budget and op failures, for recovery
-    rereads.
+    rereads. Ticket 1515 shares wait event and deadline handling with debounce and session-scoped throttle
+    windows.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -77274,7 +77275,9 @@ files:
       as the step's, and stops the timer rereading a timer_start's started from an earlier run. Round
       2 retains other wired and bound timer inputs, preserving stop/reset priority, and caches the same
       success or failure returned to the command. Ticket 1268 shares the frame body lookup, the step budget
-      prologue (take), recording checks, run budgets and failure conclusion with machine runs.
+      prologue (take), recording checks, run budgets and failure conclusion with machine runs. Ticket
+      1515 round 2 scopes throttle windows by frame path and step ID, as timer state, isolating use sites
+      and lifted each items while preserving their windows across runs.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -77318,7 +77321,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: b47d9722fbe8939b7a416e766e0daafae5dffae116fa647f4fdab93350f6fcca
+  reviewed_sha256: ebfdb5d6ff7d77f5c6df1afd6acc72acebb25da1ab8fabe3afdeca6fac8f5b27
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -78940,7 +78943,7 @@ files:
     trigger boundaries. Ticket 1156 round 4 centralises admission for every runtime read and produced
     value, carries proven ownership through input collection and call results, retries refused reads,
     and documents host-owned recordings and control metadata. Ticket 1276 documents timer_start and timer_cancel
-    steps.
+    steps. Ticket 1515 keeps throttle windows in the Session for recorded-event steps.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -79121,7 +79124,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: f65776064ae1bc7fd200841fb785c665d7f7b45a6687abd8b5cf99b460de19e3
+  reviewed_sha256: 8664b11e108e30c552bbf035706847864c9acc8ec827de4d496b72d2c717ddd2
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -80088,6 +80091,154 @@ files:
     review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
       handing effects to the host.
   reviewed_sha256: ac5de06dc47b1bdbaff592f9a5f82fb207dfd201626b015a3b07b413397464e6
+- path: crates/capsule-runtime/tests/debounce_throttle.rs
+  role: test
+  mode: inline
+  reason: Ticket 1515 - acceptance tests for debounce and throttle steps passing recorded gesture.press
+    events on the run's recorded clock - a debounced burst, a restarted quiet period, timeouts, leading
+    and trailing throttle windows kept across runs of one Session, and replays - with a wait control on
+    the same fixture. Round 2 adds throttle isolation regressions for separate callers, separate use sites
+    and lifted each items, with per-instance persistence and replay controls.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1515 - debounce passes the latest event after its quiet period and throttle passes
+      one event per window across runs, both on the recorded clock, and expiry reports timeout.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1515 - the runtime runs a script's debounce and throttle steps on recorded events,
+      keeping throttle windows with the step across runs.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1515 specifies debounce and throttle steps that reuse the wait step's event matching
+      and deadline handling.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1515 checks a burst debounced to its last event, a quiet gap shorter than duration_ms
+      restarting it, timeouts with no event and when the quiet period outlasts the timeout, leading and
+      trailing throttle across runs, and replays repeating each result. Round 2 checks separate callers,
+      separate use sites and lifted each items keep independent windows, with persistence and replay.
+  reviewed_sha256: 23e1aa68c663067a0b2856b6522e9d1ee54324d8ce7a9370b5c41758e6c35572
 - path: crates/capsule-runtime/tests/evaluate.rs
   role: test
   mode: inline
