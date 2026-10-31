@@ -12215,6 +12215,316 @@ files:
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
   reviewed_sha256: e8f26053d29a957a3d65e3569344c700a02342069323a677d43954911a367089
+- path: app/frameless-browser.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and tie
+    order, stored settings, and keyboard Fold and Help at both widths.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
+      tie order, stored settings, and keyboard Fold and Help at both widths.'
+  reviewed_sha256: 372970f458de73686869daac67ceb4598ca2faf4e5465d3650e6617574e6f7c3
+- path: app/frameless-screen.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent box
+    and hidden, clipped or undeclared transparent content are refused.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
+      box and hidden, clipped or undeclared transparent content are refused.'
+  reviewed_sha256: 886b6016a0d348c405f1a71a1dd8ba61138c245c287061daf6f6a489508db132
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -16384,6 +16694,165 @@ files:
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
   reviewed_sha256: 6b746bd2371b387585f0abbea94c98025e7d17f62047cdc9f2a171eea0d03984
+- path: app/src/frameless.test.tsx
+  role: test
+  mode: inline
+  reason: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal priorities,
+    closed page policies, preserved actions and README instructions.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
+      priorities, closed page policies, preserved actions and README instructions.'
+  reviewed_sha256: dcbd0da701c8957b6b58feaf592d84df894f1b23e1de6cae8771d95f6c9a3f54
 - path: app/src/help.css
   role: implementation
   mode: inline
