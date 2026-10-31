@@ -191,7 +191,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     const capsule = image.capsules[id]
     const [failed, setFailed] = useState(false)
     useEffect(() => { frame.machines?.draw?.(id) }, [id, frame.machines?.draw])
-    const runtimeError = frame.machines?.errorFor(id) ?? (id === frame.root && !frame.machines?.hasBindings ? frame.machines?.error : undefined)
+    const runtimeError = frame.machines?.errorFor(id)
     const popOut = usePopOutGestures(id, capsule, frame.machines)
     const floating = frame.machines?.floating(id)
     useEffect(() => { mark(id, 1); return () => mark(id, -1) }, [id, mark])
@@ -220,6 +220,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         if (popOut.onKeyDown && event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) event.preventDefault()
       }}
       ref={element => { if (element) elements.set(id, element); else elements.delete(id) }}>
+      {id === frame.root && frame.machines?.error && <p role="alert" className="capsule-error">{frame.machines.error}</p>}
       <CapsuleBoundary key={locale} reset={capsule} failed={setFailed}>
         <Content id={id} ancestors={ancestors} form={shape} problem={problem} />
         {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}

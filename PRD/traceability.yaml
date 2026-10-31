@@ -10857,7 +10857,8 @@ files:
   role: support
   mode: inline
   reason: Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image
-    rebuild, and how bars, docks and page tabs follow their settings.
+    rebuild, and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level
+    runtime load errors from capsule-local machine startup errors.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11049,7 +11050,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 1118123c29a8d1a2100175a25d5544927f55a58d44f6b836859c0c97d4c87f51
+  reviewed_sha256: c93241697f38571ee9b33ee813951367f4a2d6d35a4ee652ff0bf8f323ca7411
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -12014,7 +12015,8 @@ files:
   role: test
   mode: inline
   reason: Ticket 643 round 3 - Real-browser regressions for hover bars opening in place and closing on
-    pointer exit.
+    pointer exit. Ticket 1640 replaces the whole-module per-capsule alert expectations; start-failure
+    controls stay unchanged.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12168,9 +12170,10 @@ files:
       app.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
+    review_note: 'Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
       second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
-      app.
+      app. Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop and phone
+      widths, inert machine gestures; per-capsule start errors remain contained.'
   - id: IMP-0014
     reviewed_revision: 5
     review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
@@ -12191,13 +12194,27 @@ files:
       bottom, and target rails and strips.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
-      bottom, and target rails and strips.
+    review_note: 'Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top
+      or bottom, and target rails and strips. Ticket 1640: one app-level load/open error, normal initial
+      capsule forms at desktop and phone widths, inert machine gestures; per-capsule start errors remain
+      contained.'
   - id: IMP-0019
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: 024ac3cb043f8fc521a303e5877b4f2331c3e5b9aa433c307792556816c4fef4
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
+      and phone widths, inert machine gestures; per-capsule start errors remain contained.'
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
+      and phone widths, inert machine gestures; per-capsule start errors remain contained.'
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
+      and phone widths, inert machine gestures; per-capsule start errors remain contained.'
+  reviewed_sha256: e8f26053d29a957a3d65e3569344c700a02342069323a677d43954911a367089
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -12829,7 +12846,9 @@ files:
   role: test
   mode: inline
   reason: 'Ticket 1519 browser acceptance tests: the app loads the runtime module, and casmachines.bar
-    decides when CAS''s bottom bar is open. Ticket 1548 reads the bar''s own machine instance per capsule.'
+    decides when CAS''s bottom bar is open. Ticket 1548 reads the bar''s own machine instance per capsule.
+    Ticket 1640 replaces the whole-module per-capsule alert expectations; start-failure controls stay
+    unchanged.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12917,17 +12936,42 @@ files:
     review_note: Ticket 1519 - CAS's bottom bar follows casmachines.bar in a real browser.
   - id: REQ-0040
     reviewed_revision: 3
-    review_note: Ticket 1519 - the bar's open state is kept by a machine reacting to gesture.press.
+    review_note: 'Ticket 1519 - the bar''s open state is kept by a machine reacting to gesture.press.
+      Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop and phone widths,
+      inert machine gestures; per-capsule start errors remain contained.'
   - id: TST-0025
     reviewed_revision: 5
-    review_note: Ticket 1519 - the CAS bar machine works at runtime in the app, by pointer and keyboard.
-  reviewed_sha256: 2971ec2f2b25a3ebf8e64845fdf87a2d7bf57083807447c6eac50f53cb059b74
+    review_note: 'Ticket 1519 - the CAS bar machine works at runtime in the app, by pointer and keyboard.
+      Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop and phone widths,
+      inert machine gestures; per-capsule start errors remain contained.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
+      and phone widths, inert machine gestures; per-capsule start errors remain contained.'
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
+      and phone widths, inert machine gestures; per-capsule start errors remain contained.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
+      and phone widths, inert machine gestures; per-capsule start errors remain contained.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
+      and phone widths, inert machine gestures; per-capsule start errors remain contained.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
+      and phone widths, inert machine gestures; per-capsule start errors remain contained.'
+  reviewed_sha256: ad7eb95416412b3b64c915258d5ea350c25ad655adc4aa5a161a5ed3baf1908d
 - path: app/runtime-edges.test.mjs
   role: test
   mode: inline
   reason: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained
     failures. Ticket 1548 reads the bar's own instance and removes the setting's machine for the missing-machine
-    case.
+    case. Ticket 1640 replaces the whole-module per-capsule alert expectations; start-failure controls
+    stay unchanged.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -13043,13 +13087,35 @@ files:
       contained failures.
   - id: REQ-0040
     reviewed_revision: 3
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
+    review_note: 'Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures. Ticket 1640: one app-level load/open error, normal initial capsule forms at
+      desktop and phone widths, inert machine gestures; per-capsule start errors remain contained.'
   - id: TST-0025
     reviewed_revision: 5
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  reviewed_sha256: b4b65f09919b2794a02055700f2506c7e58539c470d4f28b185d9ba93170aa22
+    review_note: 'Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures. Ticket 1640: one app-level load/open error, normal initial capsule forms at
+      desktop and phone widths, inert machine gestures; per-capsule start errors remain contained.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
+      and phone widths, inert machine gestures; per-capsule start errors remain contained.'
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
+      and phone widths, inert machine gestures; per-capsule start errors remain contained.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
+      and phone widths, inert machine gestures; per-capsule start errors remain contained.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
+      and phone widths, inert machine gestures; per-capsule start errors remain contained.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
+      and phone widths, inert machine gestures; per-capsule start errors remain contained.'
+  reviewed_sha256: 1849b27840aa354a58277604fe15775649796e772427b6513624db2c23d0120b
 - path: app/runtime.test.mjs
   role: test
   mode: inline
@@ -14411,7 +14477,8 @@ files:
   role: implementation
   mode: inline
   reason: Tickets 581, 641 and 643 - Attach the focus and key controller beside the box map, make drawn
-    capsules focusable, keep CAS as the default image, and draw hosts through the frame arrangement.
+    capsules focusable, keep CAS as the default image, and draw hosts through the frame arrangement. Ticket
+    1640 renders a runtime load error once on the app root without changing capsule forms.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14589,12 +14656,12 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
-  reviewed_sha256: ed76eb6900695a2f2d7f476fee6c4bf2cf2facd22c4a882d719e5bf5a96787ad
+  reviewed_sha256: fc4f88961ac2ae6192abfae155fc68f934231c06f9fd6ba20f4086f620f1b646
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
   reason: Ticket 1548 - one app session for settings-bound bars and pop-out capsules, with per-capsule
-    errors.
+    errors. Ticket 1640 keeps runtime load failures separate from errors starting individual machines.
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -14743,7 +14810,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - the bar runtime opens the store's image as compiled.
-  reviewed_sha256: ed991941831bae5111fda27d62d1bc9f97be205c1c91a9023999701e2109f212
+  reviewed_sha256: 3894919f2358c2c5a6b14b6f643266b15851cc4181b8decf58082c4ea0d7fc43
 - path: app/src/capsule-machines.ts
   role: implementation
   mode: inline

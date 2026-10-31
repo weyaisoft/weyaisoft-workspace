@@ -92,14 +92,17 @@ own their gestures, and consumed keymap events take precedence. The host fills d
 and `event.capsule` context inputs for the targeted instance; it does not force guards or transitions. Refused events leave the screen
 unchanged. Startup errors stay separate for show and pop-out: the capsule shows every error and its other machine
 keeps running. Small pointer movements within the capsule keep a hold alive; leaving, cancellation or blur ends it.
-Failed runtime loads cannot fall back to opening a hand-opened bar through React state.
+A missing or invalid runtime module, or a refused session open, shows one app-level alert naming the problem.
+Capsules keep their normal forms. Bound bars stay closed and pop-outs stay docked; machine presses and holds are
+ignored until a runtime session is available. The app never falls back to opening a bound bar through React state.
+Failures starting an individual capsule's machine still show on that capsule, separately for show and pop-out.
 
 There is no pop-out window yet. The floating state shows on the capsule as a visible “Floating” marker and in its
 accessible name; a press can dock it again if its machine allows it. `window.capsuleMachines()` reads instance states
 as `{capsuleId: {show?, pop_out?}}`.
 
 `runtime.test.mjs` tests the wrapper against the built module. `runtime-browser.test.mjs` verifies the build
-and dev server, repeated pointer and keyboard cycles, other closes, and contained failed-module errors.
+and dev server, repeated pointer and keyboard cycles, other closes, and app-level failed-module errors at both widths.
 `runtime-edges.test.mjs` checks session disposal, byte views and successful Responses, window blur, and network,
 ABI and machine-start failures.
 

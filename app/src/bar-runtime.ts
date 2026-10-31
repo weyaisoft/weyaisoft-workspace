@@ -70,11 +70,10 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     isOpen: id => isShown(machines?.state(id, 'show')),
     setOpen(id, open) { run(current => { current.draw(id); if (isShown(current.state(id, 'show')) !== open) current.press(id, 'show') }) },
     error,
-    errorFor: (id, kind) => (kind ? machines?.errors[id]?.[kind] : Object.values(machines?.errors[id] ?? {}).join(' ')) ||
-      (Object.hasOwn(bindings.show, id) || Object.hasOwn(bindings.popOut, id) ? error : undefined),
+    errorFor: (id, kind) => kind ? machines?.errors[id]?.[kind] : Object.values(machines?.errors[id] ?? {}).join(' ') || undefined,
     popOut: id => machines?.state(id, 'pop_out'),
     floating: id => isFloating(machines?.state(id, 'pop_out')),
-    hasPopOut: id => Object.hasOwn(bindings.popOut, id),
+    hasPopOut: id => !!machines && Object.hasOwn(bindings.popOut, id),
     press: id => run(current => current.press(id, 'pop_out')),
     longPress: id => run(current => current.longPress(id)),
   }), [bindings, machines, error, draw, version])
