@@ -84351,6 +84351,81 @@ files:
     review_note: Ticket 550 - S4 host-log parser controls for complete spans, refusals, malformed logs
       and traps.
   reviewed_sha256: 48587ccb98e20e7d4a9d63ab41196bcbe63484d1167bbd633db061e6a5fc1e43
+- path: fork/capsule-store/tests/app_image.rs
+  role: test
+  mode: inline
+  reason: Ticket 1573's acceptance tests - the app image emitted after load and each accepted save, read
+    back with its revision.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1573 spec - the image the store holds is the compiler emit of its world at the
+      stored revision.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1573 spec - refused and check_only change sets leave the stored image and its
+      revision unchanged.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1573 spec - a scheduled reducer emits the app image after the commit, in its own
+      transaction.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1573 spec - the store module emits the image with the compiler built into it and
+      reads it back.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1573 spec - accepted saves reach the emitted image; refusals, dry runs and failed
+      writes do not.
+  reviewed_sha256: dc9717dc7094188fd6fb392812ef592294b4e22a41c91fd3560f05b2319e1998
 - path: fork/capsule-store/tests/setting_values.rs
   role: test
   mode: inline
