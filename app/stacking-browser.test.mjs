@@ -17,7 +17,7 @@ beforeAll(async () => {
   stackingModule = result.output.find(chunk => chunk.type === 'chunk' && chunk.name === 'stacking' && chunk.isEntry).fileName
   server = await preview({ configLoader:'runner', logLevel:'silent', build:{outDir}, preview:{host:'127.0.0.1',port:0} })
   origin = `http://127.0.0.1:${server.httpServer.address().port}`
-  browser = await chromium.launch({headless:true,...(process.platform==='win32'?{channel:'chrome'}:{})})
+  browser = await chromium.launch({headless:true,...(process.platform==='win32'||process.env.CAPSULEER_CHROME==='1'?{channel:'chrome'}:{})})
 },120000)
 afterAll(async()=>{await browser?.close();if(server)await new Promise(r=>server.httpServer.close(r))},60000)
 function fixture(kind) {
