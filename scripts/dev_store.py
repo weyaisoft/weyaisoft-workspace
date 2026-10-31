@@ -183,21 +183,34 @@ def ensure_standalone(args, data, server, state):
     if answers(server):
         print(f"Using the standalone already answering on {server}.")
         return
+    record = state.get("standalone")
+    if record and record.get("port") != args.port:
+        raise Refused(f"a standalone is already recorded for port {record['port']}; stop it before changing ports")
     log = data / "standalone.log"
     print(f"Starting the Fork standalone on {server} (data {data / 'fork'}, log {log}).")
     with open(log, "ab") as out:
         child = subprocess.Popen([str(args.standalone), "start", "--listen-addr", f"127.0.0.1:{args.port}",
                                   "--data-dir", str(data / "fork")], stdin=subprocess.DEVNULL, stdout=out,
                                  stderr=subprocess.STDOUT, creationflags=HIDDEN)
+    deadline = time.monotonic() + START_SECONDS
+    try:
+        while not answers(server):
+            if child.poll() is not None:
+                raise Refused(f"the standalone exited (code {child.returncode}) before answering; see {log}")
+            if time.monotonic() > deadline:
+                raise Refused(f"the standalone didn't answer on {server} within {START_SECONDS} s; see {log}")
+            time.sleep(0.5)
+    except BaseException:
+        if child.poll() is None:
+            child.terminate()
+            try:
+                child.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+        raise
     state["standalone"] = {"pid": child.pid, "port": args.port}
     write_state(data, state)
-    deadline = time.monotonic() + START_SECONDS
-    while not answers(server):
-        if child.poll() is not None:
-            raise Refused(f"the standalone exited (code {child.returncode}) before answering; see {log}")
-        if time.monotonic() > deadline:
-            raise Refused(f"the standalone didn't answer on {server} within {START_SECONDS} s; see {log}")
-        time.sleep(0.5)
 
 
 def identity(server, db):

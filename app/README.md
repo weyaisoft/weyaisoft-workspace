@@ -76,6 +76,7 @@ the validation venv's Python; `fork/capsule-store/README.md` has the details), t
 the address it prints, `http://127.0.0.1:5173/?store=http://127.0.0.1:3299&db=capsuleer-dev&profile=owner` by
 default. A second run keeps the loaded database and what you saved; `--reset` starts it fresh, and `--stop` stops the
 standalone it started.
+
 The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
 not fabricate rows, series, values or actions. Focus and keys, the theme and right-click menus are below; other logic,

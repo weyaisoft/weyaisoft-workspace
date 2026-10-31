@@ -88,6 +88,12 @@ class FakeProcess:
     def poll(self):
         return self.returncode
 
+    def terminate(self):
+        self.returncode = -signal.SIGTERM
+
+    def wait(self, timeout=None):
+        return self.returncode
+
 
 class FakeHost:
     """A Fork standalone on 127.0.0.1:3299 with its databases, the cargo build and the Fork CLI."""
@@ -97,6 +103,7 @@ class FakeHost:
         self.databases = {name: {"loaded": True, "batches": [], "calls": []} for name in databases}
         self.children, self.requests, self.events, self.kills, self.published, self.configs = [], [], [], [], [], []
         self.started, self.next_pid = [], 4242
+        self.processes = []
         self.image_after, self.image_calls = 1, 0  # app_image answers with the image from this call on; None: never
         self.refuse_load_at = None
 
@@ -138,7 +145,9 @@ class FakeHost:
         pid, self.next_pid = self.next_pid, self.next_pid + 101
         self.started.append(pid)
         self.up = True
-        return FakeProcess(pid)
+        child = FakeProcess(pid)
+        self.processes.append(child)
+        return child
 
     def run(self, args, **kwargs):
         argv = [str(a) for a in args] if not isinstance(args, str) else [args]
@@ -642,6 +651,31 @@ class DevStoreTests(unittest.TestCase):
         self.assertEqual(self.main("--stop")[0], 0)
         self.assertEqual(self.host.kills, [])
         self.assertIsNone(self.state()["standalone"])
+
+    def test_stop_does_not_kill_reused_pid_when_another_server_answers(self):
+        self.assertEqual(self.main()[0], 0)
+        (pid,) = self.host.started
+        self.host.started.remove(pid)  # the original process exited; another server now answers
+        self.fresh()
+        self.main()  # reuse the answering server
+        self.fresh()
+        self.main("--stop")
+        self.assertEqual(self.host.kills, [])
+
+    def test_second_port_does_not_replace_live_standalone_record(self):
+        self.assertEqual(self.main()[0], 0)
+        record = self.state()["standalone"]
+        self.fresh()
+        code, _, _ = self.main("--port", "3300", clock=True)
+        self.assertNotEqual(code, 0)
+        self.assertEqual(self.state()["standalone"], record)
+        self.assertEqual([kind for kind, _, _ in self.host.children if kind == "popen"], [])
+
+    def test_failed_start_is_terminated_and_does_not_write_a_process_record(self):
+        code, _, _ = self.main("--port", "3300", clock=True)
+        self.assertNotEqual(code, 0)
+        self.assertEqual(self.host.processes[0].returncode, -signal.SIGTERM)
+        self.assertFalse((self.data / "dev-store.json").exists())
 
 
 if __name__ == "__main__":

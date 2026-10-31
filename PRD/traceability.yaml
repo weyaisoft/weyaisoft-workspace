@@ -11052,7 +11052,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: null
+  reviewed_sha256: c6fdf2be25c99f6b9217d83d1b617bc537a40b2cd1447b82c6d5b1366c8de914
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -94248,7 +94248,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1678 - builds the store module for wasm32, publishes it with a disposable CLI
       config and loads it with run-fork.py's chunked request planning.
-  reviewed_sha256: 63b4ec78f0318963e353082bfe33fcff91ed6580f67edf09f0235f9510fd57b0
+  reviewed_sha256: 63448ba455ca0925e08f8503ad36300c3a4964ba97e71b3ff9c7db03732cf8d7
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -95306,7 +95306,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 3d455b8b3244d7479e327b7b0d1686e3892b350dd0ba35bae16362a21a90b6e8
+  reviewed_sha256: 51e0097886c068cfe4c2c1a53be9b4bc0265d5ea94cf3c2121f27d1062ca40fa
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline
