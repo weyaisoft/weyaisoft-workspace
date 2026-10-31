@@ -100204,8 +100204,9 @@ files:
 - path: scripts/tests/test_merge_trace_map.py
   role: test
   mode: inline
-  reason: Real scratch-repository merges including the 477/457 history, LF-only Git control files and
-    byte-exact preservation of untouched LF and CRLF map entries.
+  reason: Real scratch-repository merges including the 477/457 history, LF-only Git control files,
+    byte-exact preservation of untouched LF and CRLF map entries, and ticket 1866's hash for a file
+    both sides changed that merged cleanly, with the repository's hooks on.
   references:
   - id: BRN-0004
     reviewed_revision: 1
@@ -100222,7 +100223,7 @@ files:
   - id: TST-0004
     reviewed_revision: 3
     review_note: Ticket 500 - records-tooling acceptance tests; revision 3 doesn't name the driver yet.
-  reviewed_sha256: 5f8693ba7c109ffef10fe27c164fe8afffdc3db09999f4a7afe69174001aa636
+  reviewed_sha256: 70d2bea9d0b9c65bcf8f4dd87c8430cbdb54abf7cee5ee2b77f1290311d89404
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline
