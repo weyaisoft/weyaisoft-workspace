@@ -10863,8 +10863,8 @@ files:
     policy. Round 3 documents owner opacity for opened menus and linked submenus. Ticket 1657: document
     frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities. Round
     2 documents cross-context stacking, ancestor opacity composition and visible SVG paint. Ticket 1683
-    documents device fold persistence and session fallback; reviewed together after merging main.
-    Ticket 1786 documents positional SATS-JSON replies and the corrected fake host.'
+    documents device fold persistence and session fallback; reviewed together after merging main. Ticket
+    1786 documents positional SATS-JSON replies and the corrected fake host.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11056,7 +11056,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 64983aae16c0b0d11664fdc6c30abcdf6470f90d464c8d8a3070ae61b0693a6e
+  reviewed_sha256: null
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -90994,7 +90994,8 @@ files:
   role: support
   mode: inline
   reason: Store load/write/read paths, deferred images and failures; ticket 1685 documents the revision-only
-    public subscription table and private payload boundary.
+    public subscription table and private payload boundary. Ticket 1678 documents the local dev-store
+    command and stopping only a recorded PID with the same creation time.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -91119,7 +91120,7 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: f24d00e03aca5d3548a3c57c2889293b6f6d323cfa9c65b4483d8ac7a479df92
+  reviewed_sha256: 39a7f6f2949a2288f1b1907c312b853222115ce0da7427d91903635b22182011
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -97907,6 +97908,80 @@ files:
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 099af635e037081c60265f8a83e3038cb7a2f3b8f0ade2eed213ff224d6d1067
+- path: scripts/dev_store.py
+  role: implementation
+  mode: inline
+  reason: Ticket 1678 - one command starts a local Fork store, publishes and loads the baseline and CAS
+    through run-fork.py's load planning, waits for the image and prints the app address; --reset and --stop.
+    Stop verifies PID and OS creation time, retaining the queried Windows handle through termination;
+    failed starts clean up their child and another port cannot replace its ownership record. Cargo runs
+    from fork/capsule-store to select the Fork's vendored sources and build environment. The image check
+    accepts positional SATS-JSON Some(AppImage) and waits on None; malformed replies are refused.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1678 - an origin of REQ-0026 and IMP-0010, cited for the local store command.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1678 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of REQ-0026 and TST-0008, cited for the local store command.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of TST-0008, cited for the local store command.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1678 - the store it sets up keeps what a person saves, and a second run leaves
+      it alone.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1678 - it loads the store's embedded baseline with CAS, so the store can look
+      up every type and op.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1678 - the capsule store is published to a local Fork and loaded through load_world_batch.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1678 - builds the store module for wasm32, publishes it with a disposable CLI
+      config and loads it with run-fork.py's chunked request planning.
+  reviewed_sha256: 2332ebc906e897d124245d44a20ff9ac842087283f0152c9b0758b3d7e527de8
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -98894,6 +98969,80 @@ files:
     review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
       image is.
   reviewed_sha256: 31a83af42c43854c8be64d2cc7ae4029fabced9cf745b2edfb17009d6c8991da
+- path: scripts/tests/test_dev_store.py
+  role: test
+  mode: inline
+  reason: Ticket 1678 - fake-host acceptance tests for CAS load planning, disposable CLI credentials,
+    hidden processes and database ownership. Process regressions cover PID reuse, matching identities,
+    unavailable identities, Windows handle ownership, Linux starttime parsing and failed-start cleanup.
+    First publish and reset build from fork/capsule-store even when launched from another directory. The
+    fake host uses positional SATS-JSON, with regressions for the recorded image envelope, delayed None,
+    malformed replies and saved-state preservation after a failed image check.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: 381c8a899acafcfb4ced9e930871fe74cd0ae09c5848035f0e1e3aa9b9aee554
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline
