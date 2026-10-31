@@ -12424,7 +12424,8 @@ files:
   mode: inline
   reason: Real-browser right-click menu on CAS - opening routes, placement, viewport, theme, Fold and
     Help. Round 2 checks focus and keyboard exit for separator-only menus and submenus. Ticket 1652 round
-    3 checks own and stored opacity, Design states, animations and retained geometry for menu levels.
+    3 checks own and stored opacity, Design states, animations and retained geometry for menu levels,
+    including known-owner error views and their keyboard exit at both widths.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12546,7 +12547,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: 17485231d48768e8ce4cfcace250072c8ab4666a44299b3f21ea0774a9b6ead2
+  reviewed_sha256: f4e225e0c250d1cf1345adf4ad0e64dab5e2a48a3956637e9df9e183bfbb4af0
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -17737,7 +17738,8 @@ files:
   mode: inline
   reason: Right-click menu opening, items, Design parts, keyboard, submenus, Fold, Help and disabled items.
     Round 2 checks focus and keyboard exit for separator-only menus and submenus. Ticket 1652 round 3
-    checks opacity and Design composition for top, inline and linked menu owners, and known-owner error views.
+    checks opacity and Design composition for top, inline and linked menu owners, and known-owner error
+    views.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17859,14 +17861,15 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: d503abe8363393e1d8cba3765d861b1ccfcf483b6f6b97a96c5459fee1a05dec
+  reviewed_sha256: 1a5c919796b32056b11457209e0efdb8edef01242618c0e6030e7185785ce2a3
 - path: app/src/menu.tsx
   role: implementation
   mode: inline
   reason: Ticket 1517 - opens a capsule's menu capsule by right-click or the keymap's open_menu action,
     draws its items as an ARIA menu with submenus, runs Fold and Help and shows the other items disabled.
     Round 2 makes empty-of-items menu containers focusable for keyboard exit. Ticket 1652 round 3 applies
-    each open menu owner's resolved opacity through the shared appearance helpers, including its error view.
+    each open menu owner's resolved opacity through the shared appearance helpers, including its error
+    view.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17984,7 +17987,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
       Help work and every other item is disabled with a reason.
-  reviewed_sha256: 15d8d0730f017ca4fdcd22f443b4c4080afbfba95ecf377d9e493c397630f5d8
+  reviewed_sha256: 1c9619ae6e8f1e90137e32bb80f180ad69937974c5ffc3868c9d47ae44271962
 - path: app/src/opacity.test.tsx
   role: test
   mode: inline

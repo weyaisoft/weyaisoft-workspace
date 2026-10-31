@@ -80,6 +80,32 @@ const frame = page => page.evaluate(() => window.capsuleBoxes().map(({ id, box }
 const box = locator => locator.evaluate(element => element.getBoundingClientRect().toJSON())
 const near = (a, b) => Math.abs(a - b) <= 2
 
+// The error view is another surface of the same menu owner, including at deliberately invisible opacity.
+for (const width of [1440, 375]) for (const percent of [0, 50, 100])
+  test(`menu error view retains owner opacity ${percent}% and keyboard exit at ${width}px`, async () => {
+    const fixture = withMenu({ 'appearance.opacity': percent, 'design.parts': { menu: { base: { opacity: 25 } } },
+      'content.menu.items': { items: [{ kind: 'action', action: 'help', label_key: 'missing.menu.label' }] } })
+    const { page, nav, menus, errors } = await open(width, fixture)
+    try {
+      const before = await frame(page)
+      await nav.focus(); await page.keyboard.press('Shift+F10')
+      const error = page.getByRole('alert')
+      await error.waitFor()
+      expect(await error.textContent()).toContain('Missing text')
+      expect(await error.evaluate(element => Number(getComputedStyle(element).opacity))).toBeCloseTo(0.25 * percent / 100)
+      const rect = await box(error)
+      expect(rect.width).toBeGreaterThan(0)
+      expect(rect.height).toBeGreaterThan(0)
+      expect(await error.evaluate(element => element === document.activeElement)).toBe(true)
+      expect(await frame(page)).toEqual(before)
+      await page.keyboard.press('Escape')
+      expect(await error.count()).toBe(0)
+      expect(await menus.count()).toBe(0)
+      expect(await nav.evaluate(element => element === document.activeElement)).toBe(true)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  }, 60000)
+
 for (const width of [1440, 375]) for (const percent of [0, 50])
   test(`opened menu opacity ${percent}% survives outer and item animations at ${width}px`, async () => {
     const fixture = withMenu({ 'appearance.opacity': percent, 'design.parts': {
