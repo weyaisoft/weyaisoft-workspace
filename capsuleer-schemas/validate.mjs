@@ -1277,7 +1277,8 @@ function meaning(world, resolvedPorts) {
         const ceiling = world.settings.get('logic.step_budget')?.value_type.max
         const budget = limit(c, 'logic.step_budget')
         if (m.max_steps_per_event > ceiling) E(L, `machine max_steps_per_event exceeds catalogue ceiling ${ceiling}`)
-        // Each transition dispatch and ordered action invocation consumes a step, as does initial entry.
+        // Conservative static bound: multiply the largest dispatch and action cost by the declared count;
+        // the runtime takes at most one transition per event. Initial entry actions also consume steps.
         const cost = m.transitions.reduce((max, tr) => Math.max(max, 1 + (states.get(tr.from)?.exit.length ?? 0) + (states.get(tr.to)?.entry.length ?? 0)), 1)
         if (m.max_steps_per_event * cost + (states.get(m.initial)?.entry.length ?? 0) > budget)
           E(L, `machine work per event exceeds logic.step_budget ${budget}`)
