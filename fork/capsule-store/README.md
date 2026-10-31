@@ -251,7 +251,8 @@ root, with the validation venv's Python:
 In order, `scripts/dev_store.py`:
 1. starts `E:/Fork/releases/v2.7.0-stopfast-build97-r1-production/bin/spacetimedb-standalone.exe` on
    `127.0.0.1:3299` (`--port`), hidden, with its data in `temp/dev-store/fork` (`--data-dir` moves the whole
-   folder), unless something already answers on that port;
+   folder) and its token-signing key pair in `temp/dev-store/keys` (`--jwt-pub-key-path` and `--jwt-priv-key-path`;
+   the standalone creates the pair the first time), unless something already answers on that port;
 2. builds this crate for wasm32 (release, offline) and publishes it to `capsuleer-dev` (`--db`) with the Fork CLI,
    using a CLI config it creates in `temp/dev-store/` for that server and logs in with a token the standalone issues.
    It never reads or writes the operator's CLI config;
@@ -267,11 +268,12 @@ refuses to publish over, or reset, a database it didn't create: it records each 
 identity, in `temp/dev-store/dev-store.json`. A standalone it starts is recorded by PID and OS creation time.
 `--stop` terminates it only when both still match, regardless of whether its port answers. On Windows, the check
 and termination use the same process handle. Missing processes, reused PIDs and older records without a creation
-time are forgotten without a signal; a standalone it found running is left alone.
+time are forgotten without a signal; a standalone it found running is left alone. If the recorded standalone matches
+but can't be stopped, `--stop` says so, keeps the record and exits with an error, so it can be tried again.
 
 Every child process starts hidden. The standalone's, cargo's and the CLI's output goes to `standalone.log`,
-`build.log` and `cli.log` in `temp/dev-store/`, and the CLI config with the login token stays there; nothing prints a
-token. `--standalone` and `--cli` select other executables. The seats test the script against a fake host
+`build.log` and `cli.log` in `temp/dev-store/`, and the CLI config with the login token and the standalone's key pair
+stay there; nothing prints a token or a key. `--standalone` and `--cli` select other executables. The seats test the script against a fake host
 (`scripts/tests/test_dev_store.py`); the live run is the lead's. If a run reports `InvalidSignature`, the saved
 login belongs to a server whose data was replaced: delete `temp/dev-store/cli-<port>.toml` and run it again.
 

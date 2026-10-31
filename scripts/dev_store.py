@@ -8,9 +8,9 @@ Usage (from the repository root, with the validation venv's Python):
     python -B scripts/dev_store.py --stop
 
 In order, it:
-1. starts the Fork standalone on 127.0.0.1:<port> with its data in <data-dir>/fork, hidden, unless something
-   already answers on that port (a standalone it starts is recorded by PID and creation time in
-   <data-dir>/dev-store.json);
+1. starts the Fork standalone on 127.0.0.1:<port> with its data in <data-dir>/fork and its token-signing key pair
+   in <data-dir>/keys (the standalone creates the pair the first time), hidden, unless something already answers on
+   that port (a standalone it starts is recorded by PID and creation time in <data-dir>/dev-store.json);
 2. builds fork/capsule-store for wasm32 (release, offline) and publishes it with the Fork CLI, using a CLI config
    it creates in <data-dir> for that server (it logs in with a token the standalone issues), never the operator's;
 3. loads the store's embedded baseline (the files fork/capsule-store/build.rs embeds, in its order) and every JSON
@@ -23,9 +23,11 @@ starts a new one. It refuses to publish over, or reset, a database it didn't cre
 whose identity differs from the one it recorded). `--stop` checks the recorded PID and creation time, independent
 of the port. A missing or mismatched process is forgotten without a signal. On Windows the identity check and
 termination use the same process handle, so a reused PID cannot select a different process for termination.
+A matching process that can't be stopped keeps its record, and --stop exits with an error.
 
 Every child process starts hidden. The standalone's, cargo's and the CLI's output goes to logs in <data-dir>
-(temp/dev-store/ by default), and the CLI config holding the login token stays there; nothing prints a token.
+(temp/dev-store/ by default), and the CLI config holding the login token and the standalone's key pair stay there;
+nothing prints a token or a key.
 The live run needs the Fork host and is the lead's; scripts/tests/test_dev_store.py checks it against a fake host.
 """
 import argparse
@@ -161,20 +163,32 @@ def hidden_run(argv, log):
     return result
 
 
+class StopFailed(OSError):
+    """The process matched the recorded identity, but stopping it failed: it may still be running."""
+
+
 def process_creation_time(pid, *, terminate_if=None):
     """Read the OS creation-time integer; optionally terminate only an exact match.
 
     Windows keeps the queried handle open through TerminateProcess. Linux reads starttime (field 22)
-    from /proc, after the command's closing parenthesis so spaces or parentheses in its name are harmless.
-    An unavailable identity raises OSError; no identity means no permission to signal a recorded PID.
+    from /proc as bytes, after the command's closing parenthesis, so spaces, parentheses or bytes that
+    aren't UTF-8 in its name are harmless. An unavailable or unreadable identity raises OSError; no
+    identity means no permission to signal a recorded PID. A matching process that couldn't be stopped
+    raises StopFailed.
     """
     if type(pid) is not int or not 0 < pid <= 0xFFFFFFFF:
         raise OSError("invalid process id")
     if sys.platform != "win32":
-        stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
-        created = int(stat.rsplit(")", 1)[1].split()[19])
+        stat = Path(f"/proc/{pid}/stat").read_bytes()
+        try:
+            created = int(stat.rsplit(b")", 1)[1].split()[19])
+        except (IndexError, ValueError) as error:
+            raise OSError(f"/proc/{pid}/stat has no start time") from error
         if terminate_if is not None and created == terminate_if:
-            os.kill(pid, signal.SIGTERM)
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except OSError as error:
+                raise StopFailed(f"stopping PID {pid} failed: {error}") from error
         return created
 
     import ctypes
@@ -201,7 +215,7 @@ def process_creation_time(pid, *, terminate_if=None):
         created = (creation.dwHighDateTime << 32) | creation.dwLowDateTime
         if terminate_if is not None and created == terminate_if:
             if not kernel.TerminateProcess(handle, 1):
-                raise ctypes.WinError(ctypes.get_last_error())
+                raise StopFailed(f"stopping PID {pid} failed: {ctypes.WinError(ctypes.get_last_error())}")
         return created
     finally:
         kernel.CloseHandle(handle)
@@ -213,7 +227,6 @@ def stop(args, data):
     if not record:
         print(f"No standalone started by this script is recorded in {data}; nothing to stop.")
         return 0
-    state["standalone"] = None
     pid, created = record.get("pid"), record.get("creation_time")
     if type(created) is not int or created < 0:
         print("The standalone record has no creation time; forgot it without stopping a process.")
@@ -224,8 +237,13 @@ def stop(args, data):
                 print(f"Stopped the standalone this script started (PID {pid}, creation time {created}).")
             else:
                 print(f"PID {pid} no longer matches the recorded standalone; forgot it without stopping a process.")
+        except StopFailed as error:
+            # It is still the standalone this script started, perhaps still running: keep the record for another try.
+            print(f"Could not stop the standalone this script started: {error}; its record is kept.", file=sys.stderr)
+            return 1
         except OSError as error:
-            print(f"Could not verify or stop PID {pid}: {error}; forgot it.", file=sys.stderr)
+            print(f"Could not verify PID {pid}: {error}; forgot it without stopping a process.", file=sys.stderr)
+    state["standalone"] = None
     write_state(data, state)
     return 0
 
@@ -238,10 +256,15 @@ def ensure_standalone(args, data, server, state):
     if record and record.get("port") != args.port:
         raise Refused(f"a standalone is already recorded for port {record['port']}; stop it before changing ports")
     log = data / "standalone.log"
+    # The standalone signs its tokens with this key pair and creates it when the files don't exist yet. The keys are
+    # secrets: they stay in the data folder and are never printed.
+    keys = data / "keys"
+    keys.mkdir(parents=True, exist_ok=True)
     print(f"Starting the Fork standalone on {server} (data {data / 'fork'}, log {log}).")
     with open(log, "ab") as out:
         child = subprocess.Popen([str(args.standalone), "start", "--listen-addr", f"127.0.0.1:{args.port}",
-                                  "--data-dir", str(data / "fork")], stdin=subprocess.DEVNULL, stdout=out,
+                                  "--data-dir", str(data / "fork"), "--jwt-pub-key-path", str(keys / "pub.pem"),
+                                  "--jwt-priv-key-path", str(keys / "priv8.pem")], stdin=subprocess.DEVNULL, stdout=out,
                                  stderr=subprocess.STDOUT, creationflags=HIDDEN)
     try:
         try:

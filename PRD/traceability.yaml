@@ -89507,7 +89507,7 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: df51639b0c2516558b97078d4c4652d3c4295216674a1e8ddc29bab2ae75b251
+  reviewed_sha256: 39a7f6f2949a2288f1b1907c312b853222115ce0da7427d91903635b22182011
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -96366,7 +96366,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1678 - builds the store module for wasm32, publishes it with a disposable CLI
       config and loads it with run-fork.py's chunked request planning.
-  reviewed_sha256: 37ec1cd6becde803ec07a5ffa1dfedd59416f9617f1932a96155705f6d84a2c7
+  reviewed_sha256: 2eae834fe135724a13a731ba8c9085b6296627948d41aa15f0c21aba9e53db33
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -97424,7 +97424,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: bdb5363caedd8c1a6252db8331e5e0deeb6612721794cd5f81185879795c11b0
+  reviewed_sha256: ba98880c523dec9e9b652da9de082150731bd00165838e5c7d0dfef546938cc2
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline

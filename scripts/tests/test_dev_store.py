@@ -405,7 +405,9 @@ class DevStoreTests(unittest.TestCase):
 
         (start,) = [argv for kind, argv, _ in self.host.children if kind == "popen"]
         self.assertEqual(start[:5], [str(self.standalone), "start", "--listen-addr", f"127.0.0.1:{PORT}", "--data-dir"])
-        self.assertEqual(len(start), 6)
+        # Round 4 (lead's sign-off): the standalone also needs its key-pair paths; nothing else is added.
+        self.assertEqual(start[6::2], ["--jwt-pub-key-path", "--jwt-priv-key-path"])
+        self.assertEqual(len(start), 10)
         self.assertTrue(inside(start[5], self.data), start)
 
         (build,) = [(argv, kwargs) for kind, argv, kwargs in self.host.children if Path(argv[0]).name.startswith("cargo")]
@@ -709,6 +711,32 @@ class DevStoreTests(unittest.TestCase):
         self.assertEqual(self.host.kills, [])
         self.assertIsNone(self.state()["standalone"])
 
+    # Round 4: the lead's sign-off (key pair) and QA's carried note on a failed stop.
+
+    def test_start_command_keeps_the_standalone_key_pair_inside_the_data_folder(self):
+        self.assertEqual(self.main()[0], 0)
+        (start,) = [argv for kind, argv, _ in self.host.children if kind == "popen"]
+        public, private = option(start, "--jwt-pub-key-path"), option(start, "--jwt-priv-key-path")
+        self.assertTrue(public and private and public != private, start)
+        for path in (public, private):
+            self.assertTrue(inside(path, self.data / "keys"), path)
+        # The standalone creates the pair; the script creates only the folder, and prints no key path's contents.
+        self.assertTrue((self.data / "keys").is_dir())
+        self.assertNotIn("BEGIN", "".join(self.outputs))
+
+    def test_stop_keeps_the_record_when_the_matching_standalone_cannot_be_stopped(self):
+        self.assertEqual(self.main()[0], 0)
+        record = self.state()["standalone"]
+        self.fresh()
+        with mock.patch.object(self.host, "process_creation_time", side_effect=dev_store.StopFailed("access denied")):
+            code, _, err = self.main("--stop")
+        self.assertNotEqual(code, 0)
+        self.assertIn("access denied", err)
+        self.assertEqual(self.state()["standalone"], record)
+        self.main("--stop")  # a later try still reaches it
+        self.assertEqual(self.host.killed(), [record["pid"]])
+        self.assertIsNone(self.state()["standalone"])
+
     def test_second_port_does_not_replace_live_standalone_record(self):
         self.assertEqual(self.main()[0], 0)
         record = self.state()["standalone"]
@@ -806,9 +834,9 @@ class ProcessCreationTimeTests(unittest.TestCase):
     def test_proc_starttime_is_field_22_after_a_command_containing_spaces_and_parentheses(self):
         tail = ["S"] + [str(field) for field in range(4, 23)]
         tail[19] = "12345678"
-        stat = "4242 (command (with spaces)) " + " ".join(tail)
+        stat = ("4242 (command (with spaces)) " + " ".join(tail)).encode()
         with mock.patch.object(sys, "platform", "linux"), \
-                mock.patch.object(Path, "read_text", return_value=stat) as read, \
+                mock.patch.object(Path, "read_bytes", return_value=stat) as read, \
                 mock.patch.object(os, "kill") as kill:
             self.assertEqual(dev_store.process_creation_time(4242), 12345678)
             self.assertEqual(dev_store.process_creation_time(4242, terminate_if=1), 12345678)
@@ -816,6 +844,45 @@ class ProcessCreationTimeTests(unittest.TestCase):
             self.assertEqual(dev_store.process_creation_time(4242, terminate_if=12345678), 12345678)
             kill.assert_called_once_with(4242, signal.SIGTERM)
         self.assertEqual(read.call_count, 3)
+
+    # Round 4: QA's carried notes (task 1750 findings 1 and 2).
+
+    def proc_stat(self, name=b"command"):
+        tail = [b"S"] + [str(field).encode() for field in range(4, 23)]
+        tail[19] = b"12345678"
+        return b"4242 (" + name + b") " + b" ".join(tail)
+
+    def test_proc_stat_with_a_name_that_is_not_utf8_is_read_not_crashed_on(self):
+        with mock.patch.object(sys, "platform", "linux"), \
+                mock.patch.object(Path, "read_bytes", return_value=self.proc_stat(b"na\xff\xfeme")):
+            self.assertEqual(dev_store.process_creation_time(4242), 12345678)
+
+    def test_proc_stat_without_a_start_time_is_an_unreadable_identity(self):
+        for stat in (b"4242 (cut", b"4242 (command) S 1 2", b"4242 (command) " + b"x " * 30):
+            with self.subTest(stat=stat), mock.patch.object(sys, "platform", "linux"), \
+                    mock.patch.object(Path, "read_bytes", return_value=stat), mock.patch.object(os, "kill") as kill:
+                with self.assertRaises(OSError) as raised:
+                    dev_store.process_creation_time(4242, terminate_if=12345678)
+                self.assertNotIsInstance(raised.exception, dev_store.StopFailed)
+                kill.assert_not_called()
+
+    def test_linux_matching_process_that_cannot_be_signalled_is_a_failed_stop(self):
+        with mock.patch.object(sys, "platform", "linux"), \
+                mock.patch.object(Path, "read_bytes", return_value=self.proc_stat()), \
+                mock.patch.object(os, "kill", side_effect=PermissionError("denied")):
+            with self.assertRaises(dev_store.StopFailed):
+                dev_store.process_creation_time(4242, terminate_if=12345678)
+
+    def test_windows_matching_process_that_cannot_be_terminated_is_a_failed_stop(self):
+        kernel, handle, created = self.windows_kernel()
+        kernel.TerminateProcess.return_value = 0
+        with mock.patch.object(sys, "platform", "win32"), \
+                mock.patch.object(ctypes, "WinDLL", return_value=kernel, create=True), \
+                mock.patch.object(ctypes, "get_last_error", return_value=5, create=True), \
+                mock.patch.object(ctypes, "WinError", return_value=PermissionError("denied"), create=True):
+            with self.assertRaises(dev_store.StopFailed):
+                dev_store.process_creation_time(4242, terminate_if=created)
+        kernel.CloseHandle.assert_called_once_with(handle)
 
     @unittest.skipUnless(sys.platform == "win32", "Windows creation-time API")
     def test_windows_can_read_its_own_creation_time_without_signalling(self):
