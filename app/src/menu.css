@@ -1,0 +1,16 @@
+/* trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0018 */
+/* The right-click menu (src/menu.tsx), drawn from the theme's tokens. Each menu is fixed over the frame, so opening it
+   moves nothing; src/menu.tsx keeps it inside the viewport. The menu capsule's design.parts restyle its parts (menu,
+   item, label, separator, submenu_arrow): these rules stay at one class so a part's rule always wins. */
+.menu-layer { position: fixed; inset: 0 auto auto 0; width: 0; height: 0; z-index: 1000; }
+.capsule-menu { position: fixed; left: 0; top: 0; box-sizing: border-box; min-width: min(12rem, 100vw); max-width: 100vw; max-height: 100dvh; overflow: auto; padding: 4px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface_2); color: var(--theme-text); font-family: var(--theme-body_font); box-shadow: var(--theme-panel_shadow); outline: none; }
+.menu-item { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 8px; border-radius: var(--theme-radius); cursor: pointer; line-height: 1.3; outline: none; }
+.menu-item:where(:hover, :focus) { background: var(--theme-surface); }
+.menu-item:where(:focus-visible) { box-shadow: inset 0 0 0 2px var(--theme-accent); }
+.menu-item:where([aria-disabled="true"]) { color: var(--theme-text_2); cursor: default; }
+.menu-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.menu-reason { flex: none; font-size: 0.85em; color: var(--theme-text_2); }
+.menu-arrow { flex: none; display: grid; place-items: center; }
+.menu-arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.menu-separator { height: 1px; margin: 4px 0; background: var(--theme-line_2); }
+.capsule-menu > .capsule-error { margin: 0; }
