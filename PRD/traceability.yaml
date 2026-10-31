@@ -77468,7 +77468,8 @@ files:
   role: test
   mode: inline
   reason: 'Ticket 1268 acceptance tests for state machines run by a Session: the four CAS machines, transition
-    priority, guarded cycles, rollback and budgets.'
+    priority, guarded cycles, rollback and budgets. Ticket 1571 accepts a machine event on a package event
+    that only a debounce or throttle step names, and keeps an event no step names refused with R_EVENT.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -77643,7 +77644,7 @@ files:
       1 applies the lead''s correction (one transition per event): bar and layout toggle one step with
       the guard true, and the exact-limit case becomes an at-most-one-transition case; adds rule-action
       and shared-write regressions.'
-  reviewed_sha256: 14a1514dc20a393fdc741eb4d260475d3f44e3a64126ced563d66e1f11e15869
+  reviewed_sha256: 9522074142658cf54f6c3e0dc32fa6a16fb3495d0311c3d1c0d5e57608cda61e
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
