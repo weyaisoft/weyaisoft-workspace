@@ -4166,7 +4166,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 27f0cb646ec127e012496f0ea56e089be8d15a7cb89978876c7e240159fc9fe5
+  reviewed_sha256: 5f6fbcd466693fb6e575f4092546784ffd47680510ebea02c951ff8ad15cb59f
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
@@ -7534,7 +7534,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6de07ba96b416157288d6521b41a82f1f5fa4fb2b3d10afd50738c55b87c0efa
+  reviewed_sha256: c2289848dd53e3fa0e32df58dfb042958a59cc5c230a8503e76138ff12eab5c3
 - path: AGENTS.md
   role: support
   mode: inline
@@ -80505,7 +80505,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 1abc260fcff4f2967bfa783a5a4fc5684abcc52b2299a0d4c69c8bdb66684775
+  reviewed_sha256: 727fdf66f2c69d9d9880e124d3b1804ddc052898444e52224dfb9e963455ca76
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -91980,7 +91980,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 2a8cb80fc31e458becb75bbcfbef25d29d54bc6a92077b2b6ad3e1baa3deb39b
+  reviewed_sha256: 6c00b9df0dbb30d633ee775a483755d377638ff2852eb5143b24117febe885bf
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -96009,7 +96009,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: c132c2fa37fdc2d7f0b52531283fff3de52a23097ef4983b485ee03711aec821
+  reviewed_sha256: 5dab0d2f8f2005a3f16007a732fd3e20fd9e0db76d02185b58b3c331503d6af2
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

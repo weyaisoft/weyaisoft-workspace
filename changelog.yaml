@@ -1578,3 +1578,14 @@ entries:
     remaining_work:
       - "Open: 1830 (stored-values test speed-up, merge round), 1850 (update_trace_hashes.py edits hashes in place), 1866 (a clean merge keeps a valid hash)."
       - "InterChat: a lead command to record a doc-only conflict fix on a seat branch, waiting on owner's freeze decision (InterChat #7414)."
+  - date: "2026-10-31"
+    task_id: records_refresh_2026_10_31_night
+    summary: Record owner's cap on tickets in flight, ignore Git's merge scratch files, and close three finished tasks
+    status: verified
+    changes:
+      - Add decision tickets_in_flight_cap and point capsuleer-team-ops at it.
+      - Ignore .merge_file_* in .gitignore, so the validator's untracked-file listing (git ls-files --others --exclude-standard) no longer reports a merge driver's scratch copies; closes task concurrent_merge_scratch_validation.
+      - Close machine_readme_one_transition (ticket 1690, merged as 52322dea, says an event takes at most one transition) and glm_seat_trial (owner dropped GLM on 2026-10-31); housekeeping_cross_drive_quarantine is ticket 1882.
+    verification:
+      - A file named .merge_file_check in the checkout no longer appears in git ls-files --others --exclude-standard.
+      - validate_traceability.py --base origin/main passes.
