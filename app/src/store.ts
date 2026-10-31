@@ -184,6 +184,8 @@ interface Definition { value_type: Fields; scopes?: unknown }
 const definitions = new Map<string, Definition>(catalogue.settings.map(s => [s.id, s as unknown as Definition]))
 const definition = (image: AppImage, id: string): Definition | undefined =>
   definitions.get(id) ?? (image.settings?.[id]?.definition as Definition | undefined)
+// A setting field (src/setting-field.tsx) labels and draws its setting from the same definition.
+export { definition as settingDefinition }
 const typeOf = (v: unknown) => v === null ? 'null' : Array.isArray(v) ? 'array' : Number.isInteger(v) ? 'integer' : typeof v
 const canonical = (value: unknown): string => Array.isArray(value) ? `[${value.map(canonical).join(',')}]`
   : object(value) ? `{${Object.keys(value).sort().map(k => `${JSON.stringify(k)}:${canonical(value[k])}`).join(',')}}` : JSON.stringify(value)

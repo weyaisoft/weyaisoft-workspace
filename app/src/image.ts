@@ -2,6 +2,7 @@
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0033 IMP-0019
 // trace: REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 // trace: BRN-0012 REQ-0029 REQ-0030 ARC-0015 IMP-0017
+// trace: REQ-0031 IMP-0016
 import core from '../../capsuleer-schemas/catalogue/core.json'
 // trace: REQ-0024 ARC-0011 IMP-0009
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
@@ -71,7 +72,8 @@ export function text(image: AppImage, locale: string, key: string): string {
 // Every layer in the image's resolution order. A static image's store-backed layers are descriptors with no value, so
 // they resolve as before; store.ts's withStoredValues puts the store's values into the open ones (ticket 1596). A
 // closed layer carries no value, so it never applies.
-const LAYERS = ['catalogue_default', 'type_default', 'own', 'shared', 'personal', 'global_override']
+export const LAYERS = ['catalogue_default', 'type_default', 'own', 'shared', 'personal', 'global_override'] as const
+export type Layer = typeof LAYERS[number]
 export function setting(capsule: Capsule, id: string): unknown {
   const entry = capsule.settings?.[id]
   if (entry?.policy === 'off') return undefined
@@ -81,6 +83,15 @@ export function setting(capsule: Capsule, id: string): unknown {
     if (fixed && Object.hasOwn(fixed, 'value')) value = fixed.value
   }
   return value
+}
+// The layer setting() takes its value from: the last one holding a value, or the catalogue default (ticket 1877).
+export function settingLayer(capsule: Capsule, id: string): Layer {
+  let from: Layer = 'catalogue_default'
+  for (const layer of LAYERS) {
+    const fixed = capsule.settings?.[id]?.layers?.[layer]
+    if (fixed && Object.hasOwn(fixed, 'value')) from = layer
+  }
+  return from
 }
 
 function fits(type: Fields, value: unknown): boolean {

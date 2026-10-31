@@ -1,0 +1,39 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.settings.navigation-thickness",
+  "type": {
+    "id": "setting_field",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.settings.navigation-thickness.title",
+    "help_key": "cas.pages.settings.navigation-thickness.help"
+  },
+  "home": {
+    "capsule": "cas.pages.settings",
+    "host": "main"
+  },
+  "family": {
+    "of": "cas.pages.settings",
+    "binding": {
+      "kind": "setting",
+      "key": "cas.navigation/layout.thickness"
+    }
+  },
+  "values": { "placement.order": 1, "placement.display": "full", "behaviour.foldable": false },
+  "state_fields": {
+    "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev-2"
+    },
+    "created_ms": 1793318400000
+  }
+}

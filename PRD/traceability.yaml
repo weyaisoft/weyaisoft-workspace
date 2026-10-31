@@ -10903,7 +10903,8 @@ files:
     1786 documents positional SATS-JSON replies, WorldRevision included after merging 1741, and the corrected
     fake host. Ticket 1678 documents one-command local store startup with saving and ticket 1741 live
     updates; the three merged store paragraphs reviewed together. Ticket 1693 documents floating placement
-    and its four settings; retained alongside the merged store paragraphs.'
+    and its four settings; retained alongside the merged store paragraphs. Ticket 1877 documents read-only
+    setting fields and the three CAS Settings fields.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11095,7 +11096,14 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 5d9212d1988f09042fce9370bcc29c29e903b344086c516451f99dd9010d759a
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 documents read-only setting fields - parts, controls, provenance, refusals and
+      contained binding errors.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 documents the three CAS Settings fields and what saving and reset leave for later.
+  reviewed_sha256: 25113f942d9cc2ff0addcdc4ef3a1f7c2b9ba4dac5c5673e4abc9a16712bb862
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11425,7 +11433,8 @@ files:
   role: support
   mode: generated
   reason: Ticket 1051 - unedited capc output with package setting defaults. Regeneration also includes
-    the baseline contrast.edges fixture absent from the prior CAS snapshot.
+    the baseline contrast.edges fixture absent from the prior CAS snapshot. Ticket 1877 adds the three
+    Settings fields.
   references:
   - id: REQ-0024
     reviewed_revision: 3
@@ -11704,9 +11713,12 @@ files:
   - packages/cas/frame/pages.home.json
   - packages/cas/frame/pages.home.text.json
   - packages/cas/frame/pages.settings.json
+  - packages/cas/frame/pages.settings.navigation-thickness.json
+  - packages/cas/frame/pages.settings.note-opacity.json
+  - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: ab4886133fc337b65c598085070b3326e9f2a5bc2299e7a40d7837b538fe045c
+  reviewed_sha256: e3d41c13abac1f51e84087c762f163f975b5935b4a665ab8c82eefc659620f34
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -15558,7 +15570,8 @@ files:
   mode: inline
   reason: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement, text
     and box-map checks. Ticket 1652 adds opacity override precedence, off-policy and Design compatibility
-    checks, including multiplication with the outer Design part in round 2.
+    checks, including multiplication with the outer Design part in round 2. Ticket 1877 gives the registry
+    test's setting field a setting to bind, as a field without one now shows that error.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15707,7 +15720,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: 1bb31d76c78171ac8725ca544a9aa6b743f0ca29ae2d81853b1e93754c2107e2
+  reviewed_sha256: e0cdcbbd2bafa0ec77b997b7c6dd4ddc456240c791714f9937a9fd4813df48d0
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -15718,7 +15731,8 @@ files:
     outer Design state rules through stylesheets, retaining opacity on error boundaries too. Round 3 shares
     its resolved opacity reader with opened menu views. Ticket 1657: resolved frameless surfaces and independent
     on_top/layer priorities; layer 1 preserves existing order without trapping descendants. Round 2 preserves
-    DOM ancestry and geometry while letting independent overlap priorities escape ancestor painting groups.'
+    DOM ancestry and geometry while letting independent overlap priorities escape ancestor painting groups.
+    Ticket 1877 resolves a setting field''s binding inside its boundary and passes it to the renderer.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15904,7 +15918,15 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: resolved frameless surfaces and independent on_top/layer priorities; layer
       1 preserves existing order without trapping descendants.'
-  reviewed_sha256: 7bbffdafcb0adec6e9823c7a38f40ddf6b232c926db4ba8da2ab5cd65578b13e
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - resolves a setting field's binding inside its boundary, so a bad binding shows
+      one error on the field.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 - passes the bound setting, with its stored-value refusals, to the setting_field
+      renderer.
+  reviewed_sha256: 2749609f6d2ffa09d9aa6141599b2631ae5d56358574507ce98dd05cefbc9882
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -18911,7 +18933,8 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 555 round 3 - Check the image digest against compatible closures before drawing any capsule.
-    Ticket 1051 round 2 adds the shared package-setting table to the reader's image view.
+    Ticket 1051 round 2 adds the shared package-setting table to the reader's image view. Ticket 1877 adds
+    settingLayer, the layer a resolved setting came from.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -19087,7 +19110,13 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1693 - float geometry leaves stored placement values intact.
-  reviewed_sha256: 6d1ee15eee12fd7917ef07cc1301416f89991be186830833e6fa5fc744312daa
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - settingLayer names the layer a resolved value came from, for provenance.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 - provenance follows the same six-layer order setting() resolves in.
+  reviewed_sha256: 764831c8d6a540ff0d438fd2444bccb470120ca8dc6daa4a31a121e712ce42d8
 - path: app/src/keys.test.tsx
   role: test
   mode: inline
@@ -21906,7 +21935,8 @@ files:
   mode: inline
   reason: Ticket 555 - Provide one component per catalogue renderer using resolved inputs, image text
     and compiled host contents. Ticket 1657 hides headings through resolved appearance.show_title while
-    retaining the Fold marker for keyboard and menu actions.
+    retaining the Fold marker for keyboard and menu actions. Ticket 1877 draws setting_field through
+    src/setting-field.tsx below its title.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22054,7 +22084,13 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1158 - a foldable capsule's heading carries its fold control, and a folded capsule
       draws only its heading.
-  reviewed_sha256: aa386e4d42c0188c4759fa2465ae542a7ecc4e889f289de8eddbf2c07636c217
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - the setting_field renderer draws its title, then the bound setting's parts.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 - the registry's setting_field entry draws setting-field capsules.
+  reviewed_sha256: 529774dcca2ac2813b7438cdcdf14a983b90d8e5d4f53760232e8ea123e2a2da
 - path: app/src/runtime.ts
   role: implementation
   mode: inline
@@ -22528,6 +22564,107 @@ files:
     reviewed_revision: 5
     review_note: Covers layer winners, refusal fallback and live replacement of resolved values.
   reviewed_sha256: b7d2183131490b2672ad571db29a4b6f57fc324169f9886b11239d5df25758f3
+- path: app/src/setting-field.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 1877 - the setting_field renderer draws its bound setting read-only, with its label, value
+    control, provenance tag, disabled reset and refusal, and contains a bad binding's error on the field.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of the read-only setting field in ticket 1877.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - shows a setting's resolved value, provenance and refusals; editing comes next.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1877 - a setting is a capsule placed on a page and drawn through the registry.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
+      refusal display; reset and saving are deferred.
+  reviewed_sha256: 19ca0410683bc7fa4870bfa10cd56183d8747fea1374e417cc3fa54b6f789c03
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -23010,6 +23147,7 @@ files:
     reads over the Fork call route, and stored values put into a capsule's open layers with type checks.
     Ticket 1786 decodes positional AppImage, SettingValue and PersonState rows, preserving JSON and profile
     checks; merged with 1741, its loadStoredValues and loadWorldRevision (WorldRevision) decode positionally too.
+    Ticket 1877 exports the setting-definition lookup for setting fields.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -23128,7 +23266,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 1596 - the engine's loader and resolver take the store's image and stored values.
-  reviewed_sha256: af3d2a39990d0e037062095afed5ffbfa1171fba7a4f6b0c1de47fcaec83318b
+  reviewed_sha256: beeb0faa458115b4287d922e6cc4c518d20633b581df05964b5207c406b46157
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -23471,7 +23609,7 @@ files:
     animation opacity scaled by the capsule factor and resets that factor on inner Design parts. Ticket
     1657: frameless removes only the outer decorations, retaining focus outlines, and float wrappers leave
     stacking to individual capsules. Round 2 uses boxless wrappers until elevation is needed and retains
-    phone sizing through those wrappers.'
+    phone sizing through those wrappers. Ticket 1877 lays out setting fields.'
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -23615,7 +23753,14 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: frameless removes only the outer decorations, retaining focus outlines,
       and float wrappers leave stacking to individual capsules.'
-  reviewed_sha256: 2bbb94ed5285cff89affa970ac0c037c920e69e9cfb1a09219df171f18cef1e9
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - lays out a setting field's label, value, provenance, reset and refusal, wrapping
+      on narrow screens.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 - styles the read-only setting-field parts and the disabled reset.
+  reviewed_sha256: 2026229dcbcc505d24c2696917fe7c443cc22b24095dc43aeecf51e03aa94d5f
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
@@ -96406,7 +96551,8 @@ files:
 - path: packages/cas/frame/app.json
   role: implementation
   mode: manifest
-  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments. Ticket 1877 sets
+    appearance.show_status_line to its default as an own value, so its Settings field takes stored values.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -96504,7 +96650,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: d2a7cc8f0837ce71caefb914c276f5fe8bc4e801466ebc81b72c72c6a19a3495
+  reviewed_sha256: bfdec45ff2f60f2c7f148e659013c97997099781cf601255d72128af9886d5d3
 - path: packages/cas/frame/bar.bottom.json
   role: implementation
   mode: manifest
@@ -97121,7 +97267,8 @@ files:
   role: support
   mode: manifest
   reason: Ticket 1693 - compiler input fixture exercises floating placement in CAS Home and the screen
-    check.
+    check. Ticket 1877 sets appearance.opacity to its default as an own value, so its Settings field takes
+    stored values.
   references:
   - id: BRN-0023
     reviewed_revision: 1
@@ -97138,7 +97285,7 @@ files:
   - id: REQ-0030
     reviewed_revision: 3
     review_note: Ticket 1693 - resolved floating placement is screen checked.
-  reviewed_sha256: 35974e19c800d81a7bd6a879a8605eeb3be69b420b44aee97df833f82217bca5
+  reviewed_sha256: 173454864dc9b0190e11b176133dc19ab636613b2e112ee43589a6f2b64d42db
 - path: packages/cas/frame/header.help.json
   role: implementation
   mode: manifest
@@ -98567,6 +98714,306 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: c31951312701682d7dc49c774b079bd152b3d2fde9a95a717a7a96a67da5b783
+- path: packages/cas/frame/pages.settings.navigation-thickness.json
+  role: implementation
+  mode: manifest
+  reason: Ticket 1877 - the CAS Settings field for the navigation bar's layout.thickness; JSON cannot contain
+    trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - CAS Settings shows this setting's resolved value and provenance.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1877 - the setting is a capsule placed on the CAS Settings page.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 - one of the three read-only setting-field capsules CAS ships.
+  reviewed_sha256: 43d78238e0bb332fa429e325aea961d2f93a88eecdc352e424578509688cc114
+- path: packages/cas/frame/pages.settings.note-opacity.json
+  role: implementation
+  mode: manifest
+  reason: Ticket 1877 - the CAS Settings field for the floating note's appearance.opacity; JSON cannot contain
+    trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - CAS Settings shows this setting's resolved value and provenance.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1877 - the setting is a capsule placed on the CAS Settings page.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 - one of the three read-only setting-field capsules CAS ships.
+  reviewed_sha256: cf029f2ba3a4aefe49e7e832f967eb05125a24171462e3fffa2a291c0c6b671b
+- path: packages/cas/frame/pages.settings.status-line.json
+  role: implementation
+  mode: manifest
+  reason: Ticket 1877 - the CAS Settings field for the app's appearance.show_status_line; JSON cannot contain
+    trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of the CAS Settings fields in ticket 1877.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - CAS Settings shows this setting's resolved value and provenance.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1877 - the setting is a capsule placed on the CAS Settings page.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 - one of the three read-only setting-field capsules CAS ships.
+  reviewed_sha256: 598fc15196235f53404065c23e6471807ccd365766daeafa9484f56f018daf82
 - path: packages/cas/frame/pages.settings.text.json
   role: implementation
   mode: manifest
@@ -98672,7 +99119,8 @@ files:
 - path: packages/cas/frame/text.en-GB.json
   role: implementation
   mode: manifest
-  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments. Ticket 1877 adds the
+    three Settings fields' titles and help.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -98770,13 +99218,14 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 5ae6ff1f57b618138bbc4be3a358cba57648f0991ad7e0e71c0878cb7ef1cf51
+  reviewed_sha256: 4069aaa2ff37836d39243e3552f581568ccf5f80b0d3fa6d470eb940d7ff7612
 - path: packages/cas/manual.md
   role: support
   mode: generated
   reason: Generated with cargo run --offline -p capsule-compiler --bin capc -- manual --output packages/cas/manual.md
     $(find packages/cas/frame -maxdepth 1 -type f -name '*.json' ! -name 'text.en-GB.json' | LC_ALL=C
-    sort). Ticket 1693 regenerated the manual including the floating fixture.
+    sort). Ticket 1693 regenerated the manual including the floating fixture. Ticket 1877 regenerated it
+    with the three Settings fields.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -98901,11 +99350,14 @@ files:
   - packages/cas/frame/pages.home.json
   - packages/cas/frame/pages.home.text.json
   - packages/cas/frame/pages.settings.json
+  - packages/cas/frame/pages.settings.navigation-thickness.json
+  - packages/cas/frame/pages.settings.note-opacity.json
+  - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/pages.support.json
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: eac8bafadf19a5e11d7b22da889e26ded2b088d3c8447793beea363d4fea62d3
+  reviewed_sha256: e541b2ebe90ec4f9191898790c3422a0b6e88144959084a4a82fabeee2c03c40
 - path: patterns.yaml
   role: support
   mode: inline

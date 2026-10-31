@@ -294,6 +294,27 @@
 - Intent: Configure the capsule workspace.
 - Description: Settings is the page for workspace preferences.
 
+### cas.pages.settings.navigation-thickness
+
+- Type: setting_field
+- Title: Navigation thickness
+- Intent: Configure the capsule workspace.
+- Description: Settings is the page for workspace preferences.
+
+### cas.pages.settings.note-opacity
+
+- Type: setting_field
+- Title: Floating note opacity
+- Intent: Configure the capsule workspace.
+- Description: Settings is the page for workspace preferences.
+
+### cas.pages.settings.status-line
+
+- Type: setting_field
+- Title: Status line
+- Intent: Configure the capsule workspace.
+- Description: Settings is the page for workspace preferences.
+
 ### cas.pages.settings.text
 
 - Type: text

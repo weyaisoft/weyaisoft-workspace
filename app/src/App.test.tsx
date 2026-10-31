@@ -74,7 +74,11 @@ test('the emitted demo renders its app and placed descendants without errors or 
 
 test('every catalogue renderer draws through its own registry component', () => {
   const entries = Object.keys(renderers).filter(id => id !== 'app').map(id => capsule(id, id))
-  const { container } = render(<ImageView image={image(...entries)} />)
+  // Ticket 1877: a setting field draws only with a setting to bind; without one it reports that error.
+  entries.find(c => c.renderer === 'setting_field')!.family = { binding: { kind: 'setting', key: 'app/appearance.show_status_line' } }
+  const fixture = image(...entries)
+  fixture.text['en-GB']['setting.appearance.show_status_line.label'] = { text: 'Show status line' }
+  const { container } = render(<ImageView image={fixture} />)
   for (const id of Object.keys(renderers)) expect(element(container, id)?.dataset.renderer).toBe(id)
   expect(screen.queryByRole('alert')).toBeNull()
 })
