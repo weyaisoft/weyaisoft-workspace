@@ -7289,7 +7289,9 @@ files:
   role: support
   mode: inline
   reason: Required check with unconditional validation/Python gates, path-filtered PR Cargo/Node steps
-    and lock/toolchain-keyed caches; main pushes and CI configuration changes run every step.
+    and lock/toolchain-keyed caches; main pushes and CI configuration changes run every step. Ticket 1519
+    adds the wasm32-unknown-unknown target before the push-only app steps, whose npm scripts build the
+    runtime module.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -7477,7 +7479,7 @@ files:
   - id: TST-0010
     reviewed_revision: 5
     review_note: Ticket 986 makes a stale demo image fail the CI check.
-  reviewed_sha256: b1137fabf085297a5be77ea1e7efc80dcc28e4c2f05265fd1f18c4406383c96b
+  reviewed_sha256: 435233f7c7d414779cae0ce815bff43f681491b2e289459c2e1ff22288ea8376
 - path: .gitignore
   role: support
   mode: inline
