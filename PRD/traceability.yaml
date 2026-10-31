@@ -19325,7 +19325,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1158 - a foldable capsule's heading carries its fold control, and a folded capsule
       draws only its heading.
-  reviewed_sha256: 4f85490ce6c39610d3cc31d1b32093475321612887af77ad33686f935fdb35f1
+  reviewed_sha256: aa386e4d42c0188c4759fa2465ae542a7ecc4e889f289de8eddbf2c07636c217
 - path: app/src/runtime.ts
   role: implementation
   mode: inline
