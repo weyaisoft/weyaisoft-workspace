@@ -7,7 +7,8 @@
 // trace: REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 // trace: ARC-0015
 import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
-import { floatingPriorities, keepStacking, StackSurface, stackingPriority, useFloatingGeometry } from './stacking'
+import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, StackSurface, stackingPriority, useFloatingGeometry,
+  useFloatMoves, useMoved } from './stacking'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { outerPart, renderers, type Renderer } from './renderers'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle } from './theme'
@@ -104,8 +105,10 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, 
   const roots = Object.entries(image.capsules).filter(([, c]) => c.renderer === 'app' && !c.home).map(([id]) => id).sort()
   const root = appId ?? roots[0]
   const folds = useFolds(image, root, elements.current, store)
-  // A fold the store refused shows on its capsule as a stored-value error does.
-  const given = useMemo(() => folds.errors.length ? [...storedErrors, ...folds.errors] : storedErrors, [storedErrors, folds.errors])
+  const moved = useFloatMoves(image, store)
+  // A fold or a move the store refused shows on its capsule as a stored-value error does.
+  const given = useMemo(() => folds.errors.length || moved.errors.length ? [...storedErrors, ...folds.errors, ...moved.errors] : storedErrors,
+    [storedErrors, folds.errors, moved.errors])
   // A stored-value error shows on its capsule while that capsule is drawn. Every capsule the frame doesn't draw now
   // (not shown, on another page, in a folded or closed parent or a form without a body) is unmounted, so its error
   // shows on the app root instead, naming the capsule; no error is lost.
@@ -145,18 +148,22 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, 
     return given.length ? <>{given.map((error, index) => <p key={index} role="alert">{`${error.capsule}: ${error.message}`}</p>)}</> : null
   // The Help panel and the right-click menu are the app root's siblings, outside every capsule, so the keymap leaves
   // their keys to them.
-  return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><StoredContext.Provider value={stored}>
+  return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><MoveContext.Provider value={moved.moves}>
+    <StoredContext.Provider value={stored}>
     <Draw id={root} ancestors={[]} style={theme.style} />
     {menu.open && <MenuLayer key={menu.open.serial} image={image} locale={locale} open={menu.open} style={theme.style}
       elements={elements.current} close={menu.close} />}
     {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}
-  </StoredContext.Provider></FoldContext.Provider></FrameContext.Provider>
+  </StoredContext.Provider></MoveContext.Provider></FoldContext.Provider></FrameContext.Provider>
 }
 
 // The stored-value errors and which capsules are drawn. A context, so errors moving to the root as capsules mount and
 // unmount redraw in place rather than rebuilding the drawing components.
 const StoredContext = createContext<{ errors: StoredValueError[]; root?: string; mark: (id: string, change: number) => void; undrawn: StoredValueError[] }>(
   { errors: [], mark: () => {}, undrawn: [] })
+
+// The move grip's name (ticket 1901), from the image's text table.
+const MOVE_KEY = 'cas.app.move'
 
 function drawing(image: AppImage, layout: Scene, locale: string, registry: Record<string, Renderer>,
   contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
@@ -212,7 +219,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     const popOut = usePopOutGestures(id, capsule, frame.machines)
     const floating = frame.machines?.floating(id)
     const floats = floating || setting(capsule, 'placement.target') === 'float'
-    const floatStyle = useFloatingGeometry(!!floats, capsule, frame.root, elements)
+    const floatStyle = useFloatingGeometry(!!floats, capsule, frame.root, elements, useMoved(id))
     useEffect(() => { mark(id, 1); return () => mark(id, -1) }, [id, mark])
     const stored = [...context.errors.filter(error => error.capsule === id).map(error => error.message),
       ...(id === context.root ? context.undrawn.map(error => `${error.capsule}: ${error.message}`) : [])]
@@ -256,6 +263,9 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         {floating && <span data-pop-out-marker="" className="pop-out-marker" aria-hidden="true">↗ {floatingLabel}</span>}
         {capsule.renderer === 'bar' && <BarGrip id={id} capsule={capsule} />}
       </CapsuleBoundary>
+      {/* Outside the boundary, so a capsule whose content fails can still be moved. */}
+      {floats && movable(capsule) && <MoveGrip capsule={capsule} root={frame.root} elements={elements}
+        label={image.text[locale]?.[MOVE_KEY]?.text ?? 'Move'} />}
       {/* Outside the boundary, so a capsule whose content fails still shows its stored-value errors. */}
       {stored.map((message, index) => <p key={index} role="alert" className="capsule-error">{message}</p>)}
     </section>

@@ -11095,7 +11095,13 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 5d9212d1988f09042fce9370bcc29c29e903b344086c516451f99dd9010d759a
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - the floating paragraph says how a floating capsule is moved and its position saved.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y save.
+  reviewed_sha256: d1a04ddf4ac7a1a9416829f18e43aa93ef8e237e311648905f9c15701fc50df3
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11595,6 +11601,12 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - the emitted CAS text carries cas.app.move, the floating move grip's name.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - re-emitted after adding the move grip's text key; no other capsule changed.
   generated_from:
   - packages/cas/emit.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -11706,7 +11718,7 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: ab4886133fc337b65c598085070b3326e9f2a5bc2299e7a40d7837b538fe045c
+  reviewed_sha256: 2e6d8c98252e79ee6eeb0ca30373811c39c57079421ad07ea4d5b658c6795300
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -12419,7 +12431,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: e956352ba6b208516e36515fa27d0fb0c00a58ad606acad171e96842dcb74bc4
+  reviewed_sha256: ac68585de892e7598a76853ba6baa14b2794d0bcb0d5d3651fd781609de94f2e
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -14707,7 +14719,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: verify actual painted content of frameless capsules away from their centres;
       retain geometry, clipping, transparency and declared-zero checks.'
-  reviewed_sha256: bc4c199282b9f032eaa02d9b42b8e44389b46b9200e9a6e66bf2cf948611f769
+  reviewed_sha256: 9e7a79769e6302cfc11f3cdaabbab59bb3ea8345acb3c0dcf78f6e12bf002a9c
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -16008,7 +16020,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: resolved frameless surfaces and independent on_top/layer priorities; layer
       1 preserves existing order without trapping descendants.'
-  reviewed_sha256: 7bbffdafcb0adec6e9823c7a38f40ddf6b232c926db4ba8da2ab5cd65578b13e
+  reviewed_sha256: 4a4faea41742824b5d34a3a65e2cd7cbe923b5446e7e25acee6ec601a797b525
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -17817,7 +17829,13 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the fold items exercised by ticket 1158.
-  reviewed_sha256: 69ef8db1cfcc3952f3da5529127956476d1e98b5e1d504a6cf3a64811f9a88d3
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - the store snapshot carries the stored values a moved capsule's save replaces.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - FoldStore gains the stored values with their revisions; folds are unchanged.
+  reviewed_sha256: 29d1f70d1838b43098ee15ca3c41386fab6d4b3c41f7fb9ac4b34c3cbe2bef7c
 - path: app/src/forms-browser.test.mjs
   role: test
   mode: inline
@@ -20135,7 +20153,16 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 1741 - the engine's loader re-reads and resolves the image and stored values live.
-  reviewed_sha256: ac07b43da5265c54724ac1cfc2d9e226ac78e37b79a01a0dcc2be7f0e78a4c26
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - each store snapshot carries the stored values it read, with their revisions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1901 - placements saved as personal values reach the snapshot a move's save replaces.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - live re-reads bring a saved floating position to every window.
+  reviewed_sha256: b05755a7c95b93b8019c55570f7d9a612559ee42aa1946f900cf130dfc1304c6
 - path: app/src/menu.test.tsx
   role: test
   mode: inline
@@ -22790,7 +22817,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1693 - resolved settings supply float coordinates, width and stacking.
-  reviewed_sha256: 151670d5150198b10332cd2529940351759337c7e6cf73473fef88114af1b1ea
+  reviewed_sha256: ed9d9cc89e31f602712f5594538e7e12d76fd997c99c275cc4d9388abdb661dc
 - path: app/src/store-encoding.test.tsx
   role: test
   mode: inline
@@ -23236,7 +23263,17 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 1596 - the engine's loader and resolver take the store's image and stored values.
-  reviewed_sha256: af3d2a39990d0e037062095afed5ffbfa1171fba7a4f6b0c1de47fcaec83318b
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - saveSettings stores a moved floating capsule's float_x and float_y as personal
+      values.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1901 - one change set of two set entries, each a whole setting-value document.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - the save beside saveState, through apply_change_set.
+  reviewed_sha256: ba2ab6874f28eb9c69e9f646ac15b3cf226bdf00331cf8c367a4c4334d3729b3
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -23723,7 +23760,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: frameless removes only the outer decorations, retaining focus outlines,
       and float wrappers leave stacking to individual capsules.'
-  reviewed_sha256: 2bbb94ed5285cff89affa970ac0c037c920e69e9cfb1a09219df171f18cef1e9
+  reviewed_sha256: b97d9b9f4561c9025797c47fe31a5432f5de9f108c214e2b86ccf1cd134bc9dc
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
@@ -98776,7 +98813,13 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 5ae6ff1f57b618138bbc4be3a358cba57648f0991ad7e0e71c0878cb7ef1cf51
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - adds cas.app.move, the accessible name of a floating capsule's move grip.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - the move grip's text key, read by the app's MoveGrip.
+  reviewed_sha256: 808aa245242dec3107caca4ea8be20ac4661693b3a1676b0f33729ceb19ed007
 - path: packages/cas/manual.md
   role: support
   mode: generated

@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // trace: REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012
+// trace: REQ-0030 ARC-0015 IMP-0017
 // Live updates from a local store (ticket 1741). The app reads the store through its procedures (src/store.ts) and
 // subscribes, over the generated client's WebSocket, to the one public table, world_revision, which holds nothing
 // private. When its image_revision rises the image, the stored values and the person state are read again; when only
@@ -166,7 +167,7 @@ class Live {
       this.compiled = compiled
       this.failed = undefined
       const world = Number(max(this.applied.world, loaded))
-      const store: FoldStore = { address: this.address, revision: world, rows, refresh: this.refresh }
+      const store: FoldStore = { address: this.address, revision: world, rows, values, refresh: this.refresh }
       this.set({ view: { image: applied.image, compiled, errors: applied.errors, store }, error: undefined, problem: undefined })
       this.release(store, this.applied)
     } catch (error) {

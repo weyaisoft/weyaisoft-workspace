@@ -1,8 +1,11 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0030 REQ-0032 REQ-0036 ARC-0012 IMP-0012 IMP-0017
 // trace: REQ-0029 ARC-0015
-import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
+  type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { capsuleOpacity } from './theme'
 import { setting, type AppImage, type Capsule } from './image'
+import type { FoldStore } from './fold'
+import { saveSettings, type StoredValueError } from './store'
 
 export const stackingPriority = (capsule: Capsule) => Number(setting(capsule, 'layout.layer') ?? 1) +
   (setting(capsule, 'layout.on_top') === true ? 100 : 0)
@@ -24,20 +27,31 @@ export function floatingPriorities(image: AppImage): Map<string, number> {
   }))
 }
 
+// A floating capsule's position in the content-relative pixels of placement.float_x and float_y.
+export interface Point { x: number; y: number }
+const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(value, high))
+// Where a floating capsule draws: its float_x/float_y (or a session position) from the content origin, kept inside
+// the viewport. The origin is the app root's content host; the undocked frame keeps its main subtree with
+// display: contents, so its host supplies the actual content box.
+export function floatBox(capsule: Capsule, root: string, elements: ReadonlyMap<string, HTMLElement>, moved?: Point) {
+  const host = elements.get(root)?.querySelector(':scope > .host-contents')
+  const area = host?.querySelector(':scope:not(.frame-undocked) > .frame-main') ?? host
+  const rect = area?.getBoundingClientRect(), origin = { left: rect?.left ?? 0, top: rect?.top ?? 0 }
+  const width = Math.min(Number(setting(capsule, 'placement.float_width') ?? 380), window.innerWidth)
+  const height = Math.min(elements.get(capsule.declaration.id)?.getBoundingClientRect().height || 1, window.innerHeight)
+  const x = moved?.x ?? Number(setting(capsule, 'placement.float_x') ?? 0), y = moved?.y ?? Number(setting(capsule, 'placement.float_y') ?? 0)
+  return { width, height, origin, left: clamp(origin.left + x, 0, window.innerWidth - width),
+    top: clamp(origin.top + y, 0, window.innerHeight - height) }
+}
+
 // Viewport geometry is derived at draw time; resizing never writes clamped values back to the settings.
 export function useFloatingGeometry(enabled: boolean, capsule: Capsule, root: string,
-  elements: ReadonlyMap<string, HTMLElement>): CSSProperties | undefined {
+  elements: ReadonlyMap<string, HTMLElement>, moved?: Point): CSSProperties | undefined {
   const id = capsule.declaration.id
   const host = () => elements.get(root)?.querySelector(':scope > .host-contents')
-  // The undocked frame keeps its main subtree with display: contents; its host supplies the actual content box.
-  const content = () => host()?.querySelector(':scope:not(.frame-undocked) > .frame-main') ?? host()
   const measure = () => {
-    const element = elements.get(id), origin = content()?.getBoundingClientRect()
-    const width = Math.min(Number(setting(capsule, 'placement.float_width') ?? 380), window.innerWidth)
-    const height = Math.min(element?.getBoundingClientRect().height || 1, window.innerHeight)
-    return { width, left: Math.max(0,Math.min((origin?.left ?? 0) + Number(setting(capsule, 'placement.float_x') ?? 0), window.innerWidth-width)),
-      top: Math.max(0,Math.min((origin?.top ?? 0) + Number(setting(capsule, 'placement.float_y') ?? 0), window.innerHeight-height)),
-      maxHeight: window.innerHeight }
+    const { width, left, top } = floatBox(capsule, root, elements, moved)
+    return { width, left, top, maxHeight: window.innerHeight }
   }
   const [box, setBox] = useState(measure)
   useLayoutEffect(() => {
@@ -56,8 +70,142 @@ export function useFloatingGeometry(enabled: boolean, capsule: Capsule, root: st
     update()
     window.addEventListener('resize',update); window.addEventListener('scroll',update,true)
     return () => { observer?.disconnect(); window.removeEventListener('resize',update); window.removeEventListener('scroll',update,true) }
-  }, [enabled, capsule, root, elements, id])
+  }, [enabled, capsule, root, elements, id, moved])
   return enabled ? { position: 'fixed', ...box, height: 'auto', maxWidth: 'none', margin: 0, overflow: 'auto' } : undefined
+}
+
+// ---------- moving a floating capsule (ticket 1901) ----------
+// A floating capsule moves where its resolved placement.moves isn't "nowhere".
+export const movable = (capsule: Capsule) => setting(capsule, 'placement.moves') !== 'nowhere'
+export interface FloatMoves {
+  at: (id: string) => Point | undefined
+  subscribe: (listener: () => void) => () => void
+  // A move in progress (dragged, or by arrow keys); drop ends it and saves where it ended.
+  move: (id: string, at: Point) => void
+  drop: (id: string) => void
+}
+export const MoveContext = createContext<FloatMoves>({ at: () => undefined, subscribe: () => () => {}, move: () => {}, drop: () => {} })
+// The session position of one capsule, so only that capsule redraws while it moves.
+export function useMoved(id: string): Point | undefined {
+  const moves = useContext(MoveContext)
+  return useSyncExternalStore(moves.subscribe, () => moves.at(id))
+}
+const SETTINGS = ['placement.float_x', 'placement.float_y'] as const
+
+// Where the person moved floating capsules this session. Without a store a move lasts for the session. With one, each
+// drop saves float_x and float_y as the profile's personal values in one change set, one save at a time, at the newest
+// store snapshot: the first save uses the values read at load, and a save after an earlier one settled reads the store
+// first. A refused or failed save puts the capsule back where the store last had it, shows the reason on it and drops
+// its moves already waiting. A new store snapshot (a live update) takes over every position that isn't being moved or
+// saved, so the capsule then draws at what the store keeps.
+export function useFloatMoves(image: AppImage, store?: FoldStore): { moves: FloatMoves; errors: StoredValueError[] } {
+  const positions = useRef(new Map<string, Point>()), listeners = useRef(new Set<() => void>())
+  const notify = () => { for (const listener of listeners.current) listener() }
+  const set = useCallback((next: Map<string, Point>) => { positions.current = next; notify() }, [])
+  const latest = useRef(store), stale = useRef(false), queue = useRef(Promise.resolve())
+  const moving = useRef(new Set<string>()), pending = useRef(new Map<string, number>()), dropped = useRef(new Map<string, number>())
+  const [errors, setErrors] = useState<StoredValueError[]>([])
+  const seen = useRef(store)
+  useLayoutEffect(() => {
+    const reread = store !== undefined && store !== seen.current
+    seen.current = store
+    if (reread) latest.current = store
+    const next = new Map([...positions.current].filter(([id]) => Object.hasOwn(image.capsules, id) &&
+      !(reread && !moving.current.has(id) && !pending.current.get(id))))
+    if (next.size !== positions.current.size) set(next)
+  }, [image, store, set])
+  const moves = useMemo<FloatMoves>(() => ({
+    at: id => positions.current.get(id),
+    subscribe: listener => { listeners.current.add(listener); return () => listeners.current.delete(listener) },
+    move: (id, at) => {
+      moving.current.add(id)
+      const old = positions.current.get(id)
+      if (old?.x !== at.x || old?.y !== at.y) set(new Map(positions.current).set(id, at))
+    },
+    drop: id => {
+      moving.current.delete(id)
+      const at = positions.current.get(id)
+      if (!store || !at) return
+      const turn = dropped.current.get(id) ?? 0
+      pending.current.set(id, (pending.current.get(id) ?? 0) + 1)
+      const settled = () => { pending.current.set(id, pending.current.get(id)! - 1); stale.current = true }
+      queue.current = queue.current.then(async () => {
+        if ((dropped.current.get(id) ?? 0) !== turn) return settled()
+        try {
+          if (stale.current && latest.current?.refresh) {
+            stale.current = false
+            const read = await latest.current.refresh()
+            if (!read) throw Error('The store could not be read before saving.')
+            latest.current = read
+          }
+          const snapshot = latest.current ?? store
+          const revision = (setting: string) => snapshot.values?.find(v => v.capsule === id && v.setting === setting &&
+            v.scope === 'personal' && v.person === store.address.profile)?.revision ?? null
+          await saveSettings(store.address, snapshot.revision, SETTINGS.map((setting, i) =>
+            ({ capsule: id, setting, value: i ? at.y : at.x, replaces_revision: revision(setting) })), `Move ${id}`)
+          setErrors(previous => previous.filter(error => error.capsule !== id))
+        } catch (error) {
+          dropped.current.set(id, turn + 1)
+          const next = new Map(positions.current); next.delete(id); set(next)
+          setErrors(previous => [...previous.filter(error => error.capsule !== id), { capsule: id, setting: SETTINGS[0],
+            message: `The position was not saved, so the capsule is back where it was. ${(error as Error).message}` }])
+        } finally { settled() }
+      })
+    },
+  }), [store, set])
+  return { moves, errors }
+}
+
+const STEPS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+const DROP_MS = 600
+// A floating capsule's move grip: drag it, or with it focused press an arrow key (10 px, Shift 50 px). The capsule
+// stays inside the viewport and doesn't go above or left of the content origin its position is measured from, so a
+// saved position is never negative. A drop is the pointer's release, or 600 ms after the last arrow key.
+export function MoveGrip({ capsule, root, elements, label }: { capsule: Capsule; root: string;
+  elements: ReadonlyMap<string, HTMLElement>; label: string }) {
+  const moves = useContext(MoveContext), id = capsule.declaration.id
+  const drag = useRef<{ pointer: number; x: number; y: number; left: number; top: number; moved: boolean }>()
+  const timer = useRef<ReturnType<typeof setTimeout>>()
+  // A capsule that stops drawing mid-move still saves where it ended.
+  useEffect(() => () => { if (timer.current !== undefined) { clearTimeout(timer.current); moves.drop(id) } }, [moves, id])
+  const box = () => floatBox(capsule, root, elements, moves.at(id))
+  const to = (left: number, top: number): Point => {
+    const b = box(), px = (n: number) => clamp(Math.round(n), 0, 10000)
+    return { x: px(clamp(left, 0, window.innerWidth - b.width) - b.origin.left),
+      y: px(clamp(top, 0, window.innerHeight - b.height) - b.origin.top) }
+  }
+  const end = (event: PointerEvent) => {
+    const held = drag.current
+    if (!held || held.pointer !== event.pointerId) return
+    drag.current = undefined
+    if (held.moved) moves.drop(id)
+  }
+  return <button type="button" className="move-grip" aria-label={label} title={label}
+    onPointerDown={event => {
+      if (event.button !== 0) return
+      event.preventDefault() // no text selection or native drag while moving
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+      const b = box()
+      drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, left: b.left, top: b.top, moved: false }
+    }}
+    onPointerMove={event => {
+      const held = drag.current
+      if (!held || held.pointer !== event.pointerId) return
+      held.moved = true
+      moves.move(id, to(held.left + event.clientX - held.x, held.top + event.clientY - held.y))
+    }}
+    onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
+    onKeyDown={event => {
+      const step = STEPS[event.key]
+      if (!step || event.ctrlKey || event.altKey || event.metaKey) return
+      event.preventDefault()
+      const b = box(), n = event.shiftKey ? 50 : 10
+      moves.move(id, to(b.left + step[0] * n, b.top + step[1] * n))
+      clearTimeout(timer.current)
+      timer.current = setTimeout(() => { timer.current = undefined; moves.drop(id) }, DROP_MS)
+    }}>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v14M1 8h14M8 1 6 3M8 1l2 2M8 15l-2-2M8 15l2-2M1 8l2-2M1 8l2 2M15 8l-2-2M15 8l-2 2" /></svg>
+  </button>
 }
 // Normally these wrappers generate no boxes. A surface that must escape an ancestor's painting group uses the
 // browser's top layer, while its anchor keeps its place. The section and all native event ancestry stay intact.

@@ -127,6 +127,9 @@ describe('floating placement in the browser', () => {
         expect(await at(page, 'float.payload').evaluate(e => e === document.activeElement)).toBe(true)
         await page.keyboard.press('Tab')
         expect(await panel.getByRole('button', { name: 'Floating action' }).evaluate(e => e === document.activeElement)).toBe(true)
+        // Ticket 1901: the float's move grip is its last Tab stop.
+        await page.keyboard.press('Tab')
+        expect(await panel.locator(':scope > .move-grip').evaluate(e => e === document.activeElement)).toBe(true)
         await page.keyboard.press('Tab')
         expect(await at(page, 'float.after').evaluate(e => e === document.activeElement)).toBe(true)
         const mapped = await page.evaluate(id => window.capsuleBoxes().find(box => box.id === id), FLOAT)

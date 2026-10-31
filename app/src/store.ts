@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012
 // trace: REQ-0040
+// trace: REQ-0030 ARC-0015 IMP-0017
 // The capsule store client (ticket 1596). A loopback store's read procedures give the app its image and the stored
 // setting values the active profile resolves with. Later write tickets add their calls here.
 import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
@@ -12,7 +13,7 @@ export interface StoreAddress { store: string; db: string; profile: string }
 export interface StoredValue {
   schema: 'capsuleer/setting-value@1'; capsule: string; setting: string
   scope: 'system' | 'shared' | 'personal' | 'locale' | 'override'
-  value: unknown; person?: string; locale?: string; enabled?: boolean
+  value: unknown; person?: string; locale?: string; enabled?: boolean; revision: number
 }
 export interface StoredValueError { capsule: string; setting: string; message: string }
 
@@ -173,6 +174,22 @@ export async function saveState(address: StoreAddress, base: number, entry: { ca
   const id = `state.${crypto.randomUUID()}`
   const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
     base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [{ ...entry, profile: address.profile }] }
+  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+}
+
+// Saves personal setting values for the profile (ticket 1901): one change set at the given world revision whose set
+// entries each hold a whole capsuleer/setting-value@1 document and the stored revision it replaces (null when the
+// profile has none yet; the document's revision is then 1, otherwise one more). It resolves when the store accepted
+// all of them; a refusal or an unreachable store rejects with the reason, and the store writes none of them.
+export async function saveSettings(address: StoreAddress, base: number,
+  entries: { capsule: string; setting: string; value: unknown; replaces_revision: number | null }[],
+  intent: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  const id = `settings.${crypto.randomUUID()}`, now = Date.now()
+  const set = entries.map(({ capsule, setting, value, replaces_revision }) => ({ replaces_revision, value: {
+    schema: 'capsuleer/setting-value@1', capsule, setting, scope: 'personal', person: address.profile, value,
+    revision: (replaces_revision ?? 0) + 1, changed_ms: now, changed_by: address.profile } }))
+  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
+    base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [], set }
   await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
 }
 
