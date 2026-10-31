@@ -120,7 +120,8 @@ pub fn load_world_batch(ctx: &ReducerContext, batch: String, finish: bool) -> Re
     log::info!("S4_LOAD_END {}",json!({"accepted":outcome.is_ok(),"linear_bytes":linear_bytes()}));
     outcome
 }
-/// Clients read stored values through this procedure: a capsule's, a person's own personal values, or both.
+/// Clients read stored values through this procedure: the non-personal values and the given person's own personal
+/// values, optionally for one capsule. Another person's personal values are never returned.
 #[procedure]
 pub fn setting_values(ctx: &mut ProcedureContext, capsule: Option<String>, person: Option<String>) -> Vec<SettingValue> {
     ctx.with_tx(|tx| super::setting_values(&Tables(tx), capsule.as_deref(), person.as_deref()))

@@ -11042,7 +11042,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 3acc2e5926317034609b7020b6c801b4d958d20a98015079e6997b75d08264e9
+  reviewed_sha256: a74fc2d01ecfc81962dc2e1e89d118e3db23af01ff0547c5d959fbdced335762
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -14239,7 +14239,24 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: ab360e6d24c8c79d3169aa9eacb362b9701401bac8805dd9985cb7a27f024436
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1596 - App loads from a loopback store with the profile, and refuses any other
+      address.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1596 - the store's saved values show on screen, with misfits shown on their capsule.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1596 - App reads the store's app_image and setting_values procedures.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1596 - App draws the capsule store's emitted image, or an error in place of the
+      frame.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
+  reviewed_sha256: fc4594c6be9f145e50b2a33f27b6c817d4b0e3d88ff723a815e946e14464e3dd
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -14354,7 +14371,46 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: a57b4a10c073da1c681c1a667f7b198659b8afe61c23141630c773462fe78e42
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - required origin of REQ-0022 for the runtime's compiled image.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of REQ-0022 for the runtime's compiled image.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of REQ-0022 for the runtime's compiled image.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of REQ-0022 for the runtime's compiled image.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of REQ-0022 for the runtime's compiled image.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of REQ-0022 for the runtime's compiled image.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of REQ-0022 for the runtime's compiled image.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1596 round 2 - the session opens the compiled image, not the copy holding the
+      profile's stored values.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1596 round 2 - stored values change the drawn bar but never the image the runtime
+      opens.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - bar bindings follow the drawn image's resolved layers.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1596 round 2 - store values stay out of the image the runtime checks against its
+      schema.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1596 round 2 - the bar runtime opens the store's image as compiled.
+  reviewed_sha256: ae0ce2d749e4b304e3c883da6606e850815d57f475d903865cc703ecf9a097fb
 - path: app/src/fixtures/forms.ts
   role: test
   mode: inline
@@ -14657,6 +14713,165 @@ files:
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
   reviewed_sha256: a3a8d53264cd6ccb98c7f1accc4de81d72844543ec644bdbeaae9c34741a3d08
+- path: app/src/fixtures/store.ts
+  role: test
+  mode: inline
+  reason: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
+    on the call route, in the host JSON encoding, filtering values as the store does.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  reviewed_sha256: ed01a8643d5c9e690433251f0f3b910836cabeb7f89009332549ed3f8a3811fe
 - path: app/src/fold.tsx
   role: implementation
   mode: inline
@@ -16029,7 +16244,23 @@ files:
   - id: IMP-0009
     reviewed_revision: 5
     review_note: Ticket 1051 round 2 - read the emitted shared table without duplicating capsule settings.
-  reviewed_sha256: a06579b1d870239ca6fdcdda798d811d98762be0927ccbe8cfc8a5db8722bbca
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1596 - setting() resolves the profile's own personal layer, which the store fills.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1596 - stored values saved through change sets resolve on screen.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1596 - setting() reads the shared, personal and override layers in the image's
+      order.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1596 - the resolver takes the capsule store's values for the store-backed layers.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1596 - the store's values reach the resolver's six layers.
+  reviewed_sha256: 1b3357285e1ee0064f5f8e573e947d5ca30f90b6d55e320cf1819f571599c26f
 - path: app/src/keys.test.tsx
   role: test
   mode: inline
@@ -16345,7 +16576,23 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 round 5 - Honour data-focus-stop so a closed bar's edge zone is a Tab stop
       that keeps its focus.
-  reviewed_sha256: 6114e820bfb4018191b0462c93777685b8aeac893904a3004af1bfd476e4b914
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1596 round 2 - the shared schema reader checks each stored value document the
+      profile reads.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1596 round 2 - stored styles, menus and keymaps are checked against their schemas.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - the setting-value, design and menu schemas join the keymap reader.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1596 round 2 - the store client reads the shipped schemas through one checker.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1596 round 2 - fitsSchema exposes the keymap reader's schema check to store.ts.
+  reviewed_sha256: 5b7ff7766a56456de43f196c417fd8189e1afb9e3686b610eb8c0730d50fa457
 - path: app/src/main.tsx
   role: implementation
   mode: inline
@@ -17550,6 +17797,649 @@ files:
     review_note: Ticket 1051 round 2 - match the emitter's package types and default traversal while retaining
       legacy compatibility.
   reviewed_sha256: 4e302bf64f710ce4d9913a9f9a0bd178633cc5b9736516bea42d73258dee91c9
+- path: app/src/store.test.ts
+  role: test
+  mode: inline
+  reason: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
+    the image and stored values read over the Fork call route, and every missing, unreachable or malformed
+    reply refused.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
+  reviewed_sha256: 6005cd845f767b6817fe445c6ed26f33812ef0f04d7263e53da2008dfe8ee8a5
+- path: app/src/store.ts
+  role: implementation
+  mode: inline
+  reason: Ticket 1596 - the capsule store client - the loopback address rule, the app_image and setting_values
+    reads over the Fork call route, and stored values put into a capsule's open layers with type checks.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0012, cited for the store client.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0012, cited for the store client.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1596 - an origin of REQ-0022, cited for the store client.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0012, cited for the store client.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1596 - an origin of IMP-0010 and IMP-0012, cited for the store client.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0012, cited for the store client.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022, cited for the store client.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0012, cited for the store client.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022, cited for the store client.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022, cited for the store client.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022, cited for the store client.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022, cited for the store client.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022, cited for the store client.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1596 - the app reads only the active profile's personal values, never another
+      profile's.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1596 - CAS draws the store's emitted image when started against a store.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1596 - values saved through change sets show on screen once read back from the
+      store.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1596 - the app reads stored values through the store's setting_values read path.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1596 - a refused stored value shows its reason on its capsule.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1596 - the renderer engine resolves the store's shared, personal and override
+      layers.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1596 - the app reads the capsule store's app_image and setting_values procedures.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1596 - the store's read side reaches the app over the Fork host's call route.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1596 - the engine's loader and resolver take the store's image and stored values.
+  reviewed_sha256: 6f5be7b86c837d68945e23dfbee8e18fd0a0406cd4fc65448c6e07ed58f73179
+- path: app/src/stored-layers.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for the
+    active profile; closed, locked, off and wrong-type cases; the app started with a store draws its values
+    or an error in place of the frame.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
+  reviewed_sha256: a17575db63b42c26425b8c7eb74890ecbb913771749e16707e03af73116bd1d8
+- path: app/src/stored-values.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 1596 round 2 - Regressions for the review findings - the runtime opens the compiled image,
+    no redirect is followed, every value type is checked, stored-value errors stay visible and each value
+    document is checked whole.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the stored-value regressions.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1596 round 2 - another person's personal value and malformed personal documents
+      are refused.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - stored-value errors stay visible on hidden bars and undrawn capsules.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1596 round 2 - every value type, structured ones included, is checked as validate.mjs
+      checks it.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - stored layers resolve for drawing while the runtime opens the compiled
+      image.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - the CAS bottom bar machine runs with stored values applied.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1596 round 2 - the drawn image and the compiled image the runtime opens stay apart.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1596 round 2 - store value documents are checked against setting-value.schema.json
+      and their scope.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1596 round 2 - the store client follows no redirect and checks each value document.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1596 round 2 - stored-value alerts draw a closed bar in full.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1596 round 2 - regressions for the five review findings.
+  reviewed_sha256: cd1e47971eb07c494f8ab1b3d5cd225debf80c5062df855696c1c2834f183726
 - path: app/src/style.css
   role: implementation
   mode: inline
@@ -17977,6 +18867,127 @@ files:
     review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
       and resolve Design values to the parts they name.
   reviewed_sha256: 8742ee249a532d480a8ceb05765e4b822aa7373c7eb71e88758313e2c0f8e0d2
+- path: app/store-redirect.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1596 round 2 - A loopback store that redirects cannot lead the app's real fetch to another
+    host.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1596 round 2 - required origin of the store redirect regression.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1596 round 2 - a redirect cannot carry the profile argument off loopback.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - a redirected store read fails with a visible reason.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1596 round 2 - stored values are read only from the loopback store given.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - no layer is filled from a store the app was redirected to.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1596 round 2 - the store client's real fetch is exercised against local servers.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1596 round 2 - no image is drawn from a redirect target.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1596 round 2 - only the loopback store address is ever contacted.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1596 round 2 - the store client's real fetch refuses 301, 302, 307 and 308 redirects.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1596 round 2 - the loader refuses the redirected read before drawing anything.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1596 round 2 - two local HTTP servers prove no request reaches the redirect target.
+  reviewed_sha256: b91bed5202929a1b382e9f5f2f6a59203ecd48906695c3988db81b45e2a59173
 - path: app/tsconfig.json
   role: support
   mode: manifest
@@ -83597,7 +84608,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: ba1d45cc470eab703215bcc6e611151bef26a1884ca575bce43a332e70da20ae
+  reviewed_sha256: 2259fbb01cd404d4c3083921011c1c52a7f38a197042b41068dfa3f83ce4eb9d
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -85787,7 +86798,7 @@ files:
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 1543 - the setting_values read path returns a capsule's or a person's stored values.
-  reviewed_sha256: 05cb3ab5f30cbf987c614759be79e0013ad85dc1f277899e9ba719e4a418176b
+  reviewed_sha256: 49542a19c3a7542ea6f53c9f27a50a1f254068d70d91e3ae94e3d41cfbaa1700
 - path: app/vendor/npm
   role: support
   mode: vendored
@@ -85988,7 +86999,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 Fork tables, transactional reducer adapters, host timers and linear-memory
       observations.
-  reviewed_sha256: 70d9666ff9198cfc7374b71fc6a81f4d37d82c4ee067f724096c9f4433c55989
+  reviewed_sha256: e4537a1dbc0451559c579a17ed0c7fb46eec48d55c7edda3e0e92f9f825ab16f
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
@@ -86411,7 +87422,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1543 - stored values save atomically, refusals and dry runs write nothing, restarts
       keep them.
-  reviewed_sha256: e7c2f2da691c851d6b783e1860562c5a63c4ae27d62e45c99b97cd423ec96fb2
+  reviewed_sha256: f912ca59ce7f019ea6869014f0e152bb71ff67a509f8b86f38e5cf77fa8ed4ec
 - path: fork/capsule-store/tests/spike.rs
   role: test
   mode: inline
@@ -92294,158 +93305,158 @@ files:
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: REQ-0007
     reviewed_revision: 2
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: REQ-0010
     reviewed_revision: 2
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: REQ-0011
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: REQ-0012
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: REQ-0014
     reviewed_revision: 1
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: REQ-0024
     reviewed_revision: 3
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: REQ-0037
     reviewed_revision: 3
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: IMP-0007
     reviewed_revision: 4
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   - id: TST-0022
     reviewed_revision: 4
-    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
-      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated
+      miss names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
       report.
   reviewed_sha256: c836130700260d8bbee157904ee5cb4d745dca0a8e026b67cc13f381612886e5
 - path: capsuleer-schemas/oneof.mjs

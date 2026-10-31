@@ -1,8 +1,12 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0028 IMP-0014
+// trace: REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 import { object, setting, type AppImage, type Fields } from './image'
 import keymapSchema from '../../capsuleer-schemas/schemas/keymap.schema.json'
 import valueTypesSchema from '../../capsuleer-schemas/schemas/value-types.schema.json'
+import designSchema from '../../capsuleer-schemas/schemas/design.schema.json'
+import menuSchema from '../../capsuleer-schemas/schemas/menu.schema.json'
+import settingValueSchema from '../../capsuleer-schemas/schemas/setting-value.schema.json'
 
 type Modifier = 'ctrl' | 'alt' | 'shift' | 'meta'
 type Chord = { key: string; modifiers?: Modifier[] }
@@ -30,9 +34,17 @@ const held = (hold: Modifier[], event: KeyboardEvent | MouseEvent) => [...hold].
 const chordKey = (chord: Chord) => [...(chord.modifiers ?? []).slice().sort(), chord.key].join('+')
 
 // Bindings are checked against keymap.schema.json itself, read as data. Only the keywords its definitions use are
-// understood; any other keyword throws, so a schema change is refused rather than half-checked.
+// understood; any other keyword throws, so a schema change is refused rather than half-checked. store.ts checks stored
+// setting values and their styles, menus and keymaps with the same reader (ticket 1596).
 type Schema = Record<string, unknown>
-const schemas: Record<string, Schema> = { [keymapSchema.$id]: keymapSchema, [valueTypesSchema.$id]: valueTypesSchema }
+const schemas: Record<string, Schema> = Object.fromEntries([keymapSchema, valueTypesSchema, designSchema, menuSchema, settingValueSchema]
+  .map(schema => [schema.$id, schema as unknown as Schema]))
+// Whether a value matches a shipped schema, or one of its $defs.
+export function fitsSchema(id: string, def: string | undefined, value: unknown): boolean {
+  const doc = schemas[id]
+  if (!doc) throw Error(`Unsupported schema ${id}.`)
+  return valid(def === undefined ? doc : resolve(`#/$defs/${def}`, doc)[0], value, doc)
+}
 function resolve(ref: string, doc: Schema): [Schema, Schema] {
   const [id, pointer] = ref.split('#'), target = id ? schemas[id] : doc
   const found = target && pointer?.startsWith('/$defs/') ? (target.$defs as Record<string, Schema>)[pointer.slice(7)] : undefined
@@ -53,7 +65,7 @@ function valid(schema: Schema, value: unknown, doc: Schema): boolean {
   return Object.entries(schema).every(([keyword, rule]) => {
     const text = typeof value === 'string', list = Array.isArray(value) ? value : undefined
     switch (keyword) {
-      case 'description': case 'title': return true
+      case 'description': case 'title': case '$schema': case '$id': return true
       case '$ref': { const [next, nextDoc] = resolve(String(rule), doc); return valid(next, value, nextDoc) }
       case 'type': return typed(rule, value)
       case 'enum': return (rule as unknown[]).includes(value)
