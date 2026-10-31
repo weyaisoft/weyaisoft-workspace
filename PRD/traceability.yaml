@@ -16210,7 +16210,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: 26711f4d674efab2b471244e252e6090db82a4ade9070dc75051f2920b3969ec
+  reviewed_sha256: edafec80e87d094cd4ddb642d5876852a51a40676422b3424cd872454842130c
 - path: app/src/menu.tsx
   role: implementation
   mode: inline
@@ -16334,7 +16334,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
       Help work and every other item is disabled with a reason.
-  reviewed_sha256: d83f47d0ca97f813023d118089bd5635a74785f10008892009420cc9a3f1cac4
+  reviewed_sha256: 0a1a35305578113e00c65be327fc906dc87aa65e52f8bc906153cae897af133b
 - path: app/src/registry-check.ts
   role: implementation
   mode: inline
