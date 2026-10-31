@@ -69,8 +69,9 @@ describe('floating placement in the browser', () => {
     await browser?.close()
     if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
   })
-  async function open(width, target = 'float', values = {}, stored = []) {
+  async function open(width, target = 'float', values = {}, stored = [], change = () => {}) {
     const image = floatingImage(cas, target, values)
+    change(image)
     const page = await browser.newPage({ viewport: { width, height: 900 } })
     await page.route(`${origin}/__float__.json`, route => route.fulfill({ json: image }))
     await page.route(`${origin}/__values__.json`, route => route.fulfill({ json: stored }))
@@ -169,6 +170,29 @@ describe('floating placement in the browser', () => {
       await expect.poll(() => at(page).getAttribute('data-pop-out')).toBe('docked')
       expect(await rect(at(page))).toEqual(docked)
       expect(await rect(at(page, 'float.after'))).toEqual(after)
+    } finally { await page.close() }
+  }, 60000)
+
+  // Round 2 (task 1800 finding 1): the real pop-out machine floats and docks the app's only bar; the page behind it is
+  // neither remounted nor loses keyboard focus.
+  test('floating and docking the only bar keeps the page node and keyboard focus', async () => {
+    const page = await open(1440, 'home', {}, [], image => setFixed(image.capsules['float.header'], 'behaviour.pop_out', true))
+    try {
+      const bar = at(page, 'float.header')
+      await expect.poll(() => page.evaluate(() => window.capsuleMachines?.()['float.header']?.pop_out)).toBe('docked')
+      await page.evaluate(home => { document.querySelector(`[data-capsule-id="${home}"]`).dataset.marked = 'kept' }, HOME)
+      await at(page, 'float.payload').focus()
+      const kept = () => page.evaluate(home => ({ marked: document.querySelector(`[data-capsule-id="${home}"]`)?.dataset.marked,
+        focused: document.activeElement?.getAttribute('data-capsule-id') }), HOME)
+      // The long press focuses the bar (keys.ts); focus goes back to the page's capsule before the bar floats.
+      await bar.dispatchEvent('pointerdown', { button: 0, pointerId: 1 })
+      await at(page, 'float.payload').focus()
+      await expect.poll(() => bar.getAttribute('data-pop-out')).toBe('floating')
+      await bar.dispatchEvent('pointerup', { button: 0, pointerId: 1 })
+      expect(await kept()).toEqual({ marked: 'kept', focused: 'float.payload' })
+      await bar.dispatchEvent('click', { button: 0 })
+      await expect.poll(() => bar.getAttribute('data-pop-out')).toBe('docked')
+      expect(await kept()).toEqual({ marked: 'kept', focused: 'float.payload' })
     } finally { await page.close() }
   }, 60000)
 

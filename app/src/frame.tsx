@@ -129,7 +129,9 @@ export function arrange(image: AppImage, parent: string, form: Form, ids: string
     const pages = ids.filter(child => image.capsules[child].renderer === 'page')
     const page = parent === frame.root ? frame.page : pages[0]
     if (parent === frame.root && page && !pages.includes(page)) throw Error('The selected page is not placed in this app.')
-    shown = ids.filter(child => image.capsules[child].renderer !== 'page' || child === page)
+    // A floating page draws over the frame whichever docked page is selected (by its target or its pop-out machine).
+    shown = ids.filter(child => image.capsules[child].renderer !== 'page' || child === page ||
+      setting(image.capsules[child], 'placement.target') === 'float' || !!frame.machines?.floating(child))
   }
   if (form === 'rail') return shown.map(id => ({ id, form: 'compact' }))
   const chosen = renderer === 'dock' ? (ids.includes(frame.docked[parent]) ? frame.docked[parent] : ids[0]) : undefined
@@ -309,14 +311,15 @@ export function FrameHost({ image, host, ids, entries, draw }: {
 }) {
   const frame = useFrame()
   const edges: Edge[] = ['top', 'left', 'right', 'bottom']
-  const bars = new Map(ids.flatMap(id => { const bar = image.capsules[id].renderer === 'bar' && validBar(image.capsules[id], frame.phone); return bar ? [[id, bar] as const] : [] }))
+  // A bar placed to float, or whose pop-out machine floats it, leaves its edge and draws in the main area.
+  const floats = (id: string) => setting(image.capsules[id], 'placement.target') === 'float' || !!frame.machines?.floating(id)
+  const bars = new Map(ids.flatMap(id => { const bar = image.capsules[id].renderer === 'bar' && !floats(id) && validBar(image.capsules[id], frame.phone); return bar ? [[id, bar] as const] : [] }))
   const placed = (edge: Edge, push: Bar['push']) => entries.filter(e => bars.get(e.id)?.edge === edge && bars.get(e.id)!.push === push)
     .sort((a, b) => bars.get(a.id)!.order - bars.get(b.id)!.order).map(e => draw(e.id, e.form))
-  return <div className={`capsule-host host-${host} frame`} data-host={host}>
+  return <div className={`capsule-host host-${host} frame${bars.size ? '' : ' frame-undocked'}`} data-host={host}>
     {edges.map(edge => <div key={edge} className={`frame-edge edge-${edge}`}>{placed(edge, 'push')}</div>)}
     <div className="frame-main">
-      {flowed(image.capsules, entries.filter(e => !bars.has(e.id)), e => draw(e.id, e.form),
-        id => setting(image.capsules[id], 'placement.target') === 'float' || !!frame.machines?.floating(id))}
+      {flowed(image.capsules, entries.filter(e => !bars.has(e.id)), e => draw(e.id, e.form), floats)}
       {edges.map(edge => <div key={edge} className={`frame-float float-${edge}`}>{placed(edge, 'float')}</div>)}
     </div>
   </div>

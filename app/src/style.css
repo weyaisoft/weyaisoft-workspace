@@ -38,7 +38,7 @@ body { margin: 0; }
 .chart-space { width: 100%; border-bottom: 1px solid var(--theme-line_2); }
 @media (max-width: 699px) { .capsule-host { gap: calc(var(--theme-pad) * 2 / 3); } [data-capsule-id] { padding: calc(var(--theme-pad) * 2 / 3); } }
 /* The frame: bars on their edges around the main area; floating bars lie over it. It fills the app's height. */
-[data-renderer="app"]:has(> .frame) { display: flex; flex-direction: column; }
+[data-renderer="app"]:has(> .frame:not(.frame-undocked)) { display: flex; flex-direction: column; }
 [data-renderer="app"] > .frame { flex: 1; }
 .frame { display: grid; grid-template: "top top top" auto "left main right" 1fr "bottom bottom bottom" auto / auto minmax(0, 1fr) auto; gap: 0; }
 .frame-edge { display: flex; min-width: 0; min-height: 0; }
@@ -48,6 +48,11 @@ body { margin: 0; }
 .edge-right { grid-area: right; flex-direction: row-reverse; }
 .frame-main { grid-area: main; position: relative; display: grid; gap: 12px; align-content: start; min-width: 0; padding: var(--theme-pad); }
 .frame-float { position: absolute; display: flex; }
+/* With every bar floating (src/frame.tsx), the frame keeps its subtree, so nothing remounts, but lays out as a plain
+   host: no edges, and the main area's children are the host's own grid items. */
+.frame.frame-undocked { display: grid; grid-template: none; gap: var(--theme-pad); }
+.frame-undocked > .frame-edge { display: none; }
+.frame-undocked > .frame-main { display: contents; }
 .float-top { top: 0; left: 0; right: 0; flex-direction: column; }
 .float-bottom { bottom: 0; left: 0; right: 0; flex-direction: column-reverse; }
 .float-left { top: 0; min-height: 100%; left: 0; }

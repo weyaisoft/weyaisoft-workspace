@@ -159,3 +159,46 @@ test('D3 resizing the viewport reclamps and widening restores the requested widt
   expect(parseFloat(getComputedStyle(view.at()).width)).toBe(1200)
   expect(setting(image.capsules[FLOAT], 'placement.float_width')).toBe(1200)
 })
+
+// Round 2 (task 1800). A runtime whose pop-out machine floats the given capsules.
+const floats = (...ids: string[]): BarRuntime => ({ ready: true, hasBindings: true, has: () => false, draw: () => {}, isOpen: () => true,
+  setOpen: () => {}, errorFor: () => undefined, popOut: id => ids.includes(id) ? 'floating' : 'docked', floating: id => ids.includes(id),
+  hasPopOut: () => true, press: () => {}, longPress: () => {} })
+
+test('floating and docking the only bar keeps the page, its controls and keyboard focus (task 1800 finding 1)', () => {
+  const view = draw(fixture('home'), floats())
+  // Keyboard focus rests on capsules (keys.ts moves it from a docked capsule's control to the capsule itself).
+  const page = view.at('float.home'), focused = view.at('float.payload')
+  const action = screen.getByRole('button', { name: 'Floating action' })
+  act(() => focused.focus())
+  expect(document.activeElement).toBe(focused)
+  for (const runtime of [floats('float.header'), floats()]) {
+    view.rerender(<ImageView {...view.props} barRuntime={runtime} />)
+    expect(view.at('float.home'), 'the page is not remounted').toBe(page)
+    expect(view.at('float.payload')).toBe(focused)
+    expect(action.isConnected).toBe(true)
+    expect(document.activeElement, `focus is on ${document.activeElement?.getAttribute('data-capsule-id') ?? document.activeElement?.tagName}`).toBe(focused)
+  }
+})
+
+// A second page, placed to float or floated by its machine, while the first page stays the selected one.
+function withSecondPage(target: string) {
+  const image = fixture('home')
+  const second = structuredClone(image.capsules['float.home'])
+  second.declaration = { ...second.declaration, id: 'float.second' }
+  second.text = { title_key: 'float.second.title' }
+  second.settings = {}
+  for (const [key, value] of Object.entries({ 'placement.target': target, 'placement.float_x': 40, 'placement.float_y': 300,
+    'placement.float_width': 240, 'behaviour.pop_out': true })) setFixed(second, key, value)
+  image.capsules['float.second'] = second
+  image.text['en-GB']['float.second.title'] = { ...image.text['en-GB']['float.home.title'], text: 'float.second' }
+  return image
+}
+
+test.each(['target', 'machine'] as const)('a page floated by its %s draws while another page is selected (task 1800 finding 2)', kind => {
+  const view = draw(withSecondPage(kind === 'target' ? 'float' : 'home'), kind === 'machine' ? floats('float.second') : floats())
+  expect(view.at('float.home'), 'the selected page still draws').not.toBeNull()
+  expect(view.at('float.second'), 'the floating page draws too').not.toBeNull()
+  floating(view.at('float.second'), 40, 300, 240)
+  expect(screen.queryAllByRole('alert')).toEqual([])
+})

@@ -186,8 +186,9 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
           label={image.text[locale]?.[image.capsules[child].text?.title_key]?.text}>
           <Draw id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} /></BarSlot>
         : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} />
-      hosts[host] = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar' &&
-        setting(image.capsules[child], 'placement.target') !== 'float' && !frame.machines?.floating(child))
+      // An app host with bars stays a frame while they float or dock (FrameHost draws a floating bar in its main
+      // area), so floating or docking the last bar doesn't remount the page and lose its state and focus.
+      hosts[host] = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')
         ? <FrameHost image={image} host={host} ids={ids} entries={entries} draw={draw} />
         : <div className={`capsule-host host-${host}`} data-host={host}>{flowed(image.capsules, entries, child => draw(child.id, child.form),
           child => setting(image.capsules[child], 'placement.target') === 'float' || !!frame.machines?.floating(child))}</div>
