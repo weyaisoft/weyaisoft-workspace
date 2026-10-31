@@ -99370,8 +99370,9 @@ files:
   - id: IMP-0005
     reviewed_revision: 1
     review_note: Ticket 1882 - quarantines on the project's drive and copies across drives without leaving
-      a partial copy (revision 1).
-  reviewed_sha256: b4c4d78937368b308376ccffedb589dbad26db791a5bd812413ddefbef5e3eb2
+      a partial copy (revision 1). Round 2 enables POSIX directory traversal and removal without stripping modes
+      or following links when deleting a failed copy or a successfully copied source.
+  reviewed_sha256: b77bbe403674bbf93741b87b56d82e5075d1522094686fa7ae42fa23e6724d2a
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
@@ -100538,6 +100539,8 @@ files:
     review_note: Ticket 1882 - covers same-drive deep moves, failed and interrupted copy cleanup,
       Windows drive and UNC paths, long quarantine roots, link collisions and CLI failures.
       Only the skill assertion was removed from the spec, as authorised by the lead.
+      Round 2 covers restrictive directory modes, read-only files, source permissions, external link targets
+      and simulated Windows junctions.
   - id: BRN-0006
     reviewed_revision: 1
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
@@ -100558,7 +100561,7 @@ files:
     reviewed_revision: 1
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
       stay unchanged.
-  reviewed_sha256: fe0e1f7ed2125e5f8a63de6f089b505b61d72738f7bf71972adcaa3fbb2e3127
+  reviewed_sha256: 44be2ea8974a1ee297b1350b0edde2ee28306376c36aab3af8642f79a8c486de
 - path: scripts/tests/test_machine_schema_description.py
   role: test
   mode: inline

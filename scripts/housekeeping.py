@@ -89,17 +89,38 @@ def long_path(path):
     return "\\\\?\\UNC\\" + path[2:] if path.startswith("\\\\") else "\\\\?\\" + path
 
 
-def writable_retry(function, path, _):
-    os.chmod(path, stat.S_IWRITE)  # Windows won't delete a read-only file (Git objects, some npm caches)
+def writable_retry(function, path, error):
+    if os.path.islink(path):
+        raise error[1]  # chmod must never change a link's target outside the tree being deleted
+    os.chmod(path, stat.S_IMODE(os.stat(path).st_mode) | stat.S_IWUSR)
     function(path)
+
+
+def writable_directory(path):
+    mode = stat.S_IMODE(os.stat(path).st_mode)
+    if mode & stat.S_IRWXU != stat.S_IRWXU:
+        os.chmod(path, mode | stat.S_IRWXU)
 
 
 def delete(path):
     """Delete a file, link or folder at a long_path() path."""
     if os.path.isdir(path) and not os.path.islink(path):
+        # POSIX directory modes govern traversal and child removal. Enable both before descending; a retry on
+        # the child alone cannot fix its parent. Windows only needs the read-only-attribute retry below, and
+        # rmtree handles its junctions without a preliminary walk that might follow them.
+        if os.name != "nt":
+            writable_directory(path)
+            for folder, directories, _ in os.walk(path):
+                for name in directories:
+                    child = os.path.join(folder, name)
+                    if not os.path.islink(child):
+                        writable_directory(child)
         shutil.rmtree(path, onerror=writable_retry)
     elif os.path.lexists(path):
-        os.unlink(path)
+        try:
+            os.unlink(path)
+        except PermissionError:
+            writable_retry(os.unlink, path, sys.exc_info())
 
 
 def relocate(path, target):

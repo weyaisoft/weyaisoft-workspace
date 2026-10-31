@@ -12,6 +12,7 @@ import ntpath
 import os
 from pathlib import Path, PureWindowsPath
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -437,6 +438,125 @@ class QuarantineTests(unittest.TestCase):
             for path, expected in paths:
                 with self.subTest(path=path):
                     self.assertEqual(hk.long_path(path), expected)
+
+    @unittest.skipIf(os.name == "nt", "POSIX directory permissions are not Windows read-only attributes")
+    def test_failed_cross_drive_copy_cleans_read_only_directories_and_preserves_source_modes(self):
+        source = self.temp / "cache"
+        nested = source / "read-only" / "nested"
+        nested.mkdir(parents=True)
+        (nested / "kept.txt").write_bytes(b"source remains")
+        outside = self.temp / "kept-outside"
+        outside.mkdir()
+        (outside / "kept.txt").write_bytes(b"outside remains")
+        outside.chmod(0o555)
+        (nested / "outside-link").symlink_to(outside, target_is_directory=True)
+        for folder in (nested, nested.parent, source):
+            folder.chmod(0o555)
+        before = tree(source)
+        modes = {p: stat.S_IMODE(p.stat().st_mode) for p in (source, nested.parent, nested)}
+        copytree = shutil.copytree
+
+        def late_failure(src, dst, *args, **kwargs):
+            result = copytree(src, dst, *args, **kwargs)
+            if Path(src) == source:
+                raise OSError(errno.ENOSPC, "late copy failure", str(dst))
+            return result
+
+        with crossing_drives(), patch.object(shutil, "copytree", side_effect=late_failure), \
+                self.assertRaises(OSError) as raised:
+            hk.remove(source, self.quarantine)
+        self.assertIn(str(source), str(raised.exception))
+        self.assertEqual(list((self.quarantine / date.today().isoformat()).iterdir()), [])
+        self.assertEqual(tree(source), before)
+        self.assertEqual({p: stat.S_IMODE(p.stat().st_mode) for p in modes}, modes)
+        self.assertEqual(stat.S_IMODE(outside.stat().st_mode), 0o555)
+        self.assertEqual(tree(outside), {"kept.txt": b"outside remains"})
+
+    @unittest.skipIf(os.name == "nt", "POSIX traversal permissions are not represented by Windows chmod")
+    def test_failed_cross_drive_copy_cleans_directories_without_traversal_permissions(self):
+        source = self.temp / "cache"
+        (source / "nested").mkdir(parents=True)
+        (source / "nested" / "kept.txt").write_bytes(b"source remains")
+        before = tree(source)
+        copytree = shutil.copytree
+        for mode in (0o400, 0):
+            with self.subTest(mode=oct(mode)):
+                def late_failure(src, dst, *args, **kwargs):
+                    result = copytree(src, dst, *args, **kwargs)
+                    if Path(src) == source:
+                        (Path(dst) / "nested").chmod(mode)
+                        raise OSError(errno.EACCES, "late metadata failure", str(dst))
+                    return result
+
+                with crossing_drives(), patch.object(shutil, "copytree", side_effect=late_failure), \
+                        self.assertRaises(OSError):
+                    hk.remove(source, self.quarantine)
+                self.assertEqual(list((self.quarantine / date.today().isoformat()).iterdir()), [])
+                self.assertEqual(tree(source), before)
+
+    def test_cross_drive_move_deletes_read_only_source_files_and_directories(self):
+        for folder in (False, True):
+            with self.subTest(folder=folder):
+                source = self.temp / ("cache" if folder else "single.log")
+                if folder:
+                    (source / "nested").mkdir(parents=True)
+                    item = source / "nested" / "kept.txt"
+                else:
+                    item = source
+                item.write_bytes(b"whole copy")
+                item.chmod(stat.S_IRUSR)
+                if folder:
+                    for directory in (item.parent, source):
+                        directory.chmod(stat.S_IRUSR | stat.S_IXUSR)
+                with crossing_drives():
+                    moved = hk.remove(source, self.quarantine)
+                self.assertFalse(source.exists())
+                expected = {"nested/kept.txt" if folder else ".": b"whole copy"}
+                self.assertEqual(tree(moved), expected)
+
+    def test_failed_cross_drive_file_copy_cleans_read_only_output(self):
+        source = self.temp / "single.log"
+        source.write_bytes(b"source remains")
+        source.chmod(stat.S_IRUSR)
+        mode = stat.S_IMODE(source.stat().st_mode)
+        unlink = os.unlink
+
+        def refuse_read_only(path, *args, **kwargs):
+            # Reproduce Windows' read-only-file refusal on POSIX too.
+            if not os.stat(path).st_mode & stat.S_IWUSR:
+                raise PermissionError(errno.EACCES, "read-only file", str(path))
+            return unlink(path, *args, **kwargs)
+
+        def late_failure(src, dst, **kwargs):
+            Path(dst).write_bytes(b"part")
+            Path(dst).chmod(stat.S_IRUSR)
+            raise OSError(errno.ENOSPC, "late copy failure", str(dst))
+
+        with crossing_drives(), patch.object(shutil, "copyfile", side_effect=late_failure), \
+                patch.object(os, "unlink", side_effect=refuse_read_only), self.assertRaises(OSError):
+            hk.remove(source, self.quarantine)
+        self.assertEqual(list((self.quarantine / date.today().isoformat()).iterdir()), [])
+        self.assertEqual(source.read_bytes(), b"source remains")
+        self.assertEqual(stat.S_IMODE(source.stat().st_mode), mode)
+
+    @unittest.skipIf(os.name == "nt", "uses a POSIX symlink to simulate a Windows directory junction")
+    def test_windows_cleanup_does_not_change_a_directory_junctions_target(self):
+        source = self.temp / "cache"
+        source.mkdir()
+        outside = self.temp / "kept-outside"
+        outside.mkdir()
+        (outside / "kept.txt").write_bytes(b"outside remains")
+        outside.chmod(0o555)
+        (source / "junction").symlink_to(outside, target_is_directory=True)
+        # Windows junctions look like directories rather than symlinks to os.path.islink. Let the real rmtree
+        # remove the simulated link without following it, as Windows rmtree does for a junction.
+        paths = SimpleNamespace(isdir=os.path.isdir, islink=lambda path: False, join=os.path.join)
+        windows = SimpleNamespace(name="nt", path=paths, stat=os.stat, chmod=os.chmod, walk=os.walk)
+        with patch.object(hk, "os", windows):
+            hk.delete(str(source))
+        self.assertFalse(source.exists())
+        self.assertEqual(stat.S_IMODE(outside.stat().st_mode), 0o555)
+        self.assertEqual(tree(outside), {"kept.txt": b"outside remains"})
 
     def test_quarantine_directory_itself_can_have_a_long_path(self):
         self.quarantine = self.quarantine / Path(*["q" * 40] * 8)
