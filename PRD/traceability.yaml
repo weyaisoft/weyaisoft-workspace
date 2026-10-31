@@ -75875,8 +75875,13 @@ files:
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
-  reason: Ticket 579 - persist schema inputs and prepare patterns once on restore without a world check.
+  reason: Ticket 1584 - report the uniquely discriminated alternative's own diagnostics through plain,
+    prepared and image checks; preserve ambiguous misses, double matches and internal errors.
   references:
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 1584 tests discriminated ceiling failures, absent and ambiguous discriminators,
+      nested and referenced constants, anyOf, numeric aliases and internal pattern failures.
   - id: ARC-0013
     reviewed_revision: 4
     review_note: Ticket 526 round 3 - reuse referenced-value checks within emitted images and stop bare
@@ -75903,8 +75908,8 @@ files:
       age rules unchanged.
   - id: REQ-0037
     reviewed_revision: 3
-    review_note: Ticket 526 - reuse immutable schema rules while preserving admission and deterministic
-      evaluation; no run-budget change.
+    review_note: Ticket 1584 exposes the intended branch's specific bound and field without changing admission;
+      the differential checks both schema ceilings and every refused corpus oneOf reason.
   - id: REQ-0038
     reviewed_revision: 2
     review_note: Ticket 526 - regenerate refusal diagnostics on each call; cached successes do not suppress
@@ -76067,7 +76072,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: f857d045202eb1b610b804401c3029da076ba75178ce216704454b4090c71e98
+  reviewed_sha256: f5eb5c089e934558ecc21023d6575931a21952d6f08f445debfc7f59ab270019
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -76392,11 +76397,8 @@ files:
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016
-    BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0007 REQ-0011
-    REQ-0012 REQ-0014 REQ-0023 REQ-0024 ARC-0011 IMP-0009 TST-0007 ARC-0018 BRN-0008 BRN-0009 BRN-0017
-    BRN-0020 BRN-0023 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0039 IMP-0022 REQ-0025
-    REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 TST-0026).
+  reason: Ticket 1584 - retain every image refusal and fix control, and require the locked policy branch's
+    missing closed and unknown value diagnostics instead of the former S_ALTERNATIVE.
   references:
   - id: ARC-0009
     reviewed_revision: 3
@@ -76570,7 +76572,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 2a2aa7d852ae6e26e76268818b8949af279f8379a7711704f3887a87e352f42d
+  reviewed_sha256: 56725dda091897de8a52db885623108de820952d2cfee5ae06392fb706031962
 - path: crates/capsule-compiler/tests/contrast.rs
   role: test
   mode: inline
@@ -76713,6 +76715,8 @@ files:
     the schema-ceiling trials, accepting use.max_items 1024 and loop.max_iterations 100000 and refusing
     one above each in both checkers. Round 2 asserts each checker's verdict, the reference's expected
     ceiling reasons and capc's current S_ALTERNATIVE code, following the lead's narrowed diagnostic contract.
+    Ticket 1584 asserts capc's S_RANGE at the ceiling field validate.mjs names instead, and checks every
+    refused entry's oneOf miss is S_ALTERNATIVE or the closest-branch reason validate.mjs gives.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -76908,7 +76912,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1527 round 2 covers accepted ceilings, refused overflows, reference reasons and
       native codes.
-  reviewed_sha256: 30a0566f89d2f77753bfb1a061448854cff52e84cbdff5af3824e385382f36bf
+  reviewed_sha256: 7a862a4fa3079847de374f84e65ebfe4e4927a9ab78898765b4404376ae58194
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -77274,11 +77278,37 @@ files:
 - path: crates/capsule-compiler/tests/renderer_props.rs
   role: test
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016
-    BRN-0019 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0023
-    REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 ARC-0012 ARC-0018 IMP-0022
-    TST-0009).
+  reason: Ticket 1584 - retain every refused renderer contract and its fix control; a prop tagged required=false
+    now reports its missing default directly instead of S_ALTERNATIVE.
   references:
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 1584 preserves cross-schema refusal coverage after discriminated unions expose
+      their own reasons; the optional prop still fails and its supplied default fixes it.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1584 retains renderer contract refusal and fix controls under the shared schema
+      checker.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1584 retains renderer contract refusal and fix controls under the shared schema
+      checker.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1584 retains renderer contract refusal and fix controls under the shared schema
+      checker.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1584 retains renderer contract refusal and fix controls under the shared schema
+      checker.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1584 retains renderer contract refusal and fix controls under the shared schema
+      checker.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1584 retains renderer contract refusal and fix controls under the shared schema
+      checker.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
@@ -77370,7 +77400,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
       artifact's contract is unchanged.
-  reviewed_sha256: 1b4f6e48cf42fd43d8d1976a81e5760a10c65814f051d9deb1cd4d55ad524d73
+  reviewed_sha256: 279ea7962e5d4d0645859bbc5f0988fd8c440dec8e00ee22e32eaea1913e2b4e
 - path: crates/capsule-compiler/tests/setting-change-cases.json
   role: test
   mode: manifest
