@@ -7,5 +7,5 @@ import { registryCheck } from './src/registry-check'
 export default defineConfig({
   plugins: [react(), registryCheck()],
   server: { fs: { allow: ['.', '../capsuleer-schemas', '../target/wasm32-unknown-unknown/release'] } },
-  test: { environment: 'jsdom', bail: 1 },
+  test: { environment: 'jsdom', setupFiles: ['./test-setup.mjs'], bail: 1 },
 })

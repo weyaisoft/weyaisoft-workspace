@@ -8,14 +8,26 @@ import { saveState, type StoreAddress, type StoredState, type StoredValueError }
 // A capsule folds when its resolved behaviour.foldable is true, and starts folded when behaviour.folded_default is too.
 export const foldable = (capsule: Capsule | undefined) => capsule !== undefined && setting(capsule, 'behaviour.foldable') === true
 const foldedDefault = (capsule: Capsule) => foldable(capsule) && setting(capsule, 'behaviour.folded_default') === true
-// A fold is kept in the store when the capsule declares the person-lifetime bool state field `folded` and its
-// state.fold_kept resolves to database. none keeps it for the session; device isn't built yet and does the same.
+// A declared person-lifetime bool fold can be kept in the store or on the device.
 const FIELD = 'folded'
-const keptInStore = (capsule: Capsule) => {
+const declaredFold = (capsule: Capsule) => {
   const field = (capsule.declaration as Fields).state_fields
   const folded = object(field) && Object.hasOwn(field, FIELD) ? field[FIELD] : undefined
-  return object(folded) && folded.lifetime === 'person' && object(folded.value_type) && folded.value_type.kind === 'bool' &&
-    setting(capsule, 'state.fold_kept') === 'database'
+  return object(folded) && folded.lifetime === 'person' && object(folded.value_type) && folded.value_type.kind === 'bool'
+}
+const keptInStore = (capsule: Capsule) => declaredFold(capsule) && setting(capsule, 'state.fold_kept') === 'database'
+const keptOnDevice = (capsule: Capsule) => declaredFold(capsule) && setting(capsule, 'state.fold_kept') === 'device'
+const deviceKey = (root: string, profile: string, id: string) => `capsuleer.fold:${JSON.stringify([root, profile, id])}`
+const deviceFold = (key: string): boolean | undefined => {
+  let value: string | null
+  try { value = window.localStorage.getItem(key) } catch { return undefined }
+  if (value === null) return undefined
+  try {
+    const parsed: unknown = JSON.parse(value)
+    if (typeof parsed === 'boolean') return parsed
+  } catch { /* Remove malformed values below. */ }
+  try { window.localStorage.removeItem(key) } catch { /* Keep the session usable. */ }
+  return undefined
 }
 
 export interface Folds { folded: (id: string) => boolean; toggle: (id: string) => void }
@@ -24,7 +36,7 @@ export const FoldContext = createContext<Folds>({ folded: () => false, toggle: (
 // the profile's person-state rows, read once at load.
 export interface FoldStore { address: StoreAddress; revision: number; rows: StoredState[] }
 
-// Which capsules are folded. Without a store, or for a capsule whose fold isn't kept there, for the session. Otherwise
+// Which capsules are folded. Device folds use localStorage; unavailable storage leaves them in the session. Otherwise
 // a kept capsule starts from the profile's stored row (or behaviour.folded_default without one), and each fold or unfold
 // sends one change set to the store, one at a time, each naming the revision the last accepted one produced. A refusal
 // puts the fold back as the store last kept it and shows the reason on that capsule; folds of it already waiting are
@@ -37,10 +49,13 @@ export function useFolds(image: AppImage, root: string, elements: ReadonlyMap<st
   stored.current ??= new Map(store?.rows.filter(row => row.field === FIELD).map(row => [row.capsule, { value: row.value, revision: row.revision }]))
   const world = useRef(store?.revision ?? 0), queue = useRef(Promise.resolve()), dropped = useRef(new Map<string, number>())
   const saved = useCallback((id: string) => store !== undefined && keptInStore(image.capsules[id]), [image, store])
+  const device = useCallback((id: string) => keptOnDevice(image.capsules[id]), [image])
+  const key = useCallback((id: string) => deviceKey(root, store?.address.profile ?? 'default', id), [root, store])
   const kept = useCallback((id: string) => {
+    if (device(id)) return deviceFold(key(id)) ?? foldedDefault(image.capsules[id])
     const row = stored.current!.get(id)
     return saved(id) && typeof row?.value === 'boolean' ? row.value : foldedDefault(image.capsules[id])
-  }, [image, saved])
+  }, [image, saved, device, key])
   const [errors, setErrors] = useState<StoredValueError[]>(() => [...stored.current!].filter(([id, row]) =>
     Object.hasOwn(image.capsules, id) && saved(id) && typeof row.value !== 'boolean').map(([id, row]) =>
     ({ capsule: id, setting: 'state.fold_kept', message: `The stored fold ${JSON.stringify(row.value)} is ignored: it is not true or false.` })))
@@ -58,6 +73,10 @@ export function useFolds(image: AppImage, root: string, elements: ReadonlyMap<st
       !element.querySelector(':scope > .capsule-heading')?.contains(active)) element.focus()
     const value = !(shown.current.get(id) ?? kept(id))
     show(id, value)
+    if (device(id)) {
+      try { window.localStorage.setItem(key(id), JSON.stringify(value)) } catch { /* Keep the session usable. */ }
+      return
+    }
     if (!store || !saved(id)) return
     const turn = dropped.current.get(id) ?? 0
     queue.current = queue.current.then(async () => {
@@ -76,7 +95,7 @@ export function useFolds(image: AppImage, root: string, elements: ReadonlyMap<st
           { capsule: id, setting: 'state.fold_kept', message: `The fold was not saved, so it is back as it was. ${(error as Error).message}` }])
       }
     })
-  }, [image, elements, store, saved, kept, show])
+  }, [image, elements, store, saved, kept, show, device, key])
   useEffect(() => {
     const element = elements.get(root)
     if (!element) return
