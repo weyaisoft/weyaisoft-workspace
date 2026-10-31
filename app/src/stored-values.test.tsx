@@ -217,12 +217,20 @@ test('a stored machine setting names a state machine with exactly the states it 
 })
 
 // ---------- finding 4: stored-value errors stay visible ----------
-function view(values: ValueDocument[], change?: (image: AppImage) => void) {
+function view(values: ValueDocument[], change?: (image: AppImage) => void, pageId?: string) {
   const image = structuredClone(cas) as unknown as AppImage
   change?.(image)
   const applied = withStoredValues(image, values, PROFILE)
   expect(applied.errors.length).toBeGreaterThan(0)
-  return { ...render(<ImageView image={applied.image} storedErrors={applied.errors} />), errors: applied.errors }
+  const draw = (page?: string) => <ImageView image={applied.image} storedErrors={applied.errors} pageId={page} />
+  const rendered = render(draw(pageId))
+  return { ...rendered, errors: applied.errors, page: (page: string) => rendered.rerender(draw(page)) }
+}
+const onRoot = (container: HTMLElement, id: string, setting: string) =>
+  alerts(section(container, 'cas.app')).filter(text => text.startsWith(`${id}: ${setting}`)).length
+// Sets a capsule's own layer, as if its compiled image said so.
+const compiled = (id: string, values: Record<string, unknown>) => (image: AppImage) => {
+  for (const [name, value] of Object.entries(values)) image.capsules[id].settings[name] = { policy: 'on', layers: { own: { value } } }
 }
 test('a stored-value error on a bar closed to nothing shows on the bar, not behind its opener', () => {
   const { container } = view([stored(BOTTOM, 'behaviour.closed', 'personal', 'hidden'), stored(BOTTOM, 'layout.thickness', 'personal', 'wide')])
@@ -249,6 +257,43 @@ test('a stored-value error on a capsule the frame doesn\'t draw shows on the app
 test('a stored-value error still shows when the app root itself is not shown', () => {
   view([stored(NAV, 'layout.thickness', 'personal', 'wide')], hide('cas.app'))
   expect(screen.getAllByRole('alert').some(alert => alert.textContent?.includes(`${NAV}: layout.thickness`))).toBe(true)
+})
+
+test('a stored-value error on an inactive page shows on the app root, and on the page once it is chosen', () => {
+  const settings = 'cas.pages.settings'
+  const { container, page } = view([stored(settings, 'lifecycle.removable', 'personal', 'yes')], undefined, 'cas.pages.home')
+  expect(section(container, settings)).toBeNull()
+  expect(onRoot(container, settings, 'lifecycle.removable')).toBe(1)
+  page(settings)
+  expect(alerts(section(container, settings)).some(text => text.startsWith('lifecycle.removable'))).toBe(true)
+  expect(onRoot(container, settings, 'lifecycle.removable')).toBe(0)
+  page('cas.pages.home')
+  expect(onRoot(container, settings, 'lifecycle.removable')).toBe(1)
+})
+
+test('a stored-value error on a capsule inside a closed bar shows on the app root', () => {
+  // cas.bar.right is a hover bar closed to nothing, so its dock isn't drawn until it opens.
+  const { container } = view([stored('cas.dock', 'behaviour.tabs', 'personal', 'yes')])
+  expect(section(container, 'cas.dock')).toBeNull()
+  expect(onRoot(container, 'cas.dock', 'behaviour.tabs')).toBe(1)
+})
+
+test('a stored-value error on a capsule inside a bar closed to a strip shows on the app root', () => {
+  const { container } = view([stored('cas.header.home', 'placement.order', 'shared', 'first')],
+    compiled('cas.header', { 'behaviour.show': 'slide', 'behaviour.closed': 'strip' }))
+  expect(section(container, 'cas.header')!.dataset.form).toBe('strip')
+  expect(section(container, 'cas.header.home')).toBeNull()
+  expect(onRoot(container, 'cas.header.home', 'placement.order')).toBe(1)
+})
+
+test('a stored-value error shows on a capsule whose content fails', () => {
+  const { container } = view([stored(NAV, 'layout.thickness', 'personal', 'wide')], image => {
+    (image.capsules[NAV].declaration as Fields).content = 'not an object'
+  })
+  const shown = alerts(section(container, NAV))
+  expect(shown).toContain('Renderer content must be an object.')
+  expect(shown.some(text => text.startsWith('layout.thickness'))).toBe(true)
+  expect(onRoot(container, NAV, 'layout.thickness')).toBe(0)
 })
 
 test('the app shows a stored-value error on a hidden bar it loaded from the store, with its runtime running', async () => {

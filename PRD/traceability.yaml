@@ -14256,7 +14256,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
-  reviewed_sha256: d95cab16ee5ae566d61901abcb396ab562a2b1df738fef30280c3cbd467a3ada
+  reviewed_sha256: fc4594c6be9f145e50b2a33f27b6c817d4b0e3d88ff723a815e946e14464e3dd
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -18439,7 +18439,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - regressions for the five review findings.
-  reviewed_sha256: baf30be407d77d31786f5af5fdd88e7d0b06fc16dc6f96f7956e74b284f79672
+  reviewed_sha256: cd1e47971eb07c494f8ab1b3d5cd225debf80c5062df855696c1c2834f183726
 - path: app/src/style.css
   role: implementation
   mode: inline
