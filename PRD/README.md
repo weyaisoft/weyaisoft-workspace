@@ -236,9 +236,12 @@ git config merge.tracemap.driver "D:/Projects/Capsuleer/temp/traceability-venv/S
 `scripts/merge_trace_map.py` merges the map entry by entry, keyed by path, so tickets that map different files no
 longer conflict there. One side's addition, change or deletion is taken, untouched entries are copied byte for byte
 in their existing order, and theirs' new entries go after the entry they follow on their side. When both sides
-changed an entry's `reviewed_sha256` differently (both changed the file, and Git merged the file itself), the merged
-entry gets `reviewed_sha256: null` and the driver names it: run `scripts/update_trace_hashes.py` after the merge;
-the validator refuses the null until then. Anything else changed differently on both sides, a deletion against a
+changed an entry's `reviewed_sha256` differently, the driver uses `git merge-tree` to preview the merged artifacts
+and records the validator's hash for each conflict-free file or vendored folder. The preview disables the trace-map
+driver to avoid recursion and uses an isolated temporary index and selected files under `temp/`; it leaves the live
+index and working files alone. The hash is part of the merge result, including a `--no-commit` merge, without relying
+on hooks. Conflicted artifacts, files containing conflict markers, and merge contexts without unambiguous Git merge
+heads keep a null hash: review them before running `scripts/update_trace_hashes.py`. Anything else changed differently on both sides, a deletion against a
 change, or a different `schema_version` or other top-level key is a real conflict: that entry alone gets standard
 conflict markers and the merge stops for you to resolve it. Without the registration Git falls back to its line
 merge. GitHub's own merges, its "Update branch" button included, never run merge drivers, so bring main into a

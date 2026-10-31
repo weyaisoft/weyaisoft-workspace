@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,6 +14,7 @@ import unittest
 import yaml
 
 import test_traceability as base
+import merge_trace_map
 import update_trace_hashes
 from git_test_support import isolate_git_environment
 
@@ -44,6 +46,22 @@ def use_driver(root):
     assert b"\r\n" not in (root / ".git/config").read_bytes()
 
 
+def use_repo_hooks(root):
+    """Turn on this checkout's .githooks the way AGENTS.md asks, with the venv and scripts/ the shims run from in
+    place but kept out of the fixture's tracked files."""
+    (root / "scripts").mkdir(exist_ok=True)
+    for source in (ROOT / "scripts").glob("*.py"):
+        shutil.copyfile(source, root / "scripts" / source.name)
+    python = root / "temp/traceability-venv/bin/python"
+    python.parent.mkdir(parents=True, exist_ok=True)
+    python.write_text(f'#!/bin/sh\nexec "{Path(sys.executable).as_posix()}" "$@"\n', encoding="utf-8", newline="\n")
+    python.chmod(0o755)
+    with open(root / ".git/info/exclude", "a", encoding="utf-8", newline="\n") as handle:
+        handle.write("/scripts/\n/temp/\n")
+    result = run_git(root, "config", "core.hooksPath", (ROOT / ".githooks").as_posix())
+    assert result.returncode == 0, result.stderr
+
+
 def entries(text):
     return {entry["path"]: entry for entry in yaml.safe_load(text)["files"]}
 
@@ -57,6 +75,7 @@ class MergeTraceMapTests(unittest.TestCase):
     git = base.TraceabilityTests.git
     write = base.TraceabilityTests.write
     add_mapping = base.TraceabilityTests.add_mapping
+    add_vendored = base.TraceabilityTests.add_vendored
     save = base.TraceabilityTests.save
     commit = base.TraceabilityTests.commit
 
@@ -77,7 +96,11 @@ class MergeTraceMapTests(unittest.TestCase):
         """Merge theirs into ours; returns (git merge exit code, ours' map, theirs' map, merged map)."""
         self.branch("theirs", theirs_change)
         self.branch("ours", ours_change)
+        return self.merge_theirs()
+
+    def merge_theirs(self):
         sides = [self.git("show", f"{side}:{MAP}") + "\n" for side in ("ours", "theirs")]  # before the merge moves ours
+        use_repo_hooks(self.root)  # the merge runs with the repository's hooks on, as AGENTS.md has every clone
         result = run_git(self.root, "merge", "--no-edit", "theirs")
         return result.returncode, *sides, (self.root / MAP).read_text(encoding="utf-8")
 
@@ -90,6 +113,27 @@ class MergeTraceMapTests(unittest.TestCase):
     def add_file(self, path):
         self.write(path, "# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001\nVALUE = 2\n")
         self.add_mapping(path, ["BRN-0001", "REQ-0001", "ARC-0001", "IMP-0001"], role="implementation")
+
+    def digest(self, path):
+        """The hash validate_traceability expects for path's entry in the working tree's map."""
+        entry = entries((self.root / MAP).read_text(encoding="utf-8"))[path]
+        return trace.entry_hash(self.root, entry, trace.repository_files(self.root))
+
+    def edit(self, old, new):
+        def change():
+            path = self.root / "sample.py"
+            self.write("sample.py", path.read_text(encoding="utf-8").replace(old, new))
+        return change  # commit() refreshes the hash, as each branch's update_trace_hashes.py run would
+
+    def merge_sample_edits(self, ours, theirs):
+        """Merge two edits of a five-line sample.py; each side records its own hash, so the driver clears it."""
+        self.write("sample.py", "# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001\nA = 1\nB = 1\nC = 1\nD = 1\nE = 1\n")
+        self.commit()
+        self.baseline = copy.deepcopy(self.files)
+        result = self.merge(self.edit(*ours), self.edit(*theirs))
+        self.assertNotEqual(entries(result[1])["sample.py"]["reviewed_sha256"],
+                            entries(result[2])["sample.py"]["reviewed_sha256"])
+        return result
 
     def test_entries_added_on_each_side_are_both_kept_without_rewrapping_others(self):
         code, ours, theirs, merged = self.merge(lambda: self.add_file("one.py"), lambda: self.add_file("two.py"))
@@ -136,29 +180,148 @@ class MergeTraceMapTests(unittest.TestCase):
         at = ours_lines.index("- path: sample.py")
         self.assertEqual(lines[:start] + lines[end + 1:], ours_lines[:at] + ours_lines[at + middle - start - 1:])
 
-    def test_hash_only_difference_merges_and_the_hash_refresh_sets_it(self):
+    def test_clean_merge_of_a_file_both_sides_changed_records_the_merged_files_hash(self):
+        code, _, _, merged = self.merge_sample_edits(("A = 1", "A = 2"), ("E = 1", "E = 2"))
+        self.assertEqual(code, 0, merged)
+        self.assertFalse(has_markers(merged))
+        self.assertIn("A = 2\nB = 1\nC = 1\nD = 1\nE = 2\n", (self.root / "sample.py").read_text(encoding="utf-8"))
+        self.assertEqual(entries(merged)["sample.py"]["reviewed_sha256"], self.digest("sample.py"))
+        trace.validate(self.root)
+        self.assertEqual(update_trace_hashes.refresh(self.root), [])  # nothing is left for a hash refresh
+
+    def test_clean_merge_changes_only_the_cleared_hash_line_in_the_map(self):
+        code, ours, _, merged = self.merge_sample_edits(("A = 1", "A = 2"), ("E = 1", "E = 2"))
+        self.assertEqual(code, 0, merged)
+        recorded = entries(ours)["sample.py"]["reviewed_sha256"]
+        self.assertEqual(ours.count(recorded), 1)
+        # Ours byte for byte, but for the one hash: no other line rewritten, re-wrapped or moved.
+        expected = ours.replace(f"reviewed_sha256: {recorded}\n", f"reviewed_sha256: {self.digest('sample.py')}\n")
+        self.assertEqual((self.root / MAP).read_bytes(), expected.encode("utf-8"))
+
+    def test_clean_merge_commits_the_merged_files_hash(self):
+        code, _, _, merged = self.merge_sample_edits(("A = 1", "A = 2"), ("E = 1", "E = 2"))
+        self.assertEqual(code, 0, merged)
+        # The merge commit is what gets pushed, so the hash must be in it, not only in the working tree.
+        committed = entries(self.git("show", f"HEAD:{MAP}"))["sample.py"]
+        self.assertEqual(committed["reviewed_sha256"], self.digest("sample.py"))
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_clean_merge_of_a_vendored_folder_both_sides_changed_records_its_digest(self):
+        vendored = self.add_vendored()
+        vendored["reviewed_sha256"] = trace.entry_hash(self.root, vendored, trace.repository_files(self.root))
+        self.commit()
+        self.baseline = copy.deepcopy(self.files)
+
+        def change(name, text):
+            def edit():
+                self.write(f"vendor/crates/demo/{name}", text)
+                entry = self.entry("vendor/crates")
+                entry["reviewed_sha256"] = trace.entry_hash(self.root, entry, trace.repository_files(self.root))
+            return edit
+
+        code, ours, theirs, merged = self.merge(change("src/lib.rs", "pub fn demo() {}\npub fn ours() {}\n"),
+                                                change("README.md", "Added on theirs.\n"))
+        self.assertEqual(code, 0, merged)
+        self.assertNotEqual(entries(ours)["vendor/crates"]["reviewed_sha256"],
+                            entries(theirs)["vendor/crates"]["reviewed_sha256"])
+        self.assertEqual(entries(merged)["vendor/crates"]["reviewed_sha256"], self.digest("vendor/crates"))
+        trace.validate(self.root)
+
+    def test_conflicted_merge_of_a_file_keeps_its_hash_null(self):
+        code, _, _, merged = self.merge_sample_edits(("A = 1", "A = 2"), ("A = 1", "A = 3"))
+        self.assertNotEqual(code, 0)
+        self.assertEqual(self.unmerged(), ["sample.py"])
+        self.assertTrue(has_markers((self.root / "sample.py").read_text(encoding="utf-8")))
+        self.assertIsNone(entries(merged)["sample.py"]["reviewed_sha256"])
+        # Resolving and committing the merge doesn't record the hash either: a person reviews the resolution.
+        self.write("sample.py", "# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001\nA = 4\nB = 1\nC = 1\nD = 1\nE = 1\n")
+        self.git("add", "sample.py")
+        result = run_git(self.root, "commit", "--no-edit")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIsNone(entries((self.root / MAP).read_text(encoding="utf-8"))["sample.py"]["reviewed_sha256"])
+        self.assertIsNone(entries(self.git("show", f"HEAD:{MAP}"))["sample.py"]["reviewed_sha256"])
+
+    def test_clean_merge_of_a_file_holding_conflict_markers_keeps_its_hash_null(self):
+        markers = "<<<<<<< ours\nE = 2\n=======\nE = 3\n>>>>>>> theirs"  # an unresolved conflict committed on theirs
+        code, _, _, merged = self.merge_sample_edits(("A = 1", "A = 2"), ("E = 1", markers))
+        self.assertEqual(code, 0, merged)
+        self.assertEqual(self.unmerged(), [])
+        self.assertIn(markers, (self.root / "sample.py").read_text(encoding="utf-8"))
+        self.assertIsNone(entries(merged)["sample.py"]["reviewed_sha256"])
+        self.assertIsNone(entries(self.git("show", f"HEAD:{MAP}"))["sample.py"]["reviewed_sha256"])
+
+    def test_merge_leaves_hashes_the_driver_did_not_clear_alone(self):
+        self.write("sample.py", "# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001\nA = 1\nB = 1\nC = 1\nD = 1\nE = 1\n")
+        self.commit()
+        self.baseline = copy.deepcopy(self.files)
+        stale = self.entry("acceptance.py")["reviewed_sha256"]
+
+        def theirs():
+            self.edit("E = 1", "E = 2")()
+            self.add_file("draft.py")
+
+        self.branch("theirs", theirs)
+        # Theirs also leaves a new file unreviewed and changes acceptance.py without recording its hash.
+        drafted = trace.artifact_hash(self.root / "draft.py")
+        self.write(MAP, (self.root / MAP).read_text(encoding="utf-8").replace(
+            f"reviewed_sha256: {drafted}\n", "reviewed_sha256: null\n"))
+        self.write("acceptance.py", "# trace: BRN-0001 REQ-0001 TST-0001\nassert 1\n")
+        self.git("commit", "-qam", "Leave draft.py and acceptance.py unreviewed")
+        self.branch("ours", self.edit("A = 1", "A = 2"))
+        code, ours, _, merged = self.merge_theirs()
+        self.assertEqual(code, 0, merged)
+        after = entries(merged)
+        self.assertEqual(after["sample.py"]["reviewed_sha256"], self.digest("sample.py"))
+        self.assertIsNone(after["draft.py"]["reviewed_sha256"])
+        self.assertEqual(after["acceptance.py"]["reviewed_sha256"], stale)
+        self.assertNotEqual(stale, self.digest("acceptance.py"))
+        for path in self.docs:  # untouched on both sides
+            self.assertEqual(after[path], entries(ours)[path], path)
+
+    def test_clean_paused_merge_records_hashes_without_repository_hooks(self):
+        self.write("sample.py", "# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001\nA = 1\nB = 1\nC = 1\nD = 1\nE = 1\n")
+        self.commit()
+        self.baseline = copy.deepcopy(self.files)
+        self.branch("theirs", self.edit("E = 1", "E = 2"))
+        self.branch("ours", self.edit("A = 1", "A = 2"))
+        self.git("config", "core.hooksPath", str(self.root / "no-hooks"))
+        result = run_git(self.root, "merge", "--no-commit", "theirs")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(entries(self.git("show", f":{MAP}"))["sample.py"]["reviewed_sha256"], self.digest("sample.py"))
+        self.git("commit", "--no-edit")
+        self.assertEqual(entries(self.git("show", f"HEAD:{MAP}"))["sample.py"]["reviewed_sha256"], self.digest("sample.py"))
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        trace.validate(self.root)
+
+    def test_binary_conflict_keeps_a_null_hash_without_text_markers(self):
+        (self.root / "asset.bin").write_bytes(b"base\0data")
+        self.add_mapping("asset.bin", ["BRN-0001", "REQ-0001", "ARC-0001", "IMP-0001"],
+                         role="implementation", mode="manifest")
+        self.commit()
+        self.baseline = copy.deepcopy(self.files)
+        code, _, _, merged = self.merge(lambda: (self.root / "asset.bin").write_bytes(b"ours\0data"),
+                                        lambda: (self.root / "asset.bin").write_bytes(b"theirs\0data"))
+        self.assertNotEqual(code, 0)
+        self.assertEqual(self.unmerged(), ["asset.bin"])
+        self.assertFalse(has_markers((self.root / "asset.bin").read_text(encoding="utf-8")))
+        self.assertIsNone(entries(merged)["asset.bin"]["reviewed_sha256"])
+
+    def test_a_clean_file_gets_its_hash_even_when_another_file_conflicts(self):
         self.write("sample.py", "# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001\nA = 1\nB = 1\nC = 1\nD = 1\nE = 1\n")
         self.commit()
         self.baseline = copy.deepcopy(self.files)
 
-        def edit(old, new):
-            def change():
-                path = self.root / "sample.py"
-                self.write("sample.py", path.read_text(encoding="utf-8").replace(old, new))
-            return change  # commit() refreshes the hash, as each branch's update_trace_hashes.py run would
+        def change(old, new, assertion):
+            def edit():
+                self.edit(old, new)()
+                self.write("acceptance.py", f"# trace: BRN-0001 REQ-0001 TST-0001\nassert {assertion}\n")
+            return edit
 
-        code, ours, theirs, merged = self.merge(edit("A = 1", "A = 2"), edit("E = 1", "E = 2"))
-        self.assertEqual(code, 0, merged)
-        self.assertNotEqual(entries(ours)["sample.py"]["reviewed_sha256"],
-                            entries(theirs)["sample.py"]["reviewed_sha256"])
-        self.assertIsNone(entries(merged)["sample.py"]["reviewed_sha256"])
-        self.assertFalse(has_markers(merged))
-        with self.assertRaisesRegex(trace.TraceError, "sample.py: content changed since its recorded review"):
-            trace.validate(self.root)
-        self.assertEqual(update_trace_hashes.refresh(self.root), ["sample.py"])
-        refreshed = entries((self.root / MAP).read_text(encoding="utf-8"))["sample.py"]
-        self.assertEqual(refreshed["reviewed_sha256"], trace.artifact_hash(self.root / "sample.py"))
-        trace.validate(self.root)
+        code, _, _, merged = self.merge(change("A = 1", "A = 2", "1"), change("E = 1", "E = 2", "2"))
+        self.assertNotEqual(code, 0)
+        self.assertEqual(self.unmerged(), ["acceptance.py"])
+        self.assertEqual(entries(merged)["sample.py"]["reviewed_sha256"], self.digest("sample.py"))
+        self.assertIsNone(entries(merged)["acceptance.py"]["reviewed_sha256"])
 
     def test_deletion_against_a_change_conflicts(self):
         def ours():
@@ -229,12 +392,26 @@ class RealMergeTests(unittest.TestCase):
                 self.assertEqual(entry, theirs[path], path)
             elif theirs.get(path) == old.get(path):
                 self.assertEqual(entry, ours[path], path)
-            else:  # lib.rs: both remapped it; 477's references stay and the hash waits for the refresh
+            else:  # lib.rs: both remapped it; keep 477's references and hash the clean merged file
                 self.assertEqual(path, "crates/capsule-compiler/src/lib.rs")
-                self.assertEqual(entry, {**ours[path], "reviewed_sha256": None})
+                self.assertNotIn(path, unmerged)
+                digest = trace.entry_hash(self.root, entry, trace.repository_files(self.root))
+                self.assertEqual(entry, {**ours[path], "reviewed_sha256": digest})
 
 
 class DriverNewlineTests(unittest.TestCase):
+    def test_hash_only_merges_keep_wrapping_comments_and_line_endings(self):
+        for newline in ("\n", "\r\n"):
+            with self.subTest(newline=repr(newline)):
+                base = ("schema_version: 1\nfiles:\n- path: café.txt\n"
+                        "  reason: A deliberately wrapped reason with a comment\n"
+                        "    kept on its own line. # keep this comment too\n"
+                        f"  reviewed_sha256: {'a' * 64}\n").replace("\n", newline)
+                ours, theirs = (base.replace("a" * 64, digest * 64) for digest in ("b", "c"))
+                merged, conflicts, cleared = merge_trace_map.merge(base, ours, theirs)
+                self.assertEqual(merged, ours.replace("b" * 64, "null"))
+                self.assertEqual((conflicts, cleared), ([], ["café.txt"]))
+
     def test_cli_preserves_untouched_lf_and_crlf_bytes(self):
         (ROOT / "temp").mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(prefix="merge-trace-newlines-", dir=ROOT / "temp") as directory:
