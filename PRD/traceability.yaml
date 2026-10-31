@@ -100317,6 +100317,24 @@ files:
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
       stay unchanged.
   reviewed_sha256: 934e9e078444c680f02e3f80847777f1e8fddcdb2de29df2ac09b1b1f3f1cf6e
+- path: scripts/tests/test_update_trace_hashes.py
+  role: test
+  mode: inline
+  reason: Ticket 1850 acceptance tests - the hash refresh rewrites only stale reviewed_sha256 lines, found by
+    each entry's path line, and keeps every other byte, line endings included.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Ticket 1850 - recording reviewed hashes keeps the trace map's other reviewed text as written.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Ticket 1850 - hashes still match the validator's file coverage check, CRLF and vendored entries
+      included.
+  - id: TST-0001
+    reviewed_revision: 1
+    review_note: Ticket 1850 - byte-identical in-place refresh, CRLF, out-of-order and null entries, unchanged
+      CLI output.
+  reviewed_sha256: 3b6a34af8cb4c55c5a8425f478f77ba56769d7bf437b319e518d0a742d257e6c
 - path: scripts/update_trace_hashes.py
   role: implementation
   mode: inline
