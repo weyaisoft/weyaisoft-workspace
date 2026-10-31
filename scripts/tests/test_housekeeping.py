@@ -3,7 +3,7 @@
 """Behaviour of scripts/housekeeping.py on throwaway folders and Git repositories under temp/."""
 from __future__ import annotations
 
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from datetime import date
 import errno
 import io
@@ -82,9 +82,10 @@ def crossing_drives():
     return patch.multiple(os, rename=refuse, replace=refuse)
 
 
+@contextmanager
 def failing_copy(after):
-    """shutil.copyfile copies `after` files, then writes part of the next one and fails, as a full disk would."""
-    real, calls = shutil.copyfile, []
+    """Fail at housekeeping's copy calls, including copytree's files, regardless of the OS copy backend."""
+    real, real_tree, calls = shutil.copy2, shutil.copytree, []
 
     def copy(src, dst, *args, **kwargs):
         calls.append(src)
@@ -93,7 +94,14 @@ def failing_copy(after):
                 handle.write(b"part")
             raise OSError(errno.ENOSPC, "No space left on device (simulated)", str(dst))
         return real(src, dst, *args, **kwargs)
-    return patch.object(shutil, "copyfile", copy)
+
+    def copy_tree(src, dst, *args, **kwargs):
+        if not args and "copy_function" not in kwargs:
+            kwargs["copy_function"] = copy
+        return real_tree(src, dst, *args, **kwargs)
+
+    with patch.object(shutil, "copy2", side_effect=copy), patch.object(shutil, "copytree", side_effect=copy_tree):
+        yield
 
 
 class HousekeepingTests(unittest.TestCase):
@@ -392,7 +400,7 @@ class QuarantineTests(unittest.TestCase):
         self.assertTrue(same_drive(self.quarantine.parent, self.root))
         files = self.deep_folder("npm-cache")
         copied = AssertionError("a move on one drive copied instead of renaming")
-        with patch.object(shutil, "copytree", side_effect=copied), patch.object(shutil, "copyfile", side_effect=copied):
+        with patch.object(shutil, "copytree", side_effect=copied), patch.object(shutil, "copy2", side_effect=copied):
             done = hk.apply(self.root, self.stale("npm-cache"), {"temp"}, quarantine=self.quarantine)
         moved = self.quarantine / date.today().isoformat() / "npm-cache"
         self.assertEqual(done, [f"temp: temp/npm-cache -> {moved}"])
@@ -405,6 +413,37 @@ class QuarantineTests(unittest.TestCase):
             hk.apply(self.root, self.stale("npm-cache"), {"temp"}, quarantine=self.quarantine)
         self.assertFalse(os.path.exists(native(self.temp / "npm-cache")))
         self.assertEqual(tree(self.quarantine / date.today().isoformat() / "npm-cache"), files)
+
+    def test_copy_failure_injection_works_when_the_backend_bypasses_copyfile(self):
+        # Model Python 3.14's Windows CopyFile2 backend without requiring Windows for this regression.
+        copytree = shutil.copytree
+
+        def accelerated_copy(src, dst, **kwargs):
+            with open(src, "rb") as source, open(dst, "wb") as target:
+                target.write(source.read())
+            return dst
+
+        def accelerated_tree(src, dst, *args, **kwargs):
+            if not args and "copy_function" not in kwargs:
+                kwargs["copy_function"] = accelerated_copy
+            return copytree(src, dst, *args, **kwargs)
+
+        for folder in (False, True):
+            with self.subTest(folder=folder):
+                source = self.temp / ("cache" if folder else "single.log")
+                if folder:
+                    source.mkdir()
+                    (source / "a.txt").write_bytes(b"first file")
+                    (source / "b.txt").write_bytes(b"second file")
+                else:
+                    source.write_bytes(b"source remains")
+                before = tree(source)
+                with patch.object(shutil, "copy2", side_effect=accelerated_copy), \
+                        patch.object(shutil, "copytree", side_effect=accelerated_tree), crossing_drives(), \
+                        failing_copy(1 if folder else 0), self.assertRaises(OSError):
+                    hk.remove(source, self.quarantine)
+                self.assertEqual(tree(source), before)
+                self.assertEqual(list((self.quarantine / date.today().isoformat()).iterdir()), [])
 
     def test_failed_cross_drive_copy_leaves_no_partial_copy_and_the_source_untouched(self):
         day = self.quarantine / date.today().isoformat()
@@ -532,7 +571,7 @@ class QuarantineTests(unittest.TestCase):
             Path(dst).chmod(stat.S_IRUSR)
             raise OSError(errno.ENOSPC, "late copy failure", str(dst))
 
-        with crossing_drives(), patch.object(shutil, "copyfile", side_effect=late_failure), \
+        with crossing_drives(), patch.object(shutil, "copy2", side_effect=late_failure), \
                 patch.object(os, "unlink", side_effect=refuse_read_only), self.assertRaises(OSError):
             hk.remove(source, self.quarantine)
         self.assertEqual(list((self.quarantine / date.today().isoformat()).iterdir()), [])
@@ -576,6 +615,8 @@ class QuarantineTests(unittest.TestCase):
         try:
             earlier.symlink_to("missing-earlier-target")
         except (OSError, NotImplementedError) as exc:
+            if getattr(exc, "winerror", None) == 1314:
+                self.skipTest("Windows symlink privilege is unavailable (WinError 1314)")
             self.skipTest(f"this OS can't create a symlink: {exc}")
         source = self.temp / "cache"
         source.write_bytes(b"new contents")
@@ -604,7 +645,7 @@ class QuarantineTests(unittest.TestCase):
             Path(dst).write_bytes(b"part")
             raise KeyboardInterrupt()
 
-        with crossing_drives(), patch.object(shutil, "copyfile", side_effect=interrupt), self.assertRaises(KeyboardInterrupt):
+        with crossing_drives(), patch.object(shutil, "copy2", side_effect=interrupt), self.assertRaises(KeyboardInterrupt):
             hk.remove(source, self.quarantine)
         self.assertEqual(source.read_bytes(), b"source remains")
         self.assertEqual(list((self.quarantine / date.today().isoformat()).iterdir()), [])

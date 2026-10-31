@@ -100541,6 +100541,7 @@ files:
       Only the skill assertion was removed from the spec, as authorised by the lead.
       Round 2 covers restrictive directory modes, read-only files, source permissions, external link targets
       and simulated Windows junctions.
+      Round 3 injects failures at copy2 and copytree, with a regression modeling a backend that bypasses copyfile.
   - id: BRN-0006
     reviewed_revision: 1
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
@@ -100561,7 +100562,7 @@ files:
     reviewed_revision: 1
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
       stay unchanged.
-  reviewed_sha256: 44be2ea8974a1ee297b1350b0edde2ee28306376c36aab3af8642f79a8c486de
+  reviewed_sha256: 36fc211097886d729239f88513bc16e3cce0a05af573756b5bda9157bcab2531
 - path: scripts/tests/test_machine_schema_description.py
   role: test
   mode: inline
