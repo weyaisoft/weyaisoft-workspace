@@ -283,6 +283,36 @@ class MapNewFilesTests(unittest.TestCase):
                          (0, "Would map: tool.py (implementation, BRN-0001 REQ-0001 ARC-0001 IMP-0001)\n", ""))
         self.assertEqual(self.manifest_path.read_bytes(), before)
 
+    # Implement-stage edges; the spec's acceptance tests above are unchanged.
+    def test_append_precedes_an_explicit_yaml_document_end_and_keeps_footer_comments(self):
+        before = self.kept_manifest() + b"# Kept footer.\n... # End of this manifest.\n# Kept after the document.\n"
+        self.manifest_path.write_bytes(before)
+        trace.validate(self.root)
+        self.new_source("zz_last.py")
+        result = self.run_script()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        marker = b"... # End of this manifest.\n"
+        self.assertEqual(self.manifest_path.read_bytes(),
+                         before.replace(marker, self.entry_bytes(self.new_entry("zz_last.py")) + marker, 1))
+        update_trace_hashes.refresh(self.root)
+        trace.validate(self.root)
+
+    def test_insertion_keeps_mixed_and_cr_only_line_endings(self):
+        for newline in ("\r\n", "\r"):
+            with self.subTest(newline=repr(newline)):
+                before = self.kept_manifest(newline)
+                if newline == "\r\n":
+                    before = before.replace(b"\r\n", b"\n", 1)  # New blocks follow the first line's ending.
+                self.manifest_path.write_bytes(before)
+                self.new_source("q_added.py")
+                anchor = b"- path: templates/schemas/planning.schema.json" + newline.encode()
+                result = self.run_script()
+                self.assertEqual(result.returncode, 0, result.stderr)
+                expected = before.replace(anchor, self.entry_bytes(self.new_entry("q_added.py"),
+                                                                  "\n" if newline == "\r\n" else newline) + anchor, 1)
+                self.assertEqual(self.manifest_path.read_bytes(), expected)
+                (self.root / "q_added.py").unlink()
+
 
 if __name__ == "__main__":
     unittest.main()

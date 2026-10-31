@@ -99374,7 +99374,8 @@ files:
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
-  reason: Mapped from its trace comment (BRN-0004 REQ-0004 ARC-0004 IMP-0004).
+  reason: Maps new files and inserts their YAML before the first later path without changing existing bytes.
+    Ticket 1880 keeps line endings and checks the serialized result with the validator before writing.
   references:
   - id: BRN-0004
     reviewed_revision: 1
@@ -99402,7 +99403,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Ticket 96 - the mapper follows the validator's vendored coverage rule (revision 1).
-  reviewed_sha256: c5444826948cbb15ba421882abe8bf9cf7e86745606a0d4155cd08e31e06b885
+  reviewed_sha256: 7b891eff32f71367b378e3ebb8caf8d80a1bc78b4aad494ad40279cca82ce9b9
 - path: scripts/merge_trace_map.py
   role: implementation
   mode: inline
@@ -100661,6 +100662,7 @@ files:
   mode: inline
   reason: Mapping regressions and ticket 1880 acceptance tests for byte-preserving insertion, CRLF,
     out-of-order paths, manifest files, and refusing invalid or changed serialized YAML before writing.
+    Implement-stage regressions also cover explicit document ends, footer comments, and mixed or CR-only endings.
   references:
   - id: BRN-0004
     reviewed_revision: 1
@@ -100687,7 +100689,7 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Ticket 96 - regression test for the vendored mode against revision 1.
-  reviewed_sha256: faa1ba92f62ef181a378fc7619587600f373d79318d79012894404feb6ba041e
+  reviewed_sha256: f8433c0daf1cc5ea20f7697a1891ad6388baaca347399581f4a9e84e307a1b0d
 - path: scripts/tests/test_merge_trace_map.py
   role: test
   mode: inline
