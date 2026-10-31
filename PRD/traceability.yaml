@@ -19566,7 +19566,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: eb8c6d60319da7c8d23590eb6a69238cd2865fe601f2945093f7a33360912cdd
+  reviewed_sha256: 14124247664b194ffff7f168385263ac645b0d1959cd2e51fa69b789d5edc0d9
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -74747,7 +74747,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 4992a3c76808e207736c28b64d5518a79feb2e174406ffd5c53f77a7f257aa71
+  reviewed_sha256: d5815330f7e7166729ccd4d3a6ccefc4700543519753d144f2edf6ce8ce525a7
 - path: changelog.yaml
   role: support
   mode: inline
@@ -77745,7 +77745,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 93efa67bf654768e75257878ead1d582879d7568a45ea9b52ef9732782231890
+  reviewed_sha256: c08a651163542d21b282a1315083234415ce0b7901923f0451f09b28ea8d1f98
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -78267,7 +78267,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 55e89248927b02ebb0ec14af459385e01c8f353d45b3e0e9d59b4c300ac38054
+  reviewed_sha256: 6f5c4bf8378446470932b14d63d705f2ffa21ae58cae036d23c609d3c7b835de
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -80014,7 +80014,7 @@ files:
     reviewed_revision: 4
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 1beea7fc75e25554ca6316c7f617d46d065847988143932e33d57c7001a91786
+  reviewed_sha256: 4b6747c57f6c331c1b4f61f633da64c811ac11989263958d93bc2986bc2888e3
 - path: crates/capsule-compiler/tests/state_memory.rs
   role: test
   mode: inline
@@ -80354,6 +80354,149 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
   reviewed_sha256: ce1f1a61314bf5e0c0159bd6329ef48613959b9772374f56326fd8460a271713
+- path: capsuleer-schemas/state-changes-held.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1624 round 2: held rows survive edits only when valid or explicitly reset; affected-capsule
+    scope and one-sided bounds regressions.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: 'Ticket 1624 round 2: held person-state rows constrain touched capsule declarations;
+      matching resets, independent profiles and bounds diagnostics.'
+  reviewed_sha256: 7a104c49fea57eb4cb5f0be2f0f70933a42221fdce49bf49d0e64494620ecd9d
 - path: capsuleer-schemas/state-changes.test.mjs
   role: test
   mode: inline

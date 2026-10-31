@@ -640,6 +640,12 @@ have independent values and revisions. The capsule must exist after the change, 
 cannot be stored this way. Refusals name `state[i]` or `state_reset[i]`; entries behind a shape-refused put are unchecked.
 File worlds have no standalone state-row documents: both file checkers check the entries' shape, declarations,
 types and duplicates, while `Session.check_change_set` also checks revisions against the state the session holds.
+For an in-memory reference check, `newWorld(revision, heldRows)` takes a complete snapshot of rows shaped as
+`{capsule, field, profile, value, revision}` and indexes them by capsule. Both checkers refuse deleting a capsule
+with held rows, or removing, retyping or changing the lifetime of a field so a held row no longer fits, unless
+the same change set resets each affected row at its stored revision. Those resets refer to the held rows even
+when the new declaration is gone. Replacing a value does not substitute for that reset. Checks inspect only the
+rows belonging to capsules the change set puts or deletes; other capsules' rows remain untouched.
 An accepted write changes held state only through explicit `advance`; `check_only` has no advance token and writes
 nothing. Saved compiler sessions preserve these rows and their revisions. Database persistence belongs to the store.
 

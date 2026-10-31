@@ -335,7 +335,7 @@ struct World {
     // Prepared once for an immutable checked snapshot, never reused across edits.
     component_children: Option<BTreeMap<String, Vec<String>>>,
     values: Vec<Entry>,
-    person_state: BTreeMap<String, Entry>,
+    person_state: Arc<BTreeMap<String, Entry>>,
     migrations: Vec<Entry>,
     changes: Vec<Entry>,
     traces: Vec<Entry>,
@@ -2279,6 +2279,26 @@ fn settings(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, trial: 
         }
     }
 }
+fn person_state_field<'a>(world: &'a World, row: &Value, path: &str, errors: &mut Vec<Diagnostic>) -> Option<&'a Value> {
+    let (id, field, profile) = (s(&row["capsule"]), s(&row["field"]), s(&row["profile"]));
+    let name = format!("{id}/{field}/{profile}");
+    let Some(capsule) = world.get("capsule", id) else {
+        issue(errors, "R_STATE_CAPSULE", id, path, format!("state {name}: unknown capsule {id}"),
+            "Name a capsule that exists after the change set, or reset its held state in this change set.");
+        return None;
+    };
+    let Some(declaration) = capsule["state_fields"].get(field) else {
+        issue(errors, "R_STATE_FIELD", id, path, format!("state {name}: undeclared state field {field}"),
+            "Name a declared state field, or reset its held state in this change set.");
+        return None;
+    };
+    if declaration["lifetime"] != "person" {
+        issue(errors, "R_STATE_LIFETIME", id, path, format!("state {name}: only person-lifetime state can be stored"),
+            "Store only person-lifetime state, or reset its held state in this change set.");
+        return None;
+    }
+    Some(declaration)
+}
 /// Person state uses the setting-value trial/advance boundary. File worlds have no state-row documents;
 /// revision checks require the explicit incremental session, whose held world owns these rows.
 fn person_state(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, trial: &mut World,
@@ -2287,6 +2307,7 @@ fn person_state(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, tri
         .filter(|(i, _)| !sound.iter().any(|(j, _)| j == i))
         .filter_map(|(_, entry)| entry["capsule"]["id"].as_str()).collect();
     let mut addressed = BTreeSet::new();
+    let mut removed = BTreeSet::new();
     let mut values = types::ValueCache::new();
     let address = |entry: &Value| json!([entry["capsule"], entry["field"], entry["profile"]]).to_string();
     let mut counts = BTreeMap::<String, usize>::new();
@@ -2311,27 +2332,16 @@ fn person_state(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, tri
                     format!("state {name} occurs more than once in state/state_reset"),
                     "Write or reset each capsule, field and profile once per change set.");
             }
-            let Some(capsule) = trial.get("capsule", id) else {
-                issue(errors, "R_STATE_CAPSULE", id, &p, format!("state {name}: unknown capsule {id}"),
-                    "Name a capsule that exists after the change set.");
-                continue;
-            };
-            let Some(declaration) = capsule["state_fields"].get(field) else {
-                issue(errors, "R_STATE_FIELD", id, &p, format!("state {name}: undeclared state field {field}"),
-                    "Name a field declared in the capsule's state_fields.");
-                continue;
-            };
-            if declaration["lifetime"] != "person" {
-                issue(errors, "R_STATE_LIFETIME", id, &p, format!("state {name}: only person-lifetime state can be stored"),
-                    "Store only a field whose declared lifetime is person.");
-                continue;
-            }
-            if kind == "state" {
-                types::value(trial, schemas, &declaration["value_type"], &entry["value"], id,
-                    &format!("{p}.value"), type_errors, &mut values);
-                trial.value_refs(&declaration["value_type"], &entry["value"], id, &format!("{p}.value"), schemas, errors);
-            }
             let current = w.person_state.get(&key).map(|e| e.value["revision"].clone()).unwrap_or(Value::Null);
+            // A held row authorises its reset even if this change removes its capsule or field declaration.
+            if kind == "state" || current.is_null() {
+                let Some(declaration) = person_state_field(trial, entry, &p, errors) else { continue; };
+                if kind == "state" {
+                    types::value(trial, schemas, &declaration["value_type"], &entry["value"], id,
+                        &format!("{p}.value"), type_errors, &mut values);
+                    trial.value_refs(&declaration["value_type"], &entry["value"], id, &format!("{p}.value"), schemas, errors);
+                }
+            }
             if kind == "state" {
                 if revisions && !revision_equal(&entry["replaces_revision"], &current) {
                     issue(errors, "R_REPLACES_REVISION", id, &format!("{p}.replaces_revision"),
@@ -2341,7 +2351,7 @@ fn person_state(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, tri
                 let mut stored = entry.clone();
                 stored.as_object_mut().unwrap().remove("replaces_revision");
                 stored["revision"] = json!(integer(&entry["replaces_revision"]).unwrap_or(0.0) + 1.0);
-                trial.person_state.insert(key, Entry { value: stored, path: p });
+                Arc::make_mut(&mut trial.person_state).insert(key, Entry { value: stored, path: p });
             } else {
                 if revisions {
                     if current.is_null() {
@@ -2351,10 +2361,33 @@ fn person_state(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, tri
                         issue(errors, "R_RESET_REVISION", id, &format!("{p}.revision"),
                             format!("state {name} resets revision {}, current revision {current}", entry["revision"]),
                             "Use the stored state revision for this profile.");
+                    } else {
+                        removed.insert(key.clone());
                     }
                 }
-                trial.person_state.remove(&key);
+                Arc::make_mut(&mut trial.person_state).remove(&key);
             }
+        }
+    }
+    // The encoded address sorts by capsule first. Seek directly to each changed capsule's range, instead of
+    // scanning unrelated profiles/capsules. A new value cannot hide an incompatible held row: reset it explicitly.
+    let touched = sound.iter().map(|(i, entry)| (s(&entry["capsule"]["id"]), format!("{path}.put[{i}]")))
+        .chain(list(&d["delete"]).iter().enumerate().map(|(i, entry)| (s(&entry["id"]), format!("{path}.delete[{i}]"))));
+    for (id, p) in touched {
+        let prefix = format!("[{},", json!(id));
+        for (key, held) in w.person_state.range(prefix.clone()..).take_while(|(key,_)| key.starts_with(&prefix)) {
+            if removed.contains(key) { continue; }
+            let row = &held.value;
+            let Some(declaration) = person_state_field(trial, row, &p, errors) else { continue; };
+            let name = format!("{}/{}/{}", s(&row["capsule"]), s(&row["field"]), s(&row["profile"]));
+            let mut invalid_types = vec![];
+            let mut invalid_refs = vec![];
+            types::value(trial, schemas, &declaration["value_type"], &row["value"], id,
+                &format!("{p}.value"), &mut invalid_types, &mut values);
+            trial.value_refs(&declaration["value_type"], &row["value"], id, &format!("{p}.value"), schemas, &mut invalid_refs);
+            for e in invalid_types.iter_mut().chain(&mut invalid_refs) { e.message.push_str(&format!(" (state {name})")); }
+            type_errors.extend(invalid_types);
+            errors.extend(invalid_refs);
         }
     }
 }
@@ -2365,6 +2398,25 @@ fn revision_equal(a: &Value, b: &Value) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn held_state_checks_only_the_touched_capsule_range() {
+        let mut w = World::default();
+        w.tables.insert("capsule", Table::new());
+        let capsule = json!({"id":"stateprobe.panel","state_fields":{"folded":{
+            "value_type":{"kind":"bool"},"lifetime":"person"}}});
+        w.tables.get_mut("capsule").unwrap().insert("stateprobe.panel".into(), Entry { value:capsule.clone(),path:"panel.json".into() });
+        for id in ["stateprobe.panel", "stateprobe.panel.child", "stateprobe.panel_extra", "unrelated.panel"] {
+            let row = json!({"capsule":id,"field":"folded","profile":"ann","value":true,"revision":1});
+            Arc::make_mut(&mut w.person_state).insert(json!([id,"folded","ann"]).to_string(),Entry { value:row,path:"held".into() });
+        }
+        // The other rows have no capsule declaration: checking beyond the selected range would refuse this edit.
+        let mut trial=w.clone();
+        let d=json!({"put":[{"capsule":capsule}],"delete":[]});
+        let mut errors=vec![];let mut types=vec![];
+        person_state(&d,"edit.json",&[(0,&d["put"][0])],&w,&mut trial,&Schemas::default(),true,&mut errors,&mut types);
+        assert!(errors.is_empty() && types.is_empty(),"{errors:?} {types:?}");
+        assert!(Arc::ptr_eq(&w.person_state,&trial.person_state),"a declaration-only check shares the unchanged rows");
+    }
     #[test]
     fn indexed_component_reach_keeps_groups_calls_cycles_and_snapshot_isolation() {
         let mut w = World::default();
