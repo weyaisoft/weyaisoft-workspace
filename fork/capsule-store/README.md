@@ -243,8 +243,10 @@ In order, `scripts/dev_store.py`:
 A second run leaves a database it loaded, and everything saved in it, alone and just prints the address.
 `--reset` publishes over its own database with the data cleared and loads it again; a new `--db` starts another. It
 refuses to publish over, or reset, a database it didn't create: it records each database it publishes, with its
-identity, in `temp/dev-store/dev-store.json`. `--stop` stops the standalone it started (recorded there by PID), and
-only while something still answers on that standalone's port; a standalone it found running is left alone.
+identity, in `temp/dev-store/dev-store.json`. A standalone it starts is recorded by PID and OS creation time.
+`--stop` terminates it only when both still match, regardless of whether its port answers. On Windows, the check
+and termination use the same process handle. Missing processes, reused PIDs and older records without a creation
+time are forgotten without a signal; a standalone it found running is left alone.
 
 Every child process starts hidden. The standalone's, cargo's and the CLI's output goes to `standalone.log`,
 `build.log` and `cli.log` in `temp/dev-store/`, and the CLI config with the login token stays there; nothing prints a

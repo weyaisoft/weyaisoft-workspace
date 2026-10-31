@@ -9,7 +9,8 @@ Usage (from the repository root, with the validation venv's Python):
 
 In order, it:
 1. starts the Fork standalone on 127.0.0.1:<port> with its data in <data-dir>/fork, hidden, unless something
-   already answers on that port (a standalone it starts is recorded by PID in <data-dir>/dev-store.json);
+   already answers on that port (a standalone it starts is recorded by PID and creation time in
+   <data-dir>/dev-store.json);
 2. builds fork/capsule-store for wasm32 (release, offline) and publishes it with the Fork CLI, using a CLI config
    it creates in <data-dir> for that server (it logs in with a token the standalone issues), never the operator's;
 3. loads the store's embedded baseline (the files fork/capsule-store/build.rs embeds, in its order) and every JSON
@@ -19,8 +20,9 @@ In order, it:
 A database it published and loaded is left alone on the next run, saved state included: the run just prints the
 address. `--reset` publishes over its own database with its data cleared and loads it again; a new `--db` name
 starts a new one. It refuses to publish over, or reset, a database it didn't create (one it has no record of, or
-whose identity differs from the one it recorded). `--stop` stops only the standalone it started, and only while
-something still answers on that standalone's port, so a reused PID isn't killed.
+whose identity differs from the one it recorded). `--stop` checks the recorded PID and creation time, independent
+of the port. A missing or mismatched process is forgotten without a signal. On Windows the identity check and
+termination use the same process handle, so a reused PID cannot select a different process for termination.
 
 Every child process starts hidden. The standalone's, cargo's and the CLI's output goes to logs in <data-dir>
 (temp/dev-store/ by default), and the CLI config holding the login token stays there; nothing prints a token.
@@ -159,6 +161,52 @@ def hidden_run(argv, log):
     return result
 
 
+def process_creation_time(pid, *, terminate_if=None):
+    """Read the OS creation-time integer; optionally terminate only an exact match.
+
+    Windows keeps the queried handle open through TerminateProcess. Linux reads starttime (field 22)
+    from /proc, after the command's closing parenthesis so spaces or parentheses in its name are harmless.
+    An unavailable identity raises OSError; no identity means no permission to signal a recorded PID.
+    """
+    if type(pid) is not int or not 0 < pid <= 0xFFFFFFFF:
+        raise OSError("invalid process id")
+    if sys.platform != "win32":
+        stat = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8")
+        created = int(stat.rsplit(")", 1)[1].split()[19])
+        if terminate_if is not None and created == terminate_if:
+            os.kill(pid, signal.SIGTERM)
+        return created
+
+    import ctypes
+    from ctypes import wintypes
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
+    kernel.GetProcessTimes.restype = wintypes.BOOL
+    kernel.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
+    kernel.TerminateProcess.restype = wintypes.BOOL
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    kernel.CloseHandle.restype = wintypes.BOOL
+    access = 0x1000 | (0x0001 if terminate_if is not None else 0)  # QUERY_LIMITED_INFORMATION | TERMINATE
+    handle = kernel.OpenProcess(access, False, pid)
+    if not handle:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        creation, exited, system, user = (wintypes.FILETIME() for _ in range(4))
+        if not kernel.GetProcessTimes(handle, ctypes.byref(creation), ctypes.byref(exited),
+                                      ctypes.byref(system), ctypes.byref(user)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        created = (creation.dwHighDateTime << 32) | creation.dwLowDateTime
+        if terminate_if is not None and created == terminate_if:
+            if not kernel.TerminateProcess(handle, 1):
+                raise ctypes.WinError(ctypes.get_last_error())
+        return created
+    finally:
+        kernel.CloseHandle(handle)
+
+
 def stop(args, data):
     state = read_state(data) if data.is_dir() else {"standalone": None, "databases": {}}
     record = state.get("standalone")
@@ -166,15 +214,18 @@ def stop(args, data):
         print(f"No standalone started by this script is recorded in {data}; nothing to stop.")
         return 0
     state["standalone"] = None
-    server = f"http://127.0.0.1:{record['port']}"
-    if not answers(server):
-        print(f"The standalone this script started (PID {record['pid']}) no longer answers on {server}; forgot it.")
+    pid, created = record.get("pid"), record.get("creation_time")
+    if type(created) is not int or created < 0:
+        print("The standalone record has no creation time; forgot it without stopping a process.")
     else:
         try:
-            os.kill(record["pid"], signal.SIGTERM)
-            print(f"Stopped the standalone this script started (PID {record['pid']}) on {server}.")
-        except (ProcessLookupError, PermissionError, OSError) as error:
-            print(f"Could not stop PID {record['pid']}: {error}; forgot it.", file=sys.stderr)
+            current = process_creation_time(pid, terminate_if=created)
+            if current == created:
+                print(f"Stopped the standalone this script started (PID {pid}, creation time {created}).")
+            else:
+                print(f"PID {pid} no longer matches the recorded standalone; forgot it without stopping a process.")
+        except OSError as error:
+            print(f"Could not verify or stop PID {pid}: {error}; forgot it.", file=sys.stderr)
     write_state(data, state)
     return 0
 
@@ -192,15 +243,22 @@ def ensure_standalone(args, data, server, state):
         child = subprocess.Popen([str(args.standalone), "start", "--listen-addr", f"127.0.0.1:{args.port}",
                                   "--data-dir", str(data / "fork")], stdin=subprocess.DEVNULL, stdout=out,
                                  stderr=subprocess.STDOUT, creationflags=HIDDEN)
-    deadline = time.monotonic() + START_SECONDS
     try:
+        try:
+            created = process_creation_time(child.pid)
+        except OSError as error:
+            raise Refused(f"could not read the standalone's creation time: {error}; see {log}") from error
+        deadline = time.monotonic() + START_SECONDS
         while not answers(server):
             if child.poll() is not None:
                 raise Refused(f"the standalone exited (code {child.returncode}) before answering; see {log}")
             if time.monotonic() > deadline:
                 raise Refused(f"the standalone didn't answer on {server} within {START_SECONDS} s; see {log}")
             time.sleep(0.5)
+        state["standalone"] = {"pid": child.pid, "creation_time": created, "port": args.port}
+        write_state(data, state)
     except BaseException:
+        # Popen owns this newly started child (its original handle on Windows), not a recorded/re-resolved PID.
         if child.poll() is None:
             child.terminate()
             try:
@@ -209,8 +267,6 @@ def ensure_standalone(args, data, server, state):
                 child.kill()
                 child.wait()
         raise
-    state["standalone"] = {"pid": child.pid, "port": args.port}
-    write_state(data, state)
 
 
 def identity(server, db):

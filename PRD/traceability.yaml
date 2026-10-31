@@ -87670,7 +87670,8 @@ files:
   role: support
   mode: inline
   reason: Ticket 1573 documents scheduled image emission, revisioned reads, failure logs and separate
-    stored-value reads.
+    stored-value reads. Ticket 1678 documents the local dev-store command and stopping only a recorded
+    PID with the same OS creation time, using one process handle on Windows.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -87756,7 +87757,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: 6da195ed875649191edfd549f98da18cc7b1f0c55b0f23737678b68c067ee0c3
+  reviewed_sha256: 2c274d7fd2502357c89261ae1f11262ce1a45d76f0bd6a559644ebe0892c904b
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -94184,6 +94185,8 @@ files:
   mode: inline
   reason: Ticket 1678 - one command starts a local Fork store, publishes and loads the baseline and CAS
     through run-fork.py's load planning, waits for the image and prints the app address; --reset and --stop.
+    Stop verifies PID and OS creation time, retaining the queried Windows handle through termination;
+    failed starts clean up their child and another port cannot replace its ownership record.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -94248,7 +94251,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1678 - builds the store module for wasm32, publishes it with a disposable CLI
       config and loads it with run-fork.py's chunked request planning.
-  reviewed_sha256: 63448ba455ca0925e08f8503ad36300c3a4964ba97e71b3ff9c7db03732cf8d7
+  reviewed_sha256: 37ec1cd6becde803ec07a5ffa1dfedd59416f9617f1932a96155705f6d84a2c7
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -95239,9 +95242,9 @@ files:
 - path: scripts/tests/test_dev_store.py
   role: test
   mode: inline
-  reason: Mapped from its trace comment (BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016
-    BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0025 REQ-0026
-    ARC-0014 IMP-0010 TST-0008).
+  reason: Ticket 1678 - fake-host acceptance tests for CAS load planning, disposable CLI credentials,
+    hidden processes and database ownership. Process regressions cover PID reuse, matching identities,
+    unavailable identities, Windows handle ownership, Linux starttime parsing and failed-start cleanup.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -95306,7 +95309,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 51e0097886c068cfe4c2c1a53be9b4bc0265d5ea94cf3c2121f27d1062ca40fa
+  reviewed_sha256: bdb5363caedd8c1a6252db8331e5e0deeb6612721794cd5f81185879795c11b0
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline

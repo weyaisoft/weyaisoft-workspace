@@ -18,6 +18,8 @@ The interface the tests fix:
 """
 import ast
 import contextlib
+import ctypes
+from ctypes import wintypes
 import io
 import json
 import os
@@ -103,6 +105,7 @@ class FakeHost:
         self.databases = {name: {"loaded": True, "batches": [], "calls": []} for name in databases}
         self.children, self.requests, self.events, self.kills, self.published, self.configs = [], [], [], [], [], []
         self.started, self.next_pid = [], 4242
+        self.creation_times = {}
         self.processes = []
         self.image_after, self.image_calls = 1, 0  # app_image answers with the image from this call on; None: never
         self.refuse_load_at = None
@@ -144,6 +147,7 @@ class FakeHost:
         self.events.append("start")
         pid, self.next_pid = self.next_pid, self.next_pid + 101
         self.started.append(pid)
+        self.creation_times[pid] = pid * 1000
         self.up = True
         child = FakeProcess(pid)
         self.processes.append(child)
@@ -188,6 +192,16 @@ class FakeHost:
             raise ProcessLookupError(pid)
         if sig != 0:
             self.up = False
+
+    def process_creation_time(self, pid, *, terminate_if=None):
+        if pid not in self.creation_times:
+            raise ProcessLookupError(pid)
+        created = self.creation_times[pid]
+        if pid not in self.started:
+            created += 1  # that PID now belongs to a different process
+        if terminate_if is not None and created == terminate_if:
+            self.kill(pid)
+        return created
 
     def killed(self):
         return [pid for pid, sig in self.kills if sig != 0]
@@ -251,6 +265,7 @@ class DevStoreTests(unittest.TestCase):
             stack.enter_context(mock.patch.object(subprocess, "Popen", host.popen))
             stack.enter_context(mock.patch.object(subprocess, "run", host.run))
             stack.enter_context(mock.patch.object(os, "kill", host.kill))
+            stack.enter_context(mock.patch.object(dev_store, "process_creation_time", host.process_creation_time))
             stack.enter_context(mock.patch.object(time, "sleep", sleep))
             stack.enter_context(mock.patch.dict(os.environ, homes))
             if clock:  # every reading of the clock moves it on, so any wait reaches its deadline
@@ -515,6 +530,7 @@ class DevStoreTests(unittest.TestCase):
     def test_stop_stops_only_the_standalone_it_started(self):
         self.assertEqual(self.main()[0], 0)
         (pid,) = self.host.started
+        self.assertEqual(self.state()["standalone"]["creation_time"], self.host.creation_times[pid])
         self.fresh()
         code, _, _ = self.main("--stop")
         self.assertEqual(code, 0)
@@ -644,9 +660,10 @@ class DevStoreTests(unittest.TestCase):
         self.assertNotIn(APP, out + err)
         self.assertEqual(self.host.published, [])
 
-    def test_stop_kills_nothing_when_its_standalone_no_longer_answers(self):
+    def test_stop_kills_nothing_when_its_standalone_has_exited(self):
         self.assertEqual(self.main()[0], 0)
-        self.host.up = False  # it exited; its PID may now belong to another process
+        self.host.up = False
+        self.host.creation_times.clear()  # the process exited; port availability alone is not its identity
         self.fresh()
         self.assertEqual(self.main("--stop")[0], 0)
         self.assertEqual(self.host.kills, [])
@@ -661,6 +678,36 @@ class DevStoreTests(unittest.TestCase):
         self.fresh()
         self.main("--stop")
         self.assertEqual(self.host.kills, [])
+        self.assertIsNone(self.state()["standalone"])
+        self.assertEqual(self.host.requests, [])
+
+    def test_stop_kills_a_matching_identity_even_when_the_port_does_not_answer(self):
+        self.assertEqual(self.main()[0], 0)
+        (pid,) = self.host.started
+        self.host.up = False  # the recorded process is still alive but its listener is unresponsive
+        self.fresh()
+        self.assertEqual(self.main("--stop")[0], 0)
+        self.assertEqual(self.host.killed(), [pid])
+        self.assertIsNone(self.state()["standalone"])
+        self.assertEqual(self.host.requests, [])
+
+    def test_stop_drops_a_legacy_record_without_a_creation_time_without_killing(self):
+        self.assertEqual(self.main()[0], 0)
+        state = self.state()
+        del state["standalone"]["creation_time"]
+        dev_store.write_state(self.data, state)
+        self.fresh()
+        self.assertEqual(self.main("--stop")[0], 0)
+        self.assertEqual(self.host.kills, [])
+        self.assertIsNone(self.state()["standalone"])
+
+    def test_stop_drops_an_unreadable_identity_without_killing(self):
+        self.assertEqual(self.main()[0], 0)
+        self.fresh()
+        with mock.patch.object(self.host, "process_creation_time", side_effect=PermissionError("denied")):
+            self.assertEqual(self.main("--stop")[0], 0)
+        self.assertEqual(self.host.kills, [])
+        self.assertIsNone(self.state()["standalone"])
 
     def test_second_port_does_not_replace_live_standalone_record(self):
         self.assertEqual(self.main()[0], 0)
@@ -676,6 +723,106 @@ class DevStoreTests(unittest.TestCase):
         self.assertNotEqual(code, 0)
         self.assertEqual(self.host.processes[0].returncode, -signal.SIGTERM)
         self.assertFalse((self.data / "dev-store.json").exists())
+
+    def test_unreadable_creation_time_cleans_up_the_new_child_without_publishing(self):
+        with mock.patch.object(self.host, "process_creation_time", side_effect=PermissionError("denied")):
+            self.assertNotEqual(self.main()[0], 0)
+        self.assertEqual(self.host.processes[0].returncode, -signal.SIGTERM)
+        self.assertFalse((self.data / "dev-store.json").exists())
+        self.assertEqual(self.host.published, [])
+
+    def test_failed_process_record_write_cleans_up_the_new_child_without_publishing(self):
+        with mock.patch.object(dev_store, "write_state", side_effect=OSError("disk full")):
+            with self.assertRaisesRegex(OSError, "disk full"):
+                self.main()
+        self.assertEqual(self.host.processes[0].returncode, -signal.SIGTERM)
+        self.assertFalse((self.data / "dev-store.json").exists())
+        self.assertEqual(self.host.published, [])
+
+
+class ProcessCreationTimeTests(unittest.TestCase):
+    def windows_kernel(self):
+        kernel = mock.Mock()
+        handle = 0x123456789
+        created = (123 << 32) | 456
+        kernel.OpenProcess.return_value = handle
+        kernel.TerminateProcess.return_value = 1
+        kernel.CloseHandle.return_value = 1
+
+        def times(opened, creation, *_):
+            self.assertEqual(opened, handle)
+            value = ctypes.cast(creation, ctypes.POINTER(wintypes.FILETIME)).contents
+            value.dwHighDateTime, value.dwLowDateTime = 123, 456
+            return 1
+
+        kernel.GetProcessTimes.side_effect = times
+        return kernel, handle, created
+
+    def test_windows_terminates_the_same_open_handle_that_supplied_the_matching_identity(self):
+        kernel, handle, created = self.windows_kernel()
+        with mock.patch.object(sys, "platform", "win32"), \
+                mock.patch.object(ctypes, "WinDLL", return_value=kernel, create=True), \
+                mock.patch.object(os, "kill") as kill:
+            self.assertEqual(dev_store.process_creation_time(4242, terminate_if=created), created)
+        kernel.OpenProcess.assert_called_once_with(0x1001, False, 4242)
+        self.assertIs(kernel.OpenProcess.restype, wintypes.HANDLE)
+        kernel.TerminateProcess.assert_called_once_with(handle, 1)
+        kernel.CloseHandle.assert_called_once_with(handle)
+        calls = [call[0] for call in kernel.mock_calls]
+        self.assertLess(calls.index("GetProcessTimes"), calls.index("TerminateProcess"))
+        self.assertLess(calls.index("TerminateProcess"), calls.index("CloseHandle"))
+        kill.assert_not_called()
+
+    def test_windows_pid_reuse_closes_the_handle_without_terminating(self):
+        kernel, handle, created = self.windows_kernel()
+        with mock.patch.object(sys, "platform", "win32"), \
+                mock.patch.object(ctypes, "WinDLL", return_value=kernel, create=True):
+            self.assertEqual(dev_store.process_creation_time(4242, terminate_if=created - 1), created)
+        kernel.TerminateProcess.assert_not_called()
+        kernel.CloseHandle.assert_called_once_with(handle)
+
+    def test_windows_read_requests_only_query_access_and_never_terminates(self):
+        kernel, handle, created = self.windows_kernel()
+        with mock.patch.object(sys, "platform", "win32"), \
+                mock.patch.object(ctypes, "WinDLL", return_value=kernel, create=True):
+            self.assertEqual(dev_store.process_creation_time(4242), created)
+        kernel.OpenProcess.assert_called_once_with(0x1000, False, 4242)
+        kernel.TerminateProcess.assert_not_called()
+        kernel.CloseHandle.assert_called_once_with(handle)
+
+    def test_windows_unreadable_creation_time_closes_the_handle_without_terminating(self):
+        kernel, handle, _ = self.windows_kernel()
+        kernel.GetProcessTimes.side_effect = None
+        kernel.GetProcessTimes.return_value = 0
+        with mock.patch.object(sys, "platform", "win32"), \
+                mock.patch.object(ctypes, "WinDLL", return_value=kernel, create=True), \
+                mock.patch.object(ctypes, "get_last_error", return_value=5, create=True), \
+                mock.patch.object(ctypes, "WinError", return_value=PermissionError("denied"), create=True):
+            with self.assertRaises(PermissionError):
+                dev_store.process_creation_time(4242, terminate_if=123)
+        kernel.TerminateProcess.assert_not_called()
+        kernel.CloseHandle.assert_called_once_with(handle)
+
+    def test_proc_starttime_is_field_22_after_a_command_containing_spaces_and_parentheses(self):
+        tail = ["S"] + [str(field) for field in range(4, 23)]
+        tail[19] = "12345678"
+        stat = "4242 (command (with spaces)) " + " ".join(tail)
+        with mock.patch.object(sys, "platform", "linux"), \
+                mock.patch.object(Path, "read_text", return_value=stat) as read, \
+                mock.patch.object(os, "kill") as kill:
+            self.assertEqual(dev_store.process_creation_time(4242), 12345678)
+            self.assertEqual(dev_store.process_creation_time(4242, terminate_if=1), 12345678)
+            kill.assert_not_called()
+            self.assertEqual(dev_store.process_creation_time(4242, terminate_if=12345678), 12345678)
+            kill.assert_called_once_with(4242, signal.SIGTERM)
+        self.assertEqual(read.call_count, 3)
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows creation-time API")
+    def test_windows_can_read_its_own_creation_time_without_signalling(self):
+        first = dev_store.process_creation_time(os.getpid())
+        self.assertIs(type(first), int)
+        self.assertGreater(first, 0)
+        self.assertEqual(dev_store.process_creation_time(os.getpid()), first)
 
 
 if __name__ == "__main__":
