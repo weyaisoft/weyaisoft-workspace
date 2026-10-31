@@ -10853,7 +10853,67 @@ files:
   - id: IMP-0029
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
-  reviewed_sha256: 69adf83c9565594c9fe5c5383e162d50c0244accc8f83dcb80213819ef594d88
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  reviewed_sha256: c88970b246ecac0d1941018a78cfd3a06eccc44a66bc4df120aa56f138f61b2d
 - path: agents.json
   role: support
   mode: manifest
@@ -11095,7 +11155,19 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 5d9212d1988f09042fce9370bcc29c29e903b344086c516451f99dd9010d759a
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  reviewed_sha256: 2b31901ea21e7f81bc7a1a2b877b9e273b2fab09df830e6a4c2704a757a481de
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -98809,6 +98881,76 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: 3d0e82d57c25171422eb5a49c106d2bd3160a26a76962421838ccc4809357ba6
+- path: scripts/cas.py
+  role: implementation
+  mode: inline
+  reason: Ticket 1884 - starts the local store through dev_store and Vite directly through Node hidden;
+    preflights builds and port ownership, reuses both, records PID and creation time, and stops only matching processes.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1884 - an origin of REQ-0026 and IMP-0010, cited for the local store command.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1884 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of REQ-0026 and TST-0008, cited for the local store command.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of TST-0008, cited for the local store command.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1884 - the store it sets up keeps what a person saves, and a second run leaves
+      it alone.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1884 - it loads the store's embedded baseline with CAS, so the store can look
+      up every type and op.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1884 - the capsule store is published to a local Fork and loaded through load_world_batch.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1884 - builds the store module for wasm32, publishes it with a disposable CLI
+      config and loads it with run-fork.py's chunked request planning.
+  reviewed_sha256: fad1ecffcf57298a5ce4056e21e85af56dcedd7f2737d765779363b5262cdbd4
 - path: scripts/cas_pipeline.py
   role: implementation
   mode: inline
@@ -99045,6 +99187,7 @@ files:
     failed starts clean up their child and another port cannot replace its ownership record. Cargo runs
     from fork/capsule-store to select the Fork's vendored sources and build environment. The image check
     accepts positional SATS-JSON Some(AppImage) and waits on None; malformed replies are refused.
+    Ticket 1884 exposes its validated argument parser and app-address formatter to the CAS launcher.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -99109,7 +99252,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1678 - builds the store module for wasm32, publishes it with a disposable CLI
       config and loads it with run-fork.py's chunked request planning.
-  reviewed_sha256: 2332ebc906e897d124245d44a20ff9ac842087283f0152c9b0758b3d7e527de8
+  reviewed_sha256: 0bf700da7e20bfc29c67765e75c2820354807139daf08a1b43f70fe2f5001538
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -100289,7 +100432,8 @@ files:
   reason: Ticket 1884 - fake-process and fake-store acceptance tests for the one command that starts the
     local store and the app's Vite server hidden, reuses both on a second run, stops only the processes it
     recorded, refuses a missing build or a taken app port without starting anything, and passes the
-    hidden-window flags to every child.
+    hidden-window flags to every child. Implementation regressions also cover foreign store ports,
+    recycled PIDs, non-HTTP listeners, partial dependency installs, cleanup and failed-stop retry.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -100354,7 +100498,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: b82fc47385c52afa52f8a6666205f642213592c79c2f521862732b394bf6d2c2
+  reviewed_sha256: c533be9d0367a3bb07f36f334cd02e70b4bb7f2ca8ef06693b6d624ec59ef5c6
 - path: scripts/tests/test_cas_help.py
   role: test
   mode: inline

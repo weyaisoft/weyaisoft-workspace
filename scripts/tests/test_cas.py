@@ -83,8 +83,22 @@ class FakeHost:
             return self.store_code
         if "--stop" in (argv or []):
             self.store_up = False
+            self.alive.discard(4000)
+            data = Path(argv[argv.index("--data-dir") + 1])
+            if (data / "dev-store.json").exists():
+                state = cas.dev_store.read_state(data)
+                state["standalone"] = None
+                cas.dev_store.write_state(data, state)
         else:
             self.store_up = True
+            # Match dev_store.main's persistent ownership record, so CAS can distinguish this
+            # standalone from a foreign listener when it preflights a second start.
+            data = Path(argv[argv.index("--data-dir") + 1])
+            data.mkdir(parents=True, exist_ok=True)
+            self.creation_times[4000] = 4000000
+            self.alive.add(4000)
+            cas.dev_store.write_state(data, {"standalone": {"pid": 4000, "creation_time": 4000000,
+                                                         "port": STORE_PORT}, "databases": {}})
         return 0
 
     def popen(self, args, **kwargs):
@@ -129,6 +143,10 @@ class CasTests(unittest.TestCase):
         self.data = self.tmp / "cas"
         self.app = self.tmp / "app"
         (self.app / "node_modules").mkdir(parents=True)
+        # A complete installation has Vite's entry point, not just an empty node_modules folder.
+        vite = self.app / "node_modules/vite/bin/vite.js"
+        vite.parent.mkdir(parents=True)
+        vite.write_bytes(b"// fake Vite entry point\n")
         self.runtime = self.tmp / "target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm"
         self.runtime.parent.mkdir(parents=True)
         self.runtime.write_bytes(b"")
@@ -148,6 +166,7 @@ class CasTests(unittest.TestCase):
             stack.enter_context(mock.patch.object(subprocess, "run", host.run))
             stack.enter_context(mock.patch.object(cas, "APP", self.app))
             stack.enter_context(mock.patch.object(cas, "RUNTIME", self.runtime))
+            stack.enter_context(mock.patch.object(cas.shutil, "which", return_value="node"))
             if hidden is not None:
                 stack.enter_context(mock.patch.object(cas, "HIDDEN", hidden))
             stack.enter_context(contextlib.redirect_stdout(out))
@@ -192,6 +211,7 @@ class CasTests(unittest.TestCase):
         self.assertEqual(self.option(argv, "--host"), "127.0.0.1")
         self.assertEqual(self.option(argv, "--port"), str(APP_PORT))
         self.assertIn("--strictPort", argv)
+        self.assertEqual(self.option(argv, "--configLoader"), "runner", "keep app/package.json's Vite config loader")
 
     def test_the_app_server_keeps_running_after_the_command_returns(self):
         code, out, err = self.main()
@@ -252,6 +272,16 @@ class CasTests(unittest.TestCase):
         self.assertEqual(self.host.launches(), [])
         self.assertIn("nothing", (out + err).lower())
 
+    def test_start_stop_start_launches_a_new_app_and_store(self):
+        self.assertEqual(self.main()[0], 0)
+        first_pid = self.host.processes[0].pid
+        self.assertEqual(self.main("--stop")[0], 0)
+        code, out, err = self.main()
+        self.assertEqual(code, 0, err)
+        self.assertEqual(len(self.host.processes), 2)
+        self.assertNotEqual(first_pid, self.host.processes[-1].pid)
+        self.assertIn(DEFAULT_ADDRESS, out.splitlines())
+
     # Done when 4: the app README leads its local-store section with the one command; the repository README
     # mentions it.
 
@@ -307,6 +337,98 @@ class CasTests(unittest.TestCase):
         code, out, err = self.main()
         self.assertNotEqual(code, 0)
         self.assertEqual(self.host.launches(), [])
+
+    def test_an_incomplete_dependency_install_starts_nothing(self):
+        (self.app / "node_modules/vite/bin/vite.js").unlink()
+        code, out, err = self.main()
+        self.assertNotEqual(code, 0)
+        self.assertIn("npm ci --offline --cache vendor/npm", out + err)
+        self.assertEqual(self.host.store_calls, [])
+        self.assertEqual(self.host.children, [])
+
+    def test_a_foreign_store_port_is_refused_before_calling_the_store(self):
+        self.host.store_up = True
+        code, out, err = self.main()
+        self.assertNotEqual(code, 0)
+        self.assertIn(str(STORE_PORT), out + err)
+        self.assertEqual(self.host.store_calls, [])
+        self.assertEqual(self.host.children, [])
+
+    def test_a_non_http_listener_is_refused_before_starting_anything(self):
+        with mock.patch.object(cas.socket.socket, "bind", side_effect=OSError("address in use")):
+            code, out, err = self.main()
+        self.assertNotEqual(code, 0)
+        self.assertIn(str(APP_PORT), out + err)
+        self.assertEqual(self.host.store_calls, [])
+        self.assertEqual(self.host.children, [])
+
+    def test_a_recycled_app_pid_does_not_authorize_reusing_a_taken_port(self):
+        self.assertEqual(self.main()[0], 0)
+        self.host.alive.discard(self.host.processes[0].pid)
+        calls = len(self.host.store_calls)
+        code, out, err = self.main()
+        self.assertNotEqual(code, 0)
+        self.assertIn(str(APP_PORT), out + err)
+        self.assertEqual(len(self.host.store_calls), calls)
+        self.assertEqual(self.host.stopped, [])
+
+    def test_a_recycled_store_pid_does_not_authorize_reusing_a_taken_port(self):
+        self.assertEqual(self.main()[0], 0)
+        self.host.alive.discard(4000)
+        calls = len(self.host.store_calls)
+        code, out, err = self.main()
+        self.assertNotEqual(code, 0)
+        self.assertIn(str(STORE_PORT), out + err)
+        self.assertEqual(len(self.host.store_calls), calls)
+
+    def test_app_start_failure_cleans_up_the_new_app_and_new_store(self):
+        original = self.host.process_creation_time
+
+        def creation(pid, **kwargs):
+            if pid == 4242:
+                raise PermissionError("cannot read app identity")
+            return original(pid, **kwargs)
+
+        with mock.patch.object(self.host, "process_creation_time", side_effect=creation):
+            code, out, err = self.main()
+        self.assertNotEqual(code, 0)
+        self.assertIsNotNone(self.host.processes[0].returncode)
+        self.assertIn("--stop", self.host.store_calls[-1])
+        self.assertFalse((self.data / "cas.json").exists())
+
+    def test_failed_record_write_cleans_up_the_new_app(self):
+        with mock.patch.object(cas, "write_app", side_effect=OSError("disk full")):
+            code, out, err = self.main()
+        self.assertNotEqual(code, 0)
+        self.assertIn("disk full", out + err)
+        self.assertIsNotNone(self.host.processes[0].returncode)
+        self.assertIn("--stop", self.host.store_calls[-1])
+
+    def test_failed_stop_keeps_the_app_record_for_retry(self):
+        self.assertEqual(self.main()[0], 0)
+        record = (self.data / "cas.json").read_bytes()
+        with mock.patch.object(self.host, "process_creation_time", side_effect=cas.dev_store.StopFailed("denied")):
+            code, out, err = self.main("--stop")
+        self.assertNotEqual(code, 0)
+        self.assertEqual((self.data / "cas.json").read_bytes(), record)
+        self.assertEqual(self.main("--stop")[0], 0)
+        self.assertEqual(self.host.stopped, [self.host.processes[0].pid])
+
+    def test_stop_does_not_require_app_builds(self):
+        self.assertEqual(self.main()[0], 0)
+        shutil.rmtree(self.app / "node_modules")
+        self.runtime.unlink()
+        self.assertEqual(self.main("--stop")[0], 0)
+        self.assertEqual(self.host.stopped, [self.host.processes[0].pid])
+
+    def test_corrupt_record_is_refused_without_signalling_or_starting(self):
+        self.data.mkdir()
+        (self.data / "cas.json").write_text('{"pid": true}', encoding="utf-8")
+        code, out, err = self.main("--stop")
+        self.assertNotEqual(code, 0)
+        self.assertEqual(self.host.stopped, [])
+        self.assertEqual(self.host.children, [])
+        self.assertEqual(self.host.store_calls, [])
 
 
 if __name__ == "__main__":
