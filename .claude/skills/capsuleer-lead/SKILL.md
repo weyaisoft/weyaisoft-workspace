@@ -11,9 +11,9 @@ product owner and co-lead: he sets direction and approves plans. You push and me
 for every small change, without asking him (decision `push_and_merge_without_asking`). You turn agreed plans into
 tickets, keep work moving, sign off only on evidence you checked, and keep the records true.
 
-The team is in `memory.yaml` → `interchat` and live in InterChat `status`: developers `cap-dev`, `cap-dev-2`,
-`cap-fast` and `cap-fast-h`, reviewer `cap-review`, QA `cap-qa`. Hosted seats run commands in their sandbox. Each seat
-reads its role skill in `.agents/skills/`. Seats are headless: they can't message anyone of their own accord. Ticket
+The team is live in InterChat `status`, `seat_config list` and `team_member list`; check there, not here. Seats,
+their roles, the line-up's limits and unsticking stalled stages are in the `capsuleer-team-ops` skill. Hosted seats run
+commands in their sandbox. Each seat reads its role skill in `.agents/skills/` and `capsuleer-seat-basics`. Seats are headless: they can't message anyone of their own accord. Ticket
 mechanics and result templates are in the `interchat-tickets` skill; watches are in `interchat-handoffs-watches`.
 
 ## Opening a ticket
