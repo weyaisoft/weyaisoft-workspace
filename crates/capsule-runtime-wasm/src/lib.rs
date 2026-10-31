@@ -157,8 +157,8 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
     let op = text(&v,"op")?;
     let extra: &[&str] = match op {
         "open" => &["op","image","locale"],
-        "start_machine" => &["op","session","machine","inputs"],
-        "machine_event" => &["op","session","machine","event","inputs"],
+        "start_machine" => &["op","session","machine","instance","inputs"],
+        "machine_event" => &["op","session","machine","instance","event","inputs"],
         "run" => &["op","session","script","trigger","inputs"],
         "evaluate" => &["op","session","program","inputs"],
         "inspect" | "close" => &["op","session"],
@@ -192,6 +192,7 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         "run" => text(&v,"trigger")?,
         _ => "",
     };
+    let instance = v.get("instance").map(|_| text(&v,"instance")).transpose()?;
     SESSIONS.with(|sessions| {
         let mut sessions = sessions.borrow_mut();
         if op == "close" {
@@ -201,13 +202,23 @@ fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
         let inputs = inputs(v.get("inputs"),hosted.image())?;
         let session = &mut hosted.session;
         match op {
-            "start_machine" => session.start_machine(name,&inputs).map(machine).map_err(refused),
-            "machine_event" => session.machine_event(name,argument,&inputs).map(machine).map_err(refused),
+            "start_machine" => session.start_machine_instance(name,instance,&inputs).map(machine).map_err(refused),
+            "machine_event" => session.machine_event_instance(name,instance,argument,&inputs).map(machine).map_err(refused),
             "run" => session.run(name,argument,&inputs).map(script).map_err(refused),
             "evaluate" => session.evaluate(name,&inputs).map(|e| e.to_json()).map_err(refused),
             "inspect" => {
-                let machines: serde_json::Map<String,Json> = session.machine_states().map(|(id,state,locals)|
-                    (id.to_string(),json!({"state":state,"variables":values(locals)}))).collect();
+                let mut machines = serde_json::Map::new();
+                for (id,instance,state,locals) in session.machine_instances() {
+                    let machine = machines.entry(id.to_string()).or_insert_with(|| json!({}));
+                    let snapshot = json!({"state":state,"variables":values(locals)});
+                    if let Some(instance) = instance {
+                        let instances = machine.as_object_mut().unwrap().entry("instances").or_insert_with(|| json!({}));
+                        instances[instance] = snapshot;
+                    } else {
+                        machine["state"] = snapshot["state"].clone();
+                        machine["variables"] = snapshot["variables"].clone();
+                    }
+                }
                 Ok(json!({"shared":values(session.shared_values()),"machines":machines}))
             }
             _ => unreachable!(),

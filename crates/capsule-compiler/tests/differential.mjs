@@ -390,6 +390,54 @@ function compareSuggestions(label, expected, actual) {
     suggestions[label.startsWith('valid/') || label.startsWith('invalid/') ? 'corpus' : 'probes']++
   }
 }
+// trace: REQ-0037 TST-0022
+// Ticket 1584. validate.mjs words a value that fits no branch of a oneOf as `P: matches none of oneOf (closest: Q: R)`,
+// where Q: R is the closest branch's first reason (itself possibly another miss). Its [path, reason] steps, label removed.
+function closestChain(error, label) {
+  const chain = []
+  for (let at = error; ;) {
+    assert(at.startsWith(label), `${error}: reason outside ${label}`)
+    const rest = at.slice(label.length), separator = rest.indexOf(': ')
+    const step = [rest.slice(0, separator), rest.slice(separator + 2)]
+    chain.push(step)
+    const inner = /^matches none of oneOf \(closest: (.*)\)$/.exec(step[1])
+    if (!inner) return chain
+    at = inner[1]
+  }
+}
+// Each of validate.mjs's reasons and the code capc gives it, with what capc's message names from it, if anything.
+const REASON_CODES = [
+  [/^(?:above|below) (\S+)$/, 'S_RANGE'], [/^missing (".+")$/, 'S_REQUIRED'], [/^unknown field "(.+)"$/, 'S_FIELD'],
+  [/ does not match (.+)$/, 'S_PATTERN'], [/ is not one of (.+)$/, 'S_ENUM'], [/^must be (.+)$/, 'S_CONST'],
+  [/^(expected \S+, got \S+)$/, 'S_TYPE'], [/^(?:shorter|longer) than \d+$|^(?:fewer|more) than \d+ (?:items|fields)$/, 'S_LENGTH'],
+  [/^items repeat$/, 'S_UNIQUE'], [/^not allowed$/, 'S_FORBIDDEN'], [/^must not match$/, 'S_NOT'],
+]
+// A refused entry's oneOf misses: capc keeps S_ALTERNATIVE at the oneOf (no branch is the intended one, or more than one
+// is), or gives the intended branch's own refusal, which must be the one validate.mjs names as its closest. The result
+// is whether capc gave a specific reason for every miss of the entry, or null when validate.mjs reports none.
+function compareOneOfReasons(label, reasons, referenceLabel, errors, nativeLabel) {
+  const misses = reasons.filter(reason => / matches none of oneOf \(closest: /.test(reason)).map(reason => closestChain(reason, referenceLabel))
+  const at = errors.filter(e => e.phase === 'schema' && e.path.startsWith(nativeLabel) && /^(?:$|[.[{])/.test(e.path.slice(nativeLabel.length)))
+    .map(e => ({ ...e, path: e.path.slice(nativeLabel.length) }))
+  let specific = misses.length ? true : null
+  for (const chain of misses) {
+    if (at.some(e => e.path === chain[0][0] && e.code === 'S_ALTERNATIVE')) { specific = false; continue }
+    // Follow the reference's closest branch down: a nested miss capc can't place stays S_ALTERNATIVE where it is.
+    for (const [path, reason] of chain.slice(1)) {
+      if (/^matches none of oneOf /.test(reason)) {
+        if (at.some(e => e.path === path && e.code === 'S_ALTERNATIVE')) break
+        continue
+      }
+      const rule = REASON_CODES.find(([pattern]) => pattern.test(reason))
+      assert(rule, `${label}: validate.mjs reason "${reason}" has a capc code`)
+      const named = rule[0].exec(reason)[1]
+      assert(at.some(e => e.path === path && e.code === rule[1] && (named === undefined || e.message.includes(named))),
+        `${label}: capc gives validate.mjs's closest reason ${path}: ${reason} (${rule[1]}), got ${JSON.stringify(at.map(e => [e.code, e.path, e.message]))}`)
+    }
+  }
+  return specific
+}
+const oneOfReasons = { specific: [], alternative: [] }
 function compare(label, expected, actual) {
   checked++
   assertAgreement(label, expected, actual)
@@ -877,9 +925,16 @@ try {
       if (accepted) assert.deepEqual(reasons, [], `${label}: validate.mjs has no schema refusal`)
       else assert(reasons.some(reason => reason.includes(expectations[`${file}.json`])),
         `${label}: validate.mjs gives expect.json's reason`)
-      // Lead clarification: capc currently reports the failed oneOf, without the reference's ceiling detail.
-      assert.deepEqual(actual.errors.map(error => [error.phase, error.code]),
-        accepted ? [] : [['schema', 'S_ALTERNATIVE']], `${label}: capc diagnostic`)
+      // Ticket 1584: capc reports the use or loop branch's own refusal, the ceiling at the field validate.mjs names as
+      // the closest branch's reason, instead of S_ALTERNATIVE at the op.
+      assert.deepEqual(actual.errors.map(error => [error.phase, error.code, error.capsule]),
+        accepted ? [] : [['schema', 'S_RANGE', id]], `${label}: capc diagnostic`)
+      if (!accepted) {
+        const [leafPath] = closestChain(reasons.find(reason => reason.includes(expectations[`${file}.json`])), path).at(-1)
+        assert(leafPath.endsWith(`.logic.op.${field}`), `${label}: validate.mjs's closest reason is at ${field}`)
+        assert.equal(actual.errors[0].path, path + leafPath, `${label}: capc refuses the field validate.mjs names`)
+        assert.match(actual.errors[0].message, new RegExp(`(^|\\D)${ceiling}(\\D|$)`), `${label}: capc's reason names the ceiling`)
+      }
       compare(`schema ceiling ${file} ${value}`, expected, actual)
     }
   }
@@ -1345,8 +1400,15 @@ try {
     // Every refused example is refused by capc too; a confidentiality refusal gives expect.json's reason.
     assert.equal(actual.accepted, false, `${label} is refused by capc`)
     if (actual.confidentiality === false) assert(actual.errors.some(e => e.message.includes(expectations[basename(path)])), `${label}: capc's reason is expect.json's`)
+    const specific = compareOneOfReasons(label, document(path).schema, path, actual.errors, paths[i])
+    if (specific !== null) oneOfReasons[specific ? 'specific' : 'alternative'].push(basename(path))
     return { label, expected, actual }
   }))
+  // Ticket 1584: the refused entries whose oneOf miss capc now gives the intended branch's reason for, as validate.mjs
+  // does; the rest keep S_ALTERNATIVE. Both of ticket 1527's ceilings are among them.
+  for (const file of ['use-max-items-over.json', 'loop-max-iterations-over.json'])
+    assert(oneOfReasons.specific.includes(file), `invalid/${file}: capc gives the intended branch's reason, not S_ALTERNATIVE`)
+  console.log(`PASS oneOf misses: ${oneOfReasons.specific.length} of ${oneOfReasons.specific.length + oneOfReasons.alternative.length} refused corpus entries give validate.mjs's closest-branch reason instead of S_ALTERNATIVE; still S_ALTERNATIVE: ${oneOfReasons.alternative.join(', ') || 'none'}`)
   assert.deepEqual((await native([])).errors, baseline.errors, 'failed trials do not mutate the baseline')
   }
   for (const channel of corpusWorkers) assert.deepEqual((await native([], channel.process, channel.responses)).errors, baseline.errors, 'each worker retains its baseline after probes and failed trials')

@@ -3,3 +3,9 @@
 [workspace]
 members = ["crates/*"]
 resolver = "2"
+
+# Tests build lightly optimised. The compiler's incremental tests check large generated worlds, which unoptimised took
+# 374 s locally and about 20 minutes on CI's runner, pushing the post-merge run past its 60-minute limit. Opt-level 1
+# ran them in 77 s; debug assertions and overflow checks stay on.
+[profile.test]
+opt-level = 1
