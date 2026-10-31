@@ -47,13 +47,18 @@ procedure and the stored values from `setting_values` with the profile as the pe
 `POST <url>/v1/database/<db>/call/<name>` route (as `fork/capsule-store/run-fork.py` calls it). For example,
 `/?store=http://127.0.0.1:3299&db=capsuleer-s4-check&profile=person.one`. The store must be loopback over http or https
 (127.0.0.1, ::1 or localhost); anything else, or a store without its `db` and `profile`, is refused with an error and
-no request. The store returns every non-personal value and only that profile's own personal values; it never sends
-another profile's. The app puts shared values, the profile's personal values and enabled overrides into each open
-layer. A stored value that doesn't fit its setting's value type is left out with an error on its capsule; values of
-kinds the app can't check yet (styles, menus and keymaps) are refused the same way. A store that can't be reached, has
-no image yet or replies with anything malformed shows its error in place of the frame; the static image is never drawn
-instead. The store client is `src/store.ts`; tests use a fake Fork host (`src/fixtures/store.ts`), and live runs
-against a Fork host are the lead's. Without `store`, the app reads its static image as above.
+no request. No redirect is followed, so a store can't send the app's requests anywhere else. The store returns every
+non-personal value and only that profile's own personal values; it never sends another profile's, and the app refuses
+one that arrives. Each value document must match `setting-value.schema.json` and name its person (personal) or locale
+(locale), and only an override has `enabled`. The app puts shared values, the profile's personal values and enabled
+overrides into each open layer. A stored value that doesn't fit its setting's value type, as `validate.mjs` checks it
+(styles against the design schema and theme, menus and keymaps against their schemas and meaning), is left out with
+an error on its capsule. That error shows even on a closed or hidden bar, and on the app root, naming the capsule,
+when the capsule isn't drawn. The runtime opens the image as the store emitted it; the stored values are for drawing.
+A store that can't be reached, has no image yet or replies with anything malformed shows its error in place of the
+frame; the static image is never drawn instead. The store client is `src/store.ts`; tests use a fake Fork host
+(`src/fixtures/store.ts`), and live runs against a Fork host are the lead's. Without `store`, the app reads its static
+image as above.
 The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
 not fabricate rows, series, values or actions. Focus and keys, the theme and right-click menus are below; other logic,
