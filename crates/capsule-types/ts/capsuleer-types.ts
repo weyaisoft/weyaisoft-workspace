@@ -1237,7 +1237,7 @@ export namespace capsule {
      */
     logic?: CapsuleLogic;
     /**
-     * State-machine declaration. Highest priority eligible transition runs first. Each transition takes exit actions, changes state, then takes entry actions, in array order. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. All work shares the run budgets; exceeding max_steps_per_event fails with step_budget.
+     * State-machine declaration. An event takes at most one transition: the highest-priority eligible transition from the current state. It takes the source state's exit actions, changes state, then takes the target's entry actions, in array order; the same event is not re-checked from the new state. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that both checkers (validate.mjs and the compiler) apply against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
      */
     machine?: CapsuleMachine;
     /**
@@ -1919,7 +1919,7 @@ export namespace capsule {
   export type OpEmitName = "emit";
 
   /**
-   * State-machine declaration. Highest priority eligible transition runs first. Each transition takes exit actions, changes state, then takes entry actions, in array order. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. All work shares the run budgets; exceeding max_steps_per_event fails with step_budget.
+   * State-machine declaration. An event takes at most one transition: the highest-priority eligible transition from the current state. It takes the source state's exit actions, changes state, then takes the target's entry actions, in array order; the same event is not re-checked from the new state. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that both checkers (validate.mjs and the compiler) apply against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
    */
   export interface CapsuleMachine {
     /**
