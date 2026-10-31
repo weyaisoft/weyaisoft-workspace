@@ -21479,7 +21479,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
       groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
-  reviewed_sha256: 4c244204587d6507b9352a7ab9ee0153c353f383321ed3bb5e7d2af60dd1fcf6
+  reviewed_sha256: 076e09b626469a7affcd63089d3b7d1c4777b9bbd241483e2c766d6d24f18d96
 - path: app/src/store.test.ts
   role: test
   mode: inline
@@ -22785,7 +22785,7 @@ files:
     review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
       and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
       and phone widths.'
-  reviewed_sha256: 6bd3477ec869f7cffd1f33f73ba764eadaffdb65acdadcd0e6c64d1feab5950c
+  reviewed_sha256: 391aea842412590120811f7ec4a96fff00f9b7b7baefa8283e1c2238d258bf5d
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline
