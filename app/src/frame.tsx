@@ -3,6 +3,7 @@
 // trace: REQ-0029 IMP-0015
 // trace: REQ-0034 IMP-0020
 // trace: REQ-0040
+// trace: REQ-0030 ARC-0015 IMP-0017
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import { setting, type AppImage, type Capsule } from './image'
 import { drawsBody, flowed, type Display } from './forms'
@@ -134,6 +135,8 @@ export function arrange(image: AppImage, parent: string, form: Form, ids: string
   const chosen = renderer === 'dock' ? (ids.includes(frame.docked[parent]) ? frame.docked[parent] : ids[0]) : undefined
   const unchosen: Form = renderer === 'dock' && setting(image.capsules[parent], 'behaviour.tabs') === false ? 'icon' : 'compact'
   return shown.flatMap(id => {
+    if (setting(image.capsules[id], 'placement.target') === 'float' || frame.machines?.floating(id))
+      return [{ id, form: 'full' as Form }]
     // A bar inside a dock is one of its children like any other: chosen in full, otherwise a tab.
     if (image.capsules[id].renderer === 'bar' && chosen === undefined) {
       // A bar with a bad setting draws in full, so its own boundary reports the setting.
@@ -205,6 +208,7 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
 // closed: its zone when closed to nothing, otherwise the bar itself (rail or strip). That focus doesn't reopen it.
 export function BarSlot({ image, id, form, label, children, showError }: { image: AppImage; id: string; form: Form; label?: string; children: ReactNode; showError?: boolean }) {
   const frame = useFrame()
+  const floating = setting(image.capsules[id], 'placement.target') === 'float' || frame.machines?.floating(id)
   const slot = useRef<HTMLDivElement>(null), refocus = useRef<'bar' | 'opener'>()
   const bar = validBar(image.capsules[id], frame.phone)
   const show = bar?.show, closed = bar?.closed, opens = bar?.opens, setOpen = frame.setOpen
@@ -264,7 +268,7 @@ export function BarSlot({ image, id, form, label, children, showError }: { image
   }, [form, id, frame.quiet])
   if (!bar) return children
   const open = () => { refocus.current = 'bar'; setOpen(id, true) }
-  return <div ref={slot} className={`bar-slot slot-${bar.edge}`} data-slot-for={id}>
+  return <div ref={slot} className={`bar-slot slot-${bar.edge}`} data-slot-for={id} style={floating ? { display: 'contents' } : undefined}>
     {form === 'hidden' && !showError
       ? <div className={`frame-zone zone-${bar.edge}`} data-zone-for={id} data-focus-stop="" role="button" tabIndex={0}
         aria-label={label} aria-expanded="false" onClick={unconsumed(open)} onKeyDown={pressed(open)}
@@ -311,7 +315,8 @@ export function FrameHost({ image, host, ids, entries, draw }: {
   return <div className={`capsule-host host-${host} frame`} data-host={host}>
     {edges.map(edge => <div key={edge} className={`frame-edge edge-${edge}`}>{placed(edge, 'push')}</div>)}
     <div className="frame-main">
-      {flowed(image.capsules, entries.filter(e => !bars.has(e.id)), e => draw(e.id, e.form))}
+      {flowed(image.capsules, entries.filter(e => !bars.has(e.id)), e => draw(e.id, e.form),
+        id => setting(image.capsules[id], 'placement.target') === 'float' || !!frame.machines?.floating(id))}
       {edges.map(edge => <div key={edge} className={`frame-float float-${edge}`}>{placed(edge, 'float')}</div>)}
     </div>
   </div>

@@ -107,7 +107,7 @@ Groups marked * live in the capsule record itself; the others are settings in th
 | Text | title, purpose and help as text-table keys (per locale), a person's own name, keywords | `text.name`, `text.keywords` |
 | Content | which approved renderer draws it, its inputs, renderer settings | `content.table.page_size`, `content.chart.range` |
 | Structure* | hosts it offers, its home, family membership and binding | `header.tabs.lounge` binds record `lounge` |
-| Placement | where it sits now, display form, order, where it may move, floating position, phone rule | `placement.moves`, `placement.float_x` |
+| Placement | where it sits now (`float` overlays the page at its viewport-clamped floating position), display form, order, where it may move, phone rule | `placement.moves`, `placement.float_x` |
 | Layout | width, height and their limits, resize switches, padding and gaps, bar edge, thickness, length, layer | `layout.resize_x`, `layout.gap_after` |
 | Behaviour | fold, pop out, bar show/open/close/push/expand, split, tabs, transitions | `behaviour.tabs`, `behaviour.transition` |
 | Lifecycle | protected, removable, ask first, restorable, transient, runs while hidden | `lifecycle.runs_hidden` |

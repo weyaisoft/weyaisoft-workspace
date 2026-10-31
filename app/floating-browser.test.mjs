@@ -3,7 +3,7 @@
 // Ticket 1693 spec. Expected base failures: invalid float placement, unchanged flow, absent geometry/layers,
 // omitted descendants, no shipped float fixture, and missing float documentation. Production source is unchanged.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { readFile } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { tmpdir } from 'node:os'
@@ -12,6 +12,7 @@ import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { FLOAT, ROOT, HOME, floatingImage } from './src/fixtures/floating'
 import { setting } from './src/image'
+import { setFixed } from './src/fixtures/compiled'
 
 test('D8 app README explains float target and all four settings', async () => {
   const readme = await readFile('README.md', 'utf8')
@@ -229,5 +230,77 @@ describe('floating placement in the browser', () => {
       await page.keyboard.press('Escape')
       expect(await panel.evaluate(e => e === document.activeElement)).toBe(true)
     } finally { await page.close() }
+  }, 60000)
+
+  test('a tall float escapes a transformed, clipped home and scrolls within the viewport', async () => {
+    const page = await open(375)
+    try {
+      await page.addStyleTag({ content: `[data-capsule-id="${HOME}"] { transform: translate(30px,20px); overflow:hidden; height:100px; opacity:.8 }
+        [data-capsule-id="float.payload"] { height:1800px }` })
+      await page.waitForFunction(id => {
+        const e = document.querySelector(`[data-capsule-id="${id}"]`), r = e.getBoundingClientRect()
+        return e.scrollHeight > e.clientHeight && r.top >= 0 && r.bottom <= innerHeight
+      }, FLOAT)
+      const box = await rect(at(page))
+      inside(box,375)
+      await hit(page,box,FLOAT)
+      expect(await at(page).evaluate(e => getComputedStyle(e).overflowY)).toBe('auto')
+    } finally { await page.close() }
+  }, 60000)
+
+  test.each([1440,375])('native float controls skip disabled buttons and keep reverse Tab order at %ipx', async width => {
+    const page = await open(width)
+    try {
+      const payload = at(page,'float.payload'), action = at(page).getByRole('button',{name:'Floating action'})
+      await payload.evaluate(e => {
+        const disabled = document.createElement('button')
+        disabled.textContent = 'Disabled action'; disabled.disabled = true; disabled.tabIndex = 0
+        e.insertBefore(disabled,e.querySelector('button'))
+      })
+      await payload.focus(); await page.keyboard.press('Tab')
+      expect(await action.evaluate(e => e === document.activeElement)).toBe(true)
+      await page.keyboard.press('Shift+Tab')
+      expect(await payload.evaluate(e => e === document.activeElement)).toBe(true)
+      await page.keyboard.press('Shift+Tab')
+      expect(await at(page).evaluate(e => e === document.activeElement)).toBe(true)
+      await mkdir('../temp/floating-evidence',{recursive:true})
+      await page.screenshot({path:`../temp/floating-evidence/float-${width}.png`})
+    } finally { await page.close() }
+  }, 60000)
+
+  test.each(['inline','bar','bar-machine'])('%s floating capsules leave no line or edge-slot gap', async kind => {
+    const image = floatingImage(cas,'home'), id = kind.startsWith('bar') ? 'float.header' : FLOAT
+    const capsule = image.capsules[id]
+    if (kind !== 'bar-machine') setFixed(capsule,'placement.target','float')
+    if (kind === 'inline') {
+      capsule.declaration.type = {id:'float.inline',version:1}
+      setFixed(capsule,'placement.display','inline')
+      setFixed(capsule,'appearance.show_title',true)
+    }
+    const page = await open(1440,'home'), hidden = await open(1440,'home')
+    try {
+      await page.route(`${origin}/__float__.json`,route => route.fulfill({json:image}))
+      const removed = structuredClone(image)
+      setFixed(removed.capsules[id],'placement.shown',false)
+      await hidden.route(`${origin}/__float__.json`,route => route.fulfill({json:removed}))
+      for (const view of [page,hidden]) { await view.reload(); await view.waitForFunction(() => typeof window.capsuleBoxes === 'function') }
+      const docked = await rect(at(page,HOME))
+      if (kind === 'bar-machine') {
+        await expect.poll(() => at(page,id).getAttribute('data-pop-out')).toBe('docked')
+        await at(page,id).dispatchEvent('pointerdown',{button:0,pointerId:1})
+        await expect.poll(() => at(page,id).getAttribute('data-pop-out')).toBe('floating')
+        await at(page,id).dispatchEvent('pointerup',{button:0,pointerId:1})
+      }
+      expect(await page.getByRole('alert').allTextContents()).toEqual([])
+      inside(await rect(at(page,id)),1440)
+      expect(await rect(at(page,HOME))).toEqual(await rect(at(hidden,HOME)))
+      expect(await rect(at(page,'float.after'))).toEqual(await rect(at(hidden,'float.after')))
+      if (kind.startsWith('bar')) expect(await at(page,id).evaluate(e => e.style.height)).toBe('auto')
+      if (kind === 'bar-machine') {
+        await at(page,id).focus(); await page.keyboard.press('Enter')
+        await expect.poll(() => at(page,id).getAttribute('data-pop-out')).toBe('docked')
+        expect(await rect(at(page,HOME))).toEqual(docked)
+      }
+    } finally { await page.close(); await hidden.close() }
   }, 60000)
 })

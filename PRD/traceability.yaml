@@ -11055,7 +11055,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: d2151e0e3c461c9434c53f667cc5d01fdea547b28b0a32f90746629f751e8a1c
+  reviewed_sha256: faa282e0579fdf34225a85b7bb71300b777bbdbd186f6cac1618454664ff2a5b
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11649,6 +11649,7 @@ files:
   - packages/cas/frame/dock.json
   - packages/cas/frame/dock.notes.json
   - packages/cas/frame/dock.reference.json
+  - packages/cas/frame/floating.json
   - packages/cas/frame/header.help.json
   - packages/cas/frame/header.home.json
   - packages/cas/frame/header.json
@@ -11665,7 +11666,7 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 8c331b867072a2d10581a8c3a99e0b4e167e31caf6fe0c243e7bb099e69b9568
+  reviewed_sha256: d0c34d3b9a0d72cdfe03b01104570498d7b9513a0c61f7b4db82054e6de14e9e
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -12273,7 +12274,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: 96181d1d99caeac919739ab86654c86a19bd75f02f1e7c59221d03227d61ff4c
+  reviewed_sha256: b6fba002da2d6d64e46ebd7d58a365f4f17258f34eecea5c5c1baa4b0ab26808
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -12636,7 +12637,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
-  reviewed_sha256: e8f26053d29a957a3d65e3569344c700a02342069323a677d43954911a367089
+  reviewed_sha256: edf08c243d867170e59b34bf614b81551c95a21ca3c354e9c46f7c01ca6b5411
 - path: app/frameless-browser.test.mjs
   role: test
   mode: inline
@@ -14402,7 +14403,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: verify actual painted content of frameless capsules away from their centres;
       retain geometry, clipping, transparency and declared-zero checks.'
-  reviewed_sha256: 98f58b9ef069317037fd07e04e78d07fd4c1a2e4a79da1d6d7dcbf247f2d090e
+  reviewed_sha256: bc4c199282b9f032eaa02d9b42b8e44389b46b9200e9a6e66bf2cf948611f769
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -15703,7 +15704,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: resolved frameless surfaces and independent on_top/layer priorities; layer
       1 preserves existing order without trapping descendants.'
-  reviewed_sha256: ff00c613bff3e50576848d211d0e7a709f979d020064c2aa9a981b7d69b8e914
+  reviewed_sha256: b972efbc73eed9a192f67f68f9dcd2b2b2d229e20f1df19e165e085f2203aa34
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -17547,7 +17548,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1158 retains the fold persistence limit as a documentation acceptance test.
-  reviewed_sha256: ae6f36b8d204f6b935ae4dc12da97142f2556524cbe7be864746eb5c4144cbce
+  reviewed_sha256: 656bd7b687c62c6d642dd7f27caca63d066b8043b608b91cfb65232c2bc6f343
 - path: app/src/forms.tsx
   role: implementation
   mode: inline
@@ -17690,7 +17691,16 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - resolve placement.display to the form a capsule is drawn in, check it against
       its type and draw the icon form.
-  reviewed_sha256: 689d556e4303a2a19843638154ea9d03c2f36369adfbae4b7c4fab59bf6cd08f
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1693 - a run containing only floats reserves no inline row.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1693 - target and machine floats leave their home's flow.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1693 - preserve home order while omitting floating layout boxes.
+  reviewed_sha256: c4f9d2a293e6a8f0cfe11fa1784f79c26e7b7f50cd798e217aff08f27d9a089c
 - path: app/src/frame.test.tsx
   role: test
   mode: inline
@@ -18016,7 +18026,16 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 17afb2bee03a1a4bc43a02842371a30357f1abb5e87222cad2fdcf4c2c71c127
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1693 - floating bars release their edge slots and draw their content in full.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1693 - bar placement uses the same resolved floating settings as other capsules.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1693 - floating leaves no reserved bar slot or inline row.
+  reviewed_sha256: 4f591b2c8182ff9e6ad6427f54bc1673d353f8549de5d701d0da8f71197f56be
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline
@@ -18693,7 +18712,19 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's values reach the resolver's six layers.
-  reviewed_sha256: 1b3357285e1ee0064f5f8e573e947d5ca30f90b6d55e320cf1819f571599c26f
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1693 - float retains its logical home for subtree and keyboard order.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1693 - accept float alongside home and explicit host targets.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1693 - placement remains driven by resolved capsule settings.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1693 - float geometry leaves stored placement values intact.
+  reviewed_sha256: 6d1ee15eee12fd7917ef07cc1301416f89991be186830833e6fa5fc744312daa
 - path: app/src/keys.test.tsx
   role: test
   mode: inline
@@ -19034,7 +19065,16 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: commit native keymap action effects before the next keyboard command, including
       title-less Fold and Help.'
-  reviewed_sha256: 5cfebfdb0652161e5f906de89ffde848e9590f57bb14f470153cb906d69fcac8
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1693 - float controls participate in their home's keyboard order.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1693 - Tab reaches native controls inside floating capsules.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1693 - preserve DOM and keyboard ancestry for floating placement.
+  reviewed_sha256: c3409ce99ae323a93afe7a073e1511375dbf687628921906f36f811c76837077
 - path: app/src/main.tsx
   role: implementation
   mode: inline
@@ -21887,7 +21927,13 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
       groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
-  reviewed_sha256: 076e09b626469a7affcd63089d3b7d1c4777b9bbd241483e2c766d6d24f18d96
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1693 - target and machine floats share viewport geometry and top-layer painting.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1693 - resolved settings supply float coordinates, width and stacking.
+  reviewed_sha256: 4cb38746e7733ee53a1d7ba46d81ba90ca69fedcf3f1a38e19b8a08a3095ca59
 - path: app/src/store.test.ts
   role: test
   mode: inline
@@ -24016,7 +24062,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 1d7a884d49999242ff866215c48d5b829daa697d5df0a2442cfef78598d9ec54
+  reviewed_sha256: a38314b28148daca276a1abccf6a90b0be984350e538fa9433a4c868cc7f4eb9
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -95485,6 +95531,27 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 9250e5eb4e533f009ab99bb2244d5290f9322b4d877161ceec6c634ff0f4b641
+- path: packages/cas/frame/floating.json
+  role: support
+  mode: manifest
+  reason: Ticket 1693 - compiler input fixture exercises floating placement in CAS Home and the screen check.
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1693 - floating capsule fixture.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1693 - capsule form comes from settings.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1693 - viewport sizing and stacking fixture.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1693 - floating form appears in the shipped shell.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1693 - resolved floating placement is screen checked.
+  reviewed_sha256: f433332aa3931e1b2183d62bcf31dcea5f6c8780d2fc0066b203e099d01a2b7b
 - path: packages/cas/frame/header.help.json
   role: implementation
   mode: manifest
@@ -97116,7 +97183,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 2c1b021e0317b8d4c97d86f038375deb0fa357563997387166b217088ca65b56
+  reviewed_sha256: 5ae6ff1f57b618138bbc4be3a358cba57648f0991ad7e0e71c0878cb7ef1cf51
 - path: packages/cas/manual.md
   role: support
   mode: generated

@@ -5,8 +5,9 @@
 // trace: REQ-0034 IMP-0020
 // trace: REQ-0040
 // trace: REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
+// trace: ARC-0015
 import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
-import { keepStacking, StackSurface, stackingPriority } from './stacking'
+import { floatingPriorities, keepStacking, StackSurface, stackingPriority, useFloatingGeometry } from './stacking'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { outerPart, renderers, type Renderer } from './renderers'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle } from './theme'
@@ -158,6 +159,7 @@ const StoredContext = createContext<{ errors: StoredValueError[]; root?: string;
 
 function drawing(image: AppImage, layout: Scene, locale: string, registry: Record<string, Renderer>,
   contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
+  const floatRanks = floatingPriorities(image)
   function Content({ id, ancestors, form, problem }: { id: string; ancestors: string[]; form: Form; problem?: string }) {
     const frame = useFrame(), folds = useContext(FoldContext), stored = useContext(StoredContext)
     const capsule = image.capsules[id]
@@ -184,9 +186,11 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
           label={image.text[locale]?.[image.capsules[child].text?.title_key]?.text}>
           <Draw id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} /></BarSlot>
         : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} />
-      hosts[host] = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')
+      hosts[host] = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar' &&
+        setting(image.capsules[child], 'placement.target') !== 'float' && !frame.machines?.floating(child))
         ? <FrameHost image={image} host={host} ids={ids} entries={entries} draw={draw} />
-        : <div className={`capsule-host host-${host}`} data-host={host}>{flowed(image.capsules, entries, child => draw(child.id, child.form))}</div>
+        : <div className={`capsule-host host-${host}`} data-host={host}>{flowed(image.capsules, entries, child => draw(child.id, child.form),
+          child => setting(image.capsules[child], 'placement.target') === 'float' || !!frame.machines?.floating(child))}</div>
     }
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme,
       { part: outerPart(capsule.renderer, form), opacity: capsuleOpacity(capsule) })
@@ -205,6 +209,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     const runtimeError = frame.machines?.errorFor(id)
     const popOut = usePopOutGestures(id, capsule, frame.machines)
     const floating = frame.machines?.floating(id)
+    const floats = floating || setting(capsule, 'placement.target') === 'float'
+    const floatStyle = useFloatingGeometry(!!floats, capsule, frame.root, elements)
     useEffect(() => { mark(id, 1); return () => mark(id, -1) }, [id, mark])
     const stored = [...context.errors.filter(error => error.capsule === id).map(error => error.message),
       ...(id === context.root ? context.undrawn.map(error => `${error.capsule}: ${error.message}`) : [])]
@@ -223,12 +229,14 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     const opacityRule = opacitySheet(id, opacity)
     // Neutral priorities (off, or layer 1 without on_top) preserve the existing order without a stacking
     // context that would trap children beneath the frame's floating bars.
-    const priority = stackingPriority(capsule), zIndex = priority > 1 ? priority : undefined
+    const priority = floats ? floatRanks.get(id)! : stackingPriority(capsule), zIndex = priority > 1 ? priority : undefined
+    useLayoutEffect(() => { elements.get(id)?.dispatchEvent(new Event('capsule-stack-change', { bubbles: true })) }, [id, floats, priority])
     const surface = <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
+      data-floating={floats ? 'true' : undefined}
       data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined}
       data-part={outerPart(capsule.renderer, shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
-      style={{ ...style, ...extra.style, ...framelessStyle(capsule), ...(zIndex !== undefined ? { position: 'relative', zIndex } : {}), '--capsule-opacity': opacity } as CSSProperties}
+      style={{ ...style, ...extra.style, ...framelessStyle(capsule), ...(zIndex !== undefined ? { position: 'relative', zIndex } : {}), ...floatStyle, '--capsule-opacity': opacity } as CSSProperties}
       {...popOut}
       onClick={event => { popOut.onClick?.(event); if (!event.defaultPrevented) extra.onClick?.(event) }}
       onKeyDown={event => {
@@ -249,7 +257,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       {/* Outside the boundary, so a capsule whose content fails still shows its stored-value errors. */}
       {stored.map((message, index) => <p key={index} role="alert" className="capsule-error">{message}</p>)}
     </section>
-    return zIndex === undefined ? surface : <StackSurface id={id}>{surface}</StackSurface>
+    // Keep the native subtree stable when a machine starts, floats or docks. Neutral wrappers have no boxes.
+    return id === frame.root ? surface : <StackSurface id={id}>{surface}</StackSurface>
   }
   return Draw
 }
