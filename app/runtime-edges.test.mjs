@@ -1,0 +1,88 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0040 TST-0025
+// @vitest-environment node
+import { afterAll, beforeAll, expect, test } from 'vitest'
+import { readFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { chromium } from 'playwright-core'
+import { build, preview } from 'vite'
+import { loadRuntime, RuntimeRefusal } from './src/runtime'
+
+const BAR = 'casmachines.bar', outDir = join(tmpdir(), `capsuleer-runtime-edges-${process.pid}`)
+let server, browser, origin, cas, bytes
+beforeAll(async () => {
+  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  bytes = await readFile('../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm')
+  await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
+  server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
+    preview: { host: '127.0.0.1', port: 0 } })
+  origin = `http://127.0.0.1:${server.httpServer.address().port}`
+  browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+}, 120000)
+afterAll(async () => {
+  await browser?.close()
+  if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
+})
+
+test('Response and offset byte views load; closing a session releases it without affecting another', async () => {
+  const padded = new Uint8Array(bytes.length + 8)
+  padded.set(bytes, 4)
+  const runtime = await loadRuntime(padded.subarray(4, 4 + bytes.length))
+  const first = runtime.open(cas), second = runtime.open(cas)
+  first.start(BAR); second.start(BAR)
+  first.close(); first.close()
+  for (const call of [() => first.state(BAR), () => first.start(BAR), () => first.event(BAR, 'gesture.press')]) {
+    expect(call).toThrow(RuntimeRefusal)
+    try { call() } catch (error) { expect(error.code).toBe('R_SESSION') }
+  }
+  expect(second.state(BAR)).toBe('hidden')
+  second.close()
+  const responseRuntime = await loadRuntime(new Response(bytes))
+  const session = responseRuntime.open(cas)
+  expect(session.start(BAR).state).toBe('hidden')
+  session.close()
+})
+
+async function open(image = cas, wasm) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route(`${origin}/__edge__.json`, route => route.fulfill({ json: image }))
+  if (wasm) await page.route(url => url.pathname.endsWith('.wasm'), wasm)
+  await page.goto(`${origin}/?image=/__edge__.json`)
+  await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+  const bar = page.locator('[data-capsule-id="cas.bar.bottom"]')
+  const both = async () => [await bar.getAttribute('data-state'), await page.evaluate(id => window.capsuleMachines()[id], BAR)]
+  return { page, bar, both, errors }
+}
+
+test('window blur closes the machine, restores focus, and the next press still opens it', async () => {
+  const { page, bar, both, errors } = await open()
+  try {
+    await bar.focus(); await page.keyboard.press('Enter')
+    await expect.poll(both).toEqual(['open', 'visible'])
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+    await expect.poll(both).toEqual(['closed', 'hidden'])
+    expect(await bar.evaluate(element => document.activeElement === element)).toBe(true)
+    await page.keyboard.press('Enter')
+    await expect.poll(both).toEqual(['open', 'visible'])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
+for (const [failure, image, wasm] of [
+  ['network failure', () => cas, route => route.abort()],
+  ['missing ABI', () => cas, route => route.fulfill({ contentType: 'application/wasm', body: Buffer.from([0, 97, 115, 109, 1, 0, 0, 0]) })],
+  ['missing machine', () => { const image = structuredClone(cas); delete image.machines[BAR]; return image }],
+]) test(`${failure} stays inside the bar and cannot open it through view state`, async () => {
+  const { page, bar, errors } = await open(image(), wasm)
+  try {
+    const alert = bar.locator('[role="alert"]')
+    expect(await alert.isVisible()).toBe(true)
+    expect(await page.locator('[data-capsule-id="cas.header"]').isVisible()).toBe(true)
+    await bar.focus(); await page.keyboard.press('Enter'); await bar.click()
+    expect(await bar.getAttribute('data-state')).toBe('closed')
+    expect(await page.evaluate(() => window.capsuleMachines())).toEqual({})
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)

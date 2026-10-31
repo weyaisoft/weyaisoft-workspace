@@ -11031,7 +11031,15 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 documents right-click menus - opening, keyboard, labels, the working Fold
       and Help actions and the disabled store actions.
-  reviewed_sha256: 247641025c3c6a88f657a386632b1c08888f60663189686093daf0d7739bf390
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  reviewed_sha256: 3acc2e5926317034609b7020b6c801b4d958d20a98015079e6997b75d08264e9
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -12471,7 +12479,15 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 - Build and test commands use the runner config loader within the seat sandbox;
       JSON has no comments.
-  reviewed_sha256: 10adcf2eba1a4286bf8e130eaa97e3402bb7e0bfb388b07f192a3fd74a981a2d
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  reviewed_sha256: 1150a9e34f8a0e13b00e23f81e7185db48e992175bb6e8e14a9ae37084060d82
 - path: app/runtime-browser.test.mjs
   role: test
   mode: inline
@@ -12569,6 +12585,133 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1519 - the CAS bar machine works at runtime in the app, by pointer and keyboard.
   reviewed_sha256: 6f55daa9b940c869174c9d4118cf4be0cc12f7f2ea261177c9e0cd6889737f37
+- path: app/runtime-edges.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained
+    failures.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  reviewed_sha256: 3da938a3e5a1103b6317645018c7757653b7c5eabafa21ee0a383ce3c97883a0
 - path: app/runtime.test.mjs
   role: test
   mode: inline
@@ -14087,7 +14230,126 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: 511c0ff106588c579af260090b380472d7a9ec3006bba794964875afd85b1ed5
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  reviewed_sha256: d539b60f438ce3aeb7506817b55a1b26871408ce9225f44af1e14269f1e3306f
+- path: app/src/bar-runtime.ts
+  role: implementation
+  mode: inline
+  reason: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained
+    failures.
+  references:
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  reviewed_sha256: a57b4a10c073da1c681c1a667f7b198659b8afe61c23141630c773462fe78e42
 - path: app/src/fixtures/forms.ts
   role: test
   mode: inline
@@ -15091,7 +15353,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: 8697651efd4e7489c1cdfba5f99480339cf1917d8f583118a25d693d4a3cf089
+  reviewed_sha256: a3eee761fee1fe189dd5a95d6e56885f61f91cc38a4200eb8079c693e72dd442
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -15256,7 +15518,11 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: 4247bdce13b565c148097e05e16052fd37fb59e6272b659d5fbf349d797e6a20
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  reviewed_sha256: 0eeae254c73eef91d3dbf9ab02064056834ac32bd1ef4f9ba55c50c68c9a2fb0
 - path: app/src/help.css
   role: implementation
   mode: inline
@@ -16908,6 +17174,121 @@ files:
     review_note: Ticket 1158 - a foldable capsule's heading carries its fold control, and a folded capsule
       draws only its heading.
   reviewed_sha256: 4f85490ce6c39610d3cc31d1b32093475321612887af77ad33686f935fdb35f1
+- path: app/src/runtime.ts
+  role: implementation
+  mode: inline
+  reason: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained
+    failures.
+  references:
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  reviewed_sha256: 03ab806a6be1570ef7d764026da7afb8638a44ac20e658638a72af76445c678c
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -17887,7 +18268,11 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its
       first failure.
-  reviewed_sha256: a739f73476d51c9c0ea95bd32e5a1b6aee429e70cd8ec7e0689f8bb501fbea95
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
+  reviewed_sha256: d41f418f829406ae2429e650d0641669a3033b96b179a0be133ad29e7ff63dda
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline

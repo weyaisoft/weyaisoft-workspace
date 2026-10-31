@@ -40,6 +40,21 @@ test('bars sit on their layout.edge in layout.edge_order at layout.thickness', (
   expect(slotted(moved.at('cas.app')!.querySelector('.edge-left')!)).toEqual(['cas.navigation', 'cas.bar.left'])
 })
 
+test('a press on a manual bar grip toggles it, while a resize consumes its following click', () => {
+  const { at } = draw({ 'cas.bar.bottom': { 'behaviour.show': 'slide', 'behaviour.opens': 'manual' } })
+  const bar = at('cas.bar.bottom')!
+  fireEvent.click(bar)
+  const grip = bar.querySelector<HTMLElement>('.bar-grip')!
+  fireEvent.mouseDown(grip, { clientY: 800 }); fireEvent.mouseUp(window)
+  fireEvent.click(grip)
+  expect(bar.dataset.state).toBe('closed')
+  fireEvent.click(bar)
+  const resizing = bar.querySelector<HTMLElement>('.bar-grip')!
+  fireEvent.mouseDown(resizing, { clientY: 800 }); fireEvent.mouseMove(window, { clientY: 750 }); fireEvent.mouseUp(window)
+  fireEvent.click(resizing)
+  expect(bar.dataset.state).toBe('open')
+})
+
 test('a resizable bar is resized by dragging its grip within its min and max thickness; a fixed one has no grip', () => {
   const { at } = draw({ 'cas.bar.left': { 'layout.min_thickness': 100, 'layout.max_thickness': 320 }, 'cas.bar.right': { 'layout.resizable': false } })
   const grip = at('cas.bar.left')!.querySelector<HTMLElement>('.bar-grip')!

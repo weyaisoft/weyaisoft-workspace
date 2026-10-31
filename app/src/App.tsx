@@ -2,6 +2,7 @@
 // trace: REQ-0033 IMP-0019
 // trace: REQ-0029 IMP-0015
 // trace: REQ-0034 IMP-0020
+// trace: REQ-0040
 import { Component, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { outerPart, renderers, type Renderer } from './renderers'
@@ -12,6 +13,7 @@ import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameP
 import { HelpPanel, useHelp } from './help'
 import { FoldContext, foldable, useFolds } from './fold'
 import { MenuLayer, useMenu } from './menu'
+import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -81,16 +83,17 @@ function scene(image: AppImage): Scene {
 
 interface ImageViewProps {
   image: AppImage; locale?: string; appId?: string; pageId?: string
+  barRuntime?: BarRuntime
   registry?: Record<string, Renderer>; contracts?: Record<string, Contract>
 }
-export function ImageView({ image, locale = 'en-GB', appId, pageId, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
+export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
   const layout = useMemo(() => scene(image), [image])
   const elements = useRef(new Map<string, HTMLElement>())
   const roots = Object.entries(image.capsules).filter(([, c]) => c.renderer === 'app' && !c.home).map(([id]) => id).sort()
   const root = appId ?? roots[0]
   const pages = useMemo(() => [...layout.children.get(root)?.values() ?? []].flat()
     .filter(id => image.capsules[id].renderer === 'page'), [image, layout, root])
-  const frame = useFrameState(root, pages, pageId)
+  const frame = useFrameState(root, pages, pageId, barRuntime)
   // The drawing components keep their identity while the frame state changes, so choosing a page, tab or bar
   // redraws in place instead of remounting the tree and losing focus.
   const Draw = useMemo(() => drawing(image, layout, locale, registry, contracts, elements.current),
@@ -162,20 +165,23 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     const frame = useFrame()
     const capsule = image.capsules[id]
     const [failed, setFailed] = useState(false)
+    const runtimeError = frame.machines && (frame.machines.has(id) || (id === frame.root && !frame.machines.hasBindings))
+      ? frame.machines.error : undefined
     // A capsule showing its error draws in full, whatever its form, so no small form clips or hides the alert: a bar
     // closed to a rail or strip opens to its thickness across its edge and takes the alert's height along it.
-    const frameForm: Form = failed && (form === 'rail' || form === 'strip') ? 'full' : form
+    const frameForm: Form = (failed || runtimeError) && (form === 'rail' || form === 'strip') ? 'full' : form
     let extra: HTMLAttributes<HTMLElement> = {}, shape: Form = form, problem: string | undefined
     try { extra = frameProps(image, id, frameForm, parent, frame) } catch { /* Content reports the bad setting in place. */ }
-    if (failed && extra.style?.height !== undefined) extra = { ...extra, style: { ...extra.style, height: undefined } }
+    if ((failed || runtimeError) && extra.style?.height !== undefined) extra = { ...extra, style: { ...extra.style, height: undefined } }
     // A bad placement.display draws the capsule in full, with the error inside its own boundary.
     try { shape = drawnForm(capsule, form) } catch (error) { problem = (error as Error).message }
-    if (failed) shape = 'full'
+    if (failed || runtimeError) shape = 'full'
     return <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
       data-part={outerPart(capsule.renderer, shape)} data-part-of={id} style={style} tabIndex={0} aria-label={image.text[locale]?.[capsule.text?.title_key]?.text} {...extra}
       ref={element => { if (element) elements.set(id, element); else elements.delete(id) }}>
       <CapsuleBoundary key={locale} reset={capsule} failed={setFailed}>
         <Content id={id} ancestors={ancestors} form={shape} problem={problem} />
+        {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}
         {capsule.renderer === 'bar' && <BarGrip id={id} capsule={capsule} />}
       </CapsuleBoundary>
     </section>
@@ -188,6 +194,8 @@ const defaultImage = new URL('../cas-image.json', import.meta.url).href
 export function App() {
   const query = useMemo(() => new URLSearchParams(window.location.search), [])
   const [loaded, setLoaded] = useState<{ image?: AppImage; error?: string }>({})
+  const locale = query.get('locale') ?? 'en-GB'
+  const barRuntime = useBarRuntime(loaded.image, locale)
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
@@ -202,6 +210,8 @@ export function App() {
     return () => controller.abort()
   }, [query])
   if (loaded.error) return <p role="alert">{loaded.error}</p>
-  return loaded.image ? <ImageView image={loaded.image} locale={query.get('locale') ?? 'en-GB'}
+  // Install the session before exposing interactive controls. A failed load still draws the frame and its error.
+  if (!barRuntime.ready) return null
+  return loaded.image ? <ImageView image={loaded.image} locale={locale} barRuntime={barRuntime}
     appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} /> : null
 }
