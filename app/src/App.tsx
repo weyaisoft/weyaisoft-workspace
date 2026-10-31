@@ -1,13 +1,15 @@
+// trace: REQ-0030 IMP-0017
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 REQ-0036 ARC-0012 IMP-0012 IMP-0014
 // trace: REQ-0033 IMP-0019
 // trace: REQ-0029 IMP-0015
 // trace: REQ-0034 IMP-0020
 // trace: REQ-0040
 // trace: REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
-import { Component, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { keepStacking, StackSurface, stackingPriority } from './stacking'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { outerPart, renderers, type Renderer } from './renderers'
-import { capsuleOpacity, designSheet, opacitySheet, themeStyle } from './theme'
+import { capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle } from './theme'
 import { drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
@@ -121,6 +123,10 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, 
   // redraws in place instead of remounting the tree and losing focus.
   const Draw = useMemo(() => drawing(image, layout, locale, registry, contracts, elements.current),
     [image, layout, locale, registry, contracts])
+  useLayoutEffect(() => {
+    const element = elements.current.get(root)
+    if (element) return keepStacking(image, element, elements.current)
+  }, [image, root, Draw])
   useEffect(() => {
     const measure = () => measureCapsules(elements.current)
     window.capsuleBoxes = measure
@@ -216,10 +222,14 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     if (alerted) shape = 'full'
     const opacity = capsuleOpacity(capsule)
     const opacityRule = opacitySheet(id, opacity)
-    return <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
+    // Neutral priorities (off, or layer 1 without on_top) preserve the existing order without a stacking
+    // context that would trap children beneath the frame's floating bars.
+    const priority = stackingPriority(capsule), zIndex = priority > 1 ? priority : undefined
+    const surface = <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
+      data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined}
       data-part={outerPart(capsule.renderer, shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
-      style={{ ...style, ...extra.style, '--capsule-opacity': opacity } as CSSProperties}
+      style={{ ...style, ...extra.style, ...framelessStyle(capsule), ...(zIndex !== undefined ? { position: 'relative', zIndex } : {}), '--capsule-opacity': opacity } as CSSProperties}
       {...popOut}
       onClick={event => { popOut.onClick?.(event); if (!event.defaultPrevented) extra.onClick?.(event) }}
       onKeyDown={event => {
@@ -240,6 +250,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       {/* Outside the boundary, so a capsule whose content fails still shows its stored-value errors. */}
       {stored.map((message, index) => <p key={index} role="alert" className="capsule-error">{message}</p>)}
     </section>
+    return zIndex === undefined ? surface : <StackSurface id={id}>{surface}</StackSurface>
   }
   return Draw
 }

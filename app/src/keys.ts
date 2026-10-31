@@ -1,6 +1,8 @@
+// trace: REQ-0030 IMP-0017
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0028 IMP-0014
 // trace: REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
+import { flushSync } from 'react-dom'
 import { object, setting, type AppImage, type Fields } from './image'
 import keymapSchema from '../../capsuleer-schemas/schemas/keymap.schema.json'
 import valueTypesSchema from '../../capsuleer-schemas/schemas/value-types.schema.json'
@@ -214,7 +216,9 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   function dispatch(use: Use, extra: Partial<Raised> = {}) {
     const raised = record(use, extra)
     state.raised.push(raised)
-    elements.get(use.capsule)?.dispatchEvent(new CustomEvent('capsule-dispatch', { detail: structuredClone(raised), bubbles: true }))
+    // Keymaps listen through native events. Commit their visual result before the next command, including
+    // Fold and Help when the heading and its controls are hidden.
+    flushSync(() => elements.get(use.capsule)?.dispatchEvent(new CustomEvent('capsule-dispatch', { detail: structuredClone(raised), bubbles: true })))
   }
   function fire(uses: Use[], extra: Partial<Raised> = {}): boolean {
     if (!uses.length) return false
