@@ -76933,7 +76933,7 @@ files:
     review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
       by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
       and rollback. Ticket 1513 exposes a read-only iterator for the JSON host boundary; dispatch is unchanged.'
-  reviewed_sha256: d61e584f130782e6c8df3848ea08f7c76120e4cbd34f8382bdf56d352c72158e
+  reviewed_sha256: e6a0384f9945085d331d1bb67619d1361cfa9b721c49246d8ca13f311472b65e
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -77323,7 +77323,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: ebfdb5d6ff7d77f5c6df1afd6acc72acebb25da1ab8fabe3afdeca6fac8f5b27
+  reviewed_sha256: 975680a8db18a028eb96ab5fe40788fc32a83b8b73bf8919ee687caa000a06c4
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
