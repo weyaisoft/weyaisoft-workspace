@@ -11050,7 +11050,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 84bacee832ccf3e32581d0557b06282122570ad88b6ffb837fd5e8b93da1a802
+  reviewed_sha256: 29b22274837e29065bd4c9226f8c16cfb2abe67fe8f2def91ce38e5c27ca0da7
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -87310,7 +87310,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: a2ba7622e947c15142c618a5c6b6cf90ebd4895e9cf56e9b91bcb5e1ef93d99c
+  reviewed_sha256: 6da195ed875649191edfd549f98da18cc7b1f0c55b0f23737678b68c067ee0c3
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -93733,6 +93733,76 @@ files:
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 099af635e037081c60265f8a83e3038cb7a2f3b8f0ade2eed213ff224d6d1067
+- path: scripts/dev_store.py
+  role: implementation
+  mode: inline
+  reason: Ticket 1678 - one command starts a local Fork store, publishes and loads the baseline and CAS
+    through run-fork.py's load planning, waits for the image and prints the app address; --reset and --stop.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1678 - an origin of REQ-0026 and IMP-0010, cited for the local store command.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1678 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of REQ-0026 and TST-0008, cited for the local store command.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1678 - an origin of TST-0008, cited for the local store command.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1678 - the store it sets up keeps what a person saves, and a second run leaves
+      it alone.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1678 - it loads the store's embedded baseline with CAS, so the store can look
+      up every type and op.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1678 - the capsule store is published to a local Fork and loaded through load_world_batch.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1678 - builds the store module for wasm32, publishes it with a disposable CLI
+      config and loads it with run-fork.py's chunked request planning.
+  reviewed_sha256: 63b4ec78f0318963e353082bfe33fcff91ed6580f67edf09f0235f9510fd57b0
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -94790,7 +94860,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: f29354a085fef9768989401bc830ba4c8b2ec1870a76e21760959f29e964e9e4
+  reviewed_sha256: 3d455b8b3244d7479e327b7b0d1686e3892b350dd0ba35bae16362a21a90b6e8
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline

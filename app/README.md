@@ -3,7 +3,7 @@
 
 The React and Vite app draws a compiled app image (ARC-0012, IMP-0012). It loads a complete image once and runs
 each hand-opened bar and pop-out capsule on the WebAssembly runtime. It does not read a raw world. Started against a local capsule store, it
-reads the store's emitted image and stored setting values instead (below); it doesn't write to the store yet.
+reads the store's emitted image and stored setting values instead (below), and saves a person's folds there.
 
 ## Load an image
 
@@ -61,6 +61,12 @@ saved there (Fold, below); a malformed `person_state` reply, or a row for anothe
 The store client is `src/store.ts`; tests use a fake Fork host
 (`src/fixtures/store.ts`), and live runs against a Fork host are the lead's. Without `store`, the app reads its static
 image as above.
+
+To run CAS against a local store with saving, start one with `scripts/dev_store.py` (from the repository root, with
+the validation venv's Python; `fork/capsule-store/README.md` has the details), then run `npm run dev` here and open
+the address it prints, `http://127.0.0.1:5173/?store=http://127.0.0.1:3299&db=capsuleer-dev&profile=owner` by
+default. A second run keeps the loaded database and what you saved; `--reset` starts it fresh, and `--stop` stops the
+standalone it started.
 The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
 not fabricate rows, series, values or actions. Focus and keys, the theme and right-click menus are below; other logic,

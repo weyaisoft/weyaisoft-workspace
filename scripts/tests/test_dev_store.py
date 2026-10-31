@@ -591,6 +591,58 @@ class DevStoreTests(unittest.TestCase):
                 self.assertIn("--stop", text)
         self.assertIn("--reset", (STORE / "README.md").read_text(encoding="utf-8"))
 
+    # Added at the implement stage: edges of the ownership record and --stop.
+
+    def state(self):
+        return json.loads((self.data / "dev-store.json").read_text(encoding="utf-8"))
+
+    def test_a_database_whose_identity_differs_from_the_record_is_not_its_own(self):
+        self.assertEqual(self.main()[0], 0)
+        state = self.state()
+        state["databases"]["capsuleer-dev"]["identity"] = json.dumps("c2" + "f" * 62)
+        (self.data / "dev-store.json").write_text(json.dumps(state), encoding="utf-8")
+        for argv in ([], ["--reset"]):
+            with self.subTest(argv=argv):
+                self.fresh()
+                code, out, err = self.main(*argv)
+                self.assertNotEqual(code, 0)
+                self.assertNotIn(APP, out + err)
+                self.assertEqual((self.host.published, self.host.loads("capsuleer-dev")), ([], []))
+
+    def test_its_own_database_left_half_loaded_is_cleared_and_loaded_again(self):
+        self.host.refuse_load_at = 1
+        self.assertNotEqual(self.main()[0], 0)
+        self.assertFalse(self.state()["databases"]["capsuleer-dev"]["loaded"])
+        self.host.refuse_load_at = None
+        self.fresh()
+        code, out, _ = self.main()
+        self.assertEqual(code, 0)
+        self.assertEqual([(name, clear) for name, clear, _ in self.host.published], [("capsuleer-dev", True)])
+        self.assertEqual(self.host.loads("capsuleer-dev"), self.expected_plan())
+        self.assert_printed(out)
+
+    def test_an_existence_check_that_is_neither_found_nor_missing_changes_nothing(self):
+        self.host.up = True
+        answer = self.host.request
+
+        def failing(server, route, args=None):
+            return (500, "internal error", {}) if route.endswith("/identity") else answer(server, route, args)
+
+        self.host.request = failing
+        code, out, err = self.main()
+        self.assertNotEqual(code, 0)
+        self.assertIn("HTTP 500", err)
+        self.assertNotIn(APP, out + err)
+        self.assertEqual(self.host.published, [])
+
+    def test_stop_kills_nothing_when_its_standalone_no_longer_answers(self):
+        self.assertEqual(self.main()[0], 0)
+        self.host.up = False  # it exited; its PID may now belong to another process
+        self.fresh()
+        self.assertEqual(self.main("--stop")[0], 0)
+        self.assertEqual(self.host.kills, [])
+        self.assertIsNone(self.state()["standalone"])
+
 
 if __name__ == "__main__":
     unittest.main()

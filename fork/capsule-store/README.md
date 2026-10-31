@@ -218,6 +218,40 @@ allocator overhead and stacks. A separate 1 ms RSS sampler covers only the call 
 RSS includes native allocator overhead and stacks. Neither is Wasm linear memory or Fork fuel.
 Every verified observation is saved before another call starts; a failure stops the run.
 
+## Run CAS against a local store
+
+One command starts a local Fork store loaded with CAS and prints the app address that uses it. From the repository
+root, with the validation venv's Python:
+
+```powershell
+& D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B scripts/dev_store.py
+```
+
+In order, `scripts/dev_store.py`:
+1. starts `E:/Fork/releases/v2.7.0-stopfast-build97-r1-production/bin/spacetimedb-standalone.exe` on
+   `127.0.0.1:3299` (`--port`), hidden, with its data in `temp/dev-store/fork` (`--data-dir` moves the whole
+   folder), unless something already answers on that port;
+2. builds this crate for wasm32 (release, offline) and publishes it to `capsuleer-dev` (`--db`) with the Fork CLI,
+   using a CLI config it creates in `temp/dev-store/` for that server and logs in with a token the standalone issues.
+   It never reads or writes the operator's CLI config;
+3. loads the world: this crate's embedded baseline (the files `build.rs` embeds, in its order) and every JSON file
+   in `packages/cas/frame/`, sorted, through `load_world_batch`, planned by `run-fork.py`'s `ordered_load_requests`;
+4. waits for the scheduled image emit, checks `app_image` returns an image, and prints
+   `http://127.0.0.1:5173/?store=http://127.0.0.1:3299&db=capsuleer-dev&profile=owner` (`--profile`, a Token). Run
+   `npm run dev` in `app/` and open it.
+
+A second run leaves a database it loaded, and everything saved in it, alone and just prints the address.
+`--reset` publishes over its own database with the data cleared and loads it again; a new `--db` starts another. It
+refuses to publish over, or reset, a database it didn't create: it records each database it publishes, with its
+identity, in `temp/dev-store/dev-store.json`. `--stop` stops the standalone it started (recorded there by PID), and
+only while something still answers on that standalone's port; a standalone it found running is left alone.
+
+Every child process starts hidden. The standalone's, cargo's and the CLI's output goes to `standalone.log`,
+`build.log` and `cli.log` in `temp/dev-store/`, and the CLI config with the login token stays there; nothing prints a
+token. `--standalone` and `--cli` select other executables. The seats test the script against a fake host
+(`scripts/tests/test_dev_store.py`); the live run is the lead's. If a run reports `InvalidSignature`, the saved
+login belongs to a server whose data was replaced: delete `temp/dev-store/cli-<port>.toml` and run it again.
+
 ## Lead-only local Fork probe
 
 The seat does not run this step. Use the existing local build-97 standalone through its normal operator workflow.
