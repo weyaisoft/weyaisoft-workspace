@@ -1511,3 +1511,22 @@ entries:
     evidence:
     - docs/dashboard/dashboard.browser.test.mjs
     - docs/dashboard/README.md
+  - date: "2026-10-31"
+    task_id: cas_usable_board_2026_10_31
+    summary: The first tickets toward a usable CAS - the runtime builds for the browser, menus open, and the store keeps setting values
+    status: verified
+    changes:
+      - Runtime - 1278 test-capsule recordings (PR 221, 70ffe92); 1268 state machines run (PR 201, 24b4d81); 1271 union and ranges branches (PR 202, 297aa92); 1515 debounce and throttle steps (PR 232, 814c9c0); 1513 the runtime builds to WebAssembly behind a plain C ABI (PR 230, 583d2d4); 1571 one helper decides which steps name an event (PR 239, d9ff4e8).
+      - App - 1517 a right-click, the context-menu key or Shift+F10 opens a capsule's menu, with Fold and Help working (PR 233, 7e311b3); the lead's fix for menu focus jumping back to the first item on a redraw or a StrictMode re-run, which failed main's post-merge run (PR 237, 5a43e0b).
+      - Schemas and compiler - 1527 refused examples at the use.max_items and loop.max_iterations ceilings (PR 231, 77fe78e); 1546 a capsule names the state machine behind its bar and pop-out through behaviour.show_machine and behaviour.pop_out_machine, checked by both checkers (PR 236, b4bcb0f).
+      - App - 1519 the app loads the runtime module and CAS's bottom bar opens and closes through casmachines.bar, with a contained error when the module fails to load, and CI installs the wasm32 target (PR 238, 82871d5).
+      - Store - 1543 saves scoped setting values and resets, including personal ones, across restarts (PR 235, c7e9374); 1573 emits the app image after each accepted change set, read through app_image (PR 241, 79f60b0); the lead pinned the Fork commit the vendored crates stamp, so the store suite builds without git (PR 240, 827bcde).
+      - Records - the goal and kanban notes (PR 229, 19e6504); decision capsules_name_their_machines (PR 234, dcf088c).
+    verification:
+      - Each ticket passed review, QA and the lead's sign-off and merged by ticket merge; merge commits read from origin/main. The lead's two fixes passed the PR's Traceability check; PR 237's regression fails without the fix and the browser menu tests passed 15 runs in a row.
+      - Main's post-merge run failed once (1515's merge, the menu focus race). The runs for PRs 237, 235 and 230 passed; those for 240, 236 and 239 were still running when this was written.
+    remaining_work:
+      - 1548 (bars and pop-out follow their settings' machines, replacing 1519's one-table pairing) can start. 1584 (capc's specific reason for a oneOf miss) is ready for implementation.
+      - The Linux seats' Rust toolchain has no wasm32 target, so their QA can't build the runtime or store modules; the lead ran those checks on Windows for 1513, 1519 and 1573.
+      - The live Fork host's handling of a failed scheduled image emit is unchecked.
+      - Ticket 1533 was cancelled (drag, layout and pop-out on the example machines) and 1535 declined (no event catalogue in an app image).

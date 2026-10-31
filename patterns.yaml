@@ -329,3 +329,22 @@ patterns:
     examples:
       - 2026-10-30 - 1278's review (task 1463) found a real defect and was discarded; the lead carried the finding forward by amendment, and the next review failed on it.
       - 2026-10-30 - the lead merged 1276 while 1268's and 1271's QA were running; both passed and were discarded, costing a merge round each.
+  - id: after_does_not_wait_for_merge
+    name: A ticket's `after` doesn't hold its stages until the other ticket merges
+    context: On 2026-10-31 1546 (after 1527) and 1548 (after 1546) both started their spec stages straight away; 1548's spec seat stopped because neither prerequisite was on main.
+    approach: Open a ticket whose work needs another ticket's code only once that ticket has merged, or say in its body not to start and retry it when the prerequisite lands. Use `after` only for ordering, not as a merge gate.
+    examples:
+      - 2026-10-31 - 1548's spec failed with "1519 and 1546 aren't on this base"; the lead held the ticket by amendment.
+  - id: app_tests_run_reacts_development_build
+    name: The app's browser tests run React's development build, so StrictMode re-runs effects
+    context: Vitest sets NODE_ENV=test, so the Vite build inside the browser tests bundles React's development build, and main.tsx wraps the app in StrictMode. A new component's effects run, tear down and run again, sometimes a moment later, after the test has already pressed a key.
+    approach: An effect that moves focus or changes what a person sees must do it once per real change (compare against a ref), never on every run. When a browser test fails one run in several, instrument the effect's runs before calling it flaky.
+    examples:
+      - 2026-10-31 - the menu's focus effect re-ran with the same opening and undid End and Space presses; fixed in PR 237.
+  - id: build_steps_need_ci_support
+    name: A new build step in the app's scripts needs the same toolchain in CI and on the seats
+    context: 1519 made the app's prebuild, pretest and predev scripts compile the runtime for wasm32-unknown-unknown. The post-merge app steps run on a runner without that target, and the Linux seats lack it too.
+    approach: When a ticket adds a toolchain or target to a build or test path, put the CI install step and the README line in the same ticket, and say which seats can run it.
+    examples:
+      - 2026-10-31 - 1519's review round 2 caught it before merge; the lead widened the ticket to .github/workflows/traceability.yml.
+      - 2026-10-31 - seats couldn't build the store without SPACETIMEDB_NIX_BUILD_GIT_COMMIT; PR 240 pinned it in fork/.cargo/config.toml.
