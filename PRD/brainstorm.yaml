@@ -1,8 +1,8 @@
-# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0030 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 DOC-0001 BRN-0042
+# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0003 REQ-0003 ARC-0003 IMP-0003 BRN-0004 REQ-0004 ARC-0004 IMP-0004 BRN-0005 REQ-0005 ARC-0005 IMP-0005 BRN-0006 REQ-0006 ARC-0006 IMP-0006 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0014 REQ-0007 REQ-0008 REQ-0009 REQ-0010 REQ-0011 BRN-0015 BRN-0016 BRN-0017 REQ-0012 BRN-0018 REQ-0013 BRN-0019 REQ-0014 BRN-0020 REQ-0015 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0029 BRN-0030 BRN-0031 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0037 BRN-0038 BRN-0039 BRN-0040 BRN-0041 DOC-0001 BRN-0042 BRN-0043 BRN-0044
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0001
-revision: 29
+revision: 30
 document: brainstorm
 status: draft
 title: Brainstorm
@@ -944,4 +944,41 @@ items:
   history:
   - revision: 1
     summary: Record the user-requested project documentation dashboard and its acceptance checks.
+  evidence: []
+- id: BRN-0043
+  revision: 1
+  kind: product_idea
+  title: Each renderer declares a presentation contract that the screen check verifies
+  description: Shape and behaviour are already declared and compiled (schemas, renderer input contracts, state
+    machines, policies). Presentation isn't - accessibility, target size and narrow-width behaviour live in rules
+    and per-ticket tests. Each renderer would declare its presentation contract beside its input contract (role,
+    keyboard reach, focus return, minimum target size, the form it takes at each width, placement limits), and the
+    screen check would verify the running app against every declared contract, so presentation is checked data
+    like the other two layers. Raised by owner on 2026-10-31 (shape, behaviour and presentation contracts).
+  status: draft
+  origin_ids:
+  - BRN-0043
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's three-layer contract idea as it applies to Capsuleer, after discussion; not accepted for building yet.
+  evidence: []
+- id: BRN-0044
+  revision: 1
+  kind: product_idea
+  title: Tickets and receipts for work done in the app, starting with a receipt log of accepted change sets
+  description: Work requested in the app, such as an agent asked to spawn and dock capsules, would become a ticket
+    (a capsule with a state machine - open, claimed, done or failed - and its owner and result), and every step
+    would leave an immutable receipt of who did what, why, at which revision and with what result, so the person
+    can see and roll back what was done. It is built from existing primitives as a package, not a core-schema
+    change (decision neutral_core). The first piece is an append-only log of accepted change sets in the store,
+    which fits the histories of REQ-0044 to REQ-0046; it serves the agent harness (BRN-0021). Raised by owner on
+    2026-10-31.
+  status: draft
+  origin_ids:
+  - BRN-0044
+  links: []
+  history:
+  - revision: 1
+    summary: Record owner's tickets-and-receipts idea as it applies to Capsuleer, after discussion; not accepted for building yet.
   evidence: []

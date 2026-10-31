@@ -8319,8 +8319,9 @@ files:
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
   - id: DOC-0001
-    reviewed_revision: 29
-    review_note: Reviewed the appended dashboard planning items; existing item contracts are unchanged.
+    reviewed_revision: 30
+    review_note: Reviewed the two appended draft ideas (BRN-0043 presentation contracts, BRN-0044 tickets
+      and receipts); existing items are unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -8436,7 +8437,13 @@ files:
   - id: BRN-0042
     reviewed_revision: 1
     review_note: Reviewed the new source-backed dashboard planning item and its document annotation.
-  reviewed_sha256: b367e8f10d6e018721b48b60ae37b5d72724521d845c638efb72a1eedd832f60
+  - id: BRN-0043
+    reviewed_revision: 1
+    review_note: Reviewed the new draft presentation-contract idea and its document annotation.
+  - id: BRN-0044
+    reviewed_revision: 1
+    review_note: Reviewed the new draft tickets-and-receipts idea and its document annotation.
+  reviewed_sha256: 0fc0f1b682706a36c1f89a0f9caad6009355cac25419ede8aaa32fae6b76e84a
 - path: PRD/experiments/clef-decisions.md
   role: support
   mode: inline
