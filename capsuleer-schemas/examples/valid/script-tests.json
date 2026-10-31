@@ -478,7 +478,7 @@
         "expect": {
           "exits": [
             {
-              "capsule": "typeops.union.default",
+              "capsule": "typeops.union.reading",
               "exit": null
             }
           ]
@@ -536,7 +536,7 @@
         "expect": {
           "exits": [
             {
-              "capsule": "typeops.ranges.default",
+              "capsule": "typeops.ranges.negative",
               "exit": null
             }
           ]

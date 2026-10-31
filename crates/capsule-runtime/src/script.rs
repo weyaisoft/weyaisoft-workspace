@@ -216,7 +216,7 @@ pub(crate) fn recorded_payload<'a>(ports: impl Iterator<Item = (&'a str, &'a ser
     Ok(values)
 }
 
-impl Session<'_> {
+impl<'a> Session<'a> {
     /// Runs a script from one of its triggers. The trigger's outputs are its event's payload: each is given as its
     /// port's value and must be of its type. An undeclared trigger, a payload field not given or one that isn't of its
     /// type is refused; a call trigger reads the script's interface inputs, as a program's are read.
@@ -435,7 +435,7 @@ impl Session<'_> {
     }
 
     /// Takes one step, within the run's budgets, and gives the exit it leaves through.
-    pub(crate) fn step(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<&'static str, Stop> {
+    pub(crate) fn step(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<&'a str, Stop> {
         let result = self.step_inner(f,id,w);
         let (exit,code) = match &result {
             Ok(exit) => (Some(*exit),None),
@@ -447,7 +447,7 @@ impl Session<'_> {
         result
     }
 
-    fn step_inner(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<&'static str, Stop> {
+    fn step_inner(&mut self, f: &mut Frame, id: &str, w: &mut Walk) -> Result<&'a str, Stop> {
         let image = self.image;
         self.take(f, id, w)?;
         let op = &image.capsules[id].op;
@@ -471,11 +471,28 @@ impl Session<'_> {
             }
             // Only a known true takes then.
             "branch" if op["kind"].is_null() || op["kind"] == "boolean" => Ok(if first(&ins, "when").is_true() { "then" } else { "else" }),
+            // Only a known value an arm holds takes its exit; the first declared range wins.
             "branch" => {
-                let reason = format!("{id}: a {} branch runs in a later stage", s(&op["kind"]));
-                self.test_refuse(id,&reason);
-                Err(fail(REFUSED,reason))
-            },
+                let value = first(&ins, "value");
+                let arm = match (s(&op["kind"]), value.known()) {
+                    ("union", Some(Value::Union { case, .. })) => op["cases"].as_array().into_iter().flatten().find(|c| c["case"] == **case),
+                    ("ranges", Some(v)) => {
+                        let mut found = None;
+                        for r in op["ranges"].as_array().into_iter().flatten() {
+                            let held = match Value::parse(&serde_json::json!({"kind":"interval","of":op["value_type"]}), &r["interval"]) {
+                                Ok(Value::Interval(i)) => crate::ops::holds(&i, v),
+                                Ok(_) => Err("not an interval".into()),
+                                Err(reason) => Err(reason),
+                            };
+                            if held.map_err(|reason| fail(REFUSED, format!("{id}: range {}: {reason}", r["exit"])))? { found = Some(r); break; }
+                        }
+                        found
+                    }
+                    ("union" | "ranges", _) => None,
+                    (kind, _) => return Err(fail(REFUSED, format!("{id}: unknown branch kind {kind}"))),
+                };
+                Ok(arm.map_or("default", |a| s(&a["exit"])))
+            }
             "set" => {
                 let variable = s(&op["variable"]);
                 let value = needed(id, "value", first(&ins, "value"))?;

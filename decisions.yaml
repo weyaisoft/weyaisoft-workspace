@@ -481,3 +481,17 @@ decisions:
     consequences:
       - Task terra_efficiency_header_ab is closed with no result to adopt; cap-fast-h's header stays only until InterChat aligns the briefs.
       - Applied by InterChat in workers settings revision 952 (Lobby 6629).
+  - id: capsules_name_their_machines
+    date: "2026-10-31"
+    title: A capsule names the state machine behind an engine mechanic through a catalogued ref setting
+    status: accepted
+    context: CAS's frame never said which state machine drives a bar; the image carried casmachines.* only because the schema examples are in it, so ticket 1519's spec paired them by name, against ARC-0012 ("anything that decides what one capsule does or says is a capsule"). A capsule already names its menu and keymap through ref-to-capsule settings with defaults in core.
+    decision: >-
+      Each engine mechanic that a machine decides gets a ref-to-capsule setting whose catalogue entry states the machine contract (the exact state names the engine reads), with a default machine in core.
+      First two - behaviour.show_machine (hidden, visible; default machines.bar_show) and behaviour.pop_out_machine (docked, floating; default machines.pop_out).
+      Both checkers refuse a value that doesn't resolve, isn't a state_machine, or doesn't have exactly the contract's states.
+      The engine runs one instance of the named machine per capsule that uses it.
+      Drag and whole-shell layout switching get theirs with their own features (drop decisions, named layouts).
+    consequences:
+      - Ticket 1546 builds the settings, core machines and checks; 1548 makes the app drive bars and pop-out from them, replacing 1519's one-table pairing.
+      - Ticket 1533 (drag, layout, pop-out on the example machines) is cancelled.

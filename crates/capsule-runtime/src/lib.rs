@@ -69,8 +69,7 @@
 //! time, effect, byte and chain budgets; the dispatch and each action take a step. Actions run as script steps do (set
 //! and effect) or as rules are worked out. The Session keeps each machine's state and local variables; a failed run
 //! keeps those of before it and commits no shared write.
-//! Left for later stages: union and
-//! ranges branches and package effect actions (each ends the run with refused); snapshots taken at a
+//! Left for later stages: package effect actions (which end the run with refused); snapshots taken at a
 //! run's start, the store write of shared variables, a program's
 //! max_effects and traces; waking a program when a timer or cycle comes due, which is the run queue's; and zone rules
 //! beyond UTC and fixed Etc/GMT offsets, which the image doesn't pin yet.
