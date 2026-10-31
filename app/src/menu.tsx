@@ -1,7 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0018
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { object, setting, text, type AppImage } from './image'
-import { designSheet } from './theme'
+import { capsuleOpacity, designSheet, opacitySheet } from './theme'
 import { foldable } from './fold'
 import type { Raised } from './keys'
 import './menu.css'
@@ -118,16 +118,18 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
       detail: { capsule: open.capsule, target: { kind: 'action', action, capsule: open.capsule } } }))
   }, [elements, open.capsule, close])
   const model = useMemo(() => {
+    let owner: string | undefined
     try {
       const capsule = image.capsules[open.capsule], id = setting(capsule, 'interaction.menu')
       const menu = typeof id === 'string' ? image.capsules[id] : undefined
       if (!menu || menu.renderer !== 'menu') throw Error('The capsule\'s menu isn\'t a menu capsule.')
+      owner = id as string
       const opens = setting(menu, 'content.menu.opens')
       // Surface marks the heading of a capsule whose fold hides something (src/renderers.tsx).
       const folds = foldable(capsule) && !!elements.get(open.capsule)?.querySelector(':scope > .capsule-heading[data-folds]')
-      return { opens, top: level(image, locale, id as string, text(image, locale, menu.text.title_key),
+      return { opens, owner, top: level(image, locale, id as string, text(image, locale, menu.text.title_key),
         items(setting(menu, 'content.menu.items')), { run, folds }, [id as string]) }
-    } catch (error) { return { error: (error as Error).message } }
+    } catch (error) { return { owner, error: (error as Error).message } }
   }, [image, locale, open.capsule, run, elements])
   const levels: Level[] = []
   if (model.top) {
@@ -138,9 +140,14 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
       levels.push(entry.submenu)
     }
   }
-  // Each open menu capsule's design.parts, through the same designSheet path a placed capsule's parts take.
-  const sheets = [...new Set(levels.map(l => l.owner))].map(id => {
-    try { return designSheet(id, setting(image.capsules[id], 'design.parts'), image.theme) } catch { return '' }
+  // Each menu level follows its owner's resolved opacity, including linked capsules and inline submenus of one owner.
+  const owners = new Set([...levels.map(l => l.owner), ...model.owner ? [model.owner] : []])
+  const opacity = new Map([...owners].map(id => [id, capsuleOpacity(image.capsules[id])]))
+  const sheets = [...opacity].map(([id, factor]) => {
+    let design = ''
+    try { design = designSheet(id, setting(image.capsules[id], 'design.parts'), image.theme,
+      { part: 'menu', opacity: factor, overlay: true }) } catch { /* Keep the owner's opacity if its Design is invalid. */ }
+    return [opacitySheet(id, factor, 'menu'), design].filter(Boolean).join('\n')
   }).filter(Boolean).join('\n')
   const entryOf = (list: HTMLElement | null | undefined, entry?: number) =>
     list?.querySelector<HTMLElement>(entry === undefined ? '[role="menuitem"]' : `[role="menuitem"][data-index="${entry}"]`)
@@ -236,9 +243,11 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
   return <div ref={layer} className="menu-layer" style={style} data-over-frame="" onContextMenu={event => event.preventDefault()}>
     {sheets && <style>{sheets}</style>}
     {model.error !== undefined
-      ? <div ref={element => { lists.current[0] = element }} className="capsule-menu" role="alert" tabIndex={-1} onKeyDown={key(0)}>
+      ? <div ref={element => { lists.current[0] = element }} className="capsule-menu" role="alert" tabIndex={-1} onKeyDown={key(0)}
+        data-part="menu" data-part-of={model.owner} style={{ '--capsule-opacity': model.owner ? opacity.get(model.owner) : undefined } as CSSProperties}>
         <p className="capsule-error">{model.error}</p></div>
       : levels.map((l, n) => <div key={n} ref={element => { lists.current[n] = element }} className="capsule-menu" role="menu" tabIndex={-1}
+        style={{ '--capsule-opacity': opacity.get(l.owner) } as CSSProperties}
         aria-label={l.title} aria-orientation="vertical" data-part="menu" data-part-of={l.owner} onKeyDown={key(n)}>
         {l.entries.map((entry, index) => entry === 'separator'
           ? <div key={index} role="separator" className="menu-separator" data-part="separator" data-part-of={l.owner} />

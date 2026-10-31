@@ -2394,6 +2394,59 @@ fn person_state(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, tri
 fn revision_equal(a: &Value, b: &Value) -> bool {
     (a.is_null() && b.is_null()) || (a.is_number() && b.is_number() && integer(a) == integer(b))
 }
+impl CheckCache {
+    /// Ticket 1643: hold a store's person-state rows in a session rebuilt from documents, which carry no state. Each
+    /// row is checked as a held row is when its capsule changes (capsule exists, field declared, lifetime person,
+    /// value fits). Any refusal refuses the whole seed and holds nothing.
+    pub(crate) fn seed_person_state(&mut self, rows: &[Value], revision: u64, schemas: &Schemas) -> Vec<Diagnostic> {
+        let mut errors = vec![];
+        let Some((held, world)) = self.held.as_ref() else {
+            issue(&mut errors, "R_WORLD_REVISION", "", "", "no checked world to seed; run a full check first",
+                "Check the world's documents before seeding its person state.");
+            return errors;
+        };
+        if *held != revision {
+            issue(&mut errors, "R_WORLD_REVISION", "", "", "checked session is bound to another world revision",
+                "Seed person state at the session's world revision.");
+            return errors;
+        }
+        if !world.person_state.is_empty() {
+            issue(&mut errors, "R_STATE_SEED", "", "", "the session already holds person state",
+                "Seed person state once, after building the session from documents and before checking a change set.");
+            return errors;
+        }
+        let (mut seeded, mut type_errors, mut values) = (BTreeMap::new(), vec![], types::ValueCache::new());
+        for (i, row) in rows.iter().enumerate() {
+            let p = format!("person_state[{i}]");
+            let id = s(&row["capsule"]);
+            let text = |field: &str| row[field].as_str().is_some_and(|v| !v.is_empty());
+            let revision = integer(&row["revision"]).filter(|n| *n >= 1.0);
+            let shape = row.as_object().is_some_and(|o| o.len() == 5 && o.contains_key("value"));
+            if !shape || !["capsule", "field", "profile"].iter().all(|f| text(f)) || revision.is_none() {
+                issue(&mut errors, "R_STATE_SEED", id, &p,
+                    "a held person-state row needs exactly capsule, field, profile, value and a revision of at least 1",
+                    "Seed each stored row as {capsule, field, profile, value, revision}.");
+                continue;
+            }
+            let key = json!([row["capsule"], row["field"], row["profile"]]).to_string();
+            let name = format!("{id}/{}/{}", s(&row["field"]), s(&row["profile"]));
+            if seeded.contains_key(&key) {
+                issue(&mut errors, "R_DUPLICATE_STATE", id, &p, format!("state {name} occurs more than once in the seed"),
+                    "Seed one row per capsule, field and profile.");
+                continue;
+            }
+            let Some(declaration) = person_state_field(world, row, &p, &mut errors) else { continue; };
+            types::value(world, schemas, &declaration["value_type"], &row["value"], id, &format!("{p}.value"), &mut type_errors, &mut values);
+            world.value_refs(&declaration["value_type"], &row["value"], id, &format!("{p}.value"), schemas, &mut errors);
+            let mut stored = row.clone();
+            stored["revision"] = json!(revision.unwrap());
+            seeded.insert(key, Entry { value: stored, path: p });
+        }
+        errors.extend(type_errors);
+        if errors.is_empty() { self.held.as_mut().unwrap().1.person_state = Arc::new(seeded); }
+        errors
+    }
+}
 
 #[cfg(test)]
 mod tests {
