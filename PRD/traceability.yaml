@@ -81754,6 +81754,10 @@ files:
     reviewed_revision: 3
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1543 - documents the setting_values read path for a capsule's or a person's stored
+      values.
   - id: ARC-0014
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
@@ -81762,7 +81766,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: 47f60c7e0bb7ce50f1f0ba8223eb577dd826f808bd47519ed1502d556053e15a
+  reviewed_sha256: 1f47d39f7cd5deb83e2f18c2113578a22d563790e7ed4cec3e29da9d8224e004
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -83951,7 +83955,10 @@ files:
     reviewed_revision: 3
     review_note: Ticket 550 - S4 checked-world tables, sealed batch loading and atomic capsule/text change-set
       logic.
-  reviewed_sha256: 23e8a536ca9f593fe4b063f5e781af6895c072d73ed60f49ba731eb446065cec
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1543 - the setting_values read path returns a capsule's or a person's stored values.
+  reviewed_sha256: 5750573352c61bf0a1f3712bc2670a96579d975e5c09a69883936f2c9724f0a1
 - path: app/vendor/npm
   role: support
   mode: vendored
@@ -84141,6 +84148,9 @@ files:
     reviewed_revision: 3
     review_note: Ticket 550 - S4 Fork tables, transactional reducer adapters, host timers and linear-memory
       observations.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1543 - the setting_values procedure returns a capsule's or a person's stored values.
   - id: ARC-0014
     reviewed_revision: 4
     review_note: Ticket 550 - S4 Fork tables, transactional reducer adapters, host timers and linear-memory
@@ -84149,13 +84159,14 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 Fork tables, transactional reducer adapters, host timers and linear-memory
       observations.
-  reviewed_sha256: 7feb92a53f98b4b68154f3486a5b4fec22db5bfaa414dc246a82de8ff7d280c5
+  reviewed_sha256: 10e0b7f320eceb045b21c19f79dda5dc791f79098f5dbfe34b4d9f402ef55fd5
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
   reason: S4 native table model and injected transaction rollback for the shared reducer logic. Ticket
     990 plans dependency-closed source ranges outside the module while preserving document order; round
-    2 covers setting references in object keys at every depth.
+    2 covers setting references in object keys at every depth. Ticket 1543 keeps stored setting values
+    and closes a change set's set and reset entries over the stored values they address.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -84229,6 +84240,9 @@ files:
     reviewed_revision: 3
     review_note: Ticket 550 - S4 native table model and injected transaction rollback for the shared reducer
       logic.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1543 - the native store reads stored setting values for the shared read path.
   - id: ARC-0014
     reviewed_revision: 4
     review_note: Ticket 550 - S4 native table model and injected transaction rollback for the shared reducer
@@ -84241,7 +84255,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 990 round 2 - nested values, defaults and policy keys pull their setting provider
       into the same ordered load batch.
-  reviewed_sha256: 98b2af001b91028737287c114de8202ee2290a0d82dcc484c7ce0d0d1e306a2c
+  reviewed_sha256: 01bce6124bf364d19e199345561e2debb75e244285f9e57a35c86e9a6f8faf8f
 - path: fork/capsule-store/test_probe.py
   role: test
   mode: inline
@@ -84333,6 +84347,78 @@ files:
     review_note: Ticket 550 - S4 host-log parser controls for complete spans, refusals, malformed logs
       and traps.
   reviewed_sha256: 48587ccb98e20e7d4a9d63ab41196bcbe63484d1167bbd633db061e6a5fc1e43
+- path: fork/capsule-store/tests/setting_values.rs
+  role: test
+  mode: inline
+  reason: Ticket 1543's acceptance tests - stored setting values and resets saved with a change set's
+    other writes, read back by capsule and person, and checked against after each restart.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items; the schema set defines stored setting values.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1543 - origin of BRN-0027 and the store items whose saves these tests check.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items; each stored value names who changed it.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items; stored values address capsules.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items; the compiler checks what the store saves.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of REQ-0025 and REQ-0026; a person's checked setting change must
+      persist.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items; a secret stored value keeps its flag.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1543 - setting values and resets save with puts and text, all or nothing.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1543 - a read path returns a capsule's or a person's stored values for later lookup.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1543 - the store's one write path saves stored values; the compiler alone decides.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1543 - the capsule store keeps stored setting values in their own table.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1543 - stored values save atomically, refusals and dry runs write nothing, restarts
+      keep them.
+  reviewed_sha256: e7c2f2da691c851d6b783e1860562c5a63c4ae27d62e45c99b97cd423ec96fb2
 - path: fork/capsule-store/tests/spike.rs
   role: test
   mode: inline

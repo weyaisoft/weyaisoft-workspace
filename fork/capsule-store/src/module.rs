@@ -1,7 +1,7 @@
-// trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 ARC-0014 IMP-0010
+// trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 //! Fork adapters: table reads and one reducer transaction, with host-side timers.
 use super::*;
-use spacetimedb::{reducer, ReducerContext, Table, log, log_stopwatch::LogStopwatch};
+use spacetimedb::{procedure, reducer, ProcedureContext, ReducerContext, Table, log, log_stopwatch::LogStopwatch};
 
 #[table(accessor = checkpoint_job, scheduled(persist_checked_state))]
 #[derive(Clone)]
@@ -17,10 +17,13 @@ impl Backend for Tables<'_> {
     fn world(&self) -> World { self.0.db.world().singleton().find(0).unwrap_or_default() }
     fn document(&self, ordinal: u64) -> Option<Document> { self.0.db.document().ordinal().find(ordinal) }
     fn rows(&self) -> Rows {
-        Rows { documents:self.0.db.document().iter().collect(), capsules:self.0.db.capsule().iter().collect(), text:self.0.db.text_entry().iter().collect() }
+        Rows { documents:self.0.db.document().iter().collect(), capsules:self.0.db.capsule().iter().collect(), text:self.0.db.text_entry().iter().collect(), settings:self.settings() }
     }
     fn capsule(&self,id: &str) -> Option<Capsule> { self.0.db.capsule().id().find(id.to_string()) }
     fn text(&self,id: &str) -> Option<TextEntry> { self.0.db.text_entry().id().find(id.to_string()) }
+    fn setting(&self,id: &str) -> Option<SettingValue> { self.0.db.setting_value().id().find(id.to_string()) }
+    fn settings(&self) -> Vec<SettingValue> { self.0.db.setting_value().iter().collect() }
+    fn document_named(&self, name: &str) -> bool { self.0.db.document().name().filter(name).any(|d| d.active) }
     fn checkpoint(&self) -> Option<CheckedState> { self.0.db.checked_state().singleton().find(0) }
     fn take_cache(&mut self) -> SessionCache { CACHE.with(|cache| std::mem::take(&mut *cache.borrow_mut())) }
     fn put_cache(&mut self, value: SessionCache) { CACHE.with(|cache| *cache.borrow_mut() = value); }
@@ -28,6 +31,7 @@ impl Backend for Tables<'_> {
         let loading = !self.world().ready;
         for id in patch.delete_documents { self.0.db.document().ordinal().delete(id); }
         for id in patch.delete_capsules { self.0.db.capsule().id().delete(id); }
+        for id in patch.delete_settings { self.0.db.setting_value().id().delete(id); }
         for row in patch.rows.documents {
             self.0.db.document().try_insert(row).map_err(|e| e.to_string())?;
         }
@@ -38,6 +42,10 @@ impl Backend for Tables<'_> {
         for row in patch.rows.text {
             if !loading { self.0.db.text_entry().id().delete(&row.id); }
             self.0.db.text_entry().try_insert(row).map_err(|e| e.to_string())?;
+        }
+        for row in patch.rows.settings {
+            if !loading { self.0.db.setting_value().id().delete(&row.id); }
+            self.0.db.setting_value().try_insert(row).map_err(|e| e.to_string())?;
         }
         if let Some(state) = patch.checkpoint {
             self.0.db.checked_state().singleton().delete(0);
@@ -83,6 +91,11 @@ pub fn load_world_batch(ctx: &ReducerContext, batch: String, finish: bool) -> Re
     drop(total);
     log::info!("S4_LOAD_END {}",json!({"accepted":outcome.is_ok(),"linear_bytes":linear_bytes()}));
     outcome
+}
+/// Clients read stored values through this procedure: a capsule's, a person's own personal values, or both.
+#[procedure]
+pub fn setting_values(ctx: &mut ProcedureContext, capsule: Option<String>, person: Option<String>) -> Vec<SettingValue> {
+    ctx.with_tx(|tx| super::setting_values(&Tables(tx), capsule.as_deref(), person.as_deref()))
 }
 #[reducer]
 pub fn apply_change_set(ctx: &ReducerContext, name: String, change_set: String) -> Result<(),String> {

@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 ARC-0014 IMP-0010
+// trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 //! Native table model for the same reducer logic, including injected transaction failures.
 use super::*;
 
@@ -20,6 +20,7 @@ fn order_load(documents: &[(String,String)], batch_capsules: usize) -> Result<Ve
     for (index, doc) in parsed.iter().enumerate() {
         let mut declare = |name: &str| { if !name.is_empty() { providers.entry(name.into()).or_default().insert(index); } };
         for field in ["id", "name"] { if let Some(id) = doc[field].as_str() { declare(id); } }
+        if doc["schema"] == "capsuleer/setting-value@1" { declare(&setting_id(doc)); }
         for field in ["capsules", "settings", "types", "units", "events", "effects", "ops", "renderers"] {
             for value in doc[field].as_array().into_iter().flatten() {
                 for key in ["id", "name"] { if let Some(id) = value[key].as_str() { declare(id); } }
@@ -43,6 +44,13 @@ fn order_load(documents: &[(String,String)], batch_capsules: usize) -> Result<Ve
     }
     let mut through: Vec<_> = (0..parsed.len()).collect();
     for (i,doc) in parsed.iter().enumerate() { references(doc, &providers, &mut through[i]); }
+    // A change set's set and reset entries address stored values, which declare no id or name of their own.
+    for (i,doc) in parsed.iter().enumerate().filter(|(_,doc)| doc["schema"] == "capsuleer/change-set@1") {
+        let addresses = list(&doc["set"]).iter().map(|entry| setting_id(&entry["value"])).chain(list(&doc["reset"]).iter().map(setting_id));
+        for address in addresses {
+            if let Some(index) = providers.get(&address).and_then(|indices| indices.last()) { through[i] = through[i].max(*index); }
+        }
+    }
     let count = |doc: &Value| if doc["schema"] == "capsuleer/capsule@1" { 1 } else { doc["capsules"].as_array().map_or(0,Vec::len) };
     let mut batches = vec![];
     let mut start = 0;
@@ -85,12 +93,25 @@ mod ordering_tests {
             assert_eq!(order_load(&docs,1).unwrap(),vec![docs]);
         }
     }
+
+    /// Ticket 1543: a trial's set or reset closes over the stored value it addresses, though the value declares no id.
+    #[test]
+    fn set_and_reset_entries_close_over_the_stored_values_they_address() {
+        let stored = json!({"schema":"capsuleer/setting-value@1","capsule":"*","setting":"logic.max_nodes","scope":"system","revision":1});
+        for (set, reset) in [(json!([{"value":stored,"replaces_revision":1}]), json!([])), (json!([]), json!([stored]))] {
+            let docs = vec![("trial.json".into(),json!({"schema":"capsuleer/change-set@1","set":set,"reset":reset}).to_string()),
+                ("middle.json".into(),json!({"schema":"capsuleer/capsule@1"}).to_string()),
+                ("value.json".into(),stored.to_string())];
+            assert_eq!(order_load(&docs,1).unwrap(),vec![docs]);
+        }
+    }
 }
 #[derive(Clone, Default, Debug, PartialEq)]
 pub struct MemoryStore {
     pub documents: BTreeMap<u64,Document>,
     pub capsules: BTreeMap<String,Capsule>,
     pub text: BTreeMap<String,TextEntry>,
+    pub settings: BTreeMap<String,SettingValue>,
     pub metadata: World,
     pub fail_after: Option<usize>,
     pub checked: Option<CheckedState>,
@@ -99,9 +120,12 @@ pub struct MemoryStore {
 impl Backend for MemoryStore {
     fn world(&self) -> World { self.metadata.clone() }
     fn document(&self, ordinal: u64) -> Option<Document> { self.documents.get(&ordinal).cloned() }
-    fn rows(&self) -> Rows { Rows { documents:self.documents.values().cloned().collect(), capsules:self.capsules.values().cloned().collect(), text:self.text.values().cloned().collect() } }
+    fn rows(&self) -> Rows { Rows { documents:self.documents.values().cloned().collect(), capsules:self.capsules.values().cloned().collect(), text:self.text.values().cloned().collect(), settings:self.settings() } }
     fn capsule(&self,id: &str) -> Option<Capsule> { self.capsules.get(id).cloned() }
     fn text(&self,id: &str) -> Option<TextEntry> { self.text.get(id).cloned() }
+    fn setting(&self,id: &str) -> Option<SettingValue> { self.settings.get(id).cloned() }
+    fn settings(&self) -> Vec<SettingValue> { self.settings.values().cloned().collect() }
+    fn document_named(&self, name: &str) -> bool { self.documents.values().any(|d| d.active && d.name == name) }
     fn checkpoint(&self) -> Option<CheckedState> { self.checked.clone() }
     fn take_cache(&mut self) -> SessionCache { std::mem::take(&mut self.cache) }
     fn put_cache(&mut self, cache: SessionCache) { self.cache = cache; }
@@ -114,6 +138,10 @@ impl Backend for MemoryStore {
             }
             if patch.rows.text.iter().any(|t| self.text.contains_key(&t.id) || !text.insert(&t.id)) {
                 return Err("duplicate text while loading".into());
+            }
+            let mut settings = std::collections::BTreeSet::new();
+            if patch.rows.settings.iter().any(|v| self.settings.contains_key(&v.id) || !settings.insert(&v.id)) {
+                return Err("duplicate stored setting value while loading".into());
             }
         }
         // Fault injection alone needs a recovery copy; measured calls use ordinary point writes.
@@ -128,9 +156,11 @@ impl Backend for MemoryStore {
         }; }
         for id in patch.delete_documents { self.documents.remove(&id); wrote!(); }
         for id in patch.delete_capsules { self.capsules.remove(&id); wrote!(); }
+        for id in patch.delete_settings { self.settings.remove(&id); wrote!(); }
         for d in patch.rows.documents { self.documents.insert(d.ordinal,d); wrote!(); }
         for c in patch.rows.capsules { self.capsules.insert(c.id.clone(),c); wrote!(); }
         for t in patch.rows.text { self.text.insert(t.id.clone(),t); wrote!(); }
+        for v in patch.rows.settings { self.settings.insert(v.id.clone(),v); wrote!(); }
         if let Some(state) = patch.checkpoint { self.checked = Some(state); wrote!(); }
         self.metadata = patch.world;
         wrote!();

@@ -1,10 +1,10 @@
-<!-- trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 ARC-0014 IMP-0010 -->
+<!-- trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 REQ-0026 ARC-0014 IMP-0010 -->
 # Capsule-store spike S4
 
 This module tests the compiler inside the capsule store's write transaction. The host probe defaults to Fork build 97.
-It stores capsule declarations and locale text, with source-document templates/order and world metadata.
-Schemas are embedded at build time. Scoped setting values, overrides, personal state, image emission and
-production caller authorization belong to later store work.
+It stores capsule declarations, locale text and stored setting values (system, shared, personal, locale and
+override scopes), with source-document templates/order and world metadata.
+Schemas are embedded at build time. Image emission and production caller authorization belong to later store work.
 
 Accepted load batches check only affected capsules and effective styles against the held session.
 Refusals may check the full prefix to preserve capc's diagnostics. Load timings, including the earlier
@@ -32,15 +32,31 @@ The load and write reducers are:
   Small one-call fixtures may still use `[[source_name, document_text], ...]` with `finish: true`.
 - `apply_change_set(name, change_set)`: `name` is the source label used in compiler diagnostics;
   `change_set` is the original JSON string. The compiler checks before any writes. A refusal returns its complete
-  report JSON as the reducer error, with no table changes. A saving call writes every put, delete and locale entry,
-  and advances the world revision in the same Fork transaction. `check_only: true` returns the same verdict with
-  no writes or revision increment. Backend errors propagate, so the Fork rolls back earlier writes as well.
+  report JSON as the reducer error, with no table changes. A saving call writes every put, delete, locale entry,
+  stored setting value (`set`) and reset, and advances the world revision once, in the same Fork transaction.
+  `check_only: true` returns the same verdict with no writes or revision increment. Backend errors propagate, so
+  the Fork rolls back earlier writes as well.
+- `setting_values(capsule, person)` (a procedure): returns the stored values for a capsule, a person's own
+  personal values, or both; with neither it returns every value. The native harness calls the same Rust function.
 
 The table adapter and native harness call the same Rust functions. They do not mirror compiler rules.
 Document reconstruction keeps original source names, capsule-array order and locale declarations, so the
 report matches `capc` on the same named world and trial. New standalone capsules and new locale-entry documents
 receive source names containing the change label and accepted world revision, matching `Session::advance`.
 Capsules and text are stored once in the authoritative rows; document templates omit those bodies.
+
+Stored setting values have their own table, one row per capsule, setting and scope, plus the person for a personal
+value or the locale for a locale value; the address is keyed as the compiler's settings check keys it. A row holds
+the value's revision and its whole setting-value document. Each value is its own source document, like a standalone
+capsule: values loaded with the world keep their source names, and a new address gets `<label>@<revision>.set[i].value`.
+The store checks that name against the active source names before writing, because the compiler's advance indexes only
+the names it generates; a collision refuses with `R_DOCUMENT_NAME` and writes nothing. A replacement updates its row in
+place; a reset removes the row and its source document, so a full-check restart can't bring it back. Two loaded values at
+one address refuse the load. The load planner closes a change set's `set` and `reset` entries over the stored values
+they address, since those documents declare no id or name. The compiler keeps accepted values in its checked world
+and checkpoint, but not in its source documents, and a warm session's diagnostics cite a value by its change-set
+entry path, where a full-check restart cites the store's source name. Deleting a capsule that still has stored values
+is a compiler refusal, so the store never keeps orphaned rows.
 
 ## State and the current compiler API
 
@@ -92,7 +108,8 @@ cargo build --release --target wasm32-unknown-unknown --offline
 ```
 
 The ordinary tests compare reports with `capc`, check dry runs and refused sets leave every table unchanged,
-inject write failures, and exercise a capsule/text commit followed by deletion. The measurement/export tests
+inject write failures, and exercise a capsule/text commit followed by deletion. `tests/setting_values.rs` saves,
+reads back, resets and restarts stored setting values, and refuses stale replacements. The measurement/export tests
 are ignored by the ordinary suite. The release artifact is
 `target/wasm32-unknown-unknown/release/capsule_store.wasm`; [results](results.md) record its byte count and hash.
 
