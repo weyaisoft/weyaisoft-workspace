@@ -11,6 +11,8 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 // Importing validate.mjs also audits every schema, the image schema included, against its keyword subset.
 import { BASE, ROOT, canonical, newWorld, load, meaning, effectiveOp, checkChangeSet } from './validate.mjs'
+import { assertIntendedBranches } from './oneof-cases.mjs'
+import { intendedAlternative } from './oneof.mjs'
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
 const jsonIn = dir => readdirSync(dir).filter(f => f.endsWith('.json')).sort()
@@ -81,7 +83,12 @@ function check(s, v, path, base, errs) {
   if (s.oneOf) {
     const results = s.oneOf.map(sub => { const e = []; check(sub, v, path, base, e); return e })
     const ok = results.filter(e => !e.length).length
-    if (ok !== 1) errs.push(ok ? `${path}: matches ${ok} of oneOf` : `${path}: matches none of oneOf (closest: ${results.sort((a, b) => a.length - b.length)[0][0]})`)
+    if (ok > 1) errs.push(`${path}: matches ${ok} of oneOf`)
+    else if (!ok) {
+      const intended = intendedAlternative(s.oneOf, v, base, resolve, same)
+      const closest = intended === undefined ? results.sort((a, b) => a.length - b.length)[0] : results[intended]
+      errs.push(`${path}: matches none of oneOf (closest: ${closest[0]})`)
+    }
   }
   if (s.not) { const e = []; check(s.not, v, path, base, e); if (!e.length) errs.push(`${path}: must not match`) }
 }
@@ -91,6 +98,8 @@ const capsulePort = schemas.get('urn:capsuleer:capsule:1').$defs.Port
 assert.deepEqual(imageSchema.$defs.Port.properties.secret, capsulePort.properties.secret)
 assert.deepEqual(Object.keys(capsulePort.properties).filter(k => !Object.hasOwn(imageSchema.$defs.Port.properties, k)), [])
 const checkImage = (image, label) => { const errs = []; check(imageSchema, image, label, imageSchema, errs); return errs }
+// Ticket 1606: a oneOf miss names the branch capc names (oneof-cases.mjs).
+const oneOfCases = assertIntendedBranches(check, 'app image checker')
 {
   for (const change of [
     c => { delete c.execution },
@@ -551,13 +560,26 @@ const apply = (doc, changes, name) => {
 }
 const refused = jsonIn(join(IMAGES, 'invalid'))
 assert(refused.length >= 5, 'refused images exist')
+// Ticket 1606: the reason each refused image's oneOf miss names, which capc names too (crates/capsule-compiler/tests/
+// app_image.rs). policy "locked" picks the locked branch, so locked-own-value's reason is its own layer, not the off
+// branch's unknown "layers". The other misses have no unique discriminator and keep their fewest-errors reason.
+const ONE_OF_REASONS = {
+  'locked-own-value.json': ['.capsules.menus.default.settings.appearance.show_title.layers.own: missing "closed"',
+    '.capsules.menus.default.settings.appearance.show_title: unknown field "layers"'],
+  'positional-catalogue-source.json': ['.capsules.loopboth.script.each.ports[0].source.path: "/ops/32/ports/2" does not match'],
+  'setting-missing-layer.json': ['.capsules.menus.default.settings.appearance.show_title.layers: missing "personal"'],
+}
 for (const name of refused) {
   const spec = read(join(IMAGES, 'invalid', name)), copy = apply(structuredClone(read(join(IMAGES, 'valid', spec.base))), spec.changes, name)
   const refusals = image => [...checkImage(image, name), ...pinErrors(image, worlds.get(spec.base))]
   const errs = refusals(copy)
   assert(errs.some(e => e.includes(spec.expect)), `${name} is refused with "${spec.expect}"; got ${JSON.stringify(errs)}`)
+  const [reason, not] = ONE_OF_REASONS[name] ?? []
+  if (errs.some(e => e.includes(' of oneOf'))) assert(reason, `${name}: its oneOf miss's reason is listed in ONE_OF_REASONS`)
+  if (reason) assert(errs.some(e => e.includes(name + reason)), `${name} names "${reason}"; got ${JSON.stringify(errs)}`)
+  if (not) assert(!errs.some(e => e.includes(name + not)), `${name} doesn't name "${not}"; got ${JSON.stringify(errs)}`)
   if (spec.fix) assert.deepEqual(refusals(apply(copy, spec.fix, name)), [], `${name} passes once fixed`)
 }
-console.log(`PASS app image: ${summary.join(', ')} and ${refused.length} refused images`)
+console.log(`PASS app image: ${summary.join(', ')} and ${refused.length} refused images; ${oneOfCases} oneOf branch cases`)
 
 export { checkImage }

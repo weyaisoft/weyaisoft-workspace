@@ -92280,11 +92280,248 @@ files:
     reviewed_revision: 4
     review_note: Checks accepted and refused change-set entries.
   reviewed_sha256: 0ac2f3fbac579a635965b8afc50e3afcb419f9287d6ed8e1987112c4121cc166
+- path: capsuleer-schemas/oneof-cases.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss names
+    its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+    report. Additional cases cover property refs, absent optional refs, numeric/null constants, dotted
+    keys and multi-value enums whose nested data must not identify an unknown op.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 1606 - The oneOf branch cases both schema test checkers run - a discriminated miss
+      names its intended branch as capc does, and a miss with no unique discriminator keeps the fewest-errors
+      report.
+  reviewed_sha256: c836130700260d8bbee157904ee5cb4d745dca0a8e026b67cc13f381612886e5
+- path: capsuleer-schemas/oneof.mjs
+  role: implementation
+  mode: inline
+  reason: Ticket 1606 ports capc's intended_alternative into one shared helper for image and renderer-props
+    oneOf diagnostics; no unique discriminator leaves each checker's fallback unchanged.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Select schema branches consistently for image and renderer diagnostics.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Follow local and external schema references when collecting property constants.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Preserve validation while exposing the intended branch's specific failure.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: The diagnostic helper reads schemas without changing capsule organisation rules.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: The diagnostic helper preserves typed property checks and their reasons.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Renderer contracts retain their existing validation and fallback reports.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Renderer contract constants select their declared input branch.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Canonical JSON equality compares shared and matching constants.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Refusals retain the intended field and reason for diagnostic callers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Port the compiler's branch selection without changing capc or schemas.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Match the compiler's specific refusal rather than an unrelated branch's error.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Expose schema-owned bounds without changing run limits.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Keep the image and renderer checkers aligned with compiler diagnostics.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Image diagnostics retain schema validation and only select the reason reported.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Follow schema refs with cycle protection when collecting discriminators.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Keep admission unchanged while identifying the branch whose constraint failed.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Schema traversal changes diagnostic selection only, preserving organisation checks.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Missing discriminator values supply no matching evidence.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Share one JavaScript selector that ports capc's property/ref/allOf rules.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Report the intended branch's specific constraint while preserving validation.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Compare constants and prefer shallow distinguishing paths exactly as capc does.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Bring the two remaining JavaScript diagnostic paths into agreement with capc.
+  reviewed_sha256: 658ec1c3e0dbe217c03c4e250b77899937a6aeb23a1825b115c5ff54cfae240a
 - path: capsuleer-schemas/renderer-props.test.mjs
   role: test
   mode: inline
-  reason: Checks one renderer contract per catalogue renderer against the format, every example capsule's
-    props against its contract, and the refused props and contracts (ticket 123).
+  reason: Ticket 1606 uses the shared intended-branch selector for renderer contract oneOf misses; optional-without-default
+    now names its missing default, preserving all other refusal and fix controls.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -92379,7 +92616,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
       artifact's contract is unchanged.
-  reviewed_sha256: 8ee2b4fd49c1c8f49250df283cb22e581de6173fe046f65f09e4a42cea4af0ad
+  reviewed_sha256: 73c796039d6d6ddbb98c376626a90199c74a6f31de0bc1e371f3b7d1274305cc
 - path: capsuleer-schemas/schemas/renderer-contracts.json
   role: implementation
   mode: manifest
@@ -92573,8 +92810,8 @@ files:
 - path: capsuleer-schemas/app-image.test.mjs
   role: test
   mode: inline
-  reason: Checks the app image schema on its examples - the valid image passes, is canonical, matches
-    its world and every source resolves; each refused image fails for its reason (ticket 117).
+  reason: Ticket 1606 uses the shared intended-branch selector for image oneOf misses; locked-own-value
+    now names the locked branch's missing closed layer, preserving other image refusal and fix controls.
   references:
   - id: ARC-0009
     reviewed_revision: 3
@@ -92778,7 +93015,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: bcf06bd49ac026631397f9dc245ff3c0ef5d6c4bfb4694a7ceb76498920e94ba
+  reviewed_sha256: 3e00b82afee1783985c5eca5e22b903d7fbc83a5be0660472aff9aa03474f07a
 - path: capsuleer-schemas/examples/app-image/.gitattributes
   role: support
   mode: inline
