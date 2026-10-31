@@ -11706,7 +11706,7 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: d0c34d3b9a0d72cdfe03b01104570498d7b9513a0c61f7b4db82054e6de14e9e
+  reviewed_sha256: ab4886133fc337b65c598085070b3326e9f2a5bc2299e7a40d7837b538fe045c
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -97016,7 +97016,7 @@ files:
   - id: REQ-0030
     reviewed_revision: 3
     review_note: Ticket 1693 - resolved floating placement is screen checked.
-  reviewed_sha256: f433332aa3931e1b2183d62bcf31dcea5f6c8780d2fc0066b203e099d01a2b7b
+  reviewed_sha256: 35974e19c800d81a7bd6a879a8605eeb3be69b420b44aee97df833f82217bca5
 - path: packages/cas/frame/header.help.json
   role: implementation
   mode: manifest
