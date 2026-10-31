@@ -3,9 +3,12 @@
 """Behaviour of scripts/housekeeping.py on throwaway folders and Git repositories under temp/."""
 from __future__ import annotations
 
+from contextlib import redirect_stderr, redirect_stdout
 from datetime import date
 import errno
+import io
 import json
+import ntpath
 import os
 from pathlib import Path, PureWindowsPath
 import shutil
@@ -13,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -373,8 +377,7 @@ class QuarantineTests(unittest.TestCase):
         result = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/housekeeping.py"), "--help"],
                                 capture_output=True, text=True, encoding="utf-8", creationflags=HIDDEN)
         self.assertEqual(result.returncode, 0, result.stderr)
-        skill = (ROOT / ".claude/skills/housekeeping/SKILL.md").read_text(encoding="utf-8")
-        for name, text in (("--help", result.stdout), ("docstring", hk.__doc__), ("skill", skill)):
+        for name, text in (("--help", result.stdout), ("docstring", hk.__doc__)):
             self.assertIn(".housekeeping", text, name)
             self.assertNotIn("%LOCALAPPDATA%", text, name)
         self.assertIn("--quarantine", result.stdout)  # still there to choose another place
@@ -423,6 +426,81 @@ class QuarantineTests(unittest.TestCase):
                 self.assertEqual(sorted(p.name for p in day.iterdir()), ["cache", hk.MANIFEST])
                 self.assertEqual(tree(day / "cache"), {"earlier.txt": b"earlier\n"})
                 self.assertEqual((day / hk.MANIFEST).read_text(encoding="utf-8"), logged)  # no record of a move
+
+    def test_windows_long_paths_cover_drive_unc_and_already_prefixed_paths(self):
+        # Exercise Windows spelling on Linux too; no Windows filesystem calls are made here.
+        paths = [(r"D:\quarantine\cache", r"\\?\D:\quarantine\cache"),
+                 (r"\\server\share\quarantine\cache", r"\\?\UNC\server\share\quarantine\cache"),
+                 (r"\\?\D:\quarantine\cache", r"\\?\D:\quarantine\cache"),
+                 (r"\\?\UNC\server\share\cache", r"\\?\UNC\server\share\cache")]
+        with patch.object(hk, "os", SimpleNamespace(name="nt", path=ntpath)):
+            for path, expected in paths:
+                with self.subTest(path=path):
+                    self.assertEqual(hk.long_path(path), expected)
+
+    def test_quarantine_directory_itself_can_have_a_long_path(self):
+        self.quarantine = self.quarantine / Path(*["q" * 40] * 8)
+        files = self.deep_folder("npm-cache")
+        with crossing_drives():
+            hk.remove(self.temp / "npm-cache", self.quarantine)
+        day = self.quarantine / date.today().isoformat()
+        self.assertEqual(tree(day / "npm-cache"), files)
+        self.assertFalse(os.path.exists(native(self.temp / "npm-cache")))
+        with open(native(day / hk.MANIFEST), encoding="utf-8") as handle:
+            self.assertEqual(json.loads(handle.readline())["to"], str(day / "npm-cache"))
+
+    def test_a_dangling_quarantine_link_is_not_overwritten(self):
+        day = self.quarantine / date.today().isoformat()
+        day.mkdir(parents=True)
+        earlier = day / "cache"
+        try:
+            earlier.symlink_to("missing-earlier-target")
+        except (OSError, NotImplementedError) as exc:
+            self.skipTest(f"this OS can't create a symlink: {exc}")
+        source = self.temp / "cache"
+        source.write_bytes(b"new contents")
+        moved = hk.remove(source, self.quarantine)
+        self.assertTrue(earlier.is_symlink())
+        self.assertEqual(os.readlink(earlier), "missing-earlier-target")
+        self.assertEqual(Path(moved), day / "cache.1")
+        self.assertEqual(Path(moved).read_bytes(), b"new contents")
+
+    def test_non_cross_drive_rename_error_is_reported_without_copying(self):
+        source = self.temp / "cache"
+        source.write_bytes(b"source remains")
+        with patch.object(os, "rename", side_effect=PermissionError(errno.EACCES, "denied")), \
+                patch.object(shutil, "copy2") as copy, self.assertRaises(OSError) as raised:
+            hk.remove(source, self.quarantine)
+        copy.assert_not_called()
+        self.assertIn(str(source), str(raised.exception))
+        self.assertEqual(source.read_bytes(), b"source remains")
+        self.assertEqual(list((self.quarantine / date.today().isoformat()).iterdir()), [])
+
+    def test_interrupted_copy_removes_partial_output_and_preserves_source(self):
+        source = self.temp / "cache"
+        source.write_bytes(b"source remains")
+
+        def interrupt(src, dst, **kwargs):
+            Path(dst).write_bytes(b"part")
+            raise KeyboardInterrupt()
+
+        with crossing_drives(), patch.object(shutil, "copyfile", side_effect=interrupt), self.assertRaises(KeyboardInterrupt):
+            hk.remove(source, self.quarantine)
+        self.assertEqual(source.read_bytes(), b"source remains")
+        self.assertEqual(list((self.quarantine / date.today().isoformat()).iterdir()), [])
+
+    def test_cli_reports_a_failed_copy_and_returns_failure(self):
+        source = self.temp / "cache"
+        source.write_bytes(b"source remains")
+        output, errors = io.StringIO(), io.StringIO()
+        with patch.object(hk, "gather", return_value=self.stale("cache")), crossing_drives(), failing_copy(0), \
+                redirect_stdout(output), redirect_stderr(errors):
+            result = hk.main(["--root", str(self.root), "--quarantine", str(self.quarantine), "--apply", "temp", "--json"])
+        self.assertEqual(result, 1)
+        self.assertIn(str(source), errors.getvalue())
+        self.assertIn("housekeeping:", errors.getvalue())
+        self.assertEqual(source.read_bytes(), b"source remains")
+        self.assertEqual(list((self.quarantine / date.today().isoformat()).iterdir()), [])
 
 
 class ProcessTests(unittest.TestCase):

@@ -99371,7 +99371,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1882 - quarantines on the project's drive and copies across drives without leaving
       a partial copy (revision 1).
-  reviewed_sha256: dbb5ca3c77c1150dbfbaf9f11f6ab975085481d585d9f4eb85c12c4ab841a15c
+  reviewed_sha256: b4c4d78937368b308376ccffedb589dbad26db791a5bd812413ddefbef5e3eb2
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
@@ -100534,8 +100534,9 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0005
     reviewed_revision: 1
-    review_note: Ticket 1882 - adds the default quarantine on the project's drive, deep-folder moves and
-      a failed cross-drive copy that leaves nothing partial (revision 1).
+    review_note: Ticket 1882 - covers same-drive deep moves, failed and interrupted copy cleanup,
+      Windows drive and UNC paths, long quarantine roots, link collisions and CLI failures.
+      Only the skill assertion was removed from the spec, as authorised by the lead.
   - id: BRN-0006
     reviewed_revision: 1
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
@@ -100556,7 +100557,7 @@ files:
     reviewed_revision: 1
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
       stay unchanged.
-  reviewed_sha256: fb611784054fef9f9dad1bdfdc528811ea7cace3b70ef25d6488583902524cba
+  reviewed_sha256: fe0e1f7ed2125e5f8a63de6f089b505b61d72738f7bf71972adcaa3fbb2e3127
 - path: scripts/tests/test_machine_schema_description.py
   role: test
   mode: inline

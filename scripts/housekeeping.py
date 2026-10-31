@@ -136,13 +136,13 @@ def remove(path, quarantine):
     """Move a file or folder into today's quarantine folder and log where it came from; never a delete."""
     path = Path(path)
     target_dir = Path(quarantine) / date.today().isoformat()
-    target_dir.mkdir(parents=True, exist_ok=True)
+    os.makedirs(long_path(target_dir), exist_ok=True)
     target = target_dir / path.name
     n = 1
-    while target.exists() or target.name == MANIFEST:
+    while os.path.lexists(long_path(target)) or target.name == MANIFEST:
         target, n = target_dir / f"{path.name}.{n}", n + 1
     relocate(path, target)
-    with open(target_dir / MANIFEST, "a", encoding="utf-8") as log:
+    with open(long_path(target_dir / MANIFEST), "a", encoding="utf-8") as log:
         log.write(json.dumps({"from": str(path), "to": str(target), "at": datetime.now().isoformat(timespec="seconds")})
                   + "\n")
     return str(target)
