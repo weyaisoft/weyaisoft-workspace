@@ -11055,7 +11055,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: null
+  reviewed_sha256: 5092a97cb9898c7ac11389fc6b02e096452c7032eb190a6ef25d5b67e1224373
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -97184,9 +97184,9 @@ files:
   reason: Ticket 1678 - one command starts a local Fork store, publishes and loads the baseline and CAS
     through run-fork.py's load planning, waits for the image and prints the app address; --reset and --stop.
     Stop verifies PID and OS creation time, retaining the queried Windows handle through termination;
-    failed starts clean up their child and another port cannot replace its ownership record.
-    Cargo runs from fork/capsule-store to select the Fork's vendored sources and build environment.
-    The image check accepts positional SATS-JSON Some(AppImage) and waits on None; malformed replies are refused.
+    failed starts clean up their child and another port cannot replace its ownership record. Cargo runs
+    from fork/capsule-store to select the Fork's vendored sources and build environment. The image check
+    accepts positional SATS-JSON Some(AppImage) and waits on None; malformed replies are refused.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -98245,8 +98245,8 @@ files:
   reason: Ticket 1678 - fake-host acceptance tests for CAS load planning, disposable CLI credentials,
     hidden processes and database ownership. Process regressions cover PID reuse, matching identities,
     unavailable identities, Windows handle ownership, Linux starttime parsing and failed-start cleanup.
-    First publish and reset build from fork/capsule-store even when launched from another directory.
-    The fake host uses positional SATS-JSON, with regressions for the recorded image envelope, delayed None,
+    First publish and reset build from fork/capsule-store even when launched from another directory. The
+    fake host uses positional SATS-JSON, with regressions for the recorded image envelope, delayed None,
     malformed replies and saved-state preservation after a failed image check.
   references:
   - id: BRN-0007
