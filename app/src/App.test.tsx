@@ -2,6 +2,7 @@
 // trace: BRN-0026 TST-0011 TST-0020
 // trace: REQ-0033 IMP-0019
 // trace: BRN-0017 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0028 IMP-0014 TST-0012
+// trace: REQ-0031 IMP-0016 TST-0015
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'

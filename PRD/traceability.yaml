@@ -11604,6 +11604,12 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - the emitted CAS Settings page carries three read-only setting fields.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 - capc output for the setting-field capsules and their bound settings' own values.
   generated_from:
   - packages/cas/emit.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -15720,7 +15726,16 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
       per part.
-  reviewed_sha256: e0cdcbbd2bafa0ec77b997b7c6dd4ddc456240c791714f9937a9fd4813df48d0
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - the registry test's setting field binds a setting and draws without an error.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 - setting_field is drawn through its own registry component like every renderer.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 1877 - keeps the registry check covering the setting_field renderer.
+  reviewed_sha256: ff5ef2fd7fda7957ef033e7d8aa1ed987c66f7531c0b2d3f763f85732afc818b
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -23266,7 +23281,14 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 1596 - the engine's loader and resolver take the store's image and stored values.
-  reviewed_sha256: 090383287370e0ccb225e305d9f5b7f670bdf8ee7b6734e99fc1c72ac2e87860
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - a stored value reaches a setting the compiler left out, and setting fields label
+      their setting from the shared definition lookup.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 - stored values fill the six layers a setting field resolves, entry left out or not.
+  reviewed_sha256: 2a886fbc674f2b64b1a25d215969263b02a62b024e3fa8ed4dbcfced2b7b15a4
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -24068,6 +24090,7 @@ files:
   role: test
   mode: inline
   reason: Ticket 1877 CAS source, image and manual checks plus Settings keyboard and viewport acceptance.
+    Round 3 checks every file the ticket changes cites REQ-0031 and IMP-0016 in its mapping and trace comments.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24165,7 +24188,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers layer winners, refusal fallback and live replacement of resolved values.
-  reviewed_sha256: 0cc46b0337f6d1a20d0bc725d97d7b4af931d0fefab1d94c4467ccb3baccbf6b
+  reviewed_sha256: e9c6f49524c367933a059c5120d0d961f5b2d27e194d4449e7c79222dca578ce
 - path: app/stacking-browser.test.mjs
   role: test
   mode: inline
@@ -96650,6 +96673,12 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - the app's show_status_line is bound by a CAS Settings field.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 - its own value gives the bound setting store layers and an own-value provenance.
   reviewed_sha256: bfdec45ff2f60f2c7f148e659013c97997099781cf601255d72128af9886d5d3
 - path: packages/cas/frame/bar.bottom.json
   role: implementation
@@ -97285,6 +97314,87 @@ files:
   - id: REQ-0030
     reviewed_revision: 3
     review_note: Ticket 1693 - resolved floating placement is screen checked.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - the floating note's opacity is bound by a CAS Settings field.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 - its own value gives the bound setting store layers and an own-value provenance.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1877 - an origin of IMP-0016, cited for the floating note's bound opacity.
   reviewed_sha256: 173454864dc9b0190e11b176133dc19ab636613b2e112ee43589a6f2b64d42db
 - path: packages/cas/frame/header.help.json
   role: implementation
@@ -99218,6 +99328,12 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - titles and help for the three CAS Settings fields.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 - text the setting-field capsules CAS ships resolve.
   reviewed_sha256: 4069aaa2ff37836d39243e3552f581568ccf5f80b0d3fa6d470eb940d7ff7612
 - path: packages/cas/manual.md
   role: support
@@ -99323,6 +99439,12 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 725 documents the catalogue and capsule manual.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - the manual lists the three CAS Settings setting fields.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 - regenerated with the setting-field capsules CAS ships.
   generated_from:
   - crates/capsule-compiler/src/manual.rs
   - crates/capsule-compiler/src/bin/capc.rs
