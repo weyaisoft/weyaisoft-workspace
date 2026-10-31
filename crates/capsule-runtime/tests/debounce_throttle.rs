@@ -214,3 +214,118 @@ fn an_unfinished_quiet_period_is_unknown_not_a_pass() {
     assert!(result.failure.is_some(), "{result:?}");
     assert!(!result.steps.iter().any(|s| s == END), "{result:?}");
 }
+
+/// The same callee step reached through different caller, use-site and lifted-item paths.
+fn instanced_throttle(edge_name: &str, each: bool) -> Image {
+    let mut docs = compiler_support::base();
+    let home = |owner: &str| Some(json!({"capsule":owner,"host":"steps"}));
+    let reference = json!({"kind":"ref","to":"capsule"});
+    let mut callee = compiler_support::probe_capsule(&docs,"script",SCRIPT,
+        Some(json!({"name":"script","max_effects":0})),None);
+    callee["ports"] = json!([{"name":"item","direction":"in","value_type":{"kind":"bool"}},
+        {"name":"captured","direction":"out","value_type":reference}]);
+    callee["flow"] = json!([edge(GO,WORK),edge(WORK,END)]);
+    callee["wires"] = json!([{"from":{"capsule":WORK,"port":"capsule"},
+        "to":{"capsule":END,"port":"captured"}}]);
+    let mut caps = vec![callee,
+        compiler_support::probe_capsule(&docs,"step",GO,Some(json!({"name":"trigger","on":"call"})),home(SCRIPT)),
+        compiler_support::probe_capsule(&docs,"step",WORK,Some(json!({"name":"throttle","event":"gesture.press",
+            "duration_ms":100,"edge":edge_name,"timeout_ms":1000})),home(SCRIPT)),
+        compiler_support::probe_capsule(&docs,"step",END,Some(json!({"name":"return"})),home(SCRIPT))];
+    for (owner, calls) in [("qa.first",vec!["call"]),("qa.second",vec!["call"]),("qa.pair",vec!["left","right"])] {
+        let trigger = format!("{owner}.go");
+        let end = format!("{owner}.end");
+        let mut script = compiler_support::probe_capsule(&docs,"script",owner,
+            Some(json!({"name":"script","max_effects":0})),None);
+        let mut flow = vec![];
+        let mut from = trigger.clone();
+        for suffix in calls {
+            let id = format!("{owner}.{suffix}");
+            flow.push(edge(&from,&id));
+            from = id.clone();
+            let mut call = compiler_support::probe_capsule(&docs,"use",&id,
+                Some(json!({"name":"use","component":SCRIPT,"revision":1})),home(owner));
+            if each { call["logic"]["op"]["each"] = json!(true); call["logic"]["op"]["max_items"] = json!(2); }
+            call["bindings"] = json!([{"port":"item","source":{"kind":"context","ref":"example.input"}}]);
+            caps.push(call);
+        }
+        flow.push(edge(&from,&end));
+        script["flow"] = json!(flow);
+        caps.extend([script,
+            compiler_support::probe_capsule(&docs,"step",&trigger,Some(json!({"name":"trigger","on":"call"})),home(owner)),
+            compiler_support::probe_capsule(&docs,"step",&end,Some(json!({"name":"return"})),home(owner))]);
+    }
+    docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(),c)));
+    let bytes = compiler_support::emit(&docs).unwrap_or_else(|r| panic!("invalid instance fixture: {:?}",compiler_support::reasons(&r)));
+    Image::load(&bytes).unwrap()
+}
+
+fn instance_inputs(at: i64, events: &[(i64,&str,&str)]) -> Inputs {
+    let mut inputs = Inputs::new().at(at).clock([at;20]);
+    for (time,event,capsule) in events { inputs = inputs.recorded_event(event,*time,json!({"capsule":capsule})); }
+    // Proves a full timeout if a matching event is suppressed, without advancing successful steps' readings.
+    inputs.recorded_event("gesture.long_press",at+5000,json!({"capsule":GO}))
+}
+fn call_capture<'a>(run: &'a ScriptRun, call: &str) -> &'a Runtime {
+    assert_eq!(run.failure,None,"{run:?}");
+    run.value(call,"captured").unwrap()
+}
+fn known_ref(id: &str) -> Json { json!({"state":"known","value":id}) }
+fn call_run(session: &mut Session, owner: &str, inputs: &Inputs) -> ScriptRun {
+    session.run(owner,&format!("{owner}.go"),inputs).unwrap()
+}
+
+#[test]
+fn separate_callers_keep_their_own_throttle_windows() {
+    let image = instanced_throttle("leading",false);
+    let mut session = Session::new(&image,"en-GB");
+    let first = instance_inputs(AT,&[press(AT+10,GO)]).json("qa.first.call","item",json!(true));
+    assert_eq!(call_capture(&call_run(&mut session,"qa.first",&first),"qa.first.call").to_json(),known_ref(GO));
+    let second = instance_inputs(AT+20,&[press(AT+30,END)]).json("qa.second.call","item",json!(true));
+    let fresh = call_run(&mut Session::new(&image,"en-GB"),"qa.second",&second);
+    assert_eq!(call_capture(&fresh,"qa.second.call").to_json(),known_ref(END));
+    assert_eq!(call_capture(&call_run(&mut session,"qa.second",&second),"qa.second.call").to_json(),known_ref(END));
+    let later = instance_inputs(AT+40,&[press(AT+50,GO),press(AT+120,WORK)]).json("qa.first.call","item",json!(true));
+    assert_eq!(call_capture(&call_run(&mut session,"qa.first",&later),"qa.first.call").to_json(),known_ref(WORK));
+    assert_eq!(call_capture(&call_run(&mut Session::new(&image,"en-GB"),"qa.first",&later),"qa.first.call").to_json(),known_ref(GO));
+}
+
+#[test]
+fn separate_use_sites_keep_their_own_throttle_windows() {
+    for edge in ["leading","trailing"] {
+        let image = instanced_throttle(edge,false);
+        let mut session = Session::new(&image,"en-GB");
+        let second_at = if edge == "leading" { AT+20 } else { AT+120 };
+        let input = instance_inputs(AT,&[press(AT+10,GO),press(second_at,END)])
+            .json("qa.pair.left","item",json!(true)).json("qa.pair.right","item",json!(true));
+        let result = call_run(&mut session,"qa.pair",&input);
+        assert_eq!(call_capture(&result,"qa.pair.left").to_json(),known_ref(GO));
+        assert_eq!(call_capture(&result,"qa.pair.right").to_json(),known_ref(END));
+        let replay = call_run(&mut Session::new(&image,"en-GB"),"qa.pair",&input);
+        assert_eq!(result,replay);
+    }
+}
+
+#[test]
+fn lifted_each_items_keep_their_own_throttle_windows_across_runs() {
+    for edge in ["leading","trailing"] {
+        let image = instanced_throttle(edge,true);
+        let mut session = Session::new(&image,"en-GB");
+        let second_at = if edge == "leading" { AT+20 } else { AT+120 };
+        let input = instance_inputs(AT,&[press(AT+10,GO),press(second_at,END)])
+            .json("qa.first.call","item",json!([true,false]));
+        let result = call_run(&mut session,"qa.first",&input);
+        assert_eq!(call_capture(&result,"qa.first.call").to_json(),json!({"state":"known","value":[GO,END]}));
+        let mut replay = Session::new(&image,"en-GB");
+        assert_eq!(result,call_run(&mut replay,"qa.first",&input));
+        if edge == "leading" {
+            let later = instance_inputs(AT+30,&[press(AT+40,GO),press(AT+50,GO),press(AT+115,WORK),
+                press(AT+116,GO),press(AT+130,END)]).json("qa.first.call","item",json!([true,false]));
+            let result = call_run(&mut session,"qa.first",&later);
+            assert_eq!(call_capture(&result,"qa.first.call").to_json(),json!({"state":"known","value":[WORK,END]}));
+            assert_eq!(result,call_run(&mut replay,"qa.first",&later));
+            let fresh = call_run(&mut Session::new(&image,"en-GB"),"qa.first",&later);
+            assert_eq!(call_capture(&fresh,"qa.first.call").to_json(),json!({"state":"known","value":[GO,GO]}));
+        }
+    }
+}

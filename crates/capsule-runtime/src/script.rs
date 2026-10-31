@@ -856,12 +856,14 @@ impl<'a> Session<'a> {
                 .ok_or_else(|| fail(REFUSED, format!("{id}: invalid duration_ms")))?
         };
         let leading = kind == "throttle" && c.op["edge"] == "leading";
+        // As timer state, a window belongs to this use instance (including a lifted item's index).
+        let window_key = format!("{}{id}", f.path);
         let mut selected = None;
         let mut end = None;
         for (i, (event, at, _)) in w.inputs.events.iter().enumerate() {
             if w.events_used.contains(&i) || c.op["event"] != *event || *at < start { continue; }
             if *at > deadline || end.is_some_and(|until| *at >= until) { break; }
-            if kind == "throttle" && self.throttle_windows.get(id).is_some_and(|until| *at < *until) {
+            if kind == "throttle" && self.throttle_windows.get(&window_key).is_some_and(|until| *at < *until) {
                 w.events_used.insert(i);
                 continue;
             }
@@ -880,7 +882,7 @@ impl<'a> Session<'a> {
             w.expired()?;
             self.byte_values(&f.path,id,&values).map_err(|(code,reason)| Stop::Fail(code,reason))?;
             f.values.extend(values.into_iter().map(|(port, value)| ((id.into(), port), value)));
-            if kind == "throttle" { self.throttle_windows.insert(id.into(), end.unwrap_or_else(|| at.saturating_add(duration))); }
+            if kind == "throttle" { self.throttle_windows.insert(window_key, end.unwrap_or_else(|| at.saturating_add(duration))); }
             return Ok(());
         }
         w.advance(Some(horizon.min(deadline + 1)));
