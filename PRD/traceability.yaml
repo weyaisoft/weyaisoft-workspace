@@ -75939,7 +75939,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: a93533fafdf7a492eeea3aac7d445c264eb4f622a0b95e685be02e26d87c9ef3
+  reviewed_sha256: a5f790c17b575e6819e955cd42b0ca20225c309d45483a3fcabd0e9d7020d448
 - path: capsuleer-schemas/schemas/change-set.schema.json
   role: implementation
   mode: manifest
@@ -88699,7 +88699,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 994272c08df2ad6059a3b5810905fb172353a781eb86037aaf562c9ac0e4d774
+  reviewed_sha256: b48e3f3a1152677f1be2391e8864bd7abc99d6118bb197ae9dc79fbb71d9ab61
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -89040,7 +89040,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 576dd2e3f16cb1b91a0853b5d5641668021b8c0519ea2f1dd8d22ef6e429d3f4
+  reviewed_sha256: e3f886a645a53eb272a397bdc00d669accb7d53de0ae52319abcf494c6e5f6f2
 - path: decisions.yaml
   role: support
   mode: inline
@@ -97665,6 +97665,107 @@ files:
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
       stay unchanged.
   reviewed_sha256: 96dce614e243b5ed290bd76d34b72c7e0e6b5c0d63192378ce40cac435e7a23a
+- path: scripts/tests/test_machine_schema_description.py
+  role: test
+  mode: inline
+  reason: Acceptance tests for ticket 1725's machine description and generated documentation.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Retains TST-0025's capsule foundation origin for machine documentation tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Retains TST-0025's schema-led behaviour origin.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Retains TST-0025's data and behaviour origin.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Retains TST-0025's renderer origin.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Retains REQ-0040's logic origin for event-driven machines.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Retains TST-0025's composition origin.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Retains REQ-0040's scripting origin for transition and action documentation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Retains TST-0025's settings origin.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Retains TST-0025's interaction origin.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Retains TST-0025's state and lifetime origin.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Retains TST-0025's checks origin.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Retains TST-0025's runtime origin.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Retains TST-0025's agent-authored capsule origin.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Retains TST-0025's application origin.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Retains TST-0025's CAS origin.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Retains TST-0025's compiled-image origin.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Retains TST-0025's compiler origin.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Retains TST-0025's run-budget origin.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Retains REQ-0040's state-machine interaction origin.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Retains TST-0025's generated-contract origin.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1725 checks the schema guidance for event-driven state machines.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Retains TST-0025's timer origin without changing behaviour.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Retains TST-0025's trigger origin without changing behaviour.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Retains TST-0025's variable origin without changing behaviour.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Retains TST-0025's lifetime origin without changing behaviour.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Retains TST-0025's machine origin for schema documentation checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Retains TST-0025's checked-runtime origin.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Retains TST-0025's runtime-budget origin for static-bound documentation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Covers one eligible transition per event, action order and the checkers' static budget
+      bound.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Checks the schema descriptions read by authors of capsule-driven renderer behaviour.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Adds documentation regressions, generated-copy checks and a description-only schema guard
+      for ticket 1725.
+  reviewed_sha256: 2d46e53fda6dec3124fbfd636b12ec5cdc18605c69128982bbbbfe0ee1a6dcbc
 - path: scripts/tests/test_map_new_files.py
   role: test
   mode: inline
