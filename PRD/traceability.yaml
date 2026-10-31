@@ -95891,3 +95891,516 @@ files:
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
   reviewed_sha256: 8c581a70b1f2ff87bf220f9749162609ec6ddd7dd5546d8de8853b49a9081e67
+- path: crates/capsule-runtime-wasm/harness.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls, coded
+    refusals, malformed requests and session isolation.'
+  references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  reviewed_sha256: e20db4113658108e0a76e1293430dc0e19f78d175b189e00d5bf943a33e22fa9
+- path: crates/capsule-runtime-wasm/tests/abi.rs
+  role: test
+  mode: inline
+  reason: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+    recorded inputs, rollback, inspection and buffer ownership.'
+  references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  reviewed_sha256: 1cc5f89991b2b722c3c221e1cdfbc4fc43836542fe3917a318bcc5821a99e32d
+- path: crates/capsule-runtime-wasm/tests/acceptance.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+    crate, README and repository gates.'
+  references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  reviewed_sha256: 0fff31d40e87e5f5480468eb00395710ecf253e91a2a81d0b30e19d558a68150
