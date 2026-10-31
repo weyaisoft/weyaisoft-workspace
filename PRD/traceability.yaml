@@ -10860,7 +10860,7 @@ files:
     rebuild, and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level
     runtime load errors from capsule-local machine startup errors. Ticket 1652 documents declared zero
     opacity, composition with outer Design states and animations, and unchanged input and accessibility
-    policy.
+    policy. Round 3 documents owner opacity for opened menus and linked submenus.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11052,7 +11052,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: e8ac5ab9ab234785b6141257023f54dd0a53e03cba1faf963c2ef4111ea6891b
+  reviewed_sha256: a99fc38079b06bf53a5752852f6c3084815f348960e504d823ea81784a17e82c
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -12423,7 +12423,8 @@ files:
   role: test
   mode: inline
   reason: Real-browser right-click menu on CAS - opening routes, placement, viewport, theme, Fold and
-    Help. Round 2 checks focus and keyboard exit for separator-only menus and submenus.
+    Help. Round 2 checks focus and keyboard exit for separator-only menus and submenus. Ticket 1652 round
+    3 checks own and stored opacity, Design states, animations and retained geometry for menu levels.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12545,7 +12546,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: b7820bfda4db9d47e40ab5e8d5862e626bc982e2c1ab6ef8f29d716191398753
+  reviewed_sha256: 17485231d48768e8ce4cfcace250072c8ab4666a44299b3f21ea0774a9b6ead2
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -14770,7 +14771,8 @@ files:
     capsules focusable, keep CAS as the default image, and draw hosts through the frame arrangement. Ticket
     1640 renders a runtime load error once on the app root without changing capsule forms. Ticket 1652
     applies resolved capsule opacity while preserving frame and theme styles. Round 2 composes it with
-    outer Design state rules through stylesheets, retaining opacity on error boundaries too.
+    outer Design state rules through stylesheets, retaining opacity on error boundaries too. Round 3 shares
+    its resolved opacity reader with opened menu views.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14948,7 +14950,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
-  reviewed_sha256: b20b645c7674137c5a957c12f1046681b90f77418b2f5806122d28facca29636
+  reviewed_sha256: c58f9d6a026ce6b1110b0423ccb68b6e967399de0afbefe5981465f5aab201ca
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -17734,7 +17736,8 @@ files:
   role: test
   mode: inline
   reason: Right-click menu opening, items, Design parts, keyboard, submenus, Fold, Help and disabled items.
-    Round 2 checks focus and keyboard exit for separator-only menus and submenus.
+    Round 2 checks focus and keyboard exit for separator-only menus and submenus. Ticket 1652 round 3
+    checks opacity and Design composition for top, inline and linked menu owners, and known-owner error views.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17856,13 +17859,14 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: edafec80e87d094cd4ddb642d5876852a51a40676422b3424cd872454842130c
+  reviewed_sha256: d503abe8363393e1d8cba3765d861b1ccfcf483b6f6b97a96c5459fee1a05dec
 - path: app/src/menu.tsx
   role: implementation
   mode: inline
   reason: Ticket 1517 - opens a capsule's menu capsule by right-click or the keymap's open_menu action,
     draws its items as an ARIA menu with submenus, runs Fold and Help and shows the other items disabled.
-    Round 2 makes empty-of-items menu containers focusable for keyboard exit.
+    Round 2 makes empty-of-items menu containers focusable for keyboard exit. Ticket 1652 round 3 applies
+    each open menu owner's resolved opacity through the shared appearance helpers, including its error view.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17980,7 +17984,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
       Help work and every other item is disabled with a reason.
-  reviewed_sha256: 0a1a35305578113e00c65be327fc906dc87aa65e52f8bc906153cae897af133b
+  reviewed_sha256: 15d8d0730f017ca4fdcd22f443b4c4080afbfba95ecf377d9e493c397630f5d8
 - path: app/src/opacity.test.tsx
   role: test
   mode: inline
@@ -19820,7 +19824,8 @@ files:
   mode: inline
   reason: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root, and
     resolve Design values to the parts they name. Ticket 1652 round 2 emits capsule opacity rules and
-    multiplies the outer Design part's opacity in every state without changing inner-part values.
+    multiplies the outer Design part's opacity in every state without changing inner-part values. Round
+    3 shares the resolved reader and supports menu outer parts as an alternative to placed capsule tags.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -19958,7 +19963,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - read the image theme, apply its tokens as custom properties on the app root,
       and resolve Design values to the parts they name.
-  reviewed_sha256: 08f9635de6a952d41320837ca340c080eed7ca5079f9c6aa89c3a33fba25e467
+  reviewed_sha256: 7a0b344e7dd6009918f620bff31c5ea49ee8c235aec92df2c5b136547f14702a
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline

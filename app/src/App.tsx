@@ -7,7 +7,7 @@
 import { Component, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { outerPart, renderers, type Renderer } from './renderers'
-import { designSheet, opacitySheet, themeStyle } from './theme'
+import { capsuleOpacity, designSheet, opacitySheet, themeStyle } from './theme'
 import { drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
@@ -179,7 +179,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         : <div className={`capsule-host host-${host}`} data-host={host}>{flowed(image.capsules, entries, child => draw(child.id, child.form))}</div>
     }
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme,
-      { part: outerPart(capsule.renderer, form), opacity: Number(setting(capsule, 'appearance.opacity') ?? 100) / 100 })
+      { part: outerPart(capsule.renderer, form), opacity: capsuleOpacity(capsule) })
     return <>{design && <style>{design}</style>}
       <RendererComponent title={title} inputs={inputs} hosts={hosts} form={form}
         readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
@@ -209,7 +209,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     try { shape = drawnForm(capsule, form) } catch (error) { problem = (error as Error).message }
     const title = image.text[locale]?.[capsule.text?.title_key]?.text
     if (alerted) shape = 'full'
-    const opacity = Number(setting(capsule, 'appearance.opacity') ?? 100) / 100
+    const opacity = capsuleOpacity(capsule)
     const opacityRule = opacitySheet(id, opacity)
     return <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
       data-part={outerPart(capsule.renderer, shape)} data-part-of={id} tabIndex={0}

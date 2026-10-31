@@ -46,6 +46,8 @@ keyboard focus and screen-reader exposure follow the capsule's other settings, n
 normal appearance is unchanged. Capsule opacity multiplies the outer Design part's opacity in every state;
 inner parts keep their own opacity, and opacity animations retain the capsule's factor. The screen check accepts declared zero opacity
 on a capsule or its ancestors while still refusing undeclared CSS transparency, hiding and missing geometry.
+Opened menus use their menu capsule's opacity too: inline submenus share that owner, while linked menus use their own
+capsule's resolved opacity and Design. Menu geometry, pointer input, keyboard navigation and focus return are unchanged.
 
 ### Start against a local store
 
