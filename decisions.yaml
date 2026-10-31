@@ -506,4 +506,12 @@ decisions:
     consequences:
       - Supersedes interchat_scout's trial wiring; developers still rate the scout's list in their results.
       - The linux-host cargo toolchain lacks wasm32 and its sandboxes deny loopback; a Rust image with the wasm32 target (InterChat's lead, Lobby 7018) needs a trial build of this workspace before the team's cargo entry switches to it.
-
+  - id: tickets_in_flight_cap
+    date: "2026-10-31"
+    title: At most six tickets in flight, and a new ticket opens only after one merges
+    status: accepted
+    context: owner, 2026-10-31 - "Only add a new ticket after one merges. max tickets in flight should be kept to no more than 6-7", so the queue moves smoothly without overextending the team. Five tickets were open when he said it (1866, 1877, 1880, 1882, 1884).
+    decision: The lead opens a ticket only when another has merged, cancelled or been superseded since the last one opened, and never while six are in flight (open, not merged or cancelled). It overrides the never-idle rule in standing_lead_rules_from_owner where they disagree.
+    consequences:
+      - An idle seat beside a full board is not a stall; the lead leaves it.
+      - The capsuleer-team-ops skill points here.
