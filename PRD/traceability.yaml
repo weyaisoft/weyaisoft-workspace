@@ -11041,7 +11041,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 3acc2e5926317034609b7020b6c801b4d958d20a98015079e6997b75d08264e9
+  reviewed_sha256: 4f823c0a3553b6fcf2436820cf366061d94b583508288b1a3260a91fbf21fcb0
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -14238,7 +14238,24 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: ab360e6d24c8c79d3169aa9eacb362b9701401bac8805dd9985cb7a27f024436
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1596 - App loads from a loopback store with the profile, and refuses any other
+      address.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1596 - the store's saved values show on screen, with misfits shown on their capsule.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1596 - App reads the store's app_image and setting_values procedures.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1596 - App draws the capsule store's emitted image, or an error in place of the
+      frame.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
+  reviewed_sha256: 0ae4ca19cfd15f9f06aa99a6ce9e66349474fe0b4caddb8549aa0a36c8956311
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -14664,157 +14681,157 @@ files:
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0017
     reviewed_revision: 2
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0026
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0032
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0033
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0034
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0035
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0036
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: REQ-0022
     reviewed_revision: 9
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: ARC-0014
     reviewed_revision: 4
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: IMP-0010
     reviewed_revision: 4
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   - id: TST-0008
     reviewed_revision: 4
-    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-      on the call route, in the host JSON encoding, filtering values as the store does.
-  reviewed_sha256: f4a647efcad8e60b9de39ea6f7616a5deacac6b3a0f5e909aa221baf04b2c73d
+    review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
+      and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
+  reviewed_sha256: ed01a8643d5c9e690433251f0f3b910836cabeb7f89009332549ed3f8a3811fe
 - path: app/src/fold.tsx
   role: implementation
   mode: inline
@@ -16187,7 +16204,23 @@ files:
   - id: IMP-0009
     reviewed_revision: 5
     review_note: Ticket 1051 round 2 - read the emitted shared table without duplicating capsule settings.
-  reviewed_sha256: a06579b1d870239ca6fdcdda798d811d98762be0927ccbe8cfc8a5db8722bbca
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1596 - setting() resolves the profile's own personal layer, which the store fills.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1596 - stored values saved through change sets resolve on screen.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1596 - setting() reads the shared, personal and override layers in the image's
+      order.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1596 - the resolver takes the capsule store's values for the store-backed layers.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1596 - the store's values reach the resolver's six layers.
+  reviewed_sha256: 1b3357285e1ee0064f5f8e573e947d5ca30f90b6d55e320cf1819f571599c26f
 - path: app/src/keys.test.tsx
   role: test
   mode: inline
@@ -17711,398 +17744,519 @@ files:
 - path: app/src/store.test.ts
   role: test
   mode: inline
-  reason: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile, the
-    image and stored values read over the Fork call route, and every missing, unreachable or malformed reply
-    refused.
+  reason: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
+    the image and stored values read over the Fork call route, and every missing, unreachable or malformed
+    reply refused.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0017
     reviewed_revision: 2
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0026
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0032
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0033
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0034
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0035
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0036
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: REQ-0022
     reviewed_revision: 9
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: ARC-0014
     reviewed_revision: 4
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: IMP-0010
     reviewed_revision: 4
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   - id: TST-0008
     reviewed_revision: 4
-    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
-      the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-      reply refused.
+    review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
+      profile, the image and stored values read over the Fork call route, and every missing, unreachable
+      or malformed reply refused.
   reviewed_sha256: 6005cd845f767b6817fe445c6ed26f33812ef0f04d7263e53da2008dfe8ee8a5
+- path: app/src/store.ts
+  role: implementation
+  mode: inline
+  reason: Ticket 1596 - the capsule store client - the loopback address rule, the app_image and setting_values
+    reads over the Fork call route, and stored values put into a capsule's open layers with type checks.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0012, cited for the store client.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0012, cited for the store client.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1596 - an origin of REQ-0022, cited for the store client.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0012, cited for the store client.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1596 - an origin of IMP-0010 and IMP-0012, cited for the store client.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0012, cited for the store client.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022, cited for the store client.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0012, cited for the store client.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022, cited for the store client.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022, cited for the store client.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022, cited for the store client.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022, cited for the store client.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022, cited for the store client.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1596 - the app reads only the active profile's personal values, never another
+      profile's.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1596 - CAS draws the store's emitted image when started against a store.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1596 - values saved through change sets show on screen once read back from the
+      store.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1596 - the app reads stored values through the store's setting_values read path.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1596 - a refused stored value shows its reason on its capsule.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1596 - the renderer engine resolves the store's shared, personal and override
+      layers.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1596 - the app reads the capsule store's app_image and setting_values procedures.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1596 - the store's read side reaches the app over the Fork host's call route.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1596 - the engine's loader and resolver take the store's image and stored values.
+  reviewed_sha256: 9777a9ab13c43b62ec1d029d21e1dc8fc606f96efbecf08cc6a2da85b5bb0a4b
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
-  reason: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for the active
-    profile; closed, locked, off and wrong-type cases; the app started with a store draws its values or an
-    error in place of the frame.
+  reason: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for the
+    active profile; closed, locked, off and wrong-type cases; the app started with a store draws its values
+    or an error in place of the frame.
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0017
     reviewed_revision: 2
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0026
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0032
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0033
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0034
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0035
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0036
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: REQ-0022
     reviewed_revision: 9
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: ARC-0014
     reviewed_revision: 4
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: IMP-0010
     reviewed_revision: 4
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   - id: TST-0008
     reviewed_revision: 4
-    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order for
-      the active profile; closed, locked, off and wrong-type cases; the app started with a store draws its
-      values or an error in place of the frame.
+    review_note: Ticket 1596 - Shared, personal and enabled override values resolve in the image order
+      for the active profile; closed, locked, off and wrong-type cases; the app started with a store draws
+      its values or an error in place of the frame.
   reviewed_sha256: a17575db63b42c26425b8c7eb74890ecbb913771749e16707e03af73116bd1d8
 - path: app/src/style.css
   role: implementation
@@ -84118,7 +84272,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: ba1d45cc470eab703215bcc6e611151bef26a1884ca575bce43a332e70da20ae
+  reviewed_sha256: 2259fbb01cd404d4c3083921011c1c52a7f38a197042b41068dfa3f83ce4eb9d
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -86308,7 +86462,7 @@ files:
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 1543 - the setting_values read path returns a capsule's or a person's stored values.
-  reviewed_sha256: 05cb3ab5f30cbf987c614759be79e0013ad85dc1f277899e9ba719e4a418176b
+  reviewed_sha256: 49542a19c3a7542ea6f53c9f27a50a1f254068d70d91e3ae94e3d41cfbaa1700
 - path: app/vendor/npm
   role: support
   mode: vendored
@@ -86509,7 +86663,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 Fork tables, transactional reducer adapters, host timers and linear-memory
       observations.
-  reviewed_sha256: 70d9666ff9198cfc7374b71fc6a81f4d37d82c4ee067f724096c9f4433c55989
+  reviewed_sha256: e4537a1dbc0451559c579a17ed0c7fb46eec48d55c7edda3e0e92f9f825ab16f
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
@@ -86932,7 +87086,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1543 - stored values save atomically, refusals and dry runs write nothing, restarts
       keep them.
-  reviewed_sha256: e7c2f2da691c851d6b783e1860562c5a63c4ae27d62e45c99b97cd423ec96fb2
+  reviewed_sha256: f912ca59ce7f019ea6869014f0e152bb71ff67a509f8b86f38e5cf77fa8ed4ec
 - path: fork/capsule-store/tests/spike.rs
   role: test
   mode: inline

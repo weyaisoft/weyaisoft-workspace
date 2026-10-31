@@ -3,6 +3,7 @@
 // trace: REQ-0029 IMP-0015
 // trace: REQ-0034 IMP-0020
 // trace: REQ-0040
+// trace: REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 import { Component, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { outerPart, renderers, type Renderer } from './renderers'
@@ -14,6 +15,7 @@ import { HelpPanel, useHelp } from './help'
 import { FoldContext, foldable, useFolds } from './fold'
 import { MenuLayer, useMenu } from './menu'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
+import { loadStore, storeAddress, withStoredValues, type StoredValueError } from './store'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -84,9 +86,12 @@ function scene(image: AppImage): Scene {
 interface ImageViewProps {
   image: AppImage; locale?: string; appId?: string; pageId?: string
   barRuntime?: BarRuntime
+  // Stored values the store sent that don't fit their setting, each shown on its capsule (ticket 1596).
+  storedErrors?: StoredValueError[]
   registry?: Record<string, Renderer>; contracts?: Record<string, Contract>
 }
-export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
+const noErrors: StoredValueError[] = []
+export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, storedErrors = noErrors, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
   const layout = useMemo(() => scene(image), [image])
   const elements = useRef(new Map<string, HTMLElement>())
   const roots = Object.entries(image.capsules).filter(([, c]) => c.renderer === 'app' && !c.home).map(([id]) => id).sort()
@@ -96,8 +101,8 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, 
   const frame = useFrameState(root, pages, pageId, barRuntime)
   // The drawing components keep their identity while the frame state changes, so choosing a page, tab or bar
   // redraws in place instead of remounting the tree and losing focus.
-  const Draw = useMemo(() => drawing(image, layout, locale, registry, contracts, elements.current),
-    [image, layout, locale, registry, contracts])
+  const Draw = useMemo(() => drawing(image, layout, locale, registry, contracts, elements.current, storedErrors),
+    [image, layout, locale, registry, contracts, storedErrors])
   useEffect(() => {
     const measure = () => measureCapsules(elements.current)
     window.capsuleBoxes = measure
@@ -123,7 +128,7 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, 
 }
 
 function drawing(image: AppImage, layout: Scene, locale: string, registry: Record<string, Renderer>,
-  contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
+  contracts: Record<string, Contract>, elements: Map<string, HTMLElement>, storedErrors: StoredValueError[]) {
   function Content({ id, ancestors, form, problem }: { id: string; ancestors: string[]; form: Form; problem?: string }) {
     const frame = useFrame(), folds = useContext(FoldContext)
     const capsule = image.capsules[id]
@@ -183,6 +188,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       <CapsuleBoundary key={locale} reset={capsule} failed={setFailed}>
         <Content id={id} ancestors={ancestors} form={shape} problem={problem} />
         {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}
+        {storedErrors.filter(error => error.capsule === id).map((error, index) =>
+          <p key={`${error.setting}:${index}`} role="alert" className="capsule-error">{error.message}</p>)}
         {capsule.renderer === 'bar' && <BarGrip id={id} capsule={capsule} />}
       </CapsuleBoundary>
     </section>
@@ -194,13 +201,22 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
 const defaultImage = new URL('../cas-image.json', import.meta.url).href
 export function App() {
   const query = useMemo(() => new URLSearchParams(window.location.search), [])
-  const [loaded, setLoaded] = useState<{ image?: AppImage; error?: string }>({})
+  const [loaded, setLoaded] = useState<{ image?: AppImage; errors?: StoredValueError[]; error?: string }>({})
   const locale = query.get('locale') ?? 'en-GB'
   const barRuntime = useBarRuntime(loaded.image, locale)
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
       try {
+        // With ?store=, the image and its stored values come from the store (ticket 1596); a refused address or a
+        // failed read shows its error in place of the frame, and the static image is never drawn instead.
+        const address = storeAddress(query)
+        if (address) {
+          const { image, values } = await loadStore(address, (input, init) => fetch(input, { ...init, signal: controller.signal }))
+          const applied = withStoredValues(image, values, address.profile)
+          if (!controller.signal.aborted) setLoaded({ image: applied.image, errors: applied.errors })
+          return
+        }
         const response = await fetch(query.get('image') ?? defaultImage, { signal: controller.signal })
         if (!response.ok) throw Error(`Cannot load app image: HTTP ${response.status}.`)
         const image = await readImage(await response.json())
@@ -213,6 +229,6 @@ export function App() {
   if (loaded.error) return <p role="alert">{loaded.error}</p>
   // Install the session before exposing interactive controls. A failed load still draws the frame and its error.
   if (!barRuntime.ready) return null
-  return loaded.image ? <ImageView image={loaded.image} locale={locale} barRuntime={barRuntime}
+  return loaded.image ? <ImageView image={loaded.image} locale={locale} barRuntime={barRuntime} storedErrors={loaded.errors}
     appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} /> : null
 }

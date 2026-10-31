@@ -171,10 +171,13 @@ fn setting_row(v: &Value, document: u64) -> SettingValue {
         person:subject("personal","person"), locale:subject("locale","locale"),
         revision:v["revision"].as_f64().unwrap_or(0.0) as u64, body:v.to_string() }
 }
-/// The read path: a capsule's stored values, a person's own personal values, or both; neither reads every value.
+/// The read path: every non-personal value (system, shared, locale and override), plus only the given person's own
+/// personal values, optionally narrowed to one capsule. No call returns another person's personal values; a call with
+/// no person returns none (REQ-0022).
 pub fn setting_values(store: &impl Backend, capsule: Option<&str>, person: Option<&str>) -> Vec<SettingValue> {
     let mut values: Vec<_> = store.settings().into_iter()
-        .filter(|v| capsule.is_none_or(|c| v.capsule == c) && person.is_none_or(|p| v.person.as_deref() == Some(p))).collect();
+        .filter(|v| capsule.is_none_or(|c| v.capsule == c) && (v.scope != "personal" || (person.is_some() && v.person.as_deref() == person)))
+        .collect();
     values.sort_by(|a,b| a.id.cmp(&b.id));
     values
 }

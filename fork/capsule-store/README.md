@@ -37,8 +37,10 @@ The load and write reducers are:
   stored setting value (`set`) and reset, and advances the world revision once, in the same Fork transaction.
   `check_only: true` returns the same verdict with no writes or revision increment. Backend errors propagate, so
   the Fork rolls back earlier writes as well.
-- `setting_values(capsule, person)` (a procedure): returns the stored values for a capsule, a person's own
-  personal values, or both; with neither it returns every value. The native harness calls the same Rust function.
+- `setting_values(capsule, person)` (a procedure): returns every non-personal stored value (system, shared, locale
+  and override scopes) plus only that person's own personal values, optionally narrowed to one capsule. A call with
+  no person returns no personal values, so no caller reads another profile's personal values (REQ-0022). The native
+  harness calls the same Rust function.
 - `app_image()` (a procedure): returns the last successfully emitted image as an optional `AppImage` row, with
   `revision` (the world revision it was built from) and `image` (the compiler's UTF-8 output), or no row before
   the first successful emit. `singleton` is always zero. The native harness calls `app_image(&store)`.

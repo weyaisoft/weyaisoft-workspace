@@ -68,12 +68,13 @@ export function fakeStore(store: FakeStore) {
       if (!Array.isArray(body) || body.length !== 0) return new Response('app_image takes no arguments', { status: 400 })
       reply = option(store.image === null ? undefined : { singleton: 0, revision: 3, image: JSON.stringify(store.image) })
     } else {
-      // setting_values(capsule, person) filters as the store does: by capsule when given, and by person when given,
-      // which keeps only that person's personal rows. With neither it returns every value.
+      // setting_values(capsule, person) filters as the store does (lead's rule, ticket 1596): by capsule when given;
+      // every non-personal value, plus only the given person's personal values. With no person, no personal values.
       const [capsule, person] = Array.isArray(body) && body.length === 2 ? body.map(argument) : [false, false]
       if (capsule === false || person === false) return new Response('setting_values takes two optional strings', { status: 400 })
       reply = (store.values ?? []).map(row)
-        .filter(r => (capsule === undefined || r.capsule === capsule) && (person === undefined || r.person.some === person))
+        .filter(r => (capsule === undefined || r.capsule === capsule) &&
+          (r.scope !== 'personal' || (person !== undefined && r.person.some === person)))
     }
     return new Response(JSON.stringify(reply), { status: 200, headers: { 'Content-Type': 'application/json' } })
   })

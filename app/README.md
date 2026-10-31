@@ -2,7 +2,8 @@
 # The CAS app
 
 The React and Vite app draws a compiled app image (ARC-0012, IMP-0012). It loads a complete image once and runs
-CAS's bottom bar on the WebAssembly runtime. It does not read a raw world or connect to the store.
+CAS's bottom bar on the WebAssembly runtime. It does not read a raw world. Started against a local capsule store, it
+reads the store's emitted image and stored setting values instead (below); it doesn't write to the store yet.
 
 ## Load an image
 
@@ -35,8 +36,24 @@ a capsule and its subtree, and `placement.order` orders siblings, with id breaki
 is shown; `?page=page-id` selects another placed page at load time. Bars, docks and page tabs are below;
 persisted selections come later.
 
-Settings resolve the image's fixed catalogue, type and own layers, respecting the compiled off/closed layers.
-Shared, personal and override descriptors are not invented values; subscription-backed layers come later.
+Settings resolve the image's layers in its order: catalogue default, type default, own, shared, personal and
+global override, respecting the compiled off and closed layers. A static image's shared, personal and override
+layers are descriptors with no value, so they don't apply; only a store's stored values fill them (below).
+
+### Start against a local store
+
+`/?store=<url>&db=<database>&profile=<local profile id>` loads the image from the capsule store's `app_image`
+procedure and the stored values from `setting_values` with the profile as the person, on the Fork host's
+`POST <url>/v1/database/<db>/call/<name>` route (as `fork/capsule-store/run-fork.py` calls it). For example,
+`/?store=http://127.0.0.1:3299&db=capsuleer-s4-check&profile=person.one`. The store must be loopback over http or https
+(127.0.0.1, ::1 or localhost); anything else, or a store without its `db` and `profile`, is refused with an error and
+no request. The store returns every non-personal value and only that profile's own personal values; it never sends
+another profile's. The app puts shared values, the profile's personal values and enabled overrides into each open
+layer. A stored value that doesn't fit its setting's value type is left out with an error on its capsule; values of
+kinds the app can't check yet (styles, menus and keymaps) are refused the same way. A store that can't be reached, has
+no image yet or replies with anything malformed shows its error in place of the frame; the static image is never drawn
+instead. The store client is `src/store.ts`; tests use a fake Fork host (`src/fixtures/store.ts`), and live runs
+against a Fork host are the lead's. Without `store`, the app reads its static image as above.
 The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
 not fabricate rows, series, values or actions. Focus and keys, the theme and right-click menus are below; other logic,
