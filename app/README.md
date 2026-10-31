@@ -37,8 +37,9 @@ Settings resolve the image's fixed catalogue, type and own layers, respecting th
 Shared, personal and override descriptors are not invented values; subscription-backed layers come later.
 The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
-not fabricate rows, series, values or actions. Focus and keys and the theme are below; logic, menus, pop-outs and
-drag and drop remain later work.
+not fabricate rows, series, values or actions. Focus and keys, the theme and right-click menus are below; logic,
+pop-outs, drag and drop, and the menu actions that need the store (rename, hide, delete, move and the rest) remain
+later work.
 
 ## Theme and Design values
 <!-- trace: BRN-0007 BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0023 REQ-0033 ARC-0012 IMP-0012 IMP-0019 -->
@@ -335,8 +336,8 @@ resolved `behaviour.folded_default` is true. Folded, it draws only its heading, 
 
 There are two ways to fold or unfold a capsule:
 - The `fold` action, raised as Help's is: a binding's own capsule, the focused one for a global binding, or an
-  explicit `target.capsule`. CAS's keymaps bind no key to `fold` yet; it appears only in menu items, which aren't
-  drawn yet.
+  explicit `target.capsule`. CAS's keymaps bind no key to `fold` yet; the right-click menu's Fold item raises it
+  (Right-click menus, below).
 - The fold control in its heading. A capsule drawn in full whose renderer has a heading part and a body (bar,
   frame, group, dock, table, chart and logic graph) gets one; a bar open in full folds like the rest. A bar closed
   to a rail or strip draws no control. It's a button named
@@ -351,6 +352,27 @@ Fold state lasts for the session only: a reload starts from each capsule's folde
 person is `state.fold_kept`, which needs the store, and the app doesn't read the store yet, so it isn't saved.
 `src/forms-browser.test.mjs` checks folding at 1440 and 375 px, CAS's navigation bar included. Run it with `CAPSULEER_CAPTURE=1` to write
 `screenshots/cas-fold-1440x900.png`, a folded CAS capsule.
+
+### Right-click menus
+<!-- trace: REQ-0029 ARC-0012 IMP-0018 TST-0016 -->
+
+A right-click on a capsule opens the menu capsule its `interaction.menu` resolves to (the catalogue default is
+`menus.default`), instead of the browser's own menu; so does the keymap's `open_menu` action, which CAS binds to the
+context-menu key and Shift+F10. `src/menu.tsx` draws it from that menu capsule's `content.menu.items`, in order:
+actions, separators, submenus written in place and linked menu capsules (opened beside it, to six levels). It opens at
+the pointer, or against its capsule when `content.menu.opens` is `anchored` or `pinned`, or when a key opened it, and
+it stays inside the viewport. It sits beside the app root, outside every capsule, so the keymap leaves its keys to it.
+
+It's an ARIA menu: arrow keys move through every item, disabled ones too; Home and End jump; Right, Enter or Space
+open a submenu, and Left or Escape close it; Enter, Space or a click activate an item. Escape, Tab or a press outside
+closes the menu, and focus goes back to the capsule. An item's label is its own `label_key`, else
+`action.<name>.label`, `setting.<id>.label`, `part.<name>` or the linked menu's title, from the text table.
+
+Two actions work, through the same `capsule-dispatch` the keymap raises: Fold (where the capsule's heading has a
+fold control's place, `data-folds`) and Help. Every other action, and every setting or part item, needs the store or
+a setting editor: it's disabled, says `action.unavailable` from the text table, and does nothing. The menu capsule's
+Design parts (`menu`, `item`, `label`, `separator`, `submenu_arrow`) take its `design.parts`. `src/menu.test.tsx` and
+`menu-browser.test.mjs` (CAS's navigation bar at 1440 and 375 px) check it.
 
 ## Rebuild the climate demo
 

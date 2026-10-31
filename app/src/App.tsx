@@ -11,6 +11,7 @@ import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
 import { HelpPanel, useHelp } from './help'
 import { FoldContext, foldable, useFolds } from './fold'
+import { MenuLayer, useMenu } from './menu'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -105,11 +106,15 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, registry = r
     [image.theme])
   const help = useHelp(image, root, elements.current)
   const folds = useFolds(image, root, elements.current)
+  const menu = useMenu(image, root, elements.current)
   if (!root || !roots.includes(root)) return <p role="alert">The image has no matching app capsule.</p>
   if (theme.error) return <p role="alert">{theme.error}</p>
   if (setting(image.capsules[root], 'placement.shown') === false) return null
-  // The Help panel is the app root's sibling, outside every capsule, so the keymap leaves its keys to the dialog.
+  // The Help panel and the right-click menu are the app root's siblings, outside every capsule, so the keymap leaves
+  // their keys to them.
   return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><Draw id={root} ancestors={[]} style={theme.style} />
+    {menu.open && <MenuLayer key={menu.open.serial} image={image} locale={locale} open={menu.open} style={theme.style}
+      elements={elements.current} close={menu.close} />}
     {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}
   </FoldContext.Provider></FrameContext.Provider>
 }

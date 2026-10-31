@@ -11025,7 +11025,11 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: 3998c1b585eace56b468ad961f5ee265a904a73f7c06f2e824b9ef4b35cbb91e
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 1517 documents right-click menus - opening, keyboard, labels, the working Fold
+      and Help actions and the disabled store actions.
+  reviewed_sha256: 247641025c3c6a88f657a386632b1c08888f60663189686093daf0d7739bf390
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -11217,6 +11221,7 @@ files:
   - capsuleer-schemas/examples/valid/change-set-title.json
   - capsuleer-schemas/examples/valid/change-set-trace-snapshot.json
   - capsuleer-schemas/examples/valid/contrast-edges.json
+  - capsuleer-schemas/examples/valid/custom-show-machine.json
   - capsuleer-schemas/examples/valid/data-value-types.json
   - capsuleer-schemas/examples/valid/error-handling.json
   - capsuleer-schemas/examples/valid/keymap-tables.json
@@ -11309,7 +11314,7 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 84fc3f4462f180a004bfb51b6e1dac145378b0f7830614345caf277a96b0df91
+  reviewed_sha256: 44426606b838b03fe86ddc606d135b6d3554030ed8640d5787e99a2076952624
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -11482,6 +11487,7 @@ files:
   - capsuleer-schemas/examples/valid/change-set-title.json
   - capsuleer-schemas/examples/valid/change-set-trace-snapshot.json
   - capsuleer-schemas/examples/valid/contrast-edges.json
+  - capsuleer-schemas/examples/valid/custom-show-machine.json
   - capsuleer-schemas/examples/valid/data-value-types.json
   - capsuleer-schemas/examples/valid/error-handling.json
   - capsuleer-schemas/examples/valid/keymap-tables.json
@@ -11551,7 +11557,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 6781bff119aa882eb260cf50d02dfedb0be1073d510dda0c5e789553a0324cab
+  reviewed_sha256: 65c41d13adea6ad90a7ececf67286684a0721dee442434702d2f3ba0a59d889e
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -12049,6 +12055,133 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: f8c12f29e07892ba7de706e5f800036d02f44379901f51b4b4d29a3bf43ef1b0
+- path: app/menu-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Real-browser right-click menu on CAS - opening routes, placement, viewport, theme, Fold and
+    Help. Round 2 checks focus and keyboard exit for separator-only menus and submenus.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - the CAS shell opens a capsule menu drawn from the compiled image without
+      moving the frame.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - the menu Fold item folds a foldable capsule through the fold path
+      and is disabled on one that does not fold.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - every menu action is reached by right-click and by keyboard, with
+      Escape and focus return.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - menu labels and the disabled reason come from the text table, never
+      a raw key.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1517 spec - the menu opens from capsule settings (interaction.menu, content.menu.items,
+      content.menu.opens) and its parts take design.parts through the theme.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1517 spec - the menu opens through the keymap routing in keys.ts; submenus step
+      in and out by keyboard.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1517 spec - the shell draws the opened menu capsule, its Design parts and its
+      submenus without moving the frame.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 1517 spec - right-click, context-menu key and Shift+F10 open the menu; submenus,
+      Escape and focus return.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
+      steps out, focus returns.
+  reviewed_sha256: 123d88e2f011708a29b74e3fa886f67a2890aaca14d914d794f9d188ef3149cc
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -13761,7 +13894,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: e6aa33ca0e69803d3efa413c0c361b58a4c7ba293b6796396dd67c9e426d0725
+  reviewed_sha256: 511c0ff106588c579af260090b380472d7a9ec3006bba794964875afd85b1ed5
 - path: app/src/fixtures/forms.ts
   role: test
   mode: inline
@@ -15830,6 +15963,380 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   reviewed_sha256: d24697db61572f1ff54013cd5157d52682746028929ec11b71f53f7c5ce706ca
+- path: app/src/menu.css
+  role: implementation
+  mode: inline
+  reason: Ticket 1517 - the right-click menu's styles from the theme tokens, fixed over the frame, with
+    its Design parts left to design.parts.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the CAS shell opens a capsule's menu capsule from the compiled image without
+      moving the frame.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the menu's Fold item folds a capsule whose fold hides something, through
+      the fold path, and is disabled elsewhere.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the menu opens by right-click and by keyboard, works by keyboard, and Escape
+      or a press outside gives focus back.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1517 - item labels and the disabled reason come from the text table, never a raw
+      key.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1517 - the menu is driven only by capsule settings (interaction.menu, content.menu.items,
+      content.menu.opens) and its parts take design.parts through the theme.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1517 - keys open the menu through keys.ts's open_menu routing; the menu sits outside
+      every capsule so the keymap leaves its keys to it.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1517 - the shell draws the opened menu capsule, its submenus and its Design parts,
+      fixed over the frame and inside the viewport.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
+      Help work and every other item is disabled with a reason.
+  reviewed_sha256: 43d922add98ed67d9656edde35c58fa2cd1d5c9318f5f13a5a06baa454ca6aa2
+- path: app/src/menu.test.tsx
+  role: test
+  mode: inline
+  reason: Right-click menu opening, items, Design parts, keyboard, submenus, Fold, Help and disabled items.
+    Round 2 checks focus and keyboard exit for separator-only menus and submenus.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - the CAS shell opens a capsule menu drawn from the compiled image without
+      moving the frame.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - the menu Fold item folds a foldable capsule through the fold path
+      and is disabled on one that does not fold.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - every menu action is reached by right-click and by keyboard, with
+      Escape and focus return.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - menu labels and the disabled reason come from the text table, never
+      a raw key.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1517 spec - the menu opens from capsule settings (interaction.menu, content.menu.items,
+      content.menu.opens) and its parts take design.parts through the theme.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1517 spec - the menu opens through the keymap routing in keys.ts; submenus step
+      in and out by keyboard.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1517 spec - the shell draws the opened menu capsule, its Design parts and its
+      submenus without moving the frame.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 1517 spec - right-click, context-menu key and Shift+F10 open the menu; submenus,
+      Escape and focus return.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
+      steps out, focus returns.
+  reviewed_sha256: 26711f4d674efab2b471244e252e6090db82a4ade9070dc75051f2920b3969ec
+- path: app/src/menu.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 1517 - opens a capsule's menu capsule by right-click or the keymap's open_menu action,
+    draws its items as an ARIA menu with submenus, runs Fold and Help and shows the other items disabled.
+    Round 2 makes empty-of-items menu containers focusable for keyboard exit.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the CAS shell opens a capsule's menu capsule from the compiled image without
+      moving the frame.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the menu's Fold item folds a capsule whose fold hides something, through
+      the fold path, and is disabled elsewhere.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the menu opens by right-click and by keyboard, works by keyboard, and Escape
+      or a press outside gives focus back.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1517 - item labels and the disabled reason come from the text table, never a raw
+      key.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1517 - the menu is driven only by capsule settings (interaction.menu, content.menu.items,
+      content.menu.opens) and its parts take design.parts through the theme.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1517 - keys open the menu through keys.ts's open_menu routing; the menu sits outside
+      every capsule so the keymap leaves its keys to it.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1517 - the shell draws the opened menu capsule, its submenus and its Design parts,
+      fixed over the frame and inside the viewport.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
+      Help work and every other item is disabled with a reason.
+  reviewed_sha256: d83f47d0ca97f813023d118089bd5635a74785f10008892009420cc9a3f1cac4
 - path: app/src/registry-check.ts
   role: implementation
   mode: inline
@@ -16207,7 +16714,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1158 - a foldable capsule's heading carries its fold control, and a folded capsule
       draws only its heading.
-  reviewed_sha256: d02021b5b84551b380cce83f1d52f51527ff139e2dd0d2166a2f8ea700611a24
+  reviewed_sha256: 4f85490ce6c39610d3cc31d1b32093475321612887af77ad33686f935fdb35f1
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -17949,7 +18456,7 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Retained merged state-machine acceptance checks.
-  reviewed_sha256: 278a564a0d67f01189a44efad500fb733450ebd611802763dfdf21b8ef366668
+  reviewed_sha256: cb3b543642f4d55f9d45de6d6d52d7abe7f2acc0b8ce825a02b0c65f528d986f
 - path: capsuleer-schemas/examples/app-image/invalid/missing-residual-pin.json
   role: support
   mode: manifest
@@ -68422,6 +68929,7 @@ files:
   mode: inline
   reason: Exercise deterministic output, checker pairings, contracts and discovery gaps; round 2 covers
     menu dependencies, invalid setup and versioned types, with temporary output outside the checkout.
+    Ticket 1546 keeps default machine references valid in the no-producer probe.
   references:
   - id: ARC-0023
     reviewed_revision: 2
@@ -68520,7 +69028,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: b9de5ff0c4eaec37f0062a43e7ecd7855dd335da64fdc02dd17bc78f8073a824
+  reviewed_sha256: e1b5df976b8e8b1d1ce9f2e95eb289b31a107f0d01764887494d2249db96096a
 - path: capsuleer-schemas/matrix/.gitattributes
   role: support
   mode: inline
@@ -68641,6 +69149,7 @@ files:
   - capsuleer-schemas/examples/valid/change-set-revision-base.json
   - capsuleer-schemas/examples/valid/change-set-script.json
   - capsuleer-schemas/examples/valid/change-set-title.json
+  - capsuleer-schemas/examples/valid/custom-show-machine.json
   - capsuleer-schemas/examples/valid/data-value-types.json
   - capsuleer-schemas/examples/valid/error-handling.json
   - capsuleer-schemas/examples/valid/keymap-tables.json
@@ -68863,6 +69372,7 @@ files:
   - capsuleer-schemas/examples/valid/change-set-revision-base.json
   - capsuleer-schemas/examples/valid/change-set-script.json
   - capsuleer-schemas/examples/valid/change-set-title.json
+  - capsuleer-schemas/examples/valid/custom-show-machine.json
   - capsuleer-schemas/examples/valid/data-value-types.json
   - capsuleer-schemas/examples/valid/error-handling.json
   - capsuleer-schemas/examples/valid/keymap-tables.json
@@ -69067,7 +69577,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: da2c6ad200809de8c0f8341f0ec637b9257196a5f3dfb1aadd830dfbbb2e6027
+  reviewed_sha256: 171c321c56d8ea5cb063a465afb6524d6135ab8526b945dbb5f2860fa45461e0
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -69087,6 +69597,7 @@ files:
   - capsuleer-schemas/examples/valid/change-set-script.json
   - capsuleer-schemas/examples/valid/change-set-title.json
   - capsuleer-schemas/examples/valid/contrast-edges.json
+  - capsuleer-schemas/examples/valid/custom-show-machine.json
   - capsuleer-schemas/examples/valid/data-value-types.json
   - capsuleer-schemas/examples/valid/error-handling.json
   - capsuleer-schemas/examples/valid/keymap-tables.json
@@ -69306,7 +69817,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - keep the passing WCAG boundary fixture in the matrix generator's source
       inventory.
-  reviewed_sha256: f901622f77730f09ff0320ebd8f3515be4d11f93d9822843953fe4e10e97891f
+  reviewed_sha256: b6c17cab53113364521d2f62b378a5deaaa694d07a972e44077bb3cc4681804e
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -69324,6 +69835,7 @@ files:
   - capsuleer-schemas/examples/valid/change-set-revision-base.json
   - capsuleer-schemas/examples/valid/change-set-script.json
   - capsuleer-schemas/examples/valid/change-set-title.json
+  - capsuleer-schemas/examples/valid/custom-show-machine.json
   - capsuleer-schemas/examples/valid/data-value-types.json
   - capsuleer-schemas/examples/valid/error-handling.json
   - capsuleer-schemas/examples/valid/keymap-tables.json
@@ -69528,7 +70040,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 361bc013f099e2b48763ecfd867a82b71d843ba0cc78f0faa302fdc2b6882d5f
+  reviewed_sha256: 98c63aa18190ebba9b40534130667bd0d97888f484a00ac494015ea00574d1f1
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -76077,7 +76589,8 @@ files:
   reason: Mapped from its trace comment (ARC-0023 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012
     BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025
     BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
-    IMP-0028 REQ-0050 TST-0035).
+    IMP-0028 REQ-0050 TST-0035). Ticket 1546 keeps default machine references valid in the no-producer
+    probe.
   references:
   - id: ARC-0023
     reviewed_revision: 2
@@ -76175,7 +76688,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: a7e28d18b2c3203be75324945ba5d95b87ad37aca35a8a4428a75edf4f210581
+  reviewed_sha256: b858fa206fd52aa92b5aea15c46dafe2940a6ff4feedf236795a975e43dc7300
 - path: crates/capsule-compiler/tests/renderer_props.rs
   role: test
   mode: inline
@@ -77804,7 +78317,8 @@ files:
     1276 runs timer_start and timer_cancel steps by evaluating the named timer rule with a start or stop
     signal, through its own op and state. Round 2 reads the timer's other inputs through ordinary snapshot
     admission and caches the actual timer result, including input, byte-budget and op failures, for recovery
-    rereads.
+    rereads. Ticket 1515 shares wait event and deadline handling with debounce and session-scoped throttle
+    windows.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -77975,7 +78489,9 @@ files:
       as the step's, and stops the timer rereading a timer_start's started from an earlier run. Round
       2 retains other wired and bound timer inputs, preserving stop/reset priority, and caches the same
       success or failure returned to the command. Ticket 1268 shares the frame body lookup, the step budget
-      prologue (take), recording checks, run budgets and failure conclusion with machine runs.
+      prologue (take), recording checks, run budgets and failure conclusion with machine runs. Ticket
+      1515 round 2 scopes throttle windows by frame path and step ID, as timer state, isolating use sites
+      and lifted each items while preserving their windows across runs.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -78019,7 +78535,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: b47d9722fbe8939b7a416e766e0daafae5dffae116fa647f4fdab93350f6fcca
+  reviewed_sha256: ebfdb5d6ff7d77f5c6df1afd6acc72acebb25da1ab8fabe3afdeca6fac8f5b27
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -79641,7 +80157,7 @@ files:
     trigger boundaries. Ticket 1156 round 4 centralises admission for every runtime read and produced
     value, carries proven ownership through input collection and call results, retries refused reads,
     and documents host-owned recordings and control metadata. Ticket 1276 documents timer_start and timer_cancel
-    steps.
+    steps. Ticket 1515 keeps throttle windows in the Session for recorded-event steps.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -79822,7 +80338,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: f65776064ae1bc7fd200841fb785c665d7f7b45a6687abd8b5cf99b460de19e3
+  reviewed_sha256: 8664b11e108e30c552bbf035706847864c9acc8ec827de4d496b72d2c717ddd2
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -80789,6 +81305,154 @@ files:
     review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
       handing effects to the host.
   reviewed_sha256: ac5de06dc47b1bdbaff592f9a5f82fb207dfd201626b015a3b07b413397464e6
+- path: crates/capsule-runtime/tests/debounce_throttle.rs
+  role: test
+  mode: inline
+  reason: Ticket 1515 - acceptance tests for debounce and throttle steps passing recorded gesture.press
+    events on the run's recorded clock - a debounced burst, a restarted quiet period, timeouts, leading
+    and trailing throttle windows kept across runs of one Session, and replays - with a wait control on
+    the same fixture. Round 2 adds throttle isolation regressions for separate callers, separate use sites
+    and lifted each items, with per-instance persistence and replay controls.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1515 - debounce passes the latest event after its quiet period and throttle passes
+      one event per window across runs, both on the recorded clock, and expiry reports timeout.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1515 - the runtime runs a script's debounce and throttle steps on recorded events,
+      keeping throttle windows with the step across runs.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1515 specifies debounce and throttle steps that reuse the wait step's event matching
+      and deadline handling.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1515 checks a burst debounced to its last event, a quiet gap shorter than duration_ms
+      restarting it, timeouts with no event and when the quiet period outlasts the timeout, leading and
+      trailing throttle across runs, and replays repeating each result. Round 2 checks separate callers,
+      separate use sites and lifted each items keep independent windows, with persistence and replay.
+  reviewed_sha256: 23e1aa68c663067a0b2856b6522e9d1ee54324d8ce7a9370b5c41758e6c35572
 - path: crates/capsule-runtime/tests/evaluate.rs
   role: test
   mode: inline
@@ -92546,7 +93210,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 972002f8609922f07526c7038202b95ec87e1c843c3f7aea91e7421f091a0240
+  reviewed_sha256: fe55dc5711cf6d5f5ee0d5960ff4d2811eb09469ff838a575d99aa084fee1c59
 - path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
   role: support
   mode: manifest
@@ -92686,7 +93350,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 2c416a8fa7cd302f95fea806b199eb91fc070fd1a73227baab651cb548b12ea5
+  reviewed_sha256: 59987a40468a5077275adaa476cc65944de56b89400e11f971272edb349696d7
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -92878,13 +93542,13 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: d5314faddc39087b6157eab0b76325490b1e054e1d5cf15500d88def67cf15e3
+  reviewed_sha256: c9837016b89aa19bfca0290170b289562b50051c58b3c80694baf2a714cc55da
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
   reason: JSON has no comments. The third valid example image, emitted by the compiler from the catalogue
-    and core with the valid example state-machines - four machines with ordered actions, guarded transitions
-    and wires.
+    and core with the valid example state-machines - four example machines and two core defaults with
+    ordered actions, guarded transitions and wires.
   references:
   - id: ARC-0009
     reviewed_revision: 3
@@ -93070,7 +93734,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 04f89afad36dc554406e4af32f06461230d558bbe055d02f900d10c539bdeff5
+  reviewed_sha256: de7c79b5b70241af681e3e9f393c18322312ed19ee1554b31597034f610806fd
 - path: capsuleer-schemas/examples/app-image/valid/package-units.json
   role: support
   mode: manifest
@@ -93138,7 +93802,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 5
     review_note: Ticket 906 - the compiler emits the referenced package units with their package sources.
-  reviewed_sha256: e26beb42ecfda29ef2e0284efdfc0a70587376f85704715e7a82ce67f58f5611
+  reviewed_sha256: c631234082eb82d49e7bfb3d8a874d83e7ead57be1eee520aa872181240c23fd
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest
