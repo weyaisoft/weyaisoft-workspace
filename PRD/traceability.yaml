@@ -78149,7 +78149,7 @@ files:
     review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
       by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
       and rollback. Ticket 1513 exposes a read-only iterator for the JSON host boundary; dispatch is unchanged.'
-  reviewed_sha256: d61e584f130782e6c8df3848ea08f7c76120e4cbd34f8382bdf56d352c72158e
+  reviewed_sha256: e6a0384f9945085d331d1bb67619d1361cfa9b721c49246d8ca13f311472b65e
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -78539,7 +78539,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: ebfdb5d6ff7d77f5c6df1afd6acc72acebb25da1ab8fabe3afdeca6fac8f5b27
+  reviewed_sha256: 975680a8db18a028eb96ab5fe40788fc32a83b8b73bf8919ee687caa000a06c4
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -78684,7 +78684,8 @@ files:
   role: test
   mode: inline
   reason: 'Ticket 1268 acceptance tests for state machines run by a Session: the four CAS machines, transition
-    priority, guarded cycles, rollback and budgets.'
+    priority, guarded cycles, rollback and budgets. Ticket 1571 accepts a machine event on a package event
+    that only a debounce or throttle step names, and keeps an event no step names refused with R_EVENT.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -78859,7 +78860,7 @@ files:
       1 applies the lead''s correction (one transition per event): bar and layout toggle one step with
       the guard true, and the exact-limit case becomes an at-most-one-transition case; adds rule-action
       and shared-write regressions.'
-  reviewed_sha256: 14a1514dc20a393fdc741eb4d260475d3f44e3a64126ced563d66e1f11e15869
+  reviewed_sha256: 9522074142658cf54f6c3e0dc32fa6a16fb3495d0311c3d1c0d5e57608cda61e
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline

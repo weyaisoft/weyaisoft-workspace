@@ -438,3 +438,101 @@ fn shared_writes_commit_only_when_the_run_succeeds() {
     assert_eq!(ok.failure, None);
     assert_eq!(session.shared(value).map(Runtime::to_json), known(json!("floating")));
 }
+
+
+// Ticket 1571: one place decides which steps name a package event. A machine_event on a package event that only a
+// debounce or throttle step names is accepted, as a recording of it already is; an event nothing names is still
+// refused with R_EVENT. Expected red on main: known_event (machine.rs) counts only transitions, waits and event
+// triggers, so the debounce-only and throttle-only events are refused with R_EVENT.
+const PING: &str = "qaevents.ping";
+const QUIET: &str = "qaevents.quiet";
+const LISTEN: &str = "qa.listen";
+
+/// state-machines.json, plus a package declaring two payload-free events, ping and quiet, and one script whose only
+/// event-naming step is `step` (or, when `step` is None, a script that names no event). Nothing else names either
+/// event, so ping is named exactly by `step` and quiet by nothing.
+fn listening(step: Option<Json>) -> Image {
+    machines(|docs| {
+        let events = |id: &str| json!({"id":id,"purpose":"A declared event for the event-naming regression.",
+            "raised_by":["logic"],"payload":[]});
+        docs.push(("qaevents.json".into(), json!({"schema":"capsuleer/package@1","name":"qaevents","version":"1.0.0",
+            "publisher":"capsuleer","requires":{"schema_versions":{},"renderers":[]},"events":[events(PING), events(QUIET)],
+            "capsules":[]})));
+        let home = || Some(json!({"capsule":LISTEN,"host":"steps"}));
+        let (go, work, end) = ("qa.listen.go", "qa.listen.work", "qa.listen.end");
+        let trigger = step.as_ref().filter(|s| s["name"] == "trigger").cloned();
+        let first = if trigger.is_some() { work } else { go };
+        let mut script = compiler_support::probe_capsule(docs, "script", LISTEN, Some(json!({"name":"script","max_effects":0})), None);
+        let mut caps = vec![];
+        if trigger.is_none() {
+            caps.push(compiler_support::probe_capsule(docs, "step", go, Some(json!({"name":"trigger","on":"call"})), home()));
+        }
+        let middle = step.filter(|s| s["name"] != "trigger");
+        script["flow"] = match &middle {
+            Some(_) => json!([{"from":go,"exit":"next","to":work}, {"from":work,"exit":"next","to":end}]),
+            None => json!([{"from":first,"exit":"next","to":end}]),
+        };
+        if let Some(op) = trigger.or(middle) {
+            caps.push(compiler_support::probe_capsule(docs, "step", work, Some(op), home()));
+        }
+        caps.push(compiler_support::probe_capsule(docs, "step", end, Some(json!({"name":"return"})), home()));
+        caps.push(script);
+        docs.extend(caps.into_iter().map(|c| (c["id"].as_str().unwrap().into(), c)));
+    })
+}
+fn debounce_on(event: &str) -> Json { json!({"name":"debounce","event":event,"duration_ms":50,"timeout_ms":1000}) }
+fn throttle_on(event: &str) -> Json { json!({"name":"throttle","event":event,"duration_ms":50,"edge":"leading","timeout_ms":1000}) }
+
+/// The bar has no transition on a package event, so an accepted event ends with the state unchanged.
+fn accepted(image: &Image, event: &str, inputs: &Inputs, what: &str) {
+    let mut session = Session::new(image, "en-GB");
+    session.start_machine("casmachines.bar", &at()).unwrap();
+    let run = session.machine_event("casmachines.bar", event, inputs)
+        .unwrap_or_else(|r| panic!("{what}: {event} is named by a loaded step, so it is accepted; got {} {}", r.code, r.message));
+    assert_eq!(run.failure, None, "{what}");
+    assert_eq!(run.state, "hidden", "{what}: no transition on {event}");
+    assert!(run.transitions.is_empty() && run.actions.is_empty(), "{what}");
+}
+fn refused(image: &Image, event: &str, what: &str) {
+    let mut session = Session::new(image, "en-GB");
+    session.start_machine("casmachines.bar", &at()).unwrap();
+    let refusal = session.machine_event("casmachines.bar", event, &at()).err()
+        .unwrap_or_else(|| panic!("{what}: {event} is named by no loaded step, so it is refused"));
+    assert_eq!(refusal.code, "R_EVENT", "{what}: {}", refusal.message);
+    assert!(refusal.message.contains(event), "{what}: {}", refusal.message);
+    // A refused call leaves the machine where it was, ready for the next event.
+    assert_eq!(session.machine_event("casmachines.bar", PRESS, &at()).unwrap().state, "visible", "{what}");
+}
+
+#[test]
+fn a_package_event_named_only_by_a_debounce_step_is_accepted() {
+    let image = listening(Some(debounce_on(PING)));
+    accepted(&image, PING, &at(), "debounce");
+    // A recording of the same event was already accepted; now the event and its recording agree.
+    accepted(&image, PING, &at().recorded_event(PING, AT, json!({})), "debounce, with a recording of it");
+    refused(&image, QUIET, "debounce on another event");
+}
+
+#[test]
+fn a_package_event_named_only_by_a_throttle_step_is_accepted() {
+    let image = listening(Some(throttle_on(PING)));
+    accepted(&image, PING, &at(), "throttle");
+    accepted(&image, PING, &at().recorded_event(PING, AT, json!({})), "throttle, with a recording of it");
+    refused(&image, QUIET, "throttle on another event");
+}
+
+/// Controls that pass on main: the steps known_event already counts stay accepted, and a declared event that no
+/// step names, or an undeclared one, stays refused with R_EVENT.
+#[test]
+fn waits_and_event_triggers_still_name_events_and_unnamed_events_are_refused() {
+    let wait = listening(Some(json!({"name":"wait","event":PING,"timeout_ms":1000})));
+    accepted(&wait, PING, &at(), "wait");
+    refused(&wait, QUIET, "wait on another event");
+    let trigger = listening(Some(json!({"name":"trigger","on":"event","ref":PING})));
+    accepted(&trigger, PING, &at(), "event trigger");
+    refused(&trigger, QUIET, "event trigger on another event");
+    let silent = listening(None);
+    refused(&silent, PING, "declared but named by no step");
+    refused(&silent, QUIET, "declared but named by no step");
+    refused(&silent, "qaevents.undeclared", "undeclared");
+}
