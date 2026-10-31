@@ -49,7 +49,8 @@ TOKEN = "not-a-real-token"  # pragma: allowlist secret
 IDENTITY = "c200" + "0" * 60
 NAMES = ("capsuleer-dev", "capsuleer-dev-2", "someone-else")
 APP = "http://127.0.0.1:5173/"
-IMAGE = json.dumps({"some": {"singleton": 0, "revision": 0, "image": '{"schema":"capsuleer/app-image@1"}'}})
+# The live Fork call uses positional SATS-JSON: some(AppImage { singleton, revision, image }).
+IMAGE = '[0, [0, 0, "{\\"built_against\\":{}}"]]'
 
 
 def inside(path, folder):
@@ -108,6 +109,7 @@ class FakeHost:
         self.creation_times = {}
         self.processes = []
         self.image_after, self.image_calls = 1, 0  # app_image answers with the image from this call on; None: never
+        self.image_reply = IMAGE
         self.refuse_load_at = None
 
     def request(self, server, route, args=None):
@@ -136,8 +138,8 @@ class FakeHost:
             self.image_calls += 1
             if database["loaded"] and self.image_after is not None and self.image_calls >= self.image_after:
                 self.events.append("image")
-                return 200, IMAGE, {}
-            return 200, json.dumps({"none": []}), {}
+                return 200, self.image_reply, {}
+            return 200, "[1, []]", {}
         database["calls"].append(call)
         return 200, "[]", {}
 
@@ -451,6 +453,18 @@ class DevStoreTests(unittest.TestCase):
         self.assertNotEqual(code, 0)
         self.assertNotIn(APP, out + err)
         self.assertGreater(self.host.image_calls, 0)
+
+    def test_malformed_image_on_a_loaded_database_does_not_print_an_address_or_reset_it(self):
+        self.assertEqual(self.main()[0], 0)
+        self.fresh()
+        self.host.image_reply = json.dumps({"some": {"image": "private-body-placeholder"}})
+        code, out, err = self.main(clock=True)
+        self.assertEqual(code, 1)
+        self.assertIn("app_image", err)
+        self.assertNotIn(APP, out + err)
+        self.assertNotIn("private-body-placeholder", out + err)
+        self.assertEqual((self.host.published, self.host.loads("capsuleer-dev")), ([], []))
+        self.assertTrue(self.state()["databases"]["capsuleer-dev"]["loaded"])
 
     def test_stops_at_a_refused_load_batch_and_reports_it(self):
         self.host.refuse_load_at = 0
@@ -901,6 +915,52 @@ class ProcessCreationTimeTests(unittest.TestCase):
         self.assertIs(type(first), int)
         self.assertGreater(first, 0)
         self.assertEqual(dev_store.process_creation_time(os.getpid()), first)
+
+
+class AppImageReplyTests(unittest.TestCase):
+    def test_accepts_the_recorded_positional_app_image_envelope(self):
+        # The lead's recorded envelope was [0, [0, 0, "{\"built_against\":…"]].
+        # IMAGE keeps that envelope, with a complete minimal image string in place of the omitted contents.
+        with mock.patch.object(dev_store, "request", return_value=(200, IMAGE, {})) as request, \
+                mock.patch.object(time, "monotonic", side_effect=[0, dev_store.IMAGE_SECONDS + 1]), \
+                mock.patch.object(time, "sleep"):
+            dev_store.wait_for_image(SERVER, "capsuleer-dev")
+        request.assert_called_once_with(SERVER, "/v1/database/capsuleer-dev/call/app_image", [])
+
+    def test_positional_none_waits_until_a_positional_image_arrives(self):
+        with mock.patch.object(dev_store, "request", side_effect=[(200, "[1, []]", {}), (200, IMAGE, {})]) as request, \
+                mock.patch.object(time, "monotonic", return_value=0), \
+                mock.patch.object(time, "sleep") as sleep:
+            dev_store.wait_for_image(SERVER, "capsuleer-dev")
+        self.assertEqual(request.call_count, 2)
+        sleep.assert_called_once_with(1)
+
+    def test_accepts_the_u64_revision_boundary_and_unicode_image_text(self):
+        body = json.dumps([0, [0, 2 ** 64 - 1, '{"title":"CAS — café"}']], ensure_ascii=False)
+        with mock.patch.object(dev_store, "request", return_value=(200, body, {})), \
+                mock.patch.object(time, "sleep", side_effect=AssertionError("image was not recognised")):
+            dev_store.wait_for_image(SERVER, "capsuleer-dev")
+
+    def test_malformed_replies_are_refused_without_retrying_or_echoing_the_body(self):
+        invalid = [
+            None, {}, {"some": {"singleton": 0, "revision": 0, "image": "private-body-placeholder"}}, {"none": []},
+            [], [0], [0, [0, 0, "image"], "extra"], [2, []], [False, [0, 0, "image"]], [0.0, [0, 0, "image"]],
+            [True, []], [1.0, []], [1, None], [1, [0]],
+            [0, {"singleton": 0, "revision": 0, "image": "image"}], [0, None], [0, []], [0, [0, "image"]],
+            [0, [0, 0, "image", "extra"]], [0, [False, 0, "image"]], [0, [0.0, 0, "image"]], [0, [1, 0, "image"]],
+            [0, [0, -1, "image"]], [0, [0, 1.5, "image"]], [0, [0, True, "image"]], [0, [0, 2 ** 64, "image"]],
+            [0, [0, "0", "image"]], [0, [0, 0, None]], [0, [0, 0, {}]], [0, [0, 0, ["image"]]],
+        ]
+        for body in [json.dumps(value) for value in invalid] + ["not JSON: private-body-placeholder"]:
+            with self.subTest(body=body), \
+                    mock.patch.object(dev_store, "request", return_value=(200, body, {})) as request, \
+                    mock.patch.object(time, "monotonic", return_value=0), \
+                    mock.patch.object(time, "sleep", side_effect=AssertionError("malformed reply was retried")):
+                with self.assertRaises(dev_store.Refused) as refused:
+                    dev_store.wait_for_image(SERVER, "capsuleer-dev")
+                self.assertIn("app_image", str(refused.exception))
+                self.assertNotIn("private-body-placeholder", str(refused.exception))
+                request.assert_called_once()
 
 
 if __name__ == "__main__":

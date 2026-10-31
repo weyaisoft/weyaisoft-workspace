@@ -96303,6 +96303,7 @@ files:
     Stop verifies PID and OS creation time, retaining the queried Windows handle through termination;
     failed starts clean up their child and another port cannot replace its ownership record.
     Cargo runs from fork/capsule-store to select the Fork's vendored sources and build environment.
+    The image check accepts positional SATS-JSON Some(AppImage) and waits on None; malformed replies are refused.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -96367,7 +96368,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1678 - builds the store module for wasm32, publishes it with a disposable CLI
       config and loads it with run-fork.py's chunked request planning.
-  reviewed_sha256: 53d1a672e09546e286aafb737fd15a0be2acf8934be05001e3ed29cb9baab007
+  reviewed_sha256: 2332ebc906e897d124245d44a20ff9ac842087283f0152c9b0758b3d7e527de8
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -97362,6 +97363,8 @@ files:
     hidden processes and database ownership. Process regressions cover PID reuse, matching identities,
     unavailable identities, Windows handle ownership, Linux starttime parsing and failed-start cleanup.
     First publish and reset build from fork/capsule-store even when launched from another directory.
+    The fake host uses positional SATS-JSON, with regressions for the recorded image envelope, delayed None,
+    malformed replies and saved-state preservation after a failed image check.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -97426,7 +97429,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: e09852f01ea7db45aecc944a63ad4e96e425b81ac160f30b2240c7fc0e77b085
+  reviewed_sha256: 381c8a899acafcfb4ced9e930871fe74cd0ae09c5848035f0e1e3aa9b9aee554
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline

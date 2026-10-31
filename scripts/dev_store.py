@@ -308,9 +308,18 @@ def wait_for_image(server, db):
     while True:
         status, body, _ = request(server, route, [])
         if status == 200:
-            reply = json.loads(body)
-            if isinstance(reply, dict) and isinstance(reply.get("some"), dict) and isinstance(reply["some"].get("image"), str):
+            try:
+                reply = json.loads(body)
+            except (ValueError, TypeError):
+                raise Refused(f"{db}'s app_image returned invalid JSON") from None
+            # Fork HTTP calls return positional SATS-JSON: [0, [singleton, revision, image]] or [1, []].
+            option = isinstance(reply, list) and len(reply) == 2 and type(reply[0]) is int
+            row = reply[1] if option and reply[0] == 0 else None
+            if (isinstance(row, list) and len(row) == 3 and type(row[0]) is int and row[0] == 0
+                    and type(row[1]) is int and 0 <= row[1] < 2 ** 64 and isinstance(row[2], str)):
                 return
+            if not (option and reply[0] == 1 and reply[1] == []):
+                raise Refused(f"{db}'s app_image returned malformed positional SATS-JSON")
         elif status != 404:
             raise Refused(f"{db}'s app_image failed: HTTP {status}: {body}")
         if time.monotonic() > deadline:
