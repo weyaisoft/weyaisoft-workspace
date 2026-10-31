@@ -2,7 +2,7 @@
 // trace: REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012 TST-0008
 // Ticket 1596: the app's store client (app/src/store.ts). storeAddress reads ?store, ?db and ?profile, refusing a store
 // that isn't loopback; loadStore reads the image and the stored values through the store's read procedures. Ticket
-// 1666 adds the world revision, loadPersonState and saveState.
+// 1666 adds the world revision, loadPersonState and saveState. Ticket 1786 uses positional HTTP reply fixtures.
 import { beforeEach, expect, test, vi } from 'vitest'
 import { loadPersonState, loadStore, saveState, storeAddress } from './store'
 import { readImage } from './image'
@@ -83,19 +83,21 @@ test('an unreachable store is refused with a reason', async () => {
 })
 
 const incompatible = { ...cas, built_against: { ...cas.built_against, schema_index: '0'.repeat(64) } }
+// SettingValue's first eight positions; malformed bodies below still reach the document checks.
+const valueRow = ['v', 0, 'cas.app', 'layout.thickness', 'shared', [1, []], [1, []], 1]
 test.each<[string, Parameters<typeof fakeStore>[0]]>([
   ['an HTTP error from app_image', { image: cas, reply: { app_image: { status: 500, body: 'internal error' } } }],
   ['an HTTP error from setting_values', { image: cas, reply: { setting_values: { status: 530, body: 'no such procedure' } } }],
   ['app_image text that is not JSON', { image: cas, reply: { app_image: { body: '<html>' } } }],
-  ['an app_image reply that is not an Option', { image: cas, reply: { app_image: { body: JSON.stringify({ image: JSON.stringify(cas) }) } } }],
-  ['an AppImage row without its image', { image: cas, reply: { app_image: { body: JSON.stringify({ some: { singleton: 0, revision: 3 } }) } } }],
-  ['an image that is not JSON text', { image: cas, reply: { app_image: { body: JSON.stringify({ some: { singleton: 0, revision: 3, image: '{"schema":' } }) } } }],
+  ['an app_image reply that is not an Option', { image: cas, reply: { app_image: { body: JSON.stringify([0, 3, JSON.stringify(cas)]) } } }],
+  ['an AppImage row without its image', { image: cas, reply: { app_image: { body: JSON.stringify([0, [0, 3]]) } } }],
+  ['an image that is not JSON text', { image: cas, reply: { app_image: { body: JSON.stringify([0, [0, 3, '{"schema":']]) } } }],
   ['an image the reader refuses', { image: incompatible }],
   ['setting_values text that is not JSON', { image: cas, reply: { setting_values: { body: 'nope' } } }],
-  ['setting_values that is not a list', { image: cas, reply: { setting_values: { body: JSON.stringify({ some: [] }) } } }],
-  ['a SettingValue row without its body', { image: cas, reply: { setting_values: { body: JSON.stringify([{ id: 'v', capsule: 'cas.app' }]) } } }],
-  ['a SettingValue body that is not JSON', { image: cas, reply: { setting_values: { body: JSON.stringify([{ id: 'v', capsule: 'cas.app', body: '{' }]) } } }],
-  ['a SettingValue body that is not a setting value', { image: cas, reply: { setting_values: { body: JSON.stringify([{ id: 'v', capsule: 'cas.app', body: '[1,2]' }]) } } }],
+  ['setting_values that is not a list', { image: cas, reply: { setting_values: { body: 'null' } } }],
+  ['a SettingValue row without its body', { image: cas, reply: { setting_values: { body: JSON.stringify([valueRow]) } } }],
+  ['a SettingValue body that is not JSON', { image: cas, reply: { setting_values: { body: JSON.stringify([[...valueRow, '{']]) } } }],
+  ['a SettingValue body that is not a setting value', { image: cas, reply: { setting_values: { body: JSON.stringify([[...valueRow, '[1,2]']]) } } }],
 ])('a malformed reply is refused: %s', async (_, store) => {
   await expect(loadStore(address(), fakeStore(store).fetch)).rejects.toThrow(/\S/)
 })
@@ -105,7 +107,7 @@ const ann = () => ({ ...address(), profile: 'ann' })
 test('loadStore gives the world revision of the app_image row; a row without a whole revision is refused', async () => {
   expect((await loadStore(address(), fakeStore({ image: cas, values: [], revision: 9 }).fetch)).revision).toBe(9)
   for (const revision of [undefined, -1, 1.5, '3', null]) {
-    const body = JSON.stringify({ some: { singleton: 0, ...(revision === undefined ? {} : { revision }), image: JSON.stringify(cas) } })
+    const body = JSON.stringify([0, [0, revision, JSON.stringify(cas)]])
     await expect(loadStore(address(), fakeStore({ image: cas, values: [], reply: { app_image: { body } } }).fetch), String(revision))
       .rejects.toThrow(/world revision/)
   }
@@ -119,16 +121,15 @@ test('loadPersonState reads person_state with the profile only and decodes each 
   expect(store.stateReads()).toEqual([['ann', undefined]])
 })
 
-const stateRow = { id: 'x', profile: 'ann', capsule: 'cas.navigation', field: 'folded', revision: 1, value: 'true' }
 test.each<[string, unknown]>([
-  ['a reply that is not a list', { some: [] }],
-  ['a row for another profile', [{ ...stateRow, profile: 'ben' }]],
-  ['a row without its profile', [{ ...stateRow, profile: undefined }]],
-  ['a row without a revision', [{ ...stateRow, revision: undefined }]],
-  ['a row at revision 0', [{ ...stateRow, revision: 0 }]],
-  ['a row whose value is not JSON text', [{ ...stateRow, value: true }]],
-  ['a row whose value text is not JSON', [{ ...stateRow, value: 'tru' }]],
-  ['a row without its field', [{ ...stateRow, field: undefined }]],
+  ['a reply that is not a list', null],
+  ['a row for another profile', [['x', 'ben', 'cas.navigation', 'folded', 1, 'true']]],
+  ['a row without its profile', [['x', null, 'cas.navigation', 'folded', 1, 'true']]],
+  ['a row without a revision', [['x', 'ann', 'cas.navigation', 'folded', null, 'true']]],
+  ['a row at revision 0', [['x', 'ann', 'cas.navigation', 'folded', 0, 'true']]],
+  ['a row whose value is not JSON text', [['x', 'ann', 'cas.navigation', 'folded', 1, true]]],
+  ['a row whose value text is not JSON', [['x', 'ann', 'cas.navigation', 'folded', 1, 'tru']]],
+  ['a row without its field', [['x', 'ann', 'cas.navigation', null, 1, 'true']]],
 ])('a malformed person_state reply is refused: %s', async (_, reply) => {
   const store = fakeStore({ image: cas, reply: { person_state: { body: JSON.stringify(reply) } } })
   await expect(loadPersonState(ann(), store.fetch)).rejects.toThrow(/\S/)

@@ -21608,7 +21608,8 @@ files:
   mode: inline
   reason: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
     the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-    reply refused.
+    reply refused. Ticket 1786 converts malformed-reply fixtures to positional SATS-JSON so each refusal
+    still exercises its intended revision, JSON or profile check.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -21800,7 +21801,7 @@ files:
     review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
       profile, the image and stored values read over the Fork call route, and every missing, unreachable
       or malformed reply refused.
-  reviewed_sha256: 5912f81f4cfb380fbfad18ca952d068bc0a669ac9f89c086e43816971d9808eb
+  reviewed_sha256: 726df4672eea40553c98f96544e3e38d27b80bbf2daf104932d1152f0383660c
 - path: app/src/store.ts
   role: implementation
   mode: inline
