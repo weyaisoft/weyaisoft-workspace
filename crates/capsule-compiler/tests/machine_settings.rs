@@ -171,3 +171,24 @@ fn the_readme_documents_both_settings_and_lists_their_refused_examples() {
     assert!(readme.contains("one instance"), "README.md says the engine runs one instance of the named machine per capsule");
     for (file, _, _) in REFUSED { assert!(readme.contains(file), "README.md's example table lists {file}"); }
 }
+
+#[test]
+fn stored_machine_values_are_checked_and_inherited_machine_ops_work() {
+    let mut docs = corpus();
+    for machine in ["casmachines.bar", "casmachines.popout"] {
+        capsule_mut(&mut docs, machine).as_object_mut().unwrap().remove("logic");
+    }
+    let report = check(&docs, &[probe("show-machine-missing.json", "smx.inherited", SHOW, "casmachines.bar")]);
+    assert!(report.accepted(), "inherited machine op: {:?}", reasons(&report));
+    for (setting, value, scope, expected) in [
+        (SHOW, "machines.nowhere", "shared", "which does not exist"),
+        (SHOW, "menus.default", "personal", "not a state_machine"),
+        (POP, "casmachines.bar", "shared", "not exactly docked, floating"),
+    ] {
+        let mut record = json!({"schema":"capsuleer/setting-value@1", "capsule":"customshow.bar", "setting":setting,
+            "scope":scope, "value":value, "revision":1, "changed_ms":1793059200000_i64, "changed_by":"builder"});
+        if scope == "personal" { record["person"] = json!("builder"); }
+        let report = check(&docs, &[("stored-machine.json".into(), record)]);
+        assert!(report.refusals.iter().any(|d| d.message.contains(expected) && d.message.contains(setting)), "{:?}", reasons(&report));
+    }
+}

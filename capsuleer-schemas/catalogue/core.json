@@ -5194,6 +5194,720 @@
  "capsules": [
   {
    "schema": "capsuleer/capsule@1",
+   "id": "machines.bar_show",
+   "type": {
+    "id": "state_machine",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.bar_show.title",
+    "intent": "Declares bar states for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "logic": {
+    "op": {
+     "name": "state_machine"
+    }
+   },
+   "machine": {
+    "states": [
+     {
+      "name": "hidden",
+      "entry": [
+       "machines.bar_show.reset"
+      ],
+      "exit": []
+     },
+     {
+      "name": "visible",
+      "entry": [
+       "machines.bar_show.apply"
+      ],
+      "exit": [
+       "machines.bar_show.reset"
+      ]
+     }
+    ],
+    "initial": "hidden",
+    "transitions": [
+     {
+      "from": "hidden",
+      "to": "visible",
+      "event": "gesture.press",
+      "priority": 10
+     },
+     {
+      "from": "visible",
+      "to": "hidden",
+      "event": "gesture.press",
+      "priority": 20,
+      "guard": {
+       "capsule": "machines.bar_show.allowed",
+       "port": "out"
+      }
+     }
+    ],
+    "max_steps_per_event": 2
+   },
+   "wires": [
+    {
+     "from": {
+      "capsule": "machines.bar_show.zero",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "machines.bar_show.reset",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "machines.bar_show.next",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "machines.bar_show.apply",
+      "port": "value"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.bar_show.value",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.bar_show.value.title",
+    "intent": "Declares bar value for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "machines.bar_show",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "hidden",
+       "visible"
+      ]
+     },
+     "value": "hidden",
+     "lifetime": "session",
+     "audience": "local"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.bar_show.allowed",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.bar_show.allowed.title",
+    "intent": "Declares bar allowed for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "machines.bar_show",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "input",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   },
+   "bindings": [
+    {
+     "port": "out",
+     "source": {
+      "kind": "context",
+      "ref": "event.target_matches"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.bar_show.zero",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.bar_show.zero.title",
+    "intent": "Declares bar zero for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "machines.bar_show",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "hidden",
+       "visible"
+      ]
+     },
+     "value": "hidden"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.bar_show.next",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.bar_show.next.title",
+    "intent": "Declares bar next for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "machines.bar_show",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "hidden",
+       "visible"
+      ]
+     },
+     "value": "visible"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.bar_show.reset",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.bar_show.reset.title",
+    "intent": "Declares bar reset for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "machines.bar_show",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "machines.bar_show.value"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.bar_show.apply",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.bar_show.apply.title",
+    "intent": "Declares bar apply for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "machines.bar_show",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "machines.bar_show.value"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.pop_out",
+   "type": {
+    "id": "state_machine",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.pop_out.title",
+    "intent": "Declares popout states for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "machine": {
+    "states": [
+     {
+      "name": "docked",
+      "entry": [
+       "machines.pop_out.reset"
+      ],
+      "exit": []
+     },
+     {
+      "name": "floating",
+      "entry": [
+       "machines.pop_out.apply",
+       "machines.pop_out.open"
+      ],
+      "exit": [
+       "machines.pop_out.reset"
+      ]
+     }
+    ],
+    "initial": "docked",
+    "transitions": [
+     {
+      "from": "docked",
+      "to": "floating",
+      "event": "gesture.long_press",
+      "priority": 10
+     },
+     {
+      "from": "floating",
+      "to": "docked",
+      "event": "gesture.press",
+      "priority": 20,
+      "guard": {
+       "capsule": "machines.pop_out.allowed",
+       "port": "out"
+      }
+     }
+    ],
+    "max_steps_per_event": 2
+   },
+   "wires": [
+    {
+     "from": {
+      "capsule": "machines.pop_out.zero",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "machines.pop_out.reset",
+      "port": "value"
+     }
+    },
+    {
+     "from": {
+      "capsule": "machines.pop_out.next",
+      "port": "out"
+     },
+     "to": {
+      "capsule": "machines.pop_out.apply",
+      "port": "value"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.pop_out.value",
+   "type": {
+    "id": "variable",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.pop_out.value.title",
+    "intent": "Declares popout value for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "machines.pop_out",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "variable",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "docked",
+       "floating"
+      ]
+     },
+     "value": "docked",
+     "lifetime": "session",
+     "audience": "local"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.pop_out.allowed",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.pop_out.allowed.title",
+    "intent": "Declares popout allowed for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "machines.pop_out",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "input",
+     "value_type": {
+      "kind": "bool"
+     }
+    }
+   },
+   "bindings": [
+    {
+     "port": "out",
+     "source": {
+      "kind": "context",
+      "ref": "event.target_matches"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.pop_out.zero",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.pop_out.zero.title",
+    "intent": "Declares popout zero for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "machines.pop_out",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "docked",
+       "floating"
+      ]
+     },
+     "value": "docked"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.pop_out.next",
+   "type": {
+    "id": "rule",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.pop_out.next.title",
+    "intent": "Declares popout next for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "machines.pop_out",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "const",
+     "value_type": {
+      "kind": "choice",
+      "values": [
+       "docked",
+       "floating"
+      ]
+     },
+     "value": "floating"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.pop_out.reset",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.pop_out.reset.title",
+    "intent": "Declares popout reset for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "machines.pop_out",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "machines.pop_out.value"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.pop_out.apply",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.pop_out.apply.title",
+    "intent": "Declares popout apply for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "machines.pop_out",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "set",
+     "variable": "machines.pop_out.value"
+    }
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "machines.pop_out.open",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   },
+   "text": {
+    "title_key": "capsule.machines.pop_out.open.title",
+    "intent": "Declares popout open for CAS interaction.",
+    "description": "Defines the default state-machine behaviour and its owned actions."
+   },
+   "home": {
+    "capsule": "machines.pop_out",
+    "host": "nodes"
+   },
+   "logic": {
+    "op": {
+     "name": "effect",
+     "action": "open_capsule",
+     "moves_money": false,
+     "needs_approval": false
+    }
+   },
+   "bindings": [
+    {
+     "port": "capsule",
+     "source": {
+      "kind": "context",
+      "ref": "event.capsule"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
    "id": "menus.default",
    "type": {
     "id": "menu",

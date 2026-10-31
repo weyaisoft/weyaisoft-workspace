@@ -424,6 +424,23 @@ function checkStyle(world, v, path, errs) {
     for (const r of refs) if (r && typeof r === 'object' && 'token' in r) checkToken(world, r, DESIGN_TOKEN_KIND[prop], `${path}.${state}.${prop}`, errs)
   }
 }
+function machineSetting(world, setting, value) {
+  const states = setting === 'behaviour.show_machine' ? ['hidden', 'visible']
+    : setting === 'behaviour.pop_out_machine' ? ['docked', 'floating'] : null
+  if (!states || typeof value !== 'string' || !DOTTED.test(value)) return null
+  const machine = world.capsules.get(value)
+  if (!machine) return `${setting} names ${value}, which does not exist`
+  if (effectiveOp(world, machine)?.name !== 'state_machine') return `${setting} names ${value}, a ${machine.type.id}, not a state_machine`
+  const names = (machine.machine?.states ?? []).map(s => s.name).sort()
+  if (names.length !== states.length || names.some((name, i) => name !== states[i]))
+    return `${setting} names ${value}, whose states ${names.join(', ')} are not exactly ${states.join(', ')}`
+  return null
+}
+function checkSettingValue(world, setting, type, value, path, errs) {
+  const error = machineSetting(world, setting, value)
+  if (!(error && typeof value === 'string' && !world.capsules.has(value))) checkValue(world, type, value, path, errs)
+  if (error) errs.push(`${path}: ${error}`)
+}
 function checkValue(world, vt, v, path, errs) {
   const t = typeOf(v)
   const bad = msg => errs.push(`${path}: ${msg}`)
@@ -889,7 +906,7 @@ function meaning(world, resolvedPorts) {
     const L = `setting ${id}`
     checkUnits(d.value_type, L)
     if (id.split('.')[0] !== d.group) E(L, `id starts with "${id.split('.')[0]}" but group is "${d.group}"`)
-    checkValue(world, d.value_type, d.default, `${L} default`, errs)
+    checkSettingValue(world, id, d.value_type, d.default, `${L} default`, errs)
     for (const dep of d.depends_on ?? []) {
       const other = world.settings.get(dep.setting)
       if (!other) E(L, `depends on unknown setting ${dep.setting}`)
@@ -911,7 +928,7 @@ function meaning(world, resolvedPorts) {
     for (const [k, v] of Object.entries(t.defaults ?? {})) {
       const d = world.settings.get(k)
       if (!d) { E(L, `default for unknown setting ${k}`); continue }
-      checkValue(world, d.value_type, v, `${L} default ${k}`, errs)
+      checkSettingValue(world, k, d.value_type, v, `${L} default ${k}`, errs)
     }
     for (const p of t.ports ?? []) checkUnits(p.value_type, `${L} port ${p.name}`)
     const partNames = (t.parts ?? []).map(p => p.name)
@@ -1426,8 +1443,12 @@ function meaning(world, resolvedPorts) {
       if (!d) { E(L, `value for unknown setting ${k}`); continue }
       const pol = policyOf(t, k)
       if (pol === 'locked' || pol === 'off') E(L, `setting ${k} is ${pol} for type ${t.id}`)
-      checkValue(world, d.value_type, v, `${L} ${k}`, errs)
+      checkSettingValue(world, k, d.value_type, v, `${L} ${k}`, errs)
       if (k === 'design.parts') for (const p of Object.keys(v)) if (!(t.parts ?? []).some(x => x.name === p)) E(L, `type ${t.id} has no part "${p}"`)
+    }
+    for (const k of ['behaviour.show_machine', 'behaviour.pop_out_machine']) if (policyOf(t, k) !== 'off' && !Object.hasOwn(c.values ?? {}, k)) {
+      const error = machineSetting(world, k, resolvedDefault(world, t, k))
+      if (error) E(L, error)
     }
     // Its right-click menu is a menu capsule; what that menu offers, through every nested and linked group, must make
     // sense for this capsule. Linked groups can't loop and stop at six levels.
@@ -1976,7 +1997,7 @@ function meaning(world, resolvedPorts) {
     if (v.scope === 'locale' && !v.locale) E(L, 'a locale value needs its locale')
     if (v.scope !== 'override' && 'enabled' in v) E(L, 'only an override has enabled')
     if (c) { const pol = policyOf(world.types.get(c.type.id), v.setting); if (pol === 'locked' || pol === 'off') E(L, `setting is ${pol} for this capsule's type`) }
-    checkValue(world, d.value_type, v.value, L, errs)
+    checkSettingValue(world, v.setting, d.value_type, v.value, L, errs)
   }
   // Text: every key resolves in the base locale, so no screen shows a raw key.
   for (const { key, label } of world.keys) if (!base.has(key)) E(label, `text key ${key} has no ${BASE_LOCALE} text`)
