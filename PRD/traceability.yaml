@@ -10902,7 +10902,8 @@ files:
     documents device fold persistence and session fallback; reviewed together after merging main. Ticket
     1786 documents positional SATS-JSON replies, WorldRevision included after merging 1741, and the corrected
     fake host. Ticket 1678 documents one-command local store startup with saving and ticket 1741 live
-    updates; the three merged store paragraphs reviewed together.'
+    updates; the three merged store paragraphs reviewed together. Ticket 1693 documents floating placement
+    and its four settings; retained alongside the merged store paragraphs.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11094,7 +11095,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: null
+  reviewed_sha256: 009dc71ffe4d8d38872262ae23a7641739ba46df09a6ca6581d253764aa9eafe
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
