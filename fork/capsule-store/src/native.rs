@@ -112,6 +112,7 @@ pub struct MemoryStore {
     pub capsules: BTreeMap<String,Capsule>,
     pub text: BTreeMap<String,TextEntry>,
     pub settings: BTreeMap<String,SettingValue>,
+    pub states: BTreeMap<String,PersonState>,
     pub metadata: World,
     pub fail_after: Option<usize>,
     pub checked: Option<CheckedState>,
@@ -126,6 +127,8 @@ impl Backend for MemoryStore {
     fn text(&self,id: &str) -> Option<TextEntry> { self.text.get(id).cloned() }
     fn setting(&self,id: &str) -> Option<SettingValue> { self.settings.get(id).cloned() }
     fn settings(&self) -> Vec<SettingValue> { self.settings.values().cloned().collect() }
+    fn person_rows(&self) -> Vec<PersonState> { self.states.values().cloned().collect() }
+    fn profile_rows(&self, profile: &str) -> Vec<PersonState> { self.states.values().filter(|r| r.profile == profile).cloned().collect() }
     fn document_named(&self, name: &str) -> bool { self.documents.values().any(|d| d.active && d.name == name) }
     fn checkpoint(&self) -> Option<CheckedState> { self.checked.clone() }
     fn image(&self) -> Option<AppImage> { self.image.clone() }
@@ -163,6 +166,8 @@ impl Backend for MemoryStore {
         for c in patch.rows.capsules { self.capsules.insert(c.id.clone(),c); wrote!(); }
         for t in patch.rows.text { self.text.insert(t.id.clone(),t); wrote!(); }
         for v in patch.rows.settings { self.settings.insert(v.id.clone(),v); wrote!(); }
+        for id in patch.delete_states { self.states.remove(&id); wrote!(); }
+        for r in patch.states { self.states.insert(r.id.clone(),r); wrote!(); }
         if let Some(state) = patch.checkpoint { self.checked = Some(state); wrote!(); }
         if let Some(image) = patch.image { self.image = Some(image); wrote!(); }
         self.metadata = patch.world;

@@ -76770,7 +76770,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: b0b8d9442a7cbad858d32d9521f8803a5ac1bf6168704556668e65694a05337b
+  reviewed_sha256: be1c6007bc2fd331bd15fd4098d0ac09157f6a3b861c47f52229003d3b2869d7
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -78332,7 +78332,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: c08a651163542d21b282a1315083234415ce0b7901923f0451f09b28ea8d1f98
+  reviewed_sha256: 0b6bd975743db962c8b5ce5a0321ca44745ad1a1cae286276b4b9cb736a4274f
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -80387,6 +80387,118 @@ files:
     review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
       and checked-session persistence.
   reviewed_sha256: e2c8e81df04a4e7fd0d9f415efdbd96746cfe860b967b81f528b265276e90479
+- path: crates/capsule-compiler/tests/person_state_seed.rs
+  role: test
+  mode: inline
+  reason: Ticket 1643 - Session::seed_person_state holds a store's stored person-state rows in a session
+    rebuilt from documents, refusing the whole seed if any row fails the held-row checks.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person-state seed tests.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1643 - seeded rows keep each profile's revisions apart, so one profile's write
+      never replaces another's.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1643 - a seeded session checks later change sets' revisions against the stored
+      rows.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1643 - seeded rows are checked against the world as held rows are.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1643 - the seed adds no write path; it only restores rows a change set saved.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1643 - a session rebuilt from documents holds the store's rows after a restart.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1643 - valid seed then stale write refused; undeclared field and other bad rows
+      refuse the whole seed and hold nothing; seeded rows strand a delete unless reset.
+  reviewed_sha256: da4a5d93b1580b3d002b29ff4ba6aafd5756ed9d79d540ca3fe0a213512f3f48
 - path: crates/capsule-compiler/tests/state_changes.rs
   role: test
   mode: inline
@@ -86783,7 +86895,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: 2259fbb01cd404d4c3083921011c1c52a7f38a197042b41068dfa3f83ce4eb9d
+  reviewed_sha256: a2ba7622e947c15142c618a5c6b6cf90ebd4895e9cf56e9b91bcb5e1ef93d99c
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -88973,7 +89085,47 @@ files:
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 1543 - the setting_values read path returns a capsule's or a person's stored values.
-  reviewed_sha256: 49542a19c3a7542ea6f53c9f27a50a1f254068d70d91e3ae94e3d41cfbaa1700
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the per-profile person-state read path.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the per-profile person-state read path.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1643 - required origin of REQ-0022 for the per-profile person-state read path.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the per-profile person-state read path.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the per-profile person-state read path.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the per-profile person-state read path.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1643 - required origin of REQ-0022 for the per-profile person-state read path.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the per-profile person-state read path.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the per-profile person-state read path.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the per-profile person-state read path.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the per-profile person-state read path.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the per-profile person-state read path.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1643 - person_states returns only the given profile's person-state rows; no profile
+      reads nothing. Restarts seed the rebuilt session with the stored rows.
+  reviewed_sha256: 6e92e3348e1e6203db28bbd6e52a797367983983e51722d5587011fd22c96317
 - path: app/vendor/npm
   role: support
   mode: vendored
@@ -89174,7 +89326,47 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 Fork tables, transactional reducer adapters, host timers and linear-memory
       observations.
-  reviewed_sha256: e4537a1dbc0451559c579a17ed0c7fb46eec48d55c7edda3e0e92f9f825ab16f
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person_state procedure.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person_state procedure.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person_state procedure.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person_state procedure.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person_state procedure.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person_state procedure.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person_state procedure.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person_state procedure.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person_state procedure.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person_state procedure.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person_state procedure.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1643 - required origin of REQ-0022 for the person_state procedure.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1643 - the person_state procedure and stored_person_state table return only the
+      given profile's rows; no profile reads nothing.
+  reviewed_sha256: 93062a6d39c691d9a7687e72547a193184e6aa421a85deffea307360692d2f94
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
@@ -89268,7 +89460,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 990 round 2 - nested values, defaults and policy keys pull their setting provider
       into the same ordered load batch.
-  reviewed_sha256: b0eac26a4656438b9540bd04c297ff2e5c3df231382f4757b4b902bf4ef81a87
+  reviewed_sha256: 14c6e0ed91bb1213e8b10d656314da25359f53cbc66bd0998c8bdf0a43d65d21
 - path: fork/capsule-store/test_probe.py
   role: test
   mode: inline

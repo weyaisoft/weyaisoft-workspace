@@ -457,6 +457,15 @@ impl crate::Session {
         session.checks_cache.index_sources(&session.documents);
         Ok(session)
     }
+    /// Hold a host's stored person-state rows, `{capsule, field, profile, value, revision}`, in a session just built
+    /// from documents (which carry no state), before any change set is checked, so later revisions and stranded-row
+    /// checks see them (ticket 1643). Every row is checked against the held world; any refusal holds nothing.
+    /// A session restored from saved state already holds its rows; don't seed it.
+    pub fn seed_person_state(&mut self, rows: &[Value], revision: u64) -> crate::Report {
+        let refusals = self.checks_cache.seed_person_state(rows, revision, &self.schemas);
+        if refusals.is_empty() { crate::Report { refusals, skipped: vec![], documents: self.documents.len() } }
+        else { crate::stop(refusals, self.documents.len()) }
+    }
     /// Check one change set and retain its accepted trial for an explicit advance.
     /// A dry run (`check_only`) returns no token. Refusals preserve the baseline.
     pub fn check_change_set(&mut self, name: &str, text: &str, revision: u64) -> (crate::Report, Option<crate::AcceptedChange>) {
