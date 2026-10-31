@@ -1229,6 +1229,117 @@ mod tests {
         );
     }
 
+    // Ticket 1584: an op-like oneOf whose branches are told apart by a `const` or single-value `enum` on `name` or
+    // `kind`, one reached through a $ref as the value types' branches are, and one holding a nested discriminated oneOf.
+    fn discriminated() -> Value {
+        json!({
+            "type": "object", "properties": {"op": {"$ref": "#/$defs/Op"}},
+            "$defs": {
+                "Op": {"oneOf": [
+                    {"type": "object", "additionalProperties": false, "required": ["name", "count"], "properties": {
+                        "name": {"const": "loop"}, "count": {"type": "integer", "maximum": 5}, "of": {"$ref": "#/$defs/Of"}}},
+                    {"type": "object", "additionalProperties": false, "required": ["name", "text"], "properties": {
+                        "name": {"enum": ["log"]}, "text": {"type": "string", "pattern": "^[a-z]+$"}}},
+                    {"$ref": "#/$defs/Use"}
+                ]},
+                "Use": {"type": "object", "additionalProperties": false, "required": ["kind"], "properties": {
+                    "kind": {"const": "use"}, "max": {"type": "integer", "maximum": 2}}},
+                "Of": {"oneOf": [
+                    {"type": "object", "additionalProperties": false, "required": ["kind"], "properties": {
+                        "kind": {"const": "int"}, "max": {"type": "integer", "maximum": 9}}},
+                    {"type": "object", "additionalProperties": false, "required": ["kind"], "properties": {
+                        "kind": {"const": "text"}, "max_bytes": {"type": "integer", "minimum": 1}}}
+                ]}
+            }
+        })
+    }
+    fn found(errors: &[Diagnostic]) -> Vec<(&'static str, String, String)> {
+        errors.iter().map(|d| (d.code, d.path.clone(), d.message.clone())).collect()
+    }
+
+    #[test]
+    fn a_discriminated_oneof_miss_reports_its_branchs_own_reason() {
+        let schemas = Schemas::default();
+        let sc = discriminated();
+        let branches = list(&sc["$defs"]["Op"]["oneOf"]);
+        for (op, branch, want) in [
+            (json!({"name": "loop", "count": 6}), 0, vec![("S_RANGE", "$.op.count")]),
+            (json!({"name": "loop"}), 0, vec![("S_REQUIRED", "$.op")]),
+            (json!({"name": "loop", "count": 1, "extra": true}), 0, vec![("S_FIELD", "$.op")]),
+            (json!({"name": "loop", "count": 6, "extra": true}), 0, vec![("S_RANGE", "$.op.count"), ("S_FIELD", "$.op")]),
+            (json!({"name": "log", "text": "Not a key"}), 1, vec![("S_PATTERN", "$.op.text")]),
+            (json!({"kind": "use", "max": 3}), 2, vec![("S_RANGE", "$.op.max")]),
+            // The chosen branch's own nested oneOf picks its branch too: the reason is the innermost one.
+            (json!({"name": "loop", "count": 1, "of": {"kind": "int", "max": 10}}), 0, vec![("S_RANGE", "$.op.of.max")]),
+        ] {
+            let doc = json!({"op": op});
+            for errors in [schemas.check(&sc, &doc, "$", &sc, "sample"), schemas.check_image(&sc, &doc)] {
+                let codes: Vec<_> = errors.iter().map(|d| (d.code, d.path.as_str())).collect();
+                assert_eq!(codes, want, "{doc}: the intended branch's refusals, not S_ALTERNATIVE");
+                // Code, path and reason are exactly the branch's own, as if the value were checked against it alone.
+                let own = schemas.check(&branches[branch], &doc["op"], "$.op", &sc, "sample");
+                assert_eq!(found(&errors), found(&own), "{doc}");
+            }
+            assert!(schemas.check(&sc, &doc, "$", &sc, "sample").iter().all(|d| d.capsule == "sample" && d.phase == Phase::Schema));
+        }
+        let errors = schemas.check(&sc, &json!({"op": {"name": "loop", "count": 6}}), "$", &sc, "");
+        assert!(errors[0].message.contains('5'), "the range reason names its bound: {:?}", errors[0].message);
+    }
+
+    #[test]
+    fn an_undiscriminated_oneof_miss_stays_s_alternative() {
+        let schemas = Schemas::default();
+        let sc = discriminated();
+        let twins = json!({"properties": {"op": {"oneOf": [
+            {"type": "object", "additionalProperties": false, "required": ["name", "a"], "properties": {"name": {"const": "twin"}, "a": {}}},
+            {"type": "object", "additionalProperties": false, "required": ["name", "b"], "properties": {"name": {"const": "twin"}, "b": {}}}
+        ]}}});
+        let plain = json!({"properties": {"op": {"oneOf": [{"type": "string", "maxLength": 2}, {"type": "integer", "maximum": 5}]}}});
+        for (sc, op) in [
+            // No branch's discriminator matches: an unknown name, none at all, or not an object.
+            (&sc, json!({"name": "spin", "count": 6})),
+            (&sc, json!({"count": 6})),
+            (&sc, json!(7)),
+            (&sc, json!({"name": 7, "count": 6})),
+            // More than one branch's discriminator matches.
+            (&twins, json!({"name": "twin"})),
+            // The branches have no discriminator.
+            (&plain, json!("abc")),
+            (&plain, json!(6)),
+        ] {
+            let doc = json!({"op": op});
+            for errors in [schemas.check(sc, &doc, "$", sc, ""), schemas.check_image(sc, &doc)] {
+                let codes: Vec<_> = errors.iter().map(|d| (d.code, d.path.as_str(), d.message.as_str())).collect();
+                assert_eq!(codes, [("S_ALTERNATIVE", "$.op", "matches 0 of oneOf")], "{doc}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_double_oneof_match_stays_s_alternative() {
+        let schemas = Schemas::default();
+        for (sc, good, double) in [
+            // Two branches the value's discriminator names, both satisfied.
+            (
+                json!({"oneOf": [{"type": "object", "properties": {"name": {"const": "x"}}}, {"type": "object", "properties": {"name": {"enum": ["x"]}, "n": {"maximum": 1}}}]}),
+                json!({"name": "x", "n": 2}),
+                json!({"name": "x", "n": 1}),
+            ),
+            // A discriminated branch and an open one, both satisfied.
+            (
+                json!({"oneOf": [{"type": "object", "required": ["name"], "properties": {"name": {"const": "x"}}}, {"type": "object", "required": ["n"]}]}),
+                json!({"name": "x"}),
+                json!({"name": "x", "n": 1}),
+            ),
+        ] {
+            assert!(schemas.check(&sc, &good, "$", &sc, "").is_empty(), "{good} matches one branch");
+            for errors in [schemas.check(&sc, &double, "$", &sc, ""), schemas.check_image(&sc, &double)] {
+                let codes: Vec<_> = errors.iter().map(|d| (d.code, d.path.as_str(), d.message.as_str())).collect();
+                assert_eq!(codes, [("S_ALTERNATIVE", "$", "matches 2 of oneOf")], "{double}");
+            }
+        }
+    }
+
     #[test]
     fn canonical_json_number_equality() {
         let schemas = Schemas::default();

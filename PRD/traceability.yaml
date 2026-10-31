@@ -75487,7 +75487,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: f857d045202eb1b610b804401c3029da076ba75178ce216704454b4090c71e98
+  reviewed_sha256: dc92b8c1608eb940b4f62768a37a608fce73cdb881b0f5748ce50db0728cbe23
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -76133,6 +76133,8 @@ files:
     the schema-ceiling trials, accepting use.max_items 1024 and loop.max_iterations 100000 and refusing
     one above each in both checkers. Round 2 asserts each checker's verdict, the reference's expected
     ceiling reasons and capc's current S_ALTERNATIVE code, following the lead's narrowed diagnostic contract.
+    Ticket 1584 asserts capc's S_RANGE at the ceiling field validate.mjs names instead, and checks every
+    refused entry's oneOf miss is S_ALTERNATIVE or the closest-branch reason validate.mjs gives.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -76328,7 +76330,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1527 round 2 covers accepted ceilings, refused overflows, reference reasons and
       native codes.
-  reviewed_sha256: 30a0566f89d2f77753bfb1a061448854cff52e84cbdff5af3824e385382f36bf
+  reviewed_sha256: 7a862a4fa3079847de374f84e65ebfe4e4927a9ab78898765b4404376ae58194
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
