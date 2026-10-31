@@ -82896,10 +82896,8 @@ files:
 - path: fork/capsule-store/README.md
   role: support
   mode: inline
-  reason: S4 reducer contract, offline commands, checked-session evidence and the lead-only host probe.
-    Ticket 721 round 3 points to the complete integrated-source matrix and explains normalized hashes.
-    Round 4 documents source-name uniqueness and the scope of the limited warm accepted recheck. Ticket
-    990 documents numbered dependency batches, prefix checkpoints and the build-95 probe.
+  reason: Ticket 1573 documents scheduled image emission, revisioned reads, failure logs and separate
+    stored-value reads.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -82985,7 +82983,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: 1f47d39f7cd5deb83e2f18c2113578a22d563790e7ed4cec3e29da9d8224e004
+  reviewed_sha256: ba1d45cc470eab703215bcc6e611151bef26a1884ca575bce43a332e70da20ae
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -85089,10 +85087,8 @@ files:
 - path: fork/capsule-store/src/lib.rs
   role: implementation
   mode: inline
-  reason: S4 checked-world tables, sealed/chunked source loading and atomic capsule/text change-set logic.
-    Ticket 721 round 4 refuses duplicate loader names before writes and retains the warm session on an
-    advance refusal. Ticket 990 atomically commits checked prefixes, rejects missing batches and seals
-    without a full-world check.
+  reason: Ticket 1573 stores the latest revisioned image, requests deferred emission after seals and saves,
+    and emits authoritative rows through the compiler.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -85177,7 +85173,7 @@ files:
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 1543 - the setting_values read path returns a capsule's or a person's stored values.
-  reviewed_sha256: 5750573352c61bf0a1f3712bc2670a96579d975e5c09a69883936f2c9724f0a1
+  reviewed_sha256: 05cb3ab5f30cbf987c614759be79e0013ad85dc1f277899e9ba719e4a418176b
 - path: app/vendor/npm
   role: support
   mode: vendored
@@ -85292,8 +85288,8 @@ files:
 - path: fork/capsule-store/src/module.rs
   role: implementation
   mode: inline
-  reason: S4 Fork tables, transactional reducer adapters, host timers and linear-memory observations.
-    Ticket 990 records load-call spans and linear memory for the lead's build-96 probe.
+  reason: Ticket 1573 adapts image rows, coalesced scheduled emission, database-identity checks, failure
+    logs and the image read procedure.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -85378,14 +85374,12 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 Fork tables, transactional reducer adapters, host timers and linear-memory
       observations.
-  reviewed_sha256: 10e0b7f320eceb045b21c19f79dda5dc791f79098f5dbfe34b4d9f402ef55fd5
+  reviewed_sha256: 70d9666ff9198cfc7374b71fc6a81f4d37d82c4ee067f724096c9f4433c55989
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
-  reason: S4 native table model and injected transaction rollback for the shared reducer logic. Ticket
-    990 plans dependency-closed source ranges outside the module while preserving document order; round
-    2 covers setting references in object keys at every depth. Ticket 1543 keeps stored setting values
-    and closes a change set's set and reset entries over the stored values they address.
+  reason: Ticket 1573 models the image row and rolls image writes and pending metadata back together under
+    injected failures.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -85474,7 +85468,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 990 round 2 - nested values, defaults and policy keys pull their setting provider
       into the same ordered load batch.
-  reviewed_sha256: 01bce6124bf364d19e199345561e2debb75e244285f9e57a35c86e9a6f8faf8f
+  reviewed_sha256: b0eac26a4656438b9540bd04c297ff2e5c3df231382f4757b4b902bf4ef81a87
 - path: fork/capsule-store/test_probe.py
   role: test
   mode: inline
@@ -85566,6 +85560,172 @@ files:
     review_note: Ticket 550 - S4 host-log parser controls for complete spans, refusals, malformed logs
       and traps.
   reviewed_sha256: 48587ccb98e20e7d4a9d63ab41196bcbe63484d1167bbd633db061e6a5fc1e43
+- path: fork/capsule-store/tests/app_image.rs
+  role: test
+  mode: inline
+  reason: Ticket 1573's acceptance tests - the app image emitted after load and each accepted save, read
+    back with its revision.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the store items exercised by the ticket 1573 spec.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1573 spec - the image the store holds is the compiler emit of its world at the
+      stored revision.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1573 spec - refused and check_only change sets leave the stored image and its
+      revision unchanged.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1573 spec - a scheduled reducer emits the app image after the commit, in its own
+      transaction.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1573 spec - the store module emits the image with the compiler built into it and
+      reads it back.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1573 spec - accepted saves reach the emitted image; refusals, dry runs and failed
+      writes do not.
+  reviewed_sha256: dc9717dc7094188fd6fb392812ef592294b4e22a41c91fd3560f05b2319e1998
+- path: fork/capsule-store/tests/image_edges.rs
+  role: test
+  mode: inline
+  reason: Ticket 1573 checks emit request boundaries, checkpoint independence, rollback and retry, compiler
+    refusal, monotonic images and personal-layer byte stability.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1573 - verify scheduled image requests, atomic image replacement and revisioned
+      reads without embedding personal values.
+  reviewed_sha256: b5aebcf575eeb444df2221940dd4a1aec8045c532826ecf25acc7ab3caeb110a
 - path: fork/capsule-store/tests/setting_values.rs
   role: test
   mode: inline

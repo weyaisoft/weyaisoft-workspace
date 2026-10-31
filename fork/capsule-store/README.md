@@ -4,7 +4,8 @@
 This module tests the compiler inside the capsule store's write transaction. The host probe defaults to Fork build 97.
 It stores capsule declarations, locale text and stored setting values (system, shared, personal, locale and
 override scopes), with source-document templates/order and world metadata.
-Schemas are embedded at build time. Image emission and production caller authorization belong to later store work.
+Schemas are embedded at build time. Image emission runs after commit; production caller authorization belongs to
+later store work.
 
 Accepted load batches check only affected capsules and effective styles against the held session.
 Refusals may check the full prefix to preserve capc's diagnostics. Load timings, including the earlier
@@ -38,6 +39,34 @@ The load and write reducers are:
   the Fork rolls back earlier writes as well.
 - `setting_values(capsule, person)` (a procedure): returns the stored values for a capsule, a person's own
   personal values, or both; with neither it returns every value. The native harness calls the same Rust function.
+- `app_image()` (a procedure): returns the last successfully emitted image as an optional `AppImage` row, with
+  `revision` (the world revision it was built from) and `image` (the compiler's UTF-8 output), or no row before
+  the first successful emit. `singleton` is always zero. The native harness calls `app_image(&store)`.
+
+## App image emission
+
+Sealing the load and each accepted saving change set mark `world.image_pending` and schedule one `image_job`,
+in the same transaction as their rows. Partial loads, refused calls and `check_only` calls request no image work.
+The job's `emit_app_image` reducer accepts only the database identity and runs in its own transaction after commit.
+It calls the same `emit_app_image(&mut store)` function as the native harness, using the compiler's
+`Session::emit_documents` on the authoritative documents reconstructed from the store. It does not rely on the
+warm write cache or reproduce compiler rules.
+
+The private `latest_app_image` table holds one latest successful image. Pending commits coalesce into one job; when it
+runs it reads the newest world revision. The image and clearing the pending flag commit together. An already
+current or newer image is never replaced by an older one, and an invocation with no pending work writes nothing.
+Image and checkpoint jobs have separate flags, so either may finish first without losing the other's request.
+
+If document reconstruction, compilation or the image write fails, the previous image and its revision remain in
+place, and the pending flag remains set. The module records `APP_IMAGE_EMIT_FAILED` with the attempted world
+revision and error in the Fork module logs, and returns the error so the Fork rolls back the transaction.
+The native helper returns that error; clearing an injected write fault lets the harness retry the same store.
+A later accepted saving call ensures a job exists if one is no longer scheduled.
+
+Stored personal values advance the world revision, but app images only point at the personal layer; they do not
+embed its values. The app must combine the image with the `setting_values` read path. A personal value alone can
+therefore produce identical image bytes at a newer revision; edits to capsule declarations or their text change
+the emitted bytes.
 
 The table adapter and native harness call the same Rust functions. They do not mirror compiler rules.
 Document reconstruction keeps original source names, capsule-array order and locale declarations, so the
@@ -109,7 +138,10 @@ cargo build --release --target wasm32-unknown-unknown --offline
 
 The ordinary tests compare reports with `capc`, check dry runs and refused sets leave every table unchanged,
 inject write failures, and exercise a capsule/text commit followed by deletion. `tests/setting_values.rs` saves,
-reads back, resets and restarts stored setting values, and refuses stale replacements. The measurement/export tests
+reads back, resets and restarts stored setting values, and refuses stale replacements.
+`tests/app_image.rs` checks byte equality with capc, revisions, coalescing and recovery, and
+`tests/image_edges.rs` checks request flags, independent checkpoint work, rollback boundaries, failed compilation
+and the monotonic revision guard. The measurement/export tests
 are ignored by the ordinary suite. The release artifact is
 `target/wasm32-unknown-unknown/release/capsule_store.wasm`; [results](results.md) record its byte count and hash.
 
