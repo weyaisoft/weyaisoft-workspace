@@ -78455,7 +78455,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: null
+  reviewed_sha256: 1ca5a4bcc13d637fe01023c765c63f0dcb0f8bb560150a4dbf283c3a36b4bc73
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
