@@ -620,6 +620,17 @@ class DevStoreTests(unittest.TestCase):
 
     # Added at the implement stage: edges of the ownership record and --stop.
 
+    def test_build_uses_the_fork_config_directory_on_first_publish_and_reset(self):
+        # Cargo discovers .cargo/config.toml from cwd, even with an absolute --manifest-path.
+        with contextlib.chdir(self.home):
+            for arguments in ((), ("--reset",)):
+                with self.subTest(arguments=arguments):
+                    self.fresh()
+                    self.assertEqual(self.main(*arguments)[0], 0)
+                    (build,) = [kwargs for _, argv, kwargs in self.host.children
+                                if Path(argv[0]).name.startswith("cargo")]
+                    self.assertEqual(build.get("cwd"), STORE)
+
     def state(self):
         return json.loads((self.data / "dev-store.json").read_text(encoding="utf-8"))
 

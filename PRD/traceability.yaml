@@ -96302,6 +96302,7 @@ files:
     through run-fork.py's load planning, waits for the image and prints the app address; --reset and --stop.
     Stop verifies PID and OS creation time, retaining the queried Windows handle through termination;
     failed starts clean up their child and another port cannot replace its ownership record.
+    Cargo runs from fork/capsule-store to select the Fork's vendored sources and build environment.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -96366,7 +96367,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1678 - builds the store module for wasm32, publishes it with a disposable CLI
       config and loads it with run-fork.py's chunked request planning.
-  reviewed_sha256: 2eae834fe135724a13a731ba8c9085b6296627948d41aa15f0c21aba9e53db33
+  reviewed_sha256: 53d1a672e09546e286aafb737fd15a0be2acf8934be05001e3ed29cb9baab007
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -97360,6 +97361,7 @@ files:
   reason: Ticket 1678 - fake-host acceptance tests for CAS load planning, disposable CLI credentials,
     hidden processes and database ownership. Process regressions cover PID reuse, matching identities,
     unavailable identities, Windows handle ownership, Linux starttime parsing and failed-start cleanup.
+    First publish and reset build from fork/capsule-store even when launched from another directory.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -97424,7 +97426,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: ba98880c523dec9e9b652da9de082150731bd00165838e5c7d0dfef546938cc2
+  reviewed_sha256: e09852f01ea7db45aecc944a63ad4e96e425b81ac160f30b2240c7fc0e77b085
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline

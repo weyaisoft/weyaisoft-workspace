@@ -153,11 +153,11 @@ def write_state(data, state):
     pending.replace(path)
 
 
-def hidden_run(argv, log):
+def hidden_run(argv, log, *, cwd=None):
     """Run a child hidden, with its output appended to log; refuse a failure, naming the log, not the output."""
     with open(log, "ab") as out:
         result = subprocess.run([str(a) for a in argv], stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
-                                creationflags=HIDDEN)
+                                creationflags=HIDDEN, cwd=cwd)
     if result.returncode:
         raise Refused(f"{Path(argv[0]).name} {argv[1] if len(argv) > 1 else ''} failed (exit {result.returncode}); see {log}")
     return result
@@ -320,8 +320,9 @@ def wait_for_image(server, db):
 
 def publish_and_load(args, data, server, state, clear):
     print(f"Building fork/capsule-store for wasm32 (log {data / 'build.log'}).")
+    # Cargo discovers the Fork's vendored sources and build environment from cwd, not --manifest-path.
     hidden_run(["cargo", "build", "--release", "--offline", "--target", "wasm32-unknown-unknown",
-                "--manifest-path", STORE / "Cargo.toml"], data / "build.log")
+                "--manifest-path", STORE / "Cargo.toml"], data / "build.log", cwd=STORE)
     if not Path(WASM).is_file():
         raise Refused(f"the build left no module at {WASM}")
     config = data / f"cli-{args.port}.toml"
