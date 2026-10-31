@@ -15,6 +15,7 @@ import { readdir, readFile } from 'node:fs/promises'
 import { beforeAll, expect, test } from 'vitest'
 import { loadRuntime, RuntimeRefusal } from './src/runtime'
 import { machineBindings, startCapsuleMachines } from './src/capsule-machines'
+import { setFixed } from './src/fixtures/compiled'
 
 const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
 const BOTTOM = 'cas.bar.bottom', SECOND = 'cas.bar.second', NOTES = 'cas.dock.notes', ACTIVITY = 'cas.dock.activity'
@@ -27,8 +28,7 @@ beforeAll(async () => {
 
 // A capsule's own setting value, over its type and catalogue layers.
 function own(image, id, key, value) {
-  const capsule = image.capsules[id], entry = capsule.settings[key]
-  capsule.settings[key] = { ...entry, policy: entry?.policy ?? 'on', layers: { ...entry?.layers, own: { value } } }
+  setFixed(image.capsules[id], key, value)
 }
 // CAS with a second hand-opened bar cloned from its bottom bar; neither names a machine, so both resolve to the default.
 function twoBars() {
@@ -36,7 +36,7 @@ function twoBars() {
   const capsule = structuredClone(cas.capsules[BOTTOM])
   capsule.declaration.id = SECOND
   capsule.text = { ...capsule.text, title_key: `${SECOND}.title` }
-  image.text['en-GB'][`${SECOND}.title`] = { text: 'Second bar' }
+  image.text['en-GB'][`${SECOND}.title`] = { ...image.text['en-GB'][cas.capsules[BOTTOM].text.title_key], text: 'Second bar' }
   image.capsules[SECOND] = capsule
   own(image, SECOND, 'layout.edge_order', 2)
   return image

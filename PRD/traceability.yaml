@@ -11046,7 +11046,8 @@ files:
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
-  reason: Ticket 1548 - host wiring, refusals, gesture cancellation and floating presentation alongside WASM acceptance tests.
+  reason: Ticket 1548 - host wiring, refusals, gesture cancellation and floating presentation alongside
+    WASM acceptance tests. Expected start refusals show local alerts without browser error events.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11138,7 +11139,7 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard ownership.
-  reviewed_sha256: 58234c2744e3e9afd270aa33d2d5d81e85717fe6604ecc67c91831c1937919b2
+  reviewed_sha256: ea9d16e5c2f3f42d1a566fb6eaa0eb094a5152e7e9dc0e5d636cd128017bbb70
 - path: app/capsule-machines-browser.test.mjs
   role: test
   mode: inline
@@ -11237,12 +11238,13 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1548 - two bars on one machine, a pop-out round trip and a contained start failure
       in a browser.
-  reviewed_sha256: f91098d12cb2b8c4704dc88fddbd7febfb46aa21327152d8bbf64a8ec3079660
+  reviewed_sha256: 90f20f3e1839496fd303f0cf163b2fe481b6c0ca4ce188d1c85365d8bb16b61f
 - path: app/capsule-machines.test.mjs
   role: test
   mode: inline
   reason: Ticket 1548 unit acceptance tests for the per-capsule machine wiring through the runtime wrapper,
-    with the boundary's one-instance-per-machine control.
+    with the boundary's default-instance compatibility control. Fixture edits retain compiled sources
+    and all six setting layers so the runtime can check the image before testing the instances.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11335,7 +11337,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1548 - bindings from settings, two bars on one machine, a pop-out round trip and
       refused events.
-  reviewed_sha256: dcbedb823a190ea645751c96678830803880d793e2bf6bfe0b57057a7e4aea15
+  reviewed_sha256: 9c790efccdd179cec635bb85d90fa0a0d550bc7e3cbde917d965536e9db2c4cb
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -12158,7 +12160,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: 6e7694adbfc35e294d5c0fb91b520c06e5d0fdea0b8f87c82ad3e3e8a33332bd
+  reviewed_sha256: 024ac3cb043f8fc521a303e5877b4f2331c3e5b9aa433c307792556816c4fef4
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -12277,7 +12279,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: bf96912e1ca97b5565a136738c3bb40cb1bfb41e5ae61e3deed68a694494730a
+  reviewed_sha256: 0100731cf2f694254b7bd90c70005a465dca84e1b53fc02df5eecc5d5589a19e
 - path: app/index.html
   role: implementation
   mode: inline
@@ -12487,7 +12489,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: 123d88e2f011708a29b74e3fa886f67a2890aaca14d914d794f9d188ef3149cc
+  reviewed_sha256: b7820bfda4db9d47e40ab5e8d5862e626bc982e2c1ab6ef8f29d716191398753
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -12882,7 +12884,7 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Ticket 1519 - the CAS bar machine works at runtime in the app, by pointer and keyboard.
-  reviewed_sha256: 180cc250d493b582879447a98c72c0437ccaa4fde4ff2ee82cdd9e2d62b7168b
+  reviewed_sha256: 2971ec2f2b25a3ebf8e64845fdf87a2d7bf57083807447c6eac50f53cb059b74
 - path: app/runtime-edges.test.mjs
   role: test
   mode: inline
@@ -14533,7 +14535,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 18b713926cfcf9b02823b80dc45a2d249d9585c24c9374f5accb08da5cb6d035
+  reviewed_sha256: 64e245192ba005ba5386f42997f0a2f540cf18e6f62a4eba343f41491992fc04
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -14735,6 +14737,133 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks and startup errors stay per capsule.
   reviewed_sha256: d0a9c0fdd3505d4135c4f966fba9d8db67768b24141868dda3aa2b274afd9580
+- path: app/src/fixtures/compiled.ts
+  role: test
+  mode: inline
+  reason: Ticket 1548 - Preserve compiled setting layers and sources in rendering fixtures that now also
+    load into the runtime.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1548 - Keep fixture layers and sources valid while exercising capsule machine
+      instances.
+  reviewed_sha256: fa91ec19646a90750504ebd5221fa5f4b176073e8b574118c3faf38d197a13a7
 - path: app/src/fixtures/forms.ts
   role: test
   mode: inline
@@ -14881,7 +15010,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - one capsule per display form, with two children each, under its own app
       on a copy of a compiled image.
-  reviewed_sha256: d2cebd9d09e112543de87ccfd04aa3c5c9524bfaa307b2d08b678a32f6949f4e
+  reviewed_sha256: cd5a3eb7f13dc8d57130c923bcdbe667bbc98eeeffc8cece5f2c3b71f07e1491
 - path: app/src/fixtures/frame.ts
   role: test
   mode: inline
@@ -15289,7 +15418,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
       themed and shaped as each form says.
-  reviewed_sha256: 43c81912f20791f2e026856a159107f631af15c5748bda3c52dc3e9db8cb79d4
+  reviewed_sha256: bad4064ba396c8e98d986d93d3cffd8c84492574596a474e3c22e2428d8fac29
 - path: app/src/forms.test.tsx
   role: test
   mode: inline

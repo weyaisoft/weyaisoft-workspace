@@ -193,7 +193,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       }}
       ref={element => { if (element) elements.set(id, element); else elements.delete(id) }}>
       <CapsuleBoundary key={locale} reset={capsule} failed={setFailed}>
-        <Content id={id} ancestors={ancestors} form={shape} problem={problem ?? runtimeError} />
+        <Content id={id} ancestors={ancestors} form={shape} problem={problem} />
+        {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}
         {floating && <span data-pop-out-marker="" className="pop-out-marker" aria-hidden="true">↗ {floatingLabel}</span>}
         {capsule.renderer === 'bar' && <BarGrip id={id} capsule={capsule} />}
       </CapsuleBoundary>

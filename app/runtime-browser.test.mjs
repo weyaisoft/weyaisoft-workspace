@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, createServer, preview } from 'vite'
+import { machineBindings } from './src/capsule-machines'
 
 const outDir = join(tmpdir(), `capsuleer-runtime-browser-${process.pid}`)
 const modulePath = '../target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm'
@@ -156,10 +157,17 @@ for (const [failure, respond] of [
   const { page, errors, bar } = await casPage(origin, respond)
   try {
     const alert = page.locator('[role="alert"]')
-    await expect.poll(() => alert.count()).toBe(1)
-    expect(await alert.isVisible()).toBe(true)
+    // A failed module now affects every bound capsule, including pop-outs, rather than just the first bar.
+    const { show, popOut } = machineBindings(cas)
+    const drawn = await page.locator('[data-capsule-id]').evaluateAll(elements => elements.map(element => element.dataset.capsuleId))
+    const affected = drawn.filter(id => Object.hasOwn(show, id) || Object.hasOwn(popOut, id)).sort()
+    expect(affected).toContain('cas.bar.bottom')
+    expect(affected).toContain('cas.pages.home.text')
+    expect(await alert.evaluateAll(elements => elements.map(element => element.closest('[data-capsule-id]').dataset.capsuleId).sort()))
+      .toEqual(affected)
+    for (const id of affected) expect(await page.locator(`[data-capsule-id="${id}"] > [role="alert"]`).isVisible()).toBe(true)
     // Contained in a capsule, as the per-capsule error boundary does; the rest of the frame still draws.
-    expect(await alert.evaluate(element => element.closest('[data-capsule-id]') !== null)).toBe(true)
+    expect(await alert.evaluateAll(elements => elements.every(element => element.closest('[data-capsule-id]') !== null))).toBe(true)
     for (const id of ['cas.header', 'cas.navigation', 'cas.bar.bottom'])
       expect(await page.locator(`[data-capsule-id="${id}"]`).isVisible()).toBe(true)
     // Neither a key nor a press opens it: with no machine, nothing decides the bar is open.

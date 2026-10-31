@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
+import { setFixed } from './src/fixtures/compiled'
 
 const outDir = join(tmpdir(), `capsuleer-capsule-machines-${process.pid}`)
 const BOTTOM = 'cas.bar.bottom', SECOND = 'cas.bar.second', TEXT = 'cas.pages.home.text'
@@ -32,8 +33,7 @@ afterAll(async () => {
 })
 
 function own(image, id, key, value) {
-  const capsule = image.capsules[id], entry = capsule.settings[key]
-  capsule.settings[key] = { ...entry, policy: entry?.policy ?? 'on', layers: { ...entry?.layers, own: { value } } }
+  setFixed(image.capsules[id], key, value)
 }
 
 // CAS at `width` x 900, with any page errors and the machine state each capsule's instance reads.
@@ -78,7 +78,7 @@ test('two bars on one machine open and close separately at 1440 px', async () =>
   const clone = structuredClone(cas.capsules[BOTTOM])
   clone.declaration.id = SECOND
   clone.text = { ...clone.text, title_key: `${SECOND}.title` }
-  image.text['en-GB'][`${SECOND}.title`] = { text: 'Second bar' }
+  image.text['en-GB'][`${SECOND}.title`] = { ...image.text['en-GB'][cas.capsules[BOTTOM].text.title_key], text: 'Second bar' }
   image.capsules[SECOND] = clone
   own(image, SECOND, 'layout.edge_order', 2)
   const { page, errors, capsule, bar } = await open(image)

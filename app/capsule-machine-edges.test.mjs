@@ -83,6 +83,22 @@ test('a start refusal is contained; exact contract checks reject extra states an
   } finally { running.close() }
 })
 
+test('an expected machine-start refusal renders a local alert without a browser error event', () => {
+  const reported = vi.fn(), logging = vi.spyOn(console, 'error').mockImplementation(() => {})
+  window.addEventListener('error', reported)
+  const runtime = { ready: true, hasBindings: true, has: id => id === BAR, isOpen: () => false, setOpen: vi.fn(),
+    errorFor: id => id === BAR ? 'The show machine could not start.' : undefined,
+    hasPopOut: () => false, popOut: () => undefined, floating: () => false, press: vi.fn(), longPress: vi.fn() }
+  try {
+    const { container } = render(createElement(ImageView, { image: cas, barRuntime: runtime }))
+    const alerts = container.querySelectorAll('[role="alert"]')
+    expect(alerts).toHaveLength(1)
+    expect(alerts[0].closest('[data-capsule-id]').getAttribute('data-capsule-id')).toBe(BAR)
+    expect(alerts[0].textContent).toBe('The show machine could not start.')
+    expect(reported).not.toHaveBeenCalled()
+  } finally { window.removeEventListener('error', reported); logging.mockRestore() }
+})
+
 class TestPointerEvent extends MouseEvent {
   constructor(type, init = {}) { super(type, init); this.pointerId = init.pointerId ?? 1 }
 }
