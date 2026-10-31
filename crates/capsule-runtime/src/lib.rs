@@ -35,6 +35,7 @@
 //! reading per step, `Inputs::clock`) against logic.time_budget_ms; overrunning either ends it with that code.
 //! Waits consume recorded events; effects can consume recorded host completions. Their deadlines and script-call
 //! deadlines use the same recorded clock, and fail with timeout through ordinary catch and finally paths.
+//! Debounce waits for a quiet period; throttle keeps each step's window across runs in the Session.
 //! After an uncaught failure and every finally path, effects with recorded successful completions are compensated
 //! in reverse completion order. Undo requests name their original step in Effect::compensation_of. The terminal
 //! failure is preserved; ScriptRun::compensation_failures lists failed undos in attempt order, while remaining
@@ -883,11 +884,12 @@ pub struct Session<'a> {
     bytes: Option<ByteBudget>,
     /// Each started machine's current state and local variables, kept between its events.
     machines: BTreeMap<String, machine::Current>,
+    throttle_windows: BTreeMap<String, i64>,
     test: Option<Box<test::Test>>,
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
-        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), test: None }
+        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), test: None }
     }
 
     fn byte_values(&mut self, path: &str, id: &str, outs: &Outs) -> Result<(), (String,String)> {
