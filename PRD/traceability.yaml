@@ -10860,7 +10860,8 @@ files:
     rebuild, and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level
     runtime load errors from capsule-local machine startup errors. Ticket 1652 documents declared zero
     opacity, composition with outer Design states and animations, and unchanged input and accessibility
-    policy. Round 3 documents owner opacity for opened menus and linked submenus.
+    policy. Round 3 documents owner opacity for opened menus and linked submenus. Ticket 1683 documents
+    device fold persistence and session fallback; reviewed together after merging main.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11052,7 +11053,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: null
+  reviewed_sha256: 7a490f5cc583800438539eaa064cb2529922376b317d723f1d91d60988b8f63e
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
