@@ -527,8 +527,8 @@ fn each_refused_image_fails_for_its_stated_reason() {
             let compiled = compiled(&docs);
             (docs, compiled)
         });
-        // validate.mjs's checker names the closest branch of a failed oneOf beside the failure; the compiler's
-        // doesn't, so the test asks its checker for that branch's failures.
+        // For unions without a unique discriminator, capc retains S_ALTERNATIVE;
+        // ask the branch directly for the reference checker's closest reason.
         let refusals = |image: &Value| {
             let mut errs = [image_errors(&set, image), pin_errors(image, docs, compiled)].concat();
             for (pointer, definition) in UNIONS {
@@ -546,6 +546,10 @@ fn each_refused_image_fails_for_its_stated_reason() {
         let mut copy = unedited;
         apply(&mut copy, &spec["changes"]);
         let errs = refusals(&copy);
+        if name == "locked-own-value.json" {
+            assert!(errs.iter().any(|e| e.ends_with("layers.own: unknown field value")),
+                "the locked branch also refuses the own value: {errs:?}");
+        }
         if !errs.iter().any(|e| e.contains(&expect)) {
             wrong.push(format!("{name} is refused with {expect:?}; got {errs:?}"));
         }
@@ -566,6 +570,8 @@ fn rust_reason(name: &str, expect: &str) -> String {
         "package-unit-scale.json" => "units.acme-lux.scale: does not match".into(),
         // The closest branch's failure, as the compiler's checker gives it for that branch.
         "setting-missing-layer.json" => "capsules.menus.default.settings.appearance.show_title.layers: missing \"personal\"".into(),
+        // Ticket 1584: policy=locked identifies the branch; both of its own-layer errors survive.
+        "locked-own-value.json" => "settings.appearance.show_title.layers.own: missing \"closed\"".into(),
         _ => expect.replace("matches none of", "matches 0 of"),
     }
 }

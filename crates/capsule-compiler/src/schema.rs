@@ -57,6 +57,7 @@ struct ImageCache {
 }
 type PatternCache = Option<ImageCache>;
 type CompiledPatterns = BTreeMap<String, Result<pattern::Pattern, String>>;
+type Discriminators = BTreeMap<Vec<String>, Vec<Value>>;
 fn matches(pattern: &str, text: &str, cache: &mut PatternCache) -> Result<bool, String> {
     let Some(cache) = cache else {
         return pattern::matches(pattern, text);
@@ -454,6 +455,83 @@ impl Schemas {
             }),
         )
     }
+    fn discriminators(
+        &self,
+        sc: &Value,
+        base: &Value,
+        path: &mut Vec<String>,
+        visiting: &mut BTreeSet<usize>,
+        fields: &mut Discriminators,
+    ) {
+        let key = sc as *const Value as usize;
+        if !visiting.insert(key) {
+            return;
+        }
+        if !path.is_empty() {
+            if let Some(constant) = sc.get("const") {
+                fields.entry(path.clone()).or_default().push(constant.clone());
+            }
+            if let [constant] = list(&sc["enum"]) {
+                fields.entry(path.clone()).or_default().push(constant.clone());
+            }
+        }
+        if let Some(reference) = sc["$ref"].as_str() {
+            let (uri, fragment) = reference.split_once('#').unwrap_or((reference, ""));
+            let doc = if uri.is_empty() { Some(base) } else { self.docs.get(uri) };
+            let target = doc.and_then(|doc| {
+                let target = if fragment.is_empty() { Some(doc) } else { doc.pointer(fragment) }?;
+                Some((target, doc))
+            });
+            if let Some((target, doc)) = target {
+                self.discriminators(target, doc, path, visiting, fields);
+            }
+        }
+        for (name, sub) in entries(&sc["properties"]) {
+            path.push(name.clone());
+            self.discriminators(sub, base, path, visiting, fields);
+            path.pop();
+        }
+        for sub in list(&sc["allOf"]) {
+            self.discriminators(sub, base, path, visiting, fields);
+        }
+        visiting.remove(&key);
+    }
+    fn intended_alternative(&self, branches: &[Value], v: &Value, base: &Value) -> Option<usize> {
+        let fields: Vec<_> = branches.iter().map(|sub| {
+            let mut fields = Discriminators::new();
+            self.discriminators(sub, base, &mut vec![], &mut BTreeSet::new(), &mut fields);
+            fields
+        }).collect();
+        // A shared constant (such as schema) cannot distinguish alternatives.
+        let paths: BTreeSet<_> = fields.iter().flat_map(|f| f.keys()).filter(|path| {
+            let first = fields[0].get(*path);
+            fields.len() == 1 || !fields.iter().all(|f| match (first, f.get(*path)) {
+                (Some(a), Some(b)) => a.len() == b.len() && a.iter().zip(b).all(|(a, b)| same(a, b)),
+                (None, None) => true,
+                _ => false,
+            })
+        }).collect();
+        // Prefer op.name to a constant inside its data, e.g. op.value_type.kind.
+        let depth = paths.iter().map(|p| p.len()).min()?;
+        let mut candidates = fields.iter().enumerate().filter(|(_, fields)| {
+            let mut matched = false;
+            for path in paths.iter().filter(|p| p.len() == depth) {
+                if let (Some(constants), Some(value)) = (
+                    fields.get(*path), path.iter().try_fold(v, |v, name| v.get(name)),
+                ) {
+                    if constants.iter().any(|constant| !same(constant, value)) {
+                        return false;
+                    }
+                    matched = true;
+                }
+            }
+            matched
+        });
+        match (candidates.next(), candidates.next()) {
+            (Some((index, _)), None) => Some(index),
+            _ => None,
+        }
+    }
     fn check_patterns(
         &self,
         schema: &Value,
@@ -735,13 +813,17 @@ impl Schemas {
                     .map(|sub| self.check_patterns(sub, v, path, base, cap, patterns))
                     .collect();
                 let count = results.iter().filter(|x| x.is_empty()).count();
-                e.extend(
-                    results
-                        .into_iter()
-                        .flatten()
-                        .filter(|d| d.code == "C_PATTERN_INTERNAL"),
-                );
-                if count == 0 || (key == "oneOf" && count != 1) {
+                let intended = if count == 0 {
+                    self.intended_alternative(list(&sc[key]), v, base)
+                } else {
+                    None
+                };
+                for (index, diagnostics) in results.into_iter().enumerate() {
+                    e.extend(diagnostics.into_iter().filter(|d| {
+                        intended == Some(index) || d.code == "C_PATTERN_INTERNAL"
+                    }));
+                }
+                if (count == 0 && intended.is_none()) || (key == "oneOf" && count > 1) {
                     add(e, "S_ALTERNATIVE", format!("matches {count} of {key}"))
                 }
             }
@@ -1229,6 +1311,7 @@ mod tests {
         );
     }
 
+    // trace: REQ-0037 TST-0022
     // Ticket 1584: an op-like oneOf whose branches are told apart by a `const` or single-value `enum` on `name` or
     // `kind`, one reached through a $ref as the value types' branches are, and one holding a nested discriminated oneOf.
     fn discriminated() -> Value {
@@ -1336,6 +1419,74 @@ mod tests {
             for errors in [schemas.check(&sc, &double, "$", &sc, ""), schemas.check_image(&sc, &double)] {
                 let codes: Vec<_> = errors.iter().map(|d| (d.code, d.path.as_str(), d.message.as_str())).collect();
                 assert_eq!(codes, [("S_ALTERNATIVE", "$", "matches 2 of oneOf")], "{double}");
+            }
+        }
+    }
+
+    #[test]
+    fn alternative_discriminators_follow_nested_properties_and_references() {
+        let mut schemas = Schemas::default();
+        schemas.docs.insert("urn:tags".into(), json!({"$defs": {"Name": {"enum": [1]}}}));
+        for key in ["oneOf", "anyOf"] {
+            let sc = json!({
+                "$defs": {"Shape": {"type": "object"}},
+                key: [
+                    {"$ref": "#/$defs/Shape", "properties": {"schema": {"const": "demo"}}, "allOf": [{"properties": {"op": {"properties": {
+                        "name": {"$ref": "urn:tags#/$defs/Name"}, "count": {"maximum": 5}
+                    }}}}]},
+                    {"properties": {"schema": {"const": "demo"}, "op": {"properties": {"name": {"const": 2}, "count": {"maximum": 5}}}}}
+                ]
+            });
+            for spelling in ["1", "1.0", "1e0"] {
+                let name: Value = serde_json::from_str(spelling).unwrap();
+                let doc = json!({"schema": "demo", "op": {"name": name, "count": 6}});
+                for errors in [schemas.check(&sc, &doc, "$", &sc, ""), schemas.check_image(&sc, &doc)] {
+                    assert_eq!(found(&errors), [("S_RANGE", "$.op.count".into(), "outside maximum 5".into())]);
+                }
+            }
+            assert!(schemas.check_image(&sc, &json!({"op": {"name": 1, "count": 5}})).is_empty());
+            let missing = schemas.check_image(&sc, &json!({"op": {"count": 6}}));
+            assert_eq!(found(&missing), [("S_ALTERNATIVE", "$".into(), format!("matches 0 of {key}"))]);
+        }
+    }
+
+    #[test]
+    fn alternative_selection_preserves_ambiguity_and_internal_errors() {
+        let schemas = Schemas::default();
+        for key in ["oneOf", "anyOf"] {
+            let single = json!({key: [{"properties": {"name": {"const": "loop"}, "count": {"maximum": 5}}}]});
+            assert_eq!(found(&schemas.check_image(&single, &json!({"name": "loop", "count": 6}))),
+                [("S_RANGE", "$.count".into(), "outside maximum 5".into())]);
+            for branches in [
+                // A matching name cannot override a conflicting kind.
+                json!([
+                    {"properties": {"name": {"const": "loop"}, "kind": {"const": "use"}, "count": {"maximum": 5}}},
+                    {"properties": {"name": {"const": "log"}}}
+                ]),
+                // A multi-value enum does not identify a single intended branch.
+                json!([
+                    {"properties": {"name": {"enum": ["loop", "log"]}, "count": {"maximum": 5}}},
+                    {"properties": {"name": {"const": "use"}}}
+                ]),
+                // Data's kind must not select an op whose name is unknown.
+                json!([
+                    {"properties": {"name": {"enum": ["use", "log"]}, "value_type": {"properties": {"kind": {"const": "list"}}}}},
+                    {"properties": {"name": {"const": "use"}}}
+                ]),
+            ] {
+                let sc = json!({key: branches});
+                let doc = json!({"name": "loop", "kind": "other", "count": 6, "value_type": {"kind": "list"}});
+                assert_eq!(found(&schemas.check_image(&sc, &doc)),
+                    [("S_ALTERNATIVE", "$".into(), format!("matches 0 of {key}"))]);
+            }
+            let sc = json!({key: [
+                {"properties": {"name": {"const": "loop"}, "count": {"maximum": 5}}},
+                {"properties": {"name": {"const": "log"}, "text": {"pattern": r"\p{Letter}"}}}
+            ]});
+            let doc = json!({"name": "loop", "count": 6, "text": "x"});
+            for errors in [schemas.check(&sc, &doc, "$", &sc, ""), schemas.check_image(&sc, &doc)] {
+                assert_eq!(errors.iter().map(|d| (d.code, d.path.as_str())).collect::<Vec<_>>(),
+                    [("S_RANGE", "$.count"), ("C_PATTERN_INTERNAL", "$.text")]);
             }
         }
     }

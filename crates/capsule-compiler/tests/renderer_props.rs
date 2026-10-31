@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0023 REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 ARC-0012 ARC-0018 IMP-0022 TST-0009
+// trace: TST-0022 BRN-0008 BRN-0009 BRN-0017 BRN-0020 BRN-0026 BRN-0039
 //! renderer-props.test.mjs, ported: the renderer contract table, every example capsule's props against its renderer's
 //! contract, and the props and contract examples, each refused one for its stated reason. Contracts are checked by the
 //! compiler's schema checker against renderer-props.schema.json, values by the compiler's value checker.
@@ -25,8 +26,8 @@ fn check_contracts(node: &Value, pointer: &str, label: &str) -> Vec<String> {
         node["renderers"].as_object().into_iter().flatten().map(|(id, c)| (format!("{label}.renderers.{id}"), c)).collect()
     };
     if !errs.is_empty() {
-        // validate.mjs's checker also names the closest branch of a failed oneOf (a contract's, or one input's); the
-        // compiler's doesn't, so the test asks its checker for that branch's failures.
+        // Unions without a unique discriminator retain S_ALTERNATIVE; ask the
+        // branch directly for the reference checker's closest reason there.
         let failed = |errs: &[String], at: &str| errs.iter().any(|e| *e == format!("{at}: matches 0 of oneOf"));
         for (at, contract) in &contracts {
             if failed(&errs, at) {
@@ -146,8 +147,13 @@ fn refused_contracts_fail_only_for_their_flaw() {
     let mut wrong = vec![];
     for (name, spec) in examples("invalid-contracts") {
         let errs = check_contracts(&spec["contract"], "/$defs/Contract", &name);
-        // The compiler's checker words a failed oneOf as "matches 0 of oneOf", and names an unknown field unquoted.
-        let expect = spec["expect"].as_str().unwrap().replace("matches none of oneOf", "matches 0 of oneOf").replace("unknown field \"default\"", "unknown field default");
+        // Ticket 1584: required=false selects the optional prop branch and exposes its missing default.
+        // Undiscriminated unions retain their old wording; unknown fields are unquoted.
+        let expect = if name == "optional-without-default.json" {
+            "props.key: missing \"default\"".into()
+        } else {
+            spec["expect"].as_str().unwrap().replace("matches none of oneOf", "matches 0 of oneOf").replace("unknown field \"default\"", "unknown field default")
+        };
         if !errs.iter().any(|e| e.contains(&expect)) {
             wrong.push(format!("{name} is refused with {expect:?}; got {errs:?}"));
         }
