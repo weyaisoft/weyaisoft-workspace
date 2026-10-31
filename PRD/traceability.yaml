@@ -7174,7 +7174,8 @@ files:
 - path: .env.example
   role: support
   mode: manifest
-  reason: Empty environment variable example; do not add runtime secrets.
+  reason: Names the environment variables a local .env sets (the boat.dev API key for ephemeral seats),
+    with empty placeholders; never real values.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -7188,7 +7189,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  reviewed_sha256: cb7e8c582796ebfb5c9f6fb476487ecb53e9437510c340a9c0914b2110e21011
 - path: .gitattributes
   role: support
   mode: inline
