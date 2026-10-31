@@ -7579,12 +7579,14 @@ files:
 - path: Cargo.lock
   role: support
   mode: generated
-  reason: Cargo's lock file, generated from the workspace manifests; it pins the vendored crates.
+  reason: Cargo's lock file, generated from the workspace manifests; it pins the vendored crates. Ticket
+    1513 adds the runtime WASM workspace package with existing dependencies only.
   generated_from:
   - Cargo.toml
   - crates/capsule-compiler/Cargo.toml
   - crates/capsule-compiler-wasm/Cargo.toml
   - crates/capsule-runtime/Cargo.toml
+  - crates/capsule-runtime-wasm/Cargo.toml
   - crates/capsule-types/Cargo.toml
   references:
   - id: BRN-0007
@@ -7655,7 +7657,7 @@ files:
     reviewed_revision: 1
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
-  reviewed_sha256: 872c9a6ad043f0287a67b49fe281f60baaf14dd0809ff1c77f2619c8a1067c03
+  reviewed_sha256: 2d2a202f76e580c1e42d9d74f596e585566f1ede55ea049edacbe694cff72a54
 - path: Cargo.toml
   role: implementation
   mode: inline
@@ -76060,7 +76062,7 @@ files:
   role: implementation
   mode: inline
   reason: 'Ticket 1268 - state machines run by a Session: loading the image''s machines, start and event
-    dispatch, rollback of a failed run.'
+    dispatch, rollback of a failed run. Ticket 1513 adds read-only inspection of started states and locals.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76261,8 +76263,8 @@ files:
     reviewed_revision: 4
     review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
       by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
-      and rollback.'
-  reviewed_sha256: 648610df3056b61a960c00447c8c188232c2dcbdce1fed703e9bc491effc9ecf
+      and rollback. Ticket 1513 exposes a read-only iterator for the JSON host boundary; dispatch is unchanged.'
+  reviewed_sha256: d61e584f130782e6c8df3848ea08f7c76120e4cbd34f8382bdf56d352c72158e
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -78265,7 +78267,7 @@ files:
     trigger boundaries. Ticket 1156 round 4 centralises admission for every runtime read and produced
     value, carries proven ownership through input collection and call results, retries refused reads,
     and documents host-owned recordings and control metadata. Ticket 1276 documents timer_start and timer_cancel
-    steps.
+    steps. Ticket 1513 adds read-only access to the session's committed shared values for its JSON boundary.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -78391,6 +78393,7 @@ files:
       and call results, retries refused reads, and documents host-owned recordings and control metadata.
       Ticket 1276 documents the timer steps and the timer's skipped reread of a timer_start's started.
       Ticket 1268 loads the image's machines, keeps their state in the Session and documents machine runs.
+      Ticket 1513 exposes committed shared values through a read-only accessor for its JSON host boundary.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
@@ -78446,7 +78449,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: f0150e8acd5a384cd29fc14a58d4b21e14b1ea23b23f2b9587da7e4352f5eb20
+  reviewed_sha256: 642a8968daaffac88c32266f9850d440ee8cff576034270a017b443184e84816
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -95891,6 +95894,249 @@ files:
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
   reviewed_sha256: 8c581a70b1f2ff87bf220f9749162609ec6ddd7dd5546d8de8853b49a9081e67
+- path: crates/capsule-runtime-wasm/Cargo.toml
+  role: implementation
+  mode: inline
+  reason: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  reviewed_sha256: 9f64e4be1afca46c0e93b0bde41f13cd4c9f7d25e9916dc52bb19513da01f649
+- path: crates/capsule-runtime-wasm/README.md
+  role: support
+  mode: inline
+  reason: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test commands.
+  references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  reviewed_sha256: dcd99d93209558068d75b9b6d463e0259eeb6dbf983f45a5416ea2d185315f10
 - path: crates/capsule-runtime-wasm/harness.mjs
   role: test
   mode: inline
@@ -96062,6 +96308,111 @@ files:
     review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
       coded refusals, malformed requests and session isolation.'
   reviewed_sha256: e20db4113658108e0a76e1293430dc0e19f78d175b189e00d5bf943a33e22fa9
+- path: crates/capsule-runtime-wasm/src/lib.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  reviewed_sha256: 3a12f5e67fc8e748bde5732c5c6043e0acee81bda2ddc07480d302c885e1f192
 - path: crates/capsule-runtime-wasm/tests/abi.rs
   role: test
   mode: inline
@@ -96404,3 +96755,173 @@ files:
     review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
       crate, README and repository gates.'
   reviewed_sha256: 0fff31d40e87e5f5480468eb00395710ecf253e91a2a81d0b30e19d558a68150
+- path: crates/capsule-runtime-wasm/tests/edges.rs
+  role: test
+  mode: inline
+  reason: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session cleanup.
+  references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  reviewed_sha256: 9ca50486787266124f0df83d4c1a8c1eba55643927f9e442369742ee56cf7adb

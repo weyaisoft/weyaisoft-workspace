@@ -937,6 +937,11 @@ impl<'a> Session<'a> {
         self.shared.get(variable)
     }
 
+    /// Shared values committed by successful runs, for host inspection.
+    pub fn shared_values(&self) -> &BTreeMap<String, Runtime> {
+        &self.shared
+    }
+
     pub fn evaluate(&mut self, program: &str, inputs: &Inputs) -> Result<Evaluation, Refusal> {
         let image = self.image;
         let p = image.programs.get(program).ok_or_else(|| Refusal::new("R_PROGRAM", format!("no program {program} in the image")))?;

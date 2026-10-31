@@ -1,0 +1,263 @@
+// trace: ARC-0013 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 IMP-0011 REQ-0008 REQ-0009 REQ-0010 REQ-0015 REQ-0024 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041
+//! A JSON host boundary for the runtime, using the compiler WASM crate's allocation and result framing.
+use capsule_runtime::{Effect, Emit, Image, Inputs, MachineRun, Refusal, Runtime, ScriptRun, Session, Value};
+use serde_json::{json, Value as Json};
+use std::{cell::RefCell, collections::BTreeMap, mem::ManuallyDrop};
+
+pub const ACCEPTED: u8 = 0;
+pub const REFUSED: u8 = 1;
+pub const BAD_REQUEST: u8 = 2;
+const SAFE_INTEGER: u64 = 9_007_199_254_740_991;
+type Error = (u8, Json);
+
+fn bad(reason: impl Into<String>) -> Error {
+    (BAD_REQUEST, json!({"code":"R_REQUEST","reason":reason.into()}))
+}
+fn refused(error: Refusal) -> Error {
+    (REFUSED, json!({"code":error.code,"reason":error.message}))
+}
+fn missing_session() -> Error {
+    (REFUSED, json!({"code":"R_SESSION","reason":"no open session with that handle"}))
+}
+fn fields(v: &Json, allowed: &[&str]) -> Result<(), Error> {
+    let object = v.as_object().ok_or_else(|| bad("expected a JSON object"))?;
+    if let Some(key) = object.keys().find(|k| !allowed.contains(&k.as_str())) {
+        return Err(bad(format!("unknown field {key}")));
+    }
+    Ok(())
+}
+fn text<'a>(v: &'a Json, key: &str) -> Result<&'a str, Error> {
+    v[key].as_str().ok_or_else(|| bad(format!("{key} must be a string")))
+}
+fn integer(v: &Json) -> Result<i64, Error> {
+    v.as_i64().ok_or_else(|| bad("recorded time must be an i64 integer"))
+}
+fn array<'a>(v: &'a Json, key: &str) -> Result<&'a [Json], Error> {
+    match v.get(key) {
+        None => Ok(&[]),
+        Some(v) => v.as_array().map(Vec::as_slice).ok_or_else(|| bad(format!("{key} must be an array"))),
+    }
+}
+
+// Hosted owns the allocation behind image. The raw owner keeps the image's address and shared
+// borrows valid when Hosted moves. No mutable image reference or extended session borrow escapes;
+// Drop destroys the session before reclaiming its image, including on close and thread teardown.
+struct Hosted {
+    session: ManuallyDrop<Session<'static>>,
+    image: *mut Image,
+}
+impl Hosted {
+    fn new(image: Image, locale: &str) -> Self {
+        let image = Box::into_raw(Box::new(image));
+        let borrowed = unsafe { &*image };
+        Self { session: ManuallyDrop::new(Session::new(borrowed, locale)), image }
+    }
+    fn image(&self) -> &Image { unsafe { &*self.image } }
+}
+impl Drop for Hosted {
+    fn drop(&mut self) {
+        unsafe {
+            ManuallyDrop::drop(&mut self.session);
+            drop(Box::from_raw(self.image));
+        }
+    }
+}
+#[derive(Default)]
+struct Sessions {
+    next: u64,
+    entries: BTreeMap<u64, Hosted>,
+}
+thread_local! {
+    // Browser WASM calls are synchronous. Native users keep calls for a session on the same thread.
+    static SESSIONS: RefCell<Sessions> = RefCell::new(Sessions::default());
+}
+
+fn inputs(v: Option<&Json>, image: &Image) -> Result<Inputs, Error> {
+    let Some(v) = v else { return Ok(Inputs::new()); };
+    fields(v, &["at","clock","events","completions","ports","values","state","stored"])?;
+    let mut inputs = Inputs::new();
+    if let Some(at) = v.get("at") { inputs = inputs.at(integer(at)?); }
+    inputs = inputs.clock(array(v,"clock")?.iter().map(integer).collect::<Result<Vec<_>,_>>()?);
+    for (key, name, data) in [("events","event","payload"),("completions","step","outputs")] {
+        for record in array(v,key)? {
+            fields(record, &[name,"at",data])?;
+            let id = text(record,name)?;
+            let at = integer(&record["at"])?;
+            let payload = record.get(data).filter(|p| p.is_object()).ok_or_else(|| bad(format!("{data} must be an object")))?;
+            inputs = if key == "events" { inputs.recorded_event(id,at,payload.clone()) }
+                else { inputs.effect_completed(id,at,payload.clone()) };
+        }
+    }
+    for key in ["ports","values","state","stored"] {
+        for row in array(v,key)? {
+            let row = row.as_array().ok_or_else(|| bad(format!("{key} entries must be arrays")))?;
+            let names = if key == "stored" { 3 } else { 2 };
+            if row.len() != names + 1 || row[..names].iter().any(|v| !v.is_string()) {
+                return Err(bad(format!("{key} entries need {names} strings and a value")));
+            }
+            let a = row[0].as_str().unwrap();
+            let b = row[1].as_str().unwrap();
+            let value = &row[names];
+            inputs = match key {
+                "ports" => inputs.json(a,b,value.clone()),
+                "state" => inputs.state(a,b,value.clone()),
+                "stored" => inputs.stored(a,b,row[2].as_str().unwrap(),value.clone()),
+                _ => {
+                    let runtime = match text(value,"state")? {
+                        "known" => {
+                            fields(value,&["state","value"])?;
+                            let raw = value.get("value").ok_or_else(|| bad("known needs value"))?;
+                            let port = image.ports(a).iter().find(|p| p.name == b)
+                                .ok_or_else(|| bad(format!("no resolved port {a}#{b}")))?;
+                            Value::parse(&port.value_type,raw).map_or_else(|e| Runtime::error("parse_failed",e),Runtime::Known)
+                        }
+                        "unknown" => {
+                            fields(value,&["state","reason"])?;
+                            Runtime::Unknown(text(value,"reason")?.into())
+                        }
+                        "error" => {
+                            fields(value,&["state","code","reason"])?;
+                            Runtime::Error { code:text(value,"code")?.into(), reason:text(value,"reason")?.into() }
+                        }
+                        _ => return Err(bad("Runtime state must be known, unknown or error")),
+                    };
+                    inputs.value(a,b,runtime)
+                }
+            };
+        }
+    }
+    Ok(inputs)
+}
+
+fn values(map: &BTreeMap<String, Runtime>) -> Json {
+    Json::Object(map.iter().map(|(k,v)| (k.clone(),v.to_json())).collect())
+}
+fn effects(effects: &[Effect]) -> Vec<Json> {
+    effects.iter().map(|e| json!({"step":e.step,"action":e.action,"handler":e.handler,
+        "ports":values(&e.ports),"needs_approval":e.needs_approval,"compensation_of":e.compensation_of})).collect()
+}
+fn emits(emits: &[Emit]) -> Vec<Json> {
+    emits.iter().map(|e| json!({"capsule":e.capsule,"event":e.event,"payload":values(&e.payload)})).collect()
+}
+fn machine(run: MachineRun) -> Json {
+    json!({"machine":run.machine,"event":run.event,"state":run.state,"transitions":run.transitions,
+        "actions":run.actions,"effects":effects(&run.effects),"emits":emits(&run.emits),
+        "failure":run.failure.as_ref().map(Runtime::to_json),"variables":values(&run.variables)})
+}
+fn script(run: ScriptRun) -> Json {
+    let ports: serde_json::Map<String,Json> = run.values.iter().map(|((c,p),v)| (format!("{c}#{p}"),v.to_json())).collect();
+    json!({"script":run.script,"trigger":run.trigger,"steps":run.steps,"values":ports,
+        "outputs":values(&run.outputs),"effects":effects(&run.effects),"emits":emits(&run.emits),
+        "failure":run.failure.as_ref().map(Runtime::to_json),
+        "compensation_failures":run.compensation_failures.iter().map(|(id,v)| json!([id,v.to_json()])).collect::<Vec<_>>()})
+}
+
+fn dispatch(bytes: &[u8]) -> Result<Json, Error> {
+    let v: Json = serde_json::from_slice(bytes).map_err(|e| bad(format!("request isn't JSON: {e}")))?;
+    let op = text(&v,"op")?;
+    let extra: &[&str] = match op {
+        "open" => &["op","image","locale"],
+        "start_machine" => &["op","session","machine","inputs"],
+        "machine_event" => &["op","session","machine","event","inputs"],
+        "run" => &["op","session","script","trigger","inputs"],
+        "evaluate" => &["op","session","program","inputs"],
+        "inspect" | "close" => &["op","session"],
+        _ => return Err(bad("unknown op")),
+    };
+    fields(&v,extra)?;
+    if op == "open" {
+        let locale = text(&v,"locale")?;
+        let raw = v.get("image").filter(|i| i.is_object()).ok_or_else(|| bad("image must be an object"))?;
+        let image = Image::load(&serde_json::to_vec(raw).expect("JSON serialises")).map_err(refused)?;
+        return SESSIONS.with(|sessions| {
+            let mut sessions = sessions.borrow_mut();
+            let next = sessions.next + 1;
+            if next > SAFE_INTEGER { return Err((REFUSED,json!({"code":"R_SESSION","reason":"session handles exhausted"}))); }
+            sessions.entries.insert(next,Hosted::new(image,locale));
+            sessions.next = next;
+            Ok(json!({"session":next}))
+        });
+    }
+    let id = v["session"].as_u64().filter(|id| (1..=SAFE_INTEGER).contains(id))
+        .ok_or_else(|| bad("session must be a positive safe integer"))?;
+    // Validate required operation fields before accessing or changing the session.
+    let name = match op {
+        "start_machine" | "machine_event" => text(&v,"machine")?,
+        "run" => text(&v,"script")?,
+        "evaluate" => text(&v,"program")?,
+        _ => "",
+    };
+    let argument = match op {
+        "machine_event" => text(&v,"event")?,
+        "run" => text(&v,"trigger")?,
+        _ => "",
+    };
+    SESSIONS.with(|sessions| {
+        let mut sessions = sessions.borrow_mut();
+        if op == "close" {
+            return sessions.entries.remove(&id).map(|_| json!({"closed":id})).ok_or_else(missing_session);
+        }
+        let hosted = sessions.entries.get_mut(&id).ok_or_else(missing_session)?;
+        let inputs = inputs(v.get("inputs"),hosted.image())?;
+        let session = &mut hosted.session;
+        match op {
+            "start_machine" => session.start_machine(name,&inputs).map(machine).map_err(refused),
+            "machine_event" => session.machine_event(name,argument,&inputs).map(machine).map_err(refused),
+            "run" => session.run(name,argument,&inputs).map(script).map_err(refused),
+            "evaluate" => session.evaluate(name,&inputs).map(|e| e.to_json()).map_err(refused),
+            "inspect" => {
+                let machines: serde_json::Map<String,Json> = session.machine_states().map(|(id,state,locals)|
+                    (id.to_string(),json!({"state":state,"variables":values(locals)}))).collect();
+                Ok(json!({"shared":values(session.shared_values()),"machines":machines}))
+            }
+            _ => unreachable!(),
+        }
+    })
+}
+
+/// One JSON request, with status and one JSON response. Refusals and run failures remain data.
+pub fn call(bytes: &[u8]) -> (u8, Vec<u8>) {
+    let (status,payload) = match dispatch(bytes) { Ok(v) => (ACCEPTED,v), Err(e) => e };
+    (status,serde_json::to_vec(&payload).expect("JSON serialises"))
+}
+fn result((status,payload): (u8,Vec<u8>)) -> *mut u8 {
+    let (status,payload) = match u32::try_from(payload.len() + 1) {
+        Ok(_) => (status,payload),
+        Err(_) => (BAD_REQUEST,serde_json::to_vec(&bad("result exceeds a 32-bit length").1).unwrap()),
+    };
+    let mut out = Vec::with_capacity(payload.len() + 5);
+    out.extend_from_slice(&(payload.len() as u32 + 1).to_le_bytes());
+    out.push(status);
+    out.extend_from_slice(&payload);
+    Box::into_raw(out.into_boxed_slice()) as *mut u8
+}
+/// Reserves a request buffer, using the compiler boundary's allocation pattern.
+#[no_mangle]
+pub extern "C" fn capr_alloc(len: usize) -> *mut u8 {
+    let mut buffer = Vec::<u8>::with_capacity(len);
+    let ptr = buffer.as_mut_ptr();
+    std::mem::forget(buffer);
+    ptr
+}
+/// Frees a request buffer.
+/// # Safety
+/// `ptr` and `len` must be exactly a capr_alloc result and length, freed once.
+#[no_mangle]
+pub unsafe extern "C" fn capr_free(ptr: *mut u8, len: usize) {
+    drop(Vec::from_raw_parts(ptr,0,len))
+}
+/// Calls the runtime and returns [u32 LE length][u8 status][UTF-8 JSON].
+/// # Safety
+/// `ptr` must point to `len` readable bytes (including a valid non-null pointer for zero bytes).
+#[no_mangle]
+pub unsafe extern "C" fn capr_call(ptr: *const u8, len: usize) -> *mut u8 {
+    result(call(std::slice::from_raw_parts(ptr,len)))
+}
+/// Frees a result independently of its request or session.
+/// # Safety
+/// `ptr` must be a capr_call result, freed once, with its length header unchanged.
+#[no_mangle]
+pub unsafe extern "C" fn capr_free_result(ptr: *mut u8) {
+    let len = u32::from_le_bytes([*ptr,*ptr.add(1),*ptr.add(2),*ptr.add(3)]) as usize + 4;
+    drop(Box::from_raw(std::ptr::slice_from_raw_parts_mut(ptr,len)))
+}
