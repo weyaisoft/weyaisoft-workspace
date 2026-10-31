@@ -100357,7 +100357,8 @@ files:
   role: test
   mode: inline
   reason: Ticket 1850 acceptance tests - the hash refresh rewrites only stale reviewed_sha256 lines, found by
-    each entry's path line, and keeps every other byte, line endings included.
+    each entry's path line, and keeps every other byte, line endings included. The implement stage adds quoted
+    and prefix path lines, and a refusal that writes nothing when a stale entry has no single hash line.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -100370,11 +100371,13 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1850 - byte-identical in-place refresh, CRLF, out-of-order and null entries, unchanged
       CLI output.
-  reviewed_sha256: 3b6a34af8cb4c55c5a8425f478f77ba56769d7bf437b319e518d0a742d257e6c
+  reviewed_sha256: baecc1fef178091eeb84cc6c51b20d770ea59e19f27743cb3a2d286d69146cd8
 - path: scripts/update_trace_hashes.py
   role: implementation
   mode: inline
-  reason: Authored repository infrastructure under the traceability requirement.
+  reason: Authored repository infrastructure under the traceability requirement. Ticket 1850 sets only stale
+    reviewed_sha256 lines in place, each found by its entry's path line, keeping every other byte, and refuses
+    to write unless the result reads back as the old manifest with only those hashes changed.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -100388,7 +100391,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: ab6d3f440e4b987bd3c94d4d103729b9ba256cc67de4fe6d96202a570f8362d7
+  reviewed_sha256: 8293f2246ea8d2a4f040ff7f246e9967d3e06fc46b621f606171b63fb1b953d4
 - path: scripts/validate_traceability.py
   role: implementation
   mode: inline

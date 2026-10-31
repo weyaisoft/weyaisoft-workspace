@@ -133,6 +133,38 @@ class InPlaceHashTests(unittest.TestCase):
         self.assertEqual(self.manifest.read_bytes(), fixed(before, {"vendor/crates": digest}))
         trace.validate(self.root)
 
+    # Implement-stage edges: a quoted path line, a path that prefixes another, and refusals that write nothing.
+    def test_a_quoted_path_line_and_a_prefix_path_are_matched_exactly(self):
+        self.write("sample.py.bak", "# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001\nBACKUP = 1\n")
+        self.add_mapping("sample.py.bak", ["BRN-0001", "REQ-0001", "ARC-0001", "IMP-0001"], role="implementation")
+        self.save()
+        before = self.dump().replace(b"- path: sample.py\n", b"- path: 'sample.py'\n")
+        self.manifest.write_bytes(before)
+        trace.validate(self.root)
+        self.write("sample.py", "# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001\nVALUE = 5\n")
+        self.assertEqual(update_trace_hashes.refresh(self.root), ["sample.py"])
+        after = self.manifest.read_bytes()
+        self.assertIn(b"- path: 'sample.py'\n", after)
+        self.assertEqual(after.count(b"\n"), before.count(b"\n"))
+        recorded = {e["path"]: e["reviewed_sha256"] for e in trace.read_yaml(self.manifest)["files"]}
+        self.assertEqual(recorded["sample.py"], self.current("sample.py"))
+        self.assertEqual(recorded["sample.py.bak"], self.current("sample.py.bak"))
+        trace.validate(self.root)
+
+    def test_a_stale_entry_without_exactly_one_hash_line_is_refused_and_nothing_written(self):
+        self.save()
+        clean = self.dump()
+        self.write("sample.py", "# trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001\nVALUE = 6\n")
+        lines = clean.splitlines(keepends=True)
+        start = lines.index(b"- path: sample.py\n")
+        at = next(i for i in range(start, len(lines)) if lines[i].startswith(b"  reviewed_sha256: "))
+        # The hash written as a flow mapping key inside the entry: the YAML is the same, but no hash line exists.
+        inline = lines[:at] + [b"  ? reviewed_sha256\n", b"  : " + lines[at].split(b": ", 1)[1]] + lines[at + 1:]
+        self.manifest.write_bytes(b"".join(inline))
+        with self.assertRaisesRegex(trace.TraceError, "sample.py: expected one reviewed_sha256 line"):
+            update_trace_hashes.refresh(self.root)
+        self.assertEqual(self.manifest.read_bytes(), b"".join(inline))
+
     def test_nothing_stale_leaves_the_file_untouched(self):
         self.save()
         before = self.dump("\r\n")
