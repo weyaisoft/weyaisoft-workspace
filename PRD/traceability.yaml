@@ -22,7 +22,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: ad3aa5f85b038615dc32856c09d08dc513b3977319be5350bf766520f26b989d
+  reviewed_sha256: 73e84c0a6a2698f4291ceea8424de6ef0f5e330b94f291e9de6baf9c1321a639
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
