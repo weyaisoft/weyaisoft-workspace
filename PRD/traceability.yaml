@@ -7745,7 +7745,7 @@ files:
     reviewed_revision: 1
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
-  reviewed_sha256: b9306aeabc2e70da305ad16afc0e91d9a82792ac50532d23be4a6f860898ae3a
+  reviewed_sha256: 4446d2c3dfb853017c7db9058188aa5ffb5535bbac28ca3d60bae6a64a7f0d70
 - path: PRD/README.md
   role: support
   mode: inline
