@@ -13298,7 +13298,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 1890e62cbf67e368308c25a7411f55b25d0f7908cf667e9d018aff0b9e02fbbd
+  reviewed_sha256: 31b1f090be089de93ba7bee955eaef0263876a1bd81a2f1ba7b69fa8c3b45281
 - path: app/package.json
   role: implementation
   mode: manifest
@@ -13413,7 +13413,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 1150a9e34f8a0e13b00e23f81e7185db48e992175bb6e8e14a9ae37084060d82
+  reviewed_sha256: 83e241e88f74ea025c12d9ba72aa29446dcb25e7c2bafb444633d615edcbc538
 - path: app/runtime-browser.test.mjs
   role: test
   mode: inline
@@ -20871,7 +20871,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: d17e32e17716ca8ffe1c732e5f4a65b84386fb68989f339efb957e2602edc1ca
+  reviewed_sha256: 106cd2034e8b7cd83183f700b53d7bef46d88bd63787544ba7d7c3dcc9022fc2
 - path: app/test-setup.mjs
   role: support
   mode: inline
@@ -90504,7 +90504,7 @@ files:
     reviewed_revision: 4
     review_note: npm packages (React 18, Vite 7, Vitest 3 and their dependencies) vendored for offline
       installs of the app the renderer engine is built in.
-  reviewed_sha256: bba9547be96ed74b375ddf75cbf5cbed80e63ceb01a359d1cbf49d991bb2e81f
+  reviewed_sha256: 3e8d120b79216f15987cd86e779c04e64a8f8279d2445869e2e546f04f59f5db
 - path: fork/capsule-store/src/module.rs
   role: implementation
   mode: inline
