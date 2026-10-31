@@ -97886,7 +97886,7 @@ files:
   mode: generated
   reason: Generated with cargo run --offline -p capsule-compiler --bin capc -- manual --output packages/cas/manual.md
     $(find packages/cas/frame -maxdepth 1 -type f -name '*.json' ! -name 'text.en-GB.json' | LC_ALL=C
-    sort).
+    sort). Ticket 1693 regenerated the manual including the floating fixture.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -97998,6 +97998,7 @@ files:
   - packages/cas/frame/dock.json
   - packages/cas/frame/dock.notes.json
   - packages/cas/frame/dock.reference.json
+  - packages/cas/frame/floating.json
   - packages/cas/frame/header.help.json
   - packages/cas/frame/header.home.json
   - packages/cas/frame/header.json
@@ -98014,7 +98015,7 @@ files:
   - packages/cas/frame/pages.support.json
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 0649996e23c3412a8047f44c1bb1c2f05f7b5f1e9b398664a74022bf40cfd1a0
+  reviewed_sha256: eac8bafadf19a5e11d7b22da889e26ded2b088d3c8447793beea363d4fea62d3
 - path: patterns.yaml
   role: support
   mode: inline
