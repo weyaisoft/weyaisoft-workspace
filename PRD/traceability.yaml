@@ -22426,6 +22426,108 @@ files:
     review_note: Ticket 1051 round 2 - match the emitter's package types and default traversal while retaining
       legacy compatibility.
   reviewed_sha256: 4e302bf64f710ce4d9913a9f9a0bd178633cc5b9736516bea42d73258dee91c9
+- path: app/src/setting-field.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 1877 acceptance tests for read-only controls, six layers, bad bindings and store refresh.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Checks read-only resolved values, provenance and per-field refusals.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Checks setting fields as capsules placed on the CAS Settings page.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Specs the read-only setting-field slice; edits and reset remain deferred.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Covers layer winners, refusal fallback and live replacement of resolved values.
+  reviewed_sha256: b7d2183131490b2672ad571db29a4b6f57fc324169f9886b11239d5df25758f3
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -23817,6 +23919,108 @@ files:
     review_note: 'Ticket 1657: share resolved frameless outer styles between placed capsules and opened
       menus, preserving all Design validation and opacity composition.'
   reviewed_sha256: 243dc9aed034a4ad6d34d421b7930b829840c136ee9b593e78b76e6c1fab89e9
+- path: app/setting-field-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1877 CAS source, image and manual checks plus Settings keyboard and viewport acceptance.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of the setting-field acceptance slice in ticket 1877.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Checks read-only resolved values, provenance and per-field refusals.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Checks setting fields as capsules placed on the CAS Settings page.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Specs the read-only setting-field slice; edits and reset remain deferred.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Covers layer winners, refusal fallback and live replacement of resolved values.
+  reviewed_sha256: 0cc46b0337f6d1a20d0bc725d97d7b4af931d0fefab1d94c4467ccb3baccbf6b
 - path: app/stacking-browser.test.mjs
   role: test
   mode: inline

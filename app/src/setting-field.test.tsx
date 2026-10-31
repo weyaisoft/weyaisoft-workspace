@@ -1,0 +1,210 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0031 ARC-0015 IMP-0016 TST-0015
+// Ticket 1877, read-only slice of TST-0015. Expected red: the renderer only draws the capsule title.
+// Use the real ImageView and layer resolver; only the live transport and unrelated machine runtime are replaced.
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import '@testing-library/jest-dom/vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { App, ImageView } from './App'
+import { setting, type AppImage, type Capsule } from './image'
+import { withStoredValues, type StoredValue } from './store'
+import { setFixed } from './fixtures/compiled'
+import { fakeStore, PROFILE, stored, storeQuery } from './fixtures/store'
+import { live } from './fixtures/live-connection'
+import cas from '../cas-image.json'
+import catalogue from '../../capsuleer-schemas/catalogue/settings.json'
+
+vi.mock('./module_bindings', async original => {
+  const actual = await original<typeof import('./module_bindings')>()
+  const fake = await import('./fixtures/live-connection')
+  fake.live.tables = actual.tables
+  return { ...actual, DbConnection: fake.DbConnection }
+})
+vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
+  has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
+  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {} }) }))
+
+const NAV = 'cas.navigation', FIELD = 'spec.setting', PAGE = 'cas.pages.settings', THICKNESS = 'layout.thickness'
+const layers = ['catalogue_default', 'type_default', 'own', 'shared', 'personal', 'global_override'] as const
+const layerName = (layer: string) => new RegExp(layer.replaceAll('_', '[ _-]'), 'i')
+const part = (field: HTMLElement, name: string) => {
+  const element = field.querySelector<HTMLElement>(`[data-part="${name}"]`)
+  expect(element, `setting_field part ${name}`).not.toBeNull()
+  expect(element).toHaveAttribute('data-part-of', field.dataset.capsuleId)
+  return element!
+}
+function addField(image: AppImage, id: string, key: string) {
+  const sample = structuredClone(image.capsules['cas.pages.settings.text'])
+  image.capsules[id] = { ...sample, declaration: { ...sample.declaration, id, type: { id: 'setting_field', version: 1 } },
+    renderer: 'setting_field', text: { title_key: `${id}.title` }, settings: {},
+    home: { capsule: PAGE, revision: 1, host: 'main' }, family: { binding: { kind: 'setting', key } } }
+  // Deliberately unlike the setting label: the label must come from the bound definition.
+  image.text['en-GB'][`${id}.title`] = { text: 'A capsule title, not the setting label' }
+  setFixed(image.capsules[id], 'placement.display', 'full')
+}
+function fixture(settingId = THICKNESS, target = NAV) {
+  const image = structuredClone(cas) as unknown as AppImage
+  addField(image, FIELD, `${target}/${settingId}`)
+  return image
+}
+function show(image: AppImage, values: StoredValue[] = []) {
+  const resolved = withStoredValues(image, values, PROFILE)
+  const view = render(<ImageView image={resolved.image} storedErrors={resolved.errors} pageId={PAGE} />)
+  const field = view.container.querySelector<HTMLElement>(`[data-capsule-id="${FIELD}"]`)!
+  expect(field, 'fixture field was placed on Settings').not.toBeNull()
+  return { ...view, field, resolved }
+}
+function number(field: HTMLElement, value: number, layer: string) {
+  const control = within(field).getByRole('spinbutton', { name: 'Thickness' })
+  expect(control).toHaveValue(value)
+  expect(control).toBeDisabled()
+  expect(control).toHaveAccessibleDescription(layerName(layer))
+  expect(part(field, 'provenance_tag')).toHaveTextContent(layerName(layer))
+  return control
+}
+beforeEach(async () => {
+  live.reset()
+  vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto)
+  vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440)
+})
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); window.history.replaceState(null, '', '/') })
+
+// D1/D2: each native control, accessible label/description, all Design parts, disabled reset.
+test.each([
+  ['appearance.show_status_line', true, 'switch', 'cas.app'],
+  ['appearance.show_status_line', false, 'switch', 'cas.app'],
+  [THICKNESS, 8, 'spinbutton', NAV],
+  [THICKNESS, 1200, 'spinbutton', NAV],
+  ['layout.edge', 'right', 'combobox', NAV],
+  ['text.name', '', 'textbox', NAV],
+  ['text.name', '<b>plain text</b>', 'textbox', NAV],
+] as const)('D1/D2 %s=%s draws its disabled %s from the definition', (id, value, role, target) => {
+  const image = fixture(id, target), definition = catalogue.settings.find(s => s.id === id)!
+  setFixed(image.capsules[target], id, value)
+  const { field } = show(image), label = image.text['en-GB'][definition.label_key].text
+  expect(field).toHaveAttribute('data-part', 'field')
+  expect(part(field, 'label')).toHaveTextContent(label)
+  const control = within(field).getByRole(role, { name: label })
+  expect(control).toBeDisabled()
+  expect(control).toHaveAccessibleDescription(layerName('own'))
+  expect(part(field, 'value').contains(control)).toBe(true)
+  expect(part(field, 'provenance_tag')).toHaveTextContent(layerName('own'))
+  if (role === 'switch') {
+    if (value) expect(control).toBeChecked()
+    else expect(control).not.toBeChecked()
+  }
+  else expect(control).toHaveValue(value)
+  if (role === 'spinbutton') {
+    expect(control).toHaveAttribute('type', 'number')
+    expect(control).toHaveAttribute('min', '8'); expect(control).toHaveAttribute('max', '1200')
+  }
+  if (role === 'combobox') expect(within(control).getAllByRole('option').map(o => (o as HTMLOptionElement).value))
+    .toEqual(['top', 'bottom', 'left', 'right'])
+  const reset = part(field, 'reset_link')
+  // A native disabled button or an inert aria-disabled link both meet the read-only contract.
+  expect(reset.matches(':disabled,[aria-disabled="true"]')).toBe(true)
+  expect(reset).toHaveAccessibleName(/reset/i)
+  expect(within(field).queryByRole('alert')).toBeNull()
+})
+
+// D1: every winner is different; populated lower layers must not override it.
+test.each(layers)('D1 resolved value and provenance from %s', layer => {
+  const image = fixture(), entry = image.capsules[NAV].settings[THICKNESS]
+  entry.layers = { catalogue_default: { value: 280 }, type_default: {}, own: {},
+    shared: {}, personal: {}, global_override: {} }
+  const values = [280, 260, 224, 320, 360, 400]
+  for (const [index, name] of layers.entries()) if (index < 3 && index <= layers.indexOf(layer)) entry.layers[name] = { value: values[index] }
+  const documents = [stored(NAV, THICKNESS, 'shared', 320), stored(NAV, THICKNESS, 'personal', 360),
+    stored(NAV, THICKNESS, 'override', 400, { enabled: true })].slice(0, Math.max(0, layers.indexOf(layer) - 2))
+  const { field } = show(image, documents)
+  number(field, values[layers.indexOf(layer)], layer)
+})
+
+test('D1 a type lock wins; inactive overrides and another person cannot claim provenance', () => {
+  const image = fixture(), target = image.capsules[NAV]
+  // capc closes the upper layers when locked is the setting policy.
+  target.settings[THICKNESS] = { policy: 'locked', layers: {
+    catalogue_default: { value: 280 }, type_default: { value: 260 },
+    ...Object.fromEntries(['own', 'shared', 'personal', 'global_override'].map(name => [name, { closed: 'locked' }])),
+  } } as Capsule['settings'][string]
+  const { field, resolved } = show(image, [stored(NAV, THICKNESS, 'shared', 320),
+    stored(NAV, THICKNESS, 'personal', 360, { person: 'person.two' }), stored(NAV, THICKNESS, 'override', 400, { enabled: false })])
+  expect(resolved.errors).toEqual([])
+  number(field, 260, 'type_default')
+})
+
+test('D1 inactive override and another profile leave the open shared layer visible', () => {
+  const { field } = show(fixture(), [stored(NAV, THICKNESS, 'shared', 320),
+    stored(NAV, THICKNESS, 'personal', 360, { person: 'person.two' }), stored(NAV, THICKNESS, 'override', 400, { enabled: false })])
+  number(field, 320, 'shared')
+})
+
+test('D1/D5 refused stored value is on its field; valid fallback and unrelated field survive', () => {
+  const image = fixture()
+  addField(image, 'spec.other', 'cas.floating/appearance.opacity')
+  setFixed(image.capsules['cas.floating'], 'appearance.opacity', 100)
+  const { field, container, resolved } = show(image, [stored(NAV, THICKNESS, 'shared', 320), stored(NAV, THICKNESS, 'personal', 'wide')])
+  expect(resolved.errors).toHaveLength(1)
+  number(field, 320, 'shared')
+  expect(part(field, 'refusal')).toHaveTextContent(resolved.errors[0].message)
+  const other = container.querySelector<HTMLElement>('[data-capsule-id="spec.other"]')!
+  expect(within(other).getByRole('spinbutton', { name: 'Opacity' })).toHaveValue(100)
+  expect(within(other).queryByRole('alert')).toBeNull()
+})
+
+test.each(['missing capsule', 'missing setting', 'off', 'malformed key', 'wrong binding kind', 'missing binding'])('D3 contains one error for %s', kind => {
+  const image = fixture()
+  if (kind === 'missing capsule') image.capsules[FIELD].family!.binding.key = 'absent.capsule/layout.thickness'
+  if (kind === 'missing setting') image.capsules[FIELD].family!.binding.key = `${NAV}/absent.setting`
+  if (kind === 'off') {
+    // setting_field really turns thickness off. Do not corrupt a bar's own layout to make this fixture.
+    image.capsules[FIELD].family!.binding.key = `${FIELD}/${THICKNESS}`
+    image.capsules[FIELD].settings[THICKNESS] = { policy: 'off' }
+  }
+  if (kind === 'malformed key') image.capsules[FIELD].family!.binding.key = NAV
+  if (kind === 'wrong binding kind') image.capsules[FIELD].family!.binding.kind = 'record'
+  if (kind === 'missing binding') delete image.capsules[FIELD].family
+  addField(image, 'spec.good', 'cas.floating/appearance.opacity')
+  setFixed(image.capsules['cas.floating'], 'appearance.opacity', 100)
+  const { field, container } = show(image)
+  const alerts = within(field).getAllByRole('alert')
+  expect(alerts).toHaveLength(1)
+  expect(alerts[0].textContent?.trim()).not.toBe('')
+  expect(screen.getAllByRole('alert')).toEqual(alerts)
+  expect(within(field).queryByRole('spinbutton')).toBeNull()
+  const good = container.querySelector<HTMLElement>('[data-capsule-id="spec.good"]')!
+  expect(within(good).getByRole('spinbutton', { name: 'Opacity' })).toHaveValue(100)
+})
+
+test('D5 without a store App shows the image value', async () => {
+  const image = fixture()
+  window.history.replaceState(null, '', `/?page=${PAGE}`)
+  const fetch = vi.fn(async () => new Response(JSON.stringify(image)))
+  vi.stubGlobal('fetch', fetch)
+  const { container } = render(<App />)
+  await waitFor(() => expect(container.querySelector(`[data-capsule-id="${FIELD}"]`)).not.toBeNull())
+  number(container.querySelector<HTMLElement>(`[data-capsule-id="${FIELD}"]`)!, 224, 'own')
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+test('D5 stored value follows a remote revision and reset, clears refusals, and sends no writes', async () => {
+  const source = { image: fixture(), values: [stored(NAV, THICKNESS, 'shared', 320), stored(NAV, THICKNESS, 'personal', 'wide')] }
+  const fake = fakeStore(source)
+  window.history.replaceState(null, '', storeQuery(`&page=${PAGE}`))
+  vi.stubGlobal('fetch', fake.fetch)
+  const { container } = render(<App />)
+  const field = () => container.querySelector<HTMLElement>(`[data-capsule-id="${FIELD}"]`)!
+  await waitFor(() => expect(field()).not.toBeNull())
+  number(field(), 320, 'shared')
+  expect(part(field(), 'refusal')).toHaveTextContent(/wide/)
+  source.values = [stored(NAV, THICKNESS, 'personal', 360)]
+  fake.world.revision = 4
+  act(() => live.publish(4n, 3n)) // same image revision: the setting-values read itself must refresh
+  await waitFor(() => number(field(), 360, 'personal'))
+  expect(field().querySelector('[data-part="refusal"]')?.textContent ?? '').toBe('')
+  source.values = []
+  fake.world.revision = 5
+  act(() => live.publish(5n, 3n))
+  await waitFor(() => number(field(), 224, 'own'))
+  expect(fake.changeSets()).toEqual([])
+  expect(setting(source.image.capsules[NAV], THICKNESS)).toBe(224)
+})
