@@ -29,7 +29,14 @@ fn trial(c: &Value) -> Value {
 fn refusal(case: &Value, wrong: &str) -> capsule_compiler::Diagnostic {
     let docs = docs();
     let mut c = capsule(&docs, case["capsule"].as_str().unwrap());
+    if let Some(flags) = case["flags"].as_object() {
+        for (key, value) in flags { c["logic"]["op"][key] = value.clone(); }
+    }
     *c.pointer_mut(case["pointer"].as_str().unwrap()).unwrap() = json!(wrong);
+    if case["inherited"] == true {
+        c["type"]["id"] = json!("nearestnames.typez");
+        c.as_object_mut().unwrap().remove("logic");
+    }
     let report = check(&docs, &[("nearest-name-change.json".into(), trial(&c))]);
     assert!(!report.accepted(), "an unknown name is still refused");
     let path = format!("nearest-name-change.json.put[0].capsule{}", case["path"].as_str().unwrap());
@@ -97,6 +104,45 @@ close!(effect_script);
 close!(package_type);
 close!(core_type);
 close!(emit_renderer_event);
+close!(emit_approval_event);
+close!(effect_approval);
+close!(secret_effect);
+close!(emit_approval_allowed);
+close!(effect_money_requires_flag);
+close!(effect_money_allowed);
+close!(emit_inherited);
+
+#[test]
+fn data_shaped_like_an_emit_is_still_data() {
+    let mut docs = docs();
+    for (_, doc) in &mut docs {
+        for c in doc.get_mut("capsules").and_then(Value::as_array_mut).into_iter().flatten() {
+            if c["id"] == "lifetimes.panel" {
+                c["state_fields"]["cache"]["value_type"] = json!({"kind":"object","fields":{
+                    "name":{"kind":"text","max_bytes":64,"format":"plain"},"event":{"kind":"text","max_bytes":64,"format":"plain"}},"required":["name","event"]});
+                c["state_fields"]["cache"]["default"] = json!({"name":"emit","event":"gesture.pres"});
+            }
+        }
+    }
+    let report = check(&docs, &[]);
+    assert!(report.accepted(), "{:?}", reasons(&report));
+}
+
+#[test]
+fn emit_suggestions_are_logic_raisable_without_raising_approval() {
+    let case = cases().into_iter().find(|c| c["name"] == "emit").unwrap();
+    let docs = docs();
+    for wrong in ["gesture.pres", "state.change", "observability.change"] {
+        let d = refusal(&case, wrong);
+        assert!(!d.nearest.is_empty());
+        for name in d.nearest {
+            let event = docs.iter().flat_map(|(_, doc)| doc["events"].as_array().into_iter().flatten())
+                .find(|e| e["id"] == name).unwrap();
+            assert!(event["raised_by"].as_array().unwrap().iter().any(|r| r == "logic"), "emit suggested {name}");
+            assert_ne!(event["needs_approval"], true, "emit cannot lower {name}'s approval requirement");
+        }
+    }
+}
 
 macro_rules! distant {
     ($name:ident, $case:literal) => {
@@ -105,6 +151,7 @@ macro_rules! distant {
             let case = cases().into_iter().find(|c| c["name"] == $case).unwrap();
             let d = refusal(&case, "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
             let expected = match case["kind"].as_str().unwrap() {
+                "event" if $case == "emit" => ["nearestnames.eventz", "alerts.alert", "lifetimes.finished"],
                 "event" => ["gesture.resize", "nearestnames.eventz", "alerts.alert"],
                 "effect" => ["nearestnames.effectz", "nearestnames.effectaa", "nearestnames.effectab"],
                 "type" => ["nearestnames.typez", "acme.heatmap", "app"],

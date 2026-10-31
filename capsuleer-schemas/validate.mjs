@@ -1194,7 +1194,7 @@ function meaning(world, resolvedPorts) {
     // Each effect a secret lists must be catalogued and take a secret of its purpose.
     if (operation?.name === 'secret') for (const action of operation.effects ?? []) {
       const a = world.effects.get(action)
-      if (!a) E(L, `secret names unknown effect action ${action}${nearest(action, [...world.effects.keys()])}`)
+      if (!a) E(L, `secret names unknown effect action ${action}${nearest(action, [...world.effects.values()].filter(a => a.ports.some(p => sameType(p.value_type, operation.value_type))).map(a => a.id))}`)
       else if (!a.ports.some(p => sameType(p.value_type, operation.value_type))) E(L, `secret's effect action ${action} takes no ${operation.value_type.purpose} secret`)
     }
     if (operation?.name === 'log') {
@@ -1203,7 +1203,7 @@ function meaning(world, resolvedPorts) {
     }
     if (operation?.name === 'emit') {
       const ev = world.events.get(operation.event)
-      if (!ev) E(L, `emit names unknown event ${operation.event}; it raises only a catalogued event that logic may raise${nearest(operation.event ?? '', [...world.events.keys()])}`)
+      if (!ev) E(L, `emit names unknown event ${operation.event}; it raises only a catalogued event that logic may raise${nearest(operation.event ?? '', [...world.events.values()].filter(e => e.raised_by.includes('logic') && (!e.needs_approval || operation.needs_approval)).map(e => e.id))}`)
       else if (!ev.raised_by.includes('logic')) E(L, `emit names ${operation.event}, which only the ${listed(ev.raised_by)} raises`)
       if (ev?.needs_approval && !operation.needs_approval) E(L, 'emit cannot lower its event approval requirement')
       if (operation.needs_approval === undefined) E(L, 'emit must declare needs_approval')
@@ -1426,7 +1426,7 @@ function meaning(world, resolvedPorts) {
       }
       if (o.name === 'effect') {
         const a = world.effects.get(o.action)
-        if (!a) E(L, `effect names unknown action ${o.action}${nearest(o.action, [...world.effects.keys()])}`)
+        if (!a) E(L, `effect names unknown action ${o.action}${nearest(o.action, [...world.effects.values()].filter(a => (!a.moves_money || o.moves_money) && (!(a.needs_approval || a.handler === 'request') || o.needs_approval)).map(a => a.id))}`)
         else {
           if (a.moves_money && !o.moves_money) E(L, `effect ${o.action} moves money in the catalogue, so this step can't say it doesn't`)
           if ((a.needs_approval || a.handler === 'request') && !o.needs_approval) E(L, `effect ${o.action} needs approval in the catalogue, so this step can't drop it`)

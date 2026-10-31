@@ -9,5 +9,12 @@
   {"name":"effect_script", "capsule":"alerts.on_alert.tell", "pointer":"/logic/op/action", "path":".logic.op.action", "kind":"effect", "wrong":"nearestnames.effect", "nearest":["nearestnames.effectz","nearestnames.effectaa","nearestnames.effectab"]},
   {"name":"package_type", "capsule":"lifetimes.panel", "pointer":"/type/id", "path":".type.id", "kind":"type", "wrong":"nearestnames.type", "nearest":["nearestnames.typez","nearestnames.typeaa","nearestnames.typeab"]},
   {"name":"core_type", "capsule":"lifetimes.panel", "pointer":"/type/id", "path":".type.id", "kind":"type", "wrong":"panl", "first":"panel"},
-  {"name":"emit_renderer_event", "capsule":"matrixports.emit", "pointer":"/logic/op/event", "path":".logic.op.event", "kind":"event", "wrong":"gesture.pres", "first":"gesture.press"}
+  {"name":"emit_renderer_event", "capsule":"matrixports.emit", "pointer":"/logic/op/event", "path":".logic.op.event", "kind":"event", "wrong":"gesture.pres", "nearest":["alerts.alert","lifetimes.input","nearestnames.eventz"]},
+  {"name":"emit_approval_event", "capsule":"matrixports.emit", "pointer":"/logic/op/event", "path":".logic.op.event", "kind":"event", "wrong":"observability.change", "nearest":["alerts.alert","matrixports.ready","lifetimes.input"]},
+  {"name":"effect_approval", "capsule":"machines.pop_out.open", "pointer":"/logic/op/action", "path":".logic.op.action", "kind":"effect", "wrong":"relayuse.post_", "nearest":["open_capsule","nearestnames.effectz","notify"]},
+  {"name":"secret_effect", "capsule":"vault.report.token", "pointer":"/logic/op/effects/0", "path":".logic.op.effects[0]", "kind":"effect", "wrong":"notif", "nearest":["relayuse.post_a","relayuse.post_b","vault.post_status"]},
+  {"name":"emit_approval_allowed", "capsule":"matrixports.emit", "pointer":"/logic/op/event", "path":".logic.op.event", "kind":"event", "wrong":"observability.change", "first":"observability.changed", "flags":{"needs_approval":true}},
+  {"name":"effect_money_requires_flag", "capsule":"machines.pop_out.open", "pointer":"/logic/op/action", "path":".logic.op.action", "kind":"effect", "wrong":"nearestnames.mone", "nearest":["nearestnames.effectz","nearestnames.effectaa","nearestnames.effectab"], "flags":{"needs_approval":true}},
+  {"name":"effect_money_allowed", "capsule":"machines.pop_out.open", "pointer":"/logic/op/action", "path":".logic.op.action", "kind":"effect", "wrong":"nearestnames.mone", "first":"nearestnames.money", "flags":{"needs_approval":true,"moves_money":true}},
+  {"name":"emit_inherited", "capsule":"matrixports.emit", "pointer":"/logic/op/event", "path":".logic.op.event", "kind":"event", "wrong":"", "first":"alerts.alert", "inherited":true}
 ]

@@ -27,16 +27,23 @@ world.changeSets = []
 assert.deepEqual([...errors, ...meaning(world)], [], 'the catalogue and baseline are valid before mutations')
 const temporary = mkdtempSync(join(tmpdir(), 'nearest-names-'))
 try {
-  const probes = cases.flatMap(c => [
+  const probes = cases.flatMap(c => c.inherited ? [{ ...c, label: c.name }] : [
     { ...c, label: c.name },
-    { ...c, label: `distant_${c.name}`, wrong: 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', nearest: distantNearest[c.kind] },
+    { ...c, label: `distant_${c.name}`, wrong: 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz', nearest: c.name.startsWith('emit')
+      ? ['nearestnames.eventz', 'alerts.alert', 'lifetimes.finished']
+      : c.name === 'secret_effect' ? ['relayuse.post_a', 'relayuse.post_b', 'vault.post_status'] : distantNearest[c.kind] },
   ])
   assert(!only || probes.some(c => c.label === only), `unknown case ${only}`)
   for (const c of probes.filter(c => !only || c.label === only)) {
     const capsule = structuredClone(world.capsules.get(c.capsule))
+    if (c.flags) Object.assign(capsule.logic.op, c.flags)
     delete capsule.label
     const keys = c.pointer.split('/').slice(1), key = keys.pop()
     keys.reduce((v, k) => v[k], capsule)[key] = c.wrong
+    if (c.inherited) {
+      capsule.type.id = 'nearestnames.typez'
+      delete capsule.logic
+    }
     const revision = capsule.revision++
     const change = { schema: 'capsuleer/change-set@1', id: 'nearestnames.change',
       made_by: { kind: 'package', id: 'nearestnames' }, intent: 'Check nearest catalogue names without accepting an unknown name.',
@@ -46,12 +53,18 @@ try {
     writeFileSync(path, JSON.stringify(change))
     const reference = checkChangeSet(world, change, path)
     const start = c.kind === 'type' ? `type ${c.wrong} does not exist`
+      : c.name === 'secret_effect' ? `secret names unknown effect action ${c.wrong}`
       : c.kind === 'effect' ? `effect names unknown action ${c.wrong}`
       : `${c.name === 'transition' ? 'machine transition' : c.name.startsWith('emit') ? 'emit' : c.name} names unknown event ${c.wrong}`
     const message = reference.find(e => e.includes(`: ${start}`))
     assert(message, `${c.label}: original reference refusal is retained: ${reference.join('; ')}`)
     const listed = /\(nearest: ([^)]*)\)/.exec(message)?.[1]
     const suggested = listed === undefined ? [] : listed.split(', ')
+    if (c.name.startsWith('emit')) for (const name of suggested) {
+      const event = world.events.get(name)
+      assert(event.raised_by.includes('logic'), `${c.label}: emit must never suggest a renderer/engine-only event: ${name}`)
+      assert(!event.needs_approval || capsule.logic?.op?.needs_approval, `${c.label}: emit must preserve the event's approval requirement: ${name}`)
+    }
     if (c.nearest) assert.deepEqual(suggested, c.nearest, `${c.label}: reference nearest first, lexical ties, three hints even for distant names`)
     else {
       assert.equal(suggested[0], c.first, `${c.label}: reference suggests the closest catalogue name`)
