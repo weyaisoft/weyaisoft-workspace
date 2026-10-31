@@ -42,14 +42,15 @@ export const outerPart = (renderer: string, form: string) =>
 // A foldable capsule with a heading part (head, or a bar's bar_head) and a body, drawn in full, has a fold control (its
 // type's fold_toggle part) in its heading; folded, it draws only the heading, in the same place. The control is named by
 // part.fold_toggle in the locale's text table; a table without it draws no control rather than make a name up, and the
-// fold action still works.
+// fold action still works. data-folds marks such a heading, so the right-click menu (src/menu.tsx) offers Fold only
+// where folding hides something.
 function Surface({ view, head, title, children }: { view: RendererView; head?: string; title?: string; children?: ReactNode }) {
   if (view.form === 'icon') return <Icon name={view.readSetting('appearance.icon')} title={view.title} part={view.part('icon')} />
   const folds = head !== undefined && children !== undefined && view.form === 'full' && view.fold !== undefined
   const folded = folds && view.folded === true
   let name: string | undefined
   if (folds) try { name = view.word('part.fold_toggle') } catch { name = undefined }
-  return <><header className="capsule-heading" {...(head && view.part(head))}>
+  return <><header className="capsule-heading" {...(head && view.part(head))} {...(folds && { 'data-folds': '' })}>
     {title ? <span {...view.part(title)}>{view.title}</span> : view.title}
     {name !== undefined && <FoldToggle name={name} folded={folded} toggle={view.fold!} part={view.part('fold_toggle')} />}
   </header>{drawsBody(view.form) && !folded && children}</>

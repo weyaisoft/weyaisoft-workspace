@@ -1,0 +1,295 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0018 TST-0016
+// @vitest-environment node
+// Ticket 1517 real-browser acceptance tests: CAS's default menu (menus.default, the catalogue default of every capsule's
+// interaction.menu) opens on CAS's navigation bar by right-click, the context-menu key and Shift+F10, at 1440 and
+// 375 px. It sits at the pointer or anchored to the capsule as content.menu.opens says, stays inside the viewport,
+// keeps the frame still, draws its parts through the theme, and its Fold and Help items work. Run by npm test; it
+// builds the app into a temporary folder and needs the same browser as screen-check.mjs. On main nothing opens a menu,
+// so each test fails at its first menu query. The labels and the disabled reason use the text keys src/menu.test.tsx
+// names: action.<action>.label for an action without its own label_key, and action.unavailable.
+import { afterAll, beforeAll, expect, test } from 'vitest'
+import { readFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { chromium } from 'playwright-core'
+import { build, preview } from 'vite'
+
+const outDir = join(tmpdir(), `capsuleer-menu-browser-${process.pid}`)
+let server, browser, origin, cas
+
+beforeAll(async () => {
+  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
+  server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
+    preview: { host: '127.0.0.1', port: 0 } })
+  origin = `http://127.0.0.1:${server.httpServer.address().port}`
+  browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+}, 120000)
+afterAll(async () => {
+  await browser?.close()
+  if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
+})
+
+const heights = { 1440: 900, 375: 812 }
+const word = key => cas.text['en-GB'][key]?.text
+// The catalogue default of content.menu.items, which menus.default takes (capsuleer-schemas/catalogue/settings.json).
+const actions = ['settings', 'move', 'fold', 'rename', 'help', 'hide']
+const working = ['fold', 'help']
+function labels() {
+  for (const key of [...actions.map(name => `action.${name}.label`), 'action.unavailable'])
+    expect(word(key), `CAS's text table names ${key}`).toBeTypeOf('string')
+  return actions.map(name => word(`action.${name}.label`))
+}
+// Changes menus.default's own settings in a copy of CAS.
+function withMenu(values) {
+  const fixture = structuredClone(cas), menu = fixture.capsules['menus.default']
+  for (const [key, value] of Object.entries(values)) menu.settings[key] = { ...menu.settings[key], policy: 'on',
+    layers: { ...menu.settings[key]?.layers, own: { value } } }
+  return fixture
+}
+
+async function open(width, fixture = cas) {
+  const page = await browser.newPage({ viewport: { width, height: heights[width] }, deviceScaleFactor: 1 })
+  // keys.ts forgets the focused capsule when the window loses focus.
+  await page.bringToFront()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
+  await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+  await page.route(`${origin}/__menu__.json`, route => route.fulfill({ json: fixture }))
+  await page.goto(`${origin}/?image=/__menu__.json`)
+  await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+  const nav = page.locator('[data-capsule-id="cas.navigation"]')
+  const heading = nav.locator(':scope > .capsule-heading')
+  const focused = () => page.evaluate(() => document.activeElement?.getAttribute('data-capsule-id') ??
+    document.activeElement?.getAttribute('role') ?? document.activeElement?.tagName)
+  const menus = page.getByRole('menu')
+  const tabs = () => Promise.all(['home', 'settings', 'help'].map(tab => page.locator(`[data-capsule-id="cas.navigation.${tab}"]`).isVisible()))
+  return { page, errors, nav, heading, focused, menus, tabs }
+}
+const frame = page => page.evaluate(() => window.capsuleBoxes().map(({ id, box }) => ({ id, box })))
+const box = locator => locator.evaluate(element => element.getBoundingClientRect().toJSON())
+const near = (a, b) => Math.abs(a - b) <= 2
+
+test('separator-only menus keep focus for Escape and submenu Left at 375 px', async () => {
+  const fixture = withMenu({ 'content.menu.items': { items: [{ kind: 'separator' }] } })
+  const { page, nav, menus } = await open(375, fixture)
+  try {
+    await nav.focus()
+    await page.keyboard.press('Shift+F10')
+    await expect.poll(() => menus.count()).toBe(1)
+    expect(await menus.first().evaluate(element => element === document.activeElement)).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect.poll(() => menus.count()).toBe(0)
+    expect(await nav.evaluate(element => element === document.activeElement)).toBe(true)
+  } finally { await page.close() }
+
+  const nested = withMenu({ 'content.menu.items': { items: [
+    { kind: 'submenu', label_key: 'action.help.label', items: [{ kind: 'separator' }] }] } })
+  const view = await open(375, nested)
+  try {
+    await view.nav.focus()
+    await view.page.keyboard.press('Shift+F10')
+    await expect.poll(() => view.menus.count()).toBe(1)
+    const parent = view.menus.first().getByRole('menuitem').first()
+    for (const closeKey of ['ArrowLeft', 'Escape']) {
+      await view.page.keyboard.press('ArrowRight')
+      await expect.poll(() => view.menus.count()).toBe(2)
+      expect(await view.menus.nth(1).evaluate(element => element === document.activeElement)).toBe(true)
+      await view.page.keyboard.press(closeKey)
+      await expect.poll(() => view.menus.count()).toBe(1)
+      expect(await parent.evaluate(element => element === document.activeElement)).toBe(true)
+    }
+    await view.page.keyboard.press('Escape')
+    expect(await view.nav.evaluate(element => element === document.activeElement)).toBe(true)
+  } finally { await view.page.close() }
+}, 120000)
+// Inside the viewport, with nothing spilling sideways from the page.
+async function fits(page, menu, width) {
+  const shown = await box(menu)
+  expect(shown.left).toBeGreaterThanOrEqual(0)
+  expect(shown.top).toBeGreaterThanOrEqual(0)
+  expect(shown.right).toBeLessThanOrEqual(width)
+  expect(shown.bottom).toBeLessThanOrEqual(heights[width])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+  return shown
+}
+
+for (const width of [1440, 375]) test(`at ${width} px a right-click on CAS's navigation opens the default menu at the pointer`, async () => {
+  const { page, errors, heading, focused, menus } = await open(width)
+  try {
+    const before = await frame(page)
+    const head = await box(heading), pointer = { x: head.left + head.width / 2, y: head.top + head.height / 2 }
+    await page.mouse.click(pointer.x, pointer.y, { button: 'right' })
+    await expect.poll(() => menus.count()).toBe(1)
+    const menu = menus.first(), names = labels()
+    expect(await menu.getAttribute('aria-label') ?? await menu.evaluate(element =>
+      document.getElementById(element.getAttribute('aria-labelledby'))?.textContent)).toBe(word('capsule.menus.default.title'))
+    // Every item in the catalogue default's order, with one separator before Hide.
+    const items = menu.getByRole('menuitem')
+    expect(await items.count()).toBe(names.length)
+    for (const [index, name] of names.entries()) expect((await items.nth(index).innerText()).startsWith(name)).toBe(true)
+    expect(await menu.getByRole('separator').count()).toBe(1)
+    // Fold and Help work on this foldable bar; the store's actions are disabled, each with the reason.
+    for (const [index, action] of actions.entries()) {
+      const entry = items.nth(index)
+      const said = await entry.evaluate(element => [element.textContent, ...(element.getAttribute('aria-describedby') ?? '')
+        .split(/\s+/).filter(Boolean).map(id => document.getElementById(id)?.textContent ?? '')].join(' '))
+      expect(await entry.getAttribute('aria-disabled') === 'true', action).toBe(!working.includes(action))
+      expect(said.includes(word('action.unavailable')), action).toBe(!working.includes(action))
+      // A target at least 24 px tall (WCAG 2.2).
+      expect((await box(entry)).height).toBeGreaterThanOrEqual(24)
+    }
+    expect(await menu.innerText()).not.toMatch(/keys\.|menu\.|menus\.|_key/)
+    expect(await items.first().evaluate(element => element === document.activeElement)).toBe(true)
+    // At the pointer: a corner of the menu is on it, unless the viewport's edge moved the menu in.
+    const shown = await fits(page, menu, width)
+    expect(near(shown.left, pointer.x) || near(shown.right, pointer.x) || near(shown.right, width)).toBe(true)
+    expect(near(shown.top, pointer.y) || near(shown.bottom, pointer.y) || near(shown.bottom, heights[width])).toBe(true)
+    // The frame behind it doesn't move.
+    expect(await frame(page)).toEqual(before)
+    await page.keyboard.press('Escape')
+    await expect.poll(() => menus.count()).toBe(0)
+    expect(await focused()).toBe('cas.navigation')
+    // A click outside the menu closes it too, and focus goes back to the bar.
+    await page.mouse.click(pointer.x, pointer.y, { button: 'right' })
+    await expect.poll(() => menus.count()).toBe(1)
+    // A point on the home page's text that the menu doesn't cover.
+    const away = await box(page.locator('[data-capsule-id="cas.pages.home.text"]')), covered = await box(menu)
+    const spot = [[away.left + 4, away.top + 4], [away.right - 4, away.top + 4], [away.left + 4, away.bottom - 4], [away.right - 4, away.bottom - 4]]
+      .find(([x, y]) => x < covered.left || x > covered.right || y < covered.top || y > covered.bottom)
+    expect(spot).toBeDefined()
+    await page.mouse.click(spot[0], spot[1])
+    await expect.poll(() => menus.count()).toBe(0)
+    expect(await focused()).toBe('cas.navigation')
+    expect(await frame(page)).toEqual(before)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
+for (const width of [1440, 375]) test(`at ${width} px the keyboard opens the menu, moves through it, and Fold and Help work`, async () => {
+  const { page, errors, nav, focused, menus, tabs } = await open(width)
+  try {
+    const names = labels()
+    await nav.focus()
+    for (const key of ['Shift+F10', 'ContextMenu']) {
+      await page.keyboard.press(key)
+      await expect.poll(() => menus.count()).toBe(1)
+      await fits(page, menus.first(), width)
+      const current = () => page.evaluate(() => document.activeElement?.getAttribute('role') === 'menuitem' ? document.activeElement.innerText : '')
+      expect((await current()).startsWith(names[0])).toBe(true)
+      await page.keyboard.press('End')
+      expect((await current()).startsWith(names.at(-1))).toBe(true)
+      await page.keyboard.press('Home')
+      await page.keyboard.press('ArrowDown')
+      expect((await current()).startsWith(names[1])).toBe(true)
+      await page.keyboard.press('Escape')
+      await expect.poll(() => menus.count()).toBe(0)
+      expect(await focused()).toBe('cas.navigation')
+    }
+    // Fold, by Enter: the bar's tabs go, focus stays on the bar; again, by Space, they come back.
+    for (const [key, shown] of [['Enter', [false, false, false]], ['Space', [true, true, true]]]) {
+      await page.keyboard.press('Shift+F10')
+      await menus.first().getByRole('menuitem', { name: new RegExp(`^${names[2]}`) }).focus()
+      await page.keyboard.press(key)
+      await expect.poll(tabs).toEqual(shown)
+      expect(await menus.count()).toBe(0)
+      expect(await focused()).toBe('cas.navigation')
+    }
+    // Help opens the bar's own Help; closing it gives focus back to the bar.
+    await page.keyboard.press('Shift+F10')
+    await menus.first().getByRole('menuitem', { name: new RegExp(`^${names[4]}`) }).focus()
+    await page.keyboard.press('Enter')
+    const dialog = page.getByRole('dialog', { name: word('cas.navigation.title') })
+    await expect.poll(() => dialog.count()).toBe(1)
+    expect(await menus.count()).toBe(0)
+    await page.keyboard.press('Escape')
+    await expect.poll(() => dialog.count()).toBe(0)
+    expect(await focused()).toBe('cas.navigation')
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
+for (const width of [1440, 375]) test(`at ${width} px a menu opened at the viewport's corner moves inside it`, async () => {
+  const { page, errors, menus } = await open(width)
+  try {
+    await page.mouse.click(width - 3, heights[width] - 3, { button: 'right' })
+    await expect.poll(() => menus.count()).toBe(1)
+    await fits(page, menus.first(), width)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
+for (const width of [1440, 375]) test(`at ${width} px an anchored menu sits against its capsule wherever the pointer was`, async () => {
+  const { page, errors, nav, heading, menus } = await open(width, withMenu({ 'content.menu.opens': 'anchored' }))
+  try {
+    const head = await box(heading), places = []
+    for (const [x, y] of [[head.left + 4, head.top + 4], [head.right - 4, head.bottom - 4]]) {
+      await page.mouse.click(x, y, { button: 'right' })
+      await expect.poll(() => menus.count()).toBe(1)
+      places.push(await fits(page, menus.first(), width))
+      await page.keyboard.press('Escape')
+      await expect.poll(() => menus.count()).toBe(0)
+    }
+    expect(places[1]).toEqual(places[0])
+    // One edge of the menu meets the opposite edge of the bar, and the two overlap along it.
+    const bar = await box(nav), menu = places[0]
+    const above = near(menu.bottom, bar.top), below = near(menu.top, bar.bottom)
+    const before = near(menu.right, bar.left), after = near(menu.left, bar.right)
+    const across = menu.left < bar.right && menu.right > bar.left, along = menu.top < bar.bottom && menu.bottom > bar.top
+    expect(((above || below) && across) || ((before || after) && along)).toBe(true)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
+for (const width of [1440, 375]) test(`at ${width} px a linked menu opens as a submenu beside the menu, inside the viewport`, async () => {
+  const items = [...cas.capsules['menus.default'].settings['content.menu.items']?.layers?.own?.value?.items ??
+    [{ kind: 'action', action: 'settings' }, { kind: 'action', action: 'move' }, { kind: 'action', action: 'fold' },
+      { kind: 'action', action: 'rename' }, { kind: 'action', action: 'help' }, { kind: 'separator' }, { kind: 'action', action: 'hide' }],
+    { kind: 'menu', menu: 'menus.place' }]
+  const { page, errors, nav, focused, menus } = await open(width, withMenu({ 'content.menu.items': { items } }))
+  try {
+    await nav.focus()
+    await page.keyboard.press('Shift+F10')
+    await expect.poll(() => menus.count()).toBe(1)
+    const top = menus.first()
+    await page.keyboard.press('End')
+    const link = top.getByRole('menuitem', { name: new RegExp(`^${word('capsule.menus.place.title')}`) })
+    expect(await link.evaluate(element => element === document.activeElement)).toBe(true)
+    expect(await link.getAttribute('aria-haspopup')).toBe('menu')
+    await page.keyboard.press('ArrowRight')
+    await expect.poll(() => menus.count()).toBe(2)
+    expect(await link.getAttribute('aria-expanded')).toBe('true')
+    const parent = await fits(page, top, width), sub = await fits(page, menus.nth(1), width)
+    expect(await menus.nth(1).evaluate(element => element.contains(document.activeElement))).toBe(true)
+    // Beside it where there is room; at 375 px it may only fit by covering the menu.
+    if (width === 1440) {
+      expect(near(sub.left, parent.right) || near(sub.right, parent.left)).toBe(true)
+      expect(sub.top < parent.bottom && sub.bottom > parent.top).toBe(true)
+    }
+    await page.keyboard.press('ArrowLeft')
+    await expect.poll(() => menus.count()).toBe(1)
+    expect(await link.evaluate(element => element === document.activeElement)).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect.poll(() => menus.count()).toBe(0)
+    expect(await focused()).toBe('cas.navigation')
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
+
+test('the menu\'s Design parts take their colours from the theme through design.parts', async () => {
+  const fixture = withMenu({ 'design.parts': { menu: { base: { background: { token: 'surface' } } },
+    item: { base: { background: { token: 'surface_2' } } } } })
+  const { page, errors, heading, menus } = await open(1440, fixture)
+  try {
+    await heading.click({ button: 'right' })
+    await expect.poll(() => menus.count()).toBe(1)
+    const rgb = token => `rgb(${[1, 3, 5].map(i => parseInt(cas.theme.tokens[token].value.slice(i, i + 2), 16)).join(', ')})`
+    const colours = await menus.first().evaluate(element => ({
+      menu: getComputedStyle(element.closest('[data-part="menu"]')).backgroundColor,
+      item: getComputedStyle(element.querySelector('[role="menuitem"]').closest('[data-part="item"]')).backgroundColor,
+    }))
+    expect(colours).toEqual({ menu: rgb('surface'), item: rgb('surface_2') })
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 60000)
