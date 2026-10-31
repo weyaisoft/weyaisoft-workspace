@@ -76434,7 +76434,8 @@ files:
     1276 runs timer_start and timer_cancel steps by evaluating the named timer rule with a start or stop
     signal, through its own op and state. Round 2 reads the timer's other inputs through ordinary snapshot
     admission and caches the actual timer result, including input, byte-budget and op failures, for recovery
-    rereads.
+    rereads. Ticket 1515 shares wait event and deadline handling with debounce and session-scoped throttle
+    windows.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76649,7 +76650,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: b47d9722fbe8939b7a416e766e0daafae5dffae116fa647f4fdab93350f6fcca
+  reviewed_sha256: b11e2b2708aabb7e3603dc81ce358985cd19fb70dee71f873298d021245de330
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -78271,7 +78272,7 @@ files:
     trigger boundaries. Ticket 1156 round 4 centralises admission for every runtime read and produced
     value, carries proven ownership through input collection and call results, retries refused reads,
     and documents host-owned recordings and control metadata. Ticket 1276 documents timer_start and timer_cancel
-    steps.
+    steps. Ticket 1515 keeps throttle windows in the Session for recorded-event steps.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -78452,7 +78453,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: f65776064ae1bc7fd200841fb785c665d7f7b45a6687abd8b5cf99b460de19e3
+  reviewed_sha256: 8664b11e108e30c552bbf035706847864c9acc8ec827de4d496b72d2c717ddd2
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -79564,7 +79565,7 @@ files:
     review_note: Ticket 1515 checks a burst debounced to its last event, a quiet gap shorter than duration_ms
       restarting it, timeouts with no event and when the quiet period outlasts the timeout, leading and
       trailing throttle across runs, and replays repeating each result.
-  reviewed_sha256: a0aff9d53421b54513690c7bd114661a586ea573dac862fb77b161e5fe1114c0
+  reviewed_sha256: 2790efbc35c60fa9691f2f298bb6616d51a9b09f3c31438d361ea47d93aaadef
 - path: crates/capsule-runtime/tests/evaluate.rs
   role: test
   mode: inline

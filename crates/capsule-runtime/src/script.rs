@@ -298,7 +298,7 @@ impl<'a> Session<'a> {
                 // Package event definitions aren't a separate image table. A loaded wait or event trigger carries
                 // their compiler-resolved payload ports, which provide the same host boundary.
                 let listener = image.capsules.values().find(|c| match s(&c.op["name"]) {
-                    "wait" => c.op["event"] == *event,
+                    "wait" | "debounce" | "throttle" => c.op["event"] == *event,
                     "trigger" if c.op["on"] == "event" => c.op["ref"] == *event,
                     _ => false,
                 })
@@ -509,7 +509,7 @@ impl<'a> Session<'a> {
                 self.effect(f, id, &read, w)?;
                 Ok("next")
             }
-            "wait" => {
+            "wait" | "debounce" | "throttle" => {
                 self.wait(f, id, w)?;
                 Ok("next")
             }
@@ -850,19 +850,39 @@ impl<'a> Session<'a> {
         })?;
         let deadline = start + limit;
         let c = &self.image.capsules[id];
-        let found = w.inputs.events.iter().enumerate().find(|(i, (event, at, _))|
-            !w.events_used.contains(i) && c.op["event"] == *event && *at >= start);
-        if let Some((i, (_, at, payload))) = found.filter(|(_, (_, at, _))| *at <= deadline) {
+        let kind = s(&c.op["name"]);
+        let duration = if kind == "wait" { 0 } else {
+            crate::value::integer(&c.op["duration_ms"]).filter(|n| *n > 0)
+                .ok_or_else(|| fail(REFUSED, format!("{id}: invalid duration_ms")))?
+        };
+        let leading = kind == "throttle" && c.op["edge"] == "leading";
+        let mut selected = None;
+        let mut end = None;
+        for (i, (event, at, _)) in w.inputs.events.iter().enumerate() {
+            if w.events_used.contains(&i) || c.op["event"] != *event || *at < start { continue; }
+            if *at > deadline || end.is_some_and(|until| *at >= until) { break; }
+            if kind == "throttle" && self.throttle_windows.get(id).is_some_and(|until| *at < *until) {
+                w.events_used.insert(i);
+                continue;
+            }
+            w.events_used.insert(i);
+            selected = Some(i);
+            if kind == "wait" || leading { break; }
+            if end.is_none() || kind == "debounce" { end = Some(at.saturating_add(duration)); }
+        }
+        let horizon = w.horizon().unwrap_or(start);
+        let ready = selected.filter(|_| end.map_or(true, |until| until <= deadline && horizon >= until));
+        if let Some(i) = ready {
+            let (_, at, payload) = &w.inputs.events[i];
             let values = recorded_payload(c.ports.iter().filter(|p| !p.input && !matches!(p.name.as_str(), "error_code" | "error_reason")).map(|p| (p.name.as_str(), &p.value_type)), payload)
                 .map_err(|e| fail(REFUSED, e.message))?;
-            w.events_used.insert(i);
-            w.advance(Some(*at));
+            w.advance(Some(end.unwrap_or(*at)));
             w.expired()?;
             self.byte_values(&f.path,id,&values).map_err(|(code,reason)| Stop::Fail(code,reason))?;
             f.values.extend(values.into_iter().map(|(port, value)| ((id.into(), port), value)));
+            if kind == "throttle" { self.throttle_windows.insert(id.into(), end.unwrap_or_else(|| at.saturating_add(duration))); }
             return Ok(());
         }
-        let horizon = w.horizon().unwrap_or(start);
         w.advance(Some(horizon.min(deadline + 1)));
         w.expired()?;
         if horizon > deadline {

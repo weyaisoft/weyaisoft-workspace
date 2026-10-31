@@ -195,3 +195,22 @@ fn a_replay_from_the_same_recorded_inputs_repeats_each_result() {
         assert_eq!(format!("{once:?}"), format!("{again:?}"));
     }
 }
+
+#[test]
+fn an_event_at_the_window_end_starts_the_next_window() {
+    let image = debounce(50, Some(1000));
+    let input = inputs(AT, S + 200, &[press(S + 10, GO), press(S + 60, END)]);
+    assert_eq!(passed(&run(&mut Session::new(&image, "en-GB"), &input)), GO);
+    let image = throttle(100, "trailing", 1000);
+    let input = inputs(AT, S + 300, &[press(S + 10, GO), press(S + 110, END)]);
+    assert_eq!(passed(&run(&mut Session::new(&image, "en-GB"), &input)), GO);
+}
+
+#[test]
+fn an_unfinished_quiet_period_is_unknown_not_a_pass() {
+    let image = debounce(50, Some(1000));
+    let input = inputs(AT, S + 20, &[press(S + 10, GO)]);
+    let result = run(&mut Session::new(&image, "en-GB"), &input);
+    assert!(result.failure.is_some(), "{result:?}");
+    assert!(!result.steps.iter().any(|s| s == END), "{result:?}");
+}
