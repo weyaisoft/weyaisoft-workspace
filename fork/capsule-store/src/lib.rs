@@ -57,6 +57,15 @@ pub struct SettingValue {
     pub revision: u64,
     pub body: String,
 }
+/// The last successfully emitted image. Its revision belongs to the world snapshot, not the image format.
+#[table(accessor = app_image)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct AppImage {
+    #[primary_key]
+    pub singleton: u8,
+    pub revision: u64,
+    pub image: String,
+}
 #[table(accessor = world)]
 #[derive(Clone, Debug, PartialEq)]
 pub struct World {
@@ -68,12 +77,13 @@ pub struct World {
     pub catalogues: String,
     pub documents: u64,
     pub checkpoint_pending: bool,
+    pub image_pending: bool,
     pub trials: Vec<u64>,
     pub load_next: u64,
     pub load_total: u64,
 }
 impl Default for World {
-    fn default() -> Self { Self { singleton: 0, revision: 0, next_document: 0, ready: false, catalogues: String::new(), documents: 0, checkpoint_pending: false, trials: vec![], load_next:0, load_total:0 } }
+    fn default() -> Self { Self { singleton: 0, revision: 0, next_document: 0, ready: false, catalogues: String::new(), documents: 0, checkpoint_pending: false, image_pending: false, trials: vec![], load_next:0, load_total:0 } }
 }
 #[table(accessor = checked_state)]
 #[derive(Clone, Debug, PartialEq)]
@@ -117,6 +127,7 @@ pub struct Patch {
     pub delete_settings: Vec<String>,
     pub world: World,
     pub checkpoint: Option<CheckedState>,
+    pub image: Option<AppImage>,
 }
 /// commit must be one transaction, including the world revision, or leave all rows unchanged on error.
 pub trait Backend {
@@ -130,6 +141,7 @@ pub trait Backend {
     /// Whether an active source document has this name.
     fn document_named(&self, name: &str) -> bool;
     fn checkpoint(&self) -> Option<CheckedState>;
+    fn image(&self) -> Option<AppImage>;
     fn take_cache(&mut self) -> SessionCache;
     fn put_cache(&mut self, cache: SessionCache);
     fn commit(&mut self, patch: Patch) -> Result<(), String>;
@@ -165,6 +177,27 @@ pub fn setting_values(store: &impl Backend, capsule: Option<&str>, person: Optio
         .filter(|v| capsule.is_none_or(|c| v.capsule == c) && person.is_none_or(|p| v.person.as_deref() == Some(p))).collect();
     values.sort_by(|a,b| a.id.cmp(&b.id));
     values
+}
+
+pub fn app_image(store: &impl Backend) -> Option<AppImage> { store.image() }
+
+/// Scheduled work: emit the newest committed world once, and replace the image in a separate transaction.
+pub fn emit_app_image(store: &mut impl Backend) -> Result<(),String> {
+    let mut world = store.world();
+    if !world.ready { return Err("world loading is not complete".into()); }
+    if !world.image_pending { return Ok(()); }
+    let current = store.image();
+    let image = if current.is_some_and(|image| image.revision >= world.revision) {
+        None
+    } else {
+        // Use authoritative documents, including stored values omitted from a warm session's source list.
+        let documents = materialize(store.rows())?;
+        let mut session = Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&documents));
+        let bytes = session.emit_documents(&[], world.revision).map_err(|refused| report(&refused))?;
+        Some(AppImage { singleton:0, revision:world.revision, image:String::from_utf8(bytes).map_err(|e|e.to_string())? })
+    };
+    world.image_pending = false;
+    store.commit(Patch { world, image, ..Patch::default() })
 }
 
 /// Recreate named compiler inputs in their original order, keeping capsules and locale entries in their tables.
@@ -303,6 +336,7 @@ fn load_ordered_batch(store: &mut impl Backend, input: Value, finish: bool) -> R
         world.documents = world.next_document;
         world.catalogues = session.state_binding(world.revision).catalogues;
         world.ready = finish;
+        world.image_pending = finish;
         patch.checkpoint = Some(checkpoint(&session,world.revision)?);
         patch.world = world.clone();
         store.commit(patch)?;
@@ -461,6 +495,7 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
         // Change sets cannot edit catalogue inputs. Their trusted identity is unchanged;
         // checkpoint persistence recomputes it outside the foreground write.
         patch.world.checkpoint_pending = true;
+        patch.world.image_pending = true;
         store.commit(patch)?;
         cache.0 = Some((revision, session));
         Ok::<_,String>(())

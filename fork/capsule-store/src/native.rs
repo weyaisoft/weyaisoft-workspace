@@ -115,6 +115,7 @@ pub struct MemoryStore {
     pub metadata: World,
     pub fail_after: Option<usize>,
     pub checked: Option<CheckedState>,
+    pub image: Option<AppImage>,
     pub cache: SessionCache,
 }
 impl Backend for MemoryStore {
@@ -127,6 +128,7 @@ impl Backend for MemoryStore {
     fn settings(&self) -> Vec<SettingValue> { self.settings.values().cloned().collect() }
     fn document_named(&self, name: &str) -> bool { self.documents.values().any(|d| d.active && d.name == name) }
     fn checkpoint(&self) -> Option<CheckedState> { self.checked.clone() }
+    fn image(&self) -> Option<AppImage> { self.image.clone() }
     fn take_cache(&mut self) -> SessionCache { std::mem::take(&mut self.cache) }
     fn put_cache(&mut self, cache: SessionCache) { self.cache = cache; }
     fn commit(&mut self, patch: Patch) -> Result<(),String> {
@@ -162,6 +164,7 @@ impl Backend for MemoryStore {
         for t in patch.rows.text { self.text.insert(t.id.clone(),t); wrote!(); }
         for v in patch.rows.settings { self.settings.insert(v.id.clone(),v); wrote!(); }
         if let Some(state) = patch.checkpoint { self.checked = Some(state); wrote!(); }
+        if let Some(image) = patch.image { self.image = Some(image); wrote!(); }
         self.metadata = patch.world;
         wrote!();
         Ok(())
