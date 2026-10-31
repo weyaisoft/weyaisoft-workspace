@@ -2,6 +2,21 @@
 use std::{path::Path, process::Command};
 
 #[test]
+fn nearest_name_suggestions() {
+    let crate_root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut command = Command::new("node");
+    command.arg(crate_root.join("tests/nearest_names.mjs"))
+        .arg(env!("CARGO_BIN_EXE_capc"))
+        .arg(crate_root.join("../../capsuleer-schemas"));
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000); // CREATE_NO_WINDOW
+    }
+    assert!(command.status().expect("Node is required for nearest-name parity").success());
+}
+
+#[test]
 fn differential_corpus() {
     let crate_root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut command = Command::new("node");

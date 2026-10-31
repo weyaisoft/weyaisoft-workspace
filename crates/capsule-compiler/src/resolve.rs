@@ -633,6 +633,17 @@ impl World {
         cap: &str,
         path: &str,
     ) -> bool {
+        self.need_matching(errors, kind, name, cap, path, |_| true)
+    }
+    fn need_matching(
+        &self,
+        errors: &mut Vec<Diagnostic>,
+        kind: &str,
+        name: &str,
+        cap: &str,
+        path: &str,
+        accepts: impl Fn(&Value) -> bool,
+    ) -> bool {
         if self.get(kind, name).is_some() {
             return true;
         }
@@ -644,7 +655,10 @@ impl World {
             format!("unknown {kind} {name}"),
         );
         d.fix = format!("Name a declared {kind}, or add its declaration to this world.");
-        d.nearest = nearest(name, self.table(kind).keys().map(String::as_str));
+        d.nearest = nearest(
+            name,
+            self.table(kind).iter().filter(|(_, e)| accepts(&e.value)).map(|(k, _)| k.as_str()),
+        );
         errors.push(d);
         false
     }
@@ -1179,26 +1193,20 @@ impl World {
                 }
             }
             if name == "emit" || EVENT_WAITS.contains(&name) {
-                let found = self.need(errors, "event", s(&o["event"]), id, &format!("{p}.event"));
-                if !found && name == "emit" {
-                    errors.last_mut().unwrap().nearest = nearest(
-                        s(&o["event"]),
-                        self.table("event")
-                            .iter()
-                            .filter(|(_, e)| {
-                                list(&e.value["raised_by"]).iter().any(|v| s(v) == "logic")
-                            })
-                            .map(|(k, _)| k.as_str()),
-                    );
-                }
+                self.need_matching(errors, "event", s(&o["event"]), id, &format!("{p}.event"), |e| {
+                    name != "emit" || (list(&e["raised_by"]).iter().any(|v| v == "logic")
+                        && (e["needs_approval"] != true || o["needs_approval"] == true))
+                });
             }
             if name == "effect" {
-                self.need(
+                self.need_matching(
                     errors,
                     "effect",
                     s(&o["action"]),
                     id,
                     &format!("{p}.action"),
+                    |a| (a["moves_money"] != true || o["moves_money"] == true)
+                        && ((a["needs_approval"] != true && a["handler"] != "request") || o["needs_approval"] == true),
                 );
             }
             if name == "fail" {
@@ -1206,7 +1214,9 @@ impl World {
             }
             if name == "secret" {
                 for (i, action) in list(&o["effects"]).iter().enumerate() {
-                    self.need(errors, "effect", s(action), id, &format!("{p}.effects[{i}]"));
+                    self.need_matching(errors, "effect", s(action), id, &format!("{p}.effects[{i}]"), |a| {
+                        list(&a["ports"]).iter().any(|port| types::same_type(&port["value_type"], &o["value_type"]))
+                    });
                 }
             }
             for (i, f) in list(&c["flow"]).iter().enumerate() {
