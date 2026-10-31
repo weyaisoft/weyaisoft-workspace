@@ -11050,7 +11050,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 84bacee832ccf3e32581d0557b06282122570ad88b6ffb837fd5e8b93da1a802
+  reviewed_sha256: 769093432122b4dd51312dd754462fe602966c49b85a8176753717e9a131fcfe
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -15952,7 +15952,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
       refusal, fold_kept and no store.
-  reviewed_sha256: b55e3396e35b2a35245ad84f0efa5befbae19e57692acae5dbd832f46675b40f
+  reviewed_sha256: 144d943dfea84f47bc94dc147d25d7d42919bca52fdd6e2ec9910164b3e1895e
 - path: app/src/fold-device.test.tsx
   role: test
   mode: inline
@@ -16206,7 +16206,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the fold items exercised by ticket 1158.
-  reviewed_sha256: 10392b99be13194c58f3da77bdb9583d4c6699ba8840271b089ad8b914196bd0
+  reviewed_sha256: 5633fce9bdbd187af1933649d4221674c960931cc8b0b0cfc198fdfbf3f38219
 - path: app/src/forms-browser.test.mjs
   role: test
   mode: inline
@@ -20425,6 +20425,21 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: d17e32e17716ca8ffe1c732e5f4a65b84386fb68989f339efb957e2602edc1ca
+- path: app/test-setup.mjs
+  role: support
+  mode: inline
+  reason: Ticket 1683 - expose jsdom storage for app tests on newer Node versions.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Test setup supports the capsule-based application.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Test setup permits the app's device-fold persistence tests to run.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Test setup supplies browser storage to renderer tests.
+  reviewed_sha256: 8a6430ae85e6cf8d8fdeefd69980016eb4790fbd8b85901cc7d39a21898aec0b
 - path: app/vite.config.ts
   role: implementation
   mode: inline
@@ -20535,7 +20550,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: d41f418f829406ae2429e650d0641669a3033b96b179a0be133ad29e7ff63dda
+  reviewed_sha256: 08726e4e33b46ac980301e42d220f8dabe05570622beb7400cb19d629fafaafd
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline

@@ -49,6 +49,17 @@ async function drawn(container: HTMLElement, id = TEXT) { await waitFor(() => ex
 const alerts = (element: HTMLElement | null) => [...element?.querySelectorAll('[role="alert"]') ?? []].map(a => a.textContent ?? '')
 const settle = () => act(() => new Promise(resolve => setTimeout(resolve, 50)))
 
+test('jsdom storage is available on the global and window', () => {
+  const dom = (globalThis as typeof globalThis & { jsdom: { window: Window } }).jsdom
+  expect(window.localStorage).toBe(dom.window.localStorage)
+  expect(window.sessionStorage).toBe(dom.window.sessionStorage)
+  for (const storage of [window.localStorage, window.sessionStorage]) {
+    storage.setItem('storage-setup-test', 'ok')
+    expect(storage.getItem('storage-setup-test')).toBe('ok')
+    storage.removeItem('storage-setup-test')
+  }
+})
+
 test('Done 1: every foldable CAS capsule declares the person-lifetime bool state field folded', () => {
   const foldables = Object.entries((cas as unknown as AppImage).capsules).filter(([id, capsule]) => {
     const entry = capsule.settings['behaviour.foldable']
