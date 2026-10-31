@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0007 REQ-0011 REQ-0012 REQ-0014 REQ-0024 REQ-0025 ARC-0009 ARC-0014 IMP-0010 TST-0007
+// trace: REQ-0022
 //! Host-owned checked state. The checksum detects damaged storage; it is not authentication.
 //! The state is deflated as it is encoded and inflated as it is decoded, so neither side holds it raw in one buffer.
 use miniz_oxide::{deflate::core::{compress_to_output, create_comp_flags_from_zip_params, CompressorOxide, TDEFLFlush, TDEFLStatus},
@@ -6,8 +7,8 @@ use miniz_oxide::{deflate::core::{compress_to_output, create_comp_flags_from_zip
 use serde_json::Value;
 use std::{collections::{BTreeMap, BTreeSet, HashMap}, hash::Hash, sync::Arc};
 
-/// Format 2 is format 1's encoding behind a raw deflate stream; a format-1 state is refused, never misread.
-const FORMAT: &[u8; 9] = b"CAPSTATE\x02";
+/// Format 3 includes profile-addressed person state. Older states are refused, never misread; rebuild the cache.
+const FORMAT: &[u8; 9] = b"CAPSTATE\x03";
 /// Staged encoder output and inflated input, in bytes.
 const CHUNK: usize = 1 << 16;
 /// serde_json's own nesting limit, which every saved JSON value was parsed within.

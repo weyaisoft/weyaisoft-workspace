@@ -19554,7 +19554,19 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 00f1c5046e6419de23878130bb35cbc29b041501f85443cc03a722d5dd6045df
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  reviewed_sha256: eb8c6d60319da7c8d23590eb6a69238cd2865fe601f2945093f7a33360912cdd
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -31681,7 +31693,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 80874f3a33b59a916dfcd2a9d651e7d51b12a1b0d0ecf264f188ec7891cd46c6
+  reviewed_sha256: 2a1bfaeefc8ee976b98bbb817148ef3dd3b48e6384b2e602c08a08343e568988
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -57305,6 +57317,290 @@ files:
     review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
       retention and execution remain IMP-0011.
   reviewed_sha256: 6ae23be12208d762b80c5f1981b6ae660fcfcad28cacef525751c84b68ac7e54
+- path: capsuleer-schemas/examples/invalid/state-change-capsule.json
+  role: test
+  mode: manifest
+  reason: Person-state change-set acceptance and refusal coverage (ticket 1624).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  reviewed_sha256: 225079d890c05dd92427b8148e8ec87b56c8117ef8a1432ccacdc82bc385bb47
+- path: capsuleer-schemas/examples/invalid/state-change-duplicate.json
+  role: test
+  mode: manifest
+  reason: Person-state change-set acceptance and refusal coverage (ticket 1624).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  reviewed_sha256: b25bc3b5916c8a2e53aec545e3deaf166b5dcaa936d2d3352debd1086d314fd1
 - path: capsuleer-schemas/examples/invalid/state-change-field.json
   role: test
   mode: manifest
@@ -57467,6 +57763,148 @@ files:
     review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
       retention and execution remain IMP-0011.
   reviewed_sha256: 9cfba388d74483fe6b89083b8146e10521fc4c42fc1b29d41b5c6e783048409a
+- path: capsuleer-schemas/examples/invalid/state-change-lifetime.json
+  role: test
+  mode: manifest
+  reason: Person-state change-set acceptance and refusal coverage (ticket 1624).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  reviewed_sha256: 946a6d86ef171788d7fe040e262eeb578edc82769d61e5e022b7ef1c47a46053
 - path: capsuleer-schemas/examples/invalid/state-change-private.json
   role: test
   mode: manifest
@@ -57791,6 +58229,290 @@ files:
     review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
       retention and execution remain IMP-0011.
   reviewed_sha256: 57336a8e70257d3e04b03f9a8ed61c25eea0e1b37e174c8abf31b1637ce6801a
+- path: capsuleer-schemas/examples/invalid/state-change-type.json
+  role: test
+  mode: manifest
+  reason: Person-state change-set acceptance and refusal coverage (ticket 1624).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  reviewed_sha256: 9e556a67b81d77c578965f4fa1ebdc2269757f7fd96102ad1d0afa188e446d30
+- path: capsuleer-schemas/examples/invalid/state-change-undeclared.json
+  role: test
+  mode: manifest
+  reason: Person-state change-set acceptance and refusal coverage (ticket 1624).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  reviewed_sha256: 2c02f04235ada8c5fcb9125b826850385386f0313d820abe8c5570352fbbe600
 - path: capsuleer-schemas/examples/invalid/state-change-variable.json
   role: test
   mode: manifest
@@ -65989,7 +66711,67 @@ files:
     reviewed_revision: 1
     review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
       checkers.
-  reviewed_sha256: 08d5d3efead3be47e3bb97236b0ecf4c6addcaf5c939670d1ae28d64ec7d6af6
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  reviewed_sha256: bec119595a1d080a759c7d9345c5d2af3c5c86bff22ca98f4fd32e380f4ef1ab
 - path: capsuleer-schemas/examples/valid/change-set-title.json
   role: test
   mode: manifest
@@ -72116,7 +72898,67 @@ files:
     reviewed_revision: 1
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0008; reviewed
       against revision 1.
-  reviewed_sha256: 4c97d7edea95e5e0588f8982594bd41dd421c41e6eaaf475a5ab6afd0267f7ed
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  reviewed_sha256: cfe5f3f1079646a0e1ce8d934fe72b5e41bc74e11acc7575dacf772e0604fdf8
 - path: capsuleer-schemas/schemas/core.schema.json
   role: implementation
   mode: manifest
@@ -73893,7 +74735,19 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 56f30f6f109fc9398030905fb36a270266281750cb6b5faa27ecc992cb8de2c7
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  reviewed_sha256: 4992a3c76808e207736c28b64d5518a79feb2e174406ffd5c53f77a7f257aa71
 - path: changelog.yaml
   role: support
   mode: inline
@@ -75325,7 +76179,11 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Ticket 852 - bind saved checked state to the WCAG contrast implementation.
-  reviewed_sha256: 0f44293ed0caff9a36ad79f45755bb39caac43add2d0991f3818921e3cd06fa4
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  reviewed_sha256: b0b8d9442a7cbad858d32d9521f8803a5ac1bf6168704556668e65694a05337b
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -76883,7 +77741,11 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 31368bdbcdc64efddd02a1d81000aa5632f0b15d3b6ff5555e4c930c0ebe3842
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  reviewed_sha256: 93efa67bf654768e75257878ead1d582879d7568a45ea9b52ef9732782231890
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -77405,7 +78267,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 0ee1f6edfe1ba8e283a757070fe7944ccdb7b64e7aa17b9ab117ae4bfd9a958e
+  reviewed_sha256: 55e89248927b02ebb0ec14af459385e01c8f353d45b3e0e9d59b4c300ac38054
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -77924,7 +78786,19 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1527 round 2 covers accepted ceilings, refused overflows, reference reasons and
       native codes.
-  reviewed_sha256: 7a862a4fa3079847de374f84e65ebfe4e4927a9ab78898765b4404376ae58194
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  reviewed_sha256: 12e2b4ae978e39db372d93506366f9d886de5346c33441d0a5987aaa6fb47a9a
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -78999,6 +79873,148 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals and checked-session persistence.
   reviewed_sha256: a409794120d9071a342bd5a685347cce1d8cc4b4a48d2532235cf3c2a0ba4fd7
+- path: crates/capsule-compiler/tests/state_changes_edges.rs
+  role: test
+  mode: inline
+  reason: Person-state change-set acceptance and refusal coverage (ticket 1624).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
+      revisions.'
+  reviewed_sha256: 1beea7fc75e25554ca6316c7f617d46d065847988143932e33d57c7001a91786
 - path: crates/capsule-compiler/tests/state_memory.rs
   role: test
   mode: inline
@@ -84164,7 +85180,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: e53a235493b2c986f5c1c4d7586997c7c25b9a77c92cb89407b75b56c8e05af4
+  reviewed_sha256: 994272c08df2ad6059a3b5810905fb172353a781eb86037aaf562c9ac0e4d774
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -84505,7 +85521,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 5cf2bdcfb98aa66057b71e859c9d1712411282e8cf6c5efc123250e0ac38abaf
+  reviewed_sha256: 576dd2e3f16cb1b91a0853b5d5641668021b8c0519ea2f1dd8d22ef6e429d3f4
 - path: decisions.yaml
   role: support
   mode: inline

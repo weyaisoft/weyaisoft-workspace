@@ -1,4 +1,5 @@
 <!-- trace: ARC-0013 IMP-0011 -->
+<!-- trace: ARC-0014 IMP-0010 REQ-0022 -->
 <!-- trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0012 BRN-0015 BRN-0016 REQ-0012 BRN-0017 BRN-0019 REQ-0014 BRN-0020 REQ-0015 -->
 # Capsuleer schema set, version 1 (draft, awaiting the owner's approval)
 <!-- trace: REQ-0024 ARC-0009 ARC-0012 IMP-0009 -->
@@ -627,6 +628,20 @@ scope the setting doesn't allow, a missing person or locale, `enabled` outside a
 type locks or switches off, and a value its setting's type or limits refuse. An address may appear only once across
 sets and resets. Refusals name `set[i]` or `reset[i]`; an entry for a capsule whose put failed its shape is named
 unchecked. No shipped setting allows the locale scope yet, so the examples cover locale values only through a reset.
+
+Person-lifetime state uses optional `state` and `state_reset` arrays. A write is
+`{capsule, field, profile, value, replaces_revision}`: `profile` is the Token naming the local profile,
+and `replaces_revision` is `null` for a first write or the stored state revision it replaces. The session assigns
+revision 1, or the replaced revision plus one. A reset is `{capsule, field, profile, revision}` and removes that
+profile's stored value so the field's default applies again. A stale revision or missing stored value is refused
+by the incremental session. Each capsule/field/profile address occurs only once across both arrays; other profiles
+have independent values and revisions. The capsule must exist after the change, the field must be declared in
+`state_fields` with lifetime `person`, and the value must fit its `value_type`. Run, session, device and world state
+cannot be stored this way. Refusals name `state[i]` or `state_reset[i]`; entries behind a shape-refused put are unchecked.
+File worlds have no standalone state-row documents: both file checkers check the entries' shape, declarations,
+types and duplicates, while `Session.check_change_set` also checks revisions against the state the session holds.
+An accepted write changes held state only through explicit `advance`; `check_only` has no advance token and writes
+nothing. Saved compiler sessions preserve these rows and their revisions. Database persistence belongs to the store.
 
 The validator applies the whole set to a private copy of the supplied world, then checks every capsule and
 reference against that copy. A script and its trigger, or a capsule and its title text, can be created together.

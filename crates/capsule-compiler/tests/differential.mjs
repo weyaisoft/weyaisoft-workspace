@@ -1,4 +1,5 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007 BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014 TST-0007 BRN-0022 BRN-0024 BRN-0028
+// trace: ARC-0014 IMP-0010 REQ-0022
 // trace: IMP-0008 REQ-0025 REQ-0026 TST-0008 BRN-0023 BRN-0039
 // trace: REQ-0040
 // Reference execution belongs in this test, never in the Rust checker.
@@ -108,6 +109,7 @@ function isResolve(error, world) {
     /renames to unknown setting|retypes to unknown type/,
     /expected world revision .*current revision|capsule \S+ (?:occurs more than once in put\/delete|replaces revision .*current revision|deletes revision .*current revision|has stored revision .*expected|is still used by)/,
     /setting value \S+ (?:occurs more than once in set\/reset|replaces revision .*current revision|has revision .*expected|has no stored value to reset|resets revision .*current revision)/,
+    /state \S+(?:: (?:unknown capsule|undeclared state field|only person-lifetime state can be stored)| occurs more than once in state\/state_reset)/,
     /a (?:personal|locale) reset needs its |unchecked: the put of capsule \S+ was refused/,
   ].some(pattern => pattern.exec(message)?.index === 0)) return true
   // These compound reference diagnostics also cover later-phase constraints.
@@ -147,6 +149,7 @@ function isTypes(error, world) {
   if (/^setting /.test(label) && / default| depends_on /.test(label)) return true
   if (/^type /.test(label) && / default /.test(label)) return true
   if (/^value /.test(label) && !/^(unknown |setting allows |a personal |a locale |only an override |setting is )/.test(message)) return true
+  if (/\.state\[\d+\]\.value(?:\.|\[|$)/.test(label)) return true
   if (/^test /.test(label) && (/\) (inputs|expected outputs|trigger |stub |binding |recording event \S+ payload)/.test(label) || /^signal .* takes|^signal marker requires|^fixed signal binding requires|^undeclared (in|out) port|^missing fixed input|^recording event payload:/.test(message))) return true
   if (/^trace /.test(label) && (/\) [a-z][a-z0-9_.-]+\.[a-z][a-z0-9_-]*/.test(label) || /^trace names undeclared|^trace value source has unknown or mismatched type|^trace records \S+ with provenance that no longer resolves, at a step a secret can reach/.test(message))) return true
   if (/^capsule /.test(label)) {

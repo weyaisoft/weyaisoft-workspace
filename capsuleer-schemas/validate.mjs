@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// trace: ARC-0014 IMP-0010 REQ-0022
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0033 ARC-0015 IMP-0019 TST-0017
 // trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0015 BRN-0016 REQ-0012 BRN-0019 REQ-0014 BRN-0020 REQ-0015
 // Capsuleer schema validator. No dependencies (Node 18+).
@@ -2117,6 +2118,21 @@ function checkChangeSet(world, doc, label) {
     const current = settle(entry, path)
     if (current === null) errs.push(`${path}: setting value ${name} has no stored value to reset`)
     else if (entry.revision !== current) errs.push(`${path}: setting value ${name} resets revision ${entry.revision}, current revision ${current}`)
+  }
+  // State is addressed by its declared field and local profile, never inferred from the value's shape.
+  // File worlds carry no stored state rows; the incremental compiler session also checks stored revisions.
+  const stateAddresses = new Set()
+  for (const kind of ['state', 'state_reset']) for (const [i, entry] of (doc[kind] ?? []).entries()) {
+    const path = `${label}.${kind}[${i}]`, name = `${entry.capsule}/${entry.field}/${entry.profile}`
+    if (unchecked(entry, path)) continue
+    const key = JSON.stringify([entry.capsule, entry.field, entry.profile])
+    if (stateAddresses.has(key)) errs.push(`${path}: state ${name} occurs more than once in state/state_reset`)
+    stateAddresses.add(key)
+    const capsule = trial.capsules.get(entry.capsule), field = ownField(capsule?.state_fields, entry.field)
+    if (!capsule) errs.push(`${path}: state ${name}: unknown capsule ${entry.capsule}`)
+    else if (!field) errs.push(`${path}: state ${name}: undeclared state field ${entry.field}`)
+    else if (field.lifetime !== 'person') errs.push(`${path}: state ${name}: only person-lifetime state can be stored`)
+    else if (kind === 'state') checkValue(trial, field.value_type, entry.value, `${path}.value`, errs)
   }
   trial.keys = trial.keys.filter(k => !touched.has(k.capsule))
   for (const { entry, i } of validPuts) collectKeys(trial, entry.capsule, `${label}.put[${i}].capsule`)

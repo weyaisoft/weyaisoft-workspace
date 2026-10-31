@@ -1,4 +1,5 @@
 // trace: BRN-0025 REQ-0024 ARC-0009 IMP-0007
+// trace: REQ-0022
 // trace: REQ-0040
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0027 BRN-0030 BRN-0038 REQ-0007 REQ-0010 REQ-0011 REQ-0012 REQ-0014
 // trace: TST-0007 BRN-0022 BRN-0024 BRN-0028
@@ -334,6 +335,7 @@ struct World {
     // Prepared once for an immutable checked snapshot, never reused across edits.
     component_children: Option<BTreeMap<String, Vec<String>>>,
     values: Vec<Entry>,
+    person_state: BTreeMap<String, Entry>,
     migrations: Vec<Entry>,
     changes: Vec<Entry>,
     traces: Vec<Entry>,
@@ -350,13 +352,13 @@ struct World {
 impl Codec for World {
     fn encode(&self, out: &mut dyn Sink) {
         self.tables.encode(out); self.component_children.encode(out);
-        self.values.encode(out); self.migrations.encode(out); self.changes.encode(out); self.traces.encode(out);
+        self.values.encode(out); self.person_state.encode(out); self.migrations.encode(out); self.changes.encode(out); self.traces.encode(out);
         self.themes.encode(out); self.revision.encode(out); self.text.encode(out);
         self.catalogues.encode(out); self.ledger.encode(out); self.packages.encode(out);
     }
     fn decode(input: &mut Reader<'_>) -> Result<Self, String> {
         Ok(Self { tables: Codec::decode(input)?, component_children: Codec::decode(input)?,
-            values: Codec::decode(input)?, migrations: Codec::decode(input)?, changes: Codec::decode(input)?, traces: Codec::decode(input)?,
+            values: Codec::decode(input)?, person_state: Codec::decode(input)?, migrations: Codec::decode(input)?, changes: Codec::decode(input)?, traces: Codec::decode(input)?,
             themes: Codec::decode(input)?, revision: Codec::decode(input)?, text: Codec::decode(input)?,
             catalogues: Codec::decode(input)?, ledger: Codec::decode(input)?, packages: Codec::decode(input)?, ..Self::default() })
     }
@@ -1795,6 +1797,9 @@ pub fn check(
     let mut confidentiality_errors = vec![];
     let mut w = if reused { cache.held.as_ref().unwrap().1.clone() } else { World {
         revision,
+        // State has no file document: a full audit at this revision still reads the session's held rows.
+        person_state: cache.held.as_ref().filter(|(r,_)| *r == revision)
+            .map(|(_,w)| w.person_state.clone()).unwrap_or_default(),
         ..World::default()
     }};
     if !reused {
@@ -2051,6 +2056,8 @@ pub fn check(
             trial.tables.get_mut("capsule").unwrap().remove(id);
         }
         settings(d, path, &sound, &w, &mut trial, &mut errors);
+        person_state(d, path, &sound, &w, &mut trial, schemas,
+            cache.capture_trial || !w.person_state.is_empty(), &mut errors, &mut type_errors);
         trial.prepare_components();
         if !loading { trial.text.apply(d, &sound, path, &touched); }
         let mut resolve_profile = Some(crate::Profile::new("trial.resolve"));
@@ -2269,6 +2276,85 @@ fn settings(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, trial: 
             issue(errors, "R_RESET_REVISION", id, &format!("{p}.revision"),
                 format!("setting value {name} resets revision {}, current revision {current}", entry["revision"]),
                 "Use the stored value's revision.");
+        }
+    }
+}
+/// Person state uses the setting-value trial/advance boundary. File worlds have no state-row documents;
+/// revision checks require the explicit incremental session, whose held world owns these rows.
+fn person_state(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, trial: &mut World,
+    schemas: &Schemas, revisions: bool, errors: &mut Vec<Diagnostic>, type_errors: &mut Vec<Diagnostic>) {
+    let refused: BTreeSet<&str> = list(&d["put"]).iter().enumerate()
+        .filter(|(i, _)| !sound.iter().any(|(j, _)| j == i))
+        .filter_map(|(_, entry)| entry["capsule"]["id"].as_str()).collect();
+    let mut addressed = BTreeSet::new();
+    let mut values = types::ValueCache::new();
+    let address = |entry: &Value| json!([entry["capsule"], entry["field"], entry["profile"]]).to_string();
+    let mut counts = BTreeMap::<String, usize>::new();
+    for kind in ["state", "state_reset"] {
+        for entry in list(&d[kind]) { *counts.entry(address(entry)).or_default() += 1; }
+    }
+    for kind in ["state", "state_reset"] {
+        for (i, entry) in list(&d[kind]).iter().enumerate() {
+            let p = format!("{path}.{kind}[{i}]");
+            let (id, field, profile) = (s(&entry["capsule"]), s(&entry["field"]), s(&entry["profile"]));
+            let name = format!("{id}/{field}/{profile}");
+            if refused.contains(id) {
+                issue(errors, "R_UNCHECKED", id, &p, format!("unchecked: the put of capsule {id} was refused"),
+                    "Correct that capsule's put; this entry is checked once it passes.");
+                continue;
+            }
+            let key = address(entry);
+            // A duplicate has no single proposed revision; report the address conflict before stale checks.
+            let revisions = revisions && counts[&key] == 1;
+            if !addressed.insert(key.clone()) {
+                issue(errors, "R_DUPLICATE_STATE", id, &p,
+                    format!("state {name} occurs more than once in state/state_reset"),
+                    "Write or reset each capsule, field and profile once per change set.");
+            }
+            let Some(capsule) = trial.get("capsule", id) else {
+                issue(errors, "R_STATE_CAPSULE", id, &p, format!("state {name}: unknown capsule {id}"),
+                    "Name a capsule that exists after the change set.");
+                continue;
+            };
+            let Some(declaration) = capsule["state_fields"].get(field) else {
+                issue(errors, "R_STATE_FIELD", id, &p, format!("state {name}: undeclared state field {field}"),
+                    "Name a field declared in the capsule's state_fields.");
+                continue;
+            };
+            if declaration["lifetime"] != "person" {
+                issue(errors, "R_STATE_LIFETIME", id, &p, format!("state {name}: only person-lifetime state can be stored"),
+                    "Store only a field whose declared lifetime is person.");
+                continue;
+            }
+            if kind == "state" {
+                types::value(trial, schemas, &declaration["value_type"], &entry["value"], id,
+                    &format!("{p}.value"), type_errors, &mut values);
+                trial.value_refs(&declaration["value_type"], &entry["value"], id, &format!("{p}.value"), schemas, errors);
+            }
+            let current = w.person_state.get(&key).map(|e| e.value["revision"].clone()).unwrap_or(Value::Null);
+            if kind == "state" {
+                if revisions && !revision_equal(&entry["replaces_revision"], &current) {
+                    issue(errors, "R_REPLACES_REVISION", id, &format!("{p}.replaces_revision"),
+                        format!("state {name} replaces revision {}, current revision {current}", entry["replaces_revision"]),
+                        "Use the stored state revision, or null for a first write.");
+                }
+                let mut stored = entry.clone();
+                stored.as_object_mut().unwrap().remove("replaces_revision");
+                stored["revision"] = json!(integer(&entry["replaces_revision"]).unwrap_or(0.0) + 1.0);
+                trial.person_state.insert(key, Entry { value: stored, path: p });
+            } else {
+                if revisions {
+                    if current.is_null() {
+                        issue(errors, "R_RESET_MISSING", id, &p, format!("state {name} has no stored value to reset"),
+                            "Reset only state that is stored for this profile.");
+                    } else if !revision_equal(&entry["revision"], &current) {
+                        issue(errors, "R_RESET_REVISION", id, &format!("{p}.revision"),
+                            format!("state {name} resets revision {}, current revision {current}", entry["revision"]),
+                            "Use the stored state revision for this profile.");
+                    }
+                }
+                trial.person_state.remove(&key);
+            }
         }
     }
 }

@@ -1278,7 +1278,7 @@ pub mod app_image {
 /// Types from change-set.schema.json (urn:capsuleer:change-set:1).
 pub mod change_set {
 
-    /// Checks capsule puts, deletions, locale text, stored setting values and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
+    /// Checks capsule puts, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct ChangeSet {
@@ -1305,6 +1305,12 @@ pub mod change_set {
         /// Stored setting values to remove, each named by its address and the revision it removes.
         #[serde(rename = "reset", default, deserialize_with = "crate::present")]
         pub reset: Option<Vec<ChangeSetResetItem>>,
+        /// Person-lifetime state to add or replace for one local profile. Each capsule, field and profile address may occur only once across state and state_reset. The checked session assigns revision 1 to a first write, otherwise the replaced revision plus one.
+        #[serde(rename = "state", default, deserialize_with = "crate::present")]
+        pub state: Option<Vec<ChangeSetStateItem>>,
+        /// Person-lifetime state to remove for one local profile, named by its capsule, field, profile and stored revision. Resetting removes the stored value so the declared default applies again.
+        #[serde(rename = "state_reset", default, deserialize_with = "crate::present")]
+        pub state_reset: Option<Vec<ChangeSetStateResetItem>>,
         /// Text entries to add or replace, keyed by locale; applied before checking capsule text references.
         #[serde(rename = "text")]
         pub text: std::collections::BTreeMap<String, super::text::Entries>,
@@ -1357,6 +1363,38 @@ pub mod change_set {
         #[serde(rename = "locale", default, deserialize_with = "crate::present")]
         pub locale: Option<String>,
         /// The stored value's revision; a different one is stale.
+        #[serde(rename = "revision")]
+        pub revision: crate::Integer,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ChangeSetStateItem {
+        #[serde(rename = "capsule")]
+        pub capsule: String,
+        #[serde(rename = "field")]
+        pub field: super::value_types::Token,
+        /// Token naming the local profile that owns this person-lifetime state.
+        #[serde(rename = "profile")]
+        pub profile: super::value_types::Token,
+        #[serde(rename = "value")]
+        pub value: serde_json::Value,
+        /// Null for a first write at this capsule, field and profile; otherwise the stored state revision it replaces.
+        #[serde(rename = "replaces_revision", deserialize_with = "crate::nullable")]
+        pub replaces_revision: Option<crate::Integer>,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ChangeSetStateResetItem {
+        #[serde(rename = "capsule")]
+        pub capsule: String,
+        #[serde(rename = "field")]
+        pub field: super::value_types::Token,
+        /// Token naming the local profile whose person-lifetime state is reset.
+        #[serde(rename = "profile")]
+        pub profile: super::value_types::Token,
+        /// The stored state revision to remove; a missing value or different revision is refused by the incremental session.
         #[serde(rename = "revision")]
         pub revision: crate::Integer,
     }
