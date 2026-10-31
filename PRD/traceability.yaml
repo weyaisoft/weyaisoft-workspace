@@ -10863,7 +10863,10 @@ files:
     policy. Round 3 documents owner opacity for opened menus and linked submenus. Ticket 1657: document
     frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities. Round
     2 documents cross-context stacking, ancestor opacity composition and visible SVG paint. Ticket 1683
-    documents device fold persistence and session fallback; reviewed together after merging main.'
+    documents device fold persistence and session fallback; reviewed together after merging main. Ticket
+    1786 documents positional SATS-JSON replies, WorldRevision included after merging 1741, and the corrected
+    fake host. Ticket 1678 documents one-command local store startup with saving and ticket 1741 live updates;
+    the three merged store paragraphs reviewed together.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11055,7 +11058,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 6ee10ddec92058ea0936111cc1024100a2dc5cdbecfe3a1187025f8097ee6e36
+  reviewed_sha256: e8c20e3b469e99c453758ab6ac86595bf57e9cba74b414e2499e9b152c6fb92c
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -16587,7 +16590,8 @@ files:
   role: test
   mode: inline
   reason: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-    on the call route, in the host JSON encoding, filtering values as the store does.
+    on the call route, in the host JSON encoding, filtering values as the store does. Ticket 1786 corrects
+    AppImage, SettingValue and PersonState replies to positional SATS-JSON from the Rust structs.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -16741,7 +16745,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
       and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
-  reviewed_sha256: 29a413e4d5cc05d863a2e6ca64a82fe6e7d7f5fba30b8ead29281b6578d66224
+  reviewed_sha256: 8d9bad93179399839ee8eb6964eae1cf9b6be20d77bd178cca01bd6d925b9a6a
 - path: app/src/fold-store.test.tsx
   role: test
   mode: inline
@@ -22083,12 +22087,134 @@ files:
     review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
       groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
   reviewed_sha256: 076e09b626469a7affcd63089d3b7d1c4777b9bbd241483e2c766d6d24f18d96
+- path: app/src/store-encoding.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+    Implementation regressions also check metadata types, singleton keys and positional filter arguments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  reviewed_sha256: 44aead6a4b376a271e06575a0ffacac92d5cd913b3af01ba76bf877698aa0819
 - path: app/src/store.test.ts
   role: test
   mode: inline
   reason: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
     the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-    reply refused.
+    reply refused. Ticket 1786 converts malformed-reply fixtures to positional SATS-JSON so each refusal
+    still exercises its intended revision, JSON or profile check.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22280,12 +22406,14 @@ files:
     review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
       profile, the image and stored values read over the Fork call route, and every missing, unreachable
       or malformed reply refused.
-  reviewed_sha256: 1d07bed0c44dd65552cb52bbad8f3208a14055830c22983c431e29542237fc2c
+  reviewed_sha256: 7f1e54a1f156e30095804b496dba7307720a1e83c14e3d025d1086414a80173d
 - path: app/src/store.ts
   role: implementation
   mode: inline
   reason: Ticket 1596 - the capsule store client - the loopback address rule, the app_image and setting_values
     reads over the Fork call route, and stored values put into a capsule's open layers with type checks.
+    Ticket 1786 decodes positional AppImage, SettingValue and PersonState rows, preserving JSON and profile
+    checks; merged with 1741, its loadStoredValues and loadWorldRevision (WorldRevision) decode positionally too.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -22404,7 +22532,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 1596 - the engine's loader and resolver take the store's image and stored values.
-  reviewed_sha256: 58b2bb249434b6b9a8f9a2bddc9ef9c2abf81323eecc233185d61b5ddd68cb3a
+  reviewed_sha256: af3d2a39990d0e037062095afed5ffbfa1171fba7a4f6b0c1de47fcaec83318b
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -22608,7 +22736,7 @@ files:
   mode: inline
   reason: Ticket 1596 round 2 - Regressions for the review findings - the runtime opens the compiled image,
     no redirect is followed, every value type is checked, stored-value errors stay visible and each value
-    document is checked whole.
+    document is checked whole. Ticket 1786 keeps malformed-document probes inside positional SettingValue rows.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -22735,7 +22863,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - regressions for the five review findings.
-  reviewed_sha256: 66b901c9f23e2b3d0fb9d40f7bbc8cdddb58578ab838b902c349ba7ce68e6392
+  reviewed_sha256: c2275682d2fc1cda0a08c09332a2de0a1ace898e9a3c0ff8b83cd0d6430ed831
 - path: app/src/style.css
   role: implementation
   mode: inline
