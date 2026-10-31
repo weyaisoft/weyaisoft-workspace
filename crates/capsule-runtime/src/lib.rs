@@ -35,6 +35,7 @@
 //! reading per step, `Inputs::clock`) against logic.time_budget_ms; overrunning either ends it with that code.
 //! Waits consume recorded events; effects can consume recorded host completions. Their deadlines and script-call
 //! deadlines use the same recorded clock, and fail with timeout through ordinary catch and finally paths.
+//! Debounce waits for a quiet period; throttle keeps each step's window across runs in the Session.
 //! After an uncaught failure and every finally path, effects with recorded successful completions are compensated
 //! in reverse completion order. Undo requests name their original step in Effect::compensation_of. The terminal
 //! failure is preserved; ScriptRun::compensation_failures lists failed undos in attempt order, while remaining
@@ -69,8 +70,7 @@
 //! time, effect, byte and chain budgets; the dispatch and each action take a step. Actions run as script steps do (set
 //! and effect) or as rules are worked out. The Session keeps each machine's state and local variables; a failed run
 //! keeps those of before it and commits no shared write.
-//! Left for later stages: union and
-//! ranges branches and package effect actions (each ends the run with refused); snapshots taken at a
+//! Left for later stages: package effect actions (which end the run with refused); snapshots taken at a
 //! run's start, the store write of shared variables, a program's
 //! max_effects and traces; waking a program when a timer or cycle comes due, which is the run queue's; and zone rules
 //! beyond UTC and fixed Etc/GMT offsets, which the image doesn't pin yet.
@@ -884,11 +884,12 @@ pub struct Session<'a> {
     bytes: Option<ByteBudget>,
     /// Each started machine's current state and local variables, kept between its events.
     machines: BTreeMap<String, machine::Current>,
+    throttle_windows: BTreeMap<String, i64>,
     test: Option<Box<test::Test>>,
 }
 impl<'a> Session<'a> {
     pub fn new(image: &'a Image, locale: &str) -> Self {
-        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), test: None }
+        Self { image, locale: locale.into(), state: BTreeMap::new(), previous: BTreeMap::new(), shared: BTreeMap::new(), writes: None, queue: None, bytes: None, machines: BTreeMap::new(), throttle_windows: BTreeMap::new(), test: None }
     }
 
     fn byte_values(&mut self, path: &str, id: &str, outs: &Outs) -> Result<(), (String,String)> {
@@ -935,6 +936,11 @@ impl<'a> Session<'a> {
     /// The value a script run of this Session last set on a shared variable.
     pub fn shared(&self, variable: &str) -> Option<&Runtime> {
         self.shared.get(variable)
+    }
+
+    /// Shared values committed by successful runs, for host inspection.
+    pub fn shared_values(&self) -> &BTreeMap<String, Runtime> {
+        &self.shared
     }
 
     pub fn evaluate(&mut self, program: &str, inputs: &Inputs) -> Result<Evaluation, Refusal> {

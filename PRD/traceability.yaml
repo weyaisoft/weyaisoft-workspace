@@ -7579,12 +7579,14 @@ files:
 - path: Cargo.lock
   role: support
   mode: generated
-  reason: Cargo's lock file, generated from the workspace manifests; it pins the vendored crates.
+  reason: Cargo's lock file, generated from the workspace manifests; it pins the vendored crates. Ticket
+    1513 adds the runtime WASM workspace package with existing dependencies only.
   generated_from:
   - Cargo.toml
   - crates/capsule-compiler/Cargo.toml
   - crates/capsule-compiler-wasm/Cargo.toml
   - crates/capsule-runtime/Cargo.toml
+  - crates/capsule-runtime-wasm/Cargo.toml
   - crates/capsule-types/Cargo.toml
   references:
   - id: BRN-0007
@@ -7655,7 +7657,7 @@ files:
     reviewed_revision: 1
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
-  reviewed_sha256: 872c9a6ad043f0287a67b49fe281f60baaf14dd0809ff1c77f2619c8a1067c03
+  reviewed_sha256: 2d2a202f76e580c1e42d9d74f596e585566f1ede55ea049edacbe694cff72a54
 - path: Cargo.toml
   role: implementation
   mode: inline
@@ -11025,7 +11027,11 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: 3998c1b585eace56b468ad961f5ee265a904a73f7c06f2e824b9ef4b35cbb91e
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 1517 documents right-click menus - opening, keyboard, labels, the working Fold
+      and Help actions and the disabled store actions.
+  reviewed_sha256: 247641025c3c6a88f657a386632b1c08888f60663189686093daf0d7739bf390
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -11309,7 +11315,7 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 40fa72f1776f9bd9276a190167030cd60de5362bef420f6342aff5d61f29b292
+  reviewed_sha256: e1151d0d59f1ca1b5cb3da7405da698b49be356dbd071ef1f67274782fd3be1c
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -11551,7 +11557,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 12347e53b6bd11d535e6298d3459f0ce5e0a96aa3e7e40a4642fae05a00cf88e
+  reviewed_sha256: fa45357a6a9f9c7da49d4deedc7870197ba2cb07b2305a46a51a67cab7bf8625
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -12049,6 +12055,133 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: f8c12f29e07892ba7de706e5f800036d02f44379901f51b4b4d29a3bf43ef1b0
+- path: app/menu-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Real-browser right-click menu on CAS - opening routes, placement, viewport, theme, Fold and
+    Help. Round 2 checks focus and keyboard exit for separator-only menus and submenus.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - the CAS shell opens a capsule menu drawn from the compiled image without
+      moving the frame.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - the menu Fold item folds a foldable capsule through the fold path
+      and is disabled on one that does not fold.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - every menu action is reached by right-click and by keyboard, with
+      Escape and focus return.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - menu labels and the disabled reason come from the text table, never
+      a raw key.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1517 spec - the menu opens from capsule settings (interaction.menu, content.menu.items,
+      content.menu.opens) and its parts take design.parts through the theme.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1517 spec - the menu opens through the keymap routing in keys.ts; submenus step
+      in and out by keyboard.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1517 spec - the shell draws the opened menu capsule, its Design parts and its
+      submenus without moving the frame.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 1517 spec - right-click, context-menu key and Shift+F10 open the menu; submenus,
+      Escape and focus return.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
+      steps out, focus returns.
+  reviewed_sha256: 123d88e2f011708a29b74e3fa886f67a2890aaca14d914d794f9d188ef3149cc
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -13954,7 +14087,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
-  reviewed_sha256: e6aa33ca0e69803d3efa413c0c361b58a4c7ba293b6796396dd67c9e426d0725
+  reviewed_sha256: 511c0ff106588c579af260090b380472d7a9ec3006bba794964875afd85b1ed5
 - path: app/src/fixtures/forms.ts
   role: test
   mode: inline
@@ -16023,6 +16156,380 @@ files:
     reviewed_revision: 4
     review_note: Ticket 555 - Mount the image renderer app without placeholder product content.
   reviewed_sha256: d24697db61572f1ff54013cd5157d52682746028929ec11b71f53f7c5ce706ca
+- path: app/src/menu.css
+  role: implementation
+  mode: inline
+  reason: Ticket 1517 - the right-click menu's styles from the theme tokens, fixed over the frame, with
+    its Design parts left to design.parts.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the CAS shell opens a capsule's menu capsule from the compiled image without
+      moving the frame.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the menu's Fold item folds a capsule whose fold hides something, through
+      the fold path, and is disabled elsewhere.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the menu opens by right-click and by keyboard, works by keyboard, and Escape
+      or a press outside gives focus back.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1517 - item labels and the disabled reason come from the text table, never a raw
+      key.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1517 - the menu is driven only by capsule settings (interaction.menu, content.menu.items,
+      content.menu.opens) and its parts take design.parts through the theme.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1517 - keys open the menu through keys.ts's open_menu routing; the menu sits outside
+      every capsule so the keymap leaves its keys to it.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1517 - the shell draws the opened menu capsule, its submenus and its Design parts,
+      fixed over the frame and inside the viewport.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
+      Help work and every other item is disabled with a reason.
+  reviewed_sha256: 43d922add98ed67d9656edde35c58fa2cd1d5c9318f5f13a5a06baa454ca6aa2
+- path: app/src/menu.test.tsx
+  role: test
+  mode: inline
+  reason: Right-click menu opening, items, Design parts, keyboard, submenus, Fold, Help and disabled items.
+    Round 2 checks focus and keyboard exit for separator-only menus and submenus.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the menu items exercised by the ticket 1517 spec.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - the CAS shell opens a capsule menu drawn from the compiled image without
+      moving the frame.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - the menu Fold item folds a foldable capsule through the fold path
+      and is disabled on one that does not fold.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - every menu action is reached by right-click and by keyboard, with
+      Escape and focus return.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - menu labels and the disabled reason come from the text table, never
+      a raw key.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1517 spec - the menu opens from capsule settings (interaction.menu, content.menu.items,
+      content.menu.opens) and its parts take design.parts through the theme.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1517 spec - the menu opens through the keymap routing in keys.ts; submenus step
+      in and out by keyboard.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1517 spec - the shell draws the opened menu capsule, its Design parts and its
+      submenus without moving the frame.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 1517 spec - right-click, context-menu key and Shift+F10 open the menu; submenus,
+      Escape and focus return.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
+      steps out, focus returns.
+  reviewed_sha256: edafec80e87d094cd4ddb642d5876852a51a40676422b3424cd872454842130c
+- path: app/src/menu.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 1517 - opens a capsule's menu capsule by right-click or the keymap's open_menu action,
+    draws its items as an ARIA menu with submenus, runs Fold and Help and shows the other items disabled.
+    Round 2 makes empty-of-items menu containers focusable for keyboard exit.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1517 - an origin of IMP-0018, cited for the right-click menu.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the CAS shell opens a capsule's menu capsule from the compiled image without
+      moving the frame.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the menu's Fold item folds a capsule whose fold hides something, through
+      the fold path, and is disabled elsewhere.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 - the menu opens by right-click and by keyboard, works by keyboard, and Escape
+      or a press outside gives focus back.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1517 - item labels and the disabled reason come from the text table, never a raw
+      key.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1517 - the menu is driven only by capsule settings (interaction.menu, content.menu.items,
+      content.menu.opens) and its parts take design.parts through the theme.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1517 - keys open the menu through keys.ts's open_menu routing; the menu sits outside
+      every capsule so the keymap leaves its keys to it.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1517 - the shell draws the opened menu capsule, its submenus and its Design parts,
+      fixed over the frame and inside the viewport.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 1517 - right-click, the context-menu key and Shift+F10 open the menu; Fold and
+      Help work and every other item is disabled with a reason.
+  reviewed_sha256: 0a1a35305578113e00c65be327fc906dc87aa65e52f8bc906153cae897af133b
 - path: app/src/registry-check.ts
   role: implementation
   mode: inline
@@ -16400,7 +16907,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1158 - a foldable capsule's heading carries its fold control, and a folded capsule
       draws only its heading.
-  reviewed_sha256: d02021b5b84551b380cce83f1d52f51527ff139e2dd0d2166a2f8ea700611a24
+  reviewed_sha256: 4f85490ce6c39610d3cc31d1b32093475321612887af77ad33686f935fdb35f1
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -18142,7 +18649,7 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Retained merged state-machine acceptance checks.
-  reviewed_sha256: f19a1d35f9e987f027e8199d7d5903ac6f564ced39259c2620bf3a40eb25eed3
+  reviewed_sha256: d00ca7d605ce374186311b830d434185c6940370626d253672c9a41276ed0160
 - path: capsuleer-schemas/examples/app-image/invalid/missing-residual-pin.json
   role: support
   mode: manifest
@@ -29527,7 +30034,8 @@ files:
   mode: manifest
   reason: JSON cannot hold comments; ticket 292 adds the two signed number-overflow parse refusals. Ticket
     852 adds expected T_CONTRAST refusals for normal text, large text, borders, hover and alpha backgrounds.
-    Ticket 1278 adds the five test-recording refusals beside main's merged entries.
+    Ticket 1278 adds the five test-recording refusals beside main's merged entries. Ticket 1527 adds the
+    use.max_items and loop.max_iterations ceiling refusals.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -29772,7 +30280,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 695037303729e2e28b63767eb1231ffb861b79c951b6d60a8ee48817825e819f
+  reviewed_sha256: 13371909812dadcc7e5b5cfe73ef2b41c14b5588adcd841328db70796e47ffd9
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -30209,6 +30717,82 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0025; reviewed
       against revision 1.
   reviewed_sha256: 5007b7c7a937d9e9bbec493e3274c8a7a2da91c38198f2b16de2856c3b92adea
+- path: capsuleer-schemas/examples/invalid/loop-max-iterations-over.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; ticket 1527 refuses loop.max_iterations 100001, one above the
+    schema ceiling, in an otherwise valid script that is accepted at 100000.
+  references:
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 1527 - a refused example at the loop.max_iterations ceiling the schema writes.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1527 - a loop's iteration ceiling is refused one above its limit.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
+  reviewed_sha256: d211fb8c31039a048d6f90e4dc65dec6bfbcd37623380e71dbb8506c74813bfc
 - path: capsuleer-schemas/examples/invalid/loop-no-limit.json
   role: test
   mode: manifest
@@ -62288,6 +62872,82 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
   reviewed_sha256: 7bed6d9bebbebf69c7304121f56bae004a05918c0c9082712aa994ebeddc882f
+- path: capsuleer-schemas/examples/invalid/use-max-items-over.json
+  role: test
+  mode: manifest
+  reason: JSON can't hold a trace comment; ticket 1527 refuses use.max_items 1025, one above the schema
+    ceiling, in an otherwise valid script that is accepted at 1024.
+  references:
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 1527 - a refused example at the use.max_items ceiling the schema writes.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1527 - an each use's item ceiling is refused one above its limit.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of TST-0022; reviewed for ticket 1527's use ceiling example.
+  reviewed_sha256: 50bda3f45c0f357fb9e499c0fb7f9a819d3bf68e1d9574a6156b6cc30cc8c048
 - path: capsuleer-schemas/examples/invalid/variable-local-binding.json
   role: support
   mode: manifest
@@ -65393,7 +66053,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 7c0a28305b6d1d6a15a9c1e9fdbc3954cd2739d395446179f504e5178b5d6a73
+  reviewed_sha256: 986d34e5b40f61483d6205e37ad59aeb30e690fb9b0fdb12058f3d0c306a0bc3
 - path: capsuleer-schemas/examples/valid/secret-setting-value.json
   role: test
   mode: manifest
@@ -74602,7 +75262,10 @@ files:
   role: test
   mode: inline
   reason: Ticket 339 - independently project and compare acceptance as the tenth verdict, retaining corpus
-    coverage and adding fixed-control, stub and older-outcome probes to the worker pool.
+    coverage and adding fixed-control, stub and older-outcome probes to the worker pool. Ticket 1527 adds
+    the schema-ceiling trials, accepting use.max_items 1024 and loop.max_iterations 100000 and refusing
+    one above each in both checkers. Round 2 asserts each checker's verdict, the reference's expected
+    ceiling reasons and capc's current S_ALTERNATIVE code, following the lead's narrowed diagnostic contract.
   references:
   - id: BRN-0025
     reviewed_revision: 1
@@ -74787,7 +75450,15 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: dc2e805e09597f53a87e5041ad7bf7b003114203cff7e5ee835fdeeef045f88b
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1527 round 2 asserts both ceiling verdicts and each checker's agreed diagnostic
+      contract.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 1527 round 2 covers accepted ceilings, refused overflows, reference reasons and
+      native codes.
+  reviewed_sha256: 3c38650e6e2d38b60cbe887ad498f18781dc9f5d31fe9767415958bec0bd5088
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -76253,7 +76924,7 @@ files:
   role: implementation
   mode: inline
   reason: 'Ticket 1268 - state machines run by a Session: loading the image''s machines, start and event
-    dispatch, rollback of a failed run.'
+    dispatch, rollback of a failed run. Ticket 1513 adds read-only inspection of started states and locals.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76454,8 +77125,8 @@ files:
     reviewed_revision: 4
     review_note: 'Ticket 1268 runs the image''s state machines: initial entry, one transition per event
       by priority and guard, actions through the script runner''s set, effect and rule paths, budgets
-      and rollback.'
-  reviewed_sha256: 648610df3056b61a960c00447c8c188232c2dcbdce1fed703e9bc491effc9ecf
+      and rollback. Ticket 1513 exposes a read-only iterator for the JSON host boundary; dispatch is unchanged.'
+  reviewed_sha256: d61e584f130782e6c8df3848ea08f7c76120e4cbd34f8382bdf56d352c72158e
 - path: crates/capsule-runtime/src/queue.rs
   role: implementation
   mode: inline
@@ -76627,7 +77298,8 @@ files:
     1276 runs timer_start and timer_cancel steps by evaluating the named timer rule with a start or stop
     signal, through its own op and state. Round 2 reads the timer's other inputs through ordinary snapshot
     admission and caches the actual timer result, including input, byte-budget and op failures, for recovery
-    rereads.
+    rereads. Ticket 1515 shares wait event and deadline handling with debounce and session-scoped throttle
+    windows.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -76798,7 +77470,9 @@ files:
       as the step's, and stops the timer rereading a timer_start's started from an earlier run. Round
       2 retains other wired and bound timer inputs, preserving stop/reset priority, and caches the same
       success or failure returned to the command. Ticket 1268 shares the frame body lookup, the step budget
-      prologue (take), recording checks, run budgets and failure conclusion with machine runs.
+      prologue (take), recording checks, run budgets and failure conclusion with machine runs. Ticket
+      1515 round 2 scopes throttle windows by frame path and step ID, as timer state, isolating use sites
+      and lifted each items while preserving their windows across runs.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - runtime stage two, a script run from one of its triggers - branches, loops,
@@ -76842,7 +77516,7 @@ files:
     review_note: Ticket 1154 saves per-completion contexts, defers compensation until the outer run fails,
       marks undo requests and preserves the terminal failure. Shared frame budgets bound forward effects
       and undos.
-  reviewed_sha256: 38108f8eee730777e0d93becd508d37e5b34f318a3bc2802390625c4104afee9
+  reviewed_sha256: ebfdb5d6ff7d77f5c6df1afd6acc72acebb25da1ab8fabe3afdeca6fac8f5b27
 - path: crates/capsule-runtime/tests/chains.rs
   role: test
   mode: inline
@@ -77192,7 +77866,8 @@ files:
     direct bindings, stored settings and defaults, repeated failed reads, program inputs, call returns,
     queued and emitted requests, waits, pre-step guards and completion-record validation. Existing acceptance
     assertions are unchanged. Ticket 1266 specifies that a for_each item shares its list's memory charge
-    while a value the body builds from it is still charged.
+    while a value the body builds from it is still charged. Ticket 1271 specifies union and ranges branches
+    taking their arm or default.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -77350,7 +78025,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
       a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
-      refused triggers.
+      refused triggers. Ticket 1271 tests union cases and default, first-declared overlapping ranges,
+      bound edges, unknown and error values, and the corpus typeops scripts.
   - id: REQ-0040
     reviewed_revision: 3
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
@@ -77366,7 +78042,7 @@ files:
     review_note: Ticket 733 - script runs on the valid corpus - both branch exits, a loop at max_iterations,
       a call, a shared variable across runs, effects in order, max_effects, step and time budgets and
       refused triggers. Ticket 1266 specifies one owner-sharing charge for a for_each item and a list
-      op's item.
+      op's item. Ticket 1271 specifies the runtime's union and ranges branch arms.
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
@@ -77424,6 +78100,10 @@ files:
     review_note: Ticket 1154 retains all eighteen acceptance cases unchanged and adds nine regressions
       for caller deadlines, shared budgets, approval flags, cleanup effects, stale state and invalid compensation
       targets.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Ticket 1271 checks union and ranges branches compute their arm at run time on fixed inputs,
+      default for unlisted, outside, unknown and error values, matching the boolean branch.
   - id: BRN-0017
     reviewed_revision: 2
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
@@ -77445,7 +78125,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 1146 - an origin of TST-0023, cited with it for the catch and finally run tests.
-  reviewed_sha256: 17f60492c3882c1b747053aad0fd00eeb35fb8e9048644e3aa8e3ff5f2514e31
+  reviewed_sha256: 9058408642902e19025db688982e9a20eb03ee86ea4e9bd6a740a6088e52207d
 - path: crates/capsule-types/.gitattributes
   role: support
   mode: inline
@@ -78458,7 +79138,8 @@ files:
     trigger boundaries. Ticket 1156 round 4 centralises admission for every runtime read and produced
     value, carries proven ownership through input collection and call results, retries refused reads,
     and documents host-owned recordings and control metadata. Ticket 1276 documents timer_start and timer_cancel
-    steps.
+    steps. Ticket 1513 adds read-only access to the session's committed shared values for its JSON boundary.
+    Ticket 1515 keeps throttle windows in the Session for recorded-event steps.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -78584,6 +79265,7 @@ files:
       and call results, retries refused reads, and documents host-owned recordings and control metadata.
       Ticket 1276 documents the timer steps and the timer's skipped reread of a timer_start's started.
       Ticket 1268 loads the image's machines, keeps their state in the Session and documents machine runs.
+      Ticket 1513 exposes committed shared values through a read-only accessor for its JSON host boundary.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
@@ -78639,7 +79321,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: f0150e8acd5a384cd29fc14a58d4b21e14b1ea23b23f2b9587da7e4352f5eb20
+  reviewed_sha256: 05599d9a9d7e40ccfd35536e53fec5f04f69e00fca3d494c8f2a03bdc7e8edf0
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -78744,7 +79426,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - each program op's results, with unknown and error carried through.
-  reviewed_sha256: cbf79938ce5acd7d21141c0881e8dc6b8f95923e08b72227bf448ca3613018b0
+  reviewed_sha256: 4879b3c9a8a0b4a75a0a5ef4f77f515cc113e254f6a59742a81a8a3018359df0
 - path: crates/capsule-runtime/src/test.rs
   role: implementation
   mode: inline
@@ -79142,8 +79824,9 @@ files:
     effects. Round 2 covers successful and failing lazy calls, cached success and failure rereads, input-admission
     failures in both evaluators, and successful program use exits. Ticket 1278 expects cases 0, 2, 14
     and 15 to pass with their recordings, and runs case_2's compensation regressions with its recording
-    and stub timestamps removed. Its merge with ticket 1276 keeps review_4, which has no recording,
-    refused at its wait.
+    and stub timestamps removed. Its merge with ticket 1276 keeps review_4, which has no recording, refused
+    at its wait. Ticket 1271's merge replaces obsolete union and ranges refusals with passing corpus results
+    and explicit chosen-exit and step-order assertions.
   references:
   - id: BRN-0017
     reviewed_revision: 2
@@ -79311,7 +79994,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1264 red spec - isolated snapshots, ordered triggers, stubbed effects and emits,
       output and step mismatches, revision refusal, and honest refusals for unsupported corpus cases.
-  reviewed_sha256: 0945c3205ec442745a6f81ea1183b218e755f16e7bcc83f03a4210a98868bd3a
+  reviewed_sha256: 8d9396fddb6bf5d5961c376a074c81b0c31b3c56ffb2de6fbe5434a05874e5c9
 - path: crates/capsule-runtime/tests/timer_steps.rs
   role: test
   mode: inline
@@ -79605,6 +80288,154 @@ files:
     review_note: Ticket 733 - run a script from a trigger along its flow, within its step and time budgets,
       handing effects to the host.
   reviewed_sha256: ac5de06dc47b1bdbaff592f9a5f82fb207dfd201626b015a3b07b413397464e6
+- path: crates/capsule-runtime/tests/debounce_throttle.rs
+  role: test
+  mode: inline
+  reason: Ticket 1515 - acceptance tests for debounce and throttle steps passing recorded gesture.press
+    events on the run's recorded clock - a debounced burst, a restarted quiet period, timeouts, leading
+    and trailing throttle windows kept across runs of one Session, and replays - with a wait control on
+    the same fixture. Round 2 adds throttle isolation regressions for separate callers, separate use sites
+    and lifted each items, with per-instance persistence and replay controls.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1515 - an origin of TST-0025, cited for the debounce and throttle acceptance tests.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1515 - debounce passes the latest event after its quiet period and throttle passes
+      one event per window across runs, both on the recorded clock, and expiry reports timeout.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1515 - a requirement IMP-0011 implements, cited for the debounce and throttle
+      acceptance tests.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1515 - the runtime runs a script's debounce and throttle steps on recorded events,
+      keeping throttle windows with the step across runs.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1515 specifies debounce and throttle steps that reuse the wait step's event matching
+      and deadline handling.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1515 checks a burst debounced to its last event, a quiet gap shorter than duration_ms
+      restarting it, timeouts with no event and when the quiet period outlasts the timeout, leading and
+      trailing throttle across runs, and replays repeating each result. Round 2 checks separate callers,
+      separate use sites and lifted each items keep independent windows, with persistence and replay.
+  reviewed_sha256: 23e1aa68c663067a0b2856b6522e9d1ee54324d8ce7a9370b5c41758e6c35572
 - path: crates/capsule-runtime/tests/evaluate.rs
   role: test
   mode: inline
@@ -80721,7 +81552,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: d789d3e4d542df1a986f094cf38fd5240f207487d4efecf0078bb3780bb2b015
+  reviewed_sha256: 5f4bcbdffad17017d5a59a7e6ef101b3bd028ca9c6947f33ae0c536e1022624e
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -81120,6 +81951,10 @@ files:
     reviewed_revision: 3
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1543 - documents the setting_values read path for a capsule's or a person's stored
+      values.
   - id: ARC-0014
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
@@ -81128,7 +81963,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 reducer contract, offline commands, state rebuild and lead-only host
       probe.
-  reviewed_sha256: 47f60c7e0bb7ce50f1f0ba8223eb577dd826f808bd47519ed1502d556053e15a
+  reviewed_sha256: 1f47d39f7cd5deb83e2f18c2113578a22d563790e7ed4cec3e29da9d8224e004
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -83317,7 +84152,10 @@ files:
     reviewed_revision: 3
     review_note: Ticket 550 - S4 checked-world tables, sealed batch loading and atomic capsule/text change-set
       logic.
-  reviewed_sha256: 23e8a536ca9f593fe4b063f5e781af6895c072d73ed60f49ba731eb446065cec
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1543 - the setting_values read path returns a capsule's or a person's stored values.
+  reviewed_sha256: 5750573352c61bf0a1f3712bc2670a96579d975e5c09a69883936f2c9724f0a1
 - path: app/vendor/npm
   role: support
   mode: vendored
@@ -83507,6 +84345,9 @@ files:
     reviewed_revision: 3
     review_note: Ticket 550 - S4 Fork tables, transactional reducer adapters, host timers and linear-memory
       observations.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1543 - the setting_values procedure returns a capsule's or a person's stored values.
   - id: ARC-0014
     reviewed_revision: 4
     review_note: Ticket 550 - S4 Fork tables, transactional reducer adapters, host timers and linear-memory
@@ -83515,13 +84356,14 @@ files:
     reviewed_revision: 4
     review_note: Ticket 550 - S4 Fork tables, transactional reducer adapters, host timers and linear-memory
       observations.
-  reviewed_sha256: 7feb92a53f98b4b68154f3486a5b4fec22db5bfaa414dc246a82de8ff7d280c5
+  reviewed_sha256: 10e0b7f320eceb045b21c19f79dda5dc791f79098f5dbfe34b4d9f402ef55fd5
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
   reason: S4 native table model and injected transaction rollback for the shared reducer logic. Ticket
     990 plans dependency-closed source ranges outside the module while preserving document order; round
-    2 covers setting references in object keys at every depth.
+    2 covers setting references in object keys at every depth. Ticket 1543 keeps stored setting values
+    and closes a change set's set and reset entries over the stored values they address.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -83595,6 +84437,9 @@ files:
     reviewed_revision: 3
     review_note: Ticket 550 - S4 native table model and injected transaction rollback for the shared reducer
       logic.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1543 - the native store reads stored setting values for the shared read path.
   - id: ARC-0014
     reviewed_revision: 4
     review_note: Ticket 550 - S4 native table model and injected transaction rollback for the shared reducer
@@ -83607,7 +84452,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 990 round 2 - nested values, defaults and policy keys pull their setting provider
       into the same ordered load batch.
-  reviewed_sha256: 98b2af001b91028737287c114de8202ee2290a0d82dcc484c7ce0d0d1e306a2c
+  reviewed_sha256: 01bce6124bf364d19e199345561e2debb75e244285f9e57a35c86e9a6f8faf8f
 - path: fork/capsule-store/test_probe.py
   role: test
   mode: inline
@@ -83699,6 +84544,78 @@ files:
     review_note: Ticket 550 - S4 host-log parser controls for complete spans, refusals, malformed logs
       and traps.
   reviewed_sha256: 48587ccb98e20e7d4a9d63ab41196bcbe63484d1167bbd633db061e6a5fc1e43
+- path: fork/capsule-store/tests/setting_values.rs
+  role: test
+  mode: inline
+  reason: Ticket 1543's acceptance tests - stored setting values and resets saved with a change set's
+    other writes, read back by capsule and person, and checked against after each restart.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items; the schema set defines stored setting values.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1543 - origin of BRN-0027 and the store items whose saves these tests check.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items; each stored value names who changed it.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items; stored values address capsules.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items; the compiler checks what the store saves.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of REQ-0025 and REQ-0026; a person's checked setting change must
+      persist.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items; a secret stored value keeps its flag.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1543 - origin of the store items whose saves these tests check.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1543 - setting values and resets save with puts and text, all or nothing.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1543 - a read path returns a capsule's or a person's stored values for later lookup.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1543 - the store's one write path saves stored values; the compiler alone decides.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1543 - the capsule store keeps stored setting values in their own table.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1543 - stored values save atomically, refusals and dry runs write nothing, restarts
+      keep them.
+  reviewed_sha256: e7c2f2da691c851d6b783e1860562c5a63c4ae27d62e45c99b97cd423ec96fb2
 - path: fork/capsule-store/tests/spike.rs
   role: test
   mode: inline
@@ -83905,7 +84822,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 0a8407fd4e7b4cc4495bb909e63e4e3272332eaeaa5ea248bb40b4f855a2eaea
+  reviewed_sha256: a39b1b28352ad3fd8ec53164efe62f87f6acc02762d4f619e786a83fdf4f2496
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -96084,3 +97001,1034 @@ files:
     review_note: Ticket 375 - CAS-scale corpus workloads and native compiler measurements prepare spike
       S4.
   reviewed_sha256: 8c581a70b1f2ff87bf220f9749162609ec6ddd7dd5546d8de8853b49a9081e67
+- path: crates/capsule-runtime-wasm/Cargo.toml
+  role: implementation
+  mode: inline
+  reason: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1513 builds the runtime boundary as a cdylib and rlib with existing dependencies.
+  reviewed_sha256: 9f64e4be1afca46c0e93b0bde41f13cd4c9f7d25e9916dc52bb19513da01f649
+- path: crates/capsule-runtime-wasm/README.md
+  role: support
+  mode: inline
+  reason: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test commands.
+  references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1513 documents the C ABI, session lifetime, JSON requests, inputs and build/test
+      commands.
+  reviewed_sha256: dcd99d93209558068d75b9b6d463e0259eeb6dbf983f45a5416ea2d185315f10
+- path: crates/capsule-runtime-wasm/harness.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls, coded
+    refusals, malformed requests and session isolation.'
+  references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: 'Ticket 1513 red spec: import-free WASM ABI, CAS bar events, script and program calls,
+      coded refusals, malformed requests and session isolation.'
+  reviewed_sha256: e20db4113658108e0a76e1293430dc0e19f78d175b189e00d5bf943a33e22fa9
+- path: crates/capsule-runtime-wasm/src/lib.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1513 converts JSON at the session boundary and reuses the runtime for every operation.
+  reviewed_sha256: 3a12f5e67fc8e748bde5732c5c6043e0acee81bda2ddc07480d302c885e1f192
+- path: crates/capsule-runtime-wasm/tests/abi.rs
+  role: test
+  mode: inline
+  reason: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+    recorded inputs, rollback, inspection and buffer ownership.'
+  references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: 'Ticket 1513 red spec: native calls to the exported byte ABI compared with Session results,
+      recorded inputs, rollback, inspection and buffer ownership.'
+  reviewed_sha256: 1cc5f89991b2b722c3c221e1cdfbc4fc43836542fe3917a318bcc5821a99e32d
+- path: crates/capsule-runtime-wasm/tests/acceptance.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+    crate, README and repository gates.'
+  references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: 'Ticket 1513 red spec: offline WASM build, native rlib tests, Node harness, no new third-party
+      crate, README and repository gates.'
+  reviewed_sha256: 0fff31d40e87e5f5480468eb00395710ecf253e91a2a81d0b30e19d558a68150
+- path: crates/capsule-runtime-wasm/tests/edges.rs
+  role: test
+  mode: inline
+  reason: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session cleanup.
+  references:
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 1513 checks malformed input before mutation, state and Runtime parity, and session
+      cleanup.
+  reviewed_sha256: 9ca50486787266124f0df83d4c1a8c1eba55643927f9e442369742ee56cf7adb

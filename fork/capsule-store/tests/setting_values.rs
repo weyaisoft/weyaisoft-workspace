@@ -1,0 +1,286 @@
+// trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0025 REQ-0026 ARC-0014 IMP-0010 TST-0008
+//! Ticket 1543: the store saves a change set's stored setting values (`set`) and resets (`reset`) with its other
+//! writes, reads them back, and checks later change sets against them after a restart. The compiler decides; these
+//! tests only check what the store keeps. Expected red before implementation: `SettingValue` and `setting_values`
+//! don't exist, so this file doesn't compile. Each test names what still fails once they do.
+use capsule_compiler::Session;
+use capsule_store::{*, native::MemoryStore};
+use serde_json::{json, Value};
+
+/// The embedded baseline, with locale added to layout.width's scopes as the compiler's setting_changes cases do (no
+/// shipped setting lists locale). It already stores owner's personal width, a system node limit, an enabled header
+/// opacity override and a secret shared value.
+fn sources() -> Vec<(String, String)> {
+    embedded::BASELINE.iter().map(|(name, text)| {
+        if !name.replace('\\', "/").ends_with("catalogue/settings.json") { return (name.to_string(), text.to_string()); }
+        let mut doc: Value = serde_json::from_str(text).unwrap();
+        let width = doc["settings"].as_array_mut().unwrap().iter_mut().find(|s| s["id"] == "layout.width").unwrap();
+        width["scopes"].as_array_mut().unwrap().push(json!("locale"));
+        (name.to_string(), doc.to_string())
+    }).collect()
+}
+fn loaded() -> MemoryStore {
+    let mut store = MemoryStore::default();
+    load_world_batch(&mut store, &json!(sources()).to_string(), true).unwrap();
+    store
+}
+fn baseline(file: &str) -> Value {
+    serde_json::from_str(embedded::BASELINE.iter().find(|(name, _)| name.replace('\\', "/").ends_with(file)).unwrap().1).unwrap()
+}
+fn value(capsule: &str, setting: &str, scope: &str, subject: Value, value: Value, revision: u64) -> Value {
+    let mut v = json!({"schema":"capsuleer/setting-value@1","capsule":capsule,"setting":setting,"scope":scope,
+        "value":value,"revision":revision,"changed_ms":1793010000000u64,"changed_by":"spec"});
+    for (field, x) in subject.as_object().unwrap() { v[field] = x.clone(); }
+    v
+}
+fn owner() -> Value { baseline("examples/valid/value-personal-width.json") }
+fn shared() -> Value { value("rooms.main", "layout.width", "shared", json!({}), json!(1000), 1) }
+fn ann(revision: u64) -> Value { value("rooms.main", "layout.width", "personal", json!({"person":"ann"}), json!(1000 + 100 * revision), revision) }
+fn locale() -> Value { value("rooms.main", "layout.width", "locale", json!({"locale":"en-GB"}), json!(1200), 1) }
+/// Replaces the loaded override (revision 3), switching it off and keeping its value.
+fn opacity_off() -> Value { value("header", "appearance.opacity", "override", json!({"enabled":false}), json!(90), 4) }
+/// Replaces the loaded system limit (revision 1).
+fn system_limit() -> Value { value("*", "logic.max_nodes", "system", json!({}), json!(801), 2) }
+fn set(value: Value, replaces: Option<u64>) -> Value { json!({"value":value,"replaces_revision":replaces}) }
+fn reset(v: &Value, revision: u64) -> Value {
+    let mut r = json!({"capsule":v["capsule"],"setting":v["setting"],"scope":v["scope"],"revision":revision});
+    for field in ["person", "locale"] { if v.get(field).is_some() { r[field] = v[field].clone(); } }
+    r
+}
+fn change(base: u64, set: Vec<Value>, reset: Vec<Value>) -> Value {
+    json!({"schema":"capsuleer/change-set@1","id":"spec.stored_settings","made_by":{"kind":"agent","id":"builder"},
+        "intent":"Save stored setting values.","base_world_revision":base,"check_only":false,
+        "put":[],"delete":[],"text":{},"set":set,"reset":reset})
+}
+fn dry(mut change: Value) -> String { change["check_only"] = json!(true); change.to_string() }
+fn apply(store: &mut MemoryStore, change: Value) -> Result<String, String> {
+    apply_change_set(store, "spec", &change.to_string(), &mut NoMeter)
+}
+fn sorted(mut values: Vec<Value>) -> Vec<Value> { values.sort_by_key(|v| v.to_string()); values }
+/// The read path's rows for a capsule, a person (their own personal values) or both, each row's address and revision
+/// checked against the stored document it carries, returned as sorted documents.
+fn stored(store: &MemoryStore, capsule: Option<&str>, person: Option<&str>) -> Vec<Value> {
+    sorted(setting_values(store, capsule, person).into_iter().map(|row| {
+        let body: Value = serde_json::from_str(&row.body).unwrap();
+        assert_eq!([row.capsule.as_str(), row.setting.as_str(), row.scope.as_str()],
+            [body["capsule"].as_str().unwrap(), body["setting"].as_str().unwrap(), body["scope"].as_str().unwrap()]);
+        assert_eq!(row.person.as_deref(), (body["scope"] == "personal").then(|| body["person"].as_str().unwrap()));
+        assert_eq!(row.locale.as_deref(), (body["scope"] == "locale").then(|| body["locale"].as_str().unwrap()));
+        assert_eq!(body["revision"].as_f64(), Some(row.revision as f64));
+        body
+    }).collect())
+}
+/// The ways a restarted module rebuilds its session: from the rows (no checkpoint at this revision yet), from the
+/// persisted checkpoint, and from the rows again when that checkpoint belongs to another build. A copied store
+/// starts with an empty memory cache, as a restart does.
+fn restarts(store: &mut MemoryStore) -> Vec<(&'static str, MemoryStore)> {
+    let rows = store.clone();
+    persist_checked_state(store).unwrap();
+    let checkpoint = store.clone();
+    let mut damaged = store.clone();
+    damaged.checked.as_mut().unwrap().store_lock.push('x');
+    vec![("rows", rows), ("checkpoint", checkpoint), ("damaged checkpoint", damaged)]
+}
+
+/// Done 1, 2 and 4: personal, shared, locale and override values (and a system one) are saved and read back by
+/// capsule and by person, one row per address. A replaced loaded value keeps one row; the revision advances once.
+#[test]
+fn personal_shared_locale_and_override_values_are_saved_and_read_back() {
+    let mut store = loaded();
+    assert_eq!(stored(&store, None, Some("owner")), vec![owner()], "a value loaded with the world is a stored row");
+    apply(&mut store, change(0, vec![set(shared(), None), set(ann(1), None), set(locale(), None),
+        set(opacity_off(), Some(3)), set(system_limit(), Some(1))], vec![])).unwrap();
+    assert_eq!(store.metadata.revision, 1);
+    assert_eq!(stored(&store, Some("rooms.main"), None), sorted(vec![shared(), ann(1), locale(), owner()]));
+    assert_eq!(stored(&store, None, Some("ann")), vec![ann(1)]);
+    assert_eq!(stored(&store, Some("rooms.main"), Some("ann")), vec![ann(1)]);
+    assert_eq!(stored(&store, Some("header"), None), vec![opacity_off()], "the replaced override keeps one row");
+    assert_eq!(stored(&store, Some("*"), None), vec![system_limit()], "the replaced system value keeps one row");
+    let all = stored(&store, None, None);
+    assert_eq!(all.len(), 7, "four loaded values, two replaced, and three new: {all:?}");
+    assert!(all.contains(&baseline("examples/valid/secret-setting-value.json")), "a secret value keeps its flag");
+}
+
+/// Done 2: values, a reset, a put and its text commit in one transaction. A write failure at any point leaves every
+/// row, values included, as it was; the successful call advances the revision once.
+#[test]
+fn values_resets_puts_and_text_commit_together_or_not_at_all() {
+    let mut store = loaded();
+    let mut capsule: Value = serde_json::from_str(&store.capsules["climate.app"].body).unwrap();
+    capsule["id"] = json!("spec.stored"); capsule["revision"] = json!(1);
+    capsule.as_object_mut().unwrap().remove("home");
+    capsule["text"]["title_key"] = json!("spec.stored.title");
+    let mut together = change(0, vec![set(ann(1), None), set(opacity_off(), Some(3))], vec![reset(&owner(), 1)]);
+    together["put"] = json!([{"capsule":capsule,"replaces_revision":null}]);
+    together["text"] = json!({"en-GB":{"spec.stored.title":"Stored together"}});
+    for after in 1.. {
+        let mut failing = store.clone(); failing.fail_after = Some(after);
+        let before = failing.clone();
+        match apply(&mut failing, together.clone()) {
+            Err(error) => { assert!(error.contains("rolled back"), "{error}"); assert!(failing == before, "write {after} rolled back"); }
+            Ok(_) => break,
+        }
+    }
+    apply(&mut store, together).unwrap();
+    assert_eq!(store.metadata.revision, 1);
+    assert!(store.capsules.contains_key("spec.stored"));
+    assert_eq!(store.text[&text_id("en-GB", "spec.stored.title")].value, "Stored together");
+    assert_eq!(stored(&store, None, Some("ann")), vec![ann(1)]);
+    assert_eq!(stored(&store, None, Some("owner")), Vec::<Value>::new());
+    assert_eq!(stored(&store, Some("header"), None), vec![opacity_off()]);
+}
+
+/// Done 2, 3 and 5: a reset removes exactly one value, including one loaded with the world, and no restart brings it
+/// back. Still red once the API exists if the rows restart rebuilds from documents that keep owner's loaded value or
+/// lack the shared one: resetting owner again is then accepted instead of refused with R_RESET_MISSING.
+#[test]
+fn a_reset_removes_one_value_and_no_restart_brings_it_back() {
+    let mut store = loaded();
+    apply(&mut store, change(0, vec![set(shared(), None), set(ann(1), None)], vec![])).unwrap();
+    apply(&mut store, change(1, vec![], vec![reset(&ann(1), 1), reset(&owner(), 1)])).unwrap();
+    assert_eq!(store.metadata.revision, 2);
+    assert_eq!(stored(&store, None, Some("ann")), Vec::<Value>::new());
+    assert_eq!(stored(&store, None, Some("owner")), Vec::<Value>::new());
+    assert_eq!(stored(&store, Some("rooms.main"), None), vec![shared()]);
+    for (how, mut restarted) in restarts(&mut store) {
+        assert_eq!(stored(&restarted, Some("rooms.main"), None), vec![shared()], "{how}");
+        for gone in [owner(), ann(1)] {
+            let error = apply_change_set(&mut restarted, "again", &dry(change(2, vec![], vec![reset(&gone, 1)])), &mut NoMeter).unwrap_err();
+            assert!(error.contains("R_RESET_MISSING"), "{how}: {error}");
+        }
+        apply_change_set(&mut restarted, "anew", &dry(change(2, vec![set(ann(1), None)], vec![reset(&shared(), 1)])), &mut NoMeter)
+            .unwrap_or_else(|error| panic!("{how}: {error}"));
+    }
+}
+
+/// Done 3 and 5: a stale replacement or reset is refused and writes nothing, warm and after each restart; the correct
+/// replacement is then saved. Each refused set also carries a valid new value, so a partial write would show. Still
+/// red once the API exists if the rows restart never saw ann's value: replaces_revision null is then accepted.
+#[test]
+fn stale_replacements_and_resets_are_refused_with_nothing_written() {
+    let mut store = loaded();
+    apply(&mut store, change(0, vec![set(ann(1), None)], vec![])).unwrap();
+    let new_limit = value("*", "logic.max_nodes", "system", json!({}), json!(801), 1);
+    let stale = [
+        ("R_REPLACES_REVISION", change(1, vec![set(shared(), None), set(ann(1), None)], vec![])),
+        ("R_REPLACES_REVISION", change(1, vec![set(shared(), None), set(ann(3), Some(2))], vec![])),
+        ("R_RESET_REVISION", change(1, vec![set(shared(), None)], vec![reset(&ann(1), 2)])),
+        ("R_REPLACES_REVISION", change(1, vec![set(shared(), None), set(new_limit, None)], vec![])),
+        ("R_DUPLICATE_SETTING", change(1, vec![set(shared(), None), set(ann(2), Some(1))], vec![reset(&ann(1), 1)])),
+    ];
+    let restarted = restarts(&mut store);
+    for (how, mut store) in std::iter::once(("warm", store)).chain(restarted) {
+        for (code, refused) in &stale {
+            let before = store.clone();
+            let error = apply(&mut store, refused.clone()).unwrap_err();
+            assert!(error.contains(code), "{how}: expected {code}: {error}");
+            assert!(store == before, "{how}: a refused change set writes nothing ({code})");
+            assert_eq!(stored(&store, None, None), stored(&before, None, None), "{how}");
+        }
+        apply(&mut store, change(1, vec![set(ann(2), Some(1))], vec![])).unwrap_or_else(|error| panic!("{how}: {error}"));
+        assert_eq!(store.metadata.revision, 2);
+        assert_eq!(stored(&store, None, Some("ann")), vec![ann(2)], "{how}");
+    }
+}
+
+/// Done 3: after each restart, a following change set is checked against the saved values just as the warm session
+/// and a full compiler check of the store's named documents (materialize) check it. Still red once the API exists if
+/// those documents lack the new values or keep owner's reset one: the full check refuses the resets below.
+#[test]
+fn a_restarted_session_checks_against_the_stored_values() {
+    let mut store = loaded();
+    apply(&mut store, change(0, vec![set(shared(), None), set(ann(1), None), set(locale(), None),
+        set(opacity_off(), Some(3)), set(system_limit(), Some(1))], vec![reset(&owner(), 1)])).unwrap();
+    let opacity_on = value("header", "appearance.opacity", "override", json!({"enabled":true}), json!(80), 5);
+    let next = dry(change(1, vec![set(ann(2), Some(1)), set(opacity_on, Some(4))],
+        vec![reset(&shared(), 1), reset(&locale(), 1), reset(&system_limit(), 2)]));
+    let warm = apply_change_set(&mut store, "next", &next, &mut NoMeter).unwrap();
+    let docs = materialize(store.rows()).unwrap();
+    let full = report(&Session::from_documents(embedded::SCHEMAS, embedded::INDEX, &borrowed(&docs)).check_documents(&[("next", &next)], 1));
+    assert_eq!(warm, full, "the store's documents must hold the stored values the session checks against");
+    let stale = change(1, vec![set(ann(1), None)], vec![]);
+    for (how, mut restarted) in restarts(&mut store) {
+        assert_eq!(apply_change_set(&mut restarted, "next", &next, &mut NoMeter), Ok(warm.clone()), "{how}");
+        let before = restarted.clone();
+        assert!(apply(&mut restarted, stale.clone()).unwrap_err().contains("R_REPLACES_REVISION"), "{how}");
+        assert!(restarted == before, "{how}");
+    }
+}
+
+/// Done 2 and 5: a check_only change set with values and resets returns its verdict and writes nothing, before and
+/// after values are saved. Its assertions already hold on the base commit; it guards the dry-run switch.
+#[test]
+fn check_only_writes_no_values() {
+    let mut store = loaded();
+    let values = change(0, vec![set(shared(), None), set(ann(1), None), set(opacity_off(), Some(3))], vec![reset(&owner(), 1)]);
+    let before = store.clone();
+    apply_change_set(&mut store, "dry", &dry(values.clone()), &mut NoMeter).unwrap();
+    assert!(store == before);
+    assert_eq!(stored(&store, None, None), stored(&before, None, None));
+    apply(&mut store, values).unwrap();
+    let before = store.clone();
+    apply_change_set(&mut store, "dry", &dry(change(1, vec![set(ann(2), Some(1))], vec![reset(&shared(), 1)])), &mut NoMeter).unwrap();
+    assert!(store == before);
+    assert_eq!(store.metadata.revision, 1);
+    assert_eq!(stored(&store, None, Some("ann")), vec![ann(1)]);
+}
+
+/// Edge: JSON Schema integers include 1.0. Whatever the compiler decides for a value revision spelled 1.0, a refusal
+/// writes nothing and an acceptance stores revision 1, so the next replacement names 1.
+#[test]
+fn a_value_revision_spelled_as_a_float_is_stored_as_its_integer() {
+    let mut store = loaded();
+    let mut spelled = ann(1);
+    spelled["revision"] = json!(1.0);
+    let before = store.clone();
+    match apply(&mut store, change(0, vec![set(spelled, None)], vec![])) {
+        Err(_) => assert!(store == before),
+        Ok(_) => {
+            let rows = setting_values(&store, None, Some("ann"));
+            assert_eq!(rows.iter().map(|row| row.revision).collect::<Vec<_>>(), vec![1]);
+            apply(&mut store, change(1, vec![set(ann(2), Some(1))], vec![])).unwrap();
+            assert_eq!(stored(&store, None, Some("ann")), vec![ann(2)]);
+        }
+    }
+}
+
+/// Edge (implement round 1): a new value's generated source name colliding with a loaded source refuses with
+/// R_DOCUMENT_NAME, keeps every row and the warm session, and a replacement under that label adds no source.
+#[test]
+fn a_generated_value_source_name_collision_writes_nothing() {
+    let mut sources = sources();
+    let package = sources.iter_mut().find(|(_, text)| serde_json::from_str::<Value>(text).unwrap()["schema"] == "capsuleer/package@1").unwrap();
+    package.0 = "collision@1.set[0].value".into();
+    let mut store = MemoryStore::default();
+    load_world_batch(&mut store, &json!(sources).to_string(), true).unwrap();
+    let saving = change(0, vec![set(shared(), None)], vec![]);
+    apply_change_set(&mut store, "prime", &dry(saving.clone()), &mut NoMeter).unwrap();
+    assert_eq!(store.cache.revision(), Some(0));
+    let before = store.clone();
+    let error = apply_change_set(&mut store, "collision", &saving.to_string(), &mut NoMeter).unwrap_err();
+    assert!(error.contains("R_DOCUMENT_NAME") && error.contains("collision@1.set[0].value"), "{error}");
+    assert!(store == before);
+    assert_eq!(store.cache.revision(), Some(0), "the refusal keeps the warm session");
+    apply_change_set(&mut store, "collision", &change(0, vec![set(system_limit(), Some(1))], vec![]).to_string(), &mut NoMeter).unwrap();
+    apply_change_set(&mut store, "distinct", &change(1, vec![set(shared(), None)], vec![]).to_string(), &mut NoMeter).unwrap();
+    assert_eq!(stored(&store, Some("rooms.main"), None), sorted(vec![shared(), owner()]));
+    assert_eq!(store.metadata.revision, 2);
+}
+
+/// Edge (implement round 1): two loaded values at one address can't share a row, so the load refuses and writes
+/// nothing, whether they arrive in one batch or the second in a later one.
+#[test]
+fn two_loaded_values_at_one_address_refuse_the_load() {
+    let duplicate = ("duplicate-width.json".to_string(), owner().to_string());
+    let mut one = sources();
+    one.push(duplicate.clone());
+    let mut store = MemoryStore::default();
+    let error = load_world_batch(&mut store, &json!(one).to_string(), true).unwrap_err();
+    assert!(error.contains("occurs more than once"), "{error}");
+    assert!(store == MemoryStore::default());
+    load_world_batch(&mut store, &json!({"sequence":0,"total":2,"documents":sources()}).to_string(), false).unwrap();
+    let before = store.clone();
+    let error = load_world_batch(&mut store, &json!({"sequence":1,"total":2,"documents":[duplicate]}).to_string(), true).unwrap_err();
+    assert!(error.contains("occurs more than once"), "{error}");
+    assert!(store == before);
+}

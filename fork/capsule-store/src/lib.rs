@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 ARC-0014 IMP-0010
+// trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 //! S4's table-backed write path. The compiler alone decides whether a change set is sound.
 use capsule_compiler::{Report, Session, StateBinding};
 use serde_json::{json, Value};
@@ -16,6 +16,7 @@ pub mod native;
 pub struct Document {
     #[primary_key]
     pub ordinal: u64,
+    #[index(btree)]
     pub name: String,
     pub template: String,
     pub active: bool,
@@ -39,6 +40,22 @@ pub struct TextEntry {
     pub locale: String,
     pub key: String,
     pub value: String,
+}
+/// One stored setting value per address. The body is its whole setting-value document, kept in its own source
+/// document like a standalone capsule, so a full check of the materialized world sees it.
+#[table(accessor = setting_value)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SettingValue {
+    #[primary_key]
+    pub id: String,
+    pub document: u64,
+    pub capsule: String,
+    pub setting: String,
+    pub scope: String,
+    pub person: Option<String>,
+    pub locale: Option<String>,
+    pub revision: u64,
+    pub body: String,
 }
 #[table(accessor = world)]
 #[derive(Clone, Debug, PartialEq)]
@@ -91,12 +108,13 @@ fn checkpoint(session: &Session, revision: u64) -> Result<CheckedState,String> {
     Ok(CheckedState { singleton:0, store_lock:store_lock(), bytes:session.save_state(revision)? })
 }
 #[derive(Default)]
-pub struct Rows { pub documents: Vec<Document>, pub capsules: Vec<Capsule>, pub text: Vec<TextEntry> }
+pub struct Rows { pub documents: Vec<Document>, pub capsules: Vec<Capsule>, pub text: Vec<TextEntry>, pub settings: Vec<SettingValue> }
 #[derive(Default)]
 pub struct Patch {
     pub rows: Rows,
     pub delete_documents: Vec<u64>,
     pub delete_capsules: Vec<String>,
+    pub delete_settings: Vec<String>,
     pub world: World,
     pub checkpoint: Option<CheckedState>,
 }
@@ -107,6 +125,10 @@ pub trait Backend {
     fn rows(&self) -> Rows;
     fn capsule(&self, id: &str) -> Option<Capsule>;
     fn text(&self, id: &str) -> Option<TextEntry>;
+    fn setting(&self, id: &str) -> Option<SettingValue>;
+    fn settings(&self) -> Vec<SettingValue>;
+    /// Whether an active source document has this name.
+    fn document_named(&self, name: &str) -> bool;
     fn checkpoint(&self) -> Option<CheckedState>;
     fn take_cache(&mut self) -> SessionCache;
     fn put_cache(&mut self, cache: SessionCache);
@@ -123,6 +145,27 @@ pub fn borrowed(docs: &[(String, String)]) -> Vec<(&str, &str)> {
     docs.iter().map(|(n,t)| (n.as_str(),t.as_str())).collect()
 }
 pub fn text_id(locale: &str, key: &str) -> String { json!([locale,key]).to_string() }
+/// A stored value's address, keyed as the compiler's settings check keys it: a person only for a personal value and
+/// a locale only for a locale value. Works for a setting-value document and a reset entry alike.
+pub fn setting_id(v: &Value) -> String {
+    let subject = |scope: &str, field: &str| if v["scope"] == scope { v[field].clone() } else { Value::Null };
+    json!([v["capsule"], v["setting"], v["scope"], subject("personal","person"), subject("locale","locale")]).to_string()
+}
+fn setting_row(v: &Value, document: u64) -> SettingValue {
+    let text = |field: &str| v[field].as_str().unwrap_or("").to_string();
+    let subject = |scope: &str, field: &str| (v["scope"] == scope).then(|| text(field));
+    // The compiler accepts integer spellings such as 1.0; the row keeps the integer.
+    SettingValue { id:setting_id(v), document, capsule:text("capsule"), setting:text("setting"), scope:text("scope"),
+        person:subject("personal","person"), locale:subject("locale","locale"),
+        revision:v["revision"].as_f64().unwrap_or(0.0) as u64, body:v.to_string() }
+}
+/// The read path: a capsule's stored values, a person's own personal values, or both; neither reads every value.
+pub fn setting_values(store: &impl Backend, capsule: Option<&str>, person: Option<&str>) -> Vec<SettingValue> {
+    let mut values: Vec<_> = store.settings().into_iter()
+        .filter(|v| capsule.is_none_or(|c| v.capsule == c) && person.is_none_or(|p| v.person.as_deref() == Some(p))).collect();
+    values.sort_by(|a,b| a.id.cmp(&b.id));
+    values
+}
 
 /// Recreate named compiler inputs in their original order, keeping capsules and locale entries in their tables.
 pub fn materialize(rows: Rows) -> Result<Vec<(String, String)>, String> {
@@ -144,6 +187,10 @@ pub fn materialize(rows: Rows) -> Result<Vec<(String, String)>, String> {
         let field = if doc["schema"] == "capsuleer/text@1" { "entries" } else { "text" };
         doc[field][&t.key] = json!(t.value);
     }
+    for v in rows.settings {
+        let (_, doc) = docs.get_mut(&v.document).ok_or("setting value has no source document")?;
+        *doc = serde_json::from_str(&v.body).map_err(|e| e.to_string())?;
+    }
     Ok(docs.into_values().map(|(n,v)| (n,v.to_string())).collect())
 }
 fn split(ordinal: u64, name: String, text: String, out: &mut Rows) -> Result<(), String> {
@@ -151,6 +198,9 @@ fn split(ordinal: u64, name: String, text: String, out: &mut Rows) -> Result<(),
     let tag = doc["schema"].as_str().unwrap_or("").to_string();
     if tag == "capsuleer/capsule@1" {
         out.capsules.push(Capsule { id: doc["id"].as_str().ok_or("capsule id is missing")?.into(), document:ordinal, slot:0, standalone:true, body:doc.to_string() });
+        doc = Value::Null;
+    } else if tag == "capsuleer/setting-value@1" {
+        out.settings.push(setting_row(&doc, ordinal));
         doc = Value::Null;
     } else if ["capsuleer/core@1","capsuleer/package@1"].contains(&tag.as_str()) {
         if let Some(capsules) = doc.get_mut("capsules").and_then(Value::as_array_mut) {
@@ -244,6 +294,11 @@ fn load_ordered_batch(store: &mut impl Backend, input: Value, finish: bool) -> R
             split(world.next_document,name,text,&mut patch.rows)?;
             world.next_document += 1;
         }
+        // The compiler accepts two stored values at one address; the table keeps one row per address.
+        let mut addresses = std::collections::BTreeSet::new();
+        if let Some(v) = patch.rows.settings.iter().find(|v| store.setting(&v.id).is_some() || !addresses.insert(&v.id)) {
+            return Err(format!("stored setting value {} occurs more than once; store one value per address", v.id));
+        }
         world.load_next += 1;
         world.documents = world.next_document;
         world.catalogues = session.state_binding(world.revision).catalogues;
@@ -257,7 +312,7 @@ fn load_ordered_batch(store: &mut impl Backend, input: Value, finish: bool) -> R
     store.put_cache(cache);
     result
 }
-fn prepare(store: &impl Backend, name: &str, change: &Value) -> Patch {
+fn prepare(store: &impl Backend, name: &str, change: &Value) -> Result<Patch,String> {
     let mut patch = Patch { world:store.world(), ..Patch::default() };
     let revision = patch.world.revision + 1;
     // Session::advance drops baseline trial documents. Retain their original evidence as inactive rows,
@@ -304,11 +359,40 @@ fn prepare(store: &impl Backend, name: &str, change: &Value) -> Patch {
             row.value = value.as_str().unwrap().into(); patch.rows.text.push(row);
         }
     }
+    // A set replaces its address's row in place; a new address gets its own source document, as a new capsule does.
+    for (index, entry) in list(&change["set"]).iter().enumerate() {
+        let value = &entry["value"];
+        let document = match store.setting(&setting_id(value)) {
+            Some(old) => old.document,
+            None => {
+                let source = format!("{name}@{revision}.set[{index}].value");
+                // The compiler's advance indexes only its own generated names, so the store checks the ones it adds.
+                if store.document_named(&source) {
+                    let mut error = capsule_compiler::Diagnostic::new(capsule_compiler::Phase::Resolve, "R_DOCUMENT_NAME", "", &source,
+                        format!("source name {source:?} is already a stored source document"));
+                    error.fix = "Give every source document a unique name before checking or saving the world.".into();
+                    return Err(error.json().to_string());
+                }
+                let ordinal = patch.world.next_document;
+                patch.world.next_document += 1;
+                patch.rows.documents.push(Document { ordinal, name:source, template:"null".into(), active:true });
+                ordinal
+            }
+        };
+        patch.rows.settings.push(setting_row(value, document));
+    }
+    for entry in list(&change["reset"]) {
+        let id = setting_id(entry);
+        if let Some(old) = store.setting(&id) { patch.delete_documents.push(old.document); }
+        patch.delete_settings.push(id);
+    }
     patch.world.documents += patch.rows.documents.len() as u64;
     patch.world.documents -= patch.delete_documents.len() as u64;
     patch.world.revision += 1;
-    patch
+    Ok(patch)
 }
+/// set and reset are optional in a change set.
+fn list(v: &Value) -> &[Value] { v.as_array().map(Vec::as_slice).unwrap_or(&[]) }
 /// Check first, then write one prepared transaction. No compiler rules are reimplemented here.
 pub fn apply_change_set(store: &mut impl Backend, name: &str, text: &str, meter: &mut impl Meter) -> Result<String,String> {
     let mut cache = store.take_cache();
@@ -365,7 +449,7 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
     if change["schema"] != "capsuleer/change-set@1" { return Err("apply_change_set requires capsuleer/change-set@1".into()); }
     if change["check_only"] == true { return Ok(payload); }
     meter.start("write");
-    let mut patch = prepare(store,name,&change);
+    let mut patch = match prepare(store,name,&change) { Ok(patch) => patch, Err(error) => { meter.end(); return Err(error); } };
     // Restore the unchanged session on an advance refusal. Discard an advanced session if the database
     // commit fails, so the next call restores the old committed checkpoint.
     let (_, mut session) = cache.0.take().unwrap();

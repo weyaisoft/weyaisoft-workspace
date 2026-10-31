@@ -33,6 +33,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "capsule-runtime-wasm"
+version = "0.1.0"
+dependencies = [
+ "capsule-runtime",
+ "serde_json",
+]
+
+[[package]]
 name = "capsule-types"
 version = "0.1.0"
 dependencies = [

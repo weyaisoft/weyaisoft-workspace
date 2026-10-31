@@ -1,0 +1,299 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "umi",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "umi.callee",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "umi"
+   },
+   "text": {
+    "title_key": "capsule.umi.callee.title",
+    "intent": "Test fixture: a script capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It takes one item and returns."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 0
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "umi"
+    },
+    "created_ms": 1793059200000
+   },
+   "flow": [
+    {
+     "from": "umi.callee.go",
+     "exit": "next",
+     "to": "umi.callee.end"
+    }
+   ],
+   "ports": [
+    {
+     "name": "item",
+     "direction": "in",
+     "value_type": {
+      "kind": "int",
+      "min": 0,
+      "max": 100,
+      "unit": "count"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "umi.callee.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "umi"
+   },
+   "text": {
+    "title_key": "capsule.umi.callee.go.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It starts the callee on a call."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "umi"
+    },
+    "created_ms": 1793059200000
+   },
+   "home": {
+    "capsule": "umi.callee",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "umi.callee.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "umi"
+   },
+   "text": {
+    "title_key": "capsule.umi.callee.end.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It ends the callee."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "umi"
+    },
+    "created_ms": 1793059200000
+   },
+   "home": {
+    "capsule": "umi.callee",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "umi.caller",
+   "type": {
+    "id": "script",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "umi"
+   },
+   "text": {
+    "title_key": "capsule.umi.caller.title",
+    "intent": "Test fixture: a script capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It calls the callee once per item."
+   },
+   "logic": {
+    "op": {
+     "name": "script",
+     "max_effects": 0
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "umi"
+    },
+    "created_ms": 1793059200000
+   },
+   "flow": [
+    {
+     "from": "umi.caller.go",
+     "exit": "next",
+     "to": "umi.caller.each"
+    },
+    {
+     "from": "umi.caller.each",
+     "exit": "next",
+     "to": "umi.caller.end"
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "umi.caller.go",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "umi"
+   },
+   "text": {
+    "title_key": "capsule.umi.caller.go.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It starts the caller on a call."
+   },
+   "logic": {
+    "op": {
+     "name": "trigger",
+     "on": "call"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "umi"
+    },
+    "created_ms": 1793059200000
+   },
+   "home": {
+    "capsule": "umi.caller",
+    "host": "steps"
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "umi.caller.each",
+   "type": {
+    "id": "use",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "umi"
+   },
+   "text": {
+    "title_key": "capsule.umi.caller.each.title",
+    "intent": "Test fixture: a use capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It runs the callee once per item, one item over the schema ceiling of 1024."
+   },
+   "logic": {
+    "op": {
+     "name": "use",
+     "component": "umi.callee",
+     "revision": 1,
+     "each": true,
+     "max_items": 1025
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "umi"
+    },
+    "created_ms": 1793059200000
+   },
+   "home": {
+    "capsule": "umi.caller",
+    "host": "steps"
+   },
+   "bindings": [
+    {
+     "port": "item",
+     "source": {
+      "kind": "context",
+      "ref": "example.input"
+     }
+    }
+   ]
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "umi.caller.end",
+   "type": {
+    "id": "step",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "umi"
+   },
+   "text": {
+    "title_key": "capsule.umi.caller.end.title",
+    "intent": "Test fixture: a step capsule set up for one refused-example case.",
+    "description": "Part of a refused example in capsuleer-schemas. It ends the caller."
+   },
+   "logic": {
+    "op": {
+     "name": "return"
+    }
+   },
+   "origin": {
+    "made_by": {
+     "kind": "package",
+     "id": "umi"
+    },
+    "created_ms": 1793059200000
+   },
+   "home": {
+    "capsule": "umi.caller",
+    "host": "steps"
+   }
+  }
+ ],
+ "text": {
+  "capsule.umi.callee.title": "callee",
+  "capsule.umi.callee.go.title": "callee go",
+  "capsule.umi.callee.end.title": "callee end",
+  "capsule.umi.caller.title": "caller",
+  "capsule.umi.caller.go.title": "caller go",
+  "capsule.umi.caller.each.title": "caller each",
+  "capsule.umi.caller.end.title": "caller end"
+ }
+}
