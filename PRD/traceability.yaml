@@ -74597,7 +74597,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: a93533fafdf7a492eeea3aac7d445c264eb4f622a0b95e685be02e26d87c9ef3
+  reviewed_sha256: a5f790c17b575e6819e955cd42b0ca20225c309d45483a3fcabd0e9d7020d448
 - path: capsuleer-schemas/schemas/change-set.schema.json
   role: implementation
   mode: manifest
@@ -87357,7 +87357,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 994272c08df2ad6059a3b5810905fb172353a781eb86037aaf562c9ac0e4d774
+  reviewed_sha256: b48e3f3a1152677f1be2391e8864bd7abc99d6118bb197ae9dc79fbb71d9ab61
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -87698,7 +87698,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 576dd2e3f16cb1b91a0853b5d5641668021b8c0519ea2f1dd8d22ef6e429d3f4
+  reviewed_sha256: e3f886a645a53eb272a397bdc00d669accb7d53de0ae52319abcf494c6e5f6f2
 - path: decisions.yaml
   role: support
   mode: inline
