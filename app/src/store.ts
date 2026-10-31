@@ -31,10 +31,11 @@ export function storeAddress(query: URLSearchParams): StoreAddress | undefined {
   return { store: url.origin + url.pathname.replace(/\/+$/, ''), db, profile }
 }
 
-type Fetcher = (input: string, init: RequestInit) => Promise<Response>
-// One read procedure over the Fork host's HTTP API, as fork/capsule-store/run-fork.py calls it. A redirect could lead
-// off loopback, so none is followed: fetch refuses it, and a reply that says it was redirected is refused too.
-async function call(address: StoreAddress, name: string, args: unknown[], fetcher: Fetcher): Promise<unknown> {
+type Fetcher =(input: string, init: RequestInit) => Promise<Response>
+// One procedure or reducer over the Fork host's HTTP API, as fork/capsule-store/run-fork.py calls it, giving the reply
+// text. A redirect could lead off loopback, so none is followed: fetch refuses it, and a reply that says it was
+// redirected is refused too. A reducer's refusal (HTTP 530) names the compiler report's refusals.
+async function post(address: StoreAddress, name: string, args: unknown[], fetcher: Fetcher): Promise<string> {
   const url = `${address.store}/v1/database/${encodeURIComponent(address.db)}/call/${name}`
   let response: Response
   try {
@@ -42,8 +43,21 @@ async function call(address: StoreAddress, name: string, args: unknown[], fetche
   } catch (error) { throw Error(`Cannot reach the store at ${address.store}: ${(error as Error).message}`) }
   if (response.redirected || response.type === 'opaqueredirect' || (response.url !== '' && response.url !== new URL(url).href))
     throw Error(`The store's ${name} redirected away from ${address.store}; the app follows no redirect.`)
+  if (response.status === 530) {
+    let messages: string[] = []
+    try {
+      const report: unknown = JSON.parse(await response.text())
+      if (object(report) && Array.isArray(report.refusals))
+        messages = report.refusals.filter(r => object(r) && typeof r.message === 'string').map(r => String((r as Fields).message))
+    } catch { /* Not a report: the status alone is the reason. */ }
+    if (messages.length) throw Error(`The store refused the change: ${messages.join('; ')}.`)
+  }
   if (!response.ok) throw Error(`The store's ${name} failed: HTTP ${response.status}.`)
-  try { return JSON.parse(await response.text()) } catch { throw Error(`The store's ${name} reply is not JSON.`) }
+  return response.text()
+}
+async function call(address: StoreAddress, name: string, args: unknown[], fetcher: Fetcher): Promise<unknown> {
+  const text = await post(address, name, args, fetcher)
+  try { return JSON.parse(text) } catch { throw Error(`The store's ${name} reply is not JSON.`) }
 }
 const some = (value: string) => ({ some: value }), none = { none: [] }
 
@@ -63,17 +77,19 @@ function storedValue(body: unknown, profile: string): StoredValue {
   return value
 }
 
-// The store's image and the values the profile resolves with: every non-personal value and the profile's own personal
-// values, which setting_values returns for that person (it never returns another person's). Anything missing or
-// malformed is refused; no stale or guessed image is returned.
+// The store's image, the world revision it was emitted at (a change set names it as its base), and the values the
+// profile resolves with: every non-personal value and the profile's own personal values, which setting_values returns
+// for that person (it never returns another person's). Anything missing or malformed is refused; no stale or guessed
+// image is returned.
 export async function loadStore(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)):
-  Promise<{ image: AppImage; values: StoredValue[] }> {
+  Promise<{ image: AppImage; revision: number; values: StoredValue[] }> {
   const reply = await call(address, 'app_image', [], fetcher)
   if (!object(reply) || Object.keys(reply).length !== 1 || !(Object.hasOwn(reply, 'some') || Object.hasOwn(reply, 'none')))
     throw Error('The store\'s app_image reply is not an optional image.')
   if (!Object.hasOwn(reply, 'some')) throw Error('The store has no app image yet.')
   const row = reply.some
   if (!object(row) || typeof row.image !== 'string') throw Error('The store\'s app_image row has no image.')
+  if (!Number.isSafeInteger(row.revision) || (row.revision as number) < 0) throw Error('The store\'s app_image row has no world revision.')
   let parsed: unknown
   try { parsed = JSON.parse(row.image) } catch { throw Error('The store\'s app image is not JSON.') }
   const image = await readImage(parsed)
@@ -83,7 +99,37 @@ export async function loadStore(address: StoreAddress, fetcher: Fetcher = (input
     if (!object(entry) || typeof entry.body !== 'string') throw Error('A stored setting value row has no body.')
     return storedValue(entry.body, address.profile)
   })
-  return { image, values }
+  return { image, revision: row.revision as number, values }
+}
+
+// A person-state row the store keeps for the profile (ticket 1643): one per capsule and state field.
+export interface StoredState { capsule: string; field: string; value: unknown; revision: number }
+// The profile's person state, read once at load through person_state(profile, none). The store returns only that
+// profile's rows (REQ-0022), so a row for another profile, or a malformed one, is refused.
+export async function loadPersonState(address: StoreAddress, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<StoredState[]> {
+  const rows = await call(address, 'person_state', [some(address.profile), none], fetcher)
+  if (!Array.isArray(rows)) throw Error('The store\'s person_state reply is not a list.')
+  return rows.map(entry => {
+    if (!object(entry) || typeof entry.capsule !== 'string' || typeof entry.field !== 'string' || typeof entry.value !== 'string' ||
+        !Number.isSafeInteger(entry.revision) || (entry.revision as number) < 1) throw Error('A stored person-state row is malformed.')
+    if (entry.profile !== address.profile) throw Error(`The stored state of ${entry.capsule}.${entry.field} belongs to another profile; the store must not send it.`)
+    let value: unknown
+    try { value = JSON.parse(entry.value) } catch { throw Error(`The stored state of ${entry.capsule}.${entry.field} is not JSON.`) }
+    return { capsule: entry.capsule, field: entry.field, value, revision: entry.revision as number }
+  })
+}
+
+// Saves one person-state value for the profile: one change set (capsuleer/change-set@1) with a single state entry,
+// at the given world revision, through the store's apply_change_set reducer. It resolves when the store accepted it
+// (the field's revision is then replaces_revision + 1, and the world's one more); a refusal, an unreachable store or a
+// profile that isn't a Token rejects with the reason, and the store writes nothing.
+export async function saveState(address: StoreAddress, base: number, entry: { capsule: string; field: string; value: unknown; replaces_revision: number | null },
+  intent: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  if (!TOKEN.test(address.profile)) throw Error(`The profile ${address.profile} is not a Token, so the store can't keep its state.`)
+  const id = `state.${crypto.randomUUID()}`
+  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
+    base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [{ ...entry, profile: address.profile }] }
+  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
 }
 
 // ---------- value types ----------

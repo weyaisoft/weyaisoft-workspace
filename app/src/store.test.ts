@@ -1,9 +1,10 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // trace: REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012 TST-0008
 // Ticket 1596: the app's store client (app/src/store.ts). storeAddress reads ?store, ?db and ?profile, refusing a store
-// that isn't loopback; loadStore reads the image and the stored values through the store's read procedures.
+// that isn't loopback; loadStore reads the image and the stored values through the store's read procedures. Ticket
+// 1666 adds the world revision, loadPersonState and saveState.
 import { beforeEach, expect, test, vi } from 'vitest'
-import { loadStore, storeAddress } from './store'
+import { loadPersonState, loadStore, saveState, storeAddress } from './store'
 import { readImage } from './image'
 import cas from '../cas-image.json'
 import { DB, PROFILE, STORE, fakeStore, stored } from './fixtures/store'
@@ -97,4 +98,47 @@ test.each<[string, Parameters<typeof fakeStore>[0]]>([
   ['a SettingValue body that is not a setting value', { image: cas, reply: { setting_values: { body: JSON.stringify([{ id: 'v', capsule: 'cas.app', body: '[1,2]' }]) } } }],
 ])('a malformed reply is refused: %s', async (_, store) => {
   await expect(loadStore(address(), fakeStore(store).fetch)).rejects.toThrow(/\S/)
+})
+
+// Ticket 1666: the world revision a change set names as its base, the profile's person state, and one state write.
+const ann = () => ({ ...address(), profile: 'ann' })
+test('loadStore gives the world revision of the app_image row; a row without a whole revision is refused', async () => {
+  expect((await loadStore(address(), fakeStore({ image: cas, values: [], revision: 9 }).fetch)).revision).toBe(9)
+  for (const revision of [undefined, -1, 1.5, '3', null]) {
+    const body = JSON.stringify({ some: { singleton: 0, ...(revision === undefined ? {} : { revision }), image: JSON.stringify(cas) } })
+    await expect(loadStore(address(), fakeStore({ image: cas, values: [], reply: { app_image: { body } } }).fetch), String(revision))
+      .rejects.toThrow(/world revision/)
+  }
+})
+
+test('loadPersonState reads person_state with the profile only and decodes each row\'s value', async () => {
+  const store = fakeStore({ image: cas, state: [
+    { capsule: 'cas.navigation', field: 'folded', profile: 'ann', value: true, revision: 2 },
+    { capsule: 'cas.navigation', field: 'folded', profile: 'ben', value: false, revision: 1 }] })
+  expect(await loadPersonState(ann(), store.fetch)).toEqual([{ capsule: 'cas.navigation', field: 'folded', value: true, revision: 2 }])
+  expect(store.stateReads()).toEqual([['ann', undefined]])
+})
+
+const stateRow = { id: 'x', profile: 'ann', capsule: 'cas.navigation', field: 'folded', revision: 1, value: 'true' }
+test.each<[string, unknown]>([
+  ['a reply that is not a list', { some: [] }],
+  ['a row for another profile', [{ ...stateRow, profile: 'ben' }]],
+  ['a row without its profile', [{ ...stateRow, profile: undefined }]],
+  ['a row without a revision', [{ ...stateRow, revision: undefined }]],
+  ['a row at revision 0', [{ ...stateRow, revision: 0 }]],
+  ['a row whose value is not JSON text', [{ ...stateRow, value: true }]],
+  ['a row whose value text is not JSON', [{ ...stateRow, value: 'tru' }]],
+  ['a row without its field', [{ ...stateRow, field: undefined }]],
+])('a malformed person_state reply is refused: %s', async (_, reply) => {
+  const store = fakeStore({ image: cas, reply: { person_state: { body: JSON.stringify(reply) } } })
+  await expect(loadPersonState(ann(), store.fetch)).rejects.toThrow(/\S/)
+})
+
+test('saveState names the store\'s refusal; a profile that is not a Token sends nothing', async () => {
+  const entry = { capsule: 'cas.navigation', field: 'folded', value: true, replaces_revision: 4 }
+  const store = fakeStore({ image: cas })
+  await expect(saveState(ann(), 3, entry, 'Fold cas.navigation', store.fetch)).rejects.toThrow(/refused the change: .*replaces revision 4/)
+  await expect(saveState(address(), 3, entry, 'Fold cas.navigation', store.fetch)).rejects.toThrow(/not a Token/)
+  expect(store.changeSets()).toHaveLength(1)
+  expect(store.world.state).toEqual([])
 })

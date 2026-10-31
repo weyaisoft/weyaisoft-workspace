@@ -56,7 +56,9 @@ overrides into each open layer. A stored value that doesn't fit its setting's va
 an error on its capsule. That error shows even on a closed or hidden bar, and on the app root, naming the capsule,
 when the capsule isn't drawn. The runtime opens the image as the store emitted it; the stored values are for drawing.
 A store that can't be reached, has no image yet or replies with anything malformed shows its error in place of the
-frame; the static image is never drawn instead. The store client is `src/store.ts`; tests use a fake Fork host
+frame; the static image is never drawn instead. The profile's person state is read there too, and its folds are
+saved there (Fold, below); a malformed `person_state` reply, or a row for another profile, is refused the same way.
+The store client is `src/store.ts`; tests use a fake Fork host
 (`src/fixtures/store.ts`), and live runs against a Fork host are the lead's. Without `store`, the app reads its static
 image as above.
 The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
@@ -413,8 +415,25 @@ There are two ways to fold or unfold a capsule:
 
 With `behaviour.foldable` false there's no control, and the action does nothing: no error, no change.
 
-Fold state lasts for the session only: a reload starts from each capsule's folded default again. Keeping it per
-person is `state.fold_kept`, which needs the store, and the app doesn't read the store yet, so it isn't saved.
+A capsule's fold is kept per person when it declares the person-lifetime bool state field `state_fields.folded`, as
+CAS's foldable capsules do (`packages/cas/frame`), and the app was started against a store (above). At load the app
+reads the profile's person state once, through the store's `person_state` procedure with the profile, and each such
+capsule starts from its stored row, or from `behaviour.folded_default` without one. Each fold or unfold, from the
+control, the keymap or the menu, sends one change set to the store's `apply_change_set` reducer on the same route,
+with a single `state` entry for the capsule's `folded` field and the profile (a Token), naming the stored revision it
+replaces (null for a first write) and the world revision the image was emitted at. Folds go one at a time, each at the
+revisions the last accepted one produced. If the store refuses one (a stale revision, another writer, an unreachable
+store), the fold goes back to what the store last kept and the capsule shows the reason; folds of it still waiting
+are dropped. A foldable capsule that doesn't declare the field folds for the session only, and so does every capsule
+without a store: a reload starts from its folded default again.
+
+Whether a declared fold is saved is the capsule's resolved `state.fold_kept`: `database` (the default) saves it to the
+store as above; `none` keeps it for the session only and sends nothing. `device` isn't built yet: it acts as `none`.
+`src/fold-store.test.tsx` checks this against the fake store; `fold-store-browser.test.mjs` folds CAS's navigation bar
+at 1440 and 375 px, reloads with the same profile and finds it still folded, while a second profile sees it unfolded.
+The app gets the world revision only from the `app_image` row, which can lag a change another writer made until the
+store emits the image again, so a first fold after one can be refused as stale.
+
 `src/forms-browser.test.mjs` checks folding at 1440 and 375 px, CAS's navigation bar included. Run it with `CAPSULEER_CAPTURE=1` to write
 `screenshots/cas-fold-1440x900.png`, a folded CAS capsule.
 

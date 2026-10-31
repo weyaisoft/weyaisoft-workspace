@@ -11050,7 +11050,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: c93241697f38571ee9b33ee813951367f4a2d6d35a4ee652ff0bf8f323ca7411
+  reviewed_sha256: 84bacee832ccf3e32581d0557b06282122570ad88b6ffb837fd5e8b93da1a802
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11660,7 +11660,7 @@ files:
   - packages/cas/frame/pages.settings.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 44426606b838b03fe86ddc606d135b6d3554030ed8640d5787e99a2076952624
+  reviewed_sha256: 8c331b867072a2d10581a8c3a99e0b4e167e31caf6fe0c243e7bb099e69b9568
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -14815,7 +14815,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 - the store's read side drives App when started with ?store=.
-  reviewed_sha256: fc4f88961ac2ae6192abfae155fc68f934231c06f9fd6ba20f4086f620f1b646
+  reviewed_sha256: caa10fedc0f57892173f85aa41b1b035d604d8449986ed3da99316fdc2a0a0b3
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -15830,7 +15830,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
       refusal, fold_kept and no store.
-  reviewed_sha256: 60378a37dbc489b4ec1b818fee9961bc259c13cbe3e0481754ee298ed56db326
+  reviewed_sha256: b55e3396e35b2a35245ad84f0efa5befbae19e57692acae5dbd832f46675b40f
 - path: app/src/fold.tsx
   role: implementation
   mode: inline
@@ -15847,6 +15847,36 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1158 - the fold action and control, held for the session; state.fold_kept needs
       the store.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1666 - a kept fold is the active profile's person state, written for that profile
+      only and started from its own rows.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1666 - CAS started against a store keeps its folds there.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1666 - a fold saved through a change set comes back after a reload.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1666 - each fold is one change set through the store's apply_change_set reducer.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1666 - a refused fold is put back and shows the reason on its capsule.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1666 - the renderer engine starts each declared capsule from its stored folded
+      state.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1666 - the app writes person state through the capsule store's change-set reducer.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1666 - person-state writes reach the store over the Fork host's call route, at
+      the stored revision.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1666 - the engine honours state.fold_kept and state_fields.folded.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Required origin of the fold items exercised by ticket 1158.
@@ -15931,7 +15961,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the fold items exercised by ticket 1158.
-  reviewed_sha256: 91c5907ada8f47c5e303f71ac6461938926cebb54660c60b4a56b758c705edeb
+  reviewed_sha256: 10392b99be13194c58f3da77bdb9583d4c6699ba8840271b089ad8b914196bd0
 - path: app/src/forms-browser.test.mjs
   role: test
   mode: inline
@@ -18953,7 +18983,7 @@ files:
     review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
       profile, the image and stored values read over the Fork call route, and every missing, unreachable
       or malformed reply refused.
-  reviewed_sha256: 6005cd845f767b6817fe445c6ed26f33812ef0f04d7263e53da2008dfe8ee8a5
+  reviewed_sha256: 5912f81f4cfb380fbfad18ca952d068bc0a669ac9f89c086e43816971d9808eb
 - path: app/src/store.ts
   role: implementation
   mode: inline
@@ -19077,7 +19107,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 1596 - the engine's loader and resolver take the store's image and stored values.
-  reviewed_sha256: be2291f51c35629ad899563a3a6289e64e66f9e80e6036ab3fab7bd1d37ebfc8
+  reviewed_sha256: 4542be85262cc898bd29572070b579e16fc035cb905e49c6c2ef3230e846c741
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -91092,7 +91122,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: fad5829f69374da58a5777ee901a69641ad18bd7fab5f579211e4141037c6c75
+  reviewed_sha256: 877b04af2f85d8c8bb504a575063ec061b6890410c7d75ca99274a473ba8bb91
 - path: packages/cas/frame/bar.right.json
   role: implementation
   mode: manifest
@@ -91194,7 +91224,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 438af4ca032101bfcb5cad1591599d66fa0aee9b5c3d896bb8e40694d2a2128e
+  reviewed_sha256: 2d7d3da8c4ed042030a32f98fe3a0e89d94d194be627857790c214180ff8dbee
 - path: packages/cas/frame/dock.activity.json
   role: implementation
   mode: manifest
@@ -91296,7 +91326,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 94ff3ca0648066a4c9f75c22ca250d42e713813774eab34789f78a7fac27e268
+  reviewed_sha256: 190d77c530b2478a3a32e0126c1040058952f3170e3d7c873f1c08e3aec9092a
 - path: packages/cas/frame/dock.json
   role: implementation
   mode: manifest
@@ -91398,7 +91428,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 26edc4495e1f09f903c4006784cd5e9bf3d815c1698510d92029bae1482808bf
+  reviewed_sha256: 2cb9b6f29f2b7798092c18a9075102299f6666dbcf82764b8dd8fb360223c86c
 - path: packages/cas/frame/dock.notes.json
   role: implementation
   mode: manifest
@@ -91500,7 +91530,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 6f1df6fd5b8d3b6d5b9708e0cfb734371d68945bb68c40283b7d7ffc74dcfd42
+  reviewed_sha256: 6b0a4525a3480c73650e3f4d1e28c487b8f5109f3ab522694665923321a22c26
 - path: packages/cas/frame/dock.reference.json
   role: implementation
   mode: manifest
@@ -91602,7 +91632,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 0b73e03dd678bd9394f3e9bdaee4eac7cb2c5754be0ae40af83ad4809f55f45d
+  reviewed_sha256: 9250e5eb4e533f009ab99bb2244d5290f9322b4d877161ceec6c634ff0f4b641
 - path: packages/cas/frame/header.help.json
   role: implementation
   mode: manifest
@@ -91704,7 +91734,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 1ac78d666fc1bc86bba3a980ecca6545715368d46b0842d07152eaa210a71386
+  reviewed_sha256: f92730190d85722edc98e33fa4b32e7fbaf4fc7987ed9678604000266541f8c5
 - path: packages/cas/frame/header.home.json
   role: implementation
   mode: manifest
@@ -91806,7 +91836,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 2279066ceda49f41cf8a3d2443a018b80481b8be3b121e807180b2d709a2d0a0
+  reviewed_sha256: 911216c4f7e8ba77f91f5fae6206e6d87cc57f958186a49cb149da15ac8db4a2
 - path: packages/cas/frame/header.json
   role: implementation
   mode: manifest
@@ -91908,7 +91938,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 5fec5b23cbacb3fb9b6f8acd52cc7429110e25527c171c0207f24dde06130751
+  reviewed_sha256: a56bbfbc48b42a97475411302befd5515276a40e0871de478831db9418656d0d
 - path: packages/cas/frame/header.settings.json
   role: implementation
   mode: manifest
@@ -92010,7 +92040,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 3b6619607a8ca290051e812cf8b36c2393096f9b9472a8908e3f32529e78681d
+  reviewed_sha256: 1de260e2c6ca103a155915e5b80f302c76effa7edee52118aee09f6d2e470af1
 - path: packages/cas/frame/header.title.json
   role: implementation
   mode: manifest
@@ -92112,7 +92142,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 1c5ddf7767fdb792d650fdacce3554f562282dbe04802c6cee82525745833482
+  reviewed_sha256: 8f725f1a5bc8602ab0c899bc6111a7176a70ff6e03cbf990eeeba6e5597ac8f0
 - path: packages/cas/frame/navigation.help.json
   role: implementation
   mode: manifest
@@ -92214,7 +92244,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 5f24ec74352264a2fb219d8b50034b152a4a0da596a471c0c0df7bc8dccab4e5
+  reviewed_sha256: 78054dbe980f6902592d9795e1feb78c62cac717f647c05d3a6fa49fe454771c
 - path: packages/cas/frame/navigation.home.json
   role: implementation
   mode: manifest
@@ -92316,7 +92346,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: e66e512b3def68dbbf9efaf10d085550096091d324ddb93b24eda003a3ac54fb
+  reviewed_sha256: c8b483b006c1842e333cfb6937c8b23e5712f07bd81a36005d403b9aaae0a481
 - path: packages/cas/frame/navigation.json
   role: implementation
   mode: manifest
@@ -92418,7 +92448,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 945846d0ab4bb6ae67fe3ce8260e02d971bc6d915f5e5569cd5283c7ecb5cd6b
+  reviewed_sha256: f83645fee9c23bdabc615dc339ec8a248c2214dcf36798081674d2dc1d47c119
 - path: packages/cas/frame/navigation.settings.json
   role: implementation
   mode: manifest
@@ -92520,7 +92550,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 3a0a6055cd410665872aa16350a21a1ab0432962d52f3d6cf0e372cacdb70f88
+  reviewed_sha256: b42f2b9e9f0049dac59ea31f9c74398d5c57f4e9d98671b81a908916658ae935
 - path: packages/cas/frame/pages.support.json
   role: implementation
   mode: manifest
@@ -92724,7 +92754,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: dda29827459bdffabfb43a2a65eb59754a126ab3d631195fdc665ab160a50ec6
+  reviewed_sha256: bd17c521e8cdbbbf080547ae8f130246765f51197928dd65cfbddf9cf8cbcbfe
 - path: packages/cas/frame/pages.home.json
   role: implementation
   mode: manifest
@@ -92928,7 +92958,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: 456bf238b2fa5d89f76c58d4bce687c743ccc93fadb56c36eea7851e4a9e512f
+  reviewed_sha256: 02a28a1e66d0eb4f85f6cb58a362d303ac635b7dffc6aa951c739ad43faeb59c
 - path: packages/cas/frame/pages.settings.json
   role: implementation
   mode: manifest
@@ -93132,7 +93162,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: ab9af1019d73722510e493a728e46c84a9dc0490587ff62f90203c3e585cf35b
+  reviewed_sha256: 40dbb936f22f8061de1934b5a5855fd31676acdf4e9cd3ff8b9d3d5d6c2ef919
 - path: packages/cas/frame/text.en-GB.json
   role: implementation
   mode: manifest

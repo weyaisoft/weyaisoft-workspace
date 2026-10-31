@@ -216,3 +216,21 @@ test('Edge: a profile that is not a Token can\'t be written; the fold is put bac
   expect(expanded(container, TEXT)).toBe('true')
   expect(world.state).toEqual([])
 })
+
+// Added at the implement stage.
+test('Edge: a stored fold that is not true or false is ignored with an error; the next fold replaces its revision', async () => {
+  const { container, changeSets, world } = start({ state: [{ ...row(true, 3), value: 'yes' }] })
+  await drawn(container)
+  await waitFor(() => expect(alerts(section(container, TEXT)).join(' ')).toMatch(/not true or false/))
+  expect(expanded(container, TEXT)).toBe('true')
+  fireEvent.click(control(container, TEXT)!)
+  await waitFor(() => expect(world.state).toEqual([row(true, 4)]))
+  expect((changeSets()[0].state as Record<string, unknown>[])[0].replaces_revision).toBe(3)
+  await waitFor(() => expect(alerts(section(container, TEXT))).toEqual([]))
+})
+
+test('Edge: a person_state read that fails shows its error in place of the frame, as the other store reads do', async () => {
+  const { container } = start({ reply: { person_state: { status: 500, body: 'internal error' } } })
+  await waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toMatch(/person_state failed: HTTP 500/))
+  expect(section(container, 'cas.app')).toBeNull()
+})
