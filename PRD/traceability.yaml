@@ -12011,6 +12011,128 @@ files:
     review_note: Ticket 555 round 3 - Reproduce the ordinary full-corpus capc demo without selecting a
       narrower baseline.
   reviewed_sha256: 174e1074b58f21cf888a58733ef365ce8d12322ae031f0baff76fc76fcbfa6b5
+- path: app/fold-device-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1683 spec - at 1440 px a device-kept fold survives a reload with and without a store,
+    sends the store nothing, and another browser context starts unfolded.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1683 spec - a person's fold kept on this device survives a reload without a store.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - the CAS frame draws the kept fold after a reload.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1683 spec - device-kept folds never reach the store.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1683 spec - the renderer keeps a device fold in the browser's localStorage.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1683 spec - with a store, a device fold sends it no change set.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1683 spec - with a store, a device fold sends it no change set.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1683 spec - the shell reloads with the device-kept fold.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser, and another
+      context starts unfolded.
+  reviewed_sha256: 5480b56c8fb99f4b4959ae7fdf9ba055198e50d2da82f1fa7313d09fe9392816
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -15831,6 +15953,129 @@ files:
     review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
       refusal, fold_kept and no store.
   reviewed_sha256: b55e3396e35b2a35245ad84f0efa5befbae19e57692acae5dbd832f46675b40f
+- path: app/src/fold-device.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 1683 spec - state.fold_kept device keeps a fold in localStorage per app, profile and
+    capsule, across reloads, apart from the store; malformed entries, throwing storage, database and none.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1683 spec - a person's device fold survives a reload, per profile, without a store.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1683 spec - device folds send no change set; database still does.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1683 spec - device-kept folds in localStorage.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1683 spec - the renderer keeps a device fold in localStorage and ignores a malformed
+      entry.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1683 spec - device folds stay off the store; database and none are unchanged.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1683 spec - device folds stay off the store; database and none are unchanged.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1683 spec - the shell saves and restores device folds and survives throwing storage.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1683 spec - save and reload, another profile, malformed value, throwing storage,
+      database and none unchanged.
+  reviewed_sha256: a13adee9e54396861e99066388964fdfafaae1ca7205f7853766bb1006c81b1c
 - path: app/src/fold.tsx
   role: implementation
   mode: inline
