@@ -136,13 +136,17 @@ test('both emitted-image checks visit every own value exactly once', () => {
   }
 })
 
+// Ticket 1830: one withStoredValues call with every value, not one per value: each call clones the whole image (about
+// 2.8 MB), which timed this test out under full-suite load. Each value has its own capsule and setting and is checked
+// against the compiled image, so the values can't affect each other, and an error names the value it is about.
 test.each<[string, AppImage]>([['cas', cas as unknown as AppImage], ['demo', demo as unknown as AppImage]])(
   'every own value in the emitted %s image is accepted as a stored shared value', (_, image) => {
+    const own = [...ownSharedValues(image)]
+    const applied = withStoredValues(image, own.map(({ id, name, value }) => stored(id, name, 'shared', value)), PROFILE)
+    expect(applied.errors).toEqual([])
     let checked = 0
-    for (const { id, name, value } of ownSharedValues(image)) {
-      const applied = withStoredValues(image, [stored(id, name, 'shared', value)], PROFILE)
-      expect(applied.errors, `${id} ${name}`).toEqual([])
-      expect(setting(applied.image.capsules[id], name)).toEqual(value)
+    for (const { id, name, value } of own) {
+      expect(setting(applied.image.capsules[id], name), `${id} ${name}`).toEqual(value)
       checked++
     }
     expect(checked).toBeGreaterThan(50)

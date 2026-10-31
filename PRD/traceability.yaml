@@ -22609,7 +22609,8 @@ files:
   reason: Ticket 1596 round 2 - Regressions for the review findings - the runtime opens the compiled image,
     no redirect is followed, every value type is checked, stored-value errors stay visible and each value
     document is checked whole. Ticket 1830 adds one guard comparing both emitted-image checks' traversal
-    with every own value, including exact capsule and setting identities, values and duplicate detection.
+    with every own value, including exact capsule and setting identities, values and duplicate detection;
+    the emitted-image checks apply every own value in one call instead of cloning the image once per value.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -22737,7 +22738,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - regressions for the five review findings. Ticket 1830 retains every
       own-value assertion and adds a passing coverage guard for CAS and demo, per the lead's spec-stage addition.
-  reviewed_sha256: 91cb02c8e8038e6b984abf45e0a95b26bfd179936d314cee8464ebcbc247b34f
+  reviewed_sha256: 2904a7d69e2006e2197b674c09d463e135d91747d57c90e5a1d3d6f915464713
 - path: app/src/style.css
   role: implementation
   mode: inline
