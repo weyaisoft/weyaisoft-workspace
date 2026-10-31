@@ -83,6 +83,15 @@ pub struct AppImage {
     pub revision: u64,
     pub image: String,
 }
+/// The only public table: revision metadata for subscriptions, never a world or profile payload.
+#[table(accessor = world_revision, public)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct WorldRevision {
+    #[primary_key]
+    pub singleton: u8,
+    pub world_revision: u64,
+    pub image_revision: Option<u64>,
+}
 #[table(accessor = world)]
 #[derive(Clone, Debug, PartialEq)]
 pub struct World {
@@ -147,6 +156,7 @@ pub struct Patch {
     pub world: World,
     pub checkpoint: Option<CheckedState>,
     pub image: Option<AppImage>,
+    pub notification: Option<WorldRevision>,
 }
 /// commit must be one transaction, including the world revision, or leave all rows unchanged on error.
 pub trait Backend {
@@ -165,6 +175,7 @@ pub trait Backend {
     fn document_named(&self, name: &str) -> bool;
     fn checkpoint(&self) -> Option<CheckedState>;
     fn image(&self) -> Option<AppImage>;
+    fn notification(&self) -> Option<WorldRevision>;
     fn take_cache(&mut self) -> SessionCache;
     fn put_cache(&mut self, cache: SessionCache);
     fn commit(&mut self, patch: Patch) -> Result<(), String>;
@@ -226,13 +237,21 @@ fn seed_rows(store: &impl Backend) -> Result<Vec<Value>,String> {
 
 pub fn app_image(store: &impl Backend) -> Option<AppImage> { store.image() }
 
+/// The same persisted notification read by the module and the native harness.
+pub fn world_revision(store: &impl Backend) -> Option<WorldRevision> { store.notification() }
+
+fn revision_update(store: &impl Backend, revision: u64, image_revision: Option<u64>) -> Option<WorldRevision> {
+    let row = WorldRevision { singleton:0, world_revision:revision, image_revision };
+    (world_revision(store).as_ref() != Some(&row)).then_some(row)
+}
+
 /// Scheduled work: emit the newest committed world once, and replace the image in a separate transaction.
 pub fn emit_app_image(store: &mut impl Backend) -> Result<(),String> {
     let mut world = store.world();
     if !world.ready { return Err("world loading is not complete".into()); }
     if !world.image_pending { return Ok(()); }
-    let current = store.image();
-    let image = if current.is_some_and(|image| image.revision >= world.revision) {
+    let current = store.image().map(|image| image.revision);
+    let image = if current.is_some_and(|revision| revision >= world.revision) {
         None
     } else {
         // Use authoritative documents, including stored values omitted from a warm session's source list.
@@ -242,7 +261,9 @@ pub fn emit_app_image(store: &mut impl Backend) -> Result<(),String> {
         Some(AppImage { singleton:0, revision:world.revision, image:String::from_utf8(bytes).map_err(|e|e.to_string())? })
     };
     world.image_pending = false;
-    store.commit(Patch { world, image, ..Patch::default() })
+    let image_revision = image.as_ref().map(|image| image.revision).or(current);
+    let notification = revision_update(store, world.revision, image_revision);
+    store.commit(Patch { world, image, notification, ..Patch::default() })
 }
 
 /// Recreate named compiler inputs in their original order, keeping capsules and locale entries in their tables.
@@ -383,6 +404,7 @@ fn load_ordered_batch(store: &mut impl Backend, input: Value, finish: bool) -> R
         world.ready = finish;
         world.image_pending = finish;
         patch.checkpoint = Some(checkpoint(&session,world.revision)?);
+        if finish { patch.notification = revision_update(store, world.revision, None); }
         patch.world = world.clone();
         store.commit(patch)?;
         cache.0 = Some((world.revision,session));
@@ -552,6 +574,13 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
         // checkpoint persistence recomputes it outside the foreground write.
         patch.world.checkpoint_pending = true;
         patch.world.image_pending = true;
+        // Ordinary saves read only the small notification. A pre-notification database can
+        // recover its last image revision on its first saving call after a module update.
+        let image_revision = match world_revision(store) {
+            Some(row) => row.image_revision,
+            None => store.image().map(|image| image.revision),
+        };
+        patch.notification = revision_update(store, patch.world.revision, image_revision);
         store.commit(patch)?;
         cache.0 = Some((revision, session));
         Ok::<_,String>(())

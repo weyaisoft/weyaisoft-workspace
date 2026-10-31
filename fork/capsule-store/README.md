@@ -1,4 +1,5 @@
 <!-- trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0024 REQ-0025 REQ-0026 ARC-0014 IMP-0010 -->
+<!-- trace: BRN-0008 BRN-0009 BRN-0017 BRN-0020 BRN-0022 BRN-0026 BRN-0028 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0022 -->
 # Capsule-store spike S4
 
 This module tests the compiler inside the capsule store's write transaction. The host probe defaults to Fork build 97.
@@ -49,6 +50,26 @@ The load and write reducers are:
 - `app_image()` (a procedure): returns the last successfully emitted image as an optional `AppImage` row, with
   `revision` (the world revision it was built from) and `image` (the compiler's UTF-8 output), or no row before
   the first successful emit. `singleton` is always zero. The native harness calls `app_image(&store)`.
+
+## Revision subscriptions
+
+`world_revision` is the only public table. Clients may subscribe to `SELECT * FROM world_revision`
+to learn when to re-read the filtered procedures. After the world's load seals it holds exactly one row:
+`singleton` (always 0), `world_revision` (the current committed world revision) and `image_revision`
+(the revision of the latest successfully emitted app image, or null before the first emit).
+Revision 0 is a real image revision, distinct from null. The table must never hold capsule data, setting
+values, person state, profile names or text. Every other table, including scheduled jobs, stays private.
+
+Load sealing creates the row in the load transaction. Each accepted saving change set updates its world
+revision in the saving transaction; the later image emit updates its image revision in the image transaction.
+An image may therefore trail the world, and several saves may coalesce into one emit. Partial loads,
+refusals, check_only calls and failed transactions leave the notification unchanged. Checkpoint jobs and
+settled image jobs do not rewrite it. Profile-only changes also advance these revision numbers without
+publishing the profile or its values. Clients still read values and person state through their filtered procedures.
+
+The `read_world_revision()` procedure and native harness both call `world_revision(&store)` to read this persisted
+row. Before load sealing it returns no row. An existing database without the new notification gets its row
+on the next saving change or successful pending image emit, retaining the last image's revision.
 
 ## App image emission
 
