@@ -22,7 +22,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 73e84c0a6a2698f4291ceea8424de6ef0f5e330b94f291e9de6baf9c1321a639
+  reviewed_sha256: fb5a87abdafe7894fb2e310f2df7eff9783c786e923cfe10b7850a6c75db4cd5
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -512,7 +512,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 2db6532fce2c41a8b301545357aca8330e02f32fce0f478442c1365ad246d803
+  reviewed_sha256: b608d7cd0366ccc7381884b2b4baf9be3d43eab5973222af940ff2592bac958e
 - path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/case.yaml
   role: test
   mode: inline
@@ -898,7 +898,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 3527cb7e68a8dd3c64428300abca225cb0653dff5c95e9e392633c0bcf026d6e
+  reviewed_sha256: 97bc53a512079b480733591896ee433ea7c1619d00400911acf4860c2ac0278d
 - path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/case.yaml
   role: test
   mode: inline
@@ -1289,6 +1289,24 @@ files:
     review_note: Reviewed TST-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   reviewed_sha256: 4dfbec141e39d0611ddf400adc9c7432945fa8abb271ab5cdd3dcf2379f36d79
+- path: .agents/skills/capsuleer-seat-basics/SKILL.md
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 9084d099b9de5cd70179abb1fae334017d431f9b954ad049a610ba5544044fa4
 - path: .agents/skills/humanizer/LICENSE
   role: support
   mode: manifest
@@ -3243,7 +3261,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 3a016c45017e8bc22242dcfd9ba530151cf33609ddb9e213d912542ed8f89fc9
+  reviewed_sha256: 72abd55634d7957c0037289944832a781f63f369329a63f93ab29235554a597c
 - path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
@@ -4131,6 +4149,24 @@ files:
     reviewed_revision: 3
     review_note: 'Reviewed TST-0004 revision 3: adds 3 tests for session_brief.py; this file still fits.'
   reviewed_sha256: ca806b1d152fd1145ac6b745ee588ffb9bd196d04491d0138c4c027ed569c212
+- path: .claude/skills/capsuleer-team-ops/SKILL.md
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 4d008de95e2b4e97076fb8d720328d018b2199afcd31d59ee95904a67297894b
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
@@ -7544,7 +7580,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 18d33b76f2674dc109b052bb5ffe08c5cb3ddf15908ec473d1722a4a0d2e2808
+  reviewed_sha256: 117206bcb30c1e404a860ef803f31dc1b3e6b61f7c55c728f8b151454d283acd
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -10863,7 +10899,10 @@ files:
     policy. Round 3 documents owner opacity for opened menus and linked submenus. Ticket 1657: document
     frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities. Round
     2 documents cross-context stacking, ancestor opacity composition and visible SVG paint. Ticket 1683
-    documents device fold persistence and session fallback; reviewed together after merging main.'
+    documents device fold persistence and session fallback; reviewed together after merging main. Ticket
+    1786 documents positional SATS-JSON replies, WorldRevision included after merging 1741, and the corrected
+    fake host. Ticket 1678 documents one-command local store startup with saving and ticket 1741 live
+    updates; the three merged store paragraphs reviewed together.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11055,7 +11094,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 65e2845886deacc1d29caafe1ab302ca1bf1e5a96453d783f7ec833770c50b0b
+  reviewed_sha256: null
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -16861,7 +16900,8 @@ files:
   role: test
   mode: inline
   reason: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
-    on the call route, in the host JSON encoding, filtering values as the store does.
+    on the call route, in the host JSON encoding, filtering values as the store does. Ticket 1786 corrects
+    AppImage, SettingValue and PersonState replies to positional SATS-JSON from the Rust structs.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17015,7 +17055,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
       and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
-  reviewed_sha256: 29a413e4d5cc05d863a2e6ca64a82fe6e7d7f5fba30b8ead29281b6578d66224
+  reviewed_sha256: 8d9bad93179399839ee8eb6964eae1cf9b6be20d77bd178cca01bd6d925b9a6a
 - path: app/src/floating.test.tsx
   role: test
   mode: inline
@@ -22540,12 +22580,134 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1693 - resolved settings supply float coordinates, width and stacking.
   reviewed_sha256: 151670d5150198b10332cd2529940351759337c7e6cf73473fef88114af1b1ea
+- path: app/src/store-encoding.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+    Implementation regressions also check metadata types, singleton keys and positional filter arguments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 1786 - Positional SATS-JSON HTTP rows, old-shape refusal, profile isolation and fake wire contracts.
+  reviewed_sha256: 44aead6a4b376a271e06575a0ffacac92d5cd913b3af01ba76bf877698aa0819
 - path: app/src/store.test.ts
   role: test
   mode: inline
   reason: Ticket 1596 - The app store client - loopback-only store addresses with their db and profile,
     the image and stored values read over the Fork call route, and every missing, unreachable or malformed
-    reply refused.
+    reply refused. Ticket 1786 converts malformed-reply fixtures to positional SATS-JSON so each refusal
+    still exercises its intended revision, JSON or profile check.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22737,12 +22899,14 @@ files:
     review_note: Ticket 1596 - The app store client - loopback-only store addresses with their db and
       profile, the image and stored values read over the Fork call route, and every missing, unreachable
       or malformed reply refused.
-  reviewed_sha256: 1d07bed0c44dd65552cb52bbad8f3208a14055830c22983c431e29542237fc2c
+  reviewed_sha256: 7f1e54a1f156e30095804b496dba7307720a1e83c14e3d025d1086414a80173d
 - path: app/src/store.ts
   role: implementation
   mode: inline
   reason: Ticket 1596 - the capsule store client - the loopback address rule, the app_image and setting_values
     reads over the Fork call route, and stored values put into a capsule's open layers with type checks.
+    Ticket 1786 decodes positional AppImage, SettingValue and PersonState rows, preserving JSON and profile
+    checks; merged with 1741, its loadStoredValues and loadWorldRevision (WorldRevision) decode positionally too.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -22861,7 +23025,7 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 1596 - the engine's loader and resolver take the store's image and stored values.
-  reviewed_sha256: 58b2bb249434b6b9a8f9a2bddc9ef9c2abf81323eecc233185d61b5ddd68cb3a
+  reviewed_sha256: af3d2a39990d0e037062095afed5ffbfa1171fba7a4f6b0c1de47fcaec83318b
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -23065,7 +23229,7 @@ files:
   mode: inline
   reason: Ticket 1596 round 2 - Regressions for the review findings - the runtime opens the compiled image,
     no redirect is followed, every value type is checked, stored-value errors stay visible and each value
-    document is checked whole.
+    document is checked whole. Ticket 1786 keeps malformed-document probes inside positional SettingValue rows.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -23192,7 +23356,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - regressions for the five review findings.
-  reviewed_sha256: 66b901c9f23e2b3d0fb9d40f7bbc8cdddb58578ab838b902c349ba7ce68e6392
+  reviewed_sha256: c2275682d2fc1cda0a08c09332a2de0a1ace898e9a3c0ff8b83cd0d6430ed831
 - path: app/src/style.css
   role: implementation
   mode: inline
@@ -80169,7 +80333,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b8dab449b582691eb834fd6dc68b106c87228a49ed29ecef971b8394ac716a01
+  reviewed_sha256: 9123caefee285022ed22004ba9a0e27a19defdb66dc471a74b1c5bd6e24ac7ff
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline

@@ -14,6 +14,9 @@ where you can, and say clearly whether the change may go on.
 In a review stage you never edit files to fix what you find: a fix you make bypasses the developer and the record of
 why it changed.
 
+Read `.agents/skills/capsuleer-seat-basics/SKILL.md` too. It covers the traps every seat hits: read-only mail turns,
+merge rounds and trace-map hashes, reporting what you ran, and timeouts that only happen under load.
+
 ## What to check, in order of cost when it's missed
 
 1. **Does it do what the ticket asks?** Read the ticket's done line and the planning items it cites in `PRD/*.yaml`.

@@ -82,6 +82,10 @@ when the capsule isn't drawn. The runtime opens the image as the store emitted i
 A store that can't be reached, has no image yet or replies with anything malformed shows its error in place of the
 frame; the static image is never drawn instead. The profile's person state is read there too, and its folds are
 saved there (Fold, below); a malformed `person_state` reply, or a row for another profile, is refused the same way.
+HTTP replies use the Fork host's positional SATS-JSON: options are `[0, value]` or `[1, []]`, and rows are arrays
+in the Rust structs' field order. The client decodes AppImage, SettingValue, PersonState and WorldRevision (the
+`read_world_revision` reply a saved fold is read back at) separately, checks their
+fields and JSON payloads, and refuses named-object replies. The fake host uses the same wire encoding.
 The store client is `src/store.ts`; tests use a fake Fork host
 (`src/fixtures/store.ts`), and live runs against a Fork host are the lead's. Without `store`, the app reads its static
 image as above.

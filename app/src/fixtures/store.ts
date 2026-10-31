@@ -3,11 +3,11 @@
 // A fake Fork host for the app's store client (ticket 1596). It answers the capsule store's two read procedures on
 // the route fork/capsule-store/run-fork.py calls, POST <store>/v1/database/<db>/call/<name> with a JSON array of
 // arguments, in the host's JSON encoding of the module's return types (fork/capsule-store/src/lib.rs): an Option is
-// {"some": value} or {"none": []}, a row is an object keyed by its column names, and AppImage.image and
+// [0, value] or [1, []], a row is an array in Rust field order, and AppImage.image and
 // SettingValue.body are JSON text. Every other request fails, so a test sees any request it didn't expect.
 // Ticket 1666 adds the person_state(profile, capsule) procedure (PersonState rows, value as JSON text) and the
 // apply_change_set(name, change_set) reducer on the same route: 200 on acceptance, 530 with the report on refusal.
-// Ticket 1741 adds read_world_revision(), the store's one WorldRevision row.
+// Ticket 1741 adds read_world_revision(), the store's one WorldRevision row ([singleton, world_revision, image_revision]).
 import { vi } from 'vitest'
 
 export const STORE = 'http://127.0.0.1:3000'
@@ -27,12 +27,16 @@ export function stored(capsule: string, setting: string, scope: ValueDocument['s
   return { schema: 'capsuleer/setting-value@1', capsule, setting, scope, value, revision: 1, changed_ms: 1793059200000,
     changed_by: 'person.one', ...(scope === 'personal' ? { person: PROFILE } : {}), ...extra }
 }
-const option = (value: unknown) => value === undefined || value === null ? { none: [] } : { some: value }
-// An Option<String> argument as the host reads it: null or {"none": []} is none; a string or {"some": string} is some.
+const option = (value: unknown) => value === undefined || value === null ? [1, []] : [0, value]
+// The host accepts named and positional Option<String> arguments (and null/string shorthand).
 // Anything else is false.
 function argument(value: unknown): string | undefined | false {
   if (value === null) return undefined
   if (typeof value === 'string') return value
+  if (Array.isArray(value) && value.length === 2) {
+    if (value[0] === 1 && Array.isArray(value[1]) && value[1].length === 0) return undefined
+    if (value[0] === 0 && typeof value[1] === 'string') return value[1]
+  }
   if (value && typeof value === 'object' && !Array.isArray(value)) {
     const entries = Object.entries(value)
     if (entries.length === 1 && entries[0][0] === 'none' && Array.isArray(entries[0][1]) && entries[0][1].length === 0) return undefined
@@ -42,8 +46,8 @@ function argument(value: unknown): string | undefined | false {
 }
 // The SettingValue row the store returns for one document.
 export function row(doc: ValueDocument, index = 0) {
-  return { id: `value-${index}`, document: 100 + index, capsule: doc.capsule, setting: doc.setting, scope: doc.scope,
-    person: option(doc.person), locale: option(doc.locale), revision: doc.revision, body: JSON.stringify(doc) }
+  return [`value-${index}`, 100 + index, doc.capsule, doc.setting, doc.scope,
+    option(doc.person), option(doc.locale), doc.revision, JSON.stringify(doc)]
 }
 
 // A stored person-state row (ticket 1643): one per capsule, field and profile, as the store keeps it.
@@ -91,19 +95,19 @@ export function fakeStore(store: FakeStore) {
     let reply: unknown
     if (name === 'app_image') {
       if (!Array.isArray(body) || body.length !== 0) return new Response('app_image takes no arguments', { status: 400 })
-      reply = option(store.image === null ? undefined : { singleton: 0, revision: world.revision, image: JSON.stringify(store.image) })
+      reply = option(store.image === null ? undefined : [0, world.revision, JSON.stringify(store.image)])
     } else if (name === 'read_world_revision') {
       // Ticket 1741: the store's WorldRevision row; the fake emits its image at every world revision, as app_image says.
       if (!Array.isArray(body) || body.length !== 0) return new Response('read_world_revision takes no arguments', { status: 400 })
-      reply = option({ singleton: 0, world_revision: world.revision, image_revision: option(store.image === null ? undefined : world.revision) })
+      reply = option([0, world.revision, option(store.image === null ? undefined : world.revision)])
     } else if (name === 'person_state') {
       // person_state(profile, capsule) returns only that profile's rows, optionally for one capsule; with no profile,
       // nothing (ticket 1643, REQ-0022).
       const [profile, capsule] = Array.isArray(body) && body.length === 2 ? body.map(argument) : [false, false]
       if (profile === false || capsule === false) return new Response('person_state takes two optional strings', { status: 400 })
       reply = profile === undefined ? [] : world.state.filter(r => r.profile === profile && (capsule === undefined || r.capsule === capsule))
-        .map(r => ({ id: JSON.stringify([r.capsule, r.field, r.profile]), profile: r.profile, capsule: r.capsule, field: r.field,
-          revision: r.revision, value: JSON.stringify(r.value) }))
+        .map(r => [JSON.stringify([r.capsule, r.field, r.profile]), r.profile, r.capsule, r.field,
+          r.revision, JSON.stringify(r.value)])
     } else if (name === 'apply_change_set') {
       // apply_change_set(name, change_set): the store checks a person-state change as the compiler does (tickets 1624,
       // 1643) and writes it, or refuses with HTTP 530 and writes nothing. A fold change carries only state entries.
@@ -147,9 +151,10 @@ export function fakeStore(store: FakeStore) {
       // every non-personal value, plus only the given person's personal values. With no person, no personal values.
       const [capsule, person] = Array.isArray(body) && body.length === 2 ? body.map(argument) : [false, false]
       if (capsule === false || person === false) return new Response('setting_values takes two optional strings', { status: 400 })
-      reply = (store.values ?? []).map(row)
-        .filter(r => (capsule === undefined || r.capsule === capsule) &&
-          (r.scope !== 'personal' || (person !== undefined && r.person.some === person)))
+      reply = (store.values ?? []).map((doc, index) => ({ doc, index }))
+        .filter(({ doc }) => (capsule === undefined || doc.capsule === capsule) &&
+          (doc.scope !== 'personal' || (person !== undefined && doc.person === person)))
+        .map(({ doc, index }) => row(doc, index))
     }
     return new Response(JSON.stringify(reply), { status: 200, headers: { 'Content-Type': 'application/json' } })
   })
