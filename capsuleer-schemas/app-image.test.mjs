@@ -12,6 +12,7 @@ import { join } from 'node:path'
 // Importing validate.mjs also audits every schema, the image schema included, against its keyword subset.
 import { BASE, ROOT, canonical, newWorld, load, meaning, effectiveOp, checkChangeSet } from './validate.mjs'
 import { assertIntendedBranches } from './oneof-cases.mjs'
+import { intendedAlternative } from './oneof.mjs'
 
 const read = file => JSON.parse(readFileSync(file, 'utf8'))
 const jsonIn = dir => readdirSync(dir).filter(f => f.endsWith('.json')).sort()
@@ -82,7 +83,12 @@ function check(s, v, path, base, errs) {
   if (s.oneOf) {
     const results = s.oneOf.map(sub => { const e = []; check(sub, v, path, base, e); return e })
     const ok = results.filter(e => !e.length).length
-    if (ok !== 1) errs.push(ok ? `${path}: matches ${ok} of oneOf` : `${path}: matches none of oneOf (closest: ${results.sort((a, b) => a.length - b.length)[0][0]})`)
+    if (ok > 1) errs.push(`${path}: matches ${ok} of oneOf`)
+    else if (!ok) {
+      const intended = intendedAlternative(s.oneOf, v, base, resolve, same)
+      const closest = intended === undefined ? results.sort((a, b) => a.length - b.length)[0] : results[intended]
+      errs.push(`${path}: matches none of oneOf (closest: ${closest[0]})`)
+    }
   }
   if (s.not) { const e = []; check(s.not, v, path, base, e); if (!e.length) errs.push(`${path}: must not match`) }
 }

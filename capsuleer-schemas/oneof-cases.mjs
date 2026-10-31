@@ -52,6 +52,30 @@ export const fallbackCases = [
   ['a value matching two branches', { oneOf: [loose('x'), { type: 'object' }] }, { name: 'x' }, '$: matches 2 of oneOf'],
 ]
 
+// Additional port regressions: property refs, missing optional refs, JSON equality and distinct path segments.
+intendedCases.push(
+  ['a referenced property enum identifies its branch',
+    { $defs: { Tag: { enum: ['a'] } }, oneOf: [strict({ $ref: '#/$defs/Tag' }), loose('b')] },
+    tooMany, '$.n: above 1', '$.name: must be "b"'],
+  ['an unresolved ref on an absent optional property supplies no discriminator',
+    { oneOf: [{ ...strict({ const: 'a' }), properties: { ...strict({ const: 'a' }).properties, unused: { $ref: '#/$defs/Absent' } } }, loose('b')] },
+    tooMany, '$.n: above 1', '$.name: must be "b"'],
+  ['numeric aliases use JSON numeric equality', { oneOf: [strict({ enum: [1] }), loose('b')] },
+    { ...tooMany, name: JSON.parse('1e0') }, '$.n: above 1', '$.name: must be "b"'],
+  ['null is a matching constant rather than a missing property', { oneOf: [strict({ const: null }), loose('b')] },
+    { ...tooMany, name: null }, '$.n: above 1', '$.name: must be "b"'],
+  ['a dotted property name is distinct from a nested path',
+    { oneOf: [{ type: 'object', additionalProperties: false, properties: { 'a.b': { const: 'flat' }, n: { maximum: 1 } } },
+      { type: 'object', properties: { a: { properties: { b: { const: 'nested' } } } } }] },
+    { 'a.b': 'flat', n: 2, a: { b: 'wrong' }, x: 1 }, '$.n: above 1', '$.a.b: must be "nested"'],
+)
+fallbackCases.push(
+  ['data inside a multi-value enum branch does not identify an unknown op',
+    { oneOf: [{ ...strict({ enum: ['a', 'c'] }), properties: { ...strict({ enum: ['a', 'c'] }).properties,
+      value_type: { properties: { kind: { const: 'list' } } } } }, loose('b')] },
+    { name: 'unknown', n: 2, x: 1, y: 1, value_type: { kind: 'list' } }, '$: matches none of oneOf (closest: $.name: must be "b")'],
+)
+
 // check(schema, value, path, base, errs) is the checker under test, validate.mjs's keyword subset.
 export function assertIntendedBranches(check, checker) {
   const run = (schema, value) => { const errs = []; check(schema, value, '$', schema, errs); return errs }
