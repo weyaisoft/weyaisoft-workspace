@@ -113,19 +113,46 @@ test.each<[string, (response: Response) => void]>([
 
 // ---------- finding 3: every declared value type ----------
 // Every value capc emitted as a capsule's own value fits its setting when stored in its open shared layer.
+function* ownSharedValues(image: AppImage) {
+  for (const [id, capsule] of Object.entries(image.capsules)) for (const [name, entry] of Object.entries(capsule.settings ?? {})) {
+    const layers = entry.layers as Record<string, Fields> | undefined
+    if (entry.policy === 'off' || !layers?.shared || Object.hasOwn(layers.shared, 'closed') || !Object.hasOwn(layers.own ?? {}, 'value')) continue
+    yield { id, name, value: layers.own.value }
+  }
+}
+
+// Ticket 1830: keep the coverage check independent of the traversal the acceptance tests use.
+test('both emitted-image checks visit every own value exactly once', () => {
+  for (const [label, image] of [['cas', cas as unknown as AppImage], ['demo', demo as unknown as AppImage]] as const) {
+    const expected = new Map<string, unknown>()
+    for (const [id, capsule] of Object.entries(image.capsules)) for (const [name, entry] of Object.entries(capsule.settings ?? {})) {
+      const own = entry.layers?.own as Fields | undefined
+      if (own && Object.hasOwn(own, 'value')) expected.set(JSON.stringify([id, name]), own.value)
+    }
+    const visited = [...ownSharedValues(image)]
+    expect(visited.length, `${label}: own-value count`).toBe(expected.size)
+    expect(new Map(visited.map(({ id, name, value }) => [JSON.stringify([id, name]), value])),
+      `${label}: every capsule, setting and own value`).toEqual(expected)
+  }
+})
+
+// Ticket 1830: one withStoredValues call with every value, not one per value: each call clones the whole image (about
+// 2.8 MB), which timed this test out under full-suite load. Each value has its own capsule and setting and is checked
+// against the compiled image, so the values can't affect each other, and an error names the value it is about.
 test.each<[string, AppImage]>([['cas', cas as unknown as AppImage], ['demo', demo as unknown as AppImage]])(
   'every own value in the emitted %s image is accepted as a stored shared value', (_, image) => {
+    const own = [...ownSharedValues(image)]
+    const applied = withStoredValues(image, own.map(({ id, name, value }) => stored(id, name, 'shared', value)), PROFILE)
+    expect(applied.errors).toEqual([])
     let checked = 0
-    for (const [id, capsule] of Object.entries(image.capsules)) for (const [name, entry] of Object.entries(capsule.settings ?? {})) {
-      const layers = entry.layers as Record<string, Fields> | undefined
-      if (entry.policy === 'off' || !layers?.shared || Object.hasOwn(layers.shared, 'closed') || !Object.hasOwn(layers.own ?? {}, 'value')) continue
-      const value = layers.own.value
-      const applied = withStoredValues(image, [stored(id, name, 'shared', value)], PROFILE)
-      expect(applied.errors, `${id} ${name}`).toEqual([])
-      expect(setting(applied.image.capsules[id], name)).toEqual(value)
+    for (const { id, name, value } of own) {
+      expect(setting(applied.image.capsules[id], name), `${id} ${name}`).toEqual(value)
       checked++
     }
     expect(checked).toBeGreaterThan(50)
+    const ownCount = Object.values(image.capsules).reduce((count, capsule) => count +
+      Object.values(capsule.settings ?? {}).filter(entry => Object.hasOwn(entry.layers?.own ?? {}, 'value')).length, 0)
+    expect(checked, 'the acceptance loop visits every own value').toBe(ownCount)
   })
 
 const demoImage = demo as unknown as AppImage
