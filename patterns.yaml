@@ -415,3 +415,26 @@ patterns:
     approach: Role skills name the exact setup commands and ask a seat to retry, never to carry a failure forward (lead PR 295). When a seat reports it can't run something, check its log before believing it.
     examples:
       - InterChat Lobby 7520 and 7521, 2026-11-01.
+  - id: focus_checked_before_restore
+    name: A test checks focus straight after waiting for a redraw, before focus is restored
+    context: After a live update moves or redraws a capsule, useKeepFocus puts the keyboard back a moment after the redraw. Unit tests that await the redrawn order and then assert document.activeElement at once pass alone but fail under parallel load, on GitHub's runners as well as Windows.
+    approach: After a live update, wait for focus with waitFor, as for any other redraw. Fix the class, not the case - search the tests for focus assertions that follow a live publish.
+    examples:
+      - 2026-11-01 - swap.test.tsx failed main's post-merge check on 65b9ab69 (lead PR 302); reorder.test.tsx failed on b9ebf3e4, and float-move's redraw helper had the same shape (lead PR 304).
+  - id: load_runs_on_windows
+    name: How to run the app suite under load on Windows without breaking the PC or the run
+    context: Ticket 2003's sign-off repeats the full suite while one node burner per logical CPU keeps the PC busy.
+    approach: |-
+      - Run the script at BelowNormal, setting its own priority first so burners, the suite and Chrome inherit it; at normal priority 32 burners starved InterChat's supervisor for over five minutes.
+      - Start node directly (node node_modules/vitest/vitest.mjs) with Start-Process and redirected output, and read ExitCode. Running npx.cmd through cmd's start keeps a cmd /K open forever and hides the exit code.
+      - Give each burner its own deadline so a hung script can't leave them running.
+      - vitest --bail 1 doesn't stop later project groups, so a failed unit file still runs every browser file.
+      - Point the script at its own checkout, and check the RUN line in the log before trusting it.
+    examples:
+      - 2026-11-01 - the script hung after run 1 (npx under cmd /K), then ran run 2 after a failed run 1 (exit code hidden), then once ran in the QA checkout instead of 2003's (a failed path substitution) - each fixed in temp/so2003-loaded.ps1.
+  - id: fix_round_checker_independence
+    name: A targeted fix-round check is independent of the round's original implementer
+    context: After a failed check, the inline fixer changes a few lines and a targeted re-check covers only that diff. The seat that implemented the round can be offered that re-check.
+    approach: Before moving a check, read its Round kind and whose commit it checks. A targeted re-check of the fixer's diff is independent of the round's implementer. InterChat #3556 now refuses a seat whose own commits are under check, so leave it to the bus.
+    examples:
+      - 2026-11-01 - the lead stopped cap-qa's re-check of 2104 (task 2136) as a conflict, then restored it. The stop hung the seat for about 55 minutes (InterChat #3724).
