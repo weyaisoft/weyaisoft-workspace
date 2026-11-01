@@ -510,6 +510,15 @@ Not supported yet:
   selection.
 - store-backed keymap layers (shared, personal, override) are descriptors in the image and are not read yet.
 
+### About
+<!-- trace: REQ-0034 ARC-0015 IMP-0020 TST-0018 -->
+
+Click the Capsuleer brand in the header, or focus it and press Enter or Space, to open About (`src/about.tsx`).
+It shows the loaded app's title, description, core and setting catalogue versions, the first 12 characters of its
+schema digest, and the capsule count. Labels come from the image's text table, with English fallbacks for missing keys.
+The modal uses the theme and fits the viewport; focus moves to Close. Escape or Close returns focus to the brand.
+The frame and open bars stay in place while About is open. `about-browser.test.mjs` checks this at 1440, 375 and 320 px.
+
 ### Help
 <!-- trace: REQ-0034 IMP-0020 -->
 
