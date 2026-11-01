@@ -18509,7 +18509,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1901 - move rules enforced by keyboard and placements surviving a reload, for floats.
-  reviewed_sha256: 0357e226c9bf9c9142f7fbdfc0d215a1e0eb604cd4f1b34901a80fa577642ccb
+  reviewed_sha256: 83c9272bfb4974edb3e826820b2daf23bf2ee4c1b2f438eb50946b321d4f706e
 - path: app/src/floating.test.tsx
   role: test
   mode: inline
@@ -24525,7 +24525,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
-  reviewed_sha256: 62fd951662e92f8392bee06ad3c8d8be24374c4f4be5d570cde4f33db57ae05c
+  reviewed_sha256: 9f4b97982ec02b50090ce377dbba1cb57fa7b4d243c2ccb683122c326d7b415f
 - path: app/src/runtime.ts
   role: implementation
   mode: inline

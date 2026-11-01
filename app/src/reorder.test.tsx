@@ -251,7 +251,7 @@ test('D2 one exact personal change set writes only changed indexes at their stor
   ])
   await act(async () => live.publish(BigInt(fake.world.revision), BigInt(fake.world.revision)))
   await waitFor(() => expect(order(container)).toEqual(['beta', 'alpha', 'gamma']))
-  expect(document.activeElement).toBe(at(container, 'beta'))
+  await waitFor(() => expect(document.activeElement).toBe(at(container, 'beta')))
   expect(source.values!.filter(v => v.scope !== 'personal' || v.person !== PROFILE || v.capsule === 'outsider'))
     .toEqual(values.filter(v => v.scope !== 'personal' || v.person !== PROFILE || v.capsule === 'outsider'))
   expect(fake.changeSets()).toHaveLength(1)
