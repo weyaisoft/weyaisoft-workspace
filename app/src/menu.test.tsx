@@ -426,17 +426,17 @@ test('Help opens the Help panel for the capsule whose menu it is, and closing it
   }
 })
 
-test('every other action, setting and part item is disabled with the text table\'s reason and does nothing', () => {
+test('unavailable actions, settings and parts stay disabled with their reason and do nothing', () => {
   const { at, container } = draw()
   const seen = dispatched()
   const before = container.innerHTML
   rightClick(at('panel'))
   const top = only()
   const reason = text[UNAVAILABLE]
-  for (const label of ['Rename', 'Shown']) {
+  for (const [label, why] of [['Rename', 'Read-only without a store'], ['Shown', reason]]) {
     const entry = item(top, label)
     expect(entry.getAttribute('aria-disabled')).toBe('true')
-    expect(said(entry)).toContain(reason)
+    expect(said(entry)).toContain(why)
     act(() => entry.focus())
     for (const activate of [() => fireEvent.click(entry), () => press('Enter'), () => press(' ')]) activate()
   }
