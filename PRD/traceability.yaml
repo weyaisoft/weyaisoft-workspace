@@ -14675,6 +14675,8 @@ files:
   role: test
   mode: inline
   reason: Keyboard Rename, live tab and Move labels, Escape focus return, reload and Reset at 1440 and 375 pixels.
+    Fix round 2 gives both cases an explicit 250000 ms per-test timeout, the browser budget ticket 2003 sets, so the
+    full suite no longer holds them to vitest's 5 s default.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14772,7 +14774,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
-  reviewed_sha256: 50c1ebc2bf9093c25d40c53f1ae3784a78648a64ace3b3fd838888412abee1d1
+  reviewed_sha256: 3b3281fd02d211d382c30170a75812da0b21cc7dc22a914faa0e2f5b5819f899
 - path: app/reorder-browser.test.mjs
   role: test
   mode: inline

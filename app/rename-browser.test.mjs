@@ -117,4 +117,4 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: keyboard Rename updates
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     expect(await page.getByRole('alert').allTextContents()).toEqual([]); expect(errors).toEqual([])
   } finally { await page.close() }
-})
+}, 250000)
