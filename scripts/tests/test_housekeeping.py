@@ -3,15 +3,23 @@
 """Behaviour of scripts/housekeeping.py on throwaway folders and Git repositories under temp/."""
 from __future__ import annotations
 
+from contextlib import redirect_stderr, redirect_stdout
 from datetime import date
+import errno
+import io
 import json
+import ntpath
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
+import shutil
+import stat
 import subprocess
 import sys
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -27,6 +35,68 @@ def age(path, days):
     when = time.time() - days * DAY
     for p in [path, *Path(path).rglob("*")] if Path(path).is_dir() else [path]:
         os.utime(p, (when, when))
+
+
+def native(path):
+    """path as the OS takes it past 260 characters: Windows needs the \\\\?\\ prefix."""
+    return "\\\\?\\" + str(Path(path).resolve()) if os.name == "nt" else str(path)
+
+
+def tree(path):
+    """Every file under path (or path itself, as "."): relative POSIX name -> bytes, read past 260 characters too."""
+    top = native(path)
+    if os.path.isfile(top):
+        with open(top, "rb") as handle:
+            return {".": handle.read()}
+    found = {}
+    for folder, _, names in os.walk(top):
+        for name in names:
+            with open(os.path.join(folder, name), "rb") as handle:
+                found[os.path.relpath(os.path.join(folder, name), top).replace(os.sep, "/")] = handle.read()
+    return found
+
+
+def other_drive(path):
+    """A path on another drive (Windows) or file system (elsewhere) than path, or None. Nothing is written there."""
+    if os.name == "nt":
+        drive = PureWindowsPath(str(Path(path).resolve())).drive.lower()
+        return next((f"{letter}:\\elsewhere" for letter in "CZ" if f"{letter}:".lower() != drive), None)
+    device = os.stat(path).st_dev
+    return next((p for p in ("/proc", "/sys", "/dev/shm", "/run") if os.path.isdir(p) and os.stat(p).st_dev != device),
+                None)
+
+
+def same_drive(path, root):
+    if os.name == "nt":
+        return PureWindowsPath(str(path)).drive.lower() == PureWindowsPath(str(Path(root).resolve())).drive.lower()
+    existing = Path(path)
+    while not existing.exists():  # the quarantine may not exist yet; its nearest folder tells the file system
+        existing = existing.parent
+    return os.stat(existing).st_dev == os.stat(root).st_dev
+
+
+def crossing_drives():
+    """Every rename fails as it does between drives, so a move has to copy."""
+    def refuse(src, dst, *args, **kwargs):
+        raise OSError(errno.EXDEV, "Invalid cross-device link (simulated)", str(src))
+    return patch.multiple(os, rename=refuse, replace=refuse)
+
+
+def failing_copy(after):
+    """Fail at housekeeping's copy calls, including copytree's files, regardless of the OS copy backend."""
+    real, calls = hk.copy_path, []
+
+    def copy(src, dst, *args, **kwargs):
+        if os.path.isdir(src) and not os.path.islink(src):
+            return real(src, dst, *args, **kwargs)
+        calls.append(src)
+        if len(calls) > after:
+            with open(dst, "wb") as handle:
+                handle.write(b"part")
+            raise OSError(errno.ENOSPC, "No space left on device (simulated)", str(dst))
+        return real(src, dst, *args, **kwargs)
+
+    return patch.object(hk, "copy_path", side_effect=copy)
 
 
 class HousekeepingTests(unittest.TestCase):
@@ -261,6 +331,340 @@ class HousekeepingTests(unittest.TestCase):
             age(base / name, days)
         rows = {Path(r["path"]).name: r["status"] for r in hk.classify_sessions(self.root, 7, temp_dir=self._tmp.name)}
         self.assertEqual(rows, {"old-session": "stale", "live-session": "active"})
+
+
+class QuarantineTests(unittest.TestCase):
+    """Where removals go by default, and moves that would cross drives (memory: housekeeping_cross_drive_quarantine)."""
+    setUp = HousekeepingTests.setUp
+
+    def tearDown(self):
+        shutil.rmtree(native(self._tmp.name), ignore_errors=True)  # deep fixtures defeat a plain rmtree on Windows
+        self._tmp.cleanup()
+
+    def elsewhere(self):
+        """Point %LOCALAPPDATA% and the home folder at another drive, so a default that follows them leaves the project's."""
+        other = other_drive(self.root)
+        if other is None:
+            self.skipTest("no other drive or file system to point %LOCALAPPDATA% at")
+        return patch.dict(os.environ, {"LOCALAPPDATA": other, "HOME": other, "USERPROFILE": other})
+
+    def deep_folder(self, name):
+        """temp/<name> holding files whose quarantined paths run past 260 characters; returns its files."""
+        depth = Path(*["d" * 40] * 8)
+        destination = self.quarantine.resolve() / date.today().isoformat() / name / depth / "deep.txt"
+        self.assertGreater(len(str(destination)), 260)
+        source = self.temp / name
+        try:
+            os.makedirs(native(source / depth))
+            for relative in (Path("top.txt"), Path(*depth.parts[:4]) / "middle.txt", depth / "deep.txt"):
+                with open(native(source / relative), "w", encoding="utf-8", newline="\n") as handle:
+                    handle.write(f"{relative.as_posix()}\n")
+        except OSError as exc:
+            self.skipTest(f"this OS can't make a {len(str(source / depth / 'deep.txt'))}-character path: {exc}")
+        return tree(source)
+
+    def stale(self, name):
+        return {"temp": [{"name": f"temp/{name}", "path": str(self.temp / name), "status": "stale"}]}
+
+    def test_default_quarantine_is_on_the_projects_drive_outside_the_project(self):
+        with self.elsewhere():
+            default = Path(hk.quarantine_base(self.root))
+        self.assertTrue(default.is_absolute(), default)
+        self.assertTrue(same_drive(default, self.root), f"{default} is not on {self.root}'s drive")
+        self.assertNotIn(self.root.resolve(), [default.resolve(), *default.resolve().parents])
+        self.assertEqual((default.parent.name, default.name), (".housekeeping", hk.slug(self.root)))
+        if os.name == "nt":  # the place the 2026-10-30 rerun used: D:/.housekeeping/D--Projects-Capsuleer
+            drive = PureWindowsPath(str(self.root.resolve())).drive
+            self.assertEqual(PureWindowsPath(default), PureWindowsPath(f"{drive}\\.housekeeping\\{hk.slug(self.root)}"))
+
+    def test_help_docstring_and_skill_give_the_new_default(self):
+        result = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/housekeeping.py"), "--help"],
+                                capture_output=True, text=True, encoding="utf-8", creationflags=HIDDEN)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name, text in (("--help", result.stdout), ("docstring", hk.__doc__)):
+            self.assertIn(".housekeeping", text, name)
+            self.assertNotIn("%LOCALAPPDATA%", text, name)
+        self.assertIn("--quarantine", result.stdout)  # still there to choose another place
+
+    def test_default_quarantine_moves_a_deep_folder_by_rename(self):
+        with self.elsewhere():
+            default = hk.quarantine_base(self.root)
+        self.assertTrue(same_drive(default, self.root), f"{default} is not on {self.root}'s drive")
+        # The default sits at the drive's root, outside these tmp folders; a quarantine in them is on the same drive,
+        # so the move takes the default's path: a rename, never a copy.
+        self.assertTrue(same_drive(self.quarantine.parent, self.root))
+        files = self.deep_folder("npm-cache")
+        copied = AssertionError("a move on one drive copied instead of renaming")
+        with patch.object(hk, "copy_path", side_effect=copied):
+            done = hk.apply(self.root, self.stale("npm-cache"), {"temp"}, quarantine=self.quarantine)
+        moved = self.quarantine / date.today().isoformat() / "npm-cache"
+        self.assertEqual(done, [f"temp: temp/npm-cache -> {moved}"])
+        self.assertFalse(os.path.exists(native(self.temp / "npm-cache")))
+        self.assertEqual(tree(moved), files)
+
+    def test_cross_drive_move_copies_a_deep_folder_whole(self):
+        files = self.deep_folder("npm-cache")
+        with crossing_drives():
+            hk.apply(self.root, self.stale("npm-cache"), {"temp"}, quarantine=self.quarantine)
+        self.assertFalse(os.path.exists(native(self.temp / "npm-cache")))
+        self.assertEqual(tree(self.quarantine / date.today().isoformat() / "npm-cache"), files)
+
+    def test_copy_failure_injection_works_when_the_backend_bypasses_copyfile(self):
+        # Model Python 3.14's Windows CopyFile2 backend without requiring Windows for this regression.
+        real_copy = hk.copy_path
+
+        def accelerated_copy(src, dst, **kwargs):
+            if os.path.isdir(src) and not os.path.islink(src):
+                return real_copy(src, dst, **kwargs)
+            with open(src, "rb") as source, open(dst, "wb") as target:
+                target.write(source.read())
+            return dst
+
+        for folder in (False, True):
+            with self.subTest(folder=folder):
+                source = self.temp / ("cache" if folder else "single.log")
+                if folder:
+                    source.mkdir()
+                    (source / "a.txt").write_bytes(b"first file")
+                    (source / "b.txt").write_bytes(b"second file")
+                else:
+                    source.write_bytes(b"source remains")
+                before = tree(source)
+                with patch.object(hk, "copy_path", side_effect=accelerated_copy), crossing_drives(), \
+                        failing_copy(1 if folder else 0), self.assertRaises(OSError):
+                    hk.remove(source, self.quarantine)
+                self.assertEqual(tree(source), before)
+                self.assertEqual(list((self.quarantine / date.today().isoformat()).iterdir()), [])
+
+    def test_failed_cross_drive_copy_leaves_no_partial_copy_and_the_source_untouched(self):
+        day = self.quarantine / date.today().isoformat()
+        (day / "cache").mkdir(parents=True)  # an earlier removal of the same name, which must survive
+        (day / "cache" / "earlier.txt").write_bytes(b"earlier\n")
+        logged = json.dumps({"from": "earlier", "to": str(day / "cache"), "at": "2026-10-30T09:00:00"}) + "\n"
+        (day / hk.MANIFEST).write_text(logged, encoding="utf-8")
+        (self.temp / "cache" / "nested").mkdir(parents=True)
+        for relative in ("a.txt", "nested/b.txt", "nested/c.txt"):
+            (self.temp / "cache" / relative).write_bytes((f"{relative}\n" * 50).encode("utf-8"))
+        (self.temp / "single.log").write_bytes(b"log line\n" * 50)
+        for name, after in (("cache", 1), ("single.log", 0)):
+            with self.subTest(name):
+                source = self.temp / name
+                before = tree(source)
+                with crossing_drives(), failing_copy(after), self.assertRaises(OSError) as raised:
+                    hk.remove(source, self.quarantine)
+                self.assertIn(str(source), str(raised.exception))  # the report names what wasn't quarantined
+                self.assertEqual(tree(source), before)
+                self.assertEqual(sorted(p.name for p in day.iterdir()), ["cache", hk.MANIFEST])
+                self.assertEqual(tree(day / "cache"), {"earlier.txt": b"earlier\n"})
+                self.assertEqual((day / hk.MANIFEST).read_text(encoding="utf-8"), logged)  # no record of a move
+
+    def test_failed_copy_byte_fixtures_survive_windows_text_newlines(self):
+        write_text = Path.write_text
+
+        def windows_text(path, text, *args, **kwargs):
+            kwargs.setdefault("newline", "\r\n")
+            return write_text(path, text, *args, **kwargs)
+
+        with patch.object(Path, "write_text", windows_text):
+            self.test_failed_cross_drive_copy_leaves_no_partial_copy_and_the_source_untouched()
+        log = self.quarantine / date.today().isoformat() / hk.MANIFEST
+        self.assertIn(b"\r\n", log.read_bytes(), "the regression must exercise Windows text newline translation")
+
+    def test_windows_long_paths_cover_drive_unc_and_already_prefixed_paths(self):
+        # Exercise Windows spelling on Linux too; no Windows filesystem calls are made here.
+        paths = [(r"D:\quarantine\cache", r"\\?\D:\quarantine\cache"),
+                 (r"\\server\share\quarantine\cache", r"\\?\UNC\server\share\quarantine\cache"),
+                 (r"\\?\D:\quarantine\cache", r"\\?\D:\quarantine\cache"),
+                 (r"\\?\UNC\server\share\cache", r"\\?\UNC\server\share\cache")]
+        with patch.object(hk, "os", SimpleNamespace(name="nt", path=ntpath)):
+            for path, expected in paths:
+                with self.subTest(path=path):
+                    self.assertEqual(hk.long_path(path), expected)
+
+    @unittest.skipIf(os.name == "nt", "POSIX directory permissions are not Windows read-only attributes")
+    def test_failed_cross_drive_copy_cleans_read_only_directories_and_preserves_source_modes(self):
+        source = self.temp / "cache"
+        nested = source / "read-only" / "nested"
+        nested.mkdir(parents=True)
+        (nested / "kept.txt").write_bytes(b"source remains")
+        outside = self.temp / "kept-outside"
+        outside.mkdir()
+        (outside / "kept.txt").write_bytes(b"outside remains")
+        outside.chmod(0o555)
+        (nested / "outside-link").symlink_to(outside, target_is_directory=True)
+        for folder in (nested, nested.parent, source):
+            folder.chmod(0o555)
+        before = tree(source)
+        modes = {p: stat.S_IMODE(p.stat().st_mode) for p in (source, nested.parent, nested)}
+        real_copy = hk.copy_path
+
+        def late_failure(src, dst, *args, **kwargs):
+            result = real_copy(src, dst, *args, **kwargs)
+            if Path(src) == source:
+                raise OSError(errno.ENOSPC, "late copy failure", str(dst))
+            return result
+
+        with crossing_drives(), patch.object(hk, "copy_path", side_effect=late_failure), \
+                self.assertRaises(OSError) as raised:
+            hk.remove(source, self.quarantine)
+        self.assertIn(str(source), str(raised.exception))
+        self.assertEqual(list((self.quarantine / date.today().isoformat()).iterdir()), [])
+        self.assertEqual(tree(source), before)
+        self.assertEqual({p: stat.S_IMODE(p.stat().st_mode) for p in modes}, modes)
+        self.assertEqual(stat.S_IMODE(outside.stat().st_mode), 0o555)
+        self.assertEqual(tree(outside), {"kept.txt": b"outside remains"})
+
+    @unittest.skipIf(os.name == "nt", "POSIX traversal permissions are not represented by Windows chmod")
+    def test_failed_cross_drive_copy_cleans_directories_without_traversal_permissions(self):
+        source = self.temp / "cache"
+        (source / "nested").mkdir(parents=True)
+        (source / "nested" / "kept.txt").write_bytes(b"source remains")
+        before = tree(source)
+        real_copy = hk.copy_path
+        for mode in (0o400, 0):
+            with self.subTest(mode=oct(mode)):
+                def late_failure(src, dst, *args, **kwargs):
+                    result = real_copy(src, dst, *args, **kwargs)
+                    if Path(src) == source:
+                        (Path(dst) / "nested").chmod(mode)
+                        raise OSError(errno.EACCES, "late metadata failure", str(dst))
+                    return result
+
+                with crossing_drives(), patch.object(hk, "copy_path", side_effect=late_failure), \
+                        self.assertRaises(OSError):
+                    hk.remove(source, self.quarantine)
+                self.assertEqual(list((self.quarantine / date.today().isoformat()).iterdir()), [])
+                self.assertEqual(tree(source), before)
+
+    def test_cross_drive_move_deletes_read_only_source_files_and_directories(self):
+        for folder in (False, True):
+            with self.subTest(folder=folder):
+                source = self.temp / ("cache" if folder else "single.log")
+                if folder:
+                    (source / "nested").mkdir(parents=True)
+                    item = source / "nested" / "kept.txt"
+                else:
+                    item = source
+                item.write_bytes(b"whole copy")
+                item.chmod(stat.S_IRUSR)
+                if folder:
+                    for directory in (item.parent, source):
+                        directory.chmod(stat.S_IRUSR | stat.S_IXUSR)
+                with crossing_drives():
+                    moved = hk.remove(source, self.quarantine)
+                self.assertFalse(source.exists())
+                expected = {"nested/kept.txt" if folder else ".": b"whole copy"}
+                self.assertEqual(tree(moved), expected)
+
+    def test_failed_cross_drive_file_copy_cleans_read_only_output(self):
+        source = self.temp / "single.log"
+        source.write_bytes(b"source remains")
+        source.chmod(stat.S_IRUSR)
+        mode = stat.S_IMODE(source.stat().st_mode)
+        unlink = os.unlink
+
+        def refuse_read_only(path, *args, **kwargs):
+            # Reproduce Windows' read-only-file refusal on POSIX too.
+            if not os.stat(path).st_mode & stat.S_IWUSR:
+                raise PermissionError(errno.EACCES, "read-only file", str(path))
+            return unlink(path, *args, **kwargs)
+
+        def late_failure(src, dst, **kwargs):
+            Path(dst).write_bytes(b"part")
+            Path(dst).chmod(stat.S_IRUSR)
+            raise OSError(errno.ENOSPC, "late copy failure", str(dst))
+
+        with crossing_drives(), patch.object(hk, "copy_path", side_effect=late_failure), \
+                patch.object(os, "unlink", side_effect=refuse_read_only), self.assertRaises(OSError):
+            hk.remove(source, self.quarantine)
+        self.assertEqual(list((self.quarantine / date.today().isoformat()).iterdir()), [])
+        self.assertEqual(source.read_bytes(), b"source remains")
+        self.assertEqual(stat.S_IMODE(source.stat().st_mode), mode)
+
+    @unittest.skipIf(os.name == "nt", "uses a POSIX symlink to simulate a Windows directory junction")
+    def test_windows_cleanup_does_not_change_a_directory_junctions_target(self):
+        source = self.temp / "cache"
+        source.mkdir()
+        outside = self.temp / "kept-outside"
+        outside.mkdir()
+        (outside / "kept.txt").write_bytes(b"outside remains")
+        outside.chmod(0o555)
+        (source / "junction").symlink_to(outside, target_is_directory=True)
+        # Windows junctions look like directories rather than symlinks to os.path.islink. Let the real rmtree
+        # remove the simulated link without following it, as Windows rmtree does for a junction.
+        paths = SimpleNamespace(isdir=os.path.isdir, islink=lambda path: False, join=os.path.join)
+        windows = SimpleNamespace(name="nt", path=paths, stat=os.stat, chmod=os.chmod, walk=os.walk)
+        with patch.object(hk, "os", windows):
+            hk.delete(str(source))
+        self.assertFalse(source.exists())
+        self.assertEqual(stat.S_IMODE(outside.stat().st_mode), 0o555)
+        self.assertEqual(tree(outside), {"kept.txt": b"outside remains"})
+
+    def test_quarantine_directory_itself_can_have_a_long_path(self):
+        self.quarantine = self.quarantine / Path(*["q" * 40] * 8)
+        files = self.deep_folder("npm-cache")
+        with crossing_drives():
+            hk.remove(self.temp / "npm-cache", self.quarantine)
+        day = self.quarantine / date.today().isoformat()
+        self.assertEqual(tree(day / "npm-cache"), files)
+        self.assertFalse(os.path.exists(native(self.temp / "npm-cache")))
+        with open(native(day / hk.MANIFEST), encoding="utf-8") as handle:
+            self.assertEqual(json.loads(handle.readline())["to"], str(day / "npm-cache"))
+
+    def test_a_dangling_quarantine_link_is_not_overwritten(self):
+        day = self.quarantine / date.today().isoformat()
+        day.mkdir(parents=True)
+        earlier = day / "cache"
+        try:
+            earlier.symlink_to("missing-earlier-target")
+        except (OSError, NotImplementedError) as exc:
+            if getattr(exc, "winerror", None) == 1314:
+                self.skipTest("Windows symlink privilege is unavailable (WinError 1314)")
+            self.skipTest(f"this OS can't create a symlink: {exc}")
+        source = self.temp / "cache"
+        source.write_bytes(b"new contents")
+        moved = hk.remove(source, self.quarantine)
+        self.assertTrue(earlier.is_symlink())
+        self.assertEqual(os.readlink(earlier), "missing-earlier-target")
+        self.assertEqual(Path(moved), day / "cache.1")
+        self.assertEqual(Path(moved).read_bytes(), b"new contents")
+
+    def test_non_cross_drive_rename_error_is_reported_without_copying(self):
+        source = self.temp / "cache"
+        source.write_bytes(b"source remains")
+        with patch.object(os, "rename", side_effect=PermissionError(errno.EACCES, "denied")), \
+                patch.object(hk, "copy_path") as copy, self.assertRaises(OSError) as raised:
+            hk.remove(source, self.quarantine)
+        copy.assert_not_called()
+        self.assertIn(str(source), str(raised.exception))
+        self.assertEqual(source.read_bytes(), b"source remains")
+        self.assertEqual(list((self.quarantine / date.today().isoformat()).iterdir()), [])
+
+    def test_interrupted_copy_removes_partial_output_and_preserves_source(self):
+        source = self.temp / "cache"
+        source.write_bytes(b"source remains")
+
+        def interrupt(src, dst, **kwargs):
+            Path(dst).write_bytes(b"part")
+            raise KeyboardInterrupt()
+
+        with crossing_drives(), patch.object(hk, "copy_path", side_effect=interrupt), self.assertRaises(KeyboardInterrupt):
+            hk.remove(source, self.quarantine)
+        self.assertEqual(source.read_bytes(), b"source remains")
+        self.assertEqual(list((self.quarantine / date.today().isoformat()).iterdir()), [])
+
+    def test_cli_reports_a_failed_copy_and_returns_failure(self):
+        source = self.temp / "cache"
+        source.write_bytes(b"source remains")
+        output, errors = io.StringIO(), io.StringIO()
+        with patch.object(hk, "gather", return_value=self.stale("cache")), crossing_drives(), failing_copy(0), \
+                redirect_stdout(output), redirect_stderr(errors):
+            result = hk.main(["--root", str(self.root), "--quarantine", str(self.quarantine), "--apply", "temp", "--json"])
+        self.assertEqual(result, 1)
+        self.assertIn(str(source), errors.getvalue())
+        self.assertIn("housekeeping:", errors.getvalue())
+        self.assertEqual(source.read_bytes(), b"source remains")
+        self.assertEqual(list((self.quarantine / date.today().isoformat()).iterdir()), [])
 
 
 class ProcessTests(unittest.TestCase):
