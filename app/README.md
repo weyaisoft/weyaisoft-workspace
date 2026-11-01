@@ -132,6 +132,29 @@ not fabricate rows, series, values or actions. Focus and keys, the theme and rig
 pop-out windows, drag and drop, and the menu actions that need the store (rename, hide, delete, move and the rest) remain
 later work.
 
+## Setting fields
+<!-- trace: REQ-0031 ARC-0015 IMP-0016 -->
+
+A `setting_field` capsule shows one setting of another capsule, read-only (`src/setting-field.tsx`, ticket 1877). Its
+family binding names the setting as `<capsule id>/<setting id>`. The field draws its type's parts: the `label` (the
+setting's label from its definition), the `value` as the control its value type calls for (a switch for on/off, a number
+with its bounds and unit for a whole number, a list for a choice, a text box otherwise), the `provenance_tag` naming the
+layer the value came from (catalogue default, type default, own value, shared, personal or global override), the
+`reset_link`, and a `refusal` when the store sent a value for that setting that doesn't fit it. The control and reset
+are disabled until saving arrives; the control's description is its provenance, and its refusal when there is one. The
+value is resolved as the bound capsule resolves it, so with a store the field shows the stored values and follows them
+live, and without one it shows the image's. capc leaves out a setting a capsule's type has on with no own or type
+value; such a setting resolves through its definition's default layers (the image's `settings` table for a package
+setting, the catalogue's scopes otherwise), so the field shows its default, and a stored value for it applies. A binding of another kind, to a capsule or setting that doesn't exist, or to
+a setting the bound capsule's type turns off shows one error on the field, and the rest of the page still draws.
+
+CAS's Settings page has three fields: the navigation bar's `layout.thickness`, the app's `appearance.show_status_line`
+and the floating note's `appearance.opacity` (`packages/cas/frame/pages.settings.navigation-thickness.json`,
+`pages.settings.status-line.json` and `pages.settings.note-opacity.json`). The app and the floating note
+set those two settings to their catalogue defaults as their own values, so the compiled image carries their store layers
+and a stored value for them applies. `src/setting-field.test.tsx` checks the controls, provenance from each layer, a
+refused value and bad bindings; `setting-field-browser.test.mjs` checks the three CAS fields at 1440 and 375 px.
+
 ## Runtime and capsule machines
 <!-- trace: REQ-0040 ARC-0013 -->
 
