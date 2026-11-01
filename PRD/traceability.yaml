@@ -10953,143 +10953,98 @@ files:
 - path: app/README.md
   role: support
   mode: inline
-  reason: 'Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image
-    rebuild, and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level
-    runtime load errors from capsule-local machine startup errors. Ticket 1652 documents declared zero
-    opacity, composition with outer Design states and animations, and unchanged input and accessibility
-    policy. Round 3 documents owner opacity for opened menus and linked submenus. Ticket 1657: document
-    frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities. Round
-    2 documents cross-context stacking, ancestor opacity composition and visible SVG paint. Ticket 1683
-    documents device fold persistence and session fallback; reviewed together after merging main. Ticket
-    1786 documents positional SATS-JSON replies, WorldRevision included after merging 1741, and the corrected
-    fake host. Ticket 1678 documents one-command local store startup with saving and ticket 1741 live
-    updates; the three merged store paragraphs reviewed together. Ticket 1693 documents floating placement
-    and its four settings; retained alongside the merged store paragraphs. Ticket 1877 documents read-only
-    setting fields and the three CAS Settings fields. Ticket 1981 documents that a vanished place returns
-    home. Ticket 1972 documents setting-field editing, reset, refusals and read-only reasons.
-    Ticket 2019 documents Move''s Place-in list in the right-click menus paragraph, including round 3''s target-policy
-    reasons and destinations restricted to the drawn app. Ticket 2058 documents Earlier and Later in the Place-in list.'
+  reason: 'Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image rebuild,
+    and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level runtime load errors from
+    capsule-local machine startup errors. Ticket 1652 documents declared zero opacity, composition with outer Design states
+    and animations, and unchanged input and accessibility policy. Round 3 documents owner opacity for opened menus and linked
+    submenus. Ticket 1657: document frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities.
+    Round 2 documents cross-context stacking, ancestor opacity composition and visible SVG paint. Ticket 1683 documents device
+    fold persistence and session fallback; reviewed together after merging main. Ticket 1786 documents positional SATS-JSON
+    replies, WorldRevision included after merging 1741, and the corrected fake host. Ticket 1678 documents one-command local
+    store startup with saving and ticket 1741 live updates; the three merged store paragraphs reviewed together. Ticket 1693
+    documents floating placement and its four settings; retained alongside the merged store paragraphs. Ticket 1877 documents
+    read-only setting fields and the three CAS Settings fields. Ticket 1981 documents that a vanished place returns home.
+    Ticket 1972 documents setting-field editing, reset, refusals and read-only reasons. Ticket 2019 documents Move''s Place-in
+    list in the right-click menus paragraph, including round 3''s target-policy reasons and destinations restricted to the
+    drawn app. Ticket 2058 documents Earlier and Later in the Place-in list. Ticket 1972 documents editing them with a store:
+    save, reset, refusals, drafts across live updates, the read-only reasons and the editor having focus stops of its own.
+    Ticket 2029 documents Reset all in the setting-field paragraph.'
   references:
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained failures.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0026
     reviewed_revision: 1
     review_note: The screen check documents the fail-fast CAS workflow.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
-  - id: REQ-0027
-    reviewed_revision: 2
-    review_note: The screen check documents the fail-fast CAS workflow.
-  - id: REQ-0036
-    reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
-  - id: ARC-0012
-    reviewed_revision: 3
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
-  - id: IMP-0012
-    reviewed_revision: 4
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
-  - id: IMP-0013
-    reviewed_revision: 5
-    review_note: Documents the screen and responsiveness checks. Revision 5 records status and evidence;
-      the mapped coverage is unchanged.
-  - id: TST-0011
-    reviewed_revision: 5
-    review_note: Documents the placed capsule screen check and fault injections. Revision 5 records status
-      and evidence; the mapped coverage is unchanged.
-  - id: TST-0020
-    reviewed_revision: 4
-    review_note: Documents the injected update workload and frame gate.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0032
     reviewed_revision: 1
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
@@ -11105,94 +11060,101 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  - id: REQ-0028
-    reviewed_revision: 2
-    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  - id: ARC-0015
-    reviewed_revision: 6
-    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+  - id: IMP-0013
+    reviewed_revision: 5
+    review_note: Documents the screen and responsiveness checks. Revision 5 records status and evidence; the mapped coverage
+      is unchanged.
   - id: IMP-0014
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  - id: TST-0012
-    reviewed_revision: 5
-    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  - id: REQ-0033
-    reviewed_revision: 3
-    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
-      per part.
-  - id: IMP-0019
-    reviewed_revision: 5
-    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
-      per part.
-  - id: REQ-0029
-    reviewed_revision: 2
-    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
-  - id: TST-0013
+  - id: IMP-0016
     reviewed_revision: 5
+    review_note: Ticket 1877 documents the three CAS Settings fields and what saving and reset leave for later.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y save.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 1517 documents right-click menus - opening, keyboard, labels, the working Fold and Help actions and
+      the disabled store actions.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values per part.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: The screen check documents the fail-fast CAS workflow.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
     review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - the floating paragraph says how a floating capsule is moved and its position saved.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 documents read-only setting fields - parts, controls, provenance, refusals and contained binding
+      errors.
   - id: REQ-0032
     reviewed_revision: 2
     review_note: Documents the keyboard screen check.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values per part.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained failures.
+  - id: TST-0011
+    reviewed_revision: 5
+    review_note: Documents the placed capsule screen check and fault injections. Revision 5 records status and evidence; the
+      mapped coverage is unchanged.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
   - id: TST-0016
     reviewed_revision: 5
     review_note: Documents the keyboard reachability pass.
-  - id: REQ-0034
-    reviewed_revision: 2
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
-  - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
-  - id: IMP-0018
-    reviewed_revision: 5
-    review_note: Ticket 1517 documents right-click menus - opening, keyboard, labels, the working Fold
-      and Help actions and the disabled store actions.
-  - id: ARC-0013
+  - id: TST-0020
     reviewed_revision: 4
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked
-      stop.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked
-      stop.
-  - id: ARC-0014
-    reviewed_revision: 4
-    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked
-      stop.
-  - id: IMP-0010
-    reviewed_revision: 4
-    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked
-      stop.
-  - id: REQ-0031
-    reviewed_revision: 3
-    review_note: Ticket 1877 documents read-only setting fields - parts, controls, provenance, refusals
-      and contained binding errors.
-  - id: IMP-0016
-    reviewed_revision: 5
-    review_note: Ticket 1877 documents the three CAS Settings fields and what saving and reset leave for
-      later.
-  - id: REQ-0030
-    reviewed_revision: 3
-    review_note: Ticket 1901 - the floating paragraph says how a floating capsule is moved and its position
-      saved.
-  - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y
-      save.
-  reviewed_sha256: 04c47f359e13e29a35d1b8a5251f2823b5206c00fefe70ba7990cd88f311eac7
+    review_note: Documents the injected update workload and frame gate.
+  reviewed_sha256: 305b2441739e2d9f40d4f8c599dee52f20585e47ba190323253d9ba75d48d42f
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -14486,6 +14448,112 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1981 - browser check of the home fallback at 1440 and 375 px.
   reviewed_sha256: aee277b810d3d1cec5a6e8d1c2dd28430e9ba8aa44755a641fcd7a09f2fda321
+- path: app/reset-all-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2029 spec - at 1440 and 375 px, two settings of cas.navigation saved through their fields are cleared
+    by Reset all, reached by keyboard; both fields and the drawn bar return to their earlier values and a reload keeps
+    them. The fixture is built in the test, nothing emitted. Implement round 1 waits for the store's re-read after each save
+    before the next keyboard step, and for the bar's box after a resize; no assertion changed. Round 2 reads the width
+    from the same box it waited for.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 2029 - a setting field offers reset all.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2029 - personal values removed through one change set of reset entries.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 2029 - Reset all by keyboard, drawn bar and reload, at both widths.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 2029 - browser check of Reset all at 1440 and 375 px.
+  reviewed_sha256: a8ede49cecf0c0e8bf9e9e1d7ecdc28de76266e82e7336aff0729b08698b84ac
 - path: app/reorder-browser.test.mjs
   role: test
   mode: inline
@@ -23235,6 +23303,112 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - the registry's setting_field entry draws setting-field capsules.
   reviewed_sha256: 529774dcca2ac2813b7438cdcdf14a983b90d8e5d4f53760232e8ea123e2a2da
+- path: app/src/reset-all.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2029 spec - Reset all's count of the person's own values on the bound capsule, its enabled and disabled
+    states, the one change set of reset entries at each stored revision (never shared, another person's or another
+    capsule's values), every field of the capsule and a second window following, and a refusal or failure changing nothing.
+    Implement round 1 adds two cases - a save in flight counts, and a live update never moves focus from Reset all to Reset.
+    Round 2 asserts focus stays on the same Reset all after a confirmed live redraw, and lets go once moved on.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 2029 - reset all, with its count, its states and a refusal that changes nothing.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2029 - one change set of personal reset entries, each at its stored revision.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 2029 - Reset all beside Reset, and every field of the capsule following it.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 2029 - unit tests for the count, states, change-set shape, refusal and live follow.
+  reviewed_sha256: 50472f082b60432032122539c3bd6fc4af97edba19cae1970af1746c498e0bdd
 - path: app/src/reorder.test.tsx
   role: test
   mode: inline
@@ -23721,7 +23895,7 @@ files:
     Implement round 1, as the lead authorised - the status-line case checks only its save, and the opacity case
     checks the floating note in a window on Home. Round 2 adds draft-across-redraw and write-order regressions.
     Round 3 adds the focus regressions. A mouse press leaves the keyboard in the editor or Reset, and Tab from
-    the field reaches the editor.
+    the field reaches the editor. Ticket 2029's spec finds Reset by its exact name, as Reset all sits beside it.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23819,7 +23993,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers saves per control kind, reset, refusals and rollback, disabled states and live redraw.
-  reviewed_sha256: f3603e3f70c1d4915a005898254c15dfc4400a7854088b200dca36c220585494
+  reviewed_sha256: 9eb3e049fd00299c7983c0b9d7abf1411e2a62073d9a571eef4e8042004b08be
 - path: app/src/setting-field.test.tsx
   role: test
   mode: inline
@@ -23932,6 +24106,9 @@ files:
     before sending, rolls a refused write back on the field, and says from a text key why a field is read-only. Round 2 keeps typed drafts
     across live redraws and orders each field's message by its newest action. Round 3 makes an enabled editor
     and Reset focus stops of their own, so native mouse and keyboard editing keeps the keyboard.
+    Ticket 2029 adds Reset all beside Reset - it counts the person's own values on the bound capsule (saves in flight
+    too) and resets them all in one change set; it isn't the reset_link part, so a live update can't move focus to Reset.
+    Round 2 has the redrawn Reset all take the keyboard back after a live update when it had it.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24027,7 +24204,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: cd91e6a696a60999a7e6b15fa0bb20000aeae0df12b0a779ffff59adca974b98
+  reviewed_sha256: 50b625af59fc3408af2bd142b334b47e5f49bf1e6abb6b7078d2df4b86e4cbc0
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -24514,6 +24691,7 @@ files:
     AppImage, SettingValue and PersonState rows, preserving JSON and profile checks; merged with 1741, its loadStoredValues
     and loadWorldRevision (WorldRevision) decode positionally too. Ticket 1877 exports the setting-definition lookup for setting
     fields. Ticket 1972 adds resetSetting (one personal reset entry) and exports the value check setting fields refuse with.
+    Ticket 2029 makes resetSetting take a list, one personal reset entry per value, for Reset all.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -24645,7 +24823,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - the save beside saveState, through apply_change_set.
-  reviewed_sha256: 436b3d5bb3f01818d9cfb927ed2533f4780ea08eec3f8dd9cc307d086eab06bf
+  reviewed_sha256: 818488ec9f2508212ac8db5b29090b931fb57c622c62043915a0abd909bf437b
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -25449,7 +25627,8 @@ files:
   reason: Ticket 1972 browser acceptance at 1440 and 375 px - the built CAS saves the navigation thickness from
     its Settings field through the store client, a second window follows it live, it survives a reload, and Reset
     removes it with one exact reset entry. Round 3 edits with the mouse and keyboard, and checks a click and
-    Tab leave focus in the editor and that Reset keeps it.
+    Tab leave focus in the editor and that Reset keeps it. Ticket 2029's spec finds Reset by its exact name, as Reset
+    all sits beside it.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -25547,7 +25726,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers save, live second window, reload and reset in the built app.
-  reviewed_sha256: 57c91fe52ccf6e8efc3d0fbc8346e642edf549f26e028220ad2b4b66b3a2c877
+  reviewed_sha256: ec64136aba8250d2220d41e640f42645f468a645153fc6bc331f915a1c2dcfe3
 - path: app/setting-field-browser.test.mjs
   role: test
   mode: inline

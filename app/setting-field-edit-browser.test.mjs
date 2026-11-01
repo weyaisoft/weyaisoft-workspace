@@ -103,7 +103,7 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
     expect(await page.evaluate(() => document.activeElement?.getAttribute('type')), 'Tab reaches the editor').toBe('number')
     await page.keyboard.press('Tab')
     expect(await page.evaluate(() => document.activeElement?.className), 'Tab reaches Reset').toContain('reset-link')
-    const reset = field(page).getByRole('button', { name: /reset/i })
+    const reset = field(page).getByRole('button', { name: /^Reset$/ }) // exactly Reset: 2029 adds Reset all beside it
     expect(await reset.isEnabled()).toBe(true)
     await reset.click()
     await expect.poll(() => fake.changeSets().length).toBe(2)
