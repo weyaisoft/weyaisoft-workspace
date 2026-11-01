@@ -149,7 +149,13 @@ when it changes, a number or text when it's committed with Enter or by leaving i
 personal `set` entry through `saveSettings` (`src/store.ts`), naming the stored revision it replaces and the store's
 world revision. A number outside its bounds or text that doesn't fit its type is refused on the field before anything
 is sent. Reset is enabled while the value comes from the person's own layer; it sends one change set whose single
-`reset` entry names the capsule, setting, personal scope, person and stored revision (`resetSetting`). After an accepted
+`reset` entry names the capsule, setting, personal scope, person and stored revision (`resetSetting`). Beside it,
+Reset all (ticket 2029) counts the person's own values on the bound capsule in its name, "Reset all (3)" (the store's,
+and any being saved now), and is enabled with a store and at least one. It sends one change set with a `reset` entry
+per value, each at its stored revision, through the same `resetSetting`; shared, locale and override values and other
+people's are never included, and every field bound to that capsule then shows its next layer. It isn't the
+`reset_link` part, so a live update can't hand its keyboard focus to Reset; instead the redrawn button takes the
+keyboard back itself when it had it, so Enter still activates it. After an accepted
 write the store is read again, so the field shows what it keeps; a refused or failed write puts the value back and shows
 the store's reason in the field's `refusal`, unless a newer action on the field has come since. A number or text typed
 and not yet committed survives a live update that redraws the field, which keeps the keyboard. An enabled control and

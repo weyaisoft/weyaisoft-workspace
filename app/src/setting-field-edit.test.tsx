@@ -57,7 +57,8 @@ async function open(source: FakeStore = { image: imageFor(), values: [] }, offli
   await waitFor(() => expect(view.container.querySelector(`[data-capsule-id="${FIELD}"]`)).not.toBeNull())
   const field = () => view.container.querySelector<HTMLElement>(`[data-capsule-id="${FIELD}"]`)!
   const control = () => field().querySelector<HTMLInputElement | HTMLSelectElement>('input,select')!
-  const reset = () => within(field()).getByRole('button', { name: /reset/i })
+  // Exactly Reset: ticket 2029 adds a Reset all link beside it.
+  const reset = () => within(field()).getByRole('button', { name: /^Reset$/ })
   return { ...view, fake, source, field, control, reset }
 }
 function commit(control: HTMLElement, value: string, how: 'blur' | 'Enter') {
