@@ -325,7 +325,8 @@ A host spaces its children by its resolved `layout.child_gap` (default 16 px), a
 `layout.gap_before` and `layout.gap_after` replace that gap on the capsule's respective sides; when two
 facing sides are set, the larger request wins. A side moves the distance to its neighbour the way the host
 drew that neighbour: across a row (a toolbar, a top or bottom bar, an auto-fit grid's columns), down a column
-(a plain host, a left or right bar), or along an inline run's text. A row's first and last sides space it from
+(a plain host, a left or right bar), or within an inline run. Inline capsules share one host cell and wrap
+within it; their gaps follow those internal rows too. A row's first and last sides space it from
 the rows above and below. `src/App.tsx` reads the rows from the drawn layout, so a host that wraps to one child
 per row at a narrow width carries the sides down with it, and the spacing follows the host's width and its
 children as they change.

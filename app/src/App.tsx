@@ -9,7 +9,7 @@
 // trace: REQ-0031 IMP-0016
 // trace: TST-0014
 // trace: REQ-0032 IMP-0018
-import { cloneElement, Component, createContext, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
@@ -197,56 +197,101 @@ const MOVE_KEY = 'cas.app.move'
 // column, a wrapping toolbar or filters row, an inline run's text or the app frame's main area, and the same host can
 // change between them with the width. Every gap_before and gap_after override is worked out from these rows, so a side
 // always moves the distance to its neighbour in the direction that neighbour was drawn (ticket 2178, review round 2).
-interface HostRows { columns: number; row: ReadonlyMap<string, number> }
+interface HostRows { columns: number; row: ReadonlyMap<string, number>; breaks: ReadonlyMap<string, number> }
 // Before the first measurement the host is read as a column of one cell per child, the grid it drew with until now.
-const columnRows: HostRows = { columns: 1, row: new Map() }
+const columnRows: HostRows = { columns: 1, row: new Map(), breaks: new Map() }
 
-function SpacingHost({ host, gap, structure, children }: { host: string; gap: number; structure: string;
-  children: (rows: HostRows) => ReactNode }) {
+function SpacingHost({ owner, host, gap, structure, framed = false, children }: { owner: string; host: string; gap: number; structure: string; framed?: boolean;
+  children: (rows: HostRows, flows: Map<string, CSSProperties>) => ReactNode }) {
   const element = useRef<HTMLDivElement>(null), [layout, setLayout] = useState(columnRows)
-  const seen = useRef(new Set<string>()), drawn = useRef(''), drawnWidth = useRef(-1)
+  const measured = useRef(''), filled = useRef(new Map<HTMLElement, string>())
+  const flows = new Map<string, CSSProperties>()
   useLayoutEffect(() => {
+    // FrameHost must remain directly inside the app capsule. Locate its main area without adding a wrapper or
+    // changing its edge slots; it uses the same measurement and spacing calculation as every other host.
+    const outer = element.current ?? [...document.querySelectorAll<HTMLElement>('.capsule-host')].find(e =>
+      e.dataset.host === host && e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id') === owner)
+    const container = framed ? outer?.querySelector<HTMLElement>(':scope > .frame-main') : outer
+    if (!outer || !container) return
+    // flowed() also runs inside FrameHost. Apply the run's margins here so both drawing paths use this calculation.
+    for (const run of container.querySelectorAll<HTMLElement>('.capsule-flow')) {
+      if (run.closest('.capsule-host') !== outer) continue
+      const first = [...run.querySelectorAll<HTMLElement>('[data-capsule-id]')].find(e => e.dataset.floating !== 'true')
+      const style = flows.get(first?.dataset.capsuleId ?? '')
+      for (const key of ['marginInlineStart', 'marginInlineEnd', 'marginBlockStart', 'marginBlockEnd'] as const)
+        run.style[key] = style?.[key] === undefined ? '' : `${style[key]}px`
+    }
     const measure = () => {
-      const style = getComputedStyle(element.current!)
+      const style = getComputedStyle(container)
       const tracks = style.display === 'grid' ? style.gridTemplateColumns.split(/\s+/).filter(track => Number.parseFloat(track) > 0) : []
-      const row = new Map<string, number>()
-      let index = -1, left: number | undefined
-      for (const cell of [...element.current!.children]) {
-        const capsule = (cell.matches('[data-capsule-id]') ? cell : cell.querySelector('[data-capsule-id]')) as HTMLElement | null
-        // A floating child holds no place in its host, and a hidden one has no box.
-        if (!capsule || capsule.dataset.floating === 'true') continue
-        const at = cell.classList.contains('capsule-flow') ? cell : capsule, box = at.getBoundingClientRect()
-        if (!box.width && !box.height) continue
-        // A cell that doesn't start further right than the one before it begins the next row: a wrap returns to the
-        // row's left edge, and a column of cells all share a left. The margin already applied is taken off, so rows read
-        // as the host lays them out without the overrides (a side moves its cell, never the reading direction).
-        const start = box.left - (Number.parseFloat(getComputedStyle(at).marginInlineStart) || 0)
-        if (left === undefined || !(start > left + 0.5)) index++
-        left = start
-        row.set(capsule.dataset.capsuleId!, index)
+      const hostBox = (style.display === 'contents' ? outer : container).getBoundingClientRect()
+      const groups = [container, ...container.querySelectorAll<HTMLElement>('.capsule-flow')].filter(e =>
+        e === container || e.closest('.capsule-host') === outer)
+      const sizes = groups.some(e => getComputedStyle(e).display === 'flex') ? [...container.querySelectorAll<HTMLElement>('[data-capsule-id]')]
+        .filter(e => e.parentElement?.closest('[data-capsule-id]')?.getAttribute('data-capsule-id') === owner && e.dataset.floating !== 'true')
+        .map(e => `${e.dataset.capsuleId}:${e.offsetWidth}:${e.offsetHeight}`).join() : ''
+      const reset = `${hostBox.width}|${style.paddingInlineStart}|${style.paddingInlineEnd}|${sizes}|${structure}`
+      if (measured.current !== reset) {
+        // A new host width or new settings/content permits a fresh wrap. Release only the empty trailing space
+        // reserved below; never change a child's requested gap or its size to get a preferred row count.
+        for (const [cell, margin] of filled.current) cell.style.marginInlineEnd = margin
+        filled.current.clear()
+        measured.current = reset
+      }
+      const row = new Map<string, number>(), breaks = new Map<string, number>()
+      for (const group of groups) {
+        const groupStyle = getComputedStyle(group)
+        const groupBox = group === container ? hostBox : group.getBoundingClientRect()
+        const cells: { id: string; at: HTMLElement; box: DOMRect; start: number; top: number; bottom: number }[] = []
+        for (const cell of [...group.children]) {
+          if (cell.classList.contains('frame-float')) continue
+          const capsules = cell.matches('[data-capsule-id]') ? [cell as HTMLElement] : [...cell.querySelectorAll<HTMLElement>('[data-capsule-id]')]
+          const capsule = capsules.find(e => e.dataset.floating !== 'true' && e.getClientRects().length > 0)
+          // A floating child holds no place in its host, and a hidden one has no box.
+          if (!capsule) continue
+          const at = (cell.classList.contains('capsule-flow') ? cell : capsule) as HTMLElement, box = at.getBoundingClientRect()
+          if (!box.width && !box.height) continue
+          // Remove the offsets we already applied on either axis. Even a 200 px side cannot disguise the grid row.
+          const css = getComputedStyle(at), block = Number.parseFloat(css.marginBlockStart) || 0
+          const start = box.left - (Number.parseFloat(css.marginInlineStart) || 0)
+          cells.push({ id: `${cell.classList.contains('capsule-flow') ? 'flow:' : ''}${capsule.dataset.capsuleId!}`,
+            at, box, start, top: box.top - block, bottom: box.bottom - block })
+        }
+        let index = -1
+        cells.forEach((cell, i) => {
+          const previous = cells[i - 1]
+          const same = previous && cell.start > previous.start + 0.5 &&
+            cell.top < previous.bottom - 0.5 && previous.top < cell.bottom - 0.5
+          if (!same) {
+            index++
+            if (previous && groupStyle.display === 'flex' && groupStyle.flexWrap === 'wrap') {
+              // If an explicit gap caused the wrap, that gap now runs vertically. Reserve the preceding row's
+              // unused tail so removing the horizontal margin cannot unwrap the cell and flip the axis forever.
+              // This changes no box or inter-capsule distance and is released when the host or its inputs change.
+              const tail = Math.max(0, groupBox.right - (Number.parseFloat(groupStyle.paddingInlineEnd) || 0) - previous.box.right)
+              breaks.set(previous.id, tail)
+              if (!filled.current.has(previous.at)) filled.current.set(previous.at, previous.at.style.marginInlineEnd)
+            }
+          }
+          row.set(cell.id, index)
+        })
       }
       const columns = Math.max(1, tracks.length)
-      // A side's own space can carry its cell onto the next row, which moves that side back across; never go back to rows
-      // this host has already drawn at its current width, so a cell at a wrap boundary settles instead of flipping
-      // between two. A new width is a new layout and reads afresh.
-      const width = Math.round(element.current!.getBoundingClientRect().width)
-      if (drawnWidth.current !== width) { drawnWidth.current = width; seen.current = new Set() }
-      const key = `${width}|${[...row].map(([id, at]) => `${id}:${at}`).join()}`
-      if (seen.current.has(key)) return
-      seen.current.add(key)
       setLayout(old => old.columns === columns && old.row.size === row.size &&
-        [...row].every(([id, at]) => old.row.get(id) === at) ? old : { columns, row })
+        [...row].every(([id, at]) => old.row.get(id) === at) && old.breaks.size === breaks.size &&
+        [...breaks].every(([id, tail]) => Math.abs((old.breaks.get(id) ?? -1) - tail) < 0.5) ? old : { columns, row, breaks })
     }
-    // A different set of children or gap is a new layout; the same ones keep what has already been read at this width.
-    if (drawn.current !== `${gap}|${structure}`) { drawn.current = `${gap}|${structure}`; seen.current = new Set() }
     measure()
     const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure)
-    observer?.observe(element.current!)
+    observer?.observe(outer)
+    observer?.observe(container)
+    for (const cell of container.children) observer?.observe(cell)
+    for (const cell of container.querySelectorAll('[data-capsule-id]')) observer?.observe(cell)
     window.addEventListener('resize', measure)
     return () => { observer?.disconnect(); window.removeEventListener('resize', measure) }
-  }, [gap, structure, children])
-  return <div ref={element} className={`capsule-host host-${host}`} data-host={host}
-    data-spacing-columns={layout.columns > 1 ? layout.columns : undefined} style={{ gap }}>{children(layout)}</div>
+  }, [owner, host, gap, structure, framed, children])
+  return framed ? children(layout, flows) : <div ref={element} className={`capsule-host host-${host}`} data-host={host}
+    data-spacing-columns={layout.columns > 1 ? layout.columns : undefined} style={{ gap }}>{children(layout, flows)}</div>
 }
 
 function drawing(image: AppImage, layout: Scene, locale: string, registry: Record<string, Renderer>,
@@ -283,62 +328,57 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       const inline = (child: typeof entries[number] | undefined) => {
         try { return child !== undefined && drawnForm(image.capsules[child.id], child.form) === 'inline' } catch { return false }
       }
-      const drawHost = (rows: HostRows, framed = false) => {
+      const drawHost = (rows: HostRows, flowSpaces: Map<string, CSSProperties>, framed = false) => {
         const spaces = new Map<string, CSSProperties>()
         const margins = (before: number, after: number, previousAfter: number, nextBefore: number, hasPrevious: boolean, hasNext: boolean) => ({
           start: before < 0 ? undefined : hasPrevious && previousAfter >= 0 ? 0 : before - (hasPrevious ? gap : 0),
           end: after < 0 ? undefined : Math.max(after, nextBefore) - (hasNext ? gap : 0),
         })
-        // An inline run occupies one cell, just as flowed groups it below. Its internal gaps stay in text flow.
+        // An inline run occupies one host cell. Its children use the same calculation inside that run.
         const cells: typeof placed[] = []
         for (const child of placed) {
           const previous = cells.at(-1)
           if (inline(child) && previous && inline(previous[0])) previous.push(child)
           else cells.push([child])
         }
-        const cellSide = (index: number, key: string) => inline(cells[index]?.[0]) ? -1 : side(cells[index]?.[0].id, key)
         // The rows the host drew, as runs of neighbouring cells. A cell measured in a row of its own takes the space
         // above it; a cell beside others takes the space across its row, and the row's outer sides space whole rows.
-        const cellSpaces = new Map<string, CSSProperties>(), flowSpaces = new Map<string, CSSProperties>()
-        // A cell the measurement never saw (it had no box yet) keeps a row of its own.
-        const rowOf = (index: number) => rows.row.get(cells[index][0].id) ?? 1e6 + index
-        const runs: { start: number; end: number }[] = []
-        for (let index = 0; index < cells.length; index++) {
-          const run = runs.at(-1)
-          if (run && rowOf(run.start) === rowOf(index)) run.end = index
-          else runs.push({ start: index, end: index })
-        }
-        for (const { start, end } of runs) {
-          // Facing explicit sides share the larger request, rather than adding gaps.
-          const between = margins(cellSide(start, 'layout.gap_before'), cellSide(end, 'layout.gap_after'),
-            cellSide(start - 1, 'layout.gap_after'), cellSide(end + 1, 'layout.gap_before'),
-            start > 0, end < cells.length - 1)
-          // A row with other cells in it puts its outer sides inside the host along the row, where its neighbours on
-          // that side are; a row of one cell puts them above and below, as a column does.
-          const blockStart = start === 0 && end > start ? undefined : between.start
-          const blockEnd = end === cells.length - 1 && end > start ? undefined : between.end
-          for (let index = start; index <= end; index++) {
-            const lead = index > start || (start === 0 && end > start) ? cellSide(index, 'layout.gap_before') : -1
-            const trail = index < end || (end === cells.length - 1 && end > start) ? cellSide(index, 'layout.gap_after') : -1
-            const across = margins(lead, trail, index > start ? cellSide(index - 1, 'layout.gap_after') : -1,
-              index < end ? cellSide(index + 1, 'layout.gap_before') : -1, index > start, index < end)
-            const style = { marginInlineStart: across.start, marginInlineEnd: across.end,
-              marginBlockStart: blockStart, marginBlockEnd: blockEnd }
-            if (inline(cells[index][0])) flowSpaces.set(cells[index][0].id, style)
-            else cellSpaces.set(cells[index][0].id, style)
+        const cellSpaces = new Map<string, CSSProperties>()
+        const spaceCells = (items: { id: string; child?: string }[], destination: Map<string, CSSProperties>) => {
+          const cellSide = (index: number, key: string) => side(items[index]?.child, key)
+          // A cell the measurement never saw (it had no box yet) keeps a row of its own.
+          const rowOf = (index: number) => rows.row.get(items[index].id) ?? 1e6 + index
+          const runs: { start: number; end: number }[] = []
+          for (let index = 0; index < items.length; index++) {
+            const run = runs.at(-1)
+            if (run && rowOf(run.start) === rowOf(index)) run.end = index
+            else runs.push({ start: index, end: index })
+          }
+          for (const { start, end } of runs) {
+            // Facing explicit sides share the larger request, rather than adding gaps.
+            const between = margins(cellSide(start, 'layout.gap_before'), cellSide(end, 'layout.gap_after'),
+              cellSide(start - 1, 'layout.gap_after'), cellSide(end + 1, 'layout.gap_before'),
+              start > 0, end < items.length - 1)
+            // A row with other cells puts its outer sides along the row. A row of one spaces the column.
+            const blockStart = start === 0 && end > start ? undefined : between.start
+            const blockEnd = end === items.length - 1 && end > start ? undefined : between.end
+            for (let index = start; index <= end; index++) {
+              const lead = index > start || (start === 0 && end > start) ? cellSide(index, 'layout.gap_before') : -1
+              const trail = index < end || (end === items.length - 1 && end > start) ? cellSide(index, 'layout.gap_after') : -1
+              const across = margins(lead, trail, index > start ? cellSide(index - 1, 'layout.gap_after') : -1,
+                index < end ? cellSide(index + 1, 'layout.gap_before') : -1, index > start, index < end)
+              destination.set(items[index].id, { marginInlineStart: across.start,
+                marginInlineEnd: rows.breaks.get(items[index].id) ?? across.end, marginBlockStart: blockStart, marginBlockEnd: blockEnd })
+            }
           }
         }
-        placed.forEach((child, index) => {
-          const flow = inline(child), previous = placed[index - 1], next = placed[index + 1]
-          if (!flow) { const style = cellSpaces.get(child.id); if (style) spaces.set(child.id, style); return }
-          // Inline children flow in their run's text, where the host's gap doesn't reach, so the run draws it itself.
-          const hasPrevious = inline(previous), hasNext = inline(next)
-          const before = side(child.id, 'layout.gap_before'), after = side(child.id, 'layout.gap_after')
-          const previousAfter = hasPrevious ? side(previous.id, 'layout.gap_after') : -1
-          const nextBefore = hasNext ? side(next.id, 'layout.gap_before') : -1
-          const { start, end } = margins(before, after, previousAfter, nextBefore, hasPrevious, hasNext)
-          spaces.set(child.id, { marginInlineStart: hasPrevious ? gap + (start ?? 0) : start, marginInlineEnd: end })
-        })
+        spaceCells(cells.map(cell => inline(cell[0]) ? { id: `flow:${cell[0].id}` } : { id: cell[0].id, child: cell[0].id }), cellSpaces)
+        for (const cell of cells) {
+          if (inline(cell[0])) {
+            flowSpaces.set(cell[0].id, cellSpaces.get(`flow:${cell[0].id}`)!)
+            spaceCells(cell.map(child => ({ id: child.id, child: child.id })), spaces)
+          } else spaces.set(cell[0].id, cellSpaces.get(cell[0].id)!)
+        }
         const draw = (child: string, childForm: Form) => image.capsules[child].renderer === 'bar'
           ? <BarSlot key={child} image={image} id={child} form={childForm}
             showError={!!frame.machines?.errorFor(child) || stored.errors.some(error => error.capsule === child)}
@@ -349,16 +389,16 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         // area), so floating or docking the last bar doesn't remount the page and lose its state and focus.
         return framed
           ? <FrameHost image={image} host={host} ids={ids} entries={entries} draw={draw} />
-          : flowed(image.capsules, entries, child => draw(child.id, child.form), floats).map(node => {
-            if (!isValidElement<{ className?: string; children?: ReactNode[]; style?: CSSProperties }>(node) || node.props.className !== 'capsule-flow') return node
-            const first = node.props.children?.find(child => isValidElement<{ id: string }>(child) && !floats(child.props.id))
-            const style = isValidElement<{ id: string }>(first) ? flowSpaces.get(first.props.id) : undefined
-            return style ? cloneElement(node, { style }) : node
-          })
+          : flowed(image.capsules, entries, child => draw(child.id, child.form), floats)
       }
-      hosts[host] = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')
-        ? drawHost(columnRows, true) : <SpacingHost host={host} gap={gap} structure={entries.map(child => child.id).join()}>
-          {rows => drawHost(rows)}</SpacingHost>
+      const framed = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')
+      const structure = JSON.stringify([gap, setting(capsule, 'layout.padding'), entries.map(child => [child.id, child.form,
+        floats(child.id), side(child.id, 'layout.gap_before'), side(child.id, 'layout.gap_after'),
+        setting(image.capsules[child.id], 'layout.padding'), setting(image.capsules[child.id], 'placement.display'),
+        image.capsules[child.id].declaration.content, setting(image.capsules[child.id], 'text.name'),
+        image.text[locale]?.[image.capsules[child.id].text?.title_key ?? '']?.text])])
+      hosts[host] = <SpacingHost owner={id} host={host} gap={gap} structure={structure} framed={framed}>
+        {(rows, flows) => drawHost(rows, flows, framed)}</SpacingHost>
     }
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme,
       { part: outerPart(capsule.renderer, form), opacity: capsuleOpacity(capsule) })

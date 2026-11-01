@@ -120,6 +120,46 @@ for (const width of [1440, 375]) test(`Done 1, 2 and 4 at ${width}px: child_gap,
   } finally { await page.close() }
 }, 250000)
 
+// A side can itself cause a flex wrap. Removing its horizontal margin must not unwrap the child again and leave a
+// stale vertical axis. Recheck the final boxes after layout has settled, then widen and narrow the same host.
+test('Kind filters: a gap-induced wrap settles and follows host resizing', async () => {
+  current = await fixture(capsules => {
+    capsules.dest.renderer = 'table'; capsules.dest.declaration.type.id = 'table'
+    for (const id of ['one', 'two']) { capsules[id].home.host = 'filters'; setFixed(capsules[id], PADDING, 40) }
+    setFixed(capsules.three, 'placement.shown', false)
+    setFixed(capsules.dest, CHILD_GAP, 24); setFixed(capsules.two, GAP_BEFORE, 40)
+  })
+  const { page, errors } = await open(375)
+  try {
+    const narrow = await page.evaluate(() => {
+      const host = document.querySelector('.host-filters')
+      const a = document.querySelector('[data-capsule-id="one"]').getBoundingClientRect()
+      const b = document.querySelector('[data-capsule-id="two"]').getBoundingClientRect()
+      const width = a.width + b.width + 32
+      host.style.width = `${width}px`
+      return width
+    })
+    const distance = () => page.evaluate(() => {
+      const a = document.querySelector('[data-capsule-id="one"]').getBoundingClientRect()
+      const b = document.querySelector('[data-capsule-id="two"]').getBoundingClientRect()
+      return [Math.round(b.top - a.bottom), Math.round(b.left - a.left)]
+    })
+    await expect.poll(distance).toEqual([40, 0])
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    expect(await distance()).toEqual([40, 0])
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.locator('.host-filters').evaluate(e => { e.style.width = '100%' })
+    await expect.poll(() => page.evaluate(() => {
+      const a = document.querySelector('[data-capsule-id="one"]').getBoundingClientRect()
+      const b = document.querySelector('[data-capsule-id="two"]').getBoundingClientRect()
+      return [Math.round(b.left - a.right), Math.round(b.top - a.top)]
+    })).toEqual([40, 0])
+    await page.locator('.host-filters').evaluate((e, width) => { e.style.width = `${width}px` }, narrow)
+    await expect.poll(distance).toEqual([40, 0])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 250000)
+
 // task-2169-finding-1: auto-fit grids keep their columns and choose the spacing axis from the rendered row.
 for (const [renderer, host] of [['logic_graph', 'nodes'], ['logic_graph', 'steps'], ['dock', 'tabs']]) {
   test(`Responsive ${host}: gap overrides follow grid rows at 1440 and 375px`, async () => {
@@ -160,6 +200,25 @@ for (const [renderer, host] of [['logic_graph', 'nodes'], ['logic_graph', 'steps
 }
 
 // Implement edges: measure the other flow axis and the frame host's main area, rather than only the plain grid.
+for (const width of [1440, 375]) test(`Responsive nodes at ${width}px: a maximum side cannot disguise the grid row`, async () => {
+  current = await fixture(capsules => {
+    capsules.dest.renderer = 'logic_graph'; capsules.dest.declaration.type.id = 'logic_graph'
+    for (const id of ['one', 'two', 'three']) capsules[id].home.host = 'nodes'
+    setFixed(capsules.dest, CHILD_GAP, 24)
+    setFixed(capsules.two, GAP_BEFORE, 200); setFixed(capsules.two, GAP_AFTER, 0)
+  })
+  const { page, errors } = await open(width)
+  try {
+    await expect.poll(() => page.evaluate(width => {
+      const box = id => document.querySelector(`[data-capsule-id="${id}"]`).getBoundingClientRect()
+      return width === 1440
+        ? [Math.round(box('two').left - box('one').right), Math.round(box('three').left - box('two').right), Math.round(box('two').top - box('one').top)]
+        : [Math.round(box('two').top - box('one').bottom), Math.round(box('three').top - box('two').bottom), Math.round(box('two').left - box('one').left)]
+    }, width)).toEqual([200, 0, 0])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 250000)
+
 test('Responsive nodes: an inline run occupies one grid cell', async () => {
   current = await fixture(capsules => {
     capsules.dest.renderer = 'logic_graph'; capsules.dest.declaration.type.id = 'logic_graph'
@@ -204,11 +263,13 @@ for (const width of [1440, 375]) test(`Edge at ${width}px: horizontal hosts and 
   } finally { await page.close() }
 }, 250000)
 
-for (const width of [1440, 375]) test(`Edge at ${width}px: the app frame main is a column of the app's children`, async () => {
+for (const width of [1440, 375]) for (const undocked of [false, true]) test(
+  `${undocked ? 'Kind undocked frame' : 'Edge'} at ${width}px: the app frame main is a column of the app's children`, async () => {
   current = await fixture(capsules => {
     const bar = capsule('edge', 'bar'); capsules.edge = bar
     for (const [key, value] of Object.entries({ 'layout.edge': 'top', 'layout.thickness': 80,
       'behaviour.show': 'always', 'placement.phone': 'keep' })) setFixed(bar, key, value)
+    if (undocked) setFixed(bar, 'placement.target', 'float')
     for (const [order, id] of ['one', 'two', 'three'].entries()) {
       capsules[id].home = { capsule: 'app', host: 'contents', revision: 1 }; setFixed(capsules[id], 'placement.order', order)
     }
@@ -219,6 +280,7 @@ for (const width of [1440, 375]) test(`Edge at ${width}px: the app frame main is
   })
   // The extra bar's title belongs to this in-memory fixture too.
   current.text['en-GB']['edge.title'] = { text: 'Edge' }
+  current.text['en-GB']['cas.app.move'] = { text: 'Move' }
   const { page, errors } = await open(width)
   try {
     const distances = await page.evaluate(() => {
@@ -271,6 +333,23 @@ for (const width of [1440, 375]) test(`Kind filters at ${width}px: a wrapping fi
   })
   await expectSpacing(width, width === 375 ? 'down' : 'across')
 }, 250000)
+// Child size changes can wrap or unwrap the same host without a viewport resize.
+test('Kind filters: child size changes reflow at the same host width', async () => {
+  current = await fixture(capsules => {
+    capsules.dest.renderer = 'table'; capsules.dest.declaration.type.id = 'table'
+    spaced(capsules, 'filters')
+  })
+  const { page, errors } = await open(375)
+  try {
+    await expect.poll(async () => { const at = await spacing(page); return [...at.down, at.column] }).toEqual([40, 8, 0])
+    await page.locator('.host-filters [data-capsule-id]').evaluateAll(elements => elements.forEach(e => { e.style.padding = '0px' }))
+    await expect.poll(async () => { const at = await spacing(page); return [...at.across, at.line] }).toEqual([40, 8, 0])
+    await page.locator('.host-filters [data-capsule-id]').evaluateAll(elements => elements.forEach(e => { e.style.padding = '80px' }))
+    await expect.poll(async () => { const at = await spacing(page); return [...at.down, at.column] }).toEqual([40, 8, 0])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 250000)
+
 // .host-toolbar: the same flex row for a table's toolbar.
 for (const width of [1440, 375]) test(`Kind toolbar host at ${width}px: a wrapping toolbar host spaces its lines`, async () => {
   current = await fixture(capsules => {
@@ -308,7 +387,19 @@ for (const width of [1440, 375]) test(`Kind bar column at ${width}px: a left bar
   })
   await expectSpacing(width, 'down')
 }, 250000)
-// An inline run's capsules draw their gaps in the run's text; the run is one cell of its host at both widths. At
+// Inline capsules wrap within one host cell. Their own overrides follow those internal rows too.
+for (const width of [1440, 375]) test(`Kind wrapping inline run at ${width}px: sides follow the run's rendered lines`, async () => {
+  current = await fixture(capsules => {
+    for (const id of ['one', 'two', 'three']) {
+      capsules[id].renderer = 'frame'; capsules[id].declaration.type.id = 'spacing.panel'
+      setFixed(capsules[id], 'placement.display', 'inline')
+    }
+    spaced(capsules, 'children')
+  })
+  await expectSpacing(width, width === 375 ? 'down' : 'across')
+}, 250000)
+
+// An inline run is one cell of its host at both widths. At
 // 1440 px the three cells share one grid row, so the middle cell's sides run across it; at 375 px each cell takes a
 // row of its own, so they run down the column.
 for (const width of [1440, 375]) test(`Kind inline run at ${width}px: an inline run spaces its capsules and its neighbour`, async () => {
@@ -341,5 +432,30 @@ for (const width of [1440, 375]) test(`Kind inline run at ${width}px: an inline 
           Math.round(Math.abs(three.left - run.left)), Math.round(Math.abs(four.left - run.left))]
     }, width), { timeout: 10000 }).toEqual(width === 1440 ? [40, 40, 8, 0] : [40, 40, 8, 0, 0])
     expect(await page.locator('[role="alert"]').allTextContents()).toEqual([]); expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 250000)
+
+for (const width of [1440, 375]) test(`Kind framed inline run at ${width}px: the frame main spaces the run and its neighbour`, async () => {
+  current = await fixture(capsules => {
+    capsules.dest.renderer = 'bar'; capsules.dest.declaration.type.id = 'bar'
+    for (const [key, value] of Object.entries({ 'layout.edge': 'top', 'layout.thickness': 80,
+      'behaviour.show': 'always', 'placement.phone': 'keep' })) setFixed(capsules.dest, key, value)
+    for (const id of ['one', 'two', 'three']) capsules[id].home = { capsule: 'app', revision: 1, host: 'contents' }
+    for (const id of ['one', 'two']) {
+      capsules[id].renderer = 'frame'; capsules[id].declaration.type.id = 'spacing.panel'
+      setFixed(capsules[id], 'placement.display', 'inline')
+    }
+    setFixed(capsules.app, CHILD_GAP, 24)
+    setFixed(capsules.two, GAP_BEFORE, 40)
+    setFixed(capsules.three, GAP_BEFORE, 40)
+  })
+  const { page, errors } = await open(width)
+  try {
+    await expect.poll(() => page.evaluate(() => {
+      const box = id => document.querySelector(`[data-capsule-id="${id}"]`).getBoundingClientRect()
+      const run = document.querySelector('.frame-main > .capsule-flow').getBoundingClientRect()
+      return [Math.round(box('two').left - box('one').right), Math.round(box('three').top - run.bottom)]
+    })).toEqual([40, 40])
+    expect(errors).toEqual([])
   } finally { await page.close() }
 }, 250000)

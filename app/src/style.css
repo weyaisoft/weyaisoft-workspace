@@ -147,8 +147,11 @@ body { margin: 0; }
 .capsule-icon { display: grid; }
 .capsule-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 [data-form="plain"], [data-form="inline"] { padding: 0; border: 0; border-radius: 0; background: none; }
-/* A run of inline children is one block of text in its host (flowed in src/forms.tsx); each capsule is a span of it. */
-.capsule-flow { min-width: 0; line-height: 1.5; }
+/* An inline run occupies one host cell; its capsules wrap within it and share the host's gap. */
+.capsule-flow { min-width: 0; line-height: 1.5; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--child-gap, 16px); }
+/* The stacking anchor is the flex item, keeping the capsule itself inline and as wide as its words. */
+.capsule-flow > [data-stack-anchor]:has(> [data-stack-surface] > [data-form="inline"]:not([data-floating])) { display: block; line-height: 0; }
+.capsule-flow [data-form="inline"] { display: inline-block; vertical-align: top; line-height: 1.5; }
 [data-form="inline"] { display: inline; }
 [data-form="inline"] > .capsule-heading { display: inline; font-weight: inherit; font-size: inherit; }
 [data-form="control"] { display: inline-flex; align-items: center; justify-self: start; padding: 4px var(--theme-pad); cursor: pointer; }

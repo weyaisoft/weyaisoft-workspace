@@ -11163,7 +11163,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 404009fab069b7189bfa498e66208d0b58f59da93895ea79858dea808866a4e4
+  reviewed_sha256: d394c25aeb8725f67c2e0463da34f8ae390333bcdad05d49866818c70e1e2aed
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -16865,7 +16865,9 @@ files:
     preserving column definitions and grouped inline cells (task-2169-finding-1). Round 3 reads the row each
     cell was actually drawn in, for every host shape - columns, auto-fit grids, bar rows and columns, wrapping
     toolbar and filters hosts, and inline runs - so a side always moves the distance to its neighbour in the
-    direction that neighbour was drawn, at any width (task-2178-finding-1).'
+    direction that neighbour was drawn, at any width (task-2178-finding-1). Frame main and the internal rows of
+    inline runs use the same measurement and margin calculation. Gap-induced flex wraps settle and are measured
+    afresh when host width, settings, content or child dimensions change.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17071,7 +17073,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 55251c3b56bfd5201319e9fda8839992f2bd8634855e51ddc61f02d0ecc46301
+  reviewed_sha256: 0baf4a5e11bb027c26728c384deee18413bb5532229f9bcb797d9ade506f4a88
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -26570,7 +26572,8 @@ files:
     ring. Ticket 2159 uses resolved child gaps in plain and frame hosts at every width, keeps automatic padding
     and its narrow rule, and lets intrinsic horizontal columns draw reduced gaps without shrinking their capsules.
     Round 2 also removes the percentage cap for children of multi-column grids so negative gap margins can fill
-    their existing grid area without changing the columns.'
+    their existing grid area without changing the columns. Round 3 wraps inline runs in a flex host while the
+    stacking anchors keep each capsule inline and as wide as its words; internal rows share the host gap.'
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -26724,7 +26727,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: aee2d319ea9ce66659017971faae61ab0b44f8d8c86617e8a9236fd5590fb7ae
+  reviewed_sha256: 41f25940e7509c6879d08c8ce8a0f27aebd12c70a9f7131d4138d648f8545fc6
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -114309,7 +114312,10 @@ files:
     tabs regressions at 1440, 600 and 375 px, resize-back checks, and an inline run occupying one grid cell.
     Round 3 adds every host kind at 1440 and 375 px - the app frame main with a gap_before, filters, a toolbar
     host, a capsule drawn in the toolbar form, a top bar row, a left bar column, and an inline run - so a side
-    follows the rendered rows of every host shape at either width (task-2178-finding-1).
+    follows the rendered rows of every host shape at either width (task-2178-finding-1). Further regressions cover
+    a gap-induced wrap, host-only resizing, child size changes without a viewport resize, internal inline wrapping,
+    framed inline runs, the undocked frame main (display contents), and maximum side overrides that must not
+    disguise a grid row. Original spec assertions remain unchanged.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -114407,7 +114413,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
-  reviewed_sha256: 483054f50f6c04fe2eb442148dd48bf841d84d8075fc2a4b930f191f38abfaaf
+  reviewed_sha256: e13c9832665b2e3a91a36362283faaf719274d6eb2aec484c646301342711080
 
 - path: app/src/layout-spacing.test.tsx
   role: test
