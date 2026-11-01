@@ -23890,6 +23890,8 @@ files:
   mode: inline
   reason: Ticket 1877 acceptance tests for read-only controls, six layers, bad bindings and store refresh.
     Ticket 1972 expects the store refresh test's control enabled, since a personal setting is editable with a store.
+    Ticket 2064 expects the layers' new words in the tag and its description (Default, Set by this capsule, Yours and
+    Set for everyone); only those words changed.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23987,7 +23989,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers layer winners, refusal fallback and live replacement of resolved values.
-  reviewed_sha256: fb08f1e31b5dc381c84c389349c0bb86c00eb9c10a9fbc1ba2e07e01b7df1c7d
+  reviewed_sha256: cbd9d4a398cfbbcba26972737244d3e2ecde0f82a62d2d138f7b64680257637f
 - path: app/src/setting-field.tsx
   role: implementation
   mode: inline
