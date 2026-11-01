@@ -10976,7 +10976,8 @@ files:
     patience and shared Playwright defaults, preserving discovery, isolation and product deadlines. Round 7 documents
     separate foreground window startup and bounded startup evidence collection for the setting-field edit check.
     Ticket 2159 documents host child gaps, facing side overrides, explicit padding and live spacing values.
-    Round 2 clarifies spacing within and between responsive grid rows.'
+    Round 2 clarifies spacing within and between responsive grid rows. Round 4 documents that an inline run''s
+    first and last capsule''s outer sides space the run from its host neighbours rather than its inside.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11168,7 +11169,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 311cfcd85ff748d7a728c7460cb64a4bb1b99b6fa9f47015d1e5c3322d093374
+  reviewed_sha256: 8f13e3925c1ac2c341ed2b56b2a34e6d88c00246d25830021676e04c4296a3f6
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -16997,7 +16998,10 @@ files:
     toolbar and filters hosts, and inline runs - so a side always moves the distance to its neighbour in the
     direction that neighbour was drawn, at any width (task-2178-finding-1). Frame main and the internal rows of
     inline runs use the same measurement and margin calculation. Gap-induced flex wraps settle and are measured
-    afresh when host width, settings, content or child dimensions change.'
+    afresh when host width, settings, content or child dimensions change. Round 4 gives an inline run''s outer
+    sides to its first and last capsule, so their gap_before and gap_after space the run from the host''s
+    neighbours in the neighbour''s direction instead of indenting or padding the run, and releasing a wrap
+    reservation leaves a newer margin standing (task-2202-finding-1).'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17203,7 +17207,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 01b9bda143ea1a58ba9e9571e8925e62a80f4bd93f5a0464b54c10a65c0e2dde
+  reviewed_sha256: 7c52f75a37daef8a2ffeeaa87b9a259d265c9abb0a8448167f884d9fcf965280
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -115355,6 +115359,9 @@ files:
     framed inline runs, the undocked frame main (display contents), and maximum side overrides that must not
     disguise a grid row. Original spec assertions remain unchanged. Round 4 removes two polling overrides
     so the merged browser suite inherits main's shared patience; all spacing assertions stay unchanged.
+    It also adds an inline run''s own sides at both boundaries and both widths, in a plain column and in an
+    auto-fit grid, so each moves the run against the neighbouring host cell without indenting it
+    (task-2202-finding-1).
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -115452,7 +115459,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
-  reviewed_sha256: 4bb6911e2963732829bb2a6acd7c7704d8ef5b30098cf0f0c7f984cea6248239
+  reviewed_sha256: 6091a64522b95deece812796a261f6982033abd83c6719f068eba968c68416ed
 
 - path: app/src/layout-spacing.test.tsx
   role: test

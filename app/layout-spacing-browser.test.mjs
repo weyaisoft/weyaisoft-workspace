@@ -459,3 +459,68 @@ for (const width of [1440, 375]) test(`Kind framed inline run at ${width}px: the
     expect(errors).toEqual([])
   } finally { await page.close() }
 }, 250000)
+
+// Review round 4 (task-2202-finding-1): an inline run's own first and last sides space the run itself against its
+// host neighbours. They move the whole run the way the host drew that neighbour, and never indent the run or pad its
+// inside. Each boundary at both widths, with the run before or after a block capsule.
+for (const width of [1440, 375]) for (const boundary of ['after', 'before']) test(
+  `Edge inline run ${boundary} at ${width}px: the run's own side spaces the neighbouring host cell`, async () => {
+  current = await fixture(capsules => {
+    for (const id of ['one', 'two']) {
+      capsules[id].renderer = 'frame'; capsules[id].declaration.type.id = 'spacing.panel'
+      setFixed(capsules[id], 'placement.display', 'inline')
+    }
+    setFixed(capsules.dest, CHILD_GAP, 24)
+    if (boundary === 'after') setFixed(capsules.two, GAP_AFTER, 40)
+    else {
+      // The block capsule comes first, so the run follows it and its first capsule's side faces that cell.
+      setFixed(capsules.one, GAP_BEFORE, 40)
+      setFixed(capsules.three, 'placement.order', 0)
+      setFixed(capsules.one, 'placement.order', 1); setFixed(capsules.two, 'placement.order', 2)
+    }
+  })
+  const { page, errors } = await open(width)
+  try {
+    await expect.poll(() => page.evaluate(edge => {
+      const box = id => document.querySelector(`[data-capsule-id="${id}"]`).getBoundingClientRect()
+      const run = document.querySelector('.capsule-flow').getBoundingClientRect()
+      const one = box('one'), two = box('two'), three = box('three')
+      // The run's own internal spacing keeps child_gap, whichever way the two capsules wrapped.
+      const inside = Math.round(Math.abs(two.top - one.top)) === 0 ? two.left - one.right : two.top - one.bottom
+      return edge === 'after'
+        ? [Math.round(three.top - run.bottom), Math.round(three.left - run.left), Math.round(inside)]
+        : [Math.round(run.top - three.bottom), Math.round(run.left - three.left), Math.round(one.left - run.left), Math.round(inside)]
+    }, boundary)).toEqual(boundary === 'after' ? [40, 0, 24] : [40, 0, 0, 24])
+    expect(await page.locator('[role="alert"]').allTextContents()).toEqual([]); expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 250000)
+
+// The same run sides in an auto-fit grid: at 1440 the run spaces the cells beside it in its row, at 375 the cells
+// above and below it in the column, and the run is never shifted sideways.
+for (const width of [1440, 375]) test(`Kind inline run endpoints at ${width}px: the run spaces both host neighbours`, async () => {
+  current = await fixture(capsules => {
+    capsules.dest.renderer = 'logic_graph'; capsules.dest.declaration.type.id = 'logic_graph'
+    capsules.zero = structuredClone(capsules.three); capsules.zero.declaration.id = 'zero'
+    for (const [order, id] of ['zero', 'one', 'two', 'three'].entries()) {
+      capsules[id].home.host = 'nodes'; setFixed(capsules[id], 'placement.order', order)
+    }
+    for (const id of ['one', 'two']) {
+      capsules[id].renderer = 'frame'; capsules[id].declaration.type.id = 'spacing.panel'
+      setFixed(capsules[id], 'placement.display', 'inline')
+    }
+    setFixed(capsules.dest, CHILD_GAP, 24)
+    setFixed(capsules.one, GAP_BEFORE, 40); setFixed(capsules.two, GAP_AFTER, 40)
+  })
+  const { page, errors } = await open(width)
+  try {
+    await expect.poll(() => page.evaluate(w => {
+      const box = id => document.querySelector(`[data-capsule-id="${id}"]`).getBoundingClientRect()
+      const run = document.querySelector('.capsule-flow').getBoundingClientRect()
+      const zero = box('zero'), three = box('three')
+      return w === 1440
+        ? [Math.round(run.left - zero.right), Math.round(three.left - run.right), Math.round(run.top - zero.top)]
+        : [Math.round(run.top - zero.bottom), Math.round(three.top - run.bottom), Math.round(run.left - zero.left)]
+    }, width)).toEqual([40, 40, 0])
+    expect(await page.locator('[role="alert"]').allTextContents()).toEqual([]); expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 250000)
