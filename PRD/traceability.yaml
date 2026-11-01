@@ -14453,7 +14453,7 @@ files:
     by Reset all, reached by keyboard; both fields and the drawn bar return to their earlier values and a reload keeps
     them. The fixture is built in the test, nothing emitted. Implement round 1 waits for the store's re-read after each save
     before the next keyboard step, and for the bar's box after a resize; no assertion changed. Round 2 reads the width
-    from the same box it waited for.
+    from the same box it waited for. Ticket 2064 changes only the personal provenance assertion to Yours.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14551,7 +14551,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2029 - browser check of Reset all at 1440 and 375 px.
-  reviewed_sha256: a8ede49cecf0c0e8bf9e9e1d7ecdc28de76266e82e7336aff0729b08698b84ac
+  reviewed_sha256: 500fbb820afb087d994592e842c0d0bf13921b24048dec443eded892d293c788
 - path: app/runtime-browser.test.mjs
   role: test
   mode: inline
@@ -23202,6 +23202,7 @@ files:
     capsule's values), every field of the capsule and a second window following, and a refusal or failure changing nothing.
     Implement round 1 adds two cases - a save in flight counts, and a live update never moves focus from Reset all to Reset.
     Round 2 asserts focus stays on the same Reset all after a confirmed live redraw, and lets go once moved on.
+    Ticket 2064 changes only the personal provenance assertion to Yours.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23299,7 +23300,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2029 - unit tests for the count, states, change-set shape, refusal and live follow.
-  reviewed_sha256: 50472f082b60432032122539c3bd6fc4af97edba19cae1970af1746c498e0bdd
+  reviewed_sha256: eb17116fdb2b7ffbf0c785a83547f37326f1420768be50b89d5041c1332f5ddd
 - path: app/src/runtime.ts
   role: implementation
   mode: inline
@@ -23681,6 +23682,7 @@ files:
     checks the floating note in a window on Home. Round 2 adds draft-across-redraw and write-order regressions.
     Round 3 adds the focus regressions. A mouse press leaves the keyboard in the editor or Reset, and Tab from
     the field reaches the editor. Ticket 2029's spec finds Reset by its exact name, as Reset all sits beside it.
+    Ticket 2064 changes only the personal provenance assertion to Yours.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23778,7 +23780,111 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers saves per control kind, reset, refusals and rollback, disabled states and live redraw.
-  reviewed_sha256: 9eb3e049fd00299c7983c0b9d7abf1411e2a62073d9a571eef4e8042004b08be
+  reviewed_sha256: 76ffc318d33c397a8c9d9c9fd8bff385512702dcbbab5f6f0337370b76465744
+- path: app/src/setting-field-words.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2064 spec - all six provenance labels use their own text key, fall back independently to the new
+    English, and are published in the source and rebuilt CAS. The tag keeps its part, position and accessible
+    description. Expected red on 3eb704fa because labels are hard-coded and the six text keys are missing.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  reviewed_sha256: 7fdc2ad1f2cf585a99c367bdc672beb61f47dc5165eac1e771fc87a6f92933eb
 - path: app/src/setting-field.test.tsx
   role: test
   mode: inline
@@ -25412,7 +25518,7 @@ files:
     its Settings field through the store client, a second window follows it live, it survives a reload, and Reset
     removes it with one exact reset entry. Round 3 edits with the mouse and keyboard, and checks a click and
     Tab leave focus in the editor and that Reset keeps it. Ticket 2029's spec finds Reset by its exact name, as Reset
-    all sits beside it.
+    all sits beside it. Ticket 2064 changes only the personal provenance assertion to Yours.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -25510,7 +25616,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers save, live second window, reload and reset in the built app.
-  reviewed_sha256: ec64136aba8250d2220d41e640f42645f468a645153fc6bc331f915a1c2dcfe3
+  reviewed_sha256: 32aaf7faf7cc0575c929f4f274fc9f5ef730861bfff9f6c10b9677997d480bcb
 - path: app/setting-field-browser.test.mjs
   role: test
   mode: inline

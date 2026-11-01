@@ -158,7 +158,7 @@ test('D3 after Reset all both fields show their next layer and the bar draws at 
   await waitFor(() => expect(view.thickness()).toHaveValue(300))
   expect(view.tag(FIELD)).toMatch(/shared/i)
   await waitFor(() => expect(view.name()).not.toHaveValue('Mine'))
-  expect(view.tag(FIELD2)).not.toMatch(/personal/i)
+  expect(view.tag(FIELD2)).not.toMatch(/yours/i)
   expect(view.at(NAV)).toHaveStyle({ width: '300px' })
   await waitFor(() => expect(view.all()).toBeDisabled())
   expect(view.at(FIELD).querySelector('[data-part="refusal"]')?.textContent ?? '').toBe('')
