@@ -264,10 +264,11 @@ test.each([
 ] as const)('D5 saving %s changes the corresponding drawn property', async (id, target, value) => {
   const view = await open({ image: imageFor(id, target), values: [] })
   expect(view.control()).toBeEnabled()
-  const status = () => view.container.querySelector(`[data-part="status_line"][data-part-of="${target}"]`)
-  if (id === 'appearance.show_status_line') expect(status(), 'the status line is drawn before it is switched off').toBeVisible()
+  // Lead, 2026-11-01 04:46: the app draws no status line yet, so for show_status_line only the save is checked here;
+  // drawing it is a separate ticket. The opacity case keeps its redraw check.
   if (typeof value === 'boolean') fireEvent.click(view.control()); else commit(view.control(), String(value), 'Enter')
   await waitFor(() => expect(view.fake.changeSets()).toHaveLength(1))
+  const [entry] = view.fake.changeSets()[0].set as { value: { capsule: string; setting: string; value: unknown } }[]
+  expect([entry.value.capsule, entry.value.setting, entry.value.value]).toEqual([target, id, value])
   if (id === 'appearance.opacity') await waitFor(() => expect(view.container.querySelector(`[data-capsule-id="${target}"]`)?.getAttribute('style')).toContain('--capsule-opacity: 0.45'))
-  else await waitFor(() => { if (status()) expect(status()).not.toBeVisible() })
 })
