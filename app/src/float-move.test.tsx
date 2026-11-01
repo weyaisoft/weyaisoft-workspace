@@ -480,3 +480,51 @@ test.each(['pointercancel', 'lostpointercapture'])('Gesture (g): %s during a dra
   drag(button(), 6, 200, 200)
   expect(position(at()), 'the ended gesture no longer follows the pointer').toEqual({ left: 210, top: 280 })
 })
+
+// ---------- implement round 4: the grip redrawn mid-gesture keeps the keyboard (review task 1940) ----------
+// A live redraw or an image revision gives the replacement grip back everything the old one had: the gesture record,
+// the pointer capture and keyboard focus. Keys here go to document.activeElement, and nothing calls focus() after the
+// redraw: useKeepFocus finds the grip by its part identity.
+function keyOnFocus(key: string) {
+  const target = document.activeElement as HTMLElement
+  let handled = false
+  act(() => { handled = !fireEvent.keyDown(target, { key }) })
+  fireEvent.keyUp(target, { key })
+  expect(handled, `${key} on the focused element is handled by the grip`).toBe(true)
+}
+async function redraw(fake: ReturnType<typeof fakeStore>, button: () => HTMLElement) {
+  const before = button()
+  expect(document.activeElement, 'the grip has the keyboard before the redraw').toBe(before)
+  fake.world.revision = 4
+  act(() => live.publish(4n, 4n))
+  await waitFor(() => expect(button(), 'the grip is redrawn').not.toBe(before))
+  expect(document.activeElement, 'the redrawn grip has the keyboard back').toBe(button())
+}
+
+test.each(['a drag', 'a stationary hold'] as const)(
+  'Remount: the grip redrawn during %s keeps focus; arrow keys go on moving it, saved once on release', async kind => {
+    vi.stubGlobal('PointerEvent', TestPointerEvent)
+    const { at, grip: button, fake } = await start()
+    down(button(), 9)
+    if (kind === 'a drag') drag(button(), 9, 140, 100)
+    await redraw(fake, button)
+    up(document, 9, 'lostpointercapture') // the capture the removed grip held: not an end
+    keyOnFocus('ArrowDown')
+    const x = kind === 'a drag' ? 220 : 180
+    expect(position(at())).toEqual({ left: x, top: 270 })
+    await held(fake)
+    up(button(), 9)
+    await exactlyOnce(fake, x, 270, 4)
+  })
+
+test('Remount: the grip redrawn during the keyboard delay keeps focus; the next key moves it, saved once 600 ms later', async () => {
+  const { at, grip: button, fake } = await start()
+  press(button(), 'ArrowRight')
+  await settle(200)
+  await redraw(fake, button)
+  keyOnFocus('ArrowDown')
+  expect(position(at())).toEqual({ left: 190, top: 270 })
+  await settle(450)
+  expect(fake.changeSets(), 'no save before 600 ms after the last key').toEqual([])
+  await exactlyOnce(fake, 190, 270, 4)
+})

@@ -257,12 +257,14 @@ const DROP_MS = 600
 // saved position is never negative. A drop is the pointer's release, or 600 ms after the last arrow key.
 export function MoveGrip({ id, label }: { id: string; label: string }) {
   const moves = useContext(MoveContext)
-  // A grip redrawn mid-drag takes the held pointer's capture over.
+  // A grip redrawn mid-drag takes the held pointer's capture over. Its part identity (data-part, data-part-of) lets
+  // useKeepFocus (live-store.ts) give a redrawn grip the keyboard back, so arrow keys go on moving it.
   const take = useCallback((element: HTMLButtonElement | null) => {
     const pointer = element ? moves.held(id) : undefined
     if (pointer !== undefined) try { element!.setPointerCapture?.(pointer) } catch { /* The pointer was released already. */ }
   }, [moves, id])
   return <button type="button" className="move-grip" aria-label={label} title={label} ref={take}
+    data-part="move_grip" data-part-of={id}
     onPointerDown={event => {
       if (event.button !== 0) return
       event.preventDefault() // no text selection or native drag while moving

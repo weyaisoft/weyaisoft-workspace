@@ -17183,6 +17183,7 @@ files:
     the drop's change set of two personal set entries, refusal rollback, no save without a store, reload and
     a second window. Implement round 2 adds live updates and drags during the keyboard delay saving nothing early.
     Round 3 covers the one-save-per-gesture rule for keys, drags, both together, snapshots, remounts and cancels.
+    Round 4 checks that a grip redrawn mid-gesture keeps keyboard focus without a focus() call.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17281,7 +17282,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1901 - move rules enforced by keyboard and placements surviving a reload, for floats.
-  reviewed_sha256: 4c18d02582d3d4f0a6142de5e3ae363f3f7f651ae37aaf83c461e96f2a5c9abb
+  reviewed_sha256: 0357e226c9bf9c9142f7fbdfc0d215a1e0eb604cd4f1b34901a80fa577642ccb
 - path: app/src/floating.test.tsx
   role: test
   mode: inline
@@ -22820,7 +22821,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1693 - resolved settings supply float coordinates, width and stacking.
-  reviewed_sha256: 5b317b43e421a8ab1eeceadbec9691a712a68bbe2ce02738bca153b8185c15b9
+  reviewed_sha256: c03dfb69b86319a20c26dc19e6ac091575d5a50546890bf1b2f3d1f134531e3b
 - path: app/src/store-encoding.test.tsx
   role: test
   mode: inline
