@@ -11158,7 +11158,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: 397db18d8d92f465a6868514a9b144dde487717b81f72bc1ddf6724660f1f06b
+  reviewed_sha256: a524cc022103d0fb6490ec1053a30de84fd7b1ca47d1a816ddb45c973725eace
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11677,6 +11677,9 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - emitted About words are checked with the brand and modal acceptance tests.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2141 - the rebuilt CAS text includes the named About brand template.
   generated_from:
   - packages/cas/emit.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -11791,7 +11794,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: c1353349c57f8da5061b6553c4d651a35ef639998a083cf03ab8ab498aa5bac6
+  reviewed_sha256: 906646faa04a37a654da49bbe573bedc3660f7945d02001a7743afa749c12f6a
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -13184,6 +13187,7 @@ files:
   role: test
   mode: inline
   reason: Ticket 2095 - About brand activation, modal focus, themed viewport fit and preservation of open bars.
+    Ticket 2141 replaces its brand name assertion with the visible-title template contract.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -13281,7 +13285,16 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
-  reviewed_sha256: c6ae278d0e0f760c629985ad0b529f4f6b85a0263cdddc3f86c0698819515758
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2141 - the brand's accessible name includes its visible title for voice control.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2141 - preserve keyboard About activation with the new named template.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2141 - real browser checks the named brand without changing modal or focus assertions.
+  reviewed_sha256: a924c6e5221e00c2bcab5a4f74b8e8739b25246376a889dc9741a726e98a4317
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -14677,6 +14690,7 @@ files:
   reason: Keyboard Rename, live tab and Move labels, Escape focus return, reload and Reset at 1440 and 375 pixels.
     Fix round 2 gives both cases an explicit 250000 ms per-test timeout, the browser budget ticket 2003 sets, so the
     full suite no longer holds them to vitest's 5 s default.
+    Ticket 2141 adds navigation-tab Swap with short labels and brand label-in-name at both widths.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14774,7 +14788,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
-  reviewed_sha256: 3b3281fd02d211d382c30170a75812da0b21cc7dc22a914faa0e2f5b5819f899
+  reviewed_sha256: fda5bd1cde896ef8aa64c4f1e3fcc7c73fe956852a4a091ac0c449d7966401ef
 - path: app/reorder-browser.test.mjs
   role: test
   mode: inline
@@ -20110,11 +20124,21 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
-  reviewed_sha256: 4dcf574216365ec80a8d44b4d8c5ab4767470b4bb3ba6934cb4bf79f9089799f
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2141 - the About brand name includes the full resolved title with keyed English fallback.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2141 - the About brand name includes the full resolved title with keyed English fallback.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2141 - brand naming remains consistent after Rename, including missing or unusable templates.
+  reviewed_sha256: 971cd312de8d0aeb2aa83f4b7320fd8082334d5c67e03116be0b6e0d2b4998c8
 - path: app/src/about.test.tsx
   role: test
   mode: inline
   reason: Ticket 2095 - About content from the loaded image, keyed labels, English fallbacks and focus return.
+    Ticket 2141 checks the named template, CAS words, visible title and missing-key fallback.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -20212,7 +20236,16 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
-  reviewed_sha256: 78b9ee99de025dda8f7d2e961fd064d15a74eefaffb3fa234cfcafad259025e6
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2141 - voice-control names contain the visible brand title.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2141 - About uses the new named template and preserves existing activation behaviour.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2141 - CAS template, custom words and missing-key fallback acceptance checks.
+  reviewed_sha256: 8c1851592ee69567365d04712ccb7f1c19f6b7f8a6e7adebfb18a8dcfff8fe1d
 - path: app/src/help.test.tsx
   role: test
   mode: inline
@@ -21760,7 +21793,10 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: opened menus and linked submenus use their own resolved frameless setting
       without altering keyboard navigation.'
-  reviewed_sha256: db315e89e48f7844a4b2df4691f96947aeede7b5e8372e994850e2c66db14efb
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2141 - menu titles and linked menu names use the shared short capsule label.
+  reviewed_sha256: ad9d9d60cc2a0d52759a3a4ab29c292e941f4280d93c52541ecf91118007a456
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -23472,7 +23508,10 @@ files:
   - id: IMP-0018
     reviewed_revision: 5
     review_note: Ticket 2104 - personal Rename and one shared title helper.
-  reviewed_sha256: f2382563e5b7a07b1eea2a2f5b769e426f11282673e9bceb97ba7baf5ceddd07
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2141 - Place-in and Swap labels shorten capsule titles while retaining the host words.
+  reviewed_sha256: 9ddf38da8f9fb2ffa1b2650e025f127105c1fb904bc2c44496bca47fd39df621
 - path: app/src/placement-home.test.tsx
   role: test
   mode: inline
@@ -23902,7 +23941,10 @@ files:
   - id: IMP-0018
     reviewed_revision: 5
     review_note: Ticket 2104 - implement personal Rename and shared title resolution.
-  reviewed_sha256: 2d06153bd9d3c8972898b09e289bad387cc483bd45a4cc0ceeff3d21f1c30f16
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2141 - shared capsule labels cut at a word boundary within 40 Unicode characters; full titles remain available.
+  reviewed_sha256: 880b8c53cf9a9a6f2fd33d8bbb492fd5e11a63306a45990b61250a0e29e62943
 - path: app/src/rename.test.tsx
   role: test
   mode: inline
@@ -23910,6 +23952,8 @@ files:
     refusal and live updates without a page reload (lead-authorised assertion correction). Pending Save and Reset
     replies cannot close a newer dialog or discard its draft.
     Round 2 checks the shipped demo without Rename words, each partially supplied key, and blank or malformed labels.
+    Ticket 2141 adds short-label helper boundaries, menu and Place-in consumers, unchanged full Rename text
+    and the brand name after a real Rename.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24007,7 +24051,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
-  reviewed_sha256: fedcf1243d729df57a555a29c6eb4f34f809ee451700cf54bab1ff297d95cf67
+  reviewed_sha256: cb569e4390e2bf1022d7ca6f5d44d1c8bd35afcb798314ea2bb8c03a119fbecc
 - path: app/src/renderers.tsx
   role: implementation
   mode: inline
@@ -24177,7 +24221,16 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: 3fd8485fe3e4cc4e73964554b3db6f1f3aff8a80a1be1ac02367ecdde51fbd74
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2141 - the brand button name contains its full visible resolved title, including after Rename.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2141 - the brand button name contains its full visible resolved title, including after Rename.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2141 - use the named About template with English fallback and literal title interpolation.
+  reviewed_sha256: 1db50a451c04490aa203f3e4c346be74254d51de511af13b88bfc5c281f81a39
 - path: app/src/reset-all.test.tsx
   role: test
   mode: inline
@@ -102189,7 +102242,10 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: 0d3984b64dfe19603f6b1e801b7c2fd1f7225fa4194125b3bebccee70ffeeb5b
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2141 - About {name} supplies the accessible name containing the visible brand.
+  reviewed_sha256: c53038c1a2b6bddb444a56524fe7b7f95ca6625eb0fdee353a492eb1541ce44f
 - path: packages/cas/manual.md
   role: support
   mode: generated

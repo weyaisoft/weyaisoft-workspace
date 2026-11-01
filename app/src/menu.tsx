@@ -1,10 +1,11 @@
 // trace: REQ-0030 IMP-0017
+// trace: TST-0016
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0018
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { object, setting, text, type AppImage } from './image'
 import { moveReason, placesFor, stepsFor, swapsFor, type Place, type Step, type Swap } from './place-in'
 import { MoveContext } from './stacking'
-import { capsuleTitle, renameReason, RenamePanel } from './rename'
+import { capsuleLabel, renameReason, RenamePanel } from './rename'
 import { SettingEditContext } from './setting-field'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet } from './theme'
 import { foldable } from './fold'
@@ -116,10 +117,10 @@ function level(image: AppImage, locale: string, owner: string, title: string, li
       case 'menu': {
         const id = String(item.menu), linked = image.capsules[id]
         if (!linked || linked.renderer !== 'menu') throw Error(`The menu links ${id}, which isn't a menu capsule.`)
-        const label = own ? word(own) : capsuleTitle(image, locale, id)
+        const label = own ? word(own) : capsuleLabel(image, locale, id)
         // A link back into a menu already open, or past the depth the schema allows, isn't followed.
         if (path.includes(id) || path.length >= DEPTH) return { label, reason }
-        return { label, submenu: level(image, locale, id, capsuleTitle(image, locale, id),
+        return { label, submenu: level(image, locale, id, capsuleLabel(image, locale, id),
           items(setting(linked, 'content.menu.items')), act, [...path, id]) }
       }
       default: throw Error(`Unknown menu item kind ${String(item.kind)}.`)
@@ -189,7 +190,7 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
       const opens = setting(menu, 'content.menu.opens')
       // Surface marks the heading of a capsule whose fold hides something (src/renderers.tsx).
       const folds = foldable(capsule) && !!elements.get(open.capsule)?.querySelector(':scope > .capsule-heading[data-folds]')
-      return { opens, owner, top: level(image, locale, id as string, capsuleTitle(image, locale, id as string),
+      return { opens, owner, top: level(image, locale, id as string, capsuleLabel(image, locale, id as string),
         items(setting(menu, 'content.menu.items')), { run, folds, places, moveReason: blocked, place, steps, reorder,
           swaps, swap, renameReason: renameReason(image, locale, open.capsule, store) }, [id as string]) }
     } catch (error) { return { owner, error: (error as Error).message } }

@@ -118,3 +118,44 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: keyboard Rename updates
     expect(await page.getByRole('alert').allTextContents()).toEqual([]); expect(errors).toEqual([])
   } finally { await page.close() }
 }, 250000)
+
+// Ticket 2141 D4: keep CAS's paragraph intact, but name it briefly when another capsule lists it.
+// Expected red: Swap with draws the complete paragraph and the brand is named "About this app".
+// No per-test timeout: inherit the browser project's patience (ticket 2003 owns that setting).
+for (const width of [1440, 375]) test(`2141 D4 at ${width}px: navigation Swap with uses a short Home label and brand label includes its text`, async () => {
+  const image = renameFixture(), height = width === 375 ? 812 : 900
+  image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
+  const fake = renameTransport({ image, values: [] })
+  const page = await browser.newPage({ viewport: { width, height } }), errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+  await page.route(`${origin}/v1/database/**/call/*`, async route => {
+    const request = route.request(), response = await fake.fetcher(request.url().replace(origin, STORE),
+      { method: request.method(), headers: request.headers(), body: request.postData() })
+    await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() })
+  })
+  try {
+    await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PROFILE}`)
+    const navigationTab = page.locator(`[data-capsule-id="${OTHER_TAB}"]`)
+    await navigationTab.waitFor()
+    const brand = page.locator('[data-part="bar_head"][data-part-of="cas.header"]').getByRole('button').filter({ hasText: /^Capsuleer$/ })
+    const visibleBrand = (await brand.innerText()).trim()
+    expect(visibleBrand).toBe('Capsuleer')
+    // Soft assertions inventory both faults in one workflow; each still fails the acceptance test.
+    expect.soft(await page.getByRole('button', { name: `About ${visibleBrand}`, exact: true }).count()).toBe(1)
+    await navigationTab.focus(); await page.keyboard.press('Shift+F10')
+    await page.getByRole('menuitem', { name: 'Move', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Swap with', exact: true }).click()
+    const partners = page.getByRole('menu').last()
+    const home = partners.getByRole('menuitem').filter({ hasText: /^Home is the starting point/ })
+    expect(await home.count(), 'the actual Home text capsule is an eligible partner').toBe(1)
+    const label = 'Home is the starting point for your… (Home: Main)'
+    expect.soft((await home.innerText()).trim()).toBe(label)
+    expect.soft(await partners.getByRole('menuitem', { name: label, exact: true }).count()).toBe(1)
+    expect(await page.locator('[data-capsule-id="cas.pages.home.text"]').innerText())
+      .toContain('Home is the starting point for your workspace. Use the header tabs or navigation to find Settings and Help.')
+    expect(fake.changeSets()).toEqual([])
+    expect(await page.getByRole('alert').allTextContents()).toEqual([])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+})

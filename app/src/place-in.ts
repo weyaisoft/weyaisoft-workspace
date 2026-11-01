@@ -6,10 +6,11 @@
 // placement.move_to that name such a place, in their order, leaving out the rest with no error. The place the capsule
 // is in now is never listed. A host is named with its capsule's title and the host's label; Home and Float with CAS's
 // cas.place.home and cas.place.float. Earlier and Later (ticket 2058) and Swap with (ticket 2083) are further below.
+// trace: TST-0016
 import core from '../../capsuleer-schemas/catalogue/core.json'
 import { hostsFor, placement, setting, settingEntry, text, type AppImage, type Capsule, type Fields } from './image'
 import { settingDefinition } from './store'
-import { capsuleTitle } from './rename'
+import { capsuleLabel } from './rename'
 
 export interface Place { target: string; label: string }
 interface HostType { name: string; accepts?: string[]; max_children?: number; label_key?: string }
@@ -117,7 +118,7 @@ export function placesFor(image: AppImage, id: string, locale: string, drawn: Re
     if (key === 'home') return word('cas.place.home', 'Home')
     if (key === 'float') return word('cas.place.float', 'Float')
     const [at, host] = key.split('/'), c = loaded(at)!
-    return `${capsuleTitle(image, locale, at)}: ${word(hostType(c, host)?.label_key, host)}`
+    return `${capsuleLabel(image, locale, at)}: ${word(hostType(c, host)?.label_key, host)}`
   }
   // Home uses the same host checks: its parent may have moved inside this capsule since compilation.
   // A float retains its home as its DOM parent, so that parent must not introduce a cycle either.
@@ -212,7 +213,7 @@ export function swapsFor(image: AppImage, id: string, locale: string, drawn: Rea
     if (at === id || !there || there === here || !placed(at, c) || !writable(c)) return []
     if (within(at, id) || within(id, at) || !allows(moving, there) || !allows(c, here)) return []
     const [holder, host] = there.split('/'), parent = loaded(holder)!
-    const label = `${capsuleTitle(image, locale, at)} (${capsuleTitle(image, locale, holder)}: ${word(hostType(parent, host)?.label_key, host)})`
+    const label = `${capsuleLabel(image, locale, at)} (${capsuleLabel(image, locale, holder)}: ${word(hostType(parent, host)?.label_key, host)})`
     return [{ label, writes: [{ capsule: id, target: there, order: order(c) }, { capsule: at, target: here, order: order(moving) }] }]
   })
 }
