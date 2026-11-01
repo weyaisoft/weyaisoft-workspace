@@ -141,7 +141,8 @@ A `setting_field` capsule shows one setting of another capsule, read-only (`src/
 family binding names the setting as `<capsule id>/<setting id>`. The field draws its type's parts: the `label` (the
 setting's label from its definition), the `value` as the control its value type calls for (a switch for on/off, a number
 with its bounds and unit for a whole number, a list for a choice, a text box otherwise), the `provenance_tag` naming the
-layer the value came from (catalogue default, type default, own value, shared, personal or global override), the
+layer the value came from in plain words (ticket 2064): Default, Type default, Set by this capsule, Shared, Yours or
+Set for everyone, each from a `cas.setting.layer.<layer>` text key with that English when the table lacks it, the
 `reset_link`, and a `refusal` when the store sent a value for that setting that doesn't fit it. The control's
 description is its provenance, and its refusal when there is one. With a store, a setting that takes a personal value
 and that no type lock or enabled global override pins is edited from its field (ticket 1972): a switch or choice saves
