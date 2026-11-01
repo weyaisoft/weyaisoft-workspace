@@ -43,6 +43,18 @@ plus `failure_log.py`, the validator and the unit tests, which always run:
 <python> -B -m unittest discover -s scripts/tests -f
 ```
 
+The app's tests run on a hosted seat too. Set them up from `app/` with the committed npm cache; a missing cache is
+never a reason to skip them, and the path is `vendor/npm` relative to `app/`, not `../vendor/npm`:
+
+```
+cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline   (checkout root)
+npm ci --offline --ignore-scripts --cache vendor/npm                                       (in app/)
+npm --ignore-scripts test -- --bail 1 <files>                                              (in app/)
+```
+
+If a setup command fails, report the exact command and error; never carry "this seat can't run X" into a later turn
+without trying again.
+
 All must pass; together they are the gate now that GitHub's check is retired (decision `github_gate_retired`). Each run stops at
 its first failure; report that failure exactly.
 
