@@ -6,6 +6,7 @@
 // trace: REQ-0040
 // trace: REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 // trace: ARC-0015
+// trace: REQ-0031 IMP-0016
 import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
@@ -22,6 +23,7 @@ import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { floatingLabel } from './capsule-machines'
 import { type StoredValueError } from './store'
 import { useKeepFocus, useLiveStore } from './live-store'
+import { boundSetting } from './setting-field'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -184,6 +186,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     const inputs = resolveProps(capsule.renderer, contract, content && Object.hasOwn(content, 'props') ? content.props : {})
     if (!Array.isArray(capsule.ports)) throw Error('The compiled ports have not arrived.')
     if (capsule.renderer === 'bar') barSettings(capsule, frame.phone)
+    // A bad binding throws here, inside this capsule's boundary (ticket 1877).
+    const bound = capsule.renderer === 'setting_field' ? boundSetting(image, capsule, locale, stored.errors) : undefined
     const hosts: Record<string, ReactNode> = {}
     for (const [host, ids] of layout.children.get(id) ?? []) {
       const entries = arrange(image, id, form, ids, frame)
@@ -206,7 +210,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     return <>{design && <style>{design}</style>}
       <RendererComponent title={title} inputs={inputs} hosts={hosts} form={form}
         readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
-        op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding}
+        op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding} setting={bound}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>
   }

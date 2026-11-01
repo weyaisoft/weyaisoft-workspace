@@ -22,6 +22,11 @@ Add every check the developer or reviewer listed as not run.
 
 Use each runner's fail-fast: `unittest -f`, `cargo test` without `--no-fail-fast`, `npm test -- --bail 1`.
 
+**A merge round** (the ticket says "Merge round" and the implement stage only resolved main moving) has no QA stage
+(decision `merge_rounds_skip_qa`). If you're offered one anyway, check only the resolution: the conflicted files
+against both parents, and the ticket's own tests. Don't rerun the full suites; review and the lead's sign-off cover
+them.
+
 ## 2. Run the repository's gates
 
 From the checkout's root, with the validation environment's Python
@@ -38,7 +43,7 @@ plus `failure_log.py`, the validator and the unit tests, which always run:
 <python> -B -m unittest discover -s scripts/tests -f
 ```
 
-All must pass; together they are the required check, so a failure here blocks the merge anyway. Each run stops at
+All must pass; together they are the gate now that GitHub's check is retired (decision `github_gate_retired`). Each run stops at
 its first failure; report that failure exactly.
 
 ## 3. Test the ticket itself

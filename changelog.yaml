@@ -1589,3 +1589,21 @@ entries:
     verification:
       - A file named .merge_file_check in the checkout no longer appears in git ls-files --others --exclude-standard.
       - validate_traceability.py --base origin/main passes.
+  - date: "2026-11-01"
+    task_id: overnight_2026_10_31
+    summary: Four tickets merged overnight; GitHub's check gate retired; DeepSeek inline fixer switched on; merge rounds lose QA
+    status: verified
+    changes:
+      - "Merged: 1866 (06b3bc11, clean merges keep a valid trace-map hash), 1882 (ae57f193, housekeeping quarantines on the project's drive and never leaves a partial copy), 1880 (3fb73b42, map_new_files.py inserts in place), 1884 (0f1301df, scripts/cas.py starts and stops CAS hidden). Lead PR 279 (0872a903, tickets in flight cap)."
+      - "Decisions github_gate_retired, deepseek_inline_fixer and merge_rounds_skip_qa; capsuleer-lead, capsuleer-qa and capsuleer-team-ops updated to match."
+      - "housekeeping skill states the new default quarantine (<the project's drive>/.housekeeping/<project>), the line ticket 1882 left to the lead."
+      - "memory.yaml: ci_self_hosted_runner closed (superseded by github_gate_retired) and housekeeping_cross_drive_quarantine closed (1882); merge_round_qa_switch opened."
+    verification:
+      - "Lead's Windows checks at sign-off: 1880 (25 mapper tests, validator), 1882 (39 housekeeping tests, a real D: to C: move to a 324-character path, a clean failed copy), 1884 (live start, reuse and stop with no windows; tests with port 5173 held)."
+      - "InterChat rules revisions 1741 (pr.required_checks off), 1744 (tickets.fixer cap-fix) and 1745 (scout embed model) were reported applied by InterChat. main's protection read back with no required status check, administrators enforced, and pull requests required."
+      - validate_traceability.py --base origin/main passes on this change.
+    evidence:
+      - decisions.yaml
+      - .claude/skills/capsuleer-lead/SKILL.md
+    remaining_work:
+      - "1877 (setting fields) in QA after its merge round; 1901 (floating drag) signed off, needs main merged in; 1957 (scripts/ci.py) in review; 1959 (dev_store --reset) in QA."

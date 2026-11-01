@@ -1,7 +1,10 @@
 <!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0042 REQ-0053 ARC-0025 IMP-0029 -->
+<!-- trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0025 REQ-0026 ARC-0014 IMP-0010 -->
 # Capsuleer
 
 Capsuleer's product purpose has not been recorded yet. Planning starts in [`PRD/`](PRD/README.md).
+
+Start CAS and its local store hidden with `temp/traceability-venv/Scripts/python.exe -B scripts/cas.py`; add `--stop` to stop both ([setup](app/README.md#start-against-a-local-store)).
 
 ## Where things are
 

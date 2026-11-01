@@ -76,12 +76,13 @@ seat given a spec stage for one stops with "conflicting instructions".
 yourself and merge it").
 - **Fixing a doc-only clash yourself:**
   1. Merge origin/main into the PR's branch and set the cleared hash in place.
-  2. Push the branch, then merge the PR on GitHub once its check is green.
+  2. Push the branch, then merge the PR on GitHub.
   3. Cancel the ticket on InterChat, with the evidence in the note.
   Don't leave the ticket running stages on that branch: the bus treats your commit as unreported work, and its review
   or QA can't start (pattern `lead_commit_on_seat_branch_blocks_the_bus`). Never force-push.
-- **Code clashes** get a merge round: `ticket_rework` with the resolution spelled out. Tickets that touch the same
-  README section or `PRD/traceability.yaml` entry always collide.
+- **Code clashes** get a merge round: `ticket_rework` with the resolution spelled out. A merge round has no QA stage
+  (decision `merge_rounds_skip_qa`). Tickets that touch the same README section or `PRD/traceability.yaml` entry
+  always collide; a clash in only those is the doc-only case above, not a merge round.
 - **The rework reason:**
   - Spell out the resolution: keep every paragraph from both sides, main's first.
   - Edit only the clashing hash, in place.
