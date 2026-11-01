@@ -1,22 +1,43 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0031 ARC-0015 IMP-0016
-// A setting_field capsule draws one setting of another capsule, read-only (ticket 1877): its family binding names it as
+// A setting_field capsule draws one setting of another capsule (ticket 1877): its family binding names it as
 // <capsule id>/<setting id>. The label comes from the setting's definition, the value from the bound capsule's layers
 // through resolvedSetting(), which also resolves an entry the compiler left out (with a store, the stored values
 // withStoredValues put there, so a live update redraws it), the
 // provenance tag names the layer that value came from, and a stored value refused for it shows in its refusal part.
 // A binding that names no setting kind, no capsule, no known setting, or a setting the bound capsule's type turns off
-// throws, so the capsule's boundary shows that one error and nothing else is drawn. Saving and reset come later.
-import { useId } from 'react'
-import { resolvedSetting, text, type AppImage, type Capsule, type Fields, type Layer } from './image'
-import { settingDefinition, type StoredValueError } from './store'
+// throws, so the capsule's boundary shows that one error and nothing else is drawn.
+// Ticket 1972: with a store, a setting that takes a personal value and that no lock or active override pins is edited
+// from its field. A switch or choice saves when it changes, a number or text when it's committed (Enter or leaving it).
+// Each save is one change set through saveSettings, and Reset removes the person's own value through resetSetting.
+// A value that doesn't fit the setting's type is refused on the field before anything is sent; a refused or failed save
+// or reset shows the store's reason there and the field goes back to what the store keeps. Without a store, or for a
+// setting that can't take a personal value, the control and Reset stay disabled and the description says why.
+import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { resolvedSetting, settingEntry, text, type AppImage, type Capsule, type Fields, type Layer } from './image'
+import { resetSetting, saveSettings, settingDefinition, settingMisfit, type StoredValueError } from './store'
+import type { FoldStore } from './fold'
 import type { RendererView } from './renderers'
 
-export interface BoundSetting { label: string; type: Fields; value: unknown; layer: Layer; refusals: string[] }
+// Whether the person can keep their own value for the setting: 'personal' when they can, otherwise why not.
+type Personal = 'personal' | 'not_personal' | 'locked' | 'overridden'
+export interface BoundSetting {
+  label: string; type: Fields; value: unknown; layer: Layer; refusals: string[]
+  field: string; capsule: string; setting: string; personal: Personal
+  // Why a value doesn't fit the setting's type, as the store would refuse it, or undefined when it fits.
+  misfit: (value: unknown) => string | undefined
+}
 
 // The layers' names, in English until the text tables carry them (as the pop-out marker's label does).
 const layerNames: Record<Layer, string> = { catalogue_default: 'Catalogue default', type_default: 'Type default',
   own: 'Own value', shared: 'Shared', personal: 'Personal', global_override: 'Global override' }
 const units: Record<string, string> = { px: 'px', percent: '%' }
+// The text keys of why a field can't be edited (packages/cas/frame/text.en-GB.json), and the English an image without
+// them shows instead (as the move grip's name does).
+const READ_ONLY: Record<Exclude<Personal, 'personal'> | 'no_store', [string, string]> = {
+  no_store: ['cas.setting.no_store', 'Read-only without a store'],
+  not_personal: ['cas.setting.not_personal', 'Can\'t take a personal value'],
+  locked: ['cas.setting.locked', 'Locked by its type'], overridden: ['cas.setting.overridden', 'Pinned by a global override'] }
+const reason = (v: RendererView, [key, english]: [string, string]) => { try { return v.word(key) } catch { return english } }
 
 export function boundSetting(image: AppImage, capsule: Capsule, locale: string, errors: StoredValueError[]): BoundSetting {
   const binding = capsule.family?.binding
@@ -32,41 +53,195 @@ export function boundSetting(image: AppImage, capsule: Capsule, locale: string, 
   const resolved = resolvedSetting(image, bound, id)
   if (!resolved) throw Error(`${target}'s type turns ${id} off.`)
   if (typeof definition.label_key !== 'string') throw Error(`The setting ${id} has no label.`)
+  // A type lock closes the person's layer as locked; a scope the definition or the image doesn't allow closes it too.
+  const entry = settingEntry(image, bound, id)!, own = entry.layers?.personal as Fields | undefined
+  const personal: Personal = entry.policy === 'locked' || own?.closed === 'locked' ? 'locked'
+    : !(Array.isArray(definition.scopes) && definition.scopes.includes('personal')) || !own || Object.hasOwn(own, 'closed') ? 'not_personal'
+    : entry.layers?.global_override && Object.hasOwn(entry.layers.global_override, 'value') ? 'overridden' : 'personal'
   return { label: text(image, locale, definition.label_key), type: definition.value_type, ...resolved,
-    refusals: errors.filter(error => error.capsule === target && error.setting === id).map(error => error.message) }
+    refusals: errors.filter(error => error.capsule === target && error.setting === id).map(error => error.message),
+    field: capsule.declaration.id, capsule: target, setting: id, personal,
+    misfit: value => settingMisfit(image, id, definition.value_type, value) }
 }
 
-// Read-only until saving arrives: React needs a change handler for a controlled value, and this one does nothing.
-const unchanged = () => {}
-function Control({ field, id, described }: { field: BoundSetting; id: string; described: string }) {
-  const common = { id, disabled: true, 'aria-describedby': described, onChange: unchanged }
-  const { type, value } = field
-  if (type.kind === 'bool') return <input type="checkbox" role="switch" checked={value === true} readOnly {...common} />
+// Saving and resetting from setting fields: the store, each field's value while its save is pending, and each field's
+// refusal. They live with the image view, not the field, so a live update that redraws the field keeps them.
+export interface SettingEdits {
+  store?: FoldStore
+  pending: ReadonlyMap<string, unknown>
+  errors: ReadonlyMap<string, string>
+  // A number or text typed and not yet committed, so a live update that redraws its field doesn't drop it.
+  drafts: ReadonlyMap<string, string>
+  type: (field: BoundSetting, text: string) => void
+  // The field's draft, which it gives up: committing it clears it.
+  take: (field: BoundSetting) => string | undefined
+  save: (field: BoundSetting, value: unknown) => void
+  reset: (field: BoundSetting) => void
+  refuse: (field: BoundSetting, message: string) => void
+}
+export const SettingEditContext = createContext<SettingEdits>({ pending: new Map(), errors: new Map(), drafts: new Map(),
+  type() {}, take: () => undefined, save() {}, reset() {}, refuse() {} })
+
+const without = <T,>(map: ReadonlyMap<string, T>, key: string) => {
+  if (!map.has(key)) return map
+  const next = new Map(map); next.delete(key); return next
+}
+// One write at a time, as folds and moves save (fold.tsx, stacking.tsx). Each names the stored revision and the world
+// revision of the newest store snapshot, read again first when the previous write failed; after an accepted write the
+// store is read again, so the field shows what it keeps. A refused or failed write shows its reason on its field.
+// A field's message follows its newest action (a write, or a value refused before sending): a write that completes
+// after a newer action on the same field leaves the message alone, so an earlier failure can't outlive a later save.
+export function useSettingEdits(store?: FoldStore): SettingEdits {
+  const [pending, setPending] = useState<ReadonlyMap<string, unknown>>(new Map())
+  const [errors, setErrors] = useState<ReadonlyMap<string, string>>(new Map())
+  const [drafts, setDrafts] = useState<ReadonlyMap<string, string>>(new Map())
+  // Read by a commit straight after the keystroke that typed it, before React has drawn the new draft.
+  const typing = useRef(new Map<string, string>())
+  const latest = useRef(store), stale = useRef(false), queue = useRef(Promise.resolve()), writing = useRef(new Map<string, number>())
+  const newest = useRef(new Map<string, number>())
+  const act = (id: string) => { const n = (newest.current.get(id) ?? 0) + 1; newest.current.set(id, n); return n }
+  const seen = useRef(store)
+  useLayoutEffect(() => {
+    if (store === seen.current) return
+    seen.current = store
+    latest.current = store
+  }, [store])
+  const write = (field: BoundSetting, draft: { value: unknown } | undefined, failure: string,
+    send: (snapshot: FoldStore, revision: number | null) => Promise<void>) => {
+    if (!latest.current) return
+    const id = field.field, turn = act(id), last = () => newest.current.get(id) === turn
+    writing.current.set(id, (writing.current.get(id) ?? 0) + 1)
+    setErrors(previous => without(previous, id))
+    if (draft) setPending(previous => new Map(previous).set(id, draft.value))
+    queue.current = queue.current.then(async () => {
+      try {
+        if (stale.current && latest.current?.refresh) {
+          stale.current = false
+          const read = await latest.current.refresh()
+          if (!read) throw Error('The store could not be read before saving.')
+          latest.current = read
+        }
+        const snapshot = latest.current!
+        const revision = snapshot.values?.find(v => v.capsule === field.capsule && v.setting === field.setting &&
+          v.scope === 'personal' && v.person === snapshot.address.profile)?.revision ?? null
+        await send(snapshot, revision)
+        stale.current = true
+        const read = await snapshot.refresh?.()
+        if (read) { latest.current = read; stale.current = false }
+        if (last()) setErrors(previous => without(previous, id))
+      } catch (error) {
+        stale.current = true
+        if (last()) setErrors(previous => new Map(previous).set(id, `${failure} ${(error as Error).message}`))
+      } finally {
+        const left = writing.current.get(id)! - 1
+        writing.current.set(id, left)
+        if (!left) setPending(previous => without(previous, id))
+      }
+    })
+  }
+  return {
+    store, pending, errors, drafts,
+    type: (field, text) => { typing.current.set(field.field, text); setDrafts(previous => new Map(previous).set(field.field, text)) },
+    take: field => {
+      const text = typing.current.get(field.field)
+      typing.current.delete(field.field)
+      setDrafts(previous => without(previous, field.field))
+      return text
+    },
+    save: (field, value) => write(field, { value }, 'Not saved; the field shows the kept value.', (snapshot, revision) =>
+      saveSettings(snapshot.address, snapshot.revision, [{ capsule: field.capsule, setting: field.setting, value,
+        replaces_revision: revision }], `Set ${field.capsule}/${field.setting}`)),
+    reset: field => write(field, undefined, 'Not reset; the field shows the kept value.', (snapshot, revision) => {
+      if (revision === null) throw Error('There is no personal value to reset.')
+      return resetSetting(snapshot.address, snapshot.revision, { capsule: field.capsule, setting: field.setting, revision },
+        `Reset ${field.capsule}/${field.setting}`)
+    }),
+    refuse: (field, message) => { act(field.field); setErrors(previous => new Map(previous).set(field.field, message)) },
+  }
+}
+
+// A typed number or text, read as the setting's value: a number must be a whole number in plain digits.
+function typed(type: Fields, entered: string): { value: unknown } | { refused: string } {
+  if (type.kind !== 'int') return { value: entered }
+  return /^-?[0-9]+$/.test(entered.trim()) ? { value: Number(entered.trim()) }
+    : { refused: `Not saved: ${JSON.stringify(entered)} is not a whole number.` }
+}
+
+function Control({ field, id, described, editable }: { field: BoundSetting; id: string; described: string; editable: boolean }) {
+  const edits = useContext(SettingEditContext)
+  // A number or text being typed; it's committed on Enter or when the control is left, once. The draft lives with the
+  // image view, so a live update that redraws the field keeps it, and the redrawn control takes the keyboard back: a
+  // draft means it was being typed in, since leaving it commits.
+  const entered = edits.drafts.get(field.field)
+  const typedIn = useRef<HTMLInputElement>(null)
+  useLayoutEffect(() => {
+    const active = document.activeElement
+    if (edits.drafts.has(field.field) && (!active || active === document.body)) typedIn.current?.focus({ preventScroll: true })
+  }, []) // only when the control is drawn: a draft typed into it since already has its focus
+  const { type } = field
+  const value = edits.pending.has(field.field) ? edits.pending.get(field.field) : field.value
+  const submit = (next: unknown) => {
+    if (Object.is(next, field.value) && !edits.pending.has(field.field)) return
+    const why = field.misfit(next)
+    if (why) edits.refuse(field, `Not saved: ${why}.`)
+    else edits.save(field, next)
+  }
+  const enter = (text: string) => edits.type(field, text)
+  const commit = () => {
+    const text = edits.take(field)
+    if (text === undefined) return
+    const read = typed(type, text)
+    if ('refused' in read) edits.refuse(field, read.refused)
+    else submit(read.value)
+  }
+  const keyDown = (event: KeyboardEvent) => { if (event.key === 'Enter') commit() }
+  const common = { id, disabled: !editable, 'aria-describedby': described }
+  // A capsule is one focus stop, so an enabled editor is a focus stop of its own (as a closed bar's zone and a fold
+  // control are): keys.ts would otherwise hand focus straight back to the field's capsule and typing would go
+  // nowhere. A disabled editor can't take focus, so it isn't one.
+  const keyboard = editable ? { 'data-focus-stop': '' } : {}
+  if (type.kind === 'bool') return <input type="checkbox" role="switch" checked={value === true} {...common} {...keyboard}
+    onChange={event => submit(event.target.checked)} />
   if (type.kind === 'int') {
     const unit = typeof type.unit === 'string' ? units[type.unit] ?? type.unit : undefined
     return <><input type="number" step={1} min={typeof type.min === 'number' ? type.min : undefined}
-      max={typeof type.max === 'number' ? type.max : undefined} value={typeof value === 'number' ? value : ''} readOnly {...common} />
+      max={typeof type.max === 'number' ? type.max : undefined} value={entered ?? (typeof value === 'number' ? value : '')} {...common}
+      {...keyboard} ref={typedIn} onChange={event => enter(event.target.value)} onKeyDown={keyDown} onBlur={commit} />
       {unit && <span className="setting-unit">{unit}</span>}</>
   }
-  if (type.kind === 'choice' && Array.isArray(type.values))
-    return <select value={String(value)} {...common}>{type.values.map(option =>
-      <option key={String(option)} value={String(option)}>{String(option)}</option>)}</select>
-  return <input type="text" value={typeof value === 'string' ? value : JSON.stringify(value) ?? ''} readOnly {...common} />
+  if (type.kind === 'choice' && Array.isArray(type.values)) {
+    const options = type.values
+    return <select value={String(value)} {...common} {...keyboard}
+      onChange={event => { const picked = options.find(option => String(option) === event.target.value); if (picked !== undefined) submit(picked) }}>
+      {options.map(option => <option key={String(option)} value={String(option)}>{String(option)}</option>)}</select>
+  }
+  if (type.kind !== 'text') {
+    // Other value types have no editor yet: their value shows as JSON and isn't edited here.
+    return <input type="text" value={JSON.stringify(value) ?? ''} readOnly {...common} disabled />
+  }
+  return <input type="text" value={entered ?? (typeof value === 'string' ? value : '')} {...common} {...keyboard}
+    ref={typedIn} onChange={event => enter(event.target.value)} onKeyDown={keyDown} onBlur={commit} />
 }
 
 // The field's parts, below its title heading (src/renderers.tsx), which appearance.show_title hides as on any capsule.
 export function SettingField(v: RendererView) {
-  const id = useId()
+  const id = useId(), edits = useContext(SettingEditContext)
   // The engine resolves the binding before drawing and reports a bad one itself, so this is only a renderer drawn alone.
   const field = v.setting
   if (!field) return null
-  const control = `${id}control`, provenance = `${id}provenance`, refusal = `${id}refusal`
-  const described = field.refusals.length ? `${provenance} ${refusal}` : provenance
+  const control = `${id}control`, provenance = `${id}provenance`, why = `${id}reason`, refusal = `${id}refusal`
+  const blocked = !edits.store ? 'no_store' : field.personal === 'personal' ? undefined : field.personal
+  const refusals = [...field.refusals, ...(edits.errors.has(field.field) ? [edits.errors.get(field.field)!] : [])]
+  const described = [provenance, ...(blocked ? [why] : []), ...(refusals.length ? [refusal] : [])].join(' ')
+  const resettable = !!edits.store && field.layer === 'personal' && !edits.pending.has(field.field)
   return <div className="setting-field">
     <label htmlFor={control} {...v.part('label')}>{field.label}</label>
-    <span className="setting-value" {...v.part('value')}><Control field={field} id={control} described={described} /></span>
+    <span className="setting-value" {...v.part('value')}>
+      <Control field={field} id={control} described={described} editable={!blocked} /></span>
     <span id={provenance} className="provenance-tag" {...v.part('provenance_tag')}>{layerNames[field.layer]}</span>
-    <button type="button" className="reset-link" disabled {...v.part('reset_link')}>Reset</button>
-    {field.refusals.length > 0 && <p id={refusal} className="setting-refusal" {...v.part('refusal')}>{field.refusals.join(' ')}</p>}
+    {blocked && <span id={why} className="setting-reason">{reason(v, READ_ONLY[blocked])}</span>}
+    <button type="button" className="reset-link" disabled={!resettable} onClick={() => edits.reset(field)}
+      {...(resettable ? { 'data-focus-stop': '' } : {})} {...v.part('reset_link')}>Reset</button>
+    {refusals.length > 0 && <p id={refusal} className="setting-refusal" {...v.part('refusal')}>{refusals.join(' ')}</p>}
   </div>
 }

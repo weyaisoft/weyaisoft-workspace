@@ -23,7 +23,7 @@ import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { floatingLabel } from './capsule-machines'
 import { type StoredValueError } from './store'
 import { useKeepFocus, useLiveStore } from './live-store'
-import { boundSetting } from './setting-field'
+import { boundSetting, SettingEditContext, useSettingEdits } from './setting-field'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -62,21 +62,32 @@ interface Scene { children: Map<string, Map<string, string[]>>; errors: Map<stri
 function scene(image: AppImage): Scene {
   const children: Scene['children'] = new Map(), errors = new Map<string, string>()
   const order = new Map<string, number>()
+  // A loaded capsule by id: an own entry only, so a target or home naming an inherited property (constructor,
+  // toString, __proto__) is a capsule that isn't loaded.
+  const loaded = (id: string) => Object.hasOwn(image.capsules, id) ? image.capsules[id] : undefined
   for (const [id, capsule] of Object.entries(image.capsules)) {
     if (setting(capsule, 'placement.shown') === false) continue
     let where
     try {
       where = placement(capsule)
       if (where) {
-        const parent = image.capsules[where.parent]
+        const target = setting(capsule, 'placement.target')
+        const exists = (id: string, host: string) => { const at = loaded(id); return !!at && hostsFor(at).includes(host) }
+        // A well-formed capsule-id/host target whose place is gone (a stored target that outlived the capsule or
+        // host it names) isn't an error: the capsule goes home in its own order, and follows the target again once
+        // a later image has that place. Its home is then checked as an explicit home is.
+        const gone = target !== 'home' && target !== 'float' && target !== undefined && !exists(where.parent, where.host)
+          && capsule.home !== undefined
+        if (gone) where = { ...where, parent: capsule.home!.capsule, host: capsule.home!.host }
+        const parent = loaded(where.parent)
         if (!parent || !hostsFor(parent).includes(where.host)) throw Error('Placement names an unknown capsule or host.')
-        if (setting(capsule, 'placement.target') === 'home' && capsule.home?.revision !== parent.declaration.revision)
+        if ((target === 'home' || gone) && capsule.home?.revision !== parent.declaration.revision)
           throw Error('The compiled home revision does not match its capsule.')
       }
     } catch (error) {
       errors.set(id, (error as Error).message)
       // Keep a broken placement's error at its compiled home when that home still exists.
-      if (capsule.home && image.capsules[capsule.home.capsule])
+      if (capsule.home && loaded(capsule.home.capsule))
         where = { parent: capsule.home.capsule, host: capsule.home.host, order: 0 }
       else where = undefined
     }
@@ -108,6 +119,8 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, 
   const root = appId ?? roots[0]
   const folds = useFolds(image, root, elements.current, store)
   const moved = useFloatMoves(image, root, elements.current, store)
+  // Setting fields save and reset through the store, and show a refused write on the field (ticket 1972).
+  const edits = useSettingEdits(store)
   // A fold or a move the store refused shows on its capsule as a stored-value error does.
   const given = useMemo(() => folds.errors.length || moved.errors.length ? [...storedErrors, ...folds.errors, ...moved.errors] : storedErrors,
     [storedErrors, folds.errors, moved.errors])
@@ -151,12 +164,12 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, 
   // The Help panel and the right-click menu are the app root's siblings, outside every capsule, so the keymap leaves
   // their keys to them.
   return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><MoveContext.Provider value={moved.moves}>
-    <StoredContext.Provider value={stored}>
+    <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}>
     <Draw id={root} ancestors={[]} style={theme.style} />
     {menu.open && <MenuLayer key={menu.open.serial} image={image} locale={locale} open={menu.open} style={theme.style}
       elements={elements.current} close={menu.close} />}
     {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}
-  </StoredContext.Provider></MoveContext.Provider></FoldContext.Provider></FrameContext.Provider>
+  </SettingEditContext.Provider></StoredContext.Provider></MoveContext.Provider></FoldContext.Provider></FrameContext.Provider>
 }
 
 // The stored-value errors and which capsules are drawn. A context, so errors moving to the root as capsules mount and
