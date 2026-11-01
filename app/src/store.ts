@@ -194,15 +194,17 @@ export async function saveSettings(address: StoreAddress, base: number,
   await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
 }
 
-// Removes the profile's personal value of one setting (ticket 1972): one change set at the given world revision whose
-// single reset entry names the value's address and the stored revision it removes. It resolves when the store accepted
-// it; a refusal (a stale revision, say) or an unreachable store rejects with the reason, and the store removes nothing.
-export async function resetSetting(address: StoreAddress, base: number, entry: { capsule: string; setting: string; revision: number },
+// Removes the profile's personal values of the given settings (tickets 1972 and 2029, Reset and Reset all): one change
+// set at the given world revision with a reset entry per value, naming its address and the stored revision it removes.
+// It resolves when the store accepted it; a refusal (a stale revision, say) or an unreachable store rejects with the
+// reason, and the store removes nothing.
+export async function resetSetting(address: StoreAddress, base: number, entries: { capsule: string; setting: string; revision: number }[],
   intent: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
   const id = `settings.${crypto.randomUUID()}`
   const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
     base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [], set: [],
-    reset: [{ capsule: entry.capsule, setting: entry.setting, scope: 'personal', person: address.profile, revision: entry.revision }] }
+    reset: entries.map(entry => ({ capsule: entry.capsule, setting: entry.setting, scope: 'personal', person: address.profile,
+      revision: entry.revision })) }
   await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
 }
 

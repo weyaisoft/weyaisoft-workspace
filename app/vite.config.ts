@@ -10,7 +10,8 @@ import { registryCheck } from './src/registry-check'
 // that launch Chrome under another name (test-scheduling.test.mjs fails a unit file that imports Playwright).
 const browsers = ['**/*-browser.test.mjs', '**/*-screen.test.mjs', '**/screen-*.test.mjs', 'runtime-edges.test.mjs']
 const timers = ['src/float-move.test.tsx', 'src/fold-device.test.tsx',
-  'src/fold-store.test.tsx', 'src/live-store.test.tsx', 'src/setting-field-edit.test.tsx', 'src/place-in.test.tsx']
+  'src/fold-store.test.tsx', 'src/live-store.test.tsx', 'src/setting-field-edit.test.tsx', 'src/place-in.test.tsx',
+  'src/reset-all.test.tsx']
 
 export default defineConfig({
   plugins: [react(), registryCheck()],

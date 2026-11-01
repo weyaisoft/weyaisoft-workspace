@@ -12,6 +12,9 @@
 // A value that doesn't fit the setting's type is refused on the field before anything is sent; a refused or failed save
 // or reset shows the store's reason there and the field goes back to what the store keeps. Without a store, or for a
 // setting that can't take a personal value, the control and Reset stay disabled and the description says why.
+// Ticket 2029: Reset all, beside Reset, removes every personal value the person has stored on the bound capsule in one
+// change set; its name counts them, and it's enabled with a store and at least one. Without a store it's disabled and
+// the field's read-only reason says why, as for Reset.
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { resolvedSetting, settingEntry, text, type AppImage, type Capsule, type Fields, type Layer } from './image'
 import { resetSetting, saveSettings, settingDefinition, settingMisfit, type StoredValueError } from './store'
@@ -77,10 +80,28 @@ export interface SettingEdits {
   take: (field: BoundSetting) => string | undefined
   save: (field: BoundSetting, value: unknown) => void
   reset: (field: BoundSetting) => void
+  // Reset all (ticket 2029): every personal value of the person on the field's bound capsule, in one change set.
+  resetAll: (field: BoundSetting) => void
   refuse: (field: BoundSetting, message: string) => void
+  // The address of each field's value being saved now (by field, as pending).
+  saving: ReadonlyMap<string, { capsule: string; setting: string }>
+  // The field whose Reset all has the keyboard, so the redrawn button takes it back after a live update.
+  holding: { current?: string }
 }
-export const SettingEditContext = createContext<SettingEdits>({ pending: new Map(), errors: new Map(), drafts: new Map(),
-  type() {}, take: () => undefined, save() {}, reset() {}, refuse() {} })
+export const SettingEditContext = createContext<SettingEdits>({ pending: new Map(), errors: new Map(), drafts: new Map(), saving: new Map(),
+  holding: {}, type() {}, take: () => undefined, save() {}, reset() {}, resetAll() {}, refuse() {} })
+
+// The person's own stored values on a capsule: personal scope, their profile. Shared, locale and override values and
+// other people's never count.
+const ownValues = (store: FoldStore | undefined, capsule: string) => store?.values?.filter(v => v.capsule === capsule &&
+  v.scope === 'personal' && v.person === store.address.profile) ?? []
+// How many settings of the capsule hold the person's own value: those the store keeps, and those being saved now, which
+// a Reset all made meanwhile also removes (it waits for the save and reads the store first).
+function ownCount(edits: SettingEdits, capsule: string) {
+  const settings = new Set(ownValues(edits.store, capsule).map(v => v.setting))
+  for (const at of edits.saving.values()) if (at.capsule === capsule) settings.add(at.setting)
+  return settings.size
+}
 
 const without = <T,>(map: ReadonlyMap<string, T>, key: string) => {
   if (!map.has(key)) return map
@@ -95,6 +116,8 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
   const [pending, setPending] = useState<ReadonlyMap<string, unknown>>(new Map())
   const [errors, setErrors] = useState<ReadonlyMap<string, string>>(new Map())
   const [drafts, setDrafts] = useState<ReadonlyMap<string, string>>(new Map())
+  const [saving, setSaving] = useState<SettingEdits['saving']>(new Map())
+  const holding = useRef<string>()
   // Read by a commit straight after the keystroke that typed it, before React has drawn the new draft.
   const typing = useRef(new Map<string, string>())
   const latest = useRef(store), stale = useRef(false), queue = useRef(Promise.resolve()), writing = useRef(new Map<string, number>())
@@ -112,7 +135,10 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
     const id = field.field, turn = act(id), last = () => newest.current.get(id) === turn
     writing.current.set(id, (writing.current.get(id) ?? 0) + 1)
     setErrors(previous => without(previous, id))
-    if (draft) setPending(previous => new Map(previous).set(id, draft.value))
+    if (draft) {
+      setPending(previous => new Map(previous).set(id, draft.value))
+      setSaving(previous => new Map(previous).set(id, { capsule: field.capsule, setting: field.setting }))
+    }
     queue.current = queue.current.then(async () => {
       try {
         if (stale.current && latest.current?.refresh) {
@@ -135,12 +161,12 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
       } finally {
         const left = writing.current.get(id)! - 1
         writing.current.set(id, left)
-        if (!left) setPending(previous => without(previous, id))
+        if (!left) { setPending(previous => without(previous, id)); setSaving(previous => without(previous, id)) }
       }
     })
   }
   return {
-    store, pending, errors, drafts,
+    store, pending, errors, drafts, saving, holding,
     type: (field, text) => { typing.current.set(field.field, text); setDrafts(previous => new Map(previous).set(field.field, text)) },
     take: field => {
       const text = typing.current.get(field.field)
@@ -153,8 +179,16 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
         replaces_revision: revision }], `Set ${field.capsule}/${field.setting}`)),
     reset: field => write(field, undefined, 'Not reset; the field shows the kept value.', (snapshot, revision) => {
       if (revision === null) throw Error('There is no personal value to reset.')
-      return resetSetting(snapshot.address, snapshot.revision, { capsule: field.capsule, setting: field.setting, revision },
+      return resetSetting(snapshot.address, snapshot.revision, [{ capsule: field.capsule, setting: field.setting, revision }],
         `Reset ${field.capsule}/${field.setting}`)
+    }),
+    // The values come from the newest snapshot, each with its stored revision, so the one change set removes exactly
+    // what the store keeps for the person on that capsule.
+    resetAll: field => write(field, undefined, 'Not reset; the fields show the kept values.', snapshot => {
+      const own = ownValues(snapshot, field.capsule)
+      if (!own.length) throw Error('There are no personal values to reset.')
+      return resetSetting(snapshot.address, snapshot.revision, own.map(v => ({ capsule: v.capsule, setting: v.setting,
+        revision: v.revision })), `Reset all ${field.capsule}`)
     }),
     refuse: (field, message) => { act(field.field); setErrors(previous => new Map(previous).set(field.field, message)) },
   }
@@ -228,12 +262,21 @@ export function SettingField(v: RendererView) {
   const id = useId(), edits = useContext(SettingEditContext)
   // The engine resolves the binding before drawing and reports a bad one itself, so this is only a renderer drawn alone.
   const field = v.setting
+  // Reset all isn't a Design part of its own, so useKeepFocus (live-store.ts) would give a live update's redraw of the
+  // field to its capsule. The redrawn button takes the keyboard back itself, as a redrawn editor with a draft does.
+  const all = useRef<HTMLButtonElement>(null)
+  useLayoutEffect(() => {
+    const active = document.activeElement
+    if (field && edits.holding.current === field.field && (!active || active === document.body))
+      all.current?.focus({ preventScroll: true })
+  }, []) // only when the field is drawn: a button still on the page keeps its focus
   if (!field) return null
   const control = `${id}control`, provenance = `${id}provenance`, why = `${id}reason`, refusal = `${id}refusal`
   const blocked = !edits.store ? 'no_store' : field.personal === 'personal' ? undefined : field.personal
   const refusals = [...field.refusals, ...(edits.errors.has(field.field) ? [edits.errors.get(field.field)!] : [])]
   const described = [provenance, ...(blocked ? [why] : []), ...(refusals.length ? [refusal] : [])].join(' ')
   const resettable = !!edits.store && field.layer === 'personal' && !edits.pending.has(field.field)
+  const own = ownCount(edits, field.capsule), allowed = !!edits.store && own > 0 && !edits.pending.has(field.field)
   return <div className="setting-field">
     <label htmlFor={control} {...v.part('label')}>{field.label}</label>
     <span className="setting-value" {...v.part('value')}>
@@ -242,6 +285,12 @@ export function SettingField(v: RendererView) {
     {blocked && <span id={why} className="setting-reason">{reason(v, READ_ONLY[blocked])}</span>}
     <button type="button" className="reset-link" disabled={!resettable} onClick={() => edits.reset(field)}
       {...(resettable ? { 'data-focus-stop': '' } : {})} {...v.part('reset_link')}>Reset</button>
+    {/* Not the reset_link part: a live update gives focus back to a part by name (useKeepFocus), which would be Reset.
+        Focus moving elsewhere clears holding; a redraw removing the button moves it nowhere (no relatedTarget). */}
+    <button ref={all} type="button" className="reset-link reset-all" disabled={!allowed} onClick={() => edits.resetAll(field)}
+      onFocus={() => { edits.holding.current = field.field }}
+      onBlur={event => { if (event.relatedTarget && edits.holding.current === field.field) edits.holding.current = undefined }}
+      {...(allowed ? { 'data-focus-stop': '' } : {})}>Reset all ({own})</button>
     {refusals.length > 0 && <p id={refusal} className="setting-refusal" {...v.part('refusal')}>{refusals.join(' ')}</p>}
   </div>
 }
