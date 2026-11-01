@@ -7787,7 +7787,8 @@ files:
   role: support
   mode: inline
   reason: Repository infrastructure, PR CI routing and unconditional main-push checks; merge-driver registration
-    by the lead and byte-preserving trace-map merges on Windows and Linux.
+    by the lead and byte-preserving trace-map merges on Windows and Linux. Ticket 1957 says how to run the
+    workflow's checks locally with scripts/ci.py.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -7943,7 +7944,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 95e85ae3833eb81b8a61d9733bee2e0767272c3109021cab07a8a06f424c5707
+  reviewed_sha256: d52e6d0cd0b2b8e564b8fe5313eabf5dac44f72a415577a67ab6d0cb8f9a42cf
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -98795,7 +98796,8 @@ files:
 - path: scripts/README.md
   role: support
   mode: inline
-  reason: Authored repository infrastructure under the traceability requirement.
+  reason: Authored repository infrastructure under the traceability requirement. Ticket 1957 documents
+    scripts/ci.py, the local run of the workflow's checks.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -98809,7 +98811,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: b0dd46717513433b130c3e6f75f5107e789f7805a8749b633a86c7a610397876
+  reviewed_sha256: 3469563604c0c5b77a22eb291c9663b98a00044f9b41cf6042da86c0d406847e
 - path: scripts/build_wasm.py
   role: implementation
   mode: inline
@@ -99042,11 +99044,32 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 4. Revision 5 records status
       and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 23ed061ec6d4ed6ab9ada1890eac442aa26ed0ae3544124acaeff2df7bc55dad
+- path: scripts/ci.py
+  role: implementation
+  mode: inline
+  reason: Ticket 1957 - runs the Traceability workflow's run steps locally in their order, read from the
+    workflow file with the selection imported from ci_paths.py; fail-fast, hidden children, missing-build
+    advice and a dry listing. Unknown conditions, keys and expressions are refused.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Ticket 1957 - keeps the required checks running now that GitHub Actions no longer runs.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Ticket 1957 - the validation and Python gates run locally in the workflow's order.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Ticket 1957 - the workflow file stays the one list of checks; ci.py reads it.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Ticket 1957 - standard-library runner over ci_paths.selection and the workflow's steps.
+  reviewed_sha256: 4f954011cfed31c2682dceb7e26306347e12e8a5f3307d46dba02e6610135af3
 - path: scripts/ci_paths.py
   role: implementation
   mode: inline
   reason: Classifies the PR-base Git diff, including CI configuration and filter changes; main pushes
-    bypass filtering. Preserves deleted/renamed source paths and fails on comparison errors.
+    bypass filtering. Preserves deleted/renamed source paths and fails on comparison errors. Ticket 1957
+    moves the event rule into selection(), which scripts/ci.py imports.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -99178,7 +99201,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: 099af635e037081c60265f8a83e3038cb7a2f3b8f0ade2eed213ff224d6d1067
+  reviewed_sha256: 4ee08f0f4b362f80582c256188304550a58ad2b0fb7ac3027272649fccc2deac
 - path: scripts/dev_store.py
   role: implementation
   mode: inline
@@ -100099,6 +100122,51 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 4. Revision 5 records status
       and evidence; the mapped coverage is unchanged.
   reviewed_sha256: 6ad4b22f07dfd0ea62c5955a57948a9fb19a7b4223aeb5cd70a6d3eb70004b88
+- path: scripts/tests/test_ci.py
+  role: test
+  mode: inline
+  reason: Ticket 1957 spec - local CI step selection and order from the workflow YAML and ci_paths,
+    fail-fast reports with the last 40 lines, timings, hidden launches, missing-build advice, the listing,
+    new workflow steps and both README paragraphs.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Ticket 1957 - prove the local run keeps the workflow's checks.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Ticket 1957 - the gates run in order and stop at the first failure.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Ticket 1957 - commands come from the workflow file, not a second list.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Ticket 1957 - exercise scripts/ci.py with a fake runner and no real check.
+  - id: TST-0001
+    reviewed_revision: 1
+    review_note: Ticket 1957 - acceptance tests for the local runner.
+  reviewed_sha256: 474f30457d598322faa0af4caad6dcbb93c6c61e206884ae8d1a7f093436b4e9
+- path: scripts/tests/test_ci_edges.py
+  role: test
+  mode: inline
+  reason: Ticket 1957 - real bash children with the workflow environment and bash -e, the Windows choice
+    of Git's bash over WSL's, and refusal of conditions, keys and expressions ci.py doesn't know.
+  references:
+  - id: BRN-0001
+    reviewed_revision: 1
+    review_note: Ticket 1957 - edge regressions for the local run of the workflow's checks.
+  - id: REQ-0001
+    reviewed_revision: 1
+    review_note: Ticket 1957 - a failing step stops the run; unknown workflow syntax is refused.
+  - id: ARC-0001
+    reviewed_revision: 1
+    review_note: Ticket 1957 - steps run as Actions runs them, from the workflow file.
+  - id: IMP-0001
+    reviewed_revision: 1
+    review_note: Ticket 1957 - exercise scripts/ci.py's real launches and refusals.
+  - id: TST-0001
+    reviewed_revision: 1
+    review_note: Ticket 1957 - edge regressions beside the acceptance tests.
+  reviewed_sha256: a0a202b19b6f8fd6b61f236ba53b0e1240ad64e7beb43f5b61adcb1fac0fd5c2
 - path: scripts/tests/test_ci_paths.py
   role: test
   mode: inline

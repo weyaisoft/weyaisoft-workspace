@@ -41,24 +41,29 @@ def changed_paths(base, head="HEAD", root=None):
     return [name.decode("utf-8", errors="surrogateescape") for name in result.stdout.split(b"\0") if name]
 
 
+# scripts/ci.py imports this too, so the workflow and the local run select the same checks.
+def selection(event, base, head="HEAD", root=None):
+    """The step outputs for an event: {"compiled": bool, "app": bool}. Git failures raise."""
+    # Main pushes must check the combined tree even if their diff is records-only.
+    if event == "push":
+        return {"compiled": True, "app": True}
+    paths = changed_paths(base, head, root)
+    return {"compiled": needs_compiled_checks(paths), "app": needs_app_checks(paths)}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", required=True)
     parser.add_argument("--head", default="HEAD")
     parser.add_argument("--event", choices=("pull_request", "push"), default="pull_request")
     args = parser.parse_args(argv)
-    # Main pushes must check the combined tree even if their diff is records-only.
-    if args.event == "push":
-        print("compiled=true")
-        print("app=true")
-        return 0
     try:
-        paths = changed_paths(args.base, args.head, Path.cwd())
+        selected = selection(args.event, args.base, args.head, Path.cwd())
     except (OSError, subprocess.CalledProcessError) as exc:
         print(f"ci_paths: Git comparison failed: {exc}", file=sys.stderr)
         return 1
-    print(f"compiled={'true' if needs_compiled_checks(paths) else 'false'}")
-    print(f"app={'true' if needs_app_checks(paths) else 'false'}")
+    for name, value in selected.items():
+        print(f"{name}={'true' if value else 'false'}")
     return 0
 
 
