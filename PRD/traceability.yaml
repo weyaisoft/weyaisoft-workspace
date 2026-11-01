@@ -101119,7 +101119,8 @@ files:
   mode: inline
   reason: Ticket 1957 spec - local CI step selection and order from the workflow YAML and ci_paths,
     fail-fast reports with the last 40 lines, timings, hidden launches, missing-build advice, the listing,
-    new workflow steps and both README paragraphs.
+    new workflow steps and both README paragraphs. Round 2 stands in for ci.bash in the harness, so the
+    host's Git install never matters on Windows.
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -101136,12 +101137,13 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Ticket 1957 - acceptance tests for the local runner.
-  reviewed_sha256: 474f30457d598322faa0af4caad6dcbb93c6c61e206884ae8d1a7f093436b4e9
+  reviewed_sha256: d581ecf32d25b5aa01e8fe076c58057e3fd695a5235611f615f0b9081f132c67
 - path: scripts/tests/test_ci_edges.py
   role: test
   mode: inline
   reason: Ticket 1957 - real bash children with the workflow environment and bash -e, the Windows choice
-    of Git's bash over WSL's, and refusal of conditions, keys and expressions ci.py doesn't know.
+    of Git's bash over WSL's, and refusal of conditions, keys and expressions ci.py doesn't know. Round 2
+    checks the Windows lookup over fake Git layouts (bin or cmd git.exe, with and without bin/bash.exe).
   references:
   - id: BRN-0001
     reviewed_revision: 1
@@ -101158,7 +101160,7 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Ticket 1957 - edge regressions beside the acceptance tests.
-  reviewed_sha256: a0a202b19b6f8fd6b61f236ba53b0e1240ad64e7beb43f5b61adcb1fac0fd5c2
+  reviewed_sha256: 5d049b6d8983ab757de3b70b977303176f1823e4210143eca6815357d41f855e
 - path: scripts/tests/test_ci_paths.py
   role: test
   mode: inline

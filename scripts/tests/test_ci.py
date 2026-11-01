@@ -132,6 +132,9 @@ class CiAcceptanceTests(unittest.TestCase):
             self.diff = self.patch_selector(stack, "changed_paths", return_value=list(paths), side_effect=diff_error)
             stack.enter_context(mock.patch.object(subprocess, "run", runner))
             stack.enter_context(mock.patch("shutil.which", return_value="fake-tool"))
+            # The fake runner never starts bash, so the host's Git install mustn't matter (on Windows ci.bash looks
+            # for Git's bin/bash.exe beside git); test_ci_edges.py covers the real lookup.
+            stack.enter_context(mock.patch.object(self.ci, "bash", return_value="bash"))
             if hidden is not None:
                 stack.enter_context(mock.patch.object(self.ci, "HIDDEN", hidden))
             stack.enter_context(contextlib.redirect_stdout(out))

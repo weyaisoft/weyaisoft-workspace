@@ -116,16 +116,30 @@ class RefusalTests(Tree):
 
 
 class WindowsBashTests(unittest.TestCase):
+    """The Windows lookup over a fake Git layout in a temp folder; the host's PATH, Git and bash never matter."""
+    def layout(self, folder, git, bash=True):
+        git = Path(folder) / git
+        git.parent.mkdir(parents=True, exist_ok=True)
+        git.write_text("", encoding="utf-8")
+        found = Path(folder) / "Git/bin/bash.exe"
+        if bash:
+            found.parent.mkdir(parents=True, exist_ok=True)
+            found.write_text("", encoding="utf-8")
+        return {"git": str(git), "bash": r"C:\Windows\System32\bash.exe"}, found
+
     def test_windows_uses_gits_bash_not_one_earlier_on_path(self):
+        for git in ("Git/bin/git.exe", "Git/cmd/git.exe"):
+            with self.subTest(git=git), tempfile.TemporaryDirectory() as folder:
+                which, bash = self.layout(folder, git)
+                with mock.patch.object(shutil, "which", side_effect=which.get):
+                    self.assertEqual(Path(ci.bash(windows=True)).resolve(), bash.resolve())
+
+    def test_windows_git_without_its_bash_refuses_with_what_to_install(self):
         with tempfile.TemporaryDirectory() as folder:
-            git = Path(folder) / "Git/cmd/git.exe"
-            bash = Path(folder) / "Git/bin/bash.exe"
-            for path in (git, bash):
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text("", encoding="utf-8")
-            which = {"git": str(git), "bash": r"C:\Windows\System32\bash.exe"}
+            which, _ = self.layout(folder, "Git/bin/git.exe", bash=False)
             with mock.patch.object(shutil, "which", side_effect=which.get):
-                self.assertEqual(Path(ci.bash(windows=True)), bash.resolve())
+                with self.assertRaisesRegex(ci.Refused, "Git for Windows"):
+                    ci.bash(windows=True)
 
     def test_windows_without_git_refuses_with_what_to_install(self):
         with mock.patch.object(shutil, "which", return_value=None):
