@@ -22760,6 +22760,8 @@ files:
   reason: Ticket 1972 acceptance tests for editing a setting field with a store - each control kind's save and commit
     timing, the exact set and reset change sets and revisions, refusal before saving, store refusals and failures
     rolling back on the field, disabled states with their text-key reasons, and redraw, live and remount.
+    Implement round 1, as the lead authorised - the status-line case checks only its save, and the opacity case
+    checks the floating note in a window on Home.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22857,7 +22859,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers saves per control kind, reset, refusals and rollback, disabled states and live redraw.
-  reviewed_sha256: a647169588ca8916464e87c18953d63aec20f84f69d7e315c1430bc42afb84e8
+  reviewed_sha256: 8ded5f6c7588def289d8f3268ab15c4f70b0b967a2331c8b356c8cffdd834e39
 - path: app/src/setting-field.test.tsx
   role: test
   mode: inline

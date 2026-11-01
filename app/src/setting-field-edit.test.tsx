@@ -265,10 +265,20 @@ test.each([
   const view = await open({ image: imageFor(id, target), values: [] })
   expect(view.control()).toBeEnabled()
   // Lead, 2026-11-01 04:46: the app draws no status line yet, so for show_status_line only the save is checked here;
-  // drawing it is a separate ticket. The opacity case keeps its redraw check.
+  // drawing it is a separate ticket. Lead, 05:09: the floating note lives on Home, which isn't drawn while Settings is
+  // shown, so its opacity is checked in a window on Home that follows the save live.
+  const home = id === 'appearance.opacity' ? (() => {
+    window.history.replaceState(null, '', storeQuery(''))
+    return render(<App />)
+  })() : undefined
+  const note = () => home!.container.querySelector(`[data-capsule-id="${target}"]`)
+  if (home) await waitFor(() => expect(note()?.getAttribute('style')).toContain('--capsule-opacity: 1'))
   if (typeof value === 'boolean') fireEvent.click(view.control()); else commit(view.control(), String(value), 'Enter')
   await waitFor(() => expect(view.fake.changeSets()).toHaveLength(1))
   const [entry] = view.fake.changeSets()[0].set as { value: { capsule: string; setting: string; value: unknown } }[]
   expect([entry.value.capsule, entry.value.setting, entry.value.value]).toEqual([target, id, value])
-  if (id === 'appearance.opacity') await waitFor(() => expect(view.container.querySelector(`[data-capsule-id="${target}"]`)?.getAttribute('style')).toContain('--capsule-opacity: 0.45'))
+  if (home) {
+    await act(async () => live.publish(BigInt(view.fake.world.revision), BigInt(view.fake.world.revision)))
+    await waitFor(() => expect(note()?.getAttribute('style')).toContain('--capsule-opacity: 0.45'))
+  }
 })
