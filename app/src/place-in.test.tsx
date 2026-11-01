@@ -143,7 +143,8 @@ function openPlaces(container: HTMLElement, by: 'keyboard' | 'mouse' = 'keyboard
   const list = menus().at(-1)!
   expect(list, 'Move opened the Place-in list').toBeDefined()
   expect(items(list).some(i => name(i).startsWith('Move')), 'the last open menu is the Place-in list, not the capsule menu').toBe(false)
-  return { list, places: items(list).map(i => place(name(i))) }
+  // Ticket 2083's Swap with ends the list when a partner exists; it opens partners, not a place, so it isn't listed here.
+  return { list, places: items(list).filter(i => !name(i).startsWith('Swap with')).map(i => place(name(i))) }
 }
 const choose = (list: HTMLElement, target: string) => {
   const found = items(list).find(i => place(name(i)) === target)
