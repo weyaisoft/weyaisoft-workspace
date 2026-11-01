@@ -11190,7 +11190,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y
       save.
-  reviewed_sha256: null
+  reviewed_sha256: 278cf2745295aeae6ad43767348fd39bb78a285a192a07282793fa1d13664b91
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
