@@ -52,6 +52,18 @@ async function open(image = cas, width = 1440) {
   return { page, errors, machine, capsule, bar }
 }
 
+// A DOM focus request is not evidence that the active page and the app's key scope have received it. The machine
+// already ran during the pointer checks; verify its state and both focus owners before sending a keyboard event.
+async function pressBar(page, id, key, state) {
+  await page.bringToFront()
+  const target = page.locator(`[data-capsule-id="${id}"]`)
+  await target.focus()
+  await expect.poll(() => target.evaluate((element, id) => [document.hasFocus(), document.activeElement === element,
+    window.capsuleInput?.().focused, window.capsuleMachines?.()[id]?.show], id))
+    .toEqual([true, true, id, state])
+  await page.keyboard.press(key)
+}
+
 for (const width of [1440, 375]) test(`CAS's bottom bar opens and closes twice at ${width} px by its own instance of machines.bar_show`, async () => {
   const { page, errors, capsule, bar } = await open(cas, width)
   try {
@@ -68,10 +80,11 @@ for (const width of [1440, 375]) test(`CAS's bottom bar opens and closes twice a
       await expect.poll(both).toEqual(['closed', 'hidden'])
     }
     // The keyboard reaches the same instance.
-    await capsule(BOTTOM).focus()
-    await page.keyboard.press('Enter')
+    // Finish leaving the shrinking pointer-operated slot before a key opens it again.
+    await page.mouse.move(0, 0)
+    await pressBar(page, BOTTOM, 'Enter', 'hidden')
     await expect.poll(both).toEqual(['open', 'visible'])
-    await page.keyboard.press(' ')
+    await pressBar(page, BOTTOM, ' ', 'visible')
     await expect.poll(both).toEqual(['closed', 'hidden'])
     expect(errors).toEqual([])
   } finally { await page.close() }
@@ -85,15 +98,17 @@ test('two bars on one machine open and close separately at 1440 px', async () =>
   image.text['en-GB'][`${SECOND}.title`] = { ...image.text['en-GB'][cas.capsules[BOTTOM].text.title_key], text: 'Second bar' }
   image.capsules[SECOND] = clone
   own(image, SECOND, 'layout.edge_order', 2)
-  const { page, errors, capsule, bar } = await open(image)
+  const { page, errors, bar } = await open(image)
   try {
     await expect.poll(async () => [await bar(BOTTOM)(), await bar(SECOND)()])
       .toEqual([['closed', 'hidden'], ['closed', 'hidden']])
-    await capsule(BOTTOM).click()
+    // Opening the other bar changes slot geometry. A parked pointer can then leave the first slot and legitimately
+    // close it; use the keyboard for both independent instances, with the pointer clear of the bottom slots.
+    await page.mouse.move(0, 0)
+    await pressBar(page, BOTTOM, 'Enter', 'hidden')
     await expect.poll(async () => [await bar(BOTTOM)(), await bar(SECOND)()])
       .toEqual([['open', 'visible'], ['closed', 'hidden']])
-    await capsule(SECOND).focus()
-    await page.keyboard.press('Enter')
+    await pressBar(page, SECOND, 'Enter', 'hidden')
     await expect.poll(async () => [await bar(BOTTOM)(), await bar(SECOND)()])
       .toEqual([['open', 'visible'], ['open', 'visible']])
     expect(errors).toEqual([])
