@@ -236,12 +236,12 @@ test.each(['save refusal', 'reset refusal', 'unreachable save'] as const)('D3 %s
   expect(screen.getByRole('dialog')).toBe(panel); expect(source.values).toEqual([before])
   expect(heading(view.container)).toHaveTextContent(/^Before$/); expect(view.fake.changeSets()).toHaveLength(1)
 })
-test('D4 a remote live name update redraws title and accessible name without remounting the app', async () => {
-  const view = await open(), root = at(view.container, 'cas.app')
+test('D4 a remote live name update redraws title and accessible name without reloading the page', async () => {
+  const view = await open(), page = document.documentElement
   view.fake.writeValue(stored(TAB, NAME, 'personal', 'Remote title'))
   await act(async () => live.publish(BigInt(view.fake.world.revision), 3n))
   await waitFor(() => expect(heading(view.container)).toHaveTextContent(/^Remote title$/))
-  expect(at(view.container)).toHaveAccessibleName('Remote title'); expect(at(view.container, 'cas.app')).toBe(root)
+  expect(at(view.container)).toHaveAccessibleName('Remote title'); expect(document.documentElement).toBe(page)
   expect(view.fake.changeSets()).toEqual([])
 })
 test('D5 CAS publishes the Rename dialog words and its emitted image carries them', async () => {
@@ -251,4 +251,28 @@ test('D5 CAS publishes the Rename dialog words and its emitted image carries the
     expect(source.entries[key], `${key} is in the CAS text file`).toMatch(/\S/)
     expect((cas as unknown as AppImage).text['en-GB'][key]?.text).toBe(source.entries[key])
   }
+})
+
+test.each(['Save', 'Reset'] as const)('a cancelled pending %s cannot close a newer Rename dialog', async action => {
+  const view = await open({ image: renameFixture(), values: [stored(TAB, NAME, 'personal', 'Before')] })
+  let release!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  const send = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (String(input).endsWith('/apply_change_set')) await gate
+    return view.fake.fetcher(input, init)
+  })
+  vi.stubGlobal('fetch', send)
+  const first = dialog(view.container)
+  if (action === 'Save') save(first, 'Saved before cancelling')
+  else fireEvent.click(within(first).getByRole('button', { name: 'Reset' }))
+  try {
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(1))
+    fireEvent.click(within(first).getByRole('button', { name: 'Cancel' }))
+    const next = dialog(view.container)
+    fireEvent.change(within(next).getByRole('textbox'), { target: { value: 'Next draft' } })
+    await act(async () => release())
+    await waitFor(() => expect(heading(view.container)).toHaveTextContent(action === 'Save' ? /^Saved before cancelling$/ : /^Home$/))
+    expect(screen.getByRole('dialog', { name: 'Rename' })).toBe(next)
+    expect(within(next).getByRole('textbox')).toHaveValue('Next draft')
+  } finally { release() }
 })

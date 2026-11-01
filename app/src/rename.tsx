@@ -28,11 +28,13 @@ export function RenamePanel({ image, locale, capsule, style, close }: {
   const dialog = useRef<HTMLDialogElement>(null), input = useRef<HTMLInputElement>(null), id = useId()
   const [draft, setDraft] = useState(() => capsuleTitle(image, locale, capsule))
   const [error, setError] = useState<string>(), [pending, setPending] = useState(false)
-  const writing = useRef(false), stale = useRef(false), latest = useRef(store)
+  const writing = useRef(false), stale = useRef(false), latest = useRef(store), alive = useRef(true)
   latest.current = store
   useEffect(() => {
+    alive.current = true
     if (dialog.current && !dialog.current.open) dialog.current.showModal()
     input.current?.focus()
+    return () => { alive.current = false }
   }, [])
   const word = (part: string) => text(image, locale, `cas.rename.${part}`)
   const blocked = renameReason(image, locale, capsule, store)
@@ -64,12 +66,22 @@ export function RenamePanel({ image, locale, capsule, style, close }: {
       const refreshed = await snapshot.refresh?.()
       if (!refreshed) throw Error('The store could not be read after saving.')
       stale.current = false
-      shut()
-    } catch (error) { setError((error as Error).message) }
-    finally { writing.current = false; setPending(false) }
+      // A cancelled dialog may have been replaced while this request was in flight. Its reply still refreshes
+      // the kept name, but must not close the person's newer dialog or discard its draft.
+      if (alive.current) shut()
+    } catch (error) { if (alive.current) setError((error as Error).message) }
+    finally { writing.current = false; if (alive.current) setPending(false) }
   }
   return <dialog ref={dialog} className="help-panel" style={style} data-over-frame="" aria-labelledby={`${id}-title`}
-    onCancel={event => { event.preventDefault(); shut() }}>
+    onCancel={event => { event.preventDefault(); shut() }} onKeyDown={event => {
+      if (event.key !== 'Tab') return
+      const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')]
+      const edge = event.shiftKey ? controls[0] : controls.at(-1)
+      if (document.activeElement === edge) {
+        event.preventDefault()
+        ;(event.shiftKey ? controls.at(-1) : controls[0])?.focus()
+      }
+    }}>
     <header className="help-head"><h2 id={`${id}-title`}>{word('title')}</h2>
       <button type="button" onClick={shut}>{word('cancel')}</button></header>
     <form className="help-body" onSubmit={event => { event.preventDefault(); void write(false) }}>

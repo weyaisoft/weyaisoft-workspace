@@ -13541,7 +13541,8 @@ files:
   reason: Real-browser right-click menu on CAS - opening routes, placement, viewport, theme, Fold and
     Help. Round 2 checks focus and keyboard exit for separator-only menus and submenus. Ticket 1652 round
     3 checks own and stored opacity, Design states, animations and retained geometry for menu levels,
-    including known-owner error views and their keyboard exit at both widths.
+    including known-owner error views and their keyboard exit at both widths. Ticket 2104 checks the no-store
+    setting reason for Rename while retaining every disabled-action assertion.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -13663,7 +13664,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: 2ca9f86a328c44f559a45c2fabb84849c4df7082cd817aa3c486745db9451984
+  reviewed_sha256: 04a5f357f012158397c81f491939260ded4596932e09f23f887239d7bb164f6a
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -21161,7 +21162,8 @@ files:
   reason: Right-click menu opening, items, Design parts, keyboard, submenus, Fold, Help and disabled items.
     Round 2 checks focus and keyboard exit for separator-only menus and submenus. Ticket 1652 round 3
     checks opacity and Design composition for top, inline and linked menu owners, and known-owner error
-    views. Ticket 2019 expects the linked menu's Move enabled, opening a Place-in submenu.
+    views. Ticket 2019 expects the linked menu's Move enabled, opening a Place-in submenu. Ticket 2104 keeps
+    Rename disabled without a store and checks its setting-field reason instead of the former generic reason.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -21292,7 +21294,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2019 - the linked menu test expects Move enabled, as Place-in makes it.
-  reviewed_sha256: d3410891173bfb98bd4d5b364456b7507c4d5bb53de7020d10ee8cd1d8ed4fad
+  reviewed_sha256: 812b231e21c39c3b708f5b2c10e9923fe97c3729e95ef641f1ecc65b9be06361
 - path: app/src/menu.tsx
   role: implementation
   mode: inline
@@ -23478,7 +23480,7 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 2104 - resolved capsule titles and the personal Rename dialog with policy checks, UTF-8
-    validation, Save, Reset and store refusals.
+    validation, Save, Reset, store refusals, keyboard focus containment and isolation of cancelled pending dialogs.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23573,11 +23575,13 @@ files:
   - id: IMP-0018
     reviewed_revision: 5
     review_note: Ticket 2104 - implement personal Rename and shared title resolution.
-  reviewed_sha256: 77528d97add0fa27823b9a9cbfac59e8576abffab00d4543fb72ab2575533a44
+  reviewed_sha256: fdedbf7b564106b0186161336dfb69ed53f502bf746d90070826cb23369825f2
 - path: app/src/rename.test.tsx
   role: test
   mode: inline
-  reason: Resolved-title helper, title consumers, Rename policy reasons, UTF-8 limits, personal Save and Reset, refusal and live updates.
+  reason: Resolved-title helper, title consumers, Rename policy reasons, UTF-8 limits, personal Save and Reset,
+    refusal and live updates without a page reload (lead-authorised assertion correction). Pending Save and Reset
+    replies cannot close a newer dialog or discard its draft.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23675,7 +23679,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
-  reviewed_sha256: 5dc68915308763f6eca318bb2faf71f385d63ef36aaf9de7e875e83e4bb89453
+  reviewed_sha256: 1bf9ae5e314c6f5792397932a00410b90cdb47b3b4e43c9258bac39a47eae530
 - path: app/src/renderers.tsx
   role: implementation
   mode: inline
