@@ -77,6 +77,20 @@ for (const width of [1440, 375]) test(`D4 at ${width}px, a real mouse drags a he
     const places = placesFor(cas, DRAGGED, 'en-GB', new Set(drawn)) ?? []
     const hosts = places.map(place => place.target).filter(target => target.includes('/')).sort()
     expect(hosts).toContain(TARGET)
+    // QA round 1: every header capsule that draws a grip keeps it inside the capsule's own box, and at desktop width
+    // clear of the tab's edge and its 3 px focus ring, beside the label rather than across the tab's corner.
+    const header = await page.evaluate(() => [...document.querySelectorAll('[data-capsule-id^="cas.header."]')]
+      .filter(child => child.querySelector(':scope > [data-docked-grip]'))
+      .map(child => {
+        const tab = child.getBoundingClientRect(), held = child.querySelector(':scope > [data-docked-grip]').getBoundingClientRect()
+        return { id: child.getAttribute('data-capsule-id'),
+          inside: held.left >= tab.left && held.top >= tab.top && held.right <= tab.right && held.bottom <= tab.bottom,
+          edge: Math.min(held.left - tab.left, held.top - tab.top, tab.right - held.right, tab.bottom - held.bottom) }
+      }))
+    expect(header.map(one => one.id), 'the header capsules that draw a grip').toEqual(expect.arrayContaining([DRAGGED]))
+    for (const one of header) expect(one.inside, `${one.id}'s grip lies inside its tab`).toBe(true)
+    if (width === 1440) for (const one of header)
+      expect(one.edge, `${one.id}'s grip clears the tab edge and focus ring`).toBeGreaterThanOrEqual(4)
     const start = await grip.boundingBox()
     await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2)
     await page.mouse.down()

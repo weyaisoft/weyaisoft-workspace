@@ -12269,6 +12269,8 @@ files:
     dashed and the one under the pointer solid, nothing saves while the pointer is held, the release saves one personal
     placement.target, the capsule draws in the new host with the keyboard still on it, and a reload draws it there from
     the store. Expected red on the base commit - only a floating capsule draws a grip, so there is none to drag.
+    Fix round 1 checks every header grip lies inside its capsule's box and, at 1440 px, clears the tab's edge and
+    its focus ring.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12366,7 +12368,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
-  reviewed_sha256: bad8a5a846b13e213ab84c78621482cb3e4a112c0964f09977e8756764271b72
+  reviewed_sha256: bdfa21e59f2332a4d51bd36fe1f35efa11401bf3492921624e6ec98cc9a2c55e
 
 - path: app/float-move-browser.test.mjs
   role: test
@@ -26068,7 +26070,9 @@ files:
     animation opacity scaled by the capsule factor and resets that factor on inner Design parts. Ticket
     1657: frameless removes only the outer decorations, retaining focus outlines, and float wrappers leave
     stacking to individual capsules. Round 2 uses boxless wrappers until elevation is needed and retains
-    phone sizing through those wrappers. Ticket 1877 lays out setting fields.'
+    phone sizing through those wrappers. Ticket 1877 lays out setting fields. Ticket 2123 fix round 1 places a
+    header tab''s docked grip inside the tab beside its label at desktop width, clear of the tab''s edge and focus
+    ring.'
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -26222,7 +26226,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 9412e59cb8c202289d93b6a4a74b9a5306f5bb8a8c95238a56db361e504ccf1f
+  reviewed_sha256: 6c474cf8ddb433f814869b17b5142b55f6403faa8c78d551e42b490382c342cd
 - path: app/src/swap.test.tsx
   role: test
   mode: inline

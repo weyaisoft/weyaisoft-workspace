@@ -43,6 +43,15 @@ body { margin: 0; }
 [data-capsule-id]:not([data-form="inline"]):has(> [data-docked-grip]) > .capsule-heading { padding-right: max(0px, calc(30px - var(--theme-pad))); }
 /* An inline capsule keeps its text-flow width; its grip sits above the words. */
 [data-form="inline"] > [data-docked-grip] { top: -24px; }
+/* A header tab's docked grip sits inside the tab beside its label at desktop width, clear of the tab's edge and its
+   focus ring (ticket 2123, QA round 1); the phone layout keeps its compact corner grip. The heading reserves the grip's
+   width and an 8 px gap, so the label ends before it. */
+@media (min-width: 700px) {
+  [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] > [data-docked-grip] {
+    top: var(--theme-pad); right: var(--theme-pad); }
+  [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:has(> [data-docked-grip]) > .capsule-heading {
+    padding-right: 32px; }
+}
 .drop-outline { position: fixed; pointer-events: none; z-index: 2147483647; outline: 3px dashed Highlight; outline-offset: -3px; }
 .drop-outline[data-drop-over] { outline-style: solid; }
 .capsule-host { display: grid; gap: var(--theme-pad); margin-top: 8px; min-width: 0; }
