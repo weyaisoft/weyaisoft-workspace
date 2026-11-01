@@ -21,11 +21,15 @@ import type { AppImage } from './image'
 import cas from '../cas-image.json'
 
 const KEYS = ['cas.about.open', 'cas.about.title', 'cas.about.core', 'cas.about.setting_catalogue', 'cas.about.schema_index',
-  'cas.about.capsules'] as const
+  'cas.about.capsules', 'keys.close'] as const
 // Words unlike any the image has, so each shows where its key is read.
-const WORDS: Record<(typeof KEYS)[number], string> = { 'cas.about.open': 'Show what this app is', 'cas.about.title': 'About this app',
+const WORDS: Record<(typeof KEYS)[number], string> = { 'cas.about.open': 'Show what this app is', 'cas.about.title': 'Application details',
   'cas.about.core': 'Core catalogue edition', 'cas.about.setting_catalogue': 'Setting catalogue edition',
-  'cas.about.schema_index': 'Schema index digest', 'cas.about.capsules': 'Capsules loaded' }
+  'cas.about.schema_index': 'Schema index digest', 'cas.about.capsules': 'Capsules loaded', 'keys.close': 'Dismiss details' }
+// English defaults for the acceptance contract. A missing label must remain readable, not merely disappear.
+const FALLBACK: typeof WORDS = { 'cas.about.open': 'About this app', 'cas.about.title': 'About',
+  'cas.about.core': 'Core', 'cas.about.setting_catalogue': 'Setting catalogue', 'cas.about.schema_index': 'Schema index',
+  'cas.about.capsules': 'Capsules', 'keys.close': 'Close' }
 
 function image(words: Partial<typeof WORDS> = WORDS, change?: (image: AppImage) => void): AppImage {
   const copy = structuredClone(cas) as unknown as AppImage
@@ -45,7 +49,12 @@ function brand(container: HTMLElement) {
   return found[0]
 }
 const dialog = () => screen.queryByRole('dialog')
-const said = (element: HTMLElement) => element.textContent?.replace(/\s+/g, ' ') ?? ''
+const said = (element: HTMLElement) => {
+  // Preserve word boundaries between adjacent definition-list/table cells without prescribing the markup.
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT), parts: string[] = []
+  while (walker.nextNode()) parts.push(walker.currentNode.textContent ?? '')
+  return parts.join(' ').replace(/\s+/g, ' ')
+}
 
 beforeEach(() => {
   HTMLDialogElement.prototype.showModal = function () { this.open = true }
@@ -68,15 +77,12 @@ test('D1 the header\'s brand is a button named by cas.about.open, a focus stop o
   expect(dialog(), 'nothing opens until it is activated').toBeNull()
 })
 
-test.each([
-  ['a click', (b: HTMLElement) => fireEvent.click(b)],
-  ['Enter', (b: HTMLElement) => { fireEvent.keyDown(b, { key: 'Enter' }); fireEvent.click(b) }],
-  ['Space', (b: HTMLElement) => { fireEvent.keyDown(b, { key: ' ' }); fireEvent.keyUp(b, { key: ' ' }); fireEvent.click(b) }],
-] as const)('D1 %s on the brand opens one About panel', (_, activate) => {
+// Native keyboard activation is checked in the browser, rather than simulated by a second click in jsdom.
+test('D1 a click on the brand opens one About panel', () => {
   const { container } = render(<ImageView image={image()} />)
   const button = brand(container)
   act(() => button.focus())
-  activate(button)
+  fireEvent.click(button)
   expect(screen.getAllByRole('dialog'), 'one panel').toHaveLength(1)
   expect(dialog()).toHaveAccessibleName(WORDS['cas.about.title'])
 })
@@ -118,6 +124,8 @@ test('D2 the facts are the loaded image\'s, not fixed numbers', () => {
     copy.capsules['spec.extra'] = { ...structuredClone(copy.capsules['cas.pages.home.text']),
       declaration: { ...copy.capsules['cas.pages.home.text'].declaration, id: 'spec.extra' } }
     ;(copy.capsules['cas.app'].text as unknown as { description: string }).description = 'A workspace described differently.'
+    copy.capsules['cas.app'].text.title_key = 'spec.app.title'
+    copy.text['en-GB']['spec.app.title'] = { text: 'A different workspace' }
   })
   const { container } = render(<ImageView image={shown} />)
   fireEvent.click(brand(container))
@@ -127,30 +135,39 @@ test('D2 the facts are the loaded image\'s, not fixed numbers', () => {
   expect(content).toContain('abcdef012345')
   expect(content).toMatch(new RegExp(`${WORDS['cas.about.capsules']}\\W*${Object.keys(shown.capsules).length}\\b`))
   expect(content).toContain('A workspace described differently.')
+  expect(content).toContain('A different workspace')
 })
 
 test('D2 with every About key missing the panel still opens, in English, and shows no key', () => {
   const { container } = render(<ImageView image={image({})} />)
   const button = brand(container)
-  expect(button.getAttribute('aria-label') ?? button.textContent ?? '', 'the brand keeps a name').toMatch(/\S/)
+  expect(button).toHaveAccessibleName(FALLBACK['cas.about.open'])
   fireEvent.click(button)
   const panel = dialog()!
   expect(panel, 'the panel opens without its words').not.toBeNull()
   expect(panel.getAttribute('aria-label') ?? panel.getAttribute('aria-labelledby') ?? '', 'the dialog keeps a name').toMatch(/\S/)
-  expect(panel).toHaveAccessibleName(/\S/)
+  expect(panel).toHaveAccessibleName(FALLBACK['cas.about.title'])
+  for (const key of ['cas.about.core', 'cas.about.setting_catalogue', 'cas.about.schema_index', 'cas.about.capsules'] as const)
+    expect(said(panel)).toContain(FALLBACK[key])
+  expect(within(panel).getByRole('button', { name: FALLBACK['keys.close'] })).toBeInTheDocument()
   expect(said(panel)).not.toMatch(/cas\.about\./)
   expect(button.outerHTML).not.toMatch(/cas\.about\./)
-  expect(said(panel)).toContain('e9a790823511') // the facts still show
+  expect(said(panel)).toContain(cas.built_against.schema_index.slice(0, 12))
   expect(within(panel).queryAllByRole('alert'), 'a missing word is a fallback, not an error').toEqual([])
 })
 
-test('D2 one missing key falls back on its own; the others still come from the table', () => {
-  const words = { ...WORDS }; delete (words as Partial<typeof WORDS>)['cas.about.capsules']
+test.each(KEYS)('D2 missing %s falls back on its own; the other labels still come from the table', missing => {
+  const words: Partial<typeof WORDS> = { ...WORDS }; delete words[missing]
   const { container } = render(<ImageView image={image(words)} />)
-  fireEvent.click(brand(container))
-  const content = said(dialog()!)
-  expect(content).toContain(WORDS['cas.about.core'])
-  expect(content).not.toContain(WORDS['cas.about.capsules'])
+  const button = brand(container)
+  expect(button).toHaveAccessibleName(words['cas.about.open'] ?? FALLBACK['cas.about.open'])
+  fireEvent.click(button)
+  const panel = dialog()!
+  const content = said(panel)
+  expect(panel).toHaveAccessibleName(words['cas.about.title'] ?? FALLBACK['cas.about.title'])
+  expect(within(panel).getByRole('button', { name: words['keys.close'] ?? FALLBACK['keys.close'] })).toBeInTheDocument()
+  for (const key of ['cas.about.core', 'cas.about.setting_catalogue', 'cas.about.schema_index', 'cas.about.capsules'] as const)
+    expect(content, `${key} remains readable`).toContain(words[key] ?? FALLBACK[key])
   expect(content).not.toMatch(/cas\.about\./)
 })
 
@@ -161,8 +178,8 @@ test.each(['Escape', 'Close'] as const)('D2 the close button has the focus; %s s
   act(() => button.focus())
   fireEvent.click(button)
   const panel = dialog()!
-  const close = within(panel).getAllByRole('button').find(b => b === document.activeElement)
-  expect(close, 'focus moves to the panel\'s close button').toBeDefined()
+  const close = within(panel).getByRole('button', { name: WORDS['keys.close'] })
+  expect(close, 'focus moves to the panel\'s close button').toHaveFocus()
   if (how === 'Escape') fireEvent(panel, new Event('cancel', { cancelable: true }))
   else fireEvent.click(close!)
   expect(dialog()).toBeNull()

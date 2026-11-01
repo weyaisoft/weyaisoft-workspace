@@ -13167,6 +13167,108 @@ files:
     review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
       box and hidden, clipped or undeclared transparent content are refused.'
   reviewed_sha256: 886b6016a0d348c405f1a71a1dd8ba61138c245c287061daf6f6a489508db132
+- path: app/about-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2095 - About brand activation, modal focus, themed viewport fit and preservation of open bars.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  reviewed_sha256: d255df0b89235b3c87d651ec3a05fb28c21fa17d6fe4a09be2e0a0c741d4d73c
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -19565,6 +19667,108 @@ files:
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
   reviewed_sha256: cab9bf17b2bf2b485440b7fef04224f3ee00091fe579f2bfd41ba8a503fb8461
+- path: app/src/about.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2095 - About content from the loaded image, keyed labels, English fallbacks and focus return.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  reviewed_sha256: 5c382885b8688c7d1ec3880c1eba80fc31688c3361d5693d717f2fa365b21fa2
 - path: app/src/help.test.tsx
   role: test
   mode: inline
