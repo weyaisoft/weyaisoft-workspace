@@ -11,7 +11,7 @@ import { registryCheck } from './src/registry-check'
 const browsers = ['**/*-browser.test.mjs', '**/*-screen.test.mjs', '**/screen-*.test.mjs', 'runtime-edges.test.mjs']
 const timers = ['src/float-move.test.tsx', 'src/fold-device.test.tsx',
   'src/fold-store.test.tsx', 'src/live-store.test.tsx', 'src/setting-field-edit.test.tsx', 'src/place-in.test.tsx',
-  'src/reset-all.test.tsx']
+  'src/reset-all.test.tsx', 'src/drag-move.test.tsx']
 
 export default defineConfig({
   plugins: [react(), registryCheck()],

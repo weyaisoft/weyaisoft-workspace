@@ -17,7 +17,8 @@ const slash = path => path.replaceAll('\\', '/')
 const browserFile = path => /(?:-browser|-screen|(?:^|\/)screen-[^/]+)\.test\.mjs$/.test(path)
 // These files use actual elapsed time (settle/setTimeout), sometimes mixed with fake-clock cases.
 const timerFiles = ['src/float-move.test.tsx', 'src/fold-device.test.tsx',
-  'src/fold-store.test.tsx', 'src/live-store.test.tsx', 'src/setting-field-edit.test.tsx', 'src/place-in.test.tsx']
+  'src/fold-store.test.tsx', 'src/live-store.test.tsx', 'src/setting-field-edit.test.tsx', 'src/place-in.test.tsx',
+  'src/drag-move.test.tsx']
 const fastFiles = ['src/registry.test.ts', 'src/schema-digest.test.ts', 'src/keys.test.tsx',
   'src/frame.test.tsx', 'src/opacity.test.tsx']
 let runner, specifications, files

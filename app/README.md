@@ -645,6 +645,16 @@ Design parts (`menu`, `item`, `label`, `separator`, `submenu_arrow`) take its `d
 `menu-browser.test.mjs` (CAS's navigation bar at 1440 and 375 px) check it; `src/place-in.test.tsx` and
 `place-in-browser.test.mjs` (at 1440 and 375 px) check Place-in.
 
+<!-- trace: REQ-0030 ARC-0015 IMP-0017 TST-0014 -->
+A docked capsule has the same move grip when Place-in offers at least one host destination (ticket 2123).
+Its grip is pointer-only; use Place-in from the keyboard. While dragging, allowed hosts have dashed outlines and
+the host under the pointer has a solid outline. The capsule stays put until release. A drop on an allowed host saves
+the same personal placement as Place-in, keeps focus with the capsule and survives a reload. A drop elsewhere or
+on its current host does nothing. Escape, pointer cancellation, lost capture or window blur cancel without
+saving; a live redraw keeps the drag. A refused or failed save leaves the capsule where it was with the reason on it.
+Without a store the move lasts for the session. This gesture does not drop into Home or Float, reorder, or swap.
+`src/drag-move.test.tsx` and `drag-move-browser.test.mjs` (at 1440 and 375 px) check it.
+
 ## Rebuild the climate demo
 
 From the repository root:
@@ -699,7 +709,7 @@ outside this Windows seat's sandbox. No npm dependencies were added. Vitest stop
 
 Vitest runs three projects in order: fast unit files with two workers, real-timer units one file at a time,
 then browser/screen files in parallel. The timer project contains the float-move, fold-device,
-fold-store, live-store, setting-field-edit, place-in and reset-all units; the browser project includes `*-browser.test.mjs`, `*-screen.test.mjs` and
+fold-store, live-store, setting-field-edit, place-in, reset-all and drag-move units; the browser project includes `*-browser.test.mjs`, `*-screen.test.mjs` and
 `screen-*.test.mjs`, also under `src/`, and `runtime-edges.test.mjs`, which launches Chrome under another name.
 `test-scheduling.test.mjs` fails a unit file that waits on real time (`setTimeout` or the fake store's `latency`) or
 imports Playwright without being in the matching project. Test isolation stays on. Jsdom units and timers share
@@ -715,6 +725,11 @@ Screen subprocesses share 240 s of process patience within the 250 s test allowa
 The setting-field edit check starts each window in its own context, brings it forward and waits for its first render
 before opening the next. Startup failures save console and request timings before querying the renderer; DOM and
 visibility diagnostics each have a separate 2 s collection limit so a stalled page cannot prevent the log being saved.
+Float-move checks that assert nothing saves before the 600 ms deadline use a controlled clock, including live redraws
+and a pointer taking over a pending keyboard drop. Bar-machine keyboard checks wait for the active page, DOM focus,
+the app's focused capsule and the machine's expected state before sending Enter or Space.
+The pointer is clear of the bar slots during keyboard checks, so a changing slot cannot close a bar by pointerleave.
+The pending-save Reset all check holds its request until the assertion completes, instead of racing a transport delay.
 Product sleeps and deadlines (including the 600 ms drop and screen responsiveness budgets) and unit timeouts are unchanged. To select a file,
 use the usual `npm test -- <file>`; `--project unit`, `--project timers` or `--project browser` selects a whole project.
 
