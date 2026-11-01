@@ -498,7 +498,7 @@ async function redraw(fake: ReturnType<typeof fakeStore>, button: () => HTMLElem
   fake.world.revision = 4
   act(() => live.publish(4n, 4n))
   await waitFor(() => expect(button(), 'the grip is redrawn').not.toBe(before))
-  expect(document.activeElement, 'the redrawn grip has the keyboard back').toBe(button())
+  await waitFor(() => expect(document.activeElement, 'the redrawn grip has the keyboard back').toBe(button()))
 }
 
 test.each(['a drag', 'a stationary hold'] as const)(
