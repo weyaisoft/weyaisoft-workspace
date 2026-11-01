@@ -11387,7 +11387,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1548 - two bars on one machine, a pop-out round trip and a contained start failure
       in a browser.
-  reviewed_sha256: 0b48d7803101c56534ea49d08e49d57182c8ec17a6afeea9efb63256c22f319d
+  reviewed_sha256: 5cfd044a4768d874e50d77f1f3a029635a0d70914fe3105682f403a3dcf32550
 - path: app/capsule-machines.test.mjs
   role: test
   mode: inline
