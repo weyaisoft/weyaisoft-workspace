@@ -195,7 +195,7 @@ for (const width of [1440, 375]) test(`at ${width} px a right-click on CAS's nav
       const said = await entry.evaluate(element => [element.textContent, ...(element.getAttribute('aria-describedby') ?? '')
         .split(/\s+/).filter(Boolean).map(id => document.getElementById(id)?.textContent ?? '')].join(' '))
       expect(await entry.getAttribute('aria-disabled') === 'true', action).toBe(!working.includes(action))
-      expect(said.includes(word('action.unavailable')), action).toBe(!working.includes(action))
+      expect(said.includes(word(action === 'rename' ? 'cas.setting.no_store' : 'action.unavailable')), action).toBe(!working.includes(action))
       // A target at least 24 px tall (WCAG 2.2).
       expect((await box(entry)).height).toBeGreaterThanOrEqual(24)
     }

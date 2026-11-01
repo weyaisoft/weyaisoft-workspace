@@ -131,7 +131,7 @@ edit them. Regenerate them after a store change with
 The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
 not fabricate rows, series, values or actions. Focus and keys, the theme and right-click menus are below; other logic,
-pop-out windows, drag and drop, and the menu actions that need the store (rename, hide, delete, move and the rest) remain
+pop-out windows, drag and drop, and the remaining menu actions (hide, delete and the rest) remain
 later work.
 
 ## Setting fields
@@ -595,6 +595,15 @@ It's an ARIA menu: arrow keys move through every item, disabled ones too; Home a
 open a submenu, and Left or Escape close it; Enter, Space or a click activate an item. Escape, Tab or a press outside
 closes the menu, and focus goes back to the capsule. An item's label is its own `label_key`, else
 `action.<name>.label`, `setting.<id>.label`, `part.<name>` or the linked menu's title, from the text table.
+
+Rename opens a modal with the capsule's current shown title. Dialog labels use the image's Rename words, with
+English fallbacks for missing or blank labels. Save trims the name and writes one personal
+`text.name` value through the store; names over 40 UTF-8 bytes are refused before saving. Reset removes just the
+profile's personal name, revealing the next layer. Cancel and Escape discard the draft and return focus to the
+capsule. Rename is unavailable without a store or when the setting's policy forbids a personal value; the menu
+shows the setting-field reason. A refused save or reset leaves the name unchanged and shows the store's reason in
+the dialog. Headings, tab labels, menu titles and Move's destination and partner labels use resolved `text.name`
+when it is nonempty, otherwise the title text key. Stored names follow live updates and survive reloads.
 
 Two actions work, through the same `capsule-dispatch` the keymap raises: Fold (where the capsule's heading has a
 fold control's place, `data-folds`) and Help. Move works too (ticket 2019): it opens a Place-in submenu of the places
