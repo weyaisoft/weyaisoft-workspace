@@ -226,11 +226,13 @@ check does not run tests.
 Register the file map's merge driver once per clone as well. `.gitattributes` already sends `PRD/traceability.yaml`
 to it, and the clone's config applies to every worktree, seat checkouts included. Give the environment's Python by
 its absolute path (`.../temp/traceability-venv/bin/python` on Linux), since worktrees have no `temp/` venv of their
-own:
+own. Name the script by the absolute path of a checkout that stays on `main` too: a relative path, or a checkout
+left on an old branch, runs an old driver for every merge in every worktree (pattern
+`merge_driver_runs_a_stale_checkout`):
 
 ```powershell
 git config merge.tracemap.name "PRD/traceability.yaml entry-by-entry merge"
-git config merge.tracemap.driver "D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B scripts/merge_trace_map.py %O %A %B"
+git config merge.tracemap.driver "D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B D:/Projects/Capsuleer-merge/scripts/merge_trace_map.py %O %A %B"
 ```
 
 `scripts/merge_trace_map.py` merges the map entry by entry, keyed by path, so tickets that map different files no

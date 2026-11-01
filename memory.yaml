@@ -196,14 +196,6 @@ active_tasks:
       - The differential took 48.35 s best of two on linux-host at 1211's head, about 1.6 s under its 50 s budget (1211's QA); the lead's PC took 36.79 s.
       - 2026-10-30 - the pause lifted; the loop charge is ticket 1266. The lead opened no ticket for the differential - its 50 s budget is timed on the lead's PC (decision differential_budget), where it took 36.79 s - and put that to owner.
     blockers: []
-  - id: merge_round_qa_switch
-    outcome: InterChat skips the QA stage on Capsuleer's merge-only rounds (decision merge_rounds_skip_qa).
-    status: blocked
-    acceptance_check: A ticket rework round goes implement, review, sign-off with no QA task, under a Capsuleer rules revision that sets the switch.
-    evidence:
-      - 2026-11-01 - asked InterChat in Lobby 7470; TicketRules had no such switch.
-    blockers:
-      - InterChat adding and setting the switch.
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or tickets.
     status: open
