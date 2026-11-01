@@ -1607,3 +1607,24 @@ entries:
       - .claude/skills/capsuleer-lead/SKILL.md
     remaining_work:
       - "1877 (setting fields) in QA after its merge round; 1901 (floating drag) signed off, needs main merged in; 1957 (scripts/ci.py) in review; 1959 (dev_store --reset) in QA."
+  - date: "2026-11-01"
+    task_id: morning_2026_11_01
+    summary: Ten tickets and two lead PRs merged; merge rounds lose QA; the lead's live Windows runs caught what fixtures missed
+    status: verified
+    changes:
+      - "Merged overnight: 1877 (5356b0e3, setting fields show their resolved value), 1901 (516abc09, drag and arrow-key moves for floating capsules), 1959 (d02103f9, dev_store.py --reset), 1957 (4414fa98, scripts/ci.py runs the workflow locally), 1985 (a948d366, each screen check builds its own folder). Lead PR 288 (26f00fd6) keeps the two generated images LF."
+      - "Merged in the morning: 1981 (ef6d9899, a vanished place returns home), 1972 (1b32656a, editing settings with save and reset), 2019 (84aebc50, the Move menu's Place-in list), 2029 (3eb704fa, Reset all), 2058 (408f1346, Earlier and Later). Lead PR 295 (9704d826) gives the reviewer and QA skills the app's test setup."
+      - "memory.yaml: merge_round_qa_switch closed. InterChat rules revision 1761 sets tickets.merge_round_qa false, and merge rounds now go implement, review, sign-off."
+      - "The trace-map merge driver was repointed to D:/Projects/Capsuleer-merge/scripts/merge_trace_map.py, a checkout that stays on main (pattern merge_driver_runs_a_stale_checkout)."
+    verification:
+      - "Each merge commit above is on origin/main (git merge-base --is-ancestor, checked 2026-11-01)."
+      - "Lead sign-offs ran the full app suite and the screen check on owner's Windows PC, plus live runs on the real local store: 1972 (save, second window, reload, reset at 1440 and 375 px), 2019 (round 2 failed live, round 3 passed), 2029 (Reset all count and reset), 2058 (Earlier and Later, focus, reload)."
+      - "Full-suite failures under load were only afterAll browser-close timeouts and short expect.poll patience, the class ticket 2003 is fixing; each such file passed when rerun on its own."
+      - validate_traceability.py --base origin/main passes on this change.
+    evidence:
+      - patterns.yaml
+      - temp/drafts/QUEUE.md (lead scratch, not evidence on its own)
+    remaining_work:
+      - "2003 (tests pass under load on Windows): round 3 sign-off failed on one 60 s explicit test timeout under full load; fix waiting for the seats while linux-host is upgraded."
+      - "2064 (plain provenance words): review passed; QA waits for linux-host."
+      - "InterChat ticket #3421 (merge row and stage timers in the ticket pane), #3427 (seat checkout bugs)."

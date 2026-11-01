@@ -391,3 +391,27 @@ patterns:
     approach: Start Vite with Start-Process -WindowStyle Hidden -PassThru, keep its PID, and stop its process tree afterwards. Or use scripts/cas.py, which records and stops what it started. Check the port is free after every live check.
     examples:
       - 2026-11-01 00:40 GMT, node 22960, 11376 and 51396 and their esbuild children stopped by the lead.
+  - id: merge_driver_runs_a_stale_checkout
+    name: Point the trace-map merge driver at a checkout that stays on main
+    context: The clone-wide merge driver ran D:/Projects/Capsuleer/scripts/merge_trace_map.py, but that checkout belongs to another lead and sat on an old branch from before ticket 1866. Every merge, the bus's integrations included, ran the old driver and nulled README hashes (1981's round 2 review failed on it).
+    approach: Give the driver the absolute path of a checkout that is always on main (D:/Projects/Capsuleer-merge). After any driver change lands, check the configured path still runs the current script.
+    examples:
+      - 2026-11-01 05:2x GMT, repointed by the lead; 1981 round 3 then merged cleanly.
+  - id: spec_writer_takes_implement
+    name: Keep a seat-restricted ticket's spec writer off its implement stage
+    context: Tickets limited to cap-dev-2 and cap-qa got their spec from cap-dev-2, a reviewer as well, which then claimed implement too (2019, 2029). Decision spec_stage_seats says the spec writer doesn't implement.
+    approach: Limit implement to seats that won't take the spec (for example cap-qa only, or the other model's seat), so the spec stage goes to someone else. If a writer has already claimed implement, amend the ticket's seats rather than stopping it repeatedly.
+    examples:
+      - 2029 implement amended to cap-qa only at 07:37; 2058 and 2064 opened with seat lists the spec writer couldn't use.
+  - id: targets_come_from_what_is_drawn
+    name: Build pick-lists from what's drawn, and check them live on the real image
+    context: 2019's Place-in list offered hosts of every loaded capsule. The CAS image also carries undrawn example capsules, so a move there made the note vanish for good, and the app root offered moves its locked target always refused. Fixture tests passed; only a live run on the real store and image showed it.
+    approach: Derive targets from capsules drawn under the current root, and honour the target setting's own lock before offering an action. At sign-off, run the feature live on the real image, not only its fixtures.
+    examples:
+      - 2019 sign-off round 2 failed live at 08:4x GMT; round 3 fixed both and passed live.
+  - id: seat_carries_a_false_belief
+    name: A seat's memo can turn one failed command into "can't do this here"
+    context: cap-dev-2 ran npm ci with a wrong cache path once, wrote "no npm cache on this seat" into its carried memo, and stopped running tests in later reviews (tasks 2049, 2051).
+    approach: Role skills name the exact setup commands and ask a seat to retry, never to carry a failure forward (lead PR 295). When a seat reports it can't run something, check its log before believing it.
+    examples:
+      - InterChat Lobby 7520 and 7521, 2026-11-01.
