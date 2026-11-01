@@ -6,6 +6,7 @@ import { capsuleOpacity } from './theme'
 import { setting, type AppImage, type Capsule } from './image'
 import type { FoldStore } from './fold'
 import { saveSettings, type StoredValueError } from './store'
+import type { Session } from './place-in'
 
 export const stackingPriority = (capsule: Capsule) => Number(setting(capsule, 'layout.layer') ?? 1) +
   (setting(capsule, 'layout.on_top') === true ? 100 : 0)
@@ -88,6 +89,8 @@ export interface FloatMoves {
   held: (id: string) => number | undefined
   // Ticket 2019: puts the capsule in another place (home, float or capsule-id/host) from its menu's Place-in list.
   place: (id: string, target: string) => void
+  // Ticket 2058: moves the capsule one place within its host (Earlier or Later), writing each changed sibling's order.
+  reorder: (id: string, writes: { capsule: string; value: number }[]) => void
 }
 interface Gesture {
   moved: boolean
@@ -95,7 +98,7 @@ interface Gesture {
   pointer?: { id: number; rebase: () => void; detach: () => void }
 }
 export const MoveContext = createContext<FloatMoves>({ at: () => undefined, subscribe: () => () => {}, step: () => {}, grab: () => {},
-  held: () => undefined, place: () => {} })
+  held: () => undefined, place: () => {}, reorder: () => {} })
 // The session position of one capsule, so only that capsule redraws while it moves.
 export function useMoved(id: string): Point | undefined {
   const moves = useContext(MoveContext)
@@ -119,8 +122,10 @@ const SETTINGS = ['placement.float_x', 'placement.float_y'] as const
 // the profile's personal value, queued with the float saves at the newest snapshot. Without a store, or once a save is
 // kept, the chosen target stands in for the stored one (targets, which App.tsx's ImageView draws with) until a new
 // store snapshot brings what the store keeps. A refused or failed save leaves the capsule where it was, with the reason on it.
+// Ticket 2058's Earlier and Later save the changed siblings' placement.order the same way, in one change set, with any
+// refusal on the capsule that moved.
 export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyMap<string, HTMLElement>, store?: FoldStore):
-  { moves: FloatMoves; errors: StoredValueError[]; targets: ReadonlyMap<string, string> } {
+  { moves: FloatMoves; errors: StoredValueError[]; targets: ReadonlyMap<string, Session> } {
   const positions = useRef(new Map<string, Point>()), listeners = useRef(new Set<() => void>())
   const notify = () => { for (const listener of listeners.current) listener() }
   const set = useCallback((next: Map<string, Point>) => { positions.current = next; notify() }, [])
@@ -130,7 +135,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
   const current = useRef({ image, root, store })
   current.current = { image, root, store }
   const [errors, setErrors] = useState<StoredValueError[]>([])
-  const [targets, setTargets] = useState<ReadonlyMap<string, string>>(new Map())
+  const [targets, setTargets] = useState<ReadonlyMap<string, Session>>(new Map())
   const placing = useRef(new Map<string, number>()), refocus = useRef<string>()
   const seen = useRef(store)
   useLayoutEffect(() => {
@@ -152,6 +157,45 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
     if (id && (!document.activeElement || document.activeElement === document.body)) elements.get(id)?.focus()
   }, [targets, elements])
   const moves = useMemo<FloatMoves & { end: () => void }>(() => {
+    // Place-in's and reordering's shared save path: the session values of one or more capsules for capsule id's action.
+    // Without a store they are kept for the session. With one, the setting's personal values are saved in one change
+    // set at the newest snapshot, queued with the float saves, each naming the stored revision it replaces; once kept,
+    // the session values draw until the store's next snapshot. A refusal or failure shows on capsule id only.
+    const personal = (id: string, setting: 'placement.target' | 'placement.order',
+      changes: { capsule: string; session: Session }[], intent: string, failure: string) => {
+      const store = current.current.store
+      const apply = () => setTargets(previous => {
+        const next = new Map(previous)
+        for (const { capsule, session } of changes) next.set(capsule, { ...next.get(capsule), ...session })
+        return next
+      })
+      if (elements.get(id)?.contains(document.activeElement)) refocus.current = id
+      if (!store) { apply(); return }
+      for (const { capsule } of changes) placing.current.set(capsule, (placing.current.get(capsule) ?? 0) + 1)
+      const others = (list: StoredValueError[]) => list.filter(error => !(error.capsule === id && error.setting === setting))
+      queue.current = queue.current.then(async () => {
+        try {
+          if (stale.current && latest.current?.refresh) {
+            stale.current = false
+            const read = await latest.current.refresh()
+            if (!read) throw Error('The store could not be read before saving.')
+            latest.current = read
+          }
+          const snapshot = latest.current ?? store
+          const revision = (capsule: string) => snapshot.values?.find(v => v.capsule === capsule && v.setting === setting &&
+            v.scope === 'personal' && v.person === store.address.profile)?.revision ?? null
+          await saveSettings(store.address, snapshot.revision, changes.map(({ capsule, session }) => ({ capsule, setting,
+            value: setting === 'placement.target' ? session.target : session.order, replaces_revision: revision(capsule) })), intent)
+          setErrors(others)
+          apply()
+        } catch (error) {
+          setErrors(previous => [...others(previous), { capsule: id, setting, message: `${failure} ${(error as Error).message}` }])
+        } finally {
+          for (const { capsule } of changes) placing.current.set(capsule, placing.current.get(capsule)! - 1)
+          stale.current = true
+        }
+      })
+    }
     const box = (id: string) => {
       const capsule = current.current.image.capsules[id]
       return capsule && floatBox(capsule, current.current.root, elements, positions.current.get(id))
@@ -260,36 +304,10 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
           detach: () => { for (const [name, listener] of events) window.removeEventListener(name, listener, true) } }
       },
       held: id => gestures.current.get(id)?.pointer?.id,
-      place: (id, target) => {
-        const store = current.current.store
-        if (elements.get(id)?.contains(document.activeElement)) refocus.current = id
-        if (!store) { setTargets(previous => new Map(previous).set(id, target)); return }
-        placing.current.set(id, (placing.current.get(id) ?? 0) + 1)
-        const others = (list: StoredValueError[]) => list.filter(error => !(error.capsule === id && error.setting === 'placement.target'))
-        queue.current = queue.current.then(async () => {
-          try {
-            if (stale.current && latest.current?.refresh) {
-              stale.current = false
-              const read = await latest.current.refresh()
-              if (!read) throw Error('The store could not be read before saving.')
-              latest.current = read
-            }
-            const snapshot = latest.current ?? store
-            const revision = snapshot.values?.find(v => v.capsule === id && v.setting === 'placement.target' &&
-              v.scope === 'personal' && v.person === store.address.profile)?.revision ?? null
-            await saveSettings(store.address, snapshot.revision, [{ capsule: id, setting: 'placement.target', value: target,
-              replaces_revision: revision }], `Place ${id} in ${target}`)
-            setErrors(others)
-            setTargets(previous => new Map(previous).set(id, target))
-          } catch (error) {
-            setErrors(previous => [...others(previous), { capsule: id, setting: 'placement.target',
-              message: `The move was not saved, so the capsule stays where it was. ${(error as Error).message}` }])
-          } finally {
-            placing.current.set(id, placing.current.get(id)! - 1)
-            stale.current = true
-          }
-        })
-      },
+      place: (id, target) => personal(id, 'placement.target', [{ capsule: id, session: { target } }], `Place ${id} in ${target}`,
+        'The move was not saved, so the capsule stays where it was.'),
+      reorder: (id, writes) => personal(id, 'placement.order', writes.map(w => ({ capsule: w.capsule, session: { order: w.value } })),
+        `Reorder ${id}`, 'The new order was not saved, so the capsules stay where they were.'),
       end: () => { for (const id of [...gestures.current.keys()]) finish(id) },
     }
   }, [elements, set])

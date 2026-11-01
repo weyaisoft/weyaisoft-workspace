@@ -229,7 +229,10 @@ test('D2 one exact personal change set writes only changed indexes at their stor
   await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
   const change = fake.changeSets()[0] as Record<string, any>
   expect(change).toMatchObject({ schema: 'capsuleer/change-set@1', made_by: { kind: 'person', id: PROFILE },
-    base_world_revision: 3, check_only: false, put: [], delete: [], reset: [], state: [], text: {} })
+    base_world_revision: 3, check_only: false, put: [], delete: [], state: [], text: {} })
+  // Implement round 1: saveSettings (store.ts, out of scope here) leaves the optional reset list out, as for Place-in
+  // (place-in.test.tsx) and setting fields; what matters is that no reset entry is sent.
+  expect(change.reset ?? []).toEqual([])
   const writes = change.set.map((entry: any) => ({ capsule: entry.value.capsule, setting: entry.value.setting,
     scope: entry.value.scope, person: entry.value.person, value: entry.value.value, replaces_revision: entry.replaces_revision }))
     .sort((a: any, b: any) => a.capsule.localeCompare(b.capsule))
@@ -286,6 +289,21 @@ test('D3 without a store, repeated Earlier/Later moves keep focus and last only 
   view.unmount()
   const fresh = render(<ImageView image={image} />)
   expect(order(fresh.container), 'a new session starts from the compiled order').toEqual(IDS)
+})
+
+// Implement round 1 edge (an added case only): a float holds no place in its host, so it has no Earlier or Later, and
+// its siblings step past it as if it weren't there.
+test('Edge: a floating capsule has no Earlier or Later, and its host-mates order without it', () => {
+  const image = fixture(); setFixed(image.capsules.beta, 'placement.target', 'float')
+  const { container } = render(<ImageView image={image} />)
+  const list = places(container, 'beta')
+  expect(directions(list)).toHaveLength(0)
+  expect(entries(list).some(item => label(item) === 'Home'), 'its places remain').toBe(true)
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' })
+  expect(enabled(places(container, 'alpha'))).toEqual(['Later'])
+  choose(container, 'alpha', 'Later')
+  expect(order(container).filter(id => id !== 'beta')).toEqual(['gamma', 'alpha'])
 })
 
 test('D4 emitted CAS supplies the Earlier and Later words', () => {

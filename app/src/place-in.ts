@@ -13,26 +13,32 @@ export interface Place { target: string; label: string }
 interface HostType { name: string; accepts?: string[]; max_children?: number; label_key?: string }
 const TARGET = /^[^/]+\/[^/]+$/
 
-// The capsule as it draws with a session target in place of its stored placement.target (ticket 2019's moves without
-// a store); the capsule itself when there is none.
-export function targeted(capsule: Capsule, target: string | undefined): Capsule {
-  if (target === undefined) return capsule
-  const entry = capsule.settings['placement.target']
-  // Keep its policy and layer metadata: a session target must not erase a type lock or a closed personal scope.
-  return { ...capsule, settings: { ...capsule.settings, 'placement.target': { ...entry, policy: entry?.policy ?? 'on',
-    layers: { ...entry?.layers, personal: { ...entry?.layers?.personal, value: target } } } } }
+// A capsule's placement chosen this session (ticket 2019's target, ticket 2058's order), standing in for the stored
+// personal values until the store's next snapshot, or for the session when there is no store.
+export interface Session { target?: string; order?: number }
+
+// The capsule as it draws with a session value in place of its stored personal one; the capsule itself when none.
+function personal(capsule: Capsule, id: string, value: unknown): Capsule {
+  if (value === undefined) return capsule
+  const entry = capsule.settings[id]
+  // Keep its policy and layer metadata: a session value must not erase a type lock or a closed personal scope.
+  return { ...capsule, settings: { ...capsule.settings, [id]: { ...entry, policy: entry?.policy ?? 'on',
+    layers: { ...entry?.layers, personal: { ...entry?.layers?.personal, value } } } } }
 }
-// The image with each session target in place (App.tsx's ImageView draws it); the image itself when there are none.
-export function withTargets(image: AppImage, targets: ReadonlyMap<string, string>): AppImage {
-  const moved = [...targets].filter(([id]) => Object.hasOwn(image.capsules, id))
+export const targeted = (capsule: Capsule, target: string | undefined) => personal(capsule, 'placement.target', target)
+// The image with each session value in place (App.tsx's ImageView draws it); the image itself when there are none.
+export function withTargets(image: AppImage, session: ReadonlyMap<string, Session>): AppImage {
+  const moved = [...session].filter(([id]) => Object.hasOwn(image.capsules, id))
   if (!moved.length) return image
-  return { ...image, capsules: { ...image.capsules, ...Object.fromEntries(moved.map(([id, target]) => [id, targeted(image.capsules[id], target)])) } }
+  return { ...image, capsules: { ...image.capsules, ...Object.fromEntries(moved.map(([id, { target, order }]) =>
+    [id, personal(targeted(image.capsules[id], target), 'placement.order', order)])) } }
 }
 
-// The same personal-layer checks and words as setting-field.tsx, including settings omitted by the compiler.
-export function moveReason(image: AppImage, capsule: Capsule, locale: string): string | undefined {
-  const entry = settingEntry(image, capsule, 'placement.target'), own = entry?.layers?.personal as Fields | undefined
-  const definition = settingDefinition(image, 'placement.target')
+// The same personal-layer checks and words as setting-field.tsx, including settings omitted by the compiler: why the
+// capsule's placement.target (or, for ticket 2058's reordering, its placement.order) can't take a personal value.
+export function moveReason(image: AppImage, capsule: Capsule, locale: string, id = 'placement.target'): string | undefined {
+  const entry = settingEntry(image, capsule, id), own = entry?.layers?.personal as Fields | undefined
+  const definition = settingDefinition(image, id)
   const blocked = entry?.policy === 'locked' || own?.closed === 'locked' ? ['cas.setting.locked', 'Locked by its type']
     : !entry || entry.policy === 'off' || !(Array.isArray(definition?.scopes) && definition.scopes.includes('personal'))
       || !own || Object.hasOwn(own, 'closed')
@@ -45,12 +51,11 @@ export function moveReason(image: AppImage, capsule: Capsule, locale: string): s
 // The places capsule id may move to; undefined when its move rule or its personal placement policy forbids it.
 // Drawn ids come from the current ImageView's connected elements, not every capsule in the compiled image.
 // session is a target chosen this session, which stands in for the stored one.
-export function placesFor(image: AppImage, id: string, locale: string, drawn: ReadonlySet<string>, session?: string): Place[] | undefined {
+// How the image places capsules, as App.tsx's scene() does: loaded capsules (own entries only), a capsule's host types
+// and where a capsule sits now (capsule-id/host): its target's host while that exists, otherwise its compiled home. A
+// float keeps its home as its parent for this; it holds no place in a host.
+function places(image: AppImage) {
   const loaded = (at: string) => Object.hasOwn(image.capsules, at) ? image.capsules[at] : undefined
-  const moving = loaded(id)
-  const moves = moving && setting(moving, 'placement.moves')
-  if (!moving || moves === 'nowhere' || moveReason(image, moving, locale)) return undefined
-  const word = (key: unknown, fallback: string) => { try { return text(image, locale, String(key)) } catch { return fallback } }
   const hostType = (at: Capsule, host: string): HostType | undefined => {
     const type = core.types.find(t => t.id === at.declaration.type.id) as { hosts?: HostType[] } | undefined
     if (type) return type.hosts?.find(h => h.name === host)
@@ -58,8 +63,6 @@ export function placesFor(image: AppImage, id: string, locale: string, drawn: Re
     return hostsFor(at).includes(host) ? { name: host, accepts: ['*'] } : undefined
   }
   const exists = (key: string) => { const [at, host] = key.split('/'); const c = loaded(at); return !!c && !!hostType(c, host) }
-  // Where a capsule sits now (capsule-id/host), as App.tsx's scene() places it: its target's host while that exists,
-  // otherwise its compiled home. A float keeps its home as its parent for this; it holds no place in a host.
   const parentOf = (c: Capsule, target = setting(c, 'placement.target')) => {
     try {
       const where = placement(targeted(c, typeof target === 'string' ? target : undefined))
@@ -68,6 +71,18 @@ export function placesFor(image: AppImage, id: string, locale: string, drawn: Re
     } catch { /* A malformed target draws at home (with its error). */ }
     return c.home && `${c.home.capsule}/${c.home.host}`
   }
+  return { loaded, hostType, exists, parentOf }
+}
+const wordIn = (image: AppImage, locale: string, key: unknown, fallback: string) => {
+  try { return text(image, locale, String(key)) } catch { return fallback }
+}
+
+export function placesFor(image: AppImage, id: string, locale: string, drawn: ReadonlySet<string>, session?: string): Place[] | undefined {
+  const { loaded, hostType, exists, parentOf } = places(image)
+  const moving = loaded(id)
+  const moves = moving && setting(moving, 'placement.moves')
+  if (!moving || moves === 'nowhere' || moveReason(image, moving, locale)) return undefined
+  const word = (key: unknown, fallback: string) => wordIn(image, locale, key, fallback)
   const homeKey = moving.home && loaded(moving.home.capsule) ? `${moving.home.capsule}/${moving.home.host}` : undefined
   const target = session ?? setting(moving, 'placement.target')
   const parent = target === 'float' ? undefined : parentOf(moving, target)
@@ -115,4 +130,35 @@ export function placesFor(image: AppImage, id: string, locale: string, drawn: Re
     : ['home', 'float', ...Object.entries(image.capsules).filter(([at]) => drawn.has(at))
       .flatMap(([at, c]) => hostsFor(c).map(host => `${at}/${host}`))]
   return [...new Set(keys)].filter(usable).map(key => ({ target: key, label: label(key) }))
+}
+
+// ---------- reordering within the host (ticket 2058) ----------
+// Earlier and Later move the capsule one place among its drawn siblings in the host it is in now: the capsules scene()
+// draws there in placement.order, ties broken by capsule id, leaving out hidden ones and floats, which hold no place.
+// The new sequence is written as indexes 0, 1, 2 ... in drawn order, for each sibling whose order changes. A step is
+// offered only when the move rule isn't "nowhere" and the capsule's order, and every order that would change, can take
+// a personal value (moveReason's checks); otherwise it's left out, with no error.
+export interface Step { label: string; writes: { capsule: string; value: number }[] }
+export function stepsFor(image: AppImage, id: string, locale: string, drawn: ReadonlySet<string>): Step[] {
+  const { loaded, parentOf } = places(image)
+  const moving = loaded(id)
+  if (!moving || setting(moving, 'placement.moves') === 'nowhere' || setting(moving, 'placement.target') === 'float'
+    || moveReason(image, moving, locale, 'placement.order')) return []
+  const host = parentOf(moving)
+  const order = (c: Capsule) => Number(setting(c, 'placement.order') ?? 0)
+  const siblings = Object.entries(image.capsules).filter(([at, c]) => drawn.has(at) && setting(c, 'placement.shown') !== false
+    && setting(c, 'placement.target') !== 'float' && parentOf(c) === host)
+    .sort(([a, x], [b, y]) => (order(x) - order(y)) || a.localeCompare(b, 'en')).map(([at]) => at)
+  const at = siblings.indexOf(id)
+  if (!host || at < 0) return []
+  const step = (by: -1 | 1, key: string, fallback: string): Step[] => {
+    const next = at + by
+    if (next < 0 || next >= siblings.length) return []
+    const sequence = [...siblings]
+    ;[sequence[at], sequence[next]] = [sequence[next], sequence[at]]
+    const writes = sequence.map((capsule, value) => ({ capsule, value })).filter(w => order(loaded(w.capsule)!) !== w.value)
+    if (writes.some(w => moveReason(image, loaded(w.capsule)!, locale, 'placement.order'))) return []
+    return [{ label: wordIn(image, locale, key, fallback), writes }]
+  }
+  return [...step(-1, 'cas.place.earlier', 'Earlier'), ...step(1, 'cas.place.later', 'Later')]
 }
