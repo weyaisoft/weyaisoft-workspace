@@ -373,3 +373,110 @@ test('Edge: an arrow key during a held drag leaves the save to the release', asy
   const [x, y] = sets(fake.changeSets()[0])
   expect([x.value.value, y.value.value]).toEqual([200, 270])
 })
+
+// ---------- implement round 3: one rule for every gesture (lead, 2026-10-31 23:49; review task 1932) ----------
+// From the first change of position to the gesture's end the final position is saved exactly once, never while a
+// pointer is held, and no move is lost. CAS's floating note starts at 180,260 (content origin 0,0).
+async function exactlyOnce(fake: ReturnType<typeof fakeStore>, x: number, y: number, base = 3) {
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1), { timeout: 2000 })
+  await settle(800)
+  expect(fake.changeSets(), 'saved exactly once').toHaveLength(1)
+  const change = fake.changeSets()[0], [sx, sy] = sets(change)
+  expect([change.base_world_revision, sx.value.value, sy.value.value]).toEqual([base, x, y])
+}
+const pointer = (type: string, target: EventTarget, init: PointerEventInit) =>
+  act(() => { target.dispatchEvent(new TestPointerEvent(type, { bubbles: true, button: 0, ...init })) })
+const down = (target: EventTarget, id: number, x = 100, y = 100) => pointer('pointerdown', target, { pointerId: id, clientX: x, clientY: y })
+const drag = (target: EventTarget, id: number, x: number, y: number) => pointer('pointermove', target, { pointerId: id, clientX: x, clientY: y })
+const up = (target: EventTarget, id: number, type = 'pointerup') => pointer(type, target, { pointerId: id })
+async function held(fake: ReturnType<typeof fakeStore>, ms = 900) {
+  await settle(ms)
+  expect(fake.changeSets(), 'nothing saved while the pointer is held').toEqual([])
+}
+
+test('Gesture (a): arrow keys only save once, 600 ms after the last key', async () => {
+  const { at, grip: button, fake } = await start()
+  press(button(), 'ArrowRight'); await settle(300); press(button(), 'ArrowDown', true); await settle(400)
+  expect(fake.changeSets()).toEqual([])
+  await exactlyOnce(fake, 190, 310)
+  expect(position(at())).toEqual({ left: 190, top: 310 })
+})
+
+test('Gesture (b): a drag only saves nothing while held, then once on release', async () => {
+  vi.stubGlobal('PointerEvent', TestPointerEvent)
+  const { at, grip: button, fake } = await start()
+  down(button(), 1); drag(button(), 1, 150, 140); drag(button(), 1, 160, 150)
+  await held(fake)
+  expect(position(at())).toEqual({ left: 240, top: 310 })
+  up(button(), 1)
+  await exactlyOnce(fake, 240, 310)
+})
+
+test('Gesture (b) guard: a press and release that move nothing save nothing', async () => {
+  vi.stubGlobal('PointerEvent', TestPointerEvent)
+  const { grip: button, fake } = await start()
+  down(button(), 1); up(button(), 1)
+  await settle(900)
+  expect(fake.changeSets()).toEqual([])
+})
+
+test('Gesture (d), the reviewer\'s case: an arrow key with the pointer held still is saved once on release', async () => {
+  vi.stubGlobal('PointerEvent', TestPointerEvent)
+  const { at, grip: button, fake } = await start()
+  down(button(), 2); press(button(), 'ArrowDown')
+  expect(position(at())).toEqual({ left: 180, top: 270 })
+  await held(fake)
+  up(button(), 2)
+  await exactlyOnce(fake, 180, 270)
+})
+
+test('Gesture (d): an arrow key between pointer moves; the drag continues from the key\'s position', async () => {
+  vi.stubGlobal('PointerEvent', TestPointerEvent)
+  const { at, grip: button, fake } = await start()
+  down(button(), 3); drag(button(), 3, 140, 130); press(button(), 'ArrowDown'); drag(button(), 3, 150, 130)
+  expect(position(at())).toEqual({ left: 230, top: 300 })
+  await held(fake)
+  up(button(), 3)
+  await exactlyOnce(fake, 230, 300)
+})
+
+test.each(['a drag', 'a drag with an arrow key'] as const)('Gesture (e): a live store snapshot during %s saves nothing while held, then once', async kind => {
+  vi.stubGlobal('PointerEvent', TestPointerEvent)
+  const { at, grip: button, fake } = await start()
+  down(button(), 4); drag(button(), 4, 140, 130)
+  if (kind !== 'a drag') press(button(), 'ArrowRight')
+  fake.world.revision = 4
+  act(() => live.publish(4n, 3n))
+  await held(fake)
+  const x = kind === 'a drag' ? 220 : 230
+  expect(position(at())).toEqual({ left: x, top: 290 })
+  up(button(), 4)
+  await exactlyOnce(fake, x, 290, 4)
+})
+
+test('Gesture (f): the grip redrawn by an image update mid-drag keeps the gesture; the drag goes on and saves once', async () => {
+  vi.stubGlobal('PointerEvent', TestPointerEvent)
+  const { at, grip: button, fake } = await start()
+  const before = button()
+  down(before, 5); drag(before, 5, 140, 100)
+  fake.world.revision = 4
+  act(() => live.publish(4n, 4n))
+  await waitFor(() => expect(button(), 'the grip is redrawn').not.toBe(before))
+  up(document, 5, 'lostpointercapture') // the capture the removed grip held: not an end
+  drag(button(), 5, 160, 100)
+  await held(fake)
+  expect(position(at())).toEqual({ left: 240, top: 260 })
+  up(button(), 5)
+  await exactlyOnce(fake, 240, 260, 4)
+})
+
+test.each(['pointercancel', 'lostpointercapture'])('Gesture (g): %s during a drag saves the position reached, once', async type => {
+  vi.stubGlobal('PointerEvent', TestPointerEvent)
+  const { at, grip: button, fake } = await start()
+  down(button(), 6); drag(button(), 6, 130, 120)
+  up(button(), 6, type)
+  expect(position(at())).toEqual({ left: 210, top: 280 })
+  await exactlyOnce(fake, 210, 280)
+  drag(button(), 6, 200, 200)
+  expect(position(at()), 'the ended gesture no longer follows the pointer').toEqual({ left: 210, top: 280 })
+})

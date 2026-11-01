@@ -11101,7 +11101,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y save.
-  reviewed_sha256: d1a04ddf4ac7a1a9416829f18e43aa93ef8e237e311648905f9c15701fc50df3
+  reviewed_sha256: a1fdc599a986e2a10505108816a4d1d876c14280b2d1380830d1bfeadf0a1d02
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -12196,7 +12196,8 @@ files:
   mode: inline
   reason: Ticket 1901 spec - dragging CAS's floating capsule by its grip in the built app at 1440 and 375 px,
     its focus ring and arrow keys, no grip for "nowhere", and the pointer-up save and reload. Implement
-    round 2 adds a real drag started during the keyboard delay, saved once on release.
+    round 2 adds a real drag started during the keyboard delay, saved once on release; round 3 an arrow key
+    with the pointer held still.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12295,7 +12296,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1901 - move rules enforced on drop and by keyboard, at 1440 and 375 px, for floats.
-  reviewed_sha256: 1f4110c79e775987281c521897c378e47c8a498e24d9a45550e1be414786c7c9
+  reviewed_sha256: fbb868abfd786b76f53f4f41d13313a643647d4003981ac0acdd176958d09cdb
 - path: app/floating-browser.test.mjs
   role: test
   mode: inline
@@ -17181,6 +17182,7 @@ files:
   reason: Ticket 1901 spec - a floating capsule's move grip by move rule, arrow-key steps and viewport bounds,
     the drop's change set of two personal set entries, refusal rollback, no save without a store, reload and
     a second window. Implement round 2 adds live updates and drags during the keyboard delay saving nothing early.
+    Round 3 covers the one-save-per-gesture rule for keys, drags, both together, snapshots, remounts and cancels.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17279,7 +17281,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1901 - move rules enforced by keyboard and placements surviving a reload, for floats.
-  reviewed_sha256: 97eac8da70dc1b017a114e44e50ecb49d584fb2826db2a685a9175653da071d4
+  reviewed_sha256: 4c18d02582d3d4f0a6142de5e3ae363f3f7f651ae37aaf83c461e96f2a5c9abb
 - path: app/src/floating.test.tsx
   role: test
   mode: inline
@@ -22818,7 +22820,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1693 - resolved settings supply float coordinates, width and stacking.
-  reviewed_sha256: 84c43d85f903c7d09166548ebf11d3ca0bb7f5b18da499e742b2f95c9be7ffa9
+  reviewed_sha256: 5b317b43e421a8ab1eeceadbec9691a712a68bbe2ce02738bca153b8185c15b9
 - path: app/src/store-encoding.test.tsx
   role: test
   mode: inline

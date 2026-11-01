@@ -204,3 +204,27 @@ test('Edge: a drag started during the keyboard delay saves nothing while held, t
     expect(fake.changeSets()).toHaveLength(1)
   } finally { await page.close() }
 }, 60000)
+
+// Implement round 3 (review task 1932), with a real pointer: press the grip and hold it still, press an arrow key,
+// then release. Nothing is saved while held; the release saves the key's move once.
+test('Gesture: an arrow key with the pointer held still is saved once on release', async () => {
+  const fake = fakeStore({ image: cas, values: [] })
+  const { page } = await open(1440, { fake })
+  try {
+    const handle = await grip(page), before = await box(capsule(page)), b = await box(handle)
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2)
+    await page.mouse.down()
+    await page.keyboard.press('ArrowDown')
+    const moved = await box(capsule(page))
+    expect([moved.x - before.x, moved.y - before.y]).toEqual([0, 10])
+    await page.waitForTimeout(900)
+    expect(fake.changeSets(), 'no save while the pointer is held').toEqual([])
+    await page.mouse.up()
+    await expect.poll(() => fake.changeSets().length, { timeout: 3000 }).toBe(1)
+    const at = await contentOrigin(page)
+    const set = Object.fromEntries(fake.changeSets()[0].set.map(e => [e.value.setting, e.value.value]))
+    expect([set['placement.float_x'], set['placement.float_y']]).toEqual([Math.round(moved.x - at.x), Math.round(moved.y - at.y)])
+    await page.waitForTimeout(800)
+    expect(fake.changeSets()).toHaveLength(1)
+  } finally { await page.close() }
+}, 60000)

@@ -168,9 +168,11 @@ including its controls, and the box map reports its drawn position. CAS Home inc
 A floating capsule whose resolved `placement.moves` isn't `nowhere` has a move grip in its top right corner, named
 by the `cas.app.move` text and its last Tab stop. Dragging the grip moves the capsule; with the grip focused, an arrow
 key moves it 10 px and Shift+arrow 50 px. It stays inside the viewport and doesn't go above or left of the content
-area, so its position is never negative. Without a store the move lasts for the session. With one, the drop (the
-pointer's release, or 600 ms after the last arrow key) saves `placement.float_x` and `placement.float_y` as the
-profile's personal values in one change set, at the drawn position from the content area's top-left. A refused or
+area, so its position is never negative. Without a store the move lasts for the session. With one, each gesture
+(drags and arrow keys together, until the pointer is released, cancelled or loses its capture, or 600 ms after the
+last arrow key when no pointer is held) saves `placement.float_x` and `placement.float_y` once, as the profile's
+personal values in one change set, at the drawn position from the content area's top-left. Nothing is saved while
+the pointer is held, and a live update during a gesture neither ends nor saves it. A refused or
 failed save puts the capsule back and shows the reason on it; a reload or another window's live update draws it at
 the saved position.
 

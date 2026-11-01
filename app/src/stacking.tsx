@@ -84,8 +84,16 @@ export interface FloatMoves {
   step: (id: string, dx: number, dy: number) => void
   // A drag from the grip, followed on the window until the pointer is released; the release drops it.
   grab: (id: string, event: globalThis.PointerEvent) => void
+  // The pointer holding the capsule's gesture, so a redrawn grip can take its capture over.
+  held: (id: string) => number | undefined
 }
-export const MoveContext = createContext<FloatMoves>({ at: () => undefined, subscribe: () => () => {}, step: () => {}, grab: () => {} })
+interface Gesture {
+  moved: boolean
+  timer?: ReturnType<typeof setTimeout>
+  pointer?: { id: number; rebase: () => void; detach: () => void }
+}
+export const MoveContext = createContext<FloatMoves>({ at: () => undefined, subscribe: () => () => {}, step: () => {}, grab: () => {},
+  held: () => undefined })
 // The session position of one capsule, so only that capsule redraws while it moves.
 export function useMoved(id: string): Point | undefined {
   const moves = useContext(MoveContext)
@@ -99,9 +107,12 @@ const SETTINGS = ['placement.float_x', 'placement.float_y'] as const
 // first. A refused or failed save puts the capsule back where the store last had it, shows the reason on it and drops
 // its moves already waiting. A new store snapshot (a live update) takes over every position that isn't being moved or
 // saved, so the capsule then draws at what the store keeps.
-// The gestures live here, not in the grip: a live update that brings a new store snapshot or rebuilds the drawing
-// (remounting the grip) neither ends a move nor saves it early. A drag that starts while arrow-key steps wait for
-// their drop takes them over, and only its release saves.
+// One rule for every gesture (lead, 2026-10-31): from the first change of position to the gesture's end, the final
+// position is saved exactly once; nothing is saved while a pointer is held, and no move is lost. A gesture ends on
+// pointer up, pointer cancel or a lost capture, or 600 ms after the last arrow key when no pointer is held. Each
+// capsule has one gesture record (whether it moved, the held pointer, the keyboard timer) that every input path writes
+// to. It lives here, not in the grip, so a live update that brings a new store snapshot or redraws the grip neither
+// ends a gesture nor saves it early.
 export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyMap<string, HTMLElement>, store?: FoldStore):
   { moves: FloatMoves; errors: StoredValueError[] } {
   const positions = useRef(new Map<string, Point>()), listeners = useRef(new Set<() => void>())
@@ -109,7 +120,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
   const set = useCallback((next: Map<string, Point>) => { positions.current = next; notify() }, [])
   const latest = useRef(store), stale = useRef(false), queue = useRef(Promise.resolve())
   const moving = useRef(new Set<string>()), pending = useRef(new Map<string, number>()), dropped = useRef(new Map<string, number>())
-  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>()), drags = useRef(new Map<string, () => void>())
+  const gestures = useRef(new Map<string, Gesture>())
   const current = useRef({ image, root, store })
   current.current = { image, root, store }
   const [errors, setErrors] = useState<StoredValueError[]>([])
@@ -133,12 +144,28 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
       return { x: px(clamp(left, 0, window.innerWidth - b.width) - b.origin.left),
         y: px(clamp(top, 0, window.innerHeight - b.height) - b.origin.top) }
     }
-    const move = (id: string, at: Point) => {
-      moving.current.add(id)
-      const old = positions.current.get(id)
-      if (old?.x !== at.x || old?.y !== at.y) set(new Map(positions.current).set(id, at))
+    const gesture = (id: string) => {
+      let g = gestures.current.get(id)
+      if (!g) { g = { moved: false }; gestures.current.set(id, g); moving.current.add(id) }
+      return g
     }
-    const wait = (id: string) => { clearTimeout(timers.current.get(id)); return timers.current.delete(id) }
+    // Every change of position goes through here and marks its gesture as moved.
+    const move = (id: string, g: Gesture, at: Point) => {
+      const old = positions.current.get(id)
+      if (old?.x === at.x && old?.y === at.y) return
+      g.moved = true
+      set(new Map(positions.current).set(id, at))
+    }
+    // The gesture's end: its listeners and timer go, and a gesture that moved is saved, once.
+    const finish = (id: string) => {
+      const g = gestures.current.get(id)
+      if (!g) return
+      gestures.current.delete(id)
+      clearTimeout(g.timer)
+      g.pointer?.detach()
+      if (g.moved) drop(id)
+      else moving.current.delete(id)
+    }
     const drop = (id: string) => {
       moving.current.delete(id)
       const at = positions.current.get(id), store = current.current.store
@@ -175,41 +202,47 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
       step: (id, dx, dy) => {
         const b = box(id)
         if (!b) return
-        move(id, to(b, b.left + dx, b.top + dy))
-        wait(id)
-        // While a drag holds the capsule, its release is the drop.
-        if (!drags.current.has(id)) timers.current.set(id, setTimeout(() => { timers.current.delete(id); drop(id) }, DROP_MS))
+        const g = gesture(id)
+        move(id, g, to(b, b.left + dx, b.top + dy))
+        clearTimeout(g.timer)
+        g.timer = undefined
+        // While a pointer holds the capsule its release ends the gesture; the next pointer move continues from here.
+        if (g.pointer) g.pointer.rebase()
+        else g.timer = setTimeout(() => finish(id), DROP_MS)
       },
       grab: (id, event) => {
         const b = box(id)
         if (!b) return
-        drags.current.get(id)?.()
-        // Arrow-key steps still waiting for their drop are carried into this drag and saved with its release.
-        let moved = wait(id)
-        const start = { x: event.clientX, y: event.clientY, left: b.left, top: b.top }
+        const g = gesture(id)
+        // Arrow-key steps waiting for their timer are carried into this drag and saved with its release.
+        clearTimeout(g.timer)
+        g.timer = undefined
+        g.pointer?.detach()
+        const pointer = event.pointerId
+        let last = { x: event.clientX, y: event.clientY }, start = { ...last, left: b.left, top: b.top }
         const follow = (e: globalThis.PointerEvent) => {
-          if (e.pointerId !== event.pointerId) return
+          if (e.pointerId !== pointer) return
           const now = box(id)
           if (!now) return
-          moved = true
-          move(id, to(now, start.left + e.clientX - start.x, start.top + e.clientY - start.y))
+          last = { x: e.clientX, y: e.clientY }
+          move(id, g, to(now, start.left + e.clientX - start.x, start.top + e.clientY - start.y))
         }
-        const release = (e: globalThis.PointerEvent) => { if (e.pointerId === event.pointerId) end() }
-        const end = () => {
-          window.removeEventListener('pointermove', follow); window.removeEventListener('pointerup', release)
-          window.removeEventListener('pointercancel', release)
-          drags.current.delete(id)
-          if (moved) drop(id)
+        const release = (e: globalThis.PointerEvent) => { if (e.pointerId === pointer) finish(id) }
+        // A capture lost because the grip was redrawn (a live update) isn't an end: the pointer is still held, and the
+        // new grip takes the capture over. Any other lost capture ends the gesture.
+        const lost = (e: globalThis.PointerEvent) => {
+          if (e.pointerId !== pointer) return
+          const target = e.target
+          if (target instanceof Element && target.isConnected) finish(id)
         }
-        // On the window, so the drag goes on when a live update redraws the grip under the pointer.
-        window.addEventListener('pointermove', follow); window.addEventListener('pointerup', release)
-        window.addEventListener('pointercancel', release)
-        drags.current.set(id, end)
+        const events = [['pointermove', follow], ['pointerup', release], ['pointercancel', release], ['lostpointercapture', lost]] as const
+        for (const [name, listener] of events) window.addEventListener(name, listener, true)
+        g.pointer = { id: pointer,
+          rebase: () => { const now = box(id); if (now) start = { ...last, left: now.left, top: now.top } },
+          detach: () => { for (const [name, listener] of events) window.removeEventListener(name, listener, true) } }
       },
-      end: () => {
-        for (const end of [...drags.current.values()]) end()
-        for (const id of [...timers.current.keys()]) { wait(id); drop(id) }
-      },
+      held: id => gestures.current.get(id)?.pointer?.id,
+      end: () => { for (const id of [...gestures.current.keys()]) finish(id) },
     }
   }, [elements, set])
   // An app that stops drawing (a new view) still saves each move where it ended.
@@ -224,10 +257,17 @@ const DROP_MS = 600
 // saved position is never negative. A drop is the pointer's release, or 600 ms after the last arrow key.
 export function MoveGrip({ id, label }: { id: string; label: string }) {
   const moves = useContext(MoveContext)
-  return <button type="button" className="move-grip" aria-label={label} title={label}
+  // A grip redrawn mid-drag takes the held pointer's capture over.
+  const take = useCallback((element: HTMLButtonElement | null) => {
+    const pointer = element ? moves.held(id) : undefined
+    if (pointer !== undefined) try { element!.setPointerCapture?.(pointer) } catch { /* The pointer was released already. */ }
+  }, [moves, id])
+  return <button type="button" className="move-grip" aria-label={label} title={label} ref={take}
     onPointerDown={event => {
       if (event.button !== 0) return
       event.preventDefault() // no text selection or native drag while moving
+      // keys.ts focuses the capsule on a press; the grabbed grip keeps the keyboard, so arrow keys go on moving it.
+      event.currentTarget.focus({ preventScroll: true })
       event.currentTarget.setPointerCapture?.(event.pointerId)
       moves.grab(id, event.nativeEvent)
     }}
