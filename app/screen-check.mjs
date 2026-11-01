@@ -2,11 +2,11 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0036 ARC-0012 IMP-0013 IMP-0014 TST-0011 TST-0012 TST-0020
 // trace: REQ-0029 REQ-0032 ARC-0015 IMP-0012 IMP-0015 TST-0016
 // Run from app/: node screen-check.mjs [--faults] [image.json ...]
-import { readFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import os from 'node:os'
 import { performance } from 'node:perf_hooks'
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
@@ -52,10 +52,12 @@ const declaredZero = image => Object.keys(image.capsules).filter(id => {
     if (Object.hasOwn(entry?.layers?.[layer] ?? {}, 'value')) value = entry.layers[layer].value
   return value === 0
 })
-await build({ configFile: 'vite.config.ts', configLoader: 'runner', build: { rollupOptions: { input: { main: 'index.html', harness: 'screen-harness.html' } } } })
-const server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', preview: { host: '127.0.0.1', port: 0 } })
-let browser
+const outDir = await mkdtemp(join(os.tmpdir(), 'capsuleer-screen-'))
+let server, browser
 try {
+  await build({ configFile: 'vite.config.ts', configLoader: 'runner', build: { outDir, emptyOutDir: true,
+    rollupOptions: { input: { main: 'index.html', harness: 'screen-harness.html' } } } })
+  server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', build: { outDir }, preview: { host: '127.0.0.1', port: 0 } })
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`
   browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
   async function open(width, height) {
@@ -522,7 +524,7 @@ try {
   if (errors.length) throw Error(`1440px fixture: console error: ${errors[0]}`)
   const after = await values()
   const updates = after.map((value, index) => value - before[index])
-  const buildId = createHash('sha256').update(await readFile('dist/screen-harness.html')).digest('hex')
+  const buildId = createHash('sha256').update(await readFile(join(outDir, 'screen-harness.html'))).digest('hex')
   console.log(`responsiveness: ${result.frames} frames in window ${result.start.toFixed(1)}–${result.end.toFixed(1)}ms; host ${os.hostname()} (${os.platform()} ${os.arch()}); browser ${browser.version()}; build screen-harness.html sha256 ${buildId}; 50 capsules, injected React value updates at 10 Hz (updates per capsule: ${updates.join(',')})`)
   if (updates.some(count => !Number.isFinite(count) || count < 49)) throw Error('1440px fixture: injected updates did not keep pace')
   await page.close()
@@ -530,8 +532,12 @@ try {
   console.error(`screen-check: ${error.message}`)
   process.exitCode = 1
 } finally {
-  await browser?.close()
-  await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
+  try { await browser?.close() }
+  finally {
+    try {
+      if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
+    } finally { await rm(outDir, { recursive: true, force: true }) }
+  }
 }
 }
 

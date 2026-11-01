@@ -11149,7 +11149,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y save.
-  reviewed_sha256: b36fa8719c2cc535e1f39d64c3501106642c184eaafd0101fa687f610650fc27
+  reviewed_sha256: f2f5a84fccdbaef7653dc921357cdadb1891abc86ab59de5b08238d4ca040314
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -14611,7 +14611,8 @@ files:
     1657: verify actual painted content of frameless capsules away from their centres; retain geometry,
     clipping, transparency and declared-zero checks. Round 2 requires painted SVG geometry, waits for
     scroll snapshots and permits exposed portions of deliberately overlapped capsules while retaining
-    overlay and transparency faults.'
+    overlay and transparency faults. Ticket 1985 isolates each build, preview and report hash in a
+    temporary folder and removes it on success and failure without changing these checks.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14773,7 +14774,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: verify actual painted content of frameless capsules away from their centres;
       retain geometry, clipping, transparency and declared-zero checks.'
-  reviewed_sha256: 9e7a79769e6302cfc11f3cdaabbab59bb3ea8345acb3c0dcf78f6e12bf002a9c
+  reviewed_sha256: ef9aa0336cfefe4d7db914fa68d56fada5b0cda5289fd557f667ef75834f29bd
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -14964,6 +14965,151 @@ files:
     reviewed_revision: 4
     review_note: Screen check verifies placed capsules and injected update responsiveness.
   reviewed_sha256: c3509018864c6bf8b18a60c27bab3854f6beb81dc730459a71328027c18b9848
+- path: app/screen-isolation.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1985: preserve the screen checks during concurrent runs; verify private build and
+    preview output, each report hash, unchanged flags, and cleanup after success and setup or close failures.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: IMP-0013
+    reviewed_revision: 5
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: TST-0011
+    reviewed_revision: 5
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  reviewed_sha256: aa5f0fe31b40297cd8f7707299e0c5e9cf81b561a22eaa778e85eb50cf746401
 - path: app/screen-timing.test.mjs
   role: test
   mode: inline

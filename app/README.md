@@ -599,7 +599,7 @@ width. It also runs a five-second frame
 gate on a 50-capsule fixture. The fixture injects React value updates at 10 Hz; it does not use live subscriptions.
 The result prints the host, browser version, build identifier, frame count and duration. The sample counts frames in the five seconds from the first callback, with a 15-second
 host deadline for a stalled page.
-Run `npm test -- screen-timing.test.mjs` for the timing regressions. The build replaces `app/dist/`.
+Run `npm test -- screen-timing.test.mjs` for the timing regressions. Each screen check builds and serves its own temporary folder, removes it on exit, and leaves `app/dist/` untouched.
 
 On 2026-10-28, `--faults` passed on windows-host (win32 x64), Chrome 156.0.8078.49: 600 frames in the
 257.9–5257.9 ms window,
