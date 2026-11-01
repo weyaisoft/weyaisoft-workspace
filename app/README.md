@@ -713,7 +713,9 @@ fold-store, live-store, setting-field-edit, place-in, reset-all and drag-move un
 `screen-*.test.mjs`, also under `src/`, and `runtime-edges.test.mjs`, which launches Chrome under another name.
 `test-scheduling.test.mjs` fails a unit file that waits on real time (`setTimeout` or the fake store's `latency`) or
 imports Playwright without being in the matching project. Test isolation stays on. Jsdom units and timers share
-10 s testing-library async patience, and focus assertions after a redraw wait for focus to return to the capsule.
+10 s testing-library async patience and a 60 s whole-test timeout, leaving time for async assertions and real waits
+under load. The scheduling guard checks that the test timeout exceeds async patience and rejects shorter test,
+suite or runtime overrides. Focus assertions after a redraw wait for focus to return to the capsule.
 The browser project's hook patience is 60 s because a loaded Windows machine can take that long to close a browser
 in `afterAll`, and its `expect.poll`
 patience is 60 s instead of 1 s. Browser tests share a 250 s whole-test timeout so multi-window edits, reloads and
@@ -730,7 +732,7 @@ and a pointer taking over a pending keyboard drop. Bar-machine keyboard checks w
 the app's focused capsule and the machine's expected state before sending Enter or Space.
 The pointer is clear of the bar slots during keyboard checks, so a changing slot cannot close a bar by pointerleave.
 The pending-save Reset all check holds its request until the assertion completes, instead of racing a transport delay.
-Product sleeps and deadlines (including the 600 ms drop and screen responsiveness budgets) and unit timeouts are unchanged. To select a file,
+Product sleeps and deadlines (including the 600 ms drop and screen responsiveness budgets) are unchanged. To select a file,
 use the usual `npm test -- <file>`; `--project unit`, `--project timers` or `--project browser` selects a whole project.
 
 React 18, Vite 7 and Vitest 3 follow the Fork's own React template (SpacetimeDB/templates/chat-react-ts at Fork

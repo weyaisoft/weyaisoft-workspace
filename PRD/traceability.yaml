@@ -11166,7 +11166,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: a57f94956301db06dc883b374708b48e572fdcce62677f0ca0437f364e919cf6
+  reviewed_sha256: bcf15f91745c9c4218b4c142cbddd3fe456413c7d1eaac0d3563499f8fb6a3c3
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -28423,10 +28423,11 @@ files:
 - path: app/test-scheduling.test.mjs
   role: test
   mode: inline
-  reason: Ticket 2003 - inspect resolved Vitest scheduling for every browser/screen family and real-timer file, keep parallel fast units at default timeouts, and prove complete once-only file discovery.
+  reason: Ticket 2003 - inspect resolved Vitest scheduling for every browser/screen family and real-timer file, keep fast units parallel, and prove complete once-only file discovery.
     Round 4 guards shared browser test patience against shorter explicit overrides while preserving inner deadlines.
     Round 5 verifies browser-only setup and rejects shorter Playwright defaults and machine-only per-call overrides.
     It also guards screen process patience and hooks, with direct, promisified and aliased child calls and named options.
+    Round 9 verifies shared unit/timer test patience exceeds async assertion patience and rejects shorter test, suite and runtime overrides.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -28533,11 +28534,11 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: ab8b910cab3ad6c1e31a9e45041a1322ecd8af03f72f9ae9fea8b7f394d65a61
+  reviewed_sha256: 49c980801f46cbea2df695cb3d708a2695712a897d2c2f8fd2adf1837fb2aaea
 - path: app/test-setup.mjs
   role: support
   mode: inline
-  reason: Ticket 1683 - expose jsdom storage for app tests on newer Node versions.
+  reason: Ticket 1683 - expose jsdom storage for app tests on newer Node versions. Ticket 2003 shares async assertion patience; round 9 exposes the same value to the whole-test timeout guard.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -28662,7 +28663,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 - Shared 10 s testing-library async patience for jsdom units and timers; Node browser tests keep their own setup.
-  reviewed_sha256: 0eabb0a453c31d0f5b09720d44367a88da4cc408c042ba1fa15f2bd0df9adb7b
+  reviewed_sha256: f189b2aa3e93e8be58a6bf9d2e72c84d58f6118ac4c5ce4cc229c5807249ff08
 - path: app/vite.config.ts
   role: implementation
   mode: inline
@@ -28671,6 +28672,7 @@ files:
     test, hook and poll patience, without changing assertions or product deadlines. The merge with ticket 2029 adds its
     reset-all unit to the real-timer project.
     Round 5 installs browser-only Playwright defaults (also preloaded by screen children) and raises machine-only polling patience.
+    Round 9 gives unit and timers one shared 60 s test timeout above their 10 s async assertion patience.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -28803,7 +28805,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: fee83a886a10fd13cd8b399a9e65b5a5e8ba0a4172d630beae752073154009d3
+  reviewed_sha256: 8d5aec80de2bc170105a5a0a3d4896685630ba319c9fa0daa85babdf32d9aabd
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline

@@ -12,6 +12,8 @@ const browsers = ['**/*-browser.test.mjs', '**/*-screen.test.mjs', '**/screen-*.
 const timers = ['src/float-move.test.tsx', 'src/fold-device.test.tsx',
   'src/fold-store.test.tsx', 'src/live-store.test.tsx', 'src/setting-field-edit.test.tsx', 'src/place-in.test.tsx',
   'src/reset-all.test.tsx', 'src/drag-move.test.tsx']
+// Leave room for the shared 10 s async assertions and real waits, even when the machine is loaded.
+const unitTestTimeout = 60000
 
 export default defineConfig({
   plugins: [react(), registryCheck()],
@@ -21,9 +23,9 @@ export default defineConfig({
     // Vitest 3 sizes the shared pool from the root; a project-local maxWorkers is ineffective.
     maxWorkers: 2,
     projects: [
-      { extends: true, test: { name: 'unit',
+      { extends: true, test: { name: 'unit', testTimeout: unitTestTimeout,
         exclude: [...configDefaults.exclude, ...browsers, ...timers], sequence: { groupOrder: 0 } } },
-      { extends: true, test: { name: 'timers', include: timers,
+      { extends: true, test: { name: 'timers', include: timers, testTimeout: unitTestTimeout,
         pool: 'forks', poolOptions: { forks: { singleFork: true } }, sequence: { groupOrder: 1 } } },
       // Browser files keep their parallelism. On Windows in three full loaded runs every failure was afterAll's
       // browser.close() reaching a 10 s hook, with every assertion passing, so the hook patience grows; a loaded

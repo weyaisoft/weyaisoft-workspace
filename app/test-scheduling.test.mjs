@@ -11,6 +11,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { dirname, join, relative } from 'node:path'
 import ts from 'typescript'
+import { ASYNC_UTIL_TIMEOUT } from './test-setup.mjs'
 
 const app = dirname(fileURLToPath(import.meta.url))
 const slash = path => path.replaceAll('\\', '/')
@@ -125,13 +126,13 @@ test('D1 real-timer unit files receive the same starvation protection', async ()
   expect(missing, 'real timers still compete without scoped headroom').toEqual([])
 })
 
-test('D1 fast jsdom units retain file parallelism and their normal timeouts', () => {
+test('D1 fast jsdom units retain file parallelism and shared machine patience', () => {
   for (const path of fastFiles) {
     const config = configFor(path), limit = workerLimit(config)
     expect(config.environment, path).toBe('jsdom')
     expect(runner.config.fileParallelism, path).toBe(true)
     if (typeof limit === 'number') expect(limit, path).toBeGreaterThan(1)
-    expect(config.testTimeout, `${path}: avoid a global timeout increase`).toBe(5000)
+    expect(config.testTimeout, `${path}: allow async assertions to finish`).toBeGreaterThan(ASYNC_UTIL_TIMEOUT)
     expect(config.hookTimeout, `${path}: avoid a global hook timeout increase`).toBe(10000)
   }
 })
@@ -162,7 +163,7 @@ test('D1 a file that imports Playwright runs in the browser project, whatever it
   expect(inProject('browser')).toContain('runtime-edges.test.mjs')
 })
 
-test('D1 browser files have shared test, hook and poll patience; unit patience is unchanged', () => {
+test('D1 browser files have shared test, hook and poll patience; unit polling is unchanged', () => {
   for (const path of inProject('browser')) {
     const config = configFor(path)
     expect(config.hookTimeout, `${path}: afterAll's browser.close() under load`).toBeGreaterThanOrEqual(60000)
@@ -176,19 +177,24 @@ test('D1 browser files have shared test, hook and poll patience; unit patience i
 
 // Sign-off round 3: a per-test 60 s override bypassed the browser project's shared patience. Inspect test/it calls,
 // including each/only chains and both options syntaxes; hooks and deadlines inside callbacks are separate settings.
-function shorterBrowserTimeouts(path, contents, shared) {
+function shorterTestTimeouts(path, contents, shared) {
   const source = ts.createSourceFile(path, contents, ts.ScriptTarget.Latest, true), shorter = []
   function visit(node) {
-    if (ts.isCallExpression(node) && ['test', 'it'].includes(rootName(node.expression))) {
-      const options = node.arguments[1] && ts.isObjectLiteralExpression(node.arguments[1])
+    const configure = ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) &&
+      ['vi', 'vitest'].includes(rootName(node.expression)) && node.expression.name.text === 'setConfig'
+    if (ts.isCallExpression(node) && (configure || ['test', 'it', 'describe', 'suite'].includes(rootName(node.expression)))) {
+      const options = configure ? node.arguments[0] : node.arguments[1] && ts.isObjectLiteralExpression(node.arguments[1])
         ? node.arguments[1] : node.arguments[2]
       if (options) {
-        const timeout = timeoutValue(options)
+        const key = configure ? 'testTimeout' : 'timeout'
+        const property = ts.isObjectLiteralExpression(options) && options.properties.find(p =>
+          ts.isPropertyAssignment(p) && p.name.getText(source).replace(/['"]/g, '') === key)
+        const timeout = configure ? property && timeoutValue(property.initializer) : timeoutValue(options)
         // A spread can override a preceding timeout; a computed key can name it. Require inspectable options.
         const dynamic = ts.isObjectLiteralExpression(options) && options.properties.some(p =>
           !ts.isPropertyAssignment(p) || ts.isComputedPropertyName(p.name))
         const inherits = ts.isObjectLiteralExpression(options) && !options.properties.some(p =>
-          !ts.isPropertyAssignment(p) || p.name.getText(source).replace(/['"]/g, '') === 'timeout')
+          !ts.isPropertyAssignment(p) || p.name.getText(source).replace(/['"]/g, '') === key)
         if (dynamic || (!inherits && (!Number.isFinite(timeout) || timeout < shared))) {
           const line = source.getLineAndCharacterOfPosition(options.getStart(source)).line + 1
           shorter.push(`${path}:${line} ${rootName(node.expression)} timeout=${options.getText(source)}`)
@@ -204,7 +210,7 @@ function shorterBrowserTimeouts(path, contents, shared) {
 test('D1 browser tests cannot override the shared timeout with shorter patience', async () => {
   const shorter = []
   for (const path of inProject('browser'))
-    shorter.push(...shorterBrowserTimeouts(path, await readFile(join(app, path), 'utf8'), configFor(path).testTimeout))
+    shorter.push(...shorterTestTimeouts(path, await readFile(join(app, path), 'utf8'), configFor(path).testTimeout))
   expect(shorter, 'browser tests must inherit shared patience or allow at least as much time').toEqual([])
 })
 
@@ -226,7 +232,39 @@ test.each([
   ["beforeAll(async () => {}, 60000)", false],
   ["test('drop', async () => { await expect.poll(saved, { timeout: 600 }).toBe(true) })", false],
 ])('D1 timeout guard checks test patience and preserves inner deadlines: %s', (contents, rejects) => {
-  expect(shorterBrowserTimeouts('probe.test.mjs', contents, 250000).length > 0).toBe(rejects)
+  expect(shorterTestTimeouts('probe.test.mjs', contents, 250000).length > 0).toBe(rejects)
+})
+
+// Sign-off round 8: a 10 s waitFor could outlive the whole test's former 5 s allowance. Cover every discovered
+// unit/timer file, including future files, and reject shorter per-test, suite and runtime defaults.
+test('D1 unit and timers share a test timeout above async patience and reject shorter overrides', async () => {
+  const shorter = [], timeouts = new Set()
+  for (const path of [...inProject('unit'), ...inProject('timers')]) {
+    const config = configFor(path)
+    expect(config.testTimeout, `${path}: async assertions plus real waits under load`).toBeGreaterThanOrEqual(60000)
+    expect(config.testTimeout, `${path}: waitFor must finish before the whole test`).toBeGreaterThan(ASYNC_UTIL_TIMEOUT)
+    timeouts.add(config.testTimeout)
+    shorter.push(...shorterTestTimeouts(path, await readFile(join(app, path), 'utf8'), config.testTimeout))
+  }
+  expect(timeouts.size, 'unit and timers use the same whole-test patience').toBe(1)
+  expect(shorter, 'jsdom tests must inherit shared patience or allow at least as much time').toEqual([])
+})
+
+test.each([
+  ["test('save', async () => {}, 5000)", true],
+  ["it.each([1])('save %s', { timeout: 10000 }, async () => {})", true],
+  ["test.only('save', async () => {}, { timeout: 59999 })", true],
+  ["describe('save', { timeout: 5000 }, () => {})", true],
+  ["suite.each([1])('save %s', { timeout: 10000 }, () => {})", true],
+  ["vi.setConfig({ testTimeout: 5000 })", true],
+  ["vitest.setConfig({ testTimeout: 60000, ...options })", true],
+  ["test('save', async () => {}, 60000)", false],
+  ["describe('save', { timeout: 90000 }, () => {})", false],
+  ["vi.setConfig({ testTimeout: 60000 })", false],
+  ["vi.setConfig({ hookTimeout: 10000 })", false],
+  ["test('drop', async () => { await waitFor(saved, { timeout: 600 }) })", false],
+])('D1 jsdom timeout guard covers test, suite and runtime overrides: %s', (contents, rejects) => {
+  expect(shorterTestTimeouts('probe.test.tsx', contents, 60000).length > 0).toBe(rejects)
 })
 
 // Sign-off round 4: Playwright's own 30 s locator/navigation defaults can fail before Vitest's deadline.
