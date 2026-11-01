@@ -90,12 +90,12 @@ def load_plan(documents, max_bytes=run_fork.DEFAULT_LOAD_BYTES):
     return run_fork.ordered_load_requests([[list(d) for d in documents]], max_bytes)
 
 
-def app_address(port, db, profile):
+def app_address(port, db, profile, *, app=APP):
     if not DATABASE.fullmatch(db or ""):
         raise ValueError(f"database name {db!r} must be lowercase letters, digits and hyphens")
     if not PROFILE.fullmatch(profile or ""):
         raise ValueError(f"profile {profile!r} must be a Token: a lowercase letter, then letters, digits, _ or -")
-    return f"{APP}?store=http://127.0.0.1:{port}&db={db}&profile={profile}"
+    return f"{app}?store=http://127.0.0.1:{port}&db={db}&profile={profile}"
 
 
 def _pattern(pattern, what):
@@ -116,17 +116,23 @@ def _port(text):
     return value
 
 
-def parse_args(argv):
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+def argument_parser(*, description=None, data_dir=DATA_DIR, reset=True):
+    """The shared store options, also used by the CAS launcher without its own copy of their validation."""
+    parser = argparse.ArgumentParser(description=description or __doc__.split("\n\n")[0])
     parser.add_argument("--port", type=_port, default=3299, help="the standalone's port on 127.0.0.1 (default 3299)")
     parser.add_argument("--db", type=_pattern(DATABASE, "database name"), default="capsuleer-dev")
     parser.add_argument("--profile", type=_pattern(PROFILE, "profile (a Token)"), default="owner")
-    parser.add_argument("--data-dir", type=Path, default=DATA_DIR, help="data, logs and CLI config (default temp/dev-store)")
+    parser.add_argument("--data-dir", type=Path, default=data_dir, help=f"data, logs and CLI config (default {data_dir})")
     parser.add_argument("--standalone", type=Path, default=STANDALONE)
     parser.add_argument("--cli", type=Path, default=CLI)
-    parser.add_argument("--reset", action="store_true", help="clear and reload this script's own database")
+    if reset:
+        parser.add_argument("--reset", action="store_true", help="clear and reload this script's own database")
     parser.add_argument("--stop", action="store_true", help="stop the standalone this script started")
-    return parser.parse_args(argv)
+    return parser
+
+
+def parse_args(argv):
+    return argument_parser().parse_args(argv)
 
 
 class Refused(Exception):

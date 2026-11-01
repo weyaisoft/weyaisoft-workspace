@@ -65,6 +65,20 @@ DOM ancestry and keyboard routing. Menus and Help remain above these surfaces. S
 only when their geometry has visible fill or stroke paint.
 
 ### Start against a local store
+<!-- trace: REQ-0025 REQ-0026 ARC-0014 IMP-0010 -->
+
+From the repository root, run `temp/traceability-venv/Scripts/python.exe -B scripts/cas.py`.
+It starts the local Fork store and Vite on 127.0.0.1, hidden, then prints the address to open. Both keep
+running after the command returns. Run the same command again to reuse them and keep the database's saved
+values. Add `--stop` to stop the recorded app and store processes; it checks each PID's creation time
+before stopping it. No browser opens. Logs and process records live in `temp/cas/` (`--data-dir` changes it).
+Use `--app-port` to change Vite's default 5173, or `--port`, `--db` and `--profile` for the store connection.
+An occupied port without a matching process record is refused before either server starts.
+
+Before the first start, run `npm ci --offline --cache vendor/npm` in `app/`, and
+`cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline` from the repository
+root. The launcher reports missing dependencies or runtime builds without starting either server.
+The Fork executables must be installed as described in `fork/capsule-store/README.md`.
 
 `/?store=<url>&db=<database>&profile=<local profile id>` loads the image from the capsule store's `app_image`
 procedure and the stored values from `setting_values` with the profile as the person, on the Fork host's
@@ -90,11 +104,10 @@ The store client is `src/store.ts`; tests use a fake Fork host
 (`src/fixtures/store.ts`), and live runs against a Fork host are the lead's. Without `store`, the app reads its static
 image as above.
 
-To run CAS against a local store with saving, start one with `scripts/dev_store.py` (from the repository root, with
-the validation venv's Python; `fork/capsule-store/README.md` has the details), then run `npm run dev` here and open
-the address it prints, `http://127.0.0.1:5173/?store=http://127.0.0.1:3299&db=capsuleer-dev&profile=owner` by
-default. A second run keeps the loaded database and what you saved; `--reset` starts it fresh, and `--stop` stops the
-standalone it started.
+For store-only development, `scripts/dev_store.py` remains available with its own data directory
+(`temp/dev-store/` by default); start `npm run dev` separately for that workflow. To reset the launcher's
+database, stop CAS, then use `scripts/dev_store.py --data-dir temp/cas --reset` with the validation venv's
+Python. `fork/capsule-store/README.md` describes the store-only options.
 
 Started against a store, the app also updates live, without a reload (`src/live-store.ts`, ticket 1741). It connects
 to the same loopback store over the SpacetimeDB client's WebSocket and subscribes to `world_revision` only: the store's
