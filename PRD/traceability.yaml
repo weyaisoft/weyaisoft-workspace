@@ -100147,8 +100147,11 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: IMP-0005
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 3e0610b4ddbb0b57c6d905d2edb769a1d8317eb5e2ce3c4a8347962bf475276d
+    review_note: Ticket 1882 - quarantines on the project's drive and copies across drives without leaving
+      a partial copy (revision 1). Round 2 enables POSIX directory traversal and removal without stripping modes
+      or following links when deleting a failed copy or a successfully copied source.
+      Round 3 routes file and folder copies through copy_path, including files copied inside a tree.
+  reviewed_sha256: 5e6d83c5f74798d3c56d536df484bbc8f1dac55d16830475352d3cd8c65a0b9a
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
@@ -101312,7 +101315,13 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0005
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 1882 - covers same-drive deep moves, failed and interrupted copy cleanup,
+      Windows drive and UNC paths, long quarantine roots, link collisions and CLI failures.
+      Only the skill assertion was removed from the spec, as authorised by the lead.
+      Round 2 covers restrictive directory modes, read-only files, source permissions, external link targets
+      and simulated Windows junctions.
+      Round 3 injects failures through copy_path, with a regression modeling a backend that bypasses copyfile.
+      Round 4 writes byte-compared fixtures as bytes and exercises the failure test with Windows text newlines.
   - id: BRN-0006
     reviewed_revision: 1
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
@@ -101333,7 +101342,7 @@ files:
     reviewed_revision: 1
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
       stay unchanged.
-  reviewed_sha256: 96dce614e243b5ed290bd76d34b72c7e0e6b5c0d63192378ce40cac435e7a23a
+  reviewed_sha256: 3e21f7ebb26bf57924c26bdc3a861420ada0add3de3741fc0bb013ac4db0b6d5
 - path: scripts/tests/test_machine_schema_description.py
   role: test
   mode: inline
