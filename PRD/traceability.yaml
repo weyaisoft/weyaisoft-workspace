@@ -11149,7 +11149,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y save.
-  reviewed_sha256: b36fa8719c2cc535e1f39d64c3501106642c184eaafd0101fa687f610650fc27
+  reviewed_sha256: c57e696a646247f4a2c7846e1a4187a72d1660ab2138baf20e2c421ccc6233d6
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11479,7 +11479,8 @@ files:
   role: support
   mode: generated
   reason: Ticket 1051 - unedited capc output with package setting defaults. Regeneration also includes the baseline contrast.edges
-    fixture absent from the prior CAS snapshot. Ticket 1877 adds the three Settings fields.
+    fixture absent from the prior CAS snapshot. Ticket 1877 adds the three Settings fields. Ticket 1972 adds the
+    setting fields' read-only reasons to its text.
   references:
   - id: REQ-0024
     reviewed_revision: 3
@@ -11770,7 +11771,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: d8f1046a98a120e023d6e2383c1129f24e87a23bd04819e0ade2f3be5c8d2b80
+  reviewed_sha256: 9494ca94abca08a13591dc179136865d58af7c284626132b2f60a86afdd4209e
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -15899,7 +15900,8 @@ files:
     its resolved opacity reader with opened menu views. Ticket 1657: resolved frameless surfaces and independent
     on_top/layer priorities; layer 1 preserves existing order without trapping descendants. Round 2 preserves
     DOM ancestry and geometry while letting independent overlap priorities escape ancestor painting groups.
-    Ticket 1877 resolves a setting field''s binding inside its boundary and passes it to the renderer.'
+    Ticket 1877 resolves a setting field''s binding inside its boundary and passes it to the renderer.
+    Ticket 1972 gives setting fields the store and their refused writes through useSettingEdits.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -16093,7 +16095,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - passes the bound setting, with its stored-value refusals, to the setting_field
       renderer.
-  reviewed_sha256: fa28641570e4ae451bd99a87845b883df8748fde7216f4abba1b61ebbe75ebb1
+  reviewed_sha256: 2d817267705b10c6162cc526fa0953f78a0759eacd850efaa3c892b4b50f26a2
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -22752,10 +22754,115 @@ files:
     review_note: Ticket 1051 round 2 - match the emitter's package types and default traversal while retaining
       legacy compatibility.
   reviewed_sha256: 4e302bf64f710ce4d9913a9f9a0bd178633cc5b9736516bea42d73258dee91c9
+- path: app/src/setting-field-edit.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 1972 acceptance tests for editing a setting field with a store - each control kind's save and commit
+    timing, the exact set and reset change sets and revisions, refusal before saving, store refusals and failures
+    rolling back on the field, disabled states with their text-key reasons, and redraw, live and remount.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing acceptance slice in ticket 1972.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Checks a person edits a setting from its field, resets their own value, and a refused value changes nothing.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Checks setting fields on CAS Settings write through the capsule store's change sets.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Specs the personal save and reset slice; shared, locale and override scopes stay deferred.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Covers saves per control kind, reset, refusals and rollback, disabled states and live redraw.
+  reviewed_sha256: a647169588ca8916464e87c18953d63aec20f84f69d7e315c1430bc42afb84e8
 - path: app/src/setting-field.test.tsx
   role: test
   mode: inline
   reason: Ticket 1877 acceptance tests for read-only controls, six layers, bad bindings and store refresh.
+    Ticket 1972 expects the store refresh test's control enabled, since a personal setting is editable with a store.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22853,12 +22960,14 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers layer winners, refusal fallback and live replacement of resolved values.
-  reviewed_sha256: 2af2e57b22f36a99b3814bcac1fceb94d9d3b8c3c2b96217fb06632cbf1357b0
+  reviewed_sha256: fb08f1e31b5dc381c84c389349c0bb86c00eb9c10a9fbc1ba2e07e01b7df1c7d
 - path: app/src/setting-field.tsx
   role: implementation
   mode: inline
   reason: Ticket 1877 - the setting_field renderer draws its bound setting read-only, with its label, value
     control, provenance tag, disabled reset and refusal, and contains a bad binding's error on the field.
+    Ticket 1972 edits it with a store - saves through saveSettings, resets through resetSetting, refuses a misfit
+    before sending, rolls a refused write back on the field, and says from a text key why a field is read-only.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22954,7 +23063,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: 304fb49254a22e8a11a765bea258de5a11a8ab6a88be41e487c4bf2825e7b031
+  reviewed_sha256: f6d29c57aca2ca71ad1889234cffe24dc320817b496389bd85c412c8e7161896
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -23437,7 +23546,7 @@ files:
     the Fork call route, and stored values put into a capsule's open layers with type checks. Ticket 1786 decodes positional
     AppImage, SettingValue and PersonState rows, preserving JSON and profile checks; merged with 1741, its loadStoredValues
     and loadWorldRevision (WorldRevision) decode positionally too. Ticket 1877 exports the setting-definition lookup for setting
-    fields.
+    fields. Ticket 1972 adds resetSetting (one personal reset entry) and exports the value check setting fields refuse with.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -23569,7 +23678,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - the save beside saveState, through apply_change_set.
-  reviewed_sha256: b68321e56ac6cd15840dc4b45117f4f1fe33ca29475b81878355eab1f9e92ebe
+  reviewed_sha256: 436b3d5bb3f01818d9cfb927ed2533f4780ea08eec3f8dd9cc307d086eab06bf
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -24367,6 +24476,110 @@ files:
     review_note: 'Ticket 1657: share resolved frameless outer styles between placed capsules and opened
       menus, preserving all Design validation and opacity composition.'
   reviewed_sha256: 243dc9aed034a4ad6d34d421b7930b829840c136ee9b593e78b76e6c1fab89e9
+- path: app/setting-field-edit-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1972 browser acceptance at 1440 and 375 px - the built CAS saves the navigation thickness from
+    its Settings field through the store client, a second window follows it live, it survives a reload, and Reset
+    removes it with one exact reset entry.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of the setting-field editing browser check in ticket 1972.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Checks a person edits and resets the navigation thickness from its CAS Settings field.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Checks the CAS Settings field writes through the store and the bar redraws from it.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Browser check of the personal save and reset slice at desktop and phone widths.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Covers save, live second window, reload and reset in the built app.
+  reviewed_sha256: 93cd936b49c14c2f9f2a10204535662093d0db5a00bbb3d0d933b597d65d1d19
 - path: app/setting-field-browser.test.mjs
   role: test
   mode: inline
@@ -99511,7 +99724,7 @@ files:
   role: implementation
   mode: manifest
   reason: CAS capsule or base-locale text table; JSON cannot contain trace comments. Ticket 1877 adds the three Settings fields'
-    titles and help.
+    titles and help. Ticket 1972 adds the cas.setting.* reasons a setting field is read-only.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -99621,7 +99834,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - the move grip's text key, read by the app's MoveGrip.
-  reviewed_sha256: 3ce8bd7bd8df0e31bbc4120b9a20a71d50ffd032e5be673bd1dd9b6809156395
+  reviewed_sha256: c55280bafcb394db06b652aabcf4531edfde82c4ed946e5d31f246c736a3737d
 - path: packages/cas/manual.md
   role: support
   mode: generated

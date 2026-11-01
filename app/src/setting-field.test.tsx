@@ -53,10 +53,12 @@ function show(image: AppImage, values: StoredValue[] = []) {
   expect(field, 'fixture field was placed on Settings').not.toBeNull()
   return { ...view, field, resolved }
 }
-function number(field: HTMLElement, value: number, layer: string) {
+// Ticket 1972: with a store, a setting that takes a personal value is editable, so its control is enabled there.
+function number(field: HTMLElement, value: number, layer: string, editable = false) {
   const control = within(field).getByRole('spinbutton', { name: 'Thickness' })
   expect(control).toHaveValue(value)
-  expect(control).toBeDisabled()
+  if (editable) expect(control).toBeEnabled()
+  else expect(control).toBeDisabled()
   expect(control).toHaveAccessibleDescription(layerName(layer))
   expect(part(field, 'provenance_tag')).toHaveTextContent(layerName(layer))
   return control
@@ -235,17 +237,17 @@ test('D5 stored value follows a remote revision and reset, clears refusals, and 
   const { container } = render(<App />)
   const field = () => container.querySelector<HTMLElement>(`[data-capsule-id="${FIELD}"]`)!
   await waitFor(() => expect(field()).not.toBeNull())
-  number(field(), 320, 'shared')
+  number(field(), 320, 'shared', true)
   expect(part(field(), 'refusal')).toHaveTextContent(/wide/)
   source.values = [stored(NAV, THICKNESS, 'personal', 360)]
   fake.world.revision = 4
   act(() => live.publish(4n, 3n)) // same image revision: the setting-values read itself must refresh
-  await waitFor(() => number(field(), 360, 'personal'))
+  await waitFor(() => number(field(), 360, 'personal', true))
   expect(field().querySelector('[data-part="refusal"]')?.textContent ?? '').toBe('')
   source.values = []
   fake.world.revision = 5
   act(() => live.publish(5n, 3n))
-  await waitFor(() => number(field(), 224, 'own'))
+  await waitFor(() => number(field(), 224, 'own', true))
   expect(fake.changeSets()).toEqual([])
   expect(setting(source.image.capsules[NAV], THICKNESS)).toBe(224)
 })
