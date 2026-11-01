@@ -213,7 +213,7 @@ as `{capsuleId: {show?, pop_out?}}`.
 
 Set `placement.target` to `float` to draw a capsule and its subtree over the page, outside its home's flow.
 `placement.float_x` and `placement.float_y` are pixel offsets from the app content area's top-left (default 0).
-`placement.float_width` is its width in pixels (default 380), and `placement.float_layer` sets its floating layer
+`placement.float_width` is its auto width in pixels (default 380), and `placement.float_layer` sets its floating layer
 (default 5). These use the usual resolved settings, including shared and personal values. The engine narrows and
 clamps the drawn box inside the viewport without changing stored values; tall content scrolls inside it.
 Floating capsules draw above docked content, ordered by `layout.on_top`, then float layer, then `layout.layer`,
@@ -222,7 +222,7 @@ including its controls, and the box map reports its drawn position. CAS Home inc
 
 <!-- trace: REQ-0030 IMP-0017 -->
 A floating capsule whose resolved `placement.moves` isn't `nowhere` has a move grip in its top right corner, named
-by the `cas.app.move` text and its last Tab stop. Dragging the grip moves the capsule; with the grip focused, an arrow
+by the `cas.app.move` text. Dragging the grip moves the capsule; with the grip focused, an arrow
 key moves it 10 px and Shift+arrow 50 px. It stays inside the viewport and doesn't go above or left of the content
 area, so its position is never negative. Without a store the move lasts for the session. With one, each gesture
 (drags and arrow keys together, until the pointer is released, cancelled or loses its capture, or 600 ms after the
@@ -231,6 +231,18 @@ personal values in one change set, at the drawn position from the content area's
 the pointer is held, and a live update during a gesture neither ends nor saves it. A refused or
 failed save puts the capsule back and shows the reason on it; a reload or another window's live update draws it at
 the saved position.
+
+With `layout.resize_x` on, `layout.width` sets the floating capsule's width; with `layout.resizable` on,
+`layout.height` sets its height. A missing value or `-1` keeps that side auto. Explicit sizes are clamped to
+`layout.min_width`, `layout.max_width`, `layout.min_height` and `layout.max_height`, then to the viewport,
+without changing stored values. Content that does not fit scrolls inside the capsule.
+Either resize flag adds a bottom-right grip named by `cas.app.resize`, even when moving is disabled.
+Drag it to resize the enabled sides, or focus it and use arrows for 10 px steps and Shift+arrows for 50 px.
+Escape during a drag restores the previous size and saves nothing. The same gesture boundaries as moving
+apply: each gesture saves only its changed dimensions, once, as personal values in one change set.
+Without a store, resizing lasts for the session. A refused or failed save restores the previous size and
+shows its reason on the capsule; reloads and live updates draw the saved size. Both grips sit clear of
+the capsule's focus ring.
 
 `runtime.test.mjs` tests the wrapper against the built module. `runtime-browser.test.mjs` verifies the build
 and dev server, repeated pointer and keyboard cycles, other closes, and app-level failed-module errors at both widths.

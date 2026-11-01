@@ -11161,7 +11161,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: c97003acb26582800899036ec3dd8915c5839a635e3e06e7be28ce02eb61ed1a
+  reviewed_sha256: 7782389983f91010596d44e4885975cae7a5d538c51c3a2ff599a906bec4268e
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11797,7 +11797,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 906646faa04a37a654da49bbe573bedc3660f7945d02001a7743afa749c12f6a
+  reviewed_sha256: 2468ea66e4261e16180580af36a361b0d72d4ac0e0228ea7f240ebce83e806e4
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -17165,7 +17165,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 8f4be0d28d90d175040102257193d9cf0b60e4d2639d9795ac1e855098f979a0
+  reviewed_sha256: 6dda9c932e9ea63d964127758bb486dbca18ff2b009757e0fe73ebd5f8c97290
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -18843,6 +18843,108 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1901 - move rules enforced by keyboard and placements surviving a reload, for floats.
   reviewed_sha256: ce87e8f4ba828c277cfeddc2cded7543ff33c41139cdc6893c416b310a3feced
+- path: app/src/float-resize-edges.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2154 - regressions for no-op clamps, queued failures, restoring the last accepted size and mixed-input rebasing before redraw.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; test floating sizes and resize gestures.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2154 - floating capsules resize within their limits by mouse and keyboard.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2154 - floating geometry respects resolved sizes, dependencies and viewport bounds.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2154 - sizing and personal persistence through the existing settings save path.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2154 - size limits, gesture boundaries, failure rollback and persistence acceptance.
+  reviewed_sha256: 5346a4399586b105312752cb8e9eb8011f08dcc8e73fcd654a7f4eb91e056441
 - path: app/src/float-resize.test.tsx
   role: test
   mode: inline
@@ -18946,6 +19048,105 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2154 - size limits, gesture boundaries, failure rollback and persistence acceptance.
   reviewed_sha256: 7d96b98d80e60515997e9c7df021b2feb302509b6d3dcf0aff07233f73336315
+- path: app/src/float-resize.ts
+  role: implementation
+  mode: inline
+  reason: Ticket 2154 - resolved floating dimensions and bounds, session gestures, cancellation and save rollback.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2154 - inherited placement and sizing origins; implement floating sizes and resize gestures.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2154 - floating capsules resize within their limits by mouse and keyboard.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2154 - floating geometry respects resolved sizes, dependencies and viewport bounds.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2154 - sizing and personal persistence through the existing settings save path.
+  reviewed_sha256: 61aaf359774353fa263c50a11217463e0cb3559d53ed34d8f5c3b8aa7cb38942
 - path: app/src/floating.test.tsx
   role: test
   mode: inline
@@ -25958,7 +26159,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 68314a2dd9020e895fff809abc130f6b1bca02bda199f7d6da39b3d5f857a5ba
+  reviewed_sha256: 160d0af9bd18567863f1cfc305949f90bd93e96737e319edd550635e673324a2
 - path: app/src/store-encoding.test.tsx
   role: test
   mode: inline
@@ -26918,7 +27119,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 6c474cf8ddb433f814869b17b5142b55f6403faa8c78d551e42b490382c342cd
+  reviewed_sha256: ab1573063974ad3941c4c1b1eb2ab4b5cf36100cae443ce0b42b6665da691c3f
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -102814,7 +103015,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2141 - About {name} supplies the accessible name containing the visible brand.
-  reviewed_sha256: c53038c1a2b6bddb444a56524fe7b7f95ca6625eb0fdee353a492eb1541ce44f
+  reviewed_sha256: c0e7cf31d572843cbe3f7f6d84ef44c7f04ae35070d628b8e5de3ed965ae0781
 - path: packages/cas/manual.md
   role: support
   mode: generated

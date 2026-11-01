@@ -9,6 +9,7 @@ import type { FoldStore } from './fold'
 import { saveSettings, type StoredValueError } from './store'
 import type { Session } from './place-in'
 import { DockMoveContext } from './drag-move'
+import { fixedSize, noResizes, resizeAxes, useFloatResizes, type FloatSize, type FloatResizes } from './float-resize'
 
 export const stackingPriority = (capsule: Capsule) => Number(setting(capsule, 'layout.layer') ?? 1) +
   (setting(capsule, 'layout.on_top') === true ? 100 : 0)
@@ -36,12 +37,12 @@ const clamp = (value: number, low: number, high: number) => Math.max(low, Math.m
 // Where a floating capsule draws: its float_x/float_y (or a session position) from the content origin, kept inside
 // the viewport. The origin is the app root's content host; the undocked frame keeps its main subtree with
 // display: contents, so its host supplies the actual content box.
-export function floatBox(capsule: Capsule, root: string, elements: ReadonlyMap<string, HTMLElement>, moved?: Point) {
+export function floatBox(capsule: Capsule, root: string, elements: ReadonlyMap<string, HTMLElement>, moved?: Point, resized?: FloatSize) {
   const host = elements.get(root)?.querySelector(':scope > .host-contents')
   const area = host?.querySelector(':scope:not(.frame-undocked) > .frame-main') ?? host
   const rect = area?.getBoundingClientRect(), origin = { left: rect?.left ?? 0, top: rect?.top ?? 0 }
-  const width = Math.min(Number(setting(capsule, 'placement.float_width') ?? 380), window.innerWidth)
-  const height = Math.min(elements.get(capsule.declaration.id)?.getBoundingClientRect().height || 1, window.innerHeight)
+  const width = fixedSize(capsule, 'width', resized) ?? Math.min(Number(setting(capsule, 'placement.float_width') ?? 380), window.innerWidth)
+  const height = fixedSize(capsule, 'height', resized) ?? Math.min(elements.get(capsule.declaration.id)?.getBoundingClientRect().height || 1, window.innerHeight)
   const x = moved?.x ?? Number(setting(capsule, 'placement.float_x') ?? 0), y = moved?.y ?? Number(setting(capsule, 'placement.float_y') ?? 0)
   return { width, height, origin, left: clamp(origin.left + x, 0, window.innerWidth - width),
     top: clamp(origin.top + y, 0, window.innerHeight - height) }
@@ -51,10 +52,14 @@ export function floatBox(capsule: Capsule, root: string, elements: ReadonlyMap<s
 export function useFloatingGeometry(enabled: boolean, capsule: Capsule, root: string,
   elements: ReadonlyMap<string, HTMLElement>, moved?: Point): CSSProperties | undefined {
   const id = capsule.declaration.id
+  const resize = useContext(MoveContext).resize ?? noResizes
+  const resized = useSyncExternalStore(resize.subscribe, () => resize.at(id))
   const host = () => elements.get(root)?.querySelector(':scope > .host-contents')
   const measure = () => {
-    const { width, left, top } = floatBox(capsule, root, elements, moved)
-    return { width, left, top, maxHeight: window.innerHeight }
+    const { width, height, left, top } = floatBox(capsule, root, elements, moved, resized)
+    return { width, left, top, height: fixedSize(capsule, 'height', resized) ?? 'auto', maxHeight: window.innerHeight,
+      '--float-grip-left': `${left + width - 32}px`, '--float-move-top': `${top + 8}px`,
+      '--float-resize-top': `${top + height - 32}px` }
   }
   const [box, setBox] = useState(measure)
   useLayoutEffect(() => {
@@ -73,14 +78,15 @@ export function useFloatingGeometry(enabled: boolean, capsule: Capsule, root: st
     update()
     window.addEventListener('resize',update); window.addEventListener('scroll',update,true)
     return () => { observer?.disconnect(); window.removeEventListener('resize',update); window.removeEventListener('scroll',update,true) }
-  }, [enabled, capsule, root, elements, id, moved])
-  return enabled ? { position: 'fixed', ...box, height: 'auto', maxWidth: 'none', margin: 0, overflow: 'auto' } : undefined
+  }, [enabled, capsule, root, elements, id, moved, resized])
+  return enabled ? { position: 'fixed', ...box, maxWidth: 'none', margin: 0, overflow: 'auto' } : undefined
 }
 
 // ---------- moving a floating capsule (ticket 1901) ----------
 // A floating capsule moves where its resolved placement.moves isn't "nowhere".
 export const movable = (capsule: Capsule) => setting(capsule, 'placement.moves') !== 'nowhere'
 export interface FloatMoves {
+  resize?: FloatResizes
   at: (id: string) => Point | undefined
   subscribe: (listener: () => void) => () => void
   // An arrow-key step: moves the capsule and drops it 600 ms after the last step.
@@ -138,6 +144,30 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
   const gestures = useRef(new Map<string, Gesture>())
   const current = useRef({ image, root, store })
   current.current = { image, root, store }
+  // Resize writes share the placement queue and its newest snapshot; no concurrent gesture saves at a stale revision.
+  const saveSize = useCallback((id: string, values: FloatSize) => {
+    const store = current.current.store
+    if (!store) return Promise.resolve()
+    const task = queue.current.then(async () => {
+      try {
+        if (stale.current && latest.current?.refresh) {
+          const read = await latest.current.refresh()
+          if (!read) throw Error('The store could not be read before saving.')
+          latest.current = read
+        }
+        const snapshot = latest.current ?? store
+        await saveSettings(store.address, snapshot.revision, Object.entries(values).map(([side, value]) => {
+          const setting = `layout.${side}`
+          const revision = snapshot.values?.find(v => v.capsule === id && v.setting === setting &&
+            v.scope === 'personal' && v.person === store.address.profile)?.revision ?? null
+          return { capsule: id, setting, value, replaces_revision: revision }
+        }), `Resize ${id}`)
+      } finally { stale.current = true }
+    })
+    queue.current = task.catch(() => {})
+    return task
+  }, [])
+  const resized = useFloatResizes(image, elements, store, saveSize)
   const [errors, setErrors] = useState<StoredValueError[]>([])
   const [targets, setTargets] = useState<ReadonlyMap<string, Session>>(new Map())
   const placing = useRef(new Map<string, number>()), refocus = useRef<string>()
@@ -205,7 +235,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
     }
     const box = (id: string) => {
       const capsule = current.current.image.capsules[id]
-      return capsule && floatBox(capsule, current.current.root, elements, positions.current.get(id))
+      return capsule && floatBox(capsule, current.current.root, elements, positions.current.get(id), resized.resize.at(id))
     }
     // A drawn position as float_x/float_y: inside the viewport, and not above or left of the content origin.
     const to = (b: NonNullable<ReturnType<typeof box>>, left: number, top: number): Point => {
@@ -266,6 +296,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
       })
     }
     return {
+      resize: resized.resize,
       at: id => positions.current.get(id),
       subscribe: listener => { listeners.current.add(listener); return () => listeners.current.delete(listener) },
       step: (id, dx, dy) => {
@@ -320,14 +351,42 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
         'The swap was not saved, so both capsules stay where they were.'),
       end: () => { for (const id of [...gestures.current.keys()]) finish(id) },
     }
-  }, [elements, set])
+  }, [elements, set, resized.resize])
   // An app that stops drawing (a new view) still saves each move where it ended.
   useEffect(() => () => moves.end(), [moves])
-  return { moves, errors, targets }
+  return { moves, errors: [...errors, ...resized.errors], targets }
 }
 
 const STEPS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 const DROP_MS = 600
+export function ResizeGrip({ id, capsule, label }: { id: string; capsule: Capsule; label: string }) {
+  const resize = useContext(MoveContext).resize ?? noResizes
+  const take = useCallback((element: HTMLButtonElement | null) => {
+    const pointer = resize.held(id)
+    if (element && pointer !== undefined) try { element.setPointerCapture?.(pointer) } catch { /* Already released. */ }
+  }, [resize, id])
+  const axes = resizeAxes(capsule)
+  if (!axes.width && !axes.height) return null
+  return <button type="button" className="resize-grip" aria-label={label} title={label} ref={take}
+    data-part="resize_grip" data-part-of={id}
+    onPointerDown={event => {
+      if (event.button !== 0) return
+      event.preventDefault()
+      event.currentTarget.focus({ preventScroll: true })
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+      resize.grab(id, event.nativeEvent)
+    }}
+    onKeyDown={event => {
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); resize.cancel(id); return }
+      const step = STEPS[event.key]
+      if (!step || event.ctrlKey || event.altKey || event.metaKey) return
+      event.preventDefault()
+      const n = event.shiftKey ? 50 : 10
+      resize.step(id, step[0] * n, step[1] * n)
+    }}>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M8 13l5-5M12 13l1-1" /></svg>
+  </button>
+}
 // A floating capsule's move grip: drag it, or with it focused press an arrow key (10 px, Shift 50 px). The capsule
 // stays inside the viewport and doesn't go above or left of the content origin its position is measured from, so a
 // saved position is never negative. A drop is the pointer's release, or 600 ms after the last arrow key.
