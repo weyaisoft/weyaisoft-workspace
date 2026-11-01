@@ -344,6 +344,7 @@ bar has a grip on its inner edge; dragging it changes the thickness between `lay
 `layout.max_thickness`.
 In icon form a bar uses the icon's 40×40 px dimensions at every viewport width, and its edge slot reserves 40 px.
 Its saved and dragged thicknesses remain available when it changes back to another form.
+On the left or right edge, an icon bar forced into full form by an error uses that saved or dragged width.
 
 Each bar sits in a slot (the parent's markup) at its ordered place on its edge. The slot holds the bar, or, for a
 bar closed to nothing, its 8 px edge zone, so the zone is exactly where the bar opens.

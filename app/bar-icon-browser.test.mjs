@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
-import { STORE, fakeStore } from './src/fixtures/store'
+import { STORE, fakeStore, stored } from './src/fixtures/store'
 
 const ID = 'cas.navigation', outDir = join(tmpdir(), `capsuleer-bar-icon-${process.pid}`)
 let cas, server, browser, origin
@@ -87,6 +87,66 @@ for (const width of [1440, 375]) for (const edge of ['left', 'right', 'top', 'bo
       expect(await thickness(), 'reload uses the unchanged compiled thickness').toBe(200)
       expect(await page.locator('[role="alert"]').allTextContents()).toEqual([])
       expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+}
+
+for (const width of [1440, 375]) for (const edge of ['left', 'right']) for (const fault of ['render', 'stored', 'runtime']) {
+  test(`Error fallback: ${fault} error keeps saved and session ${edge} thickness at ${width}px`, async () => {
+    const image = structuredClone(cas), bar = image.capsules[ID], values = []
+    for (const id of ['cas.header', 'cas.bar.right', 'cas.bar.bottom', 'cas.floating'])
+      setFixed(image.capsules[id], 'placement.shown', false)
+    for (const [key, value] of Object.entries({ 'layout.edge': edge, 'layout.thickness': 200,
+      'layout.min_thickness': 52, 'layout.max_thickness': 320, 'layout.resizable': true,
+      'behaviour.show': 'always', 'behaviour.push': 'push', 'behaviour.pop_out': false,
+      'placement.phone': 'keep', 'placement.display': 'full' })) setFixed(bar, key, value)
+    const healthy = structuredClone(bar.settings), fake = fakeStore({ image, values })
+    const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
+    try {
+      await page.route(`${origin}/v1/database/**/call/*`, async route => {
+        const request = route.request(), response = await fake.fetch(request.url().replace(origin, STORE),
+          { method: request.method(), headers: request.headers(), body: request.postData() })
+        await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() })
+      })
+      await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=ann`)
+      const element = page.locator(`[data-capsule-id="${ID}"]`)
+      await element.waitFor()
+      const thickness = async () => Math.round((await element.boundingBox()).width)
+      const publish = async () => {
+        fake.world.revision++
+        await page.evaluate(revision => window.__barIconLive.publish(BigInt(revision), BigInt(revision)), fake.world.revision)
+      }
+      for (const expected of [200, 210]) {
+        if (expected === 210) {
+          const grip = await element.locator('.bar-grip').boundingBox(), x = grip.x + grip.width / 2, y = grip.y + grip.height / 2
+          await page.mouse.move(x, y); await page.mouse.down()
+          await page.mouse.move(x + (edge === 'left' ? 10 : -10), y, { steps: 3 }); await page.mouse.up()
+        }
+        expect(await thickness()).toBe(expected)
+        setFixed(bar, 'placement.display', 'icon')
+        if (fault === 'render') setFixed(bar, 'appearance.icon', 'unknown-icon')
+        if (fault === 'stored') values.push(stored(ID, 'appearance.opacity', 'personal', 101, { person: 'ann' }))
+        if (fault === 'runtime') {
+          setFixed(bar, 'behaviour.pop_out', true)
+          setFixed(bar, 'behaviour.pop_out_machine', 'missing.machine')
+        }
+        await publish()
+        await expect.poll(() => element.locator('[role="alert"]').count()).toBeGreaterThan(0)
+        await expect.poll(() => element.getAttribute('data-form')).toBe('full')
+        expect(await thickness(), 'full error form retains the saved or dragged width').toBe(expected)
+        expect(Math.round((await page.locator(`[data-slot-for="${ID}"]`).boundingBox()).width)).toBe(expected)
+        // Clearing each error restores icon size without losing either thickness layer.
+        bar.settings = structuredClone(healthy); values.length = 0
+        setFixed(bar, 'placement.display', 'icon')
+        await publish()
+        await expect.poll(() => element.getAttribute('data-form')).toBe('icon')
+        expect(await element.locator('[role="alert"]').count()).toBe(0)
+        expect(await element.evaluate(e => [e.getBoundingClientRect().width, e.getBoundingClientRect().height])).toEqual([40, 40])
+        setFixed(bar, 'placement.display', 'full'); await publish()
+        await expect.poll(thickness).toBe(expected)
+      }
+      expect(bar.settings['layout.thickness'].layers.own.value).toBe(200)
+      expect(fake.changeSets()).toEqual([])
     } finally { await page.close() }
   })
 }

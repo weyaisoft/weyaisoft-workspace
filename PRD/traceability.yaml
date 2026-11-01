@@ -11167,7 +11167,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: fa9391cdcc473526aab626650b35a8f8fc8f87b82ac6c037d3ee446b9439c714
+  reviewed_sha256: f1bb139d1744fef296c684a49ba07a010e673b2b995e4b9a0ff1c6ded87edcb5
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -20576,7 +20576,8 @@ files:
     round 2 keeps bar close and focus-return handlers addressing the capsule through its optional stacking
     surface. Ticket 1741 - forget a removed page selection and fall back to a surviving page during live
     refresh. Merge round 5 retains the floating placement links and the live page-selection change. Ticket 2197
-    lets icon form use its CSS dimensions without overwriting the compiled or session bar thickness.
+    lets the final icon form use its CSS dimensions without overwriting the compiled or session bar thickness;
+    full-form side-bar error fallbacks retain their width.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -20749,7 +20750,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1693 - floating leaves no reserved bar slot or inline row.
-  reviewed_sha256: bea766e1544db68e40aa58fff33e58e4afdfae00fa86348ef3bca63b8b67c02a
+  reviewed_sha256: d42dfa71f4d10b0cf49fa576f235b41b9fe6aeeafaeba32c5cbf0f6afbbedda3
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline
@@ -27232,7 +27233,7 @@ files:
     stacking to individual capsules. Round 2 uses boxless wrappers until elevation is needed and retains
     phone sizing through those wrappers. Ticket 1877 lays out setting fields. Ticket 2123 fix round 1 places a
     header tab''s docked grip inside the tab beside its label at desktop width, clear of the tab''s edge and focus
-    ring.'
+    ring. Ticket 2197 sizes icon bars from the final data-form, preserving side-bar width on full-form error fallbacks.'
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -27386,7 +27387,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 6bf6463591ad484d9fede905ad10d337be50cc241e97f1d1e31693dc8b465994
+  reviewed_sha256: 87bba7d3798172dde6c1d11879b6253fa6c2a6ae09e53047b96d09b8a62c3c51
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -28638,7 +28639,7 @@ files:
 - path: app/bar-icon-browser.test.mjs
   role: test
   mode: inline
-  reason: 'Ticket 2197 spec - all four icon bar edges at 1440 and 375 px; 40x40 drawn box and edge reservation, session thickness restored after live form changes, compiled thickness retained on reload.'
+  reason: 'Ticket 2197 spec - all four icon bar edges at 1440 and 375 px; 40x40 drawn box and edge reservation, session thickness restored after live form changes, compiled thickness retained on reload. Round 2 covers renderer, stored-value and runtime errors on both side edges at both widths, retaining saved and session thickness and recovering to icon form.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -28730,7 +28731,7 @@ files:
   - id: TST-0011
     reviewed_revision: 5
     review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
-  reviewed_sha256: 8cc9ab719abb067f340e5f8052b2ad1c3378592369a2898b092df8eaec833b45
+  reviewed_sha256: a87771e7b94a910f400f6fa7f54574a5b23b24b8b362af439b5652e6ff4d7765
 - path: app/browser-test-setup.mjs
   role: support
   mode: inline

@@ -6,7 +6,7 @@
 // trace: REQ-0030 ARC-0015 IMP-0017
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import { setting, type AppImage, type Capsule } from './image'
-import { drawnForm, drawsBody, flowed, type Display } from './forms'
+import { drawsBody, flowed, type Display } from './forms'
 import type { BarRuntime } from './bar-runtime'
 
 // How a drawn capsule appears: one of the display forms (src/forms.tsx), or a closed bar's rail, strip or hidden
@@ -190,8 +190,8 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
   if (capsule.renderer !== 'bar') return {}
   const bar = barSettings(capsule, frame.phone), open = isOpen(id, bar, frame)
   const across = bar.edge === 'left' || bar.edge === 'right'
-  // Icon dimensions come from the display form's CSS; retain the thickness for the next full-form draw.
-  const px = drawnForm(capsule, form) === 'icon' ? undefined : form === 'rail' ? bar.min : form === 'strip' ? stripPx : bar.fitted ? undefined : frame.thickness[id] ?? bar.thickness
+  // CSS overrides this thickness only for the final icon form.
+  const px = form === 'rail' ? bar.min : form === 'strip' ? stripPx : bar.fitted ? undefined : frame.thickness[id] ?? bar.thickness
   const style: CSSProperties = px === undefined ? {} : across ? { width: px } : { height: px }
   const props: HTMLAttributes<HTMLElement> & Record<`data-${string}`, string> = { style, 'data-edge': bar.edge,
     'data-state': open ? 'open' : 'closed', 'data-show': bar.show, 'data-push': bar.push }
