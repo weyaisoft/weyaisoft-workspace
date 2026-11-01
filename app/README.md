@@ -604,6 +604,10 @@ capsule. Rename is unavailable without a store or when the setting's policy forb
 shows the setting-field reason. A refused save or reset leaves the name unchanged and shows the store's reason in
 the dialog. Headings, tab labels, menu titles and Move's destination and partner labels use resolved `text.name`
 when it is nonempty, otherwise the title text key. Stored names follow live updates and survive reloads.
+Menu titles, submenu labels and Move's destination and partner labels shorten capsule names longer than 40
+characters at the last word boundary, followed by an ellipsis (or cut at 40 characters for a single long word).
+Their visible text and accessible names match. Drawn headings and Rename keep the full title. The header brand's
+accessible name uses `cas.about.open_named` ("About {name}", also the English fallback), including its current shown name.
 
 Two actions work, through the same `capsule-dispatch` the keymap raises: Fold (where the capsule's heading has a
 fold control's place, `data-folds`) and Help. Move works too (ticket 2019): it opens a Place-in submenu of the places

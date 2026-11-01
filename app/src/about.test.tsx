@@ -216,6 +216,18 @@ test.each(['', ' \t '])('2141 D3 an empty named template %j falls back to About 
   const { container } = render(<ImageView image={image({ ...WORDS, 'cas.about.open_named': value })} />)
   expect(brand(container)).toHaveAccessibleName('About Capsuleer')
 })
+test('2141 edge: a named template without its placeholder keeps the visible brand in the name', () => {
+  const { container } = render(<ImageView image={image({ ...WORDS, 'cas.about.open_named': 'Application details' })} />)
+  expect(brand(container)).toHaveAccessibleName('About Capsuleer')
+})
+test('2141 edge: brand interpolation preserves literal replacement syntax and placeholder text in a name', () => {
+  const copy = image()
+  copy.text['en-GB'][copy.capsules['cas.header'].text.title_key].text = '$& {name}'
+  const { container } = render(<ImageView image={copy} />)
+  const button = header(container).querySelector<HTMLElement>('[data-about-brand]')!
+  expect(button).toHaveTextContent('$& {name}')
+  expect(button).toHaveAccessibleName('Details about $& {name}')
+})
 test('CAS\'s text and the committed image carry the About words', async () => {
   const { readFile } = await vi.importActual<{ readFile: (path: string, encoding: 'utf8') => Promise<string> }>('node:fs/promises')
   const source = JSON.parse(await readFile('../packages/cas/frame/text.en-GB.json', 'utf8')) as { entries: Record<string, string> }

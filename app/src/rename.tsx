@@ -1,6 +1,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0032 ARC-0015 IMP-0018
 // Personal names share the setting editor's policy checks and store protocol. Titles always read the resolved
 // image, so a refused write cannot change them and a live update reaches every label together.
+// trace: TST-0016
 import { useContext, useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { resolvedSetting, text, type AppImage } from './image'
 import { moveReason } from './place-in'
@@ -13,6 +14,18 @@ const labels = { title: 'Rename', name: 'Name', save: 'Save', reset: 'Reset', ca
 export function capsuleTitle(image: AppImage, locale: string, id: string): string {
   const capsule = image.capsules[id], name = resolvedSetting(image, capsule, NAME)?.value
   return typeof name === 'string' && name !== '' ? name : text(image, locale, capsule.text?.title_key)
+}
+
+// Names used by other capsules stay brief; headings and Rename keep the full resolved title.
+export function capsuleLabel(image: AppImage, locale: string, id: string): string {
+  const title = capsuleTitle(image, locale, id), characters = [...title]
+  if (characters.length <= 40) return title
+  let end = 40
+  if (!/\s/u.test(characters[end])) {
+    while (end > 0 && !/\s/u.test(characters[end - 1])) end--
+    if (end === 0) end = 40 // A single long word still needs a usable label.
+  }
+  return characters.slice(0, end).join('').trimEnd() + '…'
 }
 
 export function renameReason(image: AppImage, locale: string, id: string, store?: FoldStore): string | undefined {
