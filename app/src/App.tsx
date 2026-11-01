@@ -23,7 +23,7 @@ import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { floatingLabel } from './capsule-machines'
 import { type StoredValueError } from './store'
 import { useKeepFocus, useLiveStore } from './live-store'
-import { boundSetting } from './setting-field'
+import { boundSetting, SettingEditContext, useSettingEdits } from './setting-field'
 import './style.css'
 
 type Point = { x: number; y: number }
@@ -119,6 +119,8 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, 
   const root = appId ?? roots[0]
   const folds = useFolds(image, root, elements.current, store)
   const moved = useFloatMoves(image, root, elements.current, store)
+  // Setting fields save and reset through the store, and show a refused write on the field (ticket 1972).
+  const edits = useSettingEdits(store)
   // A fold or a move the store refused shows on its capsule as a stored-value error does.
   const given = useMemo(() => folds.errors.length || moved.errors.length ? [...storedErrors, ...folds.errors, ...moved.errors] : storedErrors,
     [storedErrors, folds.errors, moved.errors])
@@ -162,12 +164,12 @@ export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, 
   // The Help panel and the right-click menu are the app root's siblings, outside every capsule, so the keymap leaves
   // their keys to them.
   return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><MoveContext.Provider value={moved.moves}>
-    <StoredContext.Provider value={stored}>
+    <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}>
     <Draw id={root} ancestors={[]} style={theme.style} />
     {menu.open && <MenuLayer key={menu.open.serial} image={image} locale={locale} open={menu.open} style={theme.style}
       elements={elements.current} close={menu.close} />}
     {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}
-  </StoredContext.Provider></MoveContext.Provider></FoldContext.Provider></FrameContext.Provider>
+  </SettingEditContext.Provider></StoredContext.Provider></MoveContext.Provider></FoldContext.Provider></FrameContext.Provider>
 }
 
 // The stored-value errors and which capsules are drawn. A context, so errors moving to the root as capsules mount and

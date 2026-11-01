@@ -142,9 +142,20 @@ family binding names the setting as `<capsule id>/<setting id>`. The field draws
 setting's label from its definition), the `value` as the control its value type calls for (a switch for on/off, a number
 with its bounds and unit for a whole number, a list for a choice, a text box otherwise), the `provenance_tag` naming the
 layer the value came from (catalogue default, type default, own value, shared, personal or global override), the
-`reset_link`, and a `refusal` when the store sent a value for that setting that doesn't fit it. The control and reset
-are disabled until saving arrives; the control's description is its provenance, and its refusal when there is one. The
-value is resolved as the bound capsule resolves it, so with a store the field shows the stored values and follows them
+`reset_link`, and a `refusal` when the store sent a value for that setting that doesn't fit it. The control's
+description is its provenance, and its refusal when there is one. With a store, a setting that takes a personal value
+and that no type lock or enabled global override pins is edited from its field (ticket 1972): a switch or choice saves
+when it changes, a number or text when it's committed with Enter or by leaving it. Each save is one change set with one
+personal `set` entry through `saveSettings` (`src/store.ts`), naming the stored revision it replaces and the store's
+world revision. A number outside its bounds or text that doesn't fit its type is refused on the field before anything
+is sent. Reset is enabled while the value comes from the person's own layer; it sends one change set whose single
+`reset` entry names the capsule, setting, personal scope, person and stored revision (`resetSetting`). After an accepted
+write the store is read again, so the field shows what it keeps; a refused or failed write puts the value back and shows
+the store's reason in the field's `refusal`, unless a newer action on the field has come since. A number or text typed
+and not yet committed survives a live update that redraws the field, which keeps the keyboard. An enabled control and
+Reset are focus stops of their own (`data-focus-stop`), so a click or Tab leaves the keyboard in the editor rather than
+on the field's capsule, which is one focus stop otherwise. Without a store, or for a setting that can't take a personal value, the
+control and reset stay disabled and the description adds why, from the `cas.setting.*` text keys. The value is resolved as the bound capsule resolves it, so with a store the field shows the stored values and follows them
 live, and without one it shows the image's. capc leaves out a setting a capsule's type has on with no own or type
 value; such a setting resolves through its definition's default layers (the image's `settings` table for a package
 setting, the catalogue's scopes otherwise), so the field shows its default, and a stored value for it applies. A binding of another kind, to a capsule or setting that doesn't exist, or to

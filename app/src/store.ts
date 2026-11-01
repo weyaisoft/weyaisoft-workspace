@@ -194,6 +194,18 @@ export async function saveSettings(address: StoreAddress, base: number,
   await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
 }
 
+// Removes the profile's personal value of one setting (ticket 1972): one change set at the given world revision whose
+// single reset entry names the value's address and the stored revision it removes. It resolves when the store accepted
+// it; a refusal (a stale revision, say) or an unreachable store rejects with the reason, and the store removes nothing.
+export async function resetSetting(address: StoreAddress, base: number, entry: { capsule: string; setting: string; revision: number },
+  intent: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  const id = `settings.${crypto.randomUUID()}`
+  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
+    base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [], set: [],
+    reset: [{ capsule: entry.capsule, setting: entry.setting, scope: 'personal', person: address.profile, revision: entry.revision }] }
+  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+}
+
 // ---------- value types ----------
 // Whether a stored value fits its setting, as validate.mjs's checkSettingValue and checkValue decide it, with the image
 // standing in for the world: its capsules, its theme, and the catalogue's and its own package settings.
@@ -428,6 +440,8 @@ function misfit(image: AppImage, setting: string, type: Fields, value: unknown):
   if (machine) errs.push(`value: ${machine}`)
   return errs.length ? errs.join('; ') : undefined
 }
+// A setting field (src/setting-field.tsx) refuses a value before saving it with the same check.
+export { misfit as settingMisfit }
 
 const LAYER: Record<string, string> = { shared: 'shared', personal: 'personal', override: 'global_override' }
 // The image with the stored values in each capsule's shared, personal and global_override layers for the profile:
