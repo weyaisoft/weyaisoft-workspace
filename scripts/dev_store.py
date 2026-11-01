@@ -27,7 +27,7 @@ A matching process that can't be stopped keeps its record, and --stop exits with
 
 Every child process starts hidden. The standalone's, cargo's and the CLI's output goes to logs in <data-dir>
 (temp/dev-store/ by default), and the CLI config holding the login token and the standalone's key pair stay there;
-nothing prints a token or a key.
+nothing prints a token or a key. CLI calls have no stdin; a failure also reports that call's diagnostic output.
 The live run needs the Fork host and is the lead's; scripts/tests/test_dev_store.py checks it against a fake host.
 """
 import argparse
@@ -159,13 +159,19 @@ def write_state(data, state):
     pending.replace(path)
 
 
-def hidden_run(argv, log, *, cwd=None):
-    """Run a child hidden, with its output appended to log; refuse a failure, naming the log, not the output."""
-    with open(log, "ab") as out:
+def hidden_run(argv, log, *, cwd=None, report_output=False):
+    """Run a child hidden with no stdin, logging output; optionally report only this call's output on failure."""
+    diagnostic = ""
+    with open(log, "ab+") as out:
+        start = out.tell()
         result = subprocess.run([str(a) for a in argv], stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
                                 creationflags=HIDDEN, cwd=cwd)
+        if result.returncode and report_output:
+            out.seek(start)
+            diagnostic = out.read().decode("utf-8", errors="replace").strip()
     if result.returncode:
-        raise Refused(f"{Path(argv[0]).name} {argv[1] if len(argv) > 1 else ''} failed (exit {result.returncode}); see {log}")
+        raise Refused(f"{Path(argv[0]).name} {argv[1] if len(argv) > 1 else ''} failed (exit {result.returncode}); see {log}"
+                      + (f"\n{diagnostic}" if diagnostic else ""))
     return result
 
 
@@ -344,12 +350,12 @@ def publish_and_load(args, data, server, state, clear):
     log = data / "cli.log"
 
     def cli(*arguments):
-        return hidden_run([args.cli, "--config-path", config, *arguments], log)
+        return hidden_run([args.cli, "--config-path", config, *arguments], log, report_output=True)
 
     if not config.is_file():
         cli("login", "--server-issued-login", server)
     print(f"Publishing the store to {args.db}{' with its data cleared' if clear else ''} (log {log}).")
-    cli("publish", "--no-config", "--server", server, "--bin-path", WASM, "--yes=skip-login",
+    cli("publish", "--no-config", "--server", server, "--bin-path", WASM, "--yes=all" if clear else "--yes=skip-login",
         *(["-c"] if clear else []), args.db)
     state["databases"][args.db] = {"identity": identity(server, args.db), "loaded": False}
     write_state(data, state)
