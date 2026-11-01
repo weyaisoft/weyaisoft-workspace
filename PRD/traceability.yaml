@@ -26843,7 +26843,8 @@ files:
   mode: inline
   reason: 'Ticket 1657 regressions: ancestor setting and Design opacity, animation, nested and zero opacity,
     pixel composition, menu focus, equal-priority peers, resize and removal at desktop and phone widths.
-    Round 3 covers both DOM orders of equal on_top and layer priorities through ancestor opacity.'
+    Round 3 covers both DOM orders of equal on_top and layer priorities through ancestor opacity.
+    Ticket 2123 keeps the exact composition and priority checks while scrolling each tested overlap into view.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -27035,7 +27036,13 @@ files:
     review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
       and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
       and phone widths.'
-  reviewed_sha256: 02eed1e97bdea44827fc89b9d88ffb0981a8446a4c89ad232c5b3413672d14a4
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2123 - docked grips retain stacking priority; hit tests and pixel samples use visible overlaps.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2123 - explicit off-screen overlap regression; exact pixel, priority and focus assertions retained.
+  reviewed_sha256: d616c819aca6b6be7e5ca94186d8aaefeaa705714cbfc3471f044b0337085474
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline
