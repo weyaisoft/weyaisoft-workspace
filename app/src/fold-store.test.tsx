@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // trace: REQ-0022 REQ-0023 REQ-0025 REQ-0026 REQ-0036 ARC-0012 ARC-0014 IMP-0010 IMP-0012 TST-0008
+// trace: REQ-0032 TST-0016
 // Ticket 1666: started against a store, a capsule that declares the person-lifetime state field `folded` starts folded
 // or unfolded from the profile's stored row (or behaviour.folded_default without one), and each fold or unfold sends one
 // change set with a `state` entry to the store's apply_change_set reducer. A refusal puts the fold back and shows an
@@ -8,7 +9,7 @@
 // The fake Fork host (fixtures/store.ts) answers person_state and apply_change_set as tickets 1624 and 1643 define them.
 // Expected red on the base commit: the app never reads person_state or sends apply_change_set, so the stored fold isn't
 // applied and no change set arrives; the cas-image test fails because CAS's foldable capsules declare no state field.
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, getConfig, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
 import { type AppImage } from './image'
@@ -21,6 +22,10 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); window
 
 // A profile id is a Token (change-set.schema.json state[].profile), unlike the 1596 fixture's PROFILE.
 const ANN = 'ann'
+
+test('D1 timers waitFor uses shared machine patience', () => {
+  expect(getConfig().asyncUtilTimeout).toBe(10000)
+})
 // Bars draw a fold control (a heading and a body); text capsules have no body, so they draw none.
 const TEXT = 'cas.navigation', TITLE = 'cas.header'
 const FOLDED = { value_type: { kind: 'bool' }, default: false, lifetime: 'person', audience: 'local' }

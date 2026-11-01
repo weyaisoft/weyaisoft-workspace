@@ -108,7 +108,7 @@ for (const width of [1440, 375]) {
       expect(await page.locator('[role="alert"]').count()).toBe(0)
       expect(errors).toEqual([])
     } finally { await page.close() }
-  }, 60000)
+  })
 }
 
 test('Done 6: at 375 px a drag down and away leaves the Home text uncovered and the capsule in the viewport', async () => {
@@ -122,7 +122,7 @@ test('Done 6: at 375 px a drag down and away leaves the Home text uncovered and 
     expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('[data-capsule-id="cas.pages.home.text"]'),
       { x: text.x + text.width / 2, y: text.y + Math.min(text.height / 2, 20) })).toBe(true)
   } finally { await page.close() }
-}, 60000)
+})
 
 test('Done 2: the grip shows a visible focus ring and arrow keys step 10 px, Shift+arrow 50 px', async () => {
   const { page } = await open(1440)
@@ -143,7 +143,7 @@ test('Done 2: the grip shows a visible focus ring and arrow keys step 10 px, Shi
     expect([after.x - before.x, after.y - before.y]).toEqual([10, 50])
     expect(await handle.evaluate(e => e === document.activeElement)).toBe(true)
   } finally { await page.close() }
-}, 60000)
+})
 
 test('Done 1: with placement.moves "nowhere" there is no grip and dragging the capsule moves nothing', async () => {
   const image = structuredClone(cas)
@@ -156,7 +156,7 @@ test('Done 1: with placement.moves "nowhere" there is no grip and dragging the c
     await drag(page, capsule(page), 200, 100)
     expect(await box(capsule(page))).toEqual(before)
   } finally { await page.close() }
-}, 60000)
+})
 
 test('Done 3 and 5: pointer up saves the drawn position once, relative to the content origin, and a reload draws it there', async () => {
   const fake = fakeStore({ image: cas, values: [stored(FLOAT, 'placement.float_x', 'personal', 200, { person: ANN, changed_by: ANN, revision: 2 })] })
@@ -166,7 +166,7 @@ test('Done 3 and 5: pointer up saves the drawn position once, relative to the co
     await page.waitForTimeout(700)
     expect(fake.changeSets(), 'nothing is saved while the pointer is down').toEqual([])
     await page.mouse.up()
-    await expect.poll(() => fake.changeSets().length, { timeout: 3000 }).toBe(1)
+    await expect.poll(() => fake.changeSets().length).toBe(1)
     const dropped = await box(capsule(page)), at = await contentOrigin(page)
     const set = Object.fromEntries(fake.changeSets()[0].set.map(e => [e.value.setting, e]))
     expect(set['placement.float_x'].value.value).toBeCloseTo(dropped.x - at.x, 0)
@@ -180,7 +180,7 @@ test('Done 3 and 5: pointer up saves the drawn position once, relative to the co
     expect([reloaded.x, reloaded.y]).toEqual([dropped.x, dropped.y])
     expect(await page.locator('[role="alert"]').count()).toBe(0)
   } finally { await page.close() }
-}, 60000)
+})
 
 // Implement round 2 (review task 1921, finding 2), with a real pointer: an arrow key, then a drag held past the
 // keyboard delay, saves nothing until the release, then once, where the drag ended.
@@ -195,7 +195,7 @@ test('Edge: a drag started during the keyboard delay saves nothing while held, t
     await page.waitForTimeout(900)
     expect(fake.changeSets(), 'no save while the pointer is held').toEqual([])
     await page.mouse.up()
-    await expect.poll(() => fake.changeSets().length, { timeout: 3000 }).toBe(1)
+    await expect.poll(() => fake.changeSets().length).toBe(1)
     const dropped = await box(capsule(page)), at = await contentOrigin(page)
     const set = Object.fromEntries(fake.changeSets()[0].set.map(e => [e.value.setting, e.value.value]))
     expect(set['placement.float_x']).toBeCloseTo(dropped.x - at.x, 0)
@@ -203,7 +203,7 @@ test('Edge: a drag started during the keyboard delay saves nothing while held, t
     await page.waitForTimeout(800)
     expect(fake.changeSets()).toHaveLength(1)
   } finally { await page.close() }
-}, 60000)
+})
 
 // Implement round 3 (review task 1932), with a real pointer: press the grip and hold it still, press an arrow key,
 // then release. Nothing is saved while held; the release saves the key's move once.
@@ -220,11 +220,11 @@ test('Gesture: an arrow key with the pointer held still is saved once on release
     await page.waitForTimeout(900)
     expect(fake.changeSets(), 'no save while the pointer is held').toEqual([])
     await page.mouse.up()
-    await expect.poll(() => fake.changeSets().length, { timeout: 3000 }).toBe(1)
+    await expect.poll(() => fake.changeSets().length).toBe(1)
     const at = await contentOrigin(page)
     const set = Object.fromEntries(fake.changeSets()[0].set.map(e => [e.value.setting, e.value.value]))
     expect([set['placement.float_x'], set['placement.float_y']]).toEqual([Math.round(moved.x - at.x), Math.round(moved.y - at.y)])
     await page.waitForTimeout(800)
     expect(fake.changeSets()).toHaveLength(1)
   } finally { await page.close() }
-}, 60000)
+})

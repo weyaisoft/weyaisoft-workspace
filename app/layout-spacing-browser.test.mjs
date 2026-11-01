@@ -320,7 +320,7 @@ async function expectSpacing(width, axis) {
     await expect.poll(async () => {
       const at = await spacing(page)
       return axis === 'across' ? [...at.across, at.line] : [...at.down, at.column]
-    }, { timeout: 10000 }).toEqual([40, 8, 0])
+    }).toEqual([40, 8, 0])
     expect(await page.locator('[role="alert"]').allTextContents()).toEqual([])
     expect(errors).toEqual([])
   } finally { await page.close() }
@@ -430,7 +430,7 @@ for (const width of [1440, 375]) test(`Kind inline run at ${width}px: an inline 
           Math.round(Math.abs(three.top - run.top))]
         : [Math.round(two.left - one.right), Math.round(three.top - run.bottom), Math.round(four.top - three.bottom),
           Math.round(Math.abs(three.left - run.left)), Math.round(Math.abs(four.left - run.left))]
-    }, width), { timeout: 10000 }).toEqual(width === 1440 ? [40, 40, 8, 0] : [40, 40, 8, 0, 0])
+    }, width)).toEqual(width === 1440 ? [40, 40, 8, 0] : [40, 40, 8, 0, 0])
     expect(await page.locator('[role="alert"]').allTextContents()).toEqual([]); expect(errors).toEqual([])
   } finally { await page.close() }
 }, 250000)

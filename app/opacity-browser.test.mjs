@@ -92,7 +92,7 @@ for (const width of [1440, 375]) for (const [name, id, value, scope] of [
     if (name === 'own zero') await page.screenshot({ path: join(tmpdir(), `opacity-zero-${width}.png`) })
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 // Round 2, task-1663-finding-1: capsule opacity composes with the outer Design part in every state.
 async function compositionPage(width, image) {
@@ -120,7 +120,7 @@ for (const width of [1440, 375]) test(`nested capsules apply their own opacity o
       return opacity
     })).toBeCloseTo(0.0625)
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const width of [1440, 375]) for (const percent of [50, 0]) {
   test(`Design states multiply capsule ${percent}% at ${width}px`, async () => {
@@ -153,7 +153,7 @@ for (const width of [1440, 375]) for (const percent of [50, 0]) {
       }
       if (percent === 50) await page.screenshot({ path: join(tmpdir(), `opacity-composed-${width}.png`) })
     } finally { await page.close() }
-  }, 60000)
+  })
 
   test(`opacity animations retain capsule ${percent}% and do not multiply inner parts twice at ${width}px`, async () => {
     const image = structuredClone(cas), factor = percent / 100
@@ -172,5 +172,5 @@ for (const width of [1440, 375]) for (const percent of [50, 0]) {
       expect(await computedOpacity(capsule)).toBeCloseTo(0.6 * factor)
       expect(await computedOpacity(title)).toBeCloseTo(0.6)
     } finally { await page.close() }
-  }, 60000)
+  })
 }

@@ -108,4 +108,4 @@ for (const width of [1440, 375]) test(`D4 at ${width}px: keyboard Later saves or
     expect(await page.getByRole('alert').allTextContents()).toEqual([])
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 90000)
+})

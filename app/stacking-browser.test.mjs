@@ -82,7 +82,7 @@ for(const width of [1440,375])for(const kind of ['setting','design','animation',
   expect(errors).toEqual([])
   await page.screenshot({path:join(tmpdir(),`stacking-${kind}-${width}.png`)})
  } finally {await page.close()}
-},60000)
+})
 
 // Round 4 (task 1764 finding 1): a lifted capsule keeps its ancestor's filter. The page shimmers (a brightness filter,
 // 1.3 at the keyframe's middle, 800 ms); the opaque #800000 navigation, lifted above the bar, paints 128 * 1.3 = 166.
@@ -105,7 +105,7 @@ for (const width of [1440, 375]) test(`ancestor shimmer filter still brightens a
     expect(errors).toEqual([])
     await page.screenshot({ path: join(tmpdir(), `stacking-shimmer-${width}.png`) })
   } finally { await page.close() }
-}, 60000)
+})
 
 // Exercise the production helper with both orders: an opaque ancestor is the control for the existing tie order.
 // Wrappers match StackSurface; the peer can also need elevation when the translucent branch comes first.
@@ -152,7 +152,7 @@ test(`equal ${priority} priorities retain ${childLast ? 'later' : 'earlier'} des
     await page.screenshot({path:join(tmpdir(),`stacking-tie-${priority}-${childLast}-${width}.png`)})
     await page.evaluate(() => window.stopTieStacking())
   } finally {await page.close()}
-},60000)
+})
 
 for(const width of [1440,375])for(const peerLayer of [1,99])test(`peer layer ${peerLayer}, resize and removal retain priority and geometry at ${width}px`,async()=>{
  const image=fixture('setting'),higher='cas.header',page=await browser.newPage({viewport:{width,height:900}})
@@ -176,4 +176,4 @@ for(const width of [1440,375])for(const peerLayer of [1,99])test(`peer layer ${p
   expect(await page.locator('[data-stack-anchor="cas.navigation"]').count()).toBe(0)
   expect(await page.locator('[role="alert"]').count()).toBe(0)
  }finally{await page.close()}
-},60000)
+})

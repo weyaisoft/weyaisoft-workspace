@@ -213,7 +213,7 @@ as `{capsuleId: {show?, pop_out?}}`.
 
 Set `placement.target` to `float` to draw a capsule and its subtree over the page, outside its home's flow.
 `placement.float_x` and `placement.float_y` are pixel offsets from the app content area's top-left (default 0).
-`placement.float_width` is its width in pixels (default 380), and `placement.float_layer` sets its floating layer
+`placement.float_width` is its auto width in pixels (default 380), and `placement.float_layer` sets its floating layer
 (default 5). These use the usual resolved settings, including shared and personal values. The engine narrows and
 clamps the drawn box inside the viewport without changing stored values; tall content scrolls inside it.
 Floating capsules draw above docked content, ordered by `layout.on_top`, then float layer, then `layout.layer`,
@@ -222,7 +222,7 @@ including its controls, and the box map reports its drawn position. CAS Home inc
 
 <!-- trace: REQ-0030 IMP-0017 -->
 A floating capsule whose resolved `placement.moves` isn't `nowhere` has a move grip in its top right corner, named
-by the `cas.app.move` text and its last Tab stop. Dragging the grip moves the capsule; with the grip focused, an arrow
+by the `cas.app.move` text. Dragging the grip moves the capsule; with the grip focused, an arrow
 key moves it 10 px and Shift+arrow 50 px. It stays inside the viewport and doesn't go above or left of the content
 area, so its position is never negative. Without a store the move lasts for the session. With one, each gesture
 (drags and arrow keys together, until the pointer is released, cancelled or loses its capture, or 600 ms after the
@@ -231,6 +231,18 @@ personal values in one change set, at the drawn position from the content area's
 the pointer is held, and a live update during a gesture neither ends nor saves it. A refused or
 failed save puts the capsule back and shows the reason on it; a reload or another window's live update draws it at
 the saved position.
+
+With `layout.resize_x` on, `layout.width` sets the floating capsule's width; with `layout.resizable` on,
+`layout.height` sets its height. A missing value or `-1` keeps that side auto. Explicit sizes are clamped to
+`layout.min_width`, `layout.max_width`, `layout.min_height` and `layout.max_height`, then to the viewport,
+without changing stored values. Content that does not fit scrolls inside the capsule.
+Either resize flag adds a bottom-right grip named by `cas.app.resize`, even when moving is disabled.
+Drag it to resize the enabled sides, or focus it and use arrows for 10 px steps and Shift+arrows for 50 px.
+Escape during a drag restores the previous size and saves nothing. The same gesture boundaries as moving
+apply: each gesture saves only its changed dimensions, once, as personal values in one change set.
+Without a store, resizing lasts for the session. A refused or failed save restores the previous size and
+shows its reason on the capsule; reloads and live updates draw the saved size. Both grips sit clear of
+the capsule's focus ring.
 
 `runtime.test.mjs` tests the wrapper against the built module. `runtime-browser.test.mjs` verifies the build
 and dev server, repeated pointer and keyboard cycles, other closes, and app-level failed-module errors at both widths.
@@ -720,6 +732,34 @@ npm test
 
 The scripts use Vite's runner config loader: its default bundled loader attempts ancestor-directory discovery
 outside this Windows seat's sandbox. No npm dependencies were added. Vitest stops at its first failure.
+
+Vitest runs three projects in order: fast unit files with two workers, real-timer units one file at a time,
+then browser/screen files in parallel. The timer project contains the float-move, fold-device,
+fold-store, live-store, setting-field-edit, place-in, reset-all and drag-move units; the browser project includes `*-browser.test.mjs`, `*-screen.test.mjs` and
+`screen-*.test.mjs`, also under `src/`, and `runtime-edges.test.mjs`, which launches Chrome under another name.
+`test-scheduling.test.mjs` fails a unit file that waits on real time (`setTimeout` or the fake store's `latency`) or
+imports Playwright without being in the matching project. Test isolation stays on. Jsdom units and timers share
+10 s testing-library async patience and a 60 s whole-test timeout, leaving time for async assertions and real waits
+under load. The scheduling guard checks that the test timeout exceeds async patience and rejects shorter test,
+suite or runtime overrides. Focus assertions after a redraw wait for focus to return to the capsule.
+The browser project's hook patience is 60 s because a loaded Windows machine can take that long to close a browser
+in `afterAll`, and its `expect.poll`
+patience is 60 s instead of 1 s. Browser tests share a 250 s whole-test timeout so multi-window edits, reloads and
+screen harnesses have time on a loaded machine; the guard rejects shorter per-test overrides. The 250 s retains the
+longest former browser test allowance. `browser-test-setup.mjs` gives Playwright actions and navigations 120 s in
+implicit contexts, explicit contexts and popups; screen-check subprocesses inherit it through Node's preload option.
+Shorter default setters fail immediately, and the scheduling guard rejects shorter machine-only per-call overrides.
+Screen subprocesses share 240 s of process patience within the 250 s test allowance, including builds and both widths.
+The setting-field edit check starts each window in its own context, brings it forward and waits for its first render
+before opening the next. Startup failures save console and request timings before querying the renderer; DOM and
+visibility diagnostics each have a separate 2 s collection limit so a stalled page cannot prevent the log being saved.
+Float-move checks that assert nothing saves before the 600 ms deadline use a controlled clock, including live redraws
+and a pointer taking over a pending keyboard drop. Bar-machine keyboard checks wait for the active page, DOM focus,
+the app's focused capsule and the machine's expected state before sending Enter or Space.
+The pointer is clear of the bar slots during keyboard checks, so a changing slot cannot close a bar by pointerleave.
+The pending-save Reset all check holds its request until the assertion completes, instead of racing a transport delay.
+Product sleeps and deadlines (including the 600 ms drop and screen responsiveness budgets) are unchanged. To select a file,
+use the usual `npm test -- <file>`; `--project unit`, `--project timers` or `--project browser` selects a whole project.
 
 React 18, Vite 7 and Vitest 3 follow the Fork's own React template (SpacetimeDB/templates/chat-react-ts at Fork
 build 94), so the Fork's TypeScript SDK can be added later without a React upgrade.

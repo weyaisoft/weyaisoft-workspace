@@ -10,7 +10,7 @@
 // trace: TST-0014
 // trace: REQ-0032 IMP-0018
 import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
-import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, StackSurface, stackingPriority, useFloatingGeometry,
+import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, ResizeGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { withTargets } from './place-in'
@@ -469,6 +469,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       {/* Outside the boundary, so a capsule whose content fails can still be moved. */}
       {(!floats || movable(capsule)) && <MoveGrip id={id} docked={!floats}
         label={image.text[locale]?.[MOVE_KEY]?.text ?? 'Move'} />}
+      {floats && <ResizeGrip id={id} capsule={capsule} label={image.text[locale]?.['cas.app.resize']?.text ?? 'Resize'} />}
       {/* Outside the boundary, so a capsule whose content fails still shows its stored-value errors. */}
       {stored.map((message, index) => <p key={index} role="alert" className="capsule-error">{message}</p>)}
     </section>

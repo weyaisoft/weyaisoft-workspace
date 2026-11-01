@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0040 TST-0025
 // @vitest-environment node
+// trace: REQ-0032 TST-0016
 // Ticket 1548 acceptance tests in a real browser: CAS's bars and pop-out capsules follow the machine each capsule's
 // settings name, one instance per capsule. window.capsuleMachines() reads { capsule: { show?, pop_out? } }. The bar
 // is checked at 1440 and 375 px, a pop-out capsule at 1440 px. Run by npm test; it builds the app into a temporary
@@ -88,7 +89,7 @@ for (const width of [1440, 375]) test(`CAS's bottom bar opens and closes twice a
     await expect.poll(both).toEqual(['closed', 'hidden'])
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('two bars on one machine open and close separately at 1440 px', async () => {
   const image = structuredClone(cas)
@@ -113,7 +114,46 @@ test('two bars on one machine open and close separately at 1440 px', async () =>
       .toEqual([['open', 'visible'], ['open', 'visible']])
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
+
+test('keyboard waits for the bar to own focus even when a focus request returns before it lands', async () => {
+  const { page, errors, capsule, bar } = await open()
+  try {
+    await expect.poll(bar(BOTTOM)).toEqual(['closed', 'hidden'])
+    await page.evaluate(id => {
+      const root = document.querySelector('[data-capsule-id="cas.app"]')
+      root.focus()
+      const bar = document.querySelector(`[data-capsule-id="${id}"]`)
+      let released = false
+      // Gate delivery rather than sleep: this remains reproducible when the browser or test is starved.
+      document.addEventListener('focusin', event => {
+        if (event.target === bar && !released) { window.__barFocusRequested = true; root.focus() }
+      }, true)
+      window.__releaseBarFocus = () => { released = true; bar.focus() }
+      document.addEventListener('keydown', event => { window.__barKeyTarget = event.target.dataset.capsuleId })
+    }, BOTTOM)
+    // Demonstrate the former ordering: a requested focus followed immediately by Enter targets the app, not the bar.
+    await capsule(BOTTOM).focus()
+    await page.keyboard.press('Enter')
+    expect(await page.evaluate(() => window.__barKeyTarget)).toBe('cas.app')
+    expect(await bar(BOTTOM)()).toEqual(['closed', 'hidden'])
+    await page.evaluate(() => { window.__barFocusRequested = false; delete window.__barKeyTarget })
+    let sent = false
+    const pressed = pressBar(page, BOTTOM, 'Enter', 'hidden').then(() => { sent = true })
+    void pressed.catch(() => {})
+    try {
+      await expect.poll(() => page.evaluate(() => window.__barFocusRequested)).toBe(true)
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      expect(sent, 'no key is sent while the focus request is still pending').toBe(false)
+      expect(await page.evaluate(() => window.__barKeyTarget)).toBeUndefined()
+      await page.evaluate(() => window.__releaseBarFocus())
+      await pressed
+    } finally { await pressed.catch(() => {}) }
+    await expect.poll(bar(BOTTOM)).toEqual(['open', 'visible'])
+    expect(await page.evaluate(() => window.__barKeyTarget)).toBe(BOTTOM)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+})
 
 for (const width of [1440, 375]) test(`a long press with pointer drift floats a capsule and a press docks it, shown on the capsule with a marker and its accessible name, at ${width} px`, async () => {
   const { page, errors, machine, capsule } = await open(cas, width)
@@ -152,7 +192,7 @@ for (const width of [1440, 375]) test(`a long press with pointer drift floats a 
     expect(await text.getAttribute('aria-label')).toBe(docked)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('a failed pop-out machine on a bar leaves its working show machine interactive', async () => {
   const image = structuredClone(cas)
@@ -167,7 +207,7 @@ test('a failed pop-out machine on a bar leaves its working show machine interact
     await expect.poll(bar(BOTTOM)).toEqual(['closed', 'hidden'])
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('a failed show machine leaves pop-out gestures working on that same bar', async () => {
   const image = structuredClone(cas)
@@ -189,7 +229,7 @@ test('a failed show machine leaves pop-out gestures working on that same bar', a
     expect(await bottom.locator('[role="alert"]').isVisible()).toBe(true)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('a bar whose machine fails to start shows a contained error on that bar alone; other capsules still run', async () => {
   const image = structuredClone(cas)
@@ -206,4 +246,4 @@ test('a bar whose machine fails to start shows a contained error on that bar alo
     await expect.poll(() => machine(TEXT, 'pop_out')).toBe('docked')
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})

@@ -80,4 +80,4 @@ for (const width of [1440, 375]) test(`a fold persists for its profile across a 
     await again.reload()
     await expect.poll(() => again.control.getAttribute('aria-expanded')).toBe('true')
   } finally { await again.page.close() }
-}, 90000)
+})

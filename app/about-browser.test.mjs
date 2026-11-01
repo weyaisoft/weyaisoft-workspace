@@ -99,7 +99,7 @@ test(`D4 at ${width}px, ${by} on the brand opens About, which fits, and Escape g
     expect(await frame(page)).toEqual(before)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('D3 About holds an already open bar through pointer leave and window blur, using the loaded theme', async () => {
   const fixture = structuredClone(cas)
@@ -137,7 +137,7 @@ test('D3 About holds an already open bar through pointer leave and window blur, 
     expect(await frame(page)).toEqual(before)
     expect(await brand.evaluate(b => b === document.activeElement)).toBe(true)
   } finally { await page.close() }
-}, 60000)
+})
 
 test('D2 the close button closes About too, at the narrowest width', async () => {
   const page = await browser.newPage({ viewport: { width: 320, height: heights[320] }, deviceScaleFactor: 1 })
@@ -158,4 +158,4 @@ test('D2 the close button closes About too, at the narrowest width', async () =>
     await expect.poll(() => dialog.count()).toBe(0)
     await expect.poll(() => brand.evaluate(b => b === document.activeElement)).toBe(true)
   } finally { await page.close() }
-}, 60000)
+})

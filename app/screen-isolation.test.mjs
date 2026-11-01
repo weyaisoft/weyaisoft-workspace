@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
+import { SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'
 
 const exec = promisify(execFile), appSource = process.cwd()
 let directory, loader
@@ -94,7 +95,7 @@ async function events(path) {
 }
 async function launch(app, args, trace, extra = {}) {
   const scratch = await mkdtemp(join(directory, 'child-temp-'))
-  const options = { cwd: app, windowsHide: true, timeout: 150000, maxBuffer: 8 * 1024 * 1024,
+  const options = { cwd: app, windowsHide: true, timeout: SCREEN_PROCESS_TIMEOUT, maxBuffer: 8 * 1024 * 1024,
     env: { ...process.env, TMPDIR: scratch, TMP: scratch, TEMP: scratch,
       CAPSULEER_SCREEN_TEST_TRACE: trace, ...extra } }
   try {
@@ -186,4 +187,4 @@ test('D2 D3 two real screen checks on one checkout pass with independent builds,
   }
   expect(await readFile(sentinel, 'utf8')).toBe('existing caller-owned build')
   expect(await exists(join(dist, 'screen-harness.html'))).toBe(false)
-}, 180000)
+})

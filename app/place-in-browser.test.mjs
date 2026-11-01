@@ -118,7 +118,7 @@ test(`D4 at ${width}px, by ${by}, Place-in moves crate into Destination's Childr
       await page.keyboard.press('Enter')
     } else await target.click()
     await page.waitForFunction(() => document.querySelector('[data-capsule-id="crate"]')?.parentElement
-      ?.closest('[data-capsule-id]')?.getAttribute('data-capsule-id') === 'dest', null, { timeout: 10000 })
+      ?.closest('[data-capsule-id]')?.getAttribute('data-capsule-id') === 'dest')
     expect(await page.getByRole('menu').count(), 'the menu closed').toBe(0)
     expect(await page.getByRole('alert').allTextContents()).toEqual([])
     const sets = fake.changeSets().map(c => c.set.map(s => [s.value.capsule, s.value.setting, s.value.scope, s.value.value]))
@@ -133,7 +133,7 @@ test(`D4 at ${width}px, by ${by}, Place-in moves crate into Destination's Childr
     expect(fake.changeSets(), 'the reload saves nothing').toHaveLength(1)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 90000)
+})
 
 // Round 3 sign-off regressions: an accepting host in the image can still be outside this app's drawing tree.
 for (const width of [1440, 375]) for (const moves of ['anywhere', 'only'])
@@ -159,7 +159,7 @@ test(`D2 at ${width}px, ${moves} excludes an undrawn accepting host`, async () =
     expect(fake.changeSets()).toHaveLength(1)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 90000)
+})
 
 for (const width of [1440, 375]) test(`D1 at ${width}px, a type-locked target disables Move without a write`, async () => {
   const image = await fixture(image => {
@@ -185,4 +185,4 @@ for (const width of [1440, 375]) test(`D1 at ${width}px, a type-locked target di
     expect(fake.changeSets()).toHaveLength(0)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 90000)
+})
