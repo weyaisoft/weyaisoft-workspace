@@ -600,7 +600,15 @@ disabled when `placement.target` is locked by its type, pinned by a global overr
 using the setting fields' read-only reasons. Choosing a place saves `placement.target` as the profile's personal
 value in one change set, through the float save's queue (`src/stacking.tsx`); the capsule draws there at once, and the
 store's next snapshot takes over. A refused or failed save leaves it where it was, with the reason on it. Without a
-store, the choice lasts for the session. Every other action, and every setting or part item, needs the store or
+store, the choice lasts for the session. Above the places, Earlier and Later (ticket 2058, `cas.place.earlier` and
+`cas.place.later`) move the capsule one place among its drawn siblings in the host it is in now, in the order scene()
+draws them (`placement.order`, ties by capsule id; hidden capsules and floats hold no place, a float being a capsule
+drawn afloat, declared by `placement.target` or popped out by its machine). The new sequence is saved as personal
+`placement.order` indexes 0, 1, 2 ... in one change set, for each sibling whose order changes, through the same save
+path. A direction is offered only when the move rule isn't `nowhere` and the capsule's order, and every order
+it would change, can take a personal value (the same read-only checks as `placement.target`); otherwise it's left out.
+Move opens when either a step or a place is left. A refused or failed reorder leaves the order as it was and shows the
+reason on the capsule. `src/reorder.test.tsx` and `reorder-browser.test.mjs` check it. Every other action, and every setting or part item, needs the store or
 a setting editor: it's disabled, says `action.unavailable` from the text table, and does nothing. The menu capsule's
 Design parts (`menu`, `item`, `label`, `separator`, `submenu_arrow`) take its `design.parts`. `src/menu.test.tsx` and
 `menu-browser.test.mjs` (CAS's navigation bar at 1440 and 375 px) check it; `src/place-in.test.tsx` and
@@ -665,8 +673,9 @@ fold-store, live-store, setting-field-edit, place-in and reset-all units; the br
 `test-scheduling.test.mjs` fails a unit file that waits on real time (`setTimeout` or the fake store's `latency`) or
 imports Playwright without being in the matching project. Test isolation stays on; the browser project's hook patience
 is 60 s because a loaded Windows machine can take that long to close a browser in `afterAll`, and its `expect.poll`
-patience is 10 s instead of 1 s, while explicit per-call timeouts, product deadlines and the normal test timeouts are
-unchanged. To select a file,
+patience is 10 s instead of 1 s. Browser tests share a 250 s whole-test timeout so multi-window edits, reloads and
+screen harnesses have time on a loaded machine; the guard rejects shorter per-test overrides. The 250 s retains the
+longest former browser test allowance. Product deadlines, waits inside tests, and unit timeouts are unchanged. To select a file,
 use the usual `npm test -- <file>`; `--project unit`, `--project timers` or `--project browser` selects a whole project.
 
 React 18, Vite 7 and Vitest 3 follow the Fork's own React template (SpacetimeDB/templates/chat-react-ts at Fork

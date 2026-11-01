@@ -7944,7 +7944,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: d52e6d0cd0b2b8e564b8fe5313eabf5dac44f72a415577a67ab6d0cb8f9a42cf
+  reviewed_sha256: 3e19407776d5561c868ceb16423ceeae5ad7222fba1a790b675188359ba76c53
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -10963,13 +10963,14 @@ files:
     replies, WorldRevision included after merging 1741, and the corrected fake host. Ticket 1678 documents one-command local
     store startup with saving and ticket 1741 live updates; the three merged store paragraphs reviewed together. Ticket 1693
     documents floating placement and its four settings; retained alongside the merged store paragraphs. Ticket 1877 documents
-    read-only setting fields and the three CAS Settings fields. Ticket 1972 documents editing them with a store: save, reset,
-    refusals, drafts across live updates, the read-only reasons and the editor having focus stops of its own. Ticket 1981
-    documents that a vanished place returns home. Ticket 2029 documents Reset all in the setting-field paragraph. Ticket 1972
-    documents setting-field editing, reset, refusals and read-only reasons. Ticket 2019 documents Move''s Place-in list in
-    the right-click menus paragraph, including round 3''s target-policy reasons and destinations restricted to the drawn app. Ticket 2003 documents ordered test projects with parallel
-    units, serial timers and browser files (by name or a Playwright import) with longer hook and poll patience,
-    preserving discovery, isolation and product deadlines.'
+    read-only setting fields and the three CAS Settings fields. Ticket 1981 documents that a vanished place returns home.
+    Ticket 1972 documents setting-field editing, reset, refusals and read-only reasons. Ticket 2019 documents Move''s Place-in
+    list in the right-click menus paragraph, including round 3''s target-policy reasons and destinations restricted to the
+    drawn app. Ticket 2058 documents Earlier and Later in the Place-in list. Ticket 1972 documents editing them with a store:
+    save, reset, refusals, drafts across live updates, the read-only reasons and the editor having focus stops of its own.
+    Ticket 2029 documents Reset all in the setting-field paragraph. Ticket 2003 documents ordered test projects with
+    parallel units, serial timers and browser files (by name or a Playwright import) with shared test, hook and poll
+    patience, preserving discovery, isolation and product deadlines.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11155,7 +11156,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Documents the injected update workload and frame gate.
-  reviewed_sha256: 0b4f516ffa18a45017f7edb8d8f8997856de2101d978de2d31e9b97eca7d5c9d
+  reviewed_sha256: 768f4e79b244d8a1ccae5b184ecdc6775d2dab510eee9be08779623ba9a306a4
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11381,7 +11382,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1548 - two bars on one machine, a pop-out round trip and a contained start failure
       in a browser.
-  reviewed_sha256: 0b48d7803101c56534ea49d08e49d57182c8ec17a6afeea9efb63256c22f319d
+  reviewed_sha256: 0b2f7638f023b6ad9f39ed1d06a5b453bc2ae62e486d9b0e08f64bf9f4eaa608
 - path: app/capsule-machines.test.mjs
   role: test
   mode: inline
@@ -11486,7 +11487,8 @@ files:
   mode: generated
   reason: Ticket 1051 - unedited capc output with package setting defaults. Regeneration also includes the baseline contrast.edges
     fixture absent from the prior CAS snapshot. Ticket 1877 adds the three Settings fields. Ticket 2019 adds the
-    Place-in Home and Float words. Ticket 1972 adds the setting fields' read-only reasons to its text.
+    Place-in Home and Float words. Ticket 1972 adds the setting fields' read-only reasons to its text. Ticket 2058 adds
+    the Earlier and Later words.
   references:
   - id: REQ-0024
     reviewed_revision: 3
@@ -11777,7 +11779,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 582b47908d24ecb852f164c623f6de3f41ae46f18496f71e9adcbef27bff2ced
+  reviewed_sha256: 85730783a37d95507a05b53d44ac96563dbbddb72701acecec21b4d9d4e54b96
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -12249,7 +12251,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser, and another
       context starts unfolded.
-  reviewed_sha256: 5480b56c8fb99f4b4959ae7fdf9ba055198e50d2da82f1fa7313d09fe9392816
+  reviewed_sha256: 3f29e17ea4516b637d620d197547d8565e71f09c4e38da8ec1a08c464ba2f05d
 - path: app/float-move-browser.test.mjs
   role: test
   mode: inline
@@ -12355,7 +12357,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1901 - move rules enforced on drop and by keyboard, at 1440 and 375 px, for floats.
-  reviewed_sha256: fbb868abfd786b76f53f4f41d13313a643647d4003981ac0acdd176958d09cdb
+  reviewed_sha256: 6961f548f6557de3098b39bbb1d0781a2692d33bbf1d2da50cd81d0b338f3420
 - path: app/floating-browser.test.mjs
   role: test
   mode: inline
@@ -12492,7 +12494,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: ac68585de892e7598a76853ba6baa14b2794d0bcb0d5d3651fd781609de94f2e
+  reviewed_sha256: d70aab9dc06067288f53b9c60328924b234528522e2ceb0921a1469453862c40
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -12651,7 +12653,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
       the fake store.
-  reviewed_sha256: 77038de76587786a14e3697e63ee48b85101c7a973adc986bec11d4f2ccef9f0
+  reviewed_sha256: 90ab742a0ddbd8b98c27d8a7e0519e2f0dd1609457ad8115c369ae5147fee984
 - path: app/frame-browser.test.mjs
   role: test
   mode: inline
@@ -12855,7 +12857,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
-  reviewed_sha256: edf08c243d867170e59b34bf614b81551c95a21ca3c354e9c46f7c01ca6b5411
+  reviewed_sha256: 247d0961e2b80dbb72e8e5ed49025aa7e6cfd72d5409e20dc789a4816b4eb399
 - path: app/frameless-browser.test.mjs
   role: test
   mode: inline
@@ -13014,7 +13016,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
       tie order, stored settings, and keyboard Fold and Help at both widths.'
-  reviewed_sha256: 372970f458de73686869daac67ceb4598ca2faf4e5465d3650e6617574e6f7c3
+  reviewed_sha256: 21a0fa99aa117f8eb814f61cb102828913824e30f942a835da1c6596b6da55c5
 - path: app/frameless-screen.test.mjs
   role: test
   mode: inline
@@ -13165,7 +13167,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
       box and hidden, clipped or undeclared transparent content are refused.'
-  reviewed_sha256: 886b6016a0d348c405f1a71a1dd8ba61138c245c287061daf6f6a489508db132
+  reviewed_sha256: e96b208a772e1d21ff9e61fb9795adeaf0ae7da66124f49c2b9f4f514924673a
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -13284,7 +13286,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: 0100731cf2f694254b7bd90c70005a465dca84e1b53fc02df5eecc5d5589a19e
+  reviewed_sha256: 81ff0a9d509ce3a379fc78b3f502c5d8d8aa1c4c1b50a21aed14dacb06381b32
 - path: app/index.html
   role: implementation
   mode: inline
@@ -13526,7 +13528,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
       preserving its menu and focus.
-  reviewed_sha256: aa1fee2bba6cf915fd691a0839df8050501072a395ea7c6848a7156a7071b6f0
+  reviewed_sha256: d21e470c52721ae34addfa1d5b8e9916ff196fca8ba1e3e7751d7721484bb535
 - path: app/menu-browser.test.mjs
   role: test
   mode: inline
@@ -13655,7 +13657,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: 2ca9f86a328c44f559a45c2fabb84849c4df7082cd817aa3c486745db9451984
+  reviewed_sha256: 9adec492579146221b015b5602326dc38cbd1801fefa4707dabd0b8362ba5d69
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -13757,7 +13759,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Check both motion preferences in a real browser at both widths.
-  reviewed_sha256: 2d04b7758fdb60b78fd6ca0e9e7dc0e03344f94b3c71e40f7559021d1b1ed6d5
+  reviewed_sha256: 94f1d2180bac52833b2a09c6d60ef956133de61e595a72260f5085afa276e3a0
 - path: app/opacity-browser.test.mjs
   role: test
   mode: inline
@@ -13901,7 +13903,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
       focus and accessible names.'
-  reviewed_sha256: 27c416b59cea5af379c31a53fb927b3e1e7f3e8514230000bca455773aa2f900
+  reviewed_sha256: 65e5ffd33052f21b5018a0648fa2a63a76af7fa928a48332a2560101e8a8157a
 - path: app/opacity-screen.test.mjs
   role: test
   mode: inline
@@ -14043,7 +14045,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
       injections.'
-  reviewed_sha256: ae7d131a7ca3110be6275c9b22a7cad311d7a25c93198db2cab48fbd25a06fbc
+  reviewed_sha256: d8c8d6989c5926e64da6464948206405bfba8218ef968dcea9acac640bf5082b
 - path: app/package-lock.json
   role: implementation
   mode: manifest
@@ -14344,7 +14346,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2019 - browser check of Place-in by keyboard and right-click at 1440 and 375 px.
-  reviewed_sha256: b6934f854e3fa7753e3e504667a2b7e6368df9655f923db14184eeaab2aee632
+  reviewed_sha256: 36e26de7edbe389d23d964a0efc634a1fc05d8104de7af67eb1d65594fb79eb6
 - path: app/placement-home-browser.test.mjs
   role: test
   mode: inline
@@ -14447,7 +14449,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1981 - browser check of the home fallback at 1440 and 375 px.
-  reviewed_sha256: aee277b810d3d1cec5a6e8d1c2dd28430e9ba8aa44755a641fcd7a09f2fda321
+  reviewed_sha256: 907abd554aa8947118266d5086023740c8803d99286b8d985d52df9a2d7a53ec
 - path: app/reset-all-browser.test.mjs
   role: test
   mode: inline
@@ -14553,7 +14555,111 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2029 - browser check of Reset all at 1440 and 375 px.
-  reviewed_sha256: a8ede49cecf0c0e8bf9e9e1d7ecdc28de76266e82e7336aff0729b08698b84ac
+  reviewed_sha256: b5bf46f41591a2b6b5e0bcb9ae48399c41932752e0b20efde30e52d032f53d81
+- path: app/reorder-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2058 spec - keyboard opens Place-in and reaches Later at 1440 and 375 px. The new sibling sequence,
+    personal save shape, focus on the mover and persistence after reload are checked with a test-only compiled fixture.
+    Expected red on 84aebc50 because Earlier and Later do not exist.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  reviewed_sha256: 1382d19d3fa81ea92ba0ad70a25db6b62fc603c704978f64d6df1aaa3080b50b
 - path: app/runtime-browser.test.mjs
   role: test
   mode: inline
@@ -14676,7 +14782,7 @@ files:
     reviewed_revision: 2
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
-  reviewed_sha256: ad7eb95416412b3b64c915258d5ea350c25ad655adc4aa5a161a5ed3baf1908d
+  reviewed_sha256: f4c5ab5c4f2ca553aa8b5fec9c09064d95f5375272f56d7378d734661c2fc003
 - path: app/runtime-edges.test.mjs
   role: test
   mode: inline
@@ -14827,7 +14933,7 @@ files:
     reviewed_revision: 2
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
-  reviewed_sha256: 1849b27840aa354a58277604fe15775649796e772427b6513624db2c23d0120b
+  reviewed_sha256: 64e36142feb944661e3100cd57e2f6ab071e16e115036c24be2efd8a6bdc8015
 - path: app/runtime.test.mjs
   role: test
   mode: inline
@@ -15430,7 +15536,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
-  reviewed_sha256: aa5f0fe31b40297cd8f7707299e0c5e9cf81b561a22eaa778e85eb50cf746401
+  reviewed_sha256: b8ad2c8c37c7fc5e40c562344c179f246eea382186c1c823edde466506e2d18c
 - path: app/screen-timing.test.mjs
   role: test
   mode: inline
@@ -15525,7 +15631,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
-  reviewed_sha256: 9d9b67c161604f5e784e76fd778cb19c7a211262e349344c43f594fba3dd24ef
+  reviewed_sha256: 7935ecbb933ab88198255471444a6d729fa2016647305613ac0770a882c8e464
 - path: app/screenshots/cas-fold-1440x900.png
   role: test
   mode: generated
@@ -18657,7 +18763,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
       themed and shaped as each form says.
-  reviewed_sha256: bad4064ba396c8e98d986d93d3cffd8c84492574596a474e3c22e2428d8fac29
+  reviewed_sha256: f709567e2b2a4f1802164a870e253284cd77eae5ef495db76e2b16829323ec43
 - path: app/src/forms.test.tsx
   role: test
   mode: inline
@@ -20989,7 +21095,8 @@ files:
     altering keyboard navigation. Round 2 places opened menus above independently elevated capsule surfaces
     while retaining their keyboard and focus behaviour. Ticket 2019 makes Move open a Place-in submenu of
     the places the move rule allows, and choosing one puts the capsule there. Round 3 restricts destinations to the
-    current view''s connected capsule elements and disables Move with the setting-field reason for a read-only target.'
+    current view''s connected capsule elements and disables Move with the setting-field reason for a read-only target.
+    Ticket 2058 lists Earlier and Later first in Place-in, and opens Move when either a step or a place is left.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -21115,7 +21222,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: opened menus and linked submenus use their own resolved frameless setting
       without altering keyboard navigation.'
-  reviewed_sha256: 601fa659cc3cbaff614d463d5e5a2d68670d75f338a153105a76b2b1f7bc5c19
+  reviewed_sha256: b6ac9832b8a4d19d6eb5c9078d98d7a7d55dd9c1452a1c376d43957f574eaeb5
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -22722,6 +22829,8 @@ files:
     implicit home ancestry for cycles too.
     Round 3 checks the target's personal policy like setting fields, preserves it in session targets, and requires a
     destination's capsule (including Home and Float's retained parent) to be drawn in the current app.
+    Ticket 2058 adds stepsFor (Earlier and Later among the drawn siblings, writing changed indexes only where every changed
+    order can take a personal value), session orders beside session targets, and moveReason for any placement setting.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22816,7 +22925,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2019 - Place-in entries and their labels; a session target as a drawn image.
-  reviewed_sha256: 73ffb18971857baaa8b0cb1debda4b455f5e6ef23499e9a020ebddc6bf480787
+  reviewed_sha256: cfcdf1eebf7716291eb56a8271b1965a02fee66057da25b912d3883a88f1ca48
 - path: app/src/placement-home.test.tsx
   role: test
   mode: inline
@@ -23413,6 +23522,112 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2029 - unit tests for the count, states, change-set shape, refusal and live follow.
   reviewed_sha256: 50472f082b60432032122539c3bd6fc4af97edba19cae1970af1746c498e0bdd
+- path: app/src/reorder.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2058 spec - first, middle and last directions precede destinations; personal order policy checks,
+    per-direction sibling eligibility, unchanged locks, tied and sparse indexes, the current host, exact atomic saves,
+    refused and unreachable saves, live second windows, session moves and the emitted words. Expected red on 84aebc50
+    because Earlier and Later do not exist; negative availability guards already pass. Implement round 1 checks the
+    optional reset list as absent or empty (saveSettings omits it) and adds a floating-capsule edge.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  reviewed_sha256: 62fd951662e92f8392bee06ad3c8d8be24374c4f4be5d570cde4f33db57ae05c
 - path: app/src/runtime.ts
   role: implementation
   mode: inline
@@ -24111,7 +24326,8 @@ files:
     and DOM-order comparator for conflict detection, peer elevation and painting. Ticket 1693 measures
     the content host when the main area is boxless and observes both across docking transitions. Ticket 2019
     adds place() to the float save path: a personal placement.target in one change set, its session target and
-    its refusal on the capsule.'
+    its refusal on the capsule. Ticket 2058 shares that save path with reordering - one change set of the changed
+    siblings personal placement.order values, kept for the session without a store.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24259,7 +24475,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1693 - resolved settings supply float coordinates, width and stacking.
-  reviewed_sha256: a74eb40918591e00989f63a00f79b389ee839744328cac4764f8fdd470e24e91
+  reviewed_sha256: bb8e2d4a6a02e08e744b4da5a90fe166c84d79828f2c1f4145a776811bd322de
 - path: app/src/store-encoding.test.tsx
   role: test
   mode: inline
@@ -25623,7 +25839,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers save, live second window, reload and reset in the built app.
-  reviewed_sha256: ec64136aba8250d2220d41e640f42645f468a645153fc6bc331f915a1c2dcfe3
+  reviewed_sha256: 934569307a984465d7ac688285856785fd8cee75c277dec11667be1827824a15
 - path: app/setting-field-browser.test.mjs
   role: test
   mode: inline
@@ -25726,7 +25942,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers layer winners, refusal fallback and live replacement of resolved values.
-  reviewed_sha256: e9c6f49524c367933a059c5120d0d961f5b2d27e194d4449e7c79222dca578ce
+  reviewed_sha256: f7fdada5b5decde69268056c552f78c949d0d4522ef09d30798ed59a24f849f6
 - path: app/stacking-browser.test.mjs
   role: test
   mode: inline
@@ -25924,7 +26140,7 @@ files:
     review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
       and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
       and phone widths.'
-  reviewed_sha256: 02eed1e97bdea44827fc89b9d88ffb0981a8446a4c89ad232c5b3413672d14a4
+  reviewed_sha256: 9118b24e7ec42f0a431dbe15588750cecf63a62e7e9d769a6a63adfd20d3622b
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline
@@ -26240,6 +26456,7 @@ files:
   role: test
   mode: inline
   reason: Ticket 2003 - inspect resolved Vitest scheduling for every browser/screen family and real-timer file, keep parallel fast units at default timeouts, and prove complete once-only file discovery.
+    Round 4 guards shared browser test patience against shorter explicit overrides while preserving inner deadlines.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -26346,7 +26563,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: be293f7c7a5912c58fec237a0ea2bfd9f6b18a414259348350cef4a6dca62da1
+  reviewed_sha256: c199dfd0e9d52e3c41d91411290ab711aaa96e61887effad640431d055ea7581
 - path: app/test-setup.mjs
   role: support
   mode: inline
@@ -26474,8 +26691,8 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its first
-    failure. Ticket 2003 separates parallel units, serial real-timer tests and parallel real-browser tests with longer
-    hook and poll patience, without changing assertions or product deadlines. The merge with ticket 2029 adds its
+    failure. Ticket 2003 separates parallel units, serial real-timer tests and parallel real-browser tests with shared
+    test, hook and poll patience, without changing assertions or product deadlines. The merge with ticket 2029 adds its
     reset-all unit to the real-timer project.
   references:
   - id: BRN-0007
@@ -26609,7 +26826,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: a62df3c4c21c5b9dc1c38d5251c5890b74b4e3d167de417423fa4f1232963c45
+  reviewed_sha256: 887a78d760a137555a3c8157382fbbc536c2c4ac45bef8b4632d3cb4ac26422f
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline
@@ -82351,7 +82568,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: bee9cd9aadd2f629a35c167a0614a9aa33026eba7262b0b55fce40a75e4b0ab3
+  reviewed_sha256: 83a4dae91a2bac1465dedb87424fb20fb129559758e3af1f998f38964bc8fbc2
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -97855,7 +98072,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: e7372713906b41842e6fde8df6728570bdb14bcc5fa6adc10d9a8c3591050da9
+  reviewed_sha256: fe2e1e48270373cf0553da4110b8c3faad3f35bf9c5912d966185a4711c17a32
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -100909,6 +101126,7 @@ files:
   mode: manifest
   reason: CAS capsule or base-locale text table; JSON cannot contain trace comments. Ticket 1877 adds the three Settings fields'
     titles and help. Ticket 1972 adds the cas.setting.* read-only reasons. Ticket 2019 adds cas.place.home and cas.place.float for the Place-in list.
+    Ticket 2058 adds cas.place.earlier and cas.place.later.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -101018,7 +101236,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - the move grip's text key, read by the app's MoveGrip.
-  reviewed_sha256: 5aeb50fd919104d8429f3fd0d85bb35ae7960c51387faf3c9c329d324b44723f
+  reviewed_sha256: 0741e5b3898efa214b21525628f55aa8b7a24eae0c03ba1ac84c428e3426d78e
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -101181,7 +101399,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: cb282f2b4340c448115ea4274d6494e0f4ec32fb7b3958591dcb757ac7394750
+  reviewed_sha256: 0d38c276546c9584769110125505b218c1f2bd5a696918ff6990135e3a0618b8
 - path: scripts/README.md
   role: support
   mode: inline
@@ -112692,4 +112910,4 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
       zero opacity, preserving the parent''s own declared-zero exception.'
-  reviewed_sha256: 87f086db60b1032987971b79ef9f2c383d789822766cceecb6f9ab5761db3e21
+  reviewed_sha256: c84742a7d6b238712ddb7a341194ee26a90907fe9033ac97285df87b10a2b9e0

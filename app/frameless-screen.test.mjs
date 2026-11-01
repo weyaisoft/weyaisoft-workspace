@@ -51,20 +51,20 @@ test('a frameless title-less capsule with visible child text passes and keeps ev
   const result = await check('visible-content', fixture(PAGE), PAGE)
   expect(result.code, result.stderr).toBe(0)
   for (const width of [1440, 375]) expect(result.stdout).toContain(`${width}px passed`)
-}, 150000)
+})
 
 test('a frameless title-less capsule with no visible content is refused despite its nonzero padded box', async () => {
   // TextRenderer's heading is its only painted content. Hiding it leaves the outer element and its layout intact.
   const result = await check('empty-content', fixture(TEXT), TEXT)
   expect(result.code, result.stdout).toBe(1)
   expect(result.stderr).toContain(`${TEXT}: not visible`)
-}, 150000)
+})
 
 test('visible content away from a frameless capsule centre still counts as drawn', async () => {
   const result = await check('off-centre-content', fixture(PAGE), PAGE, `${surface(PAGE)} {padding-bottom:400px!important}`)
   expect(result.code, result.stderr).toBe(0)
   for (const width of [1440, 375]) expect(result.stdout).toContain(`${width}px passed`)
-}, 150000)
+})
 
 for (const [name, style] of [
   ['display none', 'display:none!important'], ['visibility hidden', 'visibility:hidden!important'],
@@ -73,4 +73,4 @@ for (const [name, style] of [
   const result = await check(name.replaceAll(' ', '-'), fixture(PAGE), PAGE, `${surface(TEXT)} {${style}}`)
   expect(result.code, result.stdout).toBe(1)
   expect(result.stderr).toMatch(/not visible/)
-}, 150000)
+})

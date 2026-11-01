@@ -78,7 +78,7 @@ test('npm run build carries the runtime module, and the built app loads it and s
     served(modules)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('npm run dev serves the runtime module and the app starts casmachines.bar from it', async () => {
   const dev = await createServer({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent',
@@ -92,7 +92,7 @@ test('npm run dev serves the runtime module and the app starts casmachines.bar f
       expect(errors).toEqual([])
     } finally { await page.close() }
   } finally { await dev.close() }
-}, 90000)
+})
 
 test('pointer presses open and close CAS\'s bottom bar twice, and the bar is open exactly when casmachines.bar is visible', async () => {
   const { page, errors, bar, both } = await casPage()
@@ -106,7 +106,7 @@ test('pointer presses open and close CAS\'s bottom bar twice, and the bar is ope
     }
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('Enter and Space reach the same machine event as a press, so keyboard and pointer agree', async () => {
   const { page, errors, bar, both } = await casPage()
@@ -130,7 +130,7 @@ test('Enter and Space reach the same machine event as a press, so keyboard and p
     await expect.poll(both).toEqual(['closed', 'hidden'])
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('every other close of the bottom bar (Escape, the pointer leaving a slide bar) also takes casmachines.bar to hidden', async () => {
   const { page, errors, bar, both } = await casPage()
@@ -151,7 +151,7 @@ test('every other close of the bottom bar (Escape, the pointer leaving a slide b
     await expect.poll(both).toEqual(['open', 'visible'])
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 // Compare the whole drawing with a working runtime's initial scene, rather than prescribing a replacement layout.
 const capsuleForms = page => page.locator('[data-capsule-id]').evaluateAll(elements => elements.map(element => ({
@@ -232,4 +232,4 @@ for (const width of [1440, 375]) for (const [failure, respond, problem, refuseOp
     await page.mouse.up(); await unchanged()
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})

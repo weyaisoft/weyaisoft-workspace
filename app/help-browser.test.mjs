@@ -84,7 +84,7 @@ test('a missing close name uses the base table to name the close button', async 
     await expect.poll(focused).toBe('cas.dock.activity')
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('when all close names are missing the error is shown and the fallback closes the dialog', async () => {
   const fixture = structuredClone(cas)
@@ -102,7 +102,7 @@ test('when all close names are missing the error is shown and the fallback close
     await expect.poll(focused).toBe('cas.dock.activity')
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('adding a CAS global F1 binding clashes with the built-in focused F1 binding', async () => {
   const fixture = structuredClone(cas), keymap = structuredClone(cas.capsules['keymaps.default'])
@@ -122,7 +122,7 @@ test('adding a CAS global F1 binding clashes with the built-in focused F1 bindin
     expect(input.clashes.some(clash => ['keymaps.default', 'cas.help.keys'].every(id => clash.keymaps.includes(id)))).toBe(true)
     expect(await page.getByRole('dialog').count()).toBe(0)
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const scope of ['focused', 'global']) test(`Help follows the ${scope} binding's target capsule`, async () => {
   const fixture = structuredClone(cas)
@@ -140,7 +140,7 @@ for (const scope of ['focused', 'global']) test(`Help follows the ${scope} bindi
       ? 'Notes keeps workspace notes within reach.' : help)
     expect(await page.evaluate(() => window.capsuleInput().clashes)).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const width of [1440, 375, 320]) test(`at ${width} px F1 on a dock tab opens its Help, which fits, keeps the frame still and gives focus back`, async () => {
   const { page, errors, bar, focused } = await focusedTab(width)
@@ -204,7 +204,7 @@ for (const width of [1440, 375, 320]) test(`at ${width} px F1 on a dock tab open
     expect(await boxes(page)).toEqual(before)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test.skipIf(process.env.CAPSULEER_CAPTURE !== '1')('capture CAS\'s Help panel at desktop width', async () => {
   const { page } = await focusedTab(1440)
@@ -213,4 +213,4 @@ test.skipIf(process.env.CAPSULEER_CAPTURE !== '1')('capture CAS\'s Help panel at
     await expect.poll(() => page.getByRole('dialog', { name: 'Activity' }).count()).toBe(1)
     await page.screenshot({ path: 'screenshots/cas-help-1440x900.png' })
   } finally { await page.close() }
-}, 60000)
+})

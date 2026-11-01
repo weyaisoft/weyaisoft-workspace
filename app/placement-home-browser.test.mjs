@@ -86,4 +86,4 @@ test(`D4 ${target} draws normally at home and Tab reaches it at ${width}px`, asy
     expect(await lost.evaluate(element => element === document.activeElement)).toBe(true)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})

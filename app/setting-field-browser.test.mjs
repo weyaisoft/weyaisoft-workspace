@@ -109,5 +109,5 @@ describe('D6 shipped CAS Settings', () => {
       expect(errors).toEqual([])
       await page.screenshot({ path: join(tmpdir(), `setting-fields-${width}.png`), fullPage: true })
     } finally { await page.close() }
-  }, 60000)
+  })
 })

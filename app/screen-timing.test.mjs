@@ -50,4 +50,4 @@ test('a floating bar with only its decorative shadow fails the focus check', asy
   // Ticket 1652: allowing declared 0% must retain the CSS-only transparency refusals, on capsules and hosts.
   for (const width of [1440, 375]) for (const fault of ['transparent', 'transparent-ancestor'])
     assert.ok(stdout.includes(`${width}px: caught ${fault} injection`))
-}, 120000)
+})

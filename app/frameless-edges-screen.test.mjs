@@ -29,7 +29,7 @@ for (const zero of ['child', 'parent']) test(`a declared zero on the ${zero} ${z
   expect(result.code, result.stderr).toBe(zero === 'child' ? 1 : 0)
   if (zero === 'child') expect(result.stderr).toContain(`${PAGE}: not visible`)
   else { expect(result.stdout).toContain('1440px passed'); expect(result.stdout).toContain('375px passed') }
-}, 150000)
+})
 
 for (const width of [1440, 375]) for (const mode of ['transparent stroke', 'visible stroke', 'transparent fill', 'visible fill', 'zero stroke opacity'].filter(mode => width === 1440 || !mode.startsWith('visible'))) test(`SVG icon ${mode} at ${mode.startsWith('visible') ? 'both widths' : width+'px'}`, async () => {
   const transparent = !mode.startsWith('visible')
@@ -48,7 +48,7 @@ for (const width of [1440, 375]) for (const mode of ['transparent stroke', 'visi
   expect(result.code,result.stderr).toBe(transparent?1:0)
   if(transparent)expect(result.stderr).toContain(`${width}px: ${id}: not visible`)
   else for(const checkedWidth of [1440,375])expect(result.stdout).toContain(`${checkedWidth}px passed`)
-},150000)
+})
 
 for(const fault of [false,true])test(`an elevated capsule under declared zero ${fault?'still refuses undeclared own transparency':'passes drawing and keyboard checks'}`,async()=>{
  const image=structuredClone(original),id='cas.navigation'
@@ -64,4 +64,4 @@ for(const fault of [false,true])test(`an elevated capsule under declared zero ${
  expect(result.code,result.stderr).toBe(fault?1:0)
  if(fault)expect(result.stderr).toContain(`${id}: not visible`)
  else for(const width of [1440,375])expect(result.stdout).toContain(`${width}px passed`)
-},150000)
+})

@@ -75,7 +75,7 @@ for (const width of [1440, 375]) test(`CAS's bottom bar opens and closes twice a
     await expect.poll(both).toEqual(['closed', 'hidden'])
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('two bars on one machine open and close separately at 1440 px', async () => {
   const image = structuredClone(cas)
@@ -98,7 +98,7 @@ test('two bars on one machine open and close separately at 1440 px', async () =>
       .toEqual([['open', 'visible'], ['open', 'visible']])
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const width of [1440, 375]) test(`a long press with pointer drift floats a capsule and a press docks it, shown on the capsule with a marker and its accessible name, at ${width} px`, async () => {
   const { page, errors, machine, capsule } = await open(cas, width)
@@ -137,7 +137,7 @@ for (const width of [1440, 375]) test(`a long press with pointer drift floats a 
     expect(await text.getAttribute('aria-label')).toBe(docked)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('a failed pop-out machine on a bar leaves its working show machine interactive', async () => {
   const image = structuredClone(cas)
@@ -152,7 +152,7 @@ test('a failed pop-out machine on a bar leaves its working show machine interact
     await expect.poll(bar(BOTTOM)).toEqual(['closed', 'hidden'])
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('a failed show machine leaves pop-out gestures working on that same bar', async () => {
   const image = structuredClone(cas)
@@ -174,7 +174,7 @@ test('a failed show machine leaves pop-out gestures working on that same bar', a
     expect(await bottom.locator('[role="alert"]').isVisible()).toBe(true)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('a bar whose machine fails to start shows a contained error on that bar alone; other capsules still run', async () => {
   const image = structuredClone(cas)
@@ -191,4 +191,4 @@ test('a bar whose machine fails to start shows a contained error on that bar alo
     await expect.poll(() => machine(TEXT, 'pop_out')).toBe('docked')
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})

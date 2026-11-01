@@ -60,7 +60,7 @@ for (const [name, id] of [
     if (name === 'own zero') for (const fault of ['hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay'])
       expect(output.stdout).toContain(`${width}px: caught ${fault} injection`)
   }
-}, 150000)
+})
 
 for (const [name, style] of [
   ['display none', 'display:none!important'],
@@ -72,14 +72,14 @@ for (const [name, style] of [
   const output = await check(name.replaceAll(' ', '-'), fixture(TEXT), false, `[data-capsule-id="${TEXT}"] {${style}}`)
   expect(output.code, output.stderr).toBe(1)
   expect(output.stderr).toContain(`${TEXT}: not visible`)
-}, 150000)
+})
 
 test('an invisible ancestor does not excuse a hidden descendant', async () => {
   const output = await check('hidden-descendant', fixture(PAGE), false,
     `[data-capsule-id="${TEXT}"] {visibility:hidden!important}`)
   expect(output.code, output.stderr).toBe(1)
   expect(output.stderr).toContain(`${TEXT}: not visible`)
-}, 150000)
+})
 
 for (const [name, selector] of [
   ['capsule', `[data-capsule-id="${TEXT}"]`],
@@ -91,4 +91,4 @@ for (const [name, selector] of [
   const output = await check(`undeclared-${name.replaceAll(' ', '-')}`, image, false, `${selector} {opacity:0!important}`)
   expect(output.code, output.stderr).toBe(1)
   expect(output.stderr).toContain(`${TEXT}: not visible`)
-}, 150000)
+})

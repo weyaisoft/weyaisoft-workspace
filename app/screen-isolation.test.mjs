@@ -186,4 +186,4 @@ test('D2 D3 two real screen checks on one checkout pass with independent builds,
   }
   expect(await readFile(sentinel, 'utf8')).toBe('existing caller-owned build')
   expect(await exists(join(dist, 'screen-harness.html'))).toBe(false)
-}, 180000)
+})

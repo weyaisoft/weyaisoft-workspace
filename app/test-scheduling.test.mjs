@@ -66,7 +66,7 @@ function timeoutValue(node) {
   if (!node) return undefined
   if (ts.isNumericLiteral(node)) return Number(node.text)
   if (ts.isObjectLiteralExpression(node)) {
-    const property = node.properties.find(p => ts.isPropertyAssignment(p) && p.name.getText() === 'timeout')
+    const property = node.properties.find(p => ts.isPropertyAssignment(p) && p.name.getText().replace(/['"]/g, '') === 'timeout')
     return property && timeoutValue(property.initializer)
   }
 }
@@ -83,9 +83,8 @@ async function lacksHeadroom(path, config, browser) {
         // Metadata-only assertions in a browser file need no browser timeout.
         const slow = browser ? /\b(?:page|browser|build|launch|exec|execFile|screen)\b/.test(body) : asynchronous
         const hook = name !== 'test' && name !== 'it'
-        // Round 1 review, lead's Windows evidence: a browser file's assertions passed in every loaded run; the wait
-        // that ran out was afterAll's browser.close(). Browser files therefore need patience on their hooks only,
-        // and keep the normal assertion patience so a real hang still fails.
+        // The initial browser failure was afterAll's browser.close(). Dedicated checks below also enforce shared
+        // whole-test patience after a later loaded run exceeded an explicit test timeout.
         if (callback && slow && !(browser && !hook)) {
           const explicit = node.arguments.find(arg => ts.isNumericLiteral(arg) || ts.isObjectLiteralExpression(arg))
           const patience = timeoutValue(explicit) ?? (hook ? config.hookTimeout : config.testTimeout)
@@ -162,14 +161,69 @@ test('D1 a file that imports Playwright runs in the browser project, whatever it
   expect(inProject('browser')).toContain('runtime-edges.test.mjs')
 })
 
-test('D1 browser files have longer hook and poll patience; their test timeout and the units\' patience are unchanged', () => {
+test('D1 browser files have shared test, hook and poll patience; unit patience is unchanged', () => {
   for (const path of inProject('browser')) {
     const config = configFor(path)
     expect(config.hookTimeout, `${path}: afterAll's browser.close() under load`).toBeGreaterThanOrEqual(60000)
     expect(config.expect?.poll?.timeout, `${path}: expect.poll on a loaded machine`).toBeGreaterThanOrEqual(10000)
-    expect(config.testTimeout, `${path}: assertions keep the normal test timeout`).toBe(5000)
+    expect(config.testTimeout, `${path}: multi-window edits under full CPU load`).toBeGreaterThanOrEqual(180000)
   }
   for (const path of [...fastFiles, ...timerFiles]) expect(configFor(path).expect?.poll?.timeout ?? 1000, path).toBe(1000)
+})
+
+// Sign-off round 3: a per-test 60 s override bypassed the browser project's shared patience. Inspect test/it calls,
+// including each/only chains and both options syntaxes; hooks and deadlines inside callbacks are separate settings.
+function shorterBrowserTimeouts(path, contents, shared) {
+  const source = ts.createSourceFile(path, contents, ts.ScriptTarget.Latest, true), shorter = []
+  function visit(node) {
+    if (ts.isCallExpression(node) && ['test', 'it'].includes(rootName(node.expression))) {
+      const options = node.arguments[1] && ts.isObjectLiteralExpression(node.arguments[1])
+        ? node.arguments[1] : node.arguments[2]
+      if (options) {
+        const timeout = timeoutValue(options)
+        // A spread can override a preceding timeout; a computed key can name it. Require inspectable options.
+        const dynamic = ts.isObjectLiteralExpression(options) && options.properties.some(p =>
+          !ts.isPropertyAssignment(p) || ts.isComputedPropertyName(p.name))
+        const inherits = ts.isObjectLiteralExpression(options) && !options.properties.some(p =>
+          !ts.isPropertyAssignment(p) || p.name.getText(source).replace(/['"]/g, '') === 'timeout')
+        if (dynamic || (!inherits && (!Number.isFinite(timeout) || timeout < shared))) {
+          const line = source.getLineAndCharacterOfPosition(options.getStart(source)).line + 1
+          shorter.push(`${path}:${line} ${rootName(node.expression)} timeout=${options.getText(source)}`)
+        }
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  return shorter
+}
+
+test('D1 browser tests cannot override the shared timeout with shorter patience', async () => {
+  const shorter = []
+  for (const path of inProject('browser'))
+    shorter.push(...shorterBrowserTimeouts(path, await readFile(join(app, path), 'utf8'), configFor(path).testTimeout))
+  expect(shorter, 'browser tests must inherit shared patience or allow at least as much time').toEqual([])
+})
+
+test.each([
+  ["test('edit', async () => {}, 60000)", true],
+  ["test.each([1])('edit %s', async () => {}, 90000)", true],
+  ["test('edit', { timeout: 120000 }, async () => {})", true],
+  ["it.only('edit', async () => {}, { timeout: 60000 })", true],
+  ["test('edit', async () => {}, machineTimeout)", true],
+  ["test('edit', editBothWindows, 60000)", true],
+  ["test('edit', { ...options }, async () => {})", true],
+  ["test('edit', { timeout: 250000, ...options }, async () => {})", true],
+  ["test('edit', { ['timeout']: 60000 }, async () => {})", true],
+  ["test('edit', async () => {})", false],
+  ["test('edit', async () => {}, 250000)", false],
+  ["test('edit', { timeout: 300000 }, async () => {})", false],
+  ["test('edit', { 'timeout': 250000 }, editBothWindows)", false],
+  ["test('edit', { retry: 1 }, editBothWindows)", false],
+  ["beforeAll(async () => {}, 60000)", false],
+  ["test('drop', async () => { await expect.poll(saved, { timeout: 600 }).toBe(true) })", false],
+])('D1 timeout guard checks test patience and preserves inner deadlines: %s', (contents, rejects) => {
+  expect(shorterBrowserTimeouts('probe.test.mjs', contents, 250000).length > 0).toBe(rejects)
 })
 
 test('D2 splitting projects neither drops nor duplicates any existing test file', () => {

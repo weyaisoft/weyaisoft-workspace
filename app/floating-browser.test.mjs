@@ -36,7 +36,7 @@ test('D6 CAS or demo ships a float fixture and both screen checks pass with faul
   expect(stderr).not.toMatch(/screen-check:|failed to catch/)
   expect(stdout).toContain('375px: caught')
   expect(stdout).toContain('1440px: caught')
-}, 250000)
+})
 
 describe('floating placement in the browser', () => {
   const outDir = join(tmpdir(), `capsuleer-floating-browser-${process.pid}`)
@@ -136,7 +136,7 @@ describe('floating placement in the browser', () => {
         for (const key of ['x', 'y', 'width', 'height']) expect(mapped.box[key]).toBeCloseTo(box[key], 1)
         await page.screenshot({ path: join(tmpdir(), `float-${width}.png`) })
       } finally { await page.close() }
-    }, 60000)
+    })
 
     test(`D3 extreme stored coordinates and width clamp on both axes and reclamp on resize at ${width}px`, async () => {
       const page = await open(width, 'float', { 'placement.float_x': 10000, 'placement.float_y': 10000, 'placement.float_width': 2000 })
@@ -150,7 +150,7 @@ describe('floating placement in the browser', () => {
         await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
         inside(await rect(at(page)), width === 375 ? 1440 : 375, 500)
       } finally { await page.close() }
-    }, 60000)
+    })
   }
 
   test('D2 a real pop-out machine floats, keeps its marker, then returns to its home geometry', async () => {
@@ -174,7 +174,7 @@ describe('floating placement in the browser', () => {
       expect(await rect(at(page))).toEqual(docked)
       expect(await rect(at(page, 'float.after'))).toEqual(after)
     } finally { await page.close() }
-  }, 60000)
+  })
 
   // Round 2 (task 1800 finding 1): the real pop-out machine floats and docks the app's only bar; the page behind it is
   // neither remounted nor loses keyboard focus.
@@ -197,7 +197,7 @@ describe('floating placement in the browser', () => {
       await expect.poll(() => bar.getAttribute('data-pop-out')).toBe('docked')
       expect(await kept()).toEqual({ marked: 'kept', focused: 'float.payload' })
     } finally { await page.close() }
-  }, 60000)
+  })
 
   // Round 3 (task 1811 finding 1): display: contents has no box; floats still use the app's content origin.
   test.each([1440, 375])('all bars targeted to float use the content host origin at %ipx', async width => {
@@ -217,7 +217,7 @@ describe('floating placement in the browser', () => {
       }
       expect(await page.getByRole('alert').allTextContents()).toEqual([])
     } finally { await page.close() }
-  }, 60000)
+  })
 
   test.each([1440, 375])('float origins follow the last bar floating and docking at %ipx', async width => {
     const page = await open(width, 'float', { 'placement.float_x': 0, 'placement.float_y': 0, 'placement.float_width': 200 }, [], image => {
@@ -251,7 +251,7 @@ describe('floating placement in the browser', () => {
       await mkdir('../temp', { recursive: true })
       await page.screenshot({ path: join('..', 'temp', `floating-origin-${width}.png`) })
     } finally { await page.close() }
-  }, 60000)
+  })
 
   test('D7 a personal float_x overrides shared placement and still moves the capsule after reload', async () => {
     const value = (scope, x) => ({ schema: 'capsuleer/setting-value@1', capsule: FLOAT, setting: 'placement.float_x',
@@ -265,7 +265,7 @@ describe('floating placement in the browser', () => {
         expect((await rect(at(page))).x).toBeCloseTo(content.x + 260, 0)
       }
     } finally { await page.close() }
-  }, 60000)
+  })
 
   test.each([
     ['on_top first', { 'layout.on_top': true, 'placement.float_layer': 1 }, { 'placement.float_layer': 99 }],
@@ -291,7 +291,7 @@ describe('floating placement in the browser', () => {
       await hit(page, { x: left, y: top, width: Math.min(a.x + a.width, b.x + b.width) - left,
         height: Math.min(a.y + a.height, b.y + b.height) - top }, FLOAT)
     } finally { await page.close() }
-  }, 60000)
+  })
 
   test('D4 menus and dialogs hit-test above even the highest floating capsule', async () => {
     const page = await open(1440, 'float', { 'layout.on_top': true, 'layout.layer': 99, 'placement.float_layer': 99 })
@@ -311,7 +311,7 @@ describe('floating placement in the browser', () => {
       await page.keyboard.press('Escape')
       expect(await panel.evaluate(e => e === document.activeElement)).toBe(true)
     } finally { await page.close() }
-  }, 60000)
+  })
 
   test('a tall float escapes a transformed, clipped home and scrolls within the viewport', async () => {
     const page = await open(375)
@@ -327,7 +327,7 @@ describe('floating placement in the browser', () => {
       await hit(page,box,FLOAT)
       expect(await at(page).evaluate(e => getComputedStyle(e).overflowY)).toBe('auto')
     } finally { await page.close() }
-  }, 60000)
+  })
 
   test.each([1440,375])('native float controls skip disabled buttons and keep reverse Tab order at %ipx', async width => {
     const page = await open(width)
@@ -347,7 +347,7 @@ describe('floating placement in the browser', () => {
       await mkdir('../temp/floating-evidence',{recursive:true})
       await page.screenshot({path:`../temp/floating-evidence/float-${width}.png`})
     } finally { await page.close() }
-  }, 60000)
+  })
 
   test.each(['inline','bar','bar-machine'])('%s floating capsules leave no line or edge-slot gap', async kind => {
     const image = floatingImage(cas,'home'), id = kind.startsWith('bar') ? 'float.header' : FLOAT
@@ -383,5 +383,5 @@ describe('floating placement in the browser', () => {
         expect(await rect(at(page,HOME))).toEqual(docked)
       }
     } finally { await page.close(); await hidden.close() }
-  }, 60000)
+  })
 })

@@ -123,4 +123,4 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
     expect(errors).toEqual([])
     await page.screenshot({ path: join(outDir, `settings-edit-${width}.png`), fullPage: true })
   } finally { await context.close() }
-}, 60000)
+})

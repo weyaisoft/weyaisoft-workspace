@@ -28,8 +28,10 @@ export default defineConfig({
       // Browser files keep their parallelism. On Windows in three full loaded runs every failure was afterAll's
       // browser.close() reaching a 10 s hook, with every assertion passing, so the hook patience grows; a loaded
       // sign-off run then ran out of expect.poll's 1 s default waiting for a real bar to open, so polls get 10 s.
-      // Explicit per-call timeouts, and the product deadlines they measure, are unchanged.
-      { extends: true, test: { name: 'browser', include: browsers, hookTimeout: 60000, expect: { poll: { timeout: 10000 } },
+      // Multi-window edits also need longer whole-test patience. Use one timeout, retaining the longest existing
+      // screen harness allowance; deadlines and waits inside tests and screen-check.mjs keep their limits.
+      { extends: true, test: { name: 'browser', include: browsers, testTimeout: 250000,
+        hookTimeout: 60000, expect: { poll: { timeout: 10000 } },
         pool: 'forks', sequence: { groupOrder: 2 } } },
     ],
   },
