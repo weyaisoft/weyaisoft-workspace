@@ -106,7 +106,7 @@ test.each([
   await waitFor(() => expect(view.fake.changeSets()).toHaveLength(1))
   personalSet(view.fake.changeSets()[0], target, id, value, 7)
   expect(view.fake.changeSets()[0].base_world_revision).toBe(3)
-  await waitFor(() => expect(view.field().querySelector('[data-part="provenance_tag"]')).toHaveTextContent(/personal/i))
+  await waitFor(() => expect(view.field().querySelector('[data-part="provenance_tag"]')).toHaveTextContent(/^Yours$/))
   await settle()
   expect(view.fake.changeSets()).toHaveLength(1) // Enter followed by blur must not submit twice
   expect(source.values.find(doc => doc.capsule === target && doc.setting === id)?.value).toEqual(value)

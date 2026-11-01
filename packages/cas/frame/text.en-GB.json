@@ -61,6 +61,12 @@
     "cas.setting.no_store": "Read-only without a store",
     "cas.setting.not_personal": "Can't take a personal value",
     "cas.setting.locked": "Locked by its type",
-    "cas.setting.overridden": "Pinned by a global override"
+    "cas.setting.overridden": "Pinned by a global override",
+    "cas.setting.layer.catalogue_default": "Default",
+    "cas.setting.layer.type_default": "Type default",
+    "cas.setting.layer.own": "Set by this capsule",
+    "cas.setting.layer.shared": "Shared",
+    "cas.setting.layer.personal": "Yours",
+    "cas.setting.layer.global_override": "Set for everyone"
   }
 }

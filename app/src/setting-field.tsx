@@ -30,9 +30,13 @@ export interface BoundSetting {
   misfit: (value: unknown) => string | undefined
 }
 
-// The layers' names, in English until the text tables carry them (as the pop-out marker's label does).
-const layerNames: Record<Layer, string> = { catalogue_default: 'Catalogue default', type_default: 'Type default',
-  own: 'Own value', shared: 'Shared', personal: 'Personal', global_override: 'Global override' }
+// The provenance tag's words for each layer: their text keys, and the English an image without them shows instead
+// (ticket 2064). They say plainly whose value it is: "Yours" for the person's, "Set by this capsule" for its own.
+const layerNames: Record<Layer, [string, string]> = {
+  catalogue_default: ['cas.setting.layer.catalogue_default', 'Default'],
+  type_default: ['cas.setting.layer.type_default', 'Type default'],
+  own: ['cas.setting.layer.own', 'Set by this capsule'], shared: ['cas.setting.layer.shared', 'Shared'],
+  personal: ['cas.setting.layer.personal', 'Yours'], global_override: ['cas.setting.layer.global_override', 'Set for everyone'] }
 const units: Record<string, string> = { px: 'px', percent: '%' }
 // The text keys of why a field can't be edited (packages/cas/frame/text.en-GB.json), and the English an image without
 // them shows instead (as the move grip's name does).
@@ -281,7 +285,7 @@ export function SettingField(v: RendererView) {
     <label htmlFor={control} {...v.part('label')}>{field.label}</label>
     <span className="setting-value" {...v.part('value')}>
       <Control field={field} id={control} described={described} editable={!blocked} /></span>
-    <span id={provenance} className="provenance-tag" {...v.part('provenance_tag')}>{layerNames[field.layer]}</span>
+    <span id={provenance} className="provenance-tag" {...v.part('provenance_tag')}>{reason(v, layerNames[field.layer])}</span>
     {blocked && <span id={why} className="setting-reason">{reason(v, READ_ONLY[blocked])}</span>}
     <button type="button" className="reset-link" disabled={!resettable} onClick={() => edits.reset(field)}
       {...(resettable ? { 'data-focus-stop': '' } : {})} {...v.part('reset_link')}>Reset</button>
