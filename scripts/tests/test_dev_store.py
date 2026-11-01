@@ -600,6 +600,39 @@ class DevStoreTests(unittest.TestCase):
     def test_a_reset_publish_prompt_failure_reports_the_cli_message(self):
         self.assert_cli_prompt_is_reported("publish", reset=True)
 
+    def test_cli_failure_does_not_replay_previous_log_contents(self):
+        self.assertEqual(self.main()[0], 0)
+        log = self.data / "cli.log"
+        with log.open("ab") as out:
+            out.write(f"earlier CLI output: {TOKEN}\n".encode("utf-8"))
+        self.fresh()
+        self.host.prompt_at = "publish"
+        code, out, err = self.main("--reset")
+        self.assertNotEqual(code, 0)
+        self.assertIn(self.host.prompt_message.strip(), out + err)
+        self.assertNotIn("earlier CLI output", out + err)
+        self.assertNotIn(TOKEN, out + err)
+        self.assertIn(TOKEN, log.read_text(encoding="utf-8"))
+
+    def test_cli_failure_preserves_utf8_diagnostics_and_replaces_invalid_bytes(self):
+        self.host.prompt_at = "login"
+        self.host.prompt_message = "login: café — confirm? [y/N]\nError: Aborted.\n"
+        original = self.host.run
+
+        def run(args, **kwargs):
+            result = original(args, **kwargs)
+            if result.returncode:
+                kwargs["stdout"].write(b"\xff\n")
+                kwargs["stdout"].flush()
+            return result
+
+        self.host.run = run
+        code, out, err = self.main()
+        self.assertNotEqual(code, 0)
+        self.assertIn(self.host.prompt_message.strip(), out + err)
+        self.assertIn("\ufffd", out + err)
+        self.assertNotIn("Traceback", out + err)
+
     def test_a_new_database_name_starts_fresh_and_leaves_the_first_alone(self):
         self.assertEqual(self.main()[0], 0)
         self.fresh()
