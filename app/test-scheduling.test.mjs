@@ -17,7 +17,7 @@ const slash = path => path.replaceAll('\\', '/')
 const browserFile = path => /(?:-browser|-screen|(?:^|\/)screen-[^/]+)\.test\.mjs$/.test(path)
 // These files use actual elapsed time (settle/setTimeout), sometimes mixed with fake-clock cases.
 const timerFiles = ['src/float-move.test.tsx', 'src/fold-device.test.tsx',
-  'src/fold-store.test.tsx', 'src/live-store.test.tsx', 'src/setting-field-edit.test.tsx']
+  'src/fold-store.test.tsx', 'src/live-store.test.tsx', 'src/setting-field-edit.test.tsx', 'src/place-in.test.tsx']
 const fastFiles = ['src/registry.test.ts', 'src/schema-digest.test.ts', 'src/keys.test.tsx',
   'src/frame.test.tsx', 'src/opacity.test.tsx']
 let runner, specifications, files
@@ -139,18 +139,37 @@ test('D1 fast jsdom units retain file parallelism and their normal timeouts', ()
 // Review round 1 (finding 2): the timer list is hand-written, so a unit file that starts waiting on real time would
 // silently keep sharing two workers with everything else. Read each unit file's code (comments stripped, since a
 // comment naming setTimeout is not a wait) and require a real-time wait to live in the timers project.
-const waitsOnRealTime = async path => {
-  const source = await readFile(join(app, path), 'utf8')
-  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
-  return /setTimeout\s*\(/.test(code) && !/useFakeTimers/.test(code)
-}
+// Round 2: a file mixing fake-clock cases with real waits isn't exempt, and the fake store's latency option waits too.
+const code = async path => (await readFile(join(app, path), 'utf8'))
+  .replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
+const waitsOnRealTime = async path => /setTimeout\s*\(|\blatency\s*:/.test(await code(path))
+// Sign-off round 1: runtime-edges.test.mjs launched Chrome under a unit name and hit the 10 s hook under load.
+const startsBrowser = async path =>
+  /\bfrom\s*['"](?:playwright|playwright-core|@playwright\/test)['"]|\bimport\(\s*['"]playwright/.test(await code(path))
+const inProject = name => specifications.filter(spec => spec.project.config.name === name)
+  .map(spec => slash(relative(app, spec.moduleId))).sort()
 
 test('D1 a unit file that waits on real time is in the timers project', async () => {
-  const unitFiles = specifications.filter(spec => spec.project.config.name === 'unit')
-    .map(spec => slash(relative(app, spec.moduleId))).sort()
   const missing = []
-  for (const path of unitFiles) if (await waitsOnRealTime(path)) missing.push(path)
+  for (const path of inProject('unit')) if (await waitsOnRealTime(path)) missing.push(path)
   expect(missing, 'real-time waits must not share the parallel unit project').toEqual([])
+})
+
+test('D1 a file that imports Playwright runs in the browser project, whatever its name', async () => {
+  const missing = []
+  for (const path of [...inProject('unit'), ...inProject('timers')]) if (await startsBrowser(path)) missing.push(path)
+  expect(missing, 'a real browser needs the browser project\'s hook and poll patience').toEqual([])
+  expect(inProject('browser')).toContain('runtime-edges.test.mjs')
+})
+
+test('D1 browser files have longer hook and poll patience; their test timeout and the units\' patience are unchanged', () => {
+  for (const path of inProject('browser')) {
+    const config = configFor(path)
+    expect(config.hookTimeout, `${path}: afterAll's browser.close() under load`).toBeGreaterThanOrEqual(60000)
+    expect(config.expect?.poll?.timeout, `${path}: expect.poll on a loaded machine`).toBeGreaterThanOrEqual(10000)
+    expect(config.testTimeout, `${path}: assertions keep the normal test timeout`).toBe(5000)
+  }
+  for (const path of [...fastFiles, ...timerFiles]) expect(configFor(path).expect?.poll?.timeout ?? 1000, path).toBe(1000)
 })
 
 test('D2 splitting projects neither drops nor duplicates any existing test file', () => {

@@ -5,11 +5,12 @@ import react from '@vitejs/plugin-react'
 import { registryCheck } from './src/registry-check'
 
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0032 TST-0016
-// Keep real timers away from builds and browsers; serialize browser builds while fast units remain parallel.
-// Include nested browser files and both screen naming conventions, including future files in those families.
-const browsers = ['**/*-browser.test.mjs', '**/*-screen.test.mjs', '**/screen-*.test.mjs']
+// Keep real timers away from builds and browsers; real-timer units run one file at a time while fast units stay parallel.
+// Include nested browser files and both screen naming conventions, including future files in those families, and files
+// that launch Chrome under another name (test-scheduling.test.mjs fails a unit file that imports Playwright).
+const browsers = ['**/*-browser.test.mjs', '**/*-screen.test.mjs', '**/screen-*.test.mjs', 'runtime-edges.test.mjs']
 const timers = ['src/float-move.test.tsx', 'src/fold-device.test.tsx',
-  'src/fold-store.test.tsx', 'src/live-store.test.tsx', 'src/setting-field-edit.test.tsx']
+  'src/fold-store.test.tsx', 'src/live-store.test.tsx', 'src/setting-field-edit.test.tsx', 'src/place-in.test.tsx']
 
 export default defineConfig({
   plugins: [react(), registryCheck()],
@@ -24,8 +25,10 @@ export default defineConfig({
       { extends: true, test: { name: 'timers', include: timers,
         pool: 'forks', poolOptions: { forks: { singleFork: true } }, sequence: { groupOrder: 1 } } },
       // Browser files keep their parallelism. On Windows in three full loaded runs every failure was afterAll's
-      // browser.close() reaching a 10 s hook, with every assertion passing, so only the hook patience grows.
-      { extends: true, test: { name: 'browser', include: browsers, hookTimeout: 60000,
+      // browser.close() reaching a 10 s hook, with every assertion passing, so the hook patience grows; a loaded
+      // sign-off run then ran out of expect.poll's 1 s default waiting for a real bar to open, so polls get 10 s.
+      // Explicit per-call timeouts, and the product deadlines they measure, are unchanged.
+      { extends: true, test: { name: 'browser', include: browsers, hookTimeout: 60000, expect: { poll: { timeout: 10000 } },
         pool: 'forks', sequence: { groupOrder: 2 } } },
     ],
   },

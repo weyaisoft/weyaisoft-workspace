@@ -566,6 +566,7 @@ the store again; the returned person state replaces its optimistic fold override
 
 ### Right-click menus
 <!-- trace: REQ-0029 ARC-0012 IMP-0018 TST-0016 -->
+<!-- trace: REQ-0030 ARC-0015 IMP-0017 -->
 
 A right-click on a capsule opens the menu capsule its `interaction.menu` resolves to (the catalogue default is
 `menus.default`), instead of the browser's own menu; so does the keymap's `open_menu` action, which CAS binds to the
@@ -580,10 +581,24 @@ closes the menu, and focus goes back to the capsule. An item's label is its own 
 `action.<name>.label`, `setting.<id>.label`, `part.<name>` or the linked menu's title, from the text table.
 
 Two actions work, through the same `capsule-dispatch` the keymap raises: Fold (where the capsule's heading has a
-fold control's place, `data-folds`) and Help. Every other action, and every setting or part item, needs the store or
+fold control's place, `data-folds`) and Help. Move works too (ticket 2019): it opens a Place-in submenu of the places
+the capsule's `placement.moves` allows (`src/place-in.ts`). With `anywhere` that is Home (its compiled home), Float and
+every host of a capsule drawn under the current app root whose type's host accepts the capsule's type (or `*`), has room under its
+`max_children` and isn't the capsule or inside it; with `only`, the `placement.move_to` entries that name such a place,
+in their order, leaving out the rest with no error. The place it is in now isn't listed. A host is named with its
+capsule's title and the host's label; Home and Float with CAS's `cas.place.home` and `cas.place.float`. Home uses the same
+host checks. Home and Float are unavailable if their compiled home parent isn't drawn or has moved inside the capsule:
+a float retains that parent in the drawing tree. Unplaced examples, other apps and hidden capsules aren't destinations,
+including entries in an `only` list. With `nowhere`, or no place left, Move is disabled with the reason. It is also
+disabled when `placement.target` is locked by its type, pinned by a global override or can't take a personal value,
+using the setting fields' read-only reasons. Choosing a place saves `placement.target` as the profile's personal
+value in one change set, through the float save's queue (`src/stacking.tsx`); the capsule draws there at once, and the
+store's next snapshot takes over. A refused or failed save leaves it where it was, with the reason on it. Without a
+store, the choice lasts for the session. Every other action, and every setting or part item, needs the store or
 a setting editor: it's disabled, says `action.unavailable` from the text table, and does nothing. The menu capsule's
 Design parts (`menu`, `item`, `label`, `separator`, `submenu_arrow`) take its `design.parts`. `src/menu.test.tsx` and
-`menu-browser.test.mjs` (CAS's navigation bar at 1440 and 375 px) check it.
+`menu-browser.test.mjs` (CAS's navigation bar at 1440 and 375 px) check it; `src/place-in.test.tsx` and
+`place-in-browser.test.mjs` (at 1440 and 375 px) check Place-in.
 
 ## Rebuild the climate demo
 
@@ -639,10 +654,13 @@ outside this Windows seat's sandbox. No npm dependencies were added. Vitest stop
 
 Vitest runs three projects in order: fast unit files with two workers, real-timer units one file at a time,
 then browser/screen files in parallel. The timer project contains the float-move, fold-device,
-fold-store, live-store and setting-field-edit units; the browser project includes `*-browser.test.mjs`, `*-screen.test.mjs` and
-`screen-*.test.mjs`, also under `src/`. Test isolation stays on; the browser project's hook patience is 60 s because
-a loaded Windows machine can take that long to close a browser in `afterAll`, while assertions, waits, product
-deadlines and the normal test timeouts are unchanged. To select a file,
+fold-store, live-store, setting-field-edit and place-in units; the browser project includes `*-browser.test.mjs`, `*-screen.test.mjs` and
+`screen-*.test.mjs`, also under `src/`, and `runtime-edges.test.mjs`, which launches Chrome under another name.
+`test-scheduling.test.mjs` fails a unit file that waits on real time (`setTimeout` or the fake store's `latency`) or
+imports Playwright without being in the matching project. Test isolation stays on; the browser project's hook patience
+is 60 s because a loaded Windows machine can take that long to close a browser in `afterAll`, and its `expect.poll`
+patience is 10 s instead of 1 s, while explicit per-call timeouts, product deadlines and the normal test timeouts are
+unchanged. To select a file,
 use the usual `npm test -- <file>`; `--project unit`, `--project timers` or `--project browser` selects a whole project.
 
 React 18, Vite 7 and Vitest 3 follow the Fork's own React template (SpacetimeDB/templates/chat-react-ts at Fork
