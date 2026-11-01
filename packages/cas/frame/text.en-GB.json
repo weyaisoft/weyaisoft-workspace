@@ -17,6 +17,7 @@
     "cas.rename.reset": "Reset",
     "cas.rename.cancel": "Cancel",
     "cas.app.move": "Move (drag, or press the arrow keys)",
+    "cas.app.resize": "Resize",
     "cas.place.home": "Home (where it started)",
     "cas.place.earlier": "Earlier",
     "cas.place.later": "Later",

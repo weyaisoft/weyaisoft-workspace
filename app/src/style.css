@@ -32,17 +32,32 @@ body { margin: 0; }
 .fold-toggle:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
 .fold-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 /* A floating capsule's move grip (ticket 1901), in its top right corner. touch-action keeps a touch drag a move. */
-.move-grip { position: absolute; top: 2px; right: 2px; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+.move-grip, .resize-grip { position: absolute; top: 8px; right: 8px; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
   border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface); color: var(--theme-text_2);
   cursor: move; touch-action: none; user-select: none; }
-.move-grip:hover { color: var(--theme-text); }
-.move-grip:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
-.move-grip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.move-grip:hover, .resize-grip:hover { color: var(--theme-text); }
+.move-grip:focus-visible, .resize-grip:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
+.move-grip svg, .resize-grip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* Keep both grips clear of the 3 px inset capsule outline, including when its contents scroll. They follow the drawn
+   box from stacking.tsx's gripBoxes: Move in the top right, Resize in the bottom right, both shrunk - and side by side
+   when the capsule is too short for even that column - rather than drawn over each other (ticket 2154 review round 1). */
+[data-floating="true"] > .move-grip, [data-floating="true"] > .resize-grip {
+  position: fixed; right: auto; width: var(--float-grip-size, 24px); height: var(--float-grip-size, 24px); }
+[data-floating="true"] > .move-grip { left: var(--float-move-left); top: var(--float-move-top); }
+[data-floating="true"] > .resize-grip { left: var(--float-resize-left); top: var(--float-resize-top); }
+[data-floating="true"] > .move-grip > svg, [data-floating="true"] > .resize-grip > svg {
+  width: var(--float-grip-icon, 16px); height: var(--float-grip-icon, 16px); }
+.resize-grip { cursor: nwse-resize; }
 /* Docked grips reserve space beside the capsule's content; only Place-in participates in keyboard navigation. */
 [data-capsule-id]:has(> [data-docked-grip]) { position: relative; }
 [data-capsule-id]:not([data-form="inline"]):has(> [data-docked-grip]) > .capsule-heading { padding-right: max(0px, calc(30px - var(--theme-pad))); }
 /* An inline capsule keeps its text-flow width; its grip sits above the words. */
 [data-form="inline"] > [data-docked-grip] { top: -24px; }
+/* Compact header tabs keep their existing corner placement; the larger inset belongs to body-form capsules. */
+@media (max-width: 699px) {
+  [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] > [data-docked-grip] {
+    top: 2px; right: 2px; }
+}
 /* A header tab's docked grip sits inside the tab beside its label at desktop width, clear of the tab's edge and its
    focus ring (ticket 2123, QA round 1); the phone layout keeps its compact corner grip. The heading reserves the grip's
    width and an 8 px gap, so the label ends before it. */
