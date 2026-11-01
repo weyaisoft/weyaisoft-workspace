@@ -10953,107 +10953,135 @@ files:
 - path: app/README.md
   role: support
   mode: inline
-  reason: 'Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image rebuild,
-    and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level runtime load errors from
-    capsule-local machine startup errors. Ticket 1652 documents declared zero opacity, composition with outer Design states
-    and animations, and unchanged input and accessibility policy. Round 3 documents owner opacity for opened menus and linked
-    submenus. Ticket 1657: document frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities.
-    Round 2 documents cross-context stacking, ancestor opacity composition and visible SVG paint. Ticket 1683 documents device
-    fold persistence and session fallback; reviewed together after merging main. Ticket 1786 documents positional SATS-JSON
-    replies, WorldRevision included after merging 1741, and the corrected fake host. Ticket 1678 documents one-command local
-    store startup with saving and ticket 1741 live updates; the three merged store paragraphs reviewed together. Ticket 1693
-    documents floating placement and its four settings; retained alongside the merged store paragraphs. Ticket 1877 documents
-    read-only setting fields and the three CAS Settings fields.'
+  reason: 'Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image
+    rebuild, and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level
+    runtime load errors from capsule-local machine startup errors. Ticket 1652 documents declared zero
+    opacity, composition with outer Design states and animations, and unchanged input and accessibility
+    policy. Round 3 documents owner opacity for opened menus and linked submenus. Ticket 1657: document
+    frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities. Round
+    2 documents cross-context stacking, ancestor opacity composition and visible SVG paint. Ticket 1683
+    documents device fold persistence and session fallback; reviewed together after merging main. Ticket
+    1786 documents positional SATS-JSON replies, WorldRevision included after merging 1741, and the corrected
+    fake host. Ticket 1678 documents one-command local store startup with saving and ticket 1741 live
+    updates; the three merged store paragraphs reviewed together. Ticket 1693 documents floating placement
+    and its four settings; retained alongside the merged store paragraphs. Ticket 1877 documents read-only
+    setting fields and the three CAS Settings fields. Ticket 1981 documents that a vanished place returns
+    home.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0026
     reviewed_revision: 1
     review_note: The screen check documents the fail-fast CAS workflow.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: REQ-0027
     reviewed_revision: 2
     review_note: The screen check documents the fail-fast CAS workflow.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: IMP-0013
     reviewed_revision: 5
-    review_note: Documents the screen and responsiveness checks. Revision 5 records status and evidence; the mapped coverage
-      is unchanged.
+    review_note: Documents the screen and responsiveness checks. Revision 5 records status and evidence;
+      the mapped coverage is unchanged.
   - id: TST-0011
     reviewed_revision: 5
-    review_note: Documents the placed capsule screen check and fault injections. Revision 5 records status and evidence; the
-      mapped coverage is unchanged.
+    review_note: Documents the placed capsule screen check and fault injections. Revision 5 records status
+      and evidence; the mapped coverage is unchanged.
   - id: TST-0020
     reviewed_revision: 4
     review_note: Documents the injected update workload and frame gate.
@@ -11089,10 +11117,12 @@ files:
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: REQ-0033
     reviewed_revision: 3
-    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values per part.
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
   - id: IMP-0019
     reviewed_revision: 5
-    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values per part.
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
   - id: REQ-0029
     reviewed_revision: 2
     review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
@@ -11110,46 +11140,57 @@ files:
     review_note: Documents the keyboard reachability pass.
   - id: REQ-0034
     reviewed_revision: 2
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
   - id: IMP-0020
     reviewed_revision: 5
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
   - id: IMP-0018
     reviewed_revision: 5
-    review_note: Ticket 1517 documents right-click menus - opening, keyboard, labels, the working Fold and Help actions and
-      the disabled store actions.
+    review_note: Ticket 1517 documents right-click menus - opening, keyboard, labels, the working Fold
+      and Help actions and the disabled store actions.
   - id: ARC-0013
     reviewed_revision: 4
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained failures.
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
   - id: REQ-0040
     reviewed_revision: 3
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained failures.
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked
+      stop.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked
+      stop.
   - id: ARC-0014
     reviewed_revision: 4
-    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked
+      stop.
   - id: IMP-0010
     reviewed_revision: 4
-    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked
+      stop.
   - id: REQ-0031
     reviewed_revision: 3
-    review_note: Ticket 1877 documents read-only setting fields - parts, controls, provenance, refusals and contained binding
-      errors.
+    review_note: Ticket 1877 documents read-only setting fields - parts, controls, provenance, refusals
+      and contained binding errors.
   - id: IMP-0016
     reviewed_revision: 5
-    review_note: Ticket 1877 documents the three CAS Settings fields and what saving and reset leave for later.
+    review_note: Ticket 1877 documents the three CAS Settings fields and what saving and reset leave for
+      later.
   - id: REQ-0030
     reviewed_revision: 3
-    review_note: Ticket 1901 - the floating paragraph says how a floating capsule is moved and its position saved.
+    review_note: Ticket 1901 - the floating paragraph says how a floating capsule is moved and its position
+      saved.
   - id: IMP-0017
     reviewed_revision: 6
-    review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y save.
-  reviewed_sha256: f2f5a84fccdbaef7653dc921357cdadb1891abc86ab59de5b08238d4ca040314
+    review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y
+      save.
+  reviewed_sha256: 278cf2745295aeae6ad43767348fd39bb78a285a192a07282793fa1d13664b91
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -14233,6 +14274,109 @@ files:
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
   reviewed_sha256: 83e241e88f74ea025c12d9ba72aa29446dcb25e7c2bafb444633d615edcbc538
+- path: app/placement-home-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1981 spec - at 1440 and 375 px a fixture built in the test, whose capsule targets a removed
+    capsule, draws that capsule at home with no error. Round 2 adds a target naming the inherited property constructor.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1981 - a vanished place returns home in the browser, with no error.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1981 - a capsule whose place disappears returns home.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1981 - placement resolution in the app falls back to the compiled home.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1981 - a vanished target draws at home with no error, at both widths.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 1981 - browser check of the home fallback at 1440 and 375 px.
+  reviewed_sha256: aee277b810d3d1cec5a6e8d1c2dd28430e9ba8aa44755a641fcd7a09f2fda321
 - path: app/runtime-browser.test.mjs
   role: test
   mode: inline
@@ -15875,7 +16019,8 @@ files:
   reason: Ticket 555 round 2 - Verify loader digest refusals alongside capsule isolation, placement, text
     and box-map checks. Ticket 1652 adds opacity override precedence, off-policy and Design compatibility
     checks, including multiplication with the outer Design part in round 2. Ticket 1877 gives the registry
-    test's setting field a setting to bind, as a field without one now shows that error.
+    test's setting field a setting to bind, as a field without one now shows that error. Ticket 1981 makes
+    the bad-placement isolation test use a malformed target, since a vanished place now returns home.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -16033,7 +16178,19 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 1877 - keeps the registry check covering the setting_field renderer.
-  reviewed_sha256: ff5ef2fd7fda7957ef033e7d8aa1ed987c66f7531c0b2d3f763f85732afc818b
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1981 - a malformed placement target stays a contained error beside working siblings.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1981 - placement errors stay inside their capsule.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1981 - only malformed targets error; a vanished place returns home instead.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 1981 - the bad-placement isolation test uses a malformed target.
+  reviewed_sha256: 4312a294029ba8097253726d926e4223fac84c62c67441d333da07b4e334cdca
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -16045,7 +16202,9 @@ files:
     its resolved opacity reader with opened menu views. Ticket 1657: resolved frameless surfaces and independent
     on_top/layer priorities; layer 1 preserves existing order without trapping descendants. Round 2 preserves
     DOM ancestry and geometry while letting independent overlap priorities escape ancestor painting groups.
-    Ticket 1877 resolves a setting field''s binding inside its boundary and passes it to the renderer.'
+    Ticket 1877 resolves a setting field''s binding inside its boundary and passes it to the renderer.
+    Ticket 1981 sends a well-formed target whose place is gone home, in its order, with no error. Round 2
+    looks capsules up as own entries only, so an inherited property name is not a loaded capsule.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -16239,7 +16398,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - passes the bound setting, with its stored-value refusals, to the setting_field
       renderer.
-  reviewed_sha256: fa28641570e4ae451bd99a87845b883df8748fde7216f4abba1b61ebbe75ebb1
+  reviewed_sha256: 72bf6c1d139683edf96df1f39511a6061a51d40aeb6bc6d02578c67c6572b4a0
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -22141,6 +22300,110 @@ files:
     review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
       and documented input policy.'
   reviewed_sha256: 39e3f2b177101d1496e815d6b6dbd7378afc6288ff7499ff425eb736acbf2156
+- path: app/src/placement-home.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 1981 spec - a missing capsule or host returns home in order with no error and stays
+    focusable; malformed targets and home-revision mismatches stay errors; a returning place is followed,
+    through live world revisions too. Round 2 covers targets and homes naming inherited object properties.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1981 - vanished places return home silently and come back with their place.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1981 - a capsule whose place disappears returns home, and the place can return.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1981 - placement resolution falls back to the compiled home only for a vanished place.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1981 - silent home fallback, preserved errors and the live return of a place.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 1981 - unit tests for missing capsule and host, malformed targets, revisions and return.
+  reviewed_sha256: 68eeea8ba0caa69f822fefb34fe341662583b407fad2262c6e34375c16dc6e51
 - path: app/src/registry-check.ts
   role: implementation
   mode: inline

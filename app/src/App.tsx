@@ -62,21 +62,32 @@ interface Scene { children: Map<string, Map<string, string[]>>; errors: Map<stri
 function scene(image: AppImage): Scene {
   const children: Scene['children'] = new Map(), errors = new Map<string, string>()
   const order = new Map<string, number>()
+  // A loaded capsule by id: an own entry only, so a target or home naming an inherited property (constructor,
+  // toString, __proto__) is a capsule that isn't loaded.
+  const loaded = (id: string) => Object.hasOwn(image.capsules, id) ? image.capsules[id] : undefined
   for (const [id, capsule] of Object.entries(image.capsules)) {
     if (setting(capsule, 'placement.shown') === false) continue
     let where
     try {
       where = placement(capsule)
       if (where) {
-        const parent = image.capsules[where.parent]
+        const target = setting(capsule, 'placement.target')
+        const exists = (id: string, host: string) => { const at = loaded(id); return !!at && hostsFor(at).includes(host) }
+        // A well-formed capsule-id/host target whose place is gone (a stored target that outlived the capsule or
+        // host it names) isn't an error: the capsule goes home in its own order, and follows the target again once
+        // a later image has that place. Its home is then checked as an explicit home is.
+        const gone = target !== 'home' && target !== 'float' && target !== undefined && !exists(where.parent, where.host)
+          && capsule.home !== undefined
+        if (gone) where = { ...where, parent: capsule.home!.capsule, host: capsule.home!.host }
+        const parent = loaded(where.parent)
         if (!parent || !hostsFor(parent).includes(where.host)) throw Error('Placement names an unknown capsule or host.')
-        if (setting(capsule, 'placement.target') === 'home' && capsule.home?.revision !== parent.declaration.revision)
+        if ((target === 'home' || gone) && capsule.home?.revision !== parent.declaration.revision)
           throw Error('The compiled home revision does not match its capsule.')
       }
     } catch (error) {
       errors.set(id, (error as Error).message)
       // Keep a broken placement's error at its compiled home when that home still exists.
-      if (capsule.home && image.capsules[capsule.home.capsule])
+      if (capsule.home && loaded(capsule.home.capsule))
         where = { parent: capsule.home.capsule, host: capsule.home.host, order: 0 }
       else where = undefined
     }
