@@ -7944,7 +7944,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 630 routes app build, tests and screen checks on relevant CI changes. Revision
       5 records status and evidence; the mapped coverage is unchanged.
-  reviewed_sha256: d52e6d0cd0b2b8e564b8fe5313eabf5dac44f72a415577a67ab6d0cb8f9a42cf
+  reviewed_sha256: 3e19407776d5561c868ceb16423ceeae5ad7222fba1a790b675188359ba76c53
 - path: PRD/architecture.yaml
   role: planning
   mode: inline
@@ -82314,7 +82314,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: bee9cd9aadd2f629a35c167a0614a9aa33026eba7262b0b55fce40a75e4b0ab3
+  reviewed_sha256: 83a4dae91a2bac1465dedb87424fb20fb129559758e3af1f998f38964bc8fbc2
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -97818,7 +97818,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: e7372713906b41842e6fde8df6728570bdb14bcc5fa6adc10d9a8c3591050da9
+  reviewed_sha256: fe2e1e48270373cf0553da4110b8c3faad3f35bf9c5912d966185a4711c17a32
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -101145,7 +101145,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: cb282f2b4340c448115ea4274d6494e0f4ec32fb7b3958591dcb757ac7394750
+  reviewed_sha256: 0d38c276546c9584769110125505b218c1f2bd5a696918ff6990135e3a0618b8
 - path: scripts/README.md
   role: support
   mode: inline
