@@ -13184,6 +13184,7 @@ files:
   role: test
   mode: inline
   reason: Ticket 2095 - About brand activation, modal focus, themed viewport fit and preservation of open bars.
+    Ticket 2141 replaces its brand name assertion with the visible-title template contract.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -13281,7 +13282,16 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
-  reviewed_sha256: c6ae278d0e0f760c629985ad0b529f4f6b85a0263cdddc3f86c0698819515758
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2141 - the brand's accessible name includes its visible title for voice control.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2141 - preserve keyboard About activation with the new named template.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2141 - real browser checks the named brand without changing modal or focus assertions.
+  reviewed_sha256: a924c6e5221e00c2bcab5a4f74b8e8739b25246376a889dc9741a726e98a4317
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -14677,6 +14687,7 @@ files:
   reason: Keyboard Rename, live tab and Move labels, Escape focus return, reload and Reset at 1440 and 375 pixels.
     Fix round 2 gives both cases an explicit 250000 ms per-test timeout, the browser budget ticket 2003 sets, so the
     full suite no longer holds them to vitest's 5 s default.
+    Ticket 2141 adds navigation-tab Swap with short labels and brand label-in-name at both widths.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14774,7 +14785,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
-  reviewed_sha256: 3b3281fd02d211d382c30170a75812da0b21cc7dc22a914faa0e2f5b5819f899
+  reviewed_sha256: fda5bd1cde896ef8aa64c4f1e3fcc7c73fe956852a4a091ac0c449d7966401ef
 - path: app/reorder-browser.test.mjs
   role: test
   mode: inline
@@ -20115,6 +20126,7 @@ files:
   role: test
   mode: inline
   reason: Ticket 2095 - About content from the loaded image, keyed labels, English fallbacks and focus return.
+    Ticket 2141 checks the named template, CAS words, visible title and missing-key fallback.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -20212,7 +20224,16 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
-  reviewed_sha256: 78b9ee99de025dda8f7d2e961fd064d15a74eefaffb3fa234cfcafad259025e6
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2141 - voice-control names contain the visible brand title.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2141 - About uses the new named template and preserves existing activation behaviour.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2141 - CAS template, custom words and missing-key fallback acceptance checks.
+  reviewed_sha256: 960ac204e9e0807f6864899d12604b3fb5ea27b546f39f1e86ffe204da21c9e6
 - path: app/src/help.test.tsx
   role: test
   mode: inline
@@ -23910,6 +23931,8 @@ files:
     refusal and live updates without a page reload (lead-authorised assertion correction). Pending Save and Reset
     replies cannot close a newer dialog or discard its draft.
     Round 2 checks the shipped demo without Rename words, each partially supplied key, and blank or malformed labels.
+    Ticket 2141 adds short-label helper boundaries, menu and Place-in consumers, unchanged full Rename text
+    and the brand name after a real Rename.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24007,7 +24030,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
-  reviewed_sha256: fedcf1243d729df57a555a29c6eb4f34f809ee451700cf54bab1ff297d95cf67
+  reviewed_sha256: cb569e4390e2bf1022d7ca6f5d44d1c8bd35afcb798314ea2bb8c03a119fbecc
 - path: app/src/renderers.tsx
   role: implementation
   mode: inline
