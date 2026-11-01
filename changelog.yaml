@@ -1628,3 +1628,25 @@ entries:
       - "2003 (tests pass under load on Windows): round 3 sign-off failed on one 60 s explicit test timeout under full load; fix waiting for the seats while linux-host is upgraded."
       - "2064 (plain provenance words): review passed; QA waits for linux-host."
       - "InterChat ticket #3421 (merge row and stage timers in the ticket pane), #3427 (seat checkout bugs)."
+  - date: "2026-11-01"
+    task_id: afternoon_2026_11_01
+    summary: Six tickets and two lead PRs merged; seats moved to GPT-6.1 Sol; the cog and status-line designs decided
+    status: verified
+    changes:
+      - "Merged: 2064 (8648c07a, plain provenance words), 2083 (65b9ab69, Swap with), 2095 (0c97e85a, the About panel from the brand), 2104 (b9ebf3e4, Rename and one title helper), 2141 (cce96027, short menu labels and \"About Capsuleer\" as the brand's name), 2123 (e244d05b, dragging a docked capsule into another host)."
+      - "Lead PRs 302 (c6549661) and 304 (98b6f761) make tests wait for focus after a live redraw; main's post-merge checks on 65b9ab69 and b9ebf3e4 had failed on it (pattern focus_checked_before_restore)."
+      - "decisions.yaml: seats_gpt_sol_only, cog_lists_compiled_fields and status_line_from_status_port."
+      - "patterns.yaml: focus_checked_before_restore, load_runs_on_windows and fix_round_checker_independence."
+    verification:
+      - "Each merge commit above is on origin/main (git merge-base --is-ancestor, checked 2026-11-01 18:1x GMT)."
+      - "Lead sign-offs on owner's Windows PC merged each ticket with current main and ran validate_traceability.py --base origin/main, plus the ticket's own unit and browser tests with screenshots at 1440 and 375 px: 2104 (Rename dialog), 2141 (Swap with list), 2123 (drag outlines, drop, grips clear of the tab border and focus ring)."
+      - "2123's first QA (lead) failed on header grips crossing the tab border at 1440 px; cap-fix's fix passed QA and the lead's sign-off."
+      - validate_traceability.py --base origin/main passes on this change.
+    evidence:
+      - decisions.yaml
+      - patterns.yaml
+    remaining_work:
+      - "2003 (full suite under load on Windows): round 7 fixed the settings-edit startup hang (separate foreground contexts); the lead's loaded run 1 then failed on a float-move real-time check and the bottom-bar Enter test. Both are in round 8."
+      - "2154 (resize floating capsules, grips clear of the focus ring) and 2159 (gaps as settings) in progress."
+      - "Next tickets: the cog (decision cog_lists_compiled_fields), the status line's schema addition then its drawing (decision status_line_from_status_port), the layout lock after 2154, layout weight and collapse order."
+      - "InterChat #3724 (a steer or stop on a hosted turn hangs until SIGTERM), shared board 20482 (resource board card), #3421 (merge row)."
