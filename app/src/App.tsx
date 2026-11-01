@@ -7,11 +7,13 @@
 // trace: REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 // trace: ARC-0015
 // trace: REQ-0031 IMP-0016
+// trace: TST-0014
 import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { withTargets } from './place-in'
+import { DockMoveContext, useDockMoves } from './drag-move'
 import { outerPart, renderers, type Renderer } from './renderers'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle } from './theme'
 import { drawnForm, flowed } from './forms'
@@ -134,6 +136,7 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   // (not shown, on another page, in a folded or closed parent or a form without a body) is unmounted, so its error
   // shows on the app root instead, naming the capsule; no error is lost.
   const [drawn, setDrawn] = useState<ReadonlyMap<string, number>>(new Map())
+  const dock = useDockMoves(image, locale, root, elements.current, moved.moves, drawn)
   const mark = useCallback((id: string, change: number) => setDrawn(previous => {
     const next = new Map(previous), count = (next.get(id) ?? 0) + change
     if (count > 0) next.set(id, count); else next.delete(id)
@@ -170,13 +173,13 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   // The Help panel and the right-click menu are the app root's siblings, outside every capsule, so the keymap leaves
   // their keys to them.
   return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><MoveContext.Provider value={moved.moves}>
-    <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}>
+    <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}><DockMoveContext.Provider value={dock}>
     <Draw id={root} ancestors={[]} style={theme.style} />
     {menu.open && <MenuLayer key={menu.open.serial} image={image} locale={locale} open={menu.open} style={theme.style}
       elements={elements.current} close={menu.close} />}
     {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}
     <AboutPanel image={image} locale={locale} root={root} elements={elements.current} style={theme.style} />
-  </SettingEditContext.Provider></StoredContext.Provider></MoveContext.Provider></FoldContext.Provider></FrameContext.Provider>
+  </DockMoveContext.Provider></SettingEditContext.Provider></StoredContext.Provider></MoveContext.Provider></FoldContext.Provider></FrameContext.Provider>
 }
 
 // The stored-value errors and which capsules are drawn. A context, so errors moving to the root as capsules mount and
@@ -288,7 +291,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         {capsule.renderer === 'bar' && <BarGrip id={id} capsule={capsule} />}
       </CapsuleBoundary>
       {/* Outside the boundary, so a capsule whose content fails can still be moved. */}
-      {floats && movable(capsule) && <MoveGrip id={id}
+      {(!floats || movable(capsule)) && <MoveGrip id={id} docked={!floats}
         label={image.text[locale]?.[MOVE_KEY]?.text ?? 'Move'} />}
       {/* Outside the boundary, so a capsule whose content fails still shows its stored-value errors. */}
       {stored.map((message, index) => <p key={index} role="alert" className="capsule-error">{message}</p>)}

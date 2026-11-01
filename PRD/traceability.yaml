@@ -11158,7 +11158,10 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: 368f1091c2e0e52d268cf8359f237838dd0322f65256ca22f6994727388fb4b7
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
+  reviewed_sha256: b356ed0198c1fee765c633646f5c118b51b15c562d7321c2e92e5d4dc6af28b6
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -12363,7 +12366,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
-  reviewed_sha256: 95c707955b58bffb49e52fed07b9fb67ac5f1fa1c280df1ee30e79d9de709105
+  reviewed_sha256: bad8a5a846b13e213ab84c78621482cb3e4a112c0964f09977e8756764271b72
 
 - path: app/float-move-browser.test.mjs
   role: test
@@ -13280,7 +13283,10 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
       box and hidden, clipped or undeclared transparent content are refused.'
-  reviewed_sha256: 886b6016a0d348c405f1a71a1dd8ba61138c245c287061daf6f6a489508db132
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2123 - the content visibility fixture has moves nowhere so its empty case still contains no painted move control; all visibility assertions remain.
+  reviewed_sha256: 4ef0bfc99df4f4cbcbf44e0235ef581275945ba87fa50a5b84ccac5e6a62215c
 - path: app/about-browser.test.mjs
   role: test
   mode: inline
@@ -14770,7 +14776,16 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2029 - browser check of Reset all at 1440 and 375 px.
-  reviewed_sha256: 500fbb820afb087d994592e842c0d0bf13921b24048dec443eded892d293c788
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2123 - wait for the desktop edge after resizing before comparing bar widths; grip rendering must not turn the reference into a transient phone width.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2123 - wait for the desktop edge after resizing before comparing bar widths; grip rendering must not turn the reference into a transient phone width.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2123 - wait for the desktop edge after resizing before comparing bar widths; grip rendering must not turn the reference into a transient phone width.
+  reviewed_sha256: 8b8c0ae4c699fb44160fecd6ed5256c10901567b8741f97c739bf4ab88e7293c
 - path: app/reorder-browser.test.mjs
   role: test
   mode: inline
@@ -16910,7 +16925,10 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: 03a977fb8e019b9fcb2dc982f9b399ff606b1fd2ce148382f19ebc445535918f
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
+  reviewed_sha256: 07f1718e4b2a7ed49f0e858176f2615f88cf427bbbb92e1427f6a6abedda393b
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -18176,6 +18194,7 @@ files:
     nothing saved, the drop's change set matching Place-in's for the same host, a release elsewhere or on the current
     host saving nothing, a save held until the release, a live update mid-drag, a refusal leaving it put with its reason,
     and the session-only move without a store. Expected red on the base commit - the grip lookup finds no docked grip.
+    Implement adds pointer ownership, policy updates, click isolation, blur and empty-host regressions; generated change-set UUIDs are format-checked then normalized for comparison.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18273,8 +18292,110 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
-  reviewed_sha256: 63b8861504a1ef37744ceed1c75383cc0bb20105ed6f8bf1e118d3f743dffbc2
+  reviewed_sha256: 5bf99403b7f098fa8df4c8398c5acf2b96c9c64c1a5d9ec76b01ff336b3d5965
 
+- path: app/src/drag-move.ts
+  role: implementation
+  mode: inline
+  reason: Ticket 2123 - docked pointer gestures use Place-in eligibility and saving, with live-safe outlines, capture, cancellation and click isolation.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+  reviewed_sha256: 1a8595e777b15417173a99af0e045900367ff0a08496918c0617d35b5374b8c8
 - path: app/src/float-move.test.tsx
   role: test
   mode: inline
@@ -18283,6 +18404,7 @@ files:
     a second window. Implement round 2 adds live updates and drags during the keyboard delay saving nothing early.
     Round 3 covers the one-save-per-gesture rule for keys, drags, both together, snapshots, remounts and cancels.
     Round 4 checks that a grip redrawn mid-gesture keeps keyboard focus without a focus() call.
+    Ticket 2123 replaces docked-no-grip expectations with pointer-only docked grips; floating gesture assertions stay unchanged.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18381,7 +18503,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1901 - move rules enforced by keyboard and placements surviving a reload, for floats.
-  reviewed_sha256: 0357e226c9bf9c9142f7fbdfc0d215a1e0eb604cd4f1b34901a80fa577642ccb
+  reviewed_sha256: bc013c4c1baec3cc0efeac0b76fb085b950fddf3a0e5031f4cc62aeda57b3677
 - path: app/src/floating.test.tsx
   role: test
   mode: inline
@@ -20802,7 +20924,16 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 1158 - the key-scope test raises rename, since fold now folds the frame it targets.
-  reviewed_sha256: b4f4fb6b98fe3c2beb277c3f65d4f9ca04b8327b2fb34f0e27b616d7998a8903
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2123 - docked grips remain outside the keyboard capsule navigation order.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2123 - docked grips remain outside the keyboard capsule navigation order.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2123 - docked grips remain outside the keyboard capsule navigation order.
+  reviewed_sha256: 9cfcff40efe36d76ea1be7104ef0cc313a667377fc96a0558aaec7dc975c6791
 - path: app/src/keys.ts
   role: implementation
   mode: inline
@@ -25130,7 +25261,10 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1693 - resolved settings supply float coordinates, width and stacking.
-  reviewed_sha256: c92e6c512c69cd72cb3cb55aa67e50824c429d1cf8efd99867173286dd47a8a1
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
+  reviewed_sha256: 68314a2dd9020e895fff809abc130f6b1bca02bda199f7d6da39b3d5f857a5ba
 - path: app/src/store-encoding.test.tsx
   role: test
   mode: inline
@@ -26085,7 +26219,10 @@ files:
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - styles the read-only setting-field parts and the disabled reset.
-  reviewed_sha256: 2b9d9bb3caeccc890f61b350be29c8ba5c198db5f92c7aff4c9b9329e8fa90e5
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
+  reviewed_sha256: 9412e59cb8c202289d93b6a4a74b9a5306f5bb8a8c95238a56db361e504ccf1f
 - path: app/src/swap.test.tsx
   role: test
   mode: inline

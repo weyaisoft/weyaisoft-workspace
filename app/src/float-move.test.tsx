@@ -104,16 +104,21 @@ test.each([['the default', {}], ['anywhere', { 'placement.moves': 'anywhere' }],
     const button = grip(at(), image)
     expect(button.tagName).toBe('BUTTON')
     expect(button.getAttribute('type')).toBe('button')
-    expect(grips(at('float.payload'), image), 'the floating capsule\'s child draws no grip').toEqual([])
-    expect(grips(at('float.before'), image), 'a docked capsule draws no grip').toEqual([])
+    // Ticket 2123 adds pointer-only host drops to docked capsules, including a child of a float.
+    for (const id of ['float.payload', 'float.before']) {
+      const docked = grip(at(id), image)
+      expect(docked.tabIndex, `${id}'s docked grip is outside keyboard navigation`).toBe(-1)
+      const key = fireEvent.keyDown(docked, { key: 'ArrowRight' })
+      expect(key, 'the docked grip does not handle floating keyboard steps').toBe(true)
+    }
   })
 
-test('Done 1: a capsule floated by its pop-out machine has a grip too; docked again, it has none', () => {
+test('Done 1: a capsule floated by its pop-out machine has a keyboard grip; docked again, its grip is pointer-only', () => {
   const image = fixture('home')
   const view = draw(image, floats(FLOAT))
   grip(view.at(), image)
   view.rerender(<ImageView image={image} appId={ROOT} registry={floatingRegistry} barRuntime={floats()} />)
-  expect(grips(view.at(), image)).toEqual([])
+  expect(grip(view.at(), image).tabIndex).toBe(-1)
 })
 
 test.each<[string, (image: AppImage) => AppImage]>([

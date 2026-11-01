@@ -3,6 +3,7 @@
 // trace: BRN-0017 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0033 IMP-0019
 // trace: REQ-0034 IMP-0020 TST-0018
 // trace: REQ-0029 ARC-0015 IMP-0015
+// trace: REQ-0030 IMP-0017 TST-0014
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
@@ -61,7 +62,8 @@ test('Tab and Shift+Tab move through drawn capsules in placement order and skip 
   heading.tabIndex = -1
   act(() => heading.focus())
   expect(document.activeElement).toBe(at('inner'))
-  expect([...document.querySelectorAll('[tabindex]')].every(e => e === heading || e.hasAttribute('data-capsule-id'))).toBe(true)
+  expect([...document.querySelectorAll<HTMLElement>('[tabindex]')].every(e => e === heading ||
+    e.hasAttribute('data-capsule-id') || (e.hasAttribute('data-docked-grip') && e.tabIndex === -1))).toBe(true)
 })
 
 test('the emitted demo loads both keymaps without errors or clashes and Escape is focused-only', async () => {

@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0030 REQ-0032 REQ-0036 ARC-0012 IMP-0012 IMP-0017 TST-0016
 // @vitest-environment node
+// trace: TST-0014
 // Ticket 1657: real screen-check CLI tests. CSS in a disposable app copy supplies the frameless/title-less
 // presentation independently of the missing app feature. The old checker incorrectly accepts an empty transparent
 // box with padding, so the empty-content case is expected red. Content-bearing cases and fault refusals are guards.
@@ -31,6 +32,8 @@ function fixture(id) {
   const image = structuredClone(cas)
   setFixed(image.capsules[id], 'appearance.frameless', true)
   setFixed(image.capsules[id], 'appearance.show_title', false)
+  // Ticket 2123 adds painted move controls. Keep this visibility fixture about content, including its empty case.
+  if (id === TEXT) setFixed(image.capsules[id], 'placement.moves', 'nowhere')
   return image
 }
 async function check(name, image, id, extra = '') {

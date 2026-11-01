@@ -231,7 +231,9 @@ async function placedBy(how: (container: HTMLElement) => Promise<void> | void): 
   expect(fake.changeSets(), 'one change set').toHaveLength(1)
   const change = structuredClone(fake.changeSets()[0]) as Record<string, any>
   unmount(); live.reset()
-  return { ...change, set: change.set.map((entry: any) => ({ ...entry.value, changed_ms: 0 })) }
+  // Each action gets its own change-set identity; compare the saved operation, not two independently minted UUIDs.
+  expect(change.id).toMatch(/^settings\.[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/)
+  return { ...change, id: 'settings.generated', set: change.set.map((entry: any) => ({ ...entry.value, changed_ms: 0 })) }
 }
 function choosePlace(container: HTMLElement, target: string) {
   fireEvent.contextMenu(at(container, 'crate'), { button: 2, clientX: 40, clientY: 30 })
@@ -332,4 +334,104 @@ test('D4 without a store the drop moves the capsule for the session only', async
   expect(where(container, 'crate')).toBe('dest')
   expect(alertOn(container, 'crate')).toBeNull()
   expect(fetcher).not.toHaveBeenCalled()
+})
+
+test('Edge: another pointer cannot move, release or cancel the held drag; release uses its final host', () => {
+  const { container } = render(<ImageView image={moving('anywhere')} />)
+  const { pointerId } = press(container, 'crate')
+  const point = hover(pointerId, TARGET)
+  pointer('pointercancel', window, { pointerId: 99 })
+  release(99, point)
+  expect(outlines()).toEqual(['app/contents', TARGET])
+  expect(where(container, 'crate')).toBe('shelf')
+  // No intervening pointermove: pointerup's actual location must decide the drop.
+  const end = aim('app/contents')
+  release(pointerId, end)
+  expect(where(container, 'crate')).toBe('app')
+  expect(outlines()).toEqual([])
+})
+
+test('Edge: a policy update while held removes the targets and prevents a stale drop', () => {
+  const image = moving('anywhere')
+  const { container, rerender } = render(<ImageView image={image} />)
+  const { pointerId } = press(container, 'crate')
+  const point = hover(pointerId, TARGET)
+  const changed = structuredClone(image)
+  own(changed.capsules.crate, 'placement.moves', 'nowhere')
+  rerender(<ImageView image={changed} />)
+  expect(outlines()).toEqual([])
+  release(pointerId, point)
+  expect(where(container, 'crate')).toBe('shelf')
+})
+
+test('Edge: losing the window cancels without moving and the next session drag still works', () => {
+  const { container } = render(<ImageView image={moving('anywhere')} />)
+  const { pointerId } = press(container, 'crate')
+  const point = hover(pointerId, TARGET)
+  fireEvent.blur(window)
+  expect(outlines()).toEqual([])
+  release(pointerId, point)
+  expect(where(container, 'crate')).toBe('shelf')
+  drop(container, 'crate', TARGET)
+  expect(where(container, 'crate')).toBe('dest')
+})
+
+test('Edge: the grip consumes the pointer press and following click before capsule keymaps or tabs', () => {
+  const { container } = render(<ImageView image={moving('anywhere')} />)
+  const down = vi.fn(), click = vi.fn()
+  document.addEventListener('pointerdown', down, true); document.addEventListener('click', click, true)
+  try {
+    const { handle, pointerId } = press(container, 'crate')
+    release(pointerId, hover(pointerId, null))
+    fireEvent.click(handle, { detail: 1 })
+    expect(down).not.toHaveBeenCalled()
+    expect(click).not.toHaveBeenCalled()
+    fireEvent.click(at(container, 'note'), { detail: 1 })
+    expect(click, 'the next ordinary click works').toHaveBeenCalledOnce()
+  } finally {
+    document.removeEventListener('pointerdown', down, true); document.removeEventListener('click', click, true)
+  }
+})
+
+test('Edge: two empty hosts on one capsule get distinct drop areas and either can be chosen', () => {
+  const image = fixture(capsules => {
+    capsules.crate.declaration.type.id = 'control'; capsules.crate.renderer = 'control'
+    capsules.dest.declaration.type.id = 'table'; capsules.dest.renderer = 'table'
+    own(capsules.crate, 'placement.moves', 'only')
+    own(capsules.crate, 'placement.move_to', ['dest/toolbar', 'dest/filters'])
+  })
+  const { container } = render(<ImageView image={image} />)
+  boxed(at(container, 'dest'), { x: 100, y: 100, width: 200, height: 100 })
+  const { pointerId } = press(container, 'crate')
+  const toolbar = document.querySelector<HTMLElement>('[data-drop-target="dest/toolbar"]')!
+  const filters = document.querySelector<HTMLElement>('[data-drop-target="dest/filters"]')!
+  expect(toolbar.style.left).toBe('100px'); expect(toolbar.style.width).toBe('100px')
+  expect(filters.style.left).toBe('200px'); expect(filters.style.width).toBe('100px')
+  release(pointerId, hover(pointerId, 'dest/filters'))
+  expect(where(container, 'crate')).toBe('dest')
+  expect(at(container, 'crate').parentElement?.closest<HTMLElement>('[data-host]')?.dataset.host).toBe('filters')
+})
+
+test('Edge: an empty host outline does not steal a drop over another host of the same capsule', () => {
+  const bounds = HTMLElement.prototype.getBoundingClientRect
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    if (!this.hasAttribute('data-drop-target')) return bounds.call(this)
+    return new DOMRect(Number.parseFloat(this.style.left), Number.parseFloat(this.style.top),
+      Number.parseFloat(this.style.width), Number.parseFloat(this.style.height))
+  })
+  const image = fixture(capsules => {
+    capsules.crate.declaration.type.id = 'control'; capsules.crate.renderer = 'control'
+    capsules.dest.declaration.type.id = 'table'; capsules.dest.renderer = 'table'
+    own(capsules.crate, 'placement.moves', 'only')
+    own(capsules.crate, 'placement.move_to', ['dest/filters', 'dest/toolbar'])
+  })
+  const { container } = render(<ImageView image={image} />)
+  const dest = at(container, 'dest'), toolbar = document.createElement('div')
+  toolbar.dataset.host = 'toolbar'; dest.append(toolbar)
+  boxed(dest, { x: 100, y: 100, width: 200, height: 100 })
+  boxed(toolbar, { x: 100, y: 100, width: 200, height: 50 })
+  const { pointerId } = press(container, 'crate')
+  over(toolbar)
+  release(pointerId, { x: 150, y: 120 })
+  expect(at(container, 'crate').parentElement?.closest<HTMLElement>('[data-host]')?.dataset.host).toBe('toolbar')
 })

@@ -4,6 +4,7 @@
 /* trace: REQ-0029 IMP-0015 */
 /* trace: REQ-0040 */
 /* trace: REQ-0031 IMP-0016 */
+/* trace: TST-0014 */
 :root { font-family: system-ui, sans-serif; }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -37,6 +38,13 @@ body { margin: 0; }
 .move-grip:hover { color: var(--theme-text); }
 .move-grip:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
 .move-grip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* Docked grips reserve space beside the capsule's content; only Place-in participates in keyboard navigation. */
+[data-capsule-id]:has(> [data-docked-grip]) { position: relative; }
+[data-capsule-id]:not([data-form="inline"]):has(> [data-docked-grip]) > .capsule-heading { padding-right: max(0px, calc(30px - var(--theme-pad))); }
+/* An inline capsule keeps its text-flow width; its grip sits above the words. */
+[data-form="inline"] > [data-docked-grip] { top: -24px; }
+.drop-outline { position: fixed; pointer-events: none; z-index: 2147483647; outline: 3px dashed Highlight; outline-offset: -3px; }
+.drop-outline[data-drop-over] { outline-style: solid; }
 .capsule-host { display: grid; gap: var(--theme-pad); margin-top: 8px; min-width: 0; }
 .host-nodes, .host-steps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); align-items: start; }
 .host-tabs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
@@ -103,6 +111,11 @@ body { margin: 0; }
   [data-edge="top"] > .host-body > [data-capsule-id], [data-edge="bottom"] > .host-body > [data-capsule-id],
   [data-edge="top"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id],
   [data-edge="bottom"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] { padding: 2px 8px; }
+}
+/* Below 360 px the header's compact controls keep room for both the title and the grip. */
+@media (max-width: 359px) {
+  [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:has(> [data-docked-grip]) > .capsule-heading { padding-right: 12px; }
+  [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] > [data-docked-grip] { width: 18px; height: 18px; }
 }
 [data-form="rail"] { overflow: hidden; padding: 4px; }
 [data-form="rail"] .capsule-heading { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
