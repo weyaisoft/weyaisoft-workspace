@@ -293,8 +293,8 @@ test('D4 the drop saves once, the live update draws the capsule in its new host 
   await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
   await act(async () => live.publish(BigInt(fake.world.revision), BigInt(fake.world.revision)))
   await waitFor(() => expect(where(container, 'crate')).toBe('dest'))
-  expect(at(container, 'crate').contains(document.activeElement) || document.activeElement === at(container, 'crate'),
-    'the keyboard stays with the capsule').toBe(true)
+  await waitFor(() => expect(at(container, 'crate').contains(document.activeElement) || document.activeElement === at(container, 'crate'),
+    'the keyboard stays with the capsule').toBe(true))
   expect(alertOn(container, 'crate')).toBeNull()
   await new Promise(resolve => setTimeout(resolve, 800))
   expect(fake.changeSets(), 'saved once').toHaveLength(1)
