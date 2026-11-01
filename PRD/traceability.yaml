@@ -12510,6 +12510,7 @@ files:
     internal scrolling, grip containment and saved sizes after reload. Focused floating move and resize
     grips and a docked body-form move grip must clear the capsule's focus outline by at least 4 px. Review round 1
     adds that at the smallest allowed height both grips stay apart and each keeps its own gesture.
+    Merge round 2 inherits the browser project's shared polling patience without changing assertions or product deadlines.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12607,7 +12608,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2154 - size limits, gesture boundaries, failure rollback and persistence acceptance.
-  reviewed_sha256: ab0a635cb11f05af22831fbf4b9d9974973836c6390961ef913941c0a741cfd5
+  reviewed_sha256: 6c00259e52acf95d4935e8353a7512fdb94179ff1b7d5cb6abc7f9d63d307a2e
 - path: app/floating-browser.test.mjs
   role: test
   mode: inline

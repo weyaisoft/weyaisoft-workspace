@@ -76,7 +76,7 @@ async function size(page, width, height) {
   await expect.poll(async () => {
     const b = await capsule(page).boundingBox()
     return [Math.round(b.width), Math.round(b.height)]
-  }, { timeout: 10000 }).toEqual([width, height])
+  }).toEqual([width, height])
 }
 async function inside(page, viewport) {
   const b = await capsule(page).boundingBox(), g = await (await grip(page)).boundingBox()
@@ -144,13 +144,13 @@ for (const width of [1440, 375]) {
       await page.waitForTimeout(700)
       expect(fake.changeSets(), 'nothing saved while held').toEqual([])
       await page.mouse.up()
-      await expect.poll(() => fake.changeSets().length, { timeout: 10000 }).toBe(1)
+      await expect.poll(() => fake.changeSets().length).toBe(1)
       expect(sets(fake.changeSets()[0])).toEqual({ [W]: 300, [H]: 210 })
       for (const entry of fake.changeSets()[0].set) expect(entry.value).toMatchObject({ capsule: ID, scope: 'personal', person: 'ann' })
       await (await grip(page)).focus()
       await page.keyboard.press('ArrowRight'); await page.keyboard.press('Shift+ArrowUp')
       await size(page, 310, 160)
-      await expect.poll(() => fake.changeSets().length, { timeout: 10000 }).toBe(2)
+      await expect.poll(() => fake.changeSets().length).toBe(2)
       expect(sets(fake.changeSets()[1])).toEqual({ [W]: 310, [H]: 160 })
       expect(await (await grip(page)).evaluate(e => e === document.activeElement)).toBe(true)
       await inside(page, width)
@@ -205,11 +205,11 @@ for (const width of [1440, 375]) {
       await expect.poll(async () => {
         const b = await body.boundingBox()
         return [Math.round(b.x - start.x), Math.round(b.y - start.y)]
-      }, { timeout: 10000 }).toEqual([40, 60])
+      }).toEqual([40, 60])
       await size(page, 280, 40)
       expect(fake.changeSets(), 'nothing is saved while the pointer is held').toEqual([])
       await page.mouse.up()
-      await expect.poll(() => fake.changeSets().length, { timeout: 10000 }).toBe(1)
+      await expect.poll(() => fake.changeSets().length).toBe(1)
       expect(sets(fake.changeSets()[0]), 'a Move drag saves the position, not a size')
         .toEqual({ 'placement.float_x': 50, 'placement.float_y': 70 })
       await size(page, 280, 40)
@@ -219,7 +219,7 @@ for (const width of [1440, 375]) {
       await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2 + 20, { steps: 6 })
       await size(page, 280, 60)
       await page.mouse.up()
-      await expect.poll(() => fake.changeSets().length, { timeout: 10000 }).toBe(2)
+      await expect.poll(() => fake.changeSets().length).toBe(2)
       expect(sets(fake.changeSets()[1]), 'a Resize drag saves the size only').toEqual({ [H]: 60 })
       await page.screenshot({ path: join(tmpdir(), `capsuleer-resize-${width}-small.png`) })
       expect(errors).toEqual([])
