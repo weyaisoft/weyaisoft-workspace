@@ -2,12 +2,14 @@
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0033 IMP-0019
 // trace: REQ-0029 ARC-0015 IMP-0015
 // trace: REQ-0031 IMP-0016
+// trace: REQ-0034 IMP-0020 TST-0018
 import type { ComponentType, ReactNode } from 'react'
 import type { Fields } from './image'
 import type { Form } from './frame'
 import { drawsBody, Icon } from './forms'
 import { FoldToggle } from './fold'
 import { SettingField, type BoundSetting } from './setting-field'
+import { aboutWord } from './about'
 
 // A renderer never receives the declaration's content.props. Only the contract reader can supply inputs.
 export interface RendererView {
@@ -56,9 +58,15 @@ function Surface({ view, head, title, children }: { view: RendererView; head?: s
   if (folds) try { name = view.word('part.fold_toggle') } catch { name = undefined }
   // Keep the heading in the DOM so the menu can still discover its fold action when the title is hidden.
   const hideTitle = view.readSetting('appearance.show_title') === false
+  // CAS's brand is the header bar's title; the other bars keep their ordinary title text.
+  const brand = head === 'bar_head' && view.part(head)['data-part-of'] === 'cas.header'
+  const label = brand ? <button type="button" data-focus-stop="" data-about-brand=""
+    aria-label={aboutWord(view.word, 'cas.about.open')}
+    style={{ font: 'inherit', color: 'inherit', background: 'none', border: 0, padding: 0, textAlign: 'inherit', cursor: 'pointer' }}
+    onClick={event => event.currentTarget.dispatchEvent(new Event('capsule-about', { bubbles: true }))}>{view.title}</button> : view.title
   return <><header className="capsule-heading" hidden={hideTitle} style={hideTitle ? { display: 'none' } : undefined}
     {...(head && view.part(head))} {...(folds && { 'data-folds': '' })}>
-    {title ? <span {...view.part(title)}>{view.title}</span> : view.title}
+    {title ? <span {...view.part(title)}>{label}</span> : label}
     {name !== undefined && <FoldToggle name={name} folded={folded} toggle={view.fold!} part={view.part('fold_toggle')} />}
   </header>{drawsBody(view.form) && !folded && children}</>
 }
