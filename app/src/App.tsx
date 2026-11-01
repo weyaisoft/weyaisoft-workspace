@@ -11,6 +11,7 @@ import { Component, createContext, useCallback, useContext, useEffect, useLayout
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
+import { withTargets } from './place-in'
 import { outerPart, renderers, type Renderer } from './renderers'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle } from './theme'
 import { drawnForm, flowed } from './forms'
@@ -112,13 +113,16 @@ interface ImageViewProps {
   registry?: Record<string, Renderer>; contracts?: Record<string, Contract>
 }
 const noErrors: StoredValueError[] = []
-export function ImageView({ image, locale = 'en-GB', appId, pageId, barRuntime, storedErrors = noErrors, store, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
-  const layout = useMemo(() => scene(image), [image])
+export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barRuntime, storedErrors = noErrors, store, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
   const elements = useRef(new Map<string, HTMLElement>())
-  const roots = Object.entries(image.capsules).filter(([, c]) => c.renderer === 'app' && !c.home).map(([id]) => id).sort()
+  const roots = Object.entries(source.capsules).filter(([, c]) => c.renderer === 'app' && !c.home).map(([id]) => id).sort()
   const root = appId ?? roots[0]
+  const moved = useFloatMoves(source, root, elements.current, store)
+  // Where the person put capsules from their menus this session (ticket 2019) stands in for the stored placement.target,
+  // as a new image, so everything redraws and re-attaches as it does for a live update.
+  const image = useMemo(() => withTargets(source, moved.targets), [source, moved.targets])
+  const layout = useMemo(() => scene(image), [image])
   const folds = useFolds(image, root, elements.current, store)
-  const moved = useFloatMoves(image, root, elements.current, store)
   // Setting fields save and reset through the store, and show a refused write on the field (ticket 1972).
   const edits = useSettingEdits(store)
   // A fold or a move the store refused shows on its capsule as a stored-value error does.
