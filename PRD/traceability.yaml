@@ -100181,6 +100181,8 @@ files:
     from fork/capsule-store to select the Fork's vendored sources and build environment. The image check
     accepts positional SATS-JSON Some(AppImage) and waits on None; malformed replies are refused.
     Ticket 1884 exposes its validated argument parser and app-address formatter to the CAS launcher.
+    Ticket 1959 confirms destructive publishes only after ownership validation and reports the failing
+    CLI call's diagnostic output without replaying earlier log contents; every CLI call retains DEVNULL stdin.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -100245,7 +100247,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1678 - builds the store module for wasm32, publishes it with a disposable CLI
       config and loads it with run-fork.py's chunked request planning.
-  reviewed_sha256: 0bf700da7e20bfc29c67765e75c2820354807139daf08a1b43f70fe2f5001538
+  reviewed_sha256: 998fc60ffb4aa24b424ade92d7ea869c07cc28599f51eb37b7ca917f226c8a0b
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -101248,6 +101250,8 @@ files:
     First publish and reset build from fork/capsule-store even when launched from another directory. The
     fake host uses positional SATS-JSON, with regressions for the recorded image envelope, delayed None,
     malformed replies and saved-state preservation after a failed image check.
+    Ticket 1959 covers reset and incomplete-load retry confirmation, DEVNULL on each CLI call, prompt
+    errors from login and publish, and current-call diagnostics with UTF-8 and invalid bytes.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -101312,7 +101316,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 381c8a899acafcfb4ced9e930871fe74cd0ae09c5848035f0e1e3aa9b9aee554
+  reviewed_sha256: bbeab0261d57009662b7bc4364affff526e08df187a17e3df63ca54c53100915
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline

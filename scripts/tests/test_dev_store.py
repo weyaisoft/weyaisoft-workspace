@@ -111,6 +111,9 @@ class FakeHost:
         self.image_after, self.image_calls = 1, 0  # app_image answers with the image from this call on; None: never
         self.image_reply = IMAGE
         self.refuse_load_at = None
+        self.require_clear_confirmation = False
+        self.prompt_at = None
+        self.prompt_message = "A new CLI confirmation is required. [y/N]\nError: Aborted.\n"
 
     def request(self, server, route, args=None):
         self.requests.append((server, route, args))
@@ -162,6 +165,23 @@ class FakeHost:
         if program.startswith("cargo"):
             self.events.append("build")
         elif argv[0] == self.cli:
+            command = "publish" if "publish" in argv else "login"
+            clear = any(a == "-c" or a.startswith(("--delete-data", "--clear-database")) for a in argv)
+            # --yes=skip-login consents only to login, not destruction of existing data.
+            confirmed = any(a in ("--yes", "--yes=all", "-y", "-y=all") for a in argv)
+            needs_confirmation = self.require_clear_confirmation and command == "publish" and clear and not confirmed
+            if self.prompt_at == command or needs_confirmation:
+                message = ("This will DESTROY the current capsuleer-dev module, and ALL corresponding data. "
+                           "Are you sure you want to proceed? [y/N]\nError: Aborted.\n"
+                           if needs_confirmation else self.prompt_message)
+                # Model EOF, not an actual input read: a broken caller cannot hang the test runner.
+                sink = kwargs.get("stdout") if kwargs.get("stderr") == subprocess.STDOUT else kwargs.get("stderr")
+                if hasattr(sink, "write"):
+                    sink.write(message.encode("utf-8") if "b" in getattr(sink, "mode", "") else message)
+                    sink.flush()
+                textual = kwargs.get("text") or kwargs.get("encoding") or kwargs.get("universal_newlines")
+                return subprocess.CompletedProcess(args, 1, stdout="" if textual else b"",
+                                                   stderr=message if textual else message.encode("utf-8"))
             self.fork_cli(argv)
         elif program.startswith("taskkill") and option(argv, "/PID"):
             self.kill(int(option(argv, "/PID")))
@@ -515,6 +535,103 @@ class DevStoreTests(unittest.TestCase):
         self.assertEqual(self.host.loads("capsuleer-dev"), self.expected_plan())
         self.assertIn("someone-else", self.host.databases)
         self.assertTrue(kept.is_file())
+
+    # #1959: reset must consent to the CLI's destructive publish prompt, not just skip login.
+
+    def test_reset_confirms_the_clear_and_reloads_an_existing_owned_database(self):
+        self.assertEqual(self.main()[0], 0)
+        self.host.databases["capsuleer-dev"]["saved"] = "old personal settings"
+        foreign = {"loaded": True, "batches": [], "calls": [], "saved": "keep these settings"}
+        self.host.databases["someone-else"] = foreign.copy()
+        self.fresh()
+        self.host.require_clear_confirmation = True
+        code, out, err = self.main("--reset")
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual([(name, clear) for name, clear, _ in self.host.published], [("capsuleer-dev", True)])
+        self.assertEqual(self.host.loads("capsuleer-dev"), self.expected_plan())
+        self.assertNotIn("saved", self.host.databases["capsuleer-dev"])
+        self.assertTrue(self.state()["databases"]["capsuleer-dev"]["loaded"])
+        self.assertEqual(self.host.databases["someone-else"], foreign)
+        self.assert_printed(out)
+
+    def test_retry_of_an_incomplete_owned_database_also_confirms_the_clear(self):
+        self.host.refuse_load_at = 0
+        self.assertNotEqual(self.main()[0], 0)
+        self.assertFalse(self.state()["databases"]["capsuleer-dev"]["loaded"])
+        self.host.refuse_load_at = None
+        self.fresh()
+        self.host.require_clear_confirmation = True
+        code, out, err = self.main()
+        self.assertEqual(code, 0, out + err)
+        self.assertEqual([(name, clear) for name, clear, _ in self.host.published], [("capsuleer-dev", True)])
+        self.assertEqual(self.host.loads("capsuleer-dev"), self.expected_plan())
+        self.assertTrue(self.state()["databases"]["capsuleer-dev"]["loaded"])
+        self.assert_printed(out)
+
+    def test_every_cli_call_gets_devnull_on_first_publish_and_reset(self):
+        self.assertEqual(self.main()[0], 0)
+        self.assertEqual(self.main("--reset")[0], 0)
+        calls = [(argv, kwargs) for _, argv, kwargs in self.host.children if argv[0] == str(self.cli)]
+        self.assertEqual(sum("login" in argv for argv, _ in calls), 1)
+        self.assertEqual(sum("publish" in argv for argv, _ in calls), 2)
+        for argv, kwargs in calls:
+            self.assertEqual(kwargs.get("stdin"), subprocess.DEVNULL, argv)
+
+    def assert_cli_prompt_is_reported(self, command, *, reset=False):
+        if reset:
+            self.assertEqual(self.main()[0], 0)
+            self.fresh()
+        self.host.prompt_at = command
+        self.host.prompt_message = f"{command}: confirm the new CLI policy? [y/N]\nError: Aborted.\n"
+        code, out, err = self.main(*(["--reset"] if reset else []))
+        self.assertNotEqual(code, 0)
+        self.assertEqual(self.host.published, [])
+        self.assertEqual(self.host.loads("capsuleer-dev"), [])
+        self.assertNotIn(APP, out + err)
+        self.assertIn(f"{command}: confirm the new CLI policy? [y/N]", out + err)
+        self.assertIn("Error: Aborted.", out + err)
+
+    def test_a_login_prompt_failure_reports_the_cli_message(self):
+        self.assert_cli_prompt_is_reported("login")
+
+    def test_a_first_publish_prompt_failure_reports_the_cli_message(self):
+        self.assert_cli_prompt_is_reported("publish")
+
+    def test_a_reset_publish_prompt_failure_reports_the_cli_message(self):
+        self.assert_cli_prompt_is_reported("publish", reset=True)
+
+    def test_cli_failure_does_not_replay_previous_log_contents(self):
+        self.assertEqual(self.main()[0], 0)
+        log = self.data / "cli.log"
+        with log.open("ab") as out:
+            out.write(f"earlier CLI output: {TOKEN}\n".encode("utf-8"))
+        self.fresh()
+        self.host.prompt_at = "publish"
+        code, out, err = self.main("--reset")
+        self.assertNotEqual(code, 0)
+        self.assertIn(self.host.prompt_message.strip(), out + err)
+        self.assertNotIn("earlier CLI output", out + err)
+        self.assertNotIn(TOKEN, out + err)
+        self.assertIn(TOKEN, log.read_text(encoding="utf-8"))
+
+    def test_cli_failure_preserves_utf8_diagnostics_and_replaces_invalid_bytes(self):
+        self.host.prompt_at = "login"
+        self.host.prompt_message = "login: café — confirm? [y/N]\nError: Aborted.\n"
+        original = self.host.run
+
+        def run(args, **kwargs):
+            result = original(args, **kwargs)
+            if result.returncode:
+                kwargs["stdout"].write(b"\xff\n")
+                kwargs["stdout"].flush()
+            return result
+
+        self.host.run = run
+        code, out, err = self.main()
+        self.assertNotEqual(code, 0)
+        self.assertIn(self.host.prompt_message.strip(), out + err)
+        self.assertIn("\ufffd", out + err)
+        self.assertNotIn("Traceback", out + err)
 
     def test_a_new_database_name_starts_fresh_and_leaves_the_first_alone(self):
         self.assertEqual(self.main()[0], 0)
