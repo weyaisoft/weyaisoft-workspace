@@ -2,6 +2,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { useFloatResizes, type FloatSize } from './float-resize'
+import { gripBoxes } from './stacking'
 import type { FoldStore } from './fold'
 import type { AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
@@ -65,4 +66,34 @@ test('Edge: a key during a held drag rebases from the new size before React draw
   act(() => window.dispatchEvent(move))
   expect(view.result.current.resize.at(view.id)).toEqual({ width: 330 })
   act(() => view.result.current.resize.cancel(view.id))
+})
+
+// Review round 1: at the smallest allowed height the two grips used to draw in the same corner, so Resize covered Move
+// and a person dragging Move resized (and saved) the capsule instead of moving it.
+test('Edge: the Move and Resize grips never overlap at any drawn size, and each stays inside the capsule', () => {
+  for (const [width, height] of [[40, 40], [280, 40], [280, 38], [280, 37], [280, 20], [260, 180], [40, 4000], [400, 64], [400, 63]] as const) {
+    const left = 100, top = 50, grip = gripBoxes(left, top, width, height)
+    const box = (x: number, y: number) => ({ l: x, t: y, r: x + grip.size, b: y + grip.size })
+    const move = box(grip.moveLeft, grip.moveTop), resize = box(grip.resizeLeft, grip.resizeTop)
+    expect(move.r <= resize.l || resize.r <= move.l || move.b <= resize.t || resize.b <= move.t,
+      `the grips stay apart in ${width}x${height}`).toBe(true)
+    // The capsule's focus ring is drawn 3 px inside its edge, so 7 px in leaves the grip 4 px clear of it. Below a
+    // 26 px auto height no 12 px grip can sit 7 px from both edges; those grips only have to stay inside and apart.
+    const edge = height >= 26 ? 7 : 0
+    for (const [name, one] of [['Move', move], ['Resize', resize]] as const) {
+      expect(one.l - left, `${name} is inside the left edge in ${width}x${height}`).toBeGreaterThanOrEqual(edge)
+      expect(one.t - top, `${name} is inside the top edge in ${width}x${height}`).toBeGreaterThanOrEqual(edge)
+      expect(left + width - one.r, `${name} is inside the right edge in ${width}x${height}`).toBeGreaterThanOrEqual(edge)
+      expect(top + height - one.b, `${name} is inside the bottom edge in ${width}x${height}`).toBeGreaterThanOrEqual(edge)
+    }
+  }
+})
+
+test('Edge: the smallest allowed height stacks both grips in the right column without covering either', () => {
+  const grip = gripBoxes(0, 0, 280, 40)
+  expect([grip.size, grip.moveLeft, grip.moveTop, grip.resizeLeft, grip.resizeTop]).toEqual([12, 261, 7, 261, 21])
+})
+
+test('Edge: an ordinary floating capsule keeps Move top right and Resize bottom right at 24 px', () => {
+  expect(gripBoxes(0, 0, 260, 180)).toEqual({ size: 24, icon: 16, moveLeft: 228, moveTop: 8, resizeLeft: 228, resizeTop: 148 })
 })

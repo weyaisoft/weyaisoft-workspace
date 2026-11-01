@@ -41,9 +41,17 @@ function fixture(long = false) {
   return image
 }
 const capsule = page => page.locator(`[data-capsule-id="${ID}"]`)
-async function open(width, long = false) {
+// Review round 1: the smallest allowed height, where two 24 px grips in the same corner would cover each other.
+function smallFixture() {
+  const image = fixture(), capsule = image.capsules[ID]
+  for (const [key, value] of Object.entries({ [W]: 280, [H]: 40, 'layout.min_width': 40, 'layout.min_height': 40,
+    'layout.max_width': 700, 'layout.max_height': 600, 'placement.float_x': 10, 'placement.float_y': 10 }))
+    setFixed(capsule, key, value)
+  return image
+}
+async function open(width, long = false, given = fixture(long)) {
   const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } }), errors = []
-  const fake = fakeStore({ image: fixture(long), values: [] })
+  const fake = fakeStore({ image: given, values: [] })
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await page.route(`${origin}/v1/database/**/call/*`, async route => {
@@ -172,6 +180,48 @@ for (const width of [1440, 375]) {
       await inside(page, width)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
       expect(fake.changeSets(), 'displaying and scrolling never writes clamped values').toEqual([])
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  }, 250000)
+
+  // Review round 1: at the smallest allowed height both grips used to draw in the same corner, so Resize covered Move
+  // and dragging Move resized the capsule and saved dimensions instead of moving it.
+  test(`Review round 1: both grips stay reachable at the smallest height, and each keeps its own gesture at ${width}px`, async () => {
+    const { page, fake, errors } = await open(width, false, smallFixture())
+    try {
+      await size(page, 280, 40)
+      const body = capsule(page), moveText = cas.text['en-GB']['cas.app.move'].text
+      // Both grips clear the focused capsule's ring and stay inside it at this size, whatever their placement.
+      await focusClearance(page, ID, moveText); await focusClearance(page, ID, NAME)
+      const move = await body.getByRole('button', { name: moveText, exact: true }).boundingBox()
+      const resize = await (await grip(page)).boundingBox()
+      expect(move.x + move.width <= resize.x || resize.x + resize.width <= move.x ||
+        move.y + move.height <= resize.y || resize.y + resize.height <= move.y,
+      'the Move and Resize grips do not cover each other').toBe(true)
+      // A drag from the Move grip moves the capsule and never resizes it.
+      const start = await body.boundingBox()
+      await page.mouse.move(move.x + move.width / 2, move.y + move.height / 2); await page.mouse.down()
+      await page.mouse.move(move.x + move.width / 2 + 40, move.y + move.height / 2 + 60, { steps: 8 })
+      await expect.poll(async () => {
+        const b = await body.boundingBox()
+        return [Math.round(b.x - start.x), Math.round(b.y - start.y)]
+      }, { timeout: 10000 }).toEqual([40, 60])
+      await size(page, 280, 40)
+      expect(fake.changeSets(), 'nothing is saved while the pointer is held').toEqual([])
+      await page.mouse.up()
+      await expect.poll(() => fake.changeSets().length, { timeout: 10000 }).toBe(1)
+      expect(sets(fake.changeSets()[0]), 'a Move drag saves the position, not a size')
+        .toEqual({ 'placement.float_x': 50, 'placement.float_y': 70 })
+      await size(page, 280, 40)
+      // A drag from the Resize grip then changes only the height.
+      const handle = await (await grip(page)).boundingBox()
+      await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2); await page.mouse.down()
+      await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2 + 20, { steps: 6 })
+      await size(page, 280, 60)
+      await page.mouse.up()
+      await expect.poll(() => fake.changeSets().length, { timeout: 10000 }).toBe(2)
+      expect(sets(fake.changeSets()[1]), 'a Resize drag saves the size only').toEqual({ [H]: 60 })
+      await page.screenshot({ path: join(tmpdir(), `capsuleer-resize-${width}-small.png`) })
       expect(errors).toEqual([])
     } finally { await page.close() }
   }, 250000)

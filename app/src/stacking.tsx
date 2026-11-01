@@ -48,6 +48,21 @@ export function floatBox(capsule: Capsule, root: string, elements: ReadonlyMap<s
     top: clamp(origin.top + y, 0, window.innerHeight - height) }
 }
 
+// Where a floating capsule's two grips draw, in viewport pixels, from its drawn box. Move sits 8 px inside the top
+// right corner and Resize 8 px inside the bottom right, both 24 px. A capsule too short for that column (under 64 px,
+// which an auto height can be) stacks the two at 12 px with a 7 px inset, and one shorter still (under 38 px) sets them
+// side by side in the top right corner, so the two never overlap and each stays reachable at every drawn size
+// (ticket 2154 review round 1). The inset leaves 4 px between a grip and a focused capsule's 3 px outline, and both
+// grips stay inside the capsule.
+export function gripBoxes(left: number, top: number, width: number, height: number) {
+  // A 24 px column needs 64 px of height, a 12 px column 38 px; below that only a row fits.
+  const size = height >= 64 ? 24 : 12, inset = size === 24 ? 8 : 7
+  const column = height >= inset * 2 + size * 2
+  const cornerLeft = left + width - inset - size, cornerTop = top + height - inset - size
+  return { size, icon: Math.round(size * 2 / 3), moveLeft: column ? cornerLeft : cornerLeft - size,
+    moveTop: top + inset, resizeLeft: cornerLeft, resizeTop: column ? cornerTop : top + inset }
+}
+
 // Viewport geometry is derived at draw time; resizing never writes clamped values back to the settings.
 export function useFloatingGeometry(enabled: boolean, capsule: Capsule, root: string,
   elements: ReadonlyMap<string, HTMLElement>, moved?: Point): CSSProperties | undefined {
@@ -57,9 +72,11 @@ export function useFloatingGeometry(enabled: boolean, capsule: Capsule, root: st
   const host = () => elements.get(root)?.querySelector(':scope > .host-contents')
   const measure = () => {
     const { width, height, left, top } = floatBox(capsule, root, elements, moved, resized)
+    const grip = gripBoxes(left, top, width, height)
     return { width, left, top, height: fixedSize(capsule, 'height', resized) ?? 'auto', maxHeight: window.innerHeight,
-      '--float-grip-left': `${left + width - 32}px`, '--float-move-top': `${top + 8}px`,
-      '--float-resize-top': `${top + height - 32}px` }
+      '--float-grip-size': `${grip.size}px`, '--float-grip-icon': `${grip.icon}px`,
+      '--float-move-left': `${grip.moveLeft}px`, '--float-move-top': `${grip.moveTop}px`,
+      '--float-resize-left': `${grip.resizeLeft}px`, '--float-resize-top': `${grip.resizeTop}px` }
   }
   const [box, setBox] = useState(measure)
   useLayoutEffect(() => {

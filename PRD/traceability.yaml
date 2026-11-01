@@ -12490,7 +12490,8 @@ files:
   mode: inline
   reason: Ticket 2154 spec - in-memory fixtures at 1440 and 375 px; real mouse and keyboard resizing,
     internal scrolling, grip containment and saved sizes after reload. Focused floating move and resize
-    grips and a docked body-form move grip must clear the capsule's focus outline by at least 4 px.
+    grips and a docked body-form move grip must clear the capsule's focus outline by at least 4 px. Review round 1
+    adds that at the smallest allowed height both grips stay apart and each keeps its own gesture.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12588,7 +12589,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2154 - size limits, gesture boundaries, failure rollback and persistence acceptance.
-  reviewed_sha256: a823c5cf66bd07cab872257af7720b702166bf8849b8fbfdee423d21ec9164e2
+  reviewed_sha256: ab0a635cb11f05af22831fbf4b9d9974973836c6390961ef913941c0a741cfd5
 - path: app/floating-browser.test.mjs
   role: test
   mode: inline
@@ -18846,7 +18847,8 @@ files:
 - path: app/src/float-resize-edges.test.tsx
   role: test
   mode: inline
-  reason: Ticket 2154 - regressions for no-op clamps, queued failures, restoring the last accepted size and mixed-input rebasing before redraw.
+  reason: Ticket 2154 - regressions for no-op clamps, queued failures, restoring the last accepted size, mixed-input
+    rebasing before redraw, and the two floating grips staying apart and inside a capsule at every drawn size.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18944,7 +18946,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2154 - size limits, gesture boundaries, failure rollback and persistence acceptance.
-  reviewed_sha256: 5346a4399586b105312752cb8e9eb8011f08dcc8e73fcd654a7f4eb91e056441
+  reviewed_sha256: 428289da60174e4aa0ebc5c899db1114efca623e82073982a2d150f09b507b0f
 - path: app/src/float-resize.test.tsx
   role: test
   mode: inline
@@ -26159,7 +26161,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 160d0af9bd18567863f1cfc305949f90bd93e96737e319edd550635e673324a2
+  reviewed_sha256: 3a4c1aba2ade648592b535604032c4820be4ec2ac9a49b18bb76da463b07b1e1
 - path: app/src/store-encoding.test.tsx
   role: test
   mode: inline
@@ -27119,7 +27121,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: ab1573063974ad3941c4c1b1eb2ab4b5cf36100cae443ce0b42b6665da691c3f
+  reviewed_sha256: 1d221dc40b73e5c4f44115ea9108c37e8fa39f24240c1b7c1f28905d8a833107
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
