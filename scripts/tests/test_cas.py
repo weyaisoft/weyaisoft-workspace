@@ -4,7 +4,8 @@
 The live run needs Fork and is the lead's. These tests drive the script against fakes: `dev_store.main`
 (the store), `dev_store.request` (the script's one HTTP call, answering only where something listens),
 `dev_store.process_creation_time` (the app server's identity) and `subprocess.Popen`/`subprocess.run`
-(every child).
+(every child). `cas.free_port` also uses the fake host; only the real-bind test touches an ephemeral
+host port, and the isolation regression holds the default app port while running the fake suite.
 
 The interface the tests fix:
 - `main(argv) -> int`, options `--port` (the store, default 3299), `--db` (default capsuleer-dev),
@@ -19,9 +20,11 @@ The interface the tests fix:
   at a temporary tree.
 """
 import contextlib
+import errno
 import io
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -67,6 +70,11 @@ class FakeHost:
         self.creation_times, self.alive, self.stopped = {}, set(), []
         self.processes, self.next_pid = [], 4242
         self.app_port = APP_PORT
+        self.blocked_ports = set()
+
+    def free_port(self, port):
+        if port in self.blocked_ports or (port == STORE_PORT and self.store_up) or (port == self.app_port and self.app_up):
+            raise cas.dev_store.Refused(f"port {port} is taken or unavailable; nothing was started")
 
     def request(self, server, route, args=None):
         server = str(server).rstrip("/")
@@ -152,13 +160,15 @@ class CasTests(unittest.TestCase):
         self.runtime.write_bytes(b"")
         self.host = FakeHost()
 
-    def main(self, *argv, hidden=None):
+    def main(self, *argv, hidden=None, real_ports=False):
         """Run the script against the fakes; returns its exit code, stdout and stderr."""
         host = self.host
         args = ["--port", str(STORE_PORT), "--db", "capsuleer-dev", "--profile", "owner",
                 "--app-port", str(host.app_port), "--data-dir", str(self.data)]
         out, err = io.StringIO(), io.StringIO()
         with contextlib.ExitStack() as stack:
+            if not real_ports:
+                stack.enter_context(mock.patch.object(cas, "free_port", host.free_port))
             stack.enter_context(mock.patch.object(cas.dev_store, "main", host.store_main))
             stack.enter_context(mock.patch.object(cas.dev_store, "request", host.request))
             stack.enter_context(mock.patch.object(cas.dev_store, "process_creation_time", host.process_creation_time))
@@ -355,10 +365,24 @@ class CasTests(unittest.TestCase):
         self.assertEqual(self.host.children, [])
 
     def test_a_non_http_listener_is_refused_before_starting_anything(self):
-        with mock.patch.object(cas.socket.socket, "bind", side_effect=OSError("address in use")):
-            code, out, err = self.main()
+        for port in (APP_PORT, STORE_PORT):
+            with self.subTest(port=port):
+                self.host.blocked_ports = {port}
+                code, out, err = self.main()
+                self.assertNotEqual(code, 0)
+                self.assertIn(str(port), out + err)
+                self.assertEqual(self.host.store_calls, [])
+                self.assertEqual(self.host.children, [])
+
+    def test_real_bind_refuses_an_occupied_ephemeral_port_before_starting_anything(self):
+        with socket.socket() as listener:
+            listener.bind(("127.0.0.1", 0))
+            listener.listen()
+            self.host.app_port = listener.getsockname()[1]
+            code, out, err = self.main(real_ports=True)
         self.assertNotEqual(code, 0)
-        self.assertIn(str(APP_PORT), out + err)
+        self.assertIn(str(self.host.app_port), out + err)
+        self.assertIn("taken or unavailable", out + err)
         self.assertEqual(self.host.store_calls, [])
         self.assertEqual(self.host.children, [])
 
@@ -472,6 +496,25 @@ class CasTests(unittest.TestCase):
         self.assertEqual(self.host.stopped, [])
         self.assertEqual(self.host.children, [])
         self.assertEqual(self.host.store_calls, [])
+
+
+class HostPortIsolationTests(unittest.TestCase):
+    def test_fake_suite_passes_while_default_app_port_is_occupied(self):
+        with socket.socket() as listener:
+            try:
+                listener.bind(("127.0.0.1", APP_PORT))
+                listener.listen()
+            except OSError as error:
+                # An existing listener already supplies the regression's precondition; leave it alone.
+                if error.errno != errno.EADDRINUSE:
+                    raise
+            suite = unittest.TestLoader().loadTestsFromTestCase(CasTests)
+            expected = suite.countTestCases()
+            self.assertGreater(expected, 0)
+            output = io.StringIO()
+            result = unittest.TextTestRunner(stream=output, failfast=True).run(suite)
+            self.assertTrue(result.wasSuccessful(), output.getvalue())
+            self.assertEqual(result.testsRun, expected)
 
 
 if __name__ == "__main__":

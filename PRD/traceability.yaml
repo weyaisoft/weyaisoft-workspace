@@ -100436,6 +100436,8 @@ files:
     hidden-window flags to every child. Implementation regressions also cover foreign store ports,
     recycled PIDs, non-HTTP listeners, partial dependency installs, cleanup and failed-stop retry. Round 2
     adds Windows' errors for a gone PID (WinError 87, access denied), so start and stop work after a reboot.
+    Round 3 routes port availability through the fake host, checks real bind refusal on an ephemeral
+    port, and reruns the acceptance suite with the default app port occupied.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -100500,7 +100502,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 4baefe0821a82a38755929629d29956a8c31f83bf0d31231780673a4037ac695
+  reviewed_sha256: 9685bd39f4abc8793de9fc8126330e713ef6339a2523218ab6e2cbcaeed9daf1
 - path: scripts/tests/test_cas_help.py
   role: test
   mode: inline
