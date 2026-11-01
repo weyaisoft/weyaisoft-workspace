@@ -114282,3 +114282,219 @@ files:
     review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
       zero opacity, preserving the parent''s own declared-zero exception.'
   reviewed_sha256: 87f086db60b1032987971b79ef9f2c383d789822766cceecb6f9ab5761db3e21
+
+- path: app/layout-spacing-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2159 spec - in the built app with a fixture built in the test (nothing emitted), at 1440 and 375 px the
+    drawn space between a host's children is its resolved layout.child_gap (the catalogue's 16 replacing the
+    theme's 12 px --theme-pad at both widths, including under 700 px), a child's gap_before and gap_after
+    replace child_gap on their side, layout.padding sets its inner padding, and -1 keeps the theme's padding
+    at each width. Expected red on the base commit - every distance and padding is the theme's 12 px, 8 px at
+    375 px.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  reviewed_sha256: 2b42513624452c4a6e001b9ed3f83395a2de1b126f38ce5207317cb233a4a066
+
+- path: app/src/layout-spacing.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2159 spec - unit tests for a host spacing its children by its resolved layout.child_gap, a capsule's
+    layout.gap_before and layout.gap_after replacing child_gap on their side and -1 keeping it, layout.padding
+    setting the inner padding and -1 keeping the theme's, a shared and a personal value saved through the store,
+    out-of-range and non-integer values refused on their capsule with the next layer's spacing still drawn, and
+    a live update redrawing the spacing with no reload. Expected red on the base commit - the app reads none of
+    the four settings, so no drawn element declares a gap, margin or padding and every drawn space reads NaN.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+  reviewed_sha256: 5454b2bf9cfb873fc7d19293dfe8e6abb427460f54d1abe2fc0bc21806af8c79

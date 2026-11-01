@@ -1,0 +1,121 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030 ARC-0015 IMP-0017 TST-0014
+// @vitest-environment node
+// Ticket 2159 spec, in the built app with a fixture built here (nothing emitted, no package or compiler change). At
+// 1440 and 375 px the space the host draws between its children is its resolved layout.child_gap - the catalogue's
+// default 16 replaces the theme's 12 px --theme-pad at both widths, including under 700 px, where the host's two-thirds
+// rule used to narrow the gap to 8 px. A child's layout.gap_before and layout.gap_after replace child_gap on their own
+// side (40 px before the middle child, 8 px after it), and its layout.padding sets its inner padding; -1 leaves the
+// padding at the theme's value, 12 px at 1440 and the two-thirds rule's 8 px at 375.
+// The fixture is the app's own app/frame/text shape built from demo-image.json's compiled capsules: an app capsule whose
+// contents hold a frame (dest), whose children host holds one, two and three in placement order. The distances are
+// measured between the drawn boxes and the padding from the drawn style, so a stylesheet or an inline declaration both
+// count; only what the person sees is asserted.
+// Expected red on the base commit: every distance is the theme's 12 px (8 px at 375) and every padding the same, since
+// the app reads none of the four settings.
+import { afterAll, beforeAll, expect, test } from 'vitest'
+import { readFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { chromium } from 'playwright-core'
+import { build, preview } from 'vite'
+import { schemaDigests } from './src/schema-digest'
+import { setFixed } from './src/fixtures/compiled'
+
+const demo = JSON.parse(await readFile('demo-image.json', 'utf8'))
+const CHILD_GAP = 'layout.child_gap', GAP_BEFORE = 'layout.gap_before', GAP_AFTER = 'layout.gap_after', PADDING = 'layout.padding'
+// One compiled capsule shape from the demo image, with the renderer and home this fixture needs.
+function capsule(id, renderer = 'text', parent = 'app', host = 'contents') {
+  const entry = structuredClone(Object.values(demo.capsules).find(c => c.renderer === 'app' && !c.home))
+  entry.declaration.id = id
+  entry.declaration.type = { id: renderer === 'frame' ? 'panel' : renderer, version: 1 }
+  entry.renderer = renderer
+  entry.settings = {}
+  entry.text.title_key = `${id}.title`
+  if (entry.declaration.text) entry.declaration.text.title_key = entry.text.title_key
+  setFixed(entry, 'behaviour.pop_out', false)
+  if (parent) entry.home = { capsule: parent, revision: 1, host }; else delete entry.home
+  return entry
+}
+// The workspace: app > dest (a frame with a children host) > one, two, three, drawn in that placement order.
+async function fixture(change = () => {}) {
+  const entries = [capsule('app', 'app', ''), capsule('dest', 'frame'), capsule('one', 'text', 'dest', 'children'),
+    capsule('two', 'text', 'dest', 'children'), capsule('three', 'text', 'dest', 'children')]
+  for (const [order, id] of ['one', 'two', 'three'].entries()) setFixed(entries.find(c => c.declaration.id === id), 'placement.order', order)
+  const capsules = Object.fromEntries(entries.map(entry => [entry.declaration.id, entry]))
+  change(capsules)
+  const image = { schema: 'capsuleer/app-image@1', format_version: 1, built_against: demo.built_against,
+    programs: {}, scripts: {}, machines: {}, theme: demo.theme, capsules,
+    text: { 'en-GB': Object.fromEntries(entries.map(entry => [entry.text.title_key,
+      { text: entry.declaration.id, source: { text: 'en-GB', path: `/entries/${entry.text.title_key}` } }])) } }
+  image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
+  return image
+}
+
+const outDir = join(tmpdir(), `capsuleer-layout-spacing-${process.pid}`)
+let server, browser, origin, current
+beforeAll(async () => {
+  await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
+  server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
+    preview: { host: '127.0.0.1', port: 0 } })
+  origin = `http://127.0.0.1:${server.httpServer.address().port}`
+  browser = await chromium.launch({ headless: true,
+    ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+}, 120000)
+afterAll(async () => {
+  await browser?.close()
+  if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
+})
+
+// The app at a width, drawing whatever image the test has put in `current`.
+async function open(width) {
+  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } }), errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+  await page.route(`${origin}/__spacing__.json`, route => route.fulfill({ json: current }))
+  await page.goto(`${origin}/?image=/__spacing__.json`)
+  await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+  await page.locator('[data-capsule-id="one"]').waitFor()
+  return { page, errors }
+}
+// What the person sees: the space between the drawn boxes of neighbouring children, and the capsule's inner padding.
+const measure = page => page.evaluate(() => {
+  const at = id => document.querySelector(`[data-capsule-id="${id}"]`)
+  const box = id => at(id).getBoundingClientRect()
+  const style = (id, property) => Number.parseFloat(getComputedStyle(at(id))[property])
+  const host = document.querySelector('.capsule-host[data-host="children"]')
+  return {
+    betweenOneTwo: box('two').top - box('one').bottom,
+    betweenTwoThree: box('three').top - box('two').bottom,
+    paddingOne: style('one', 'paddingTop'), paddingTwo: style('two', 'paddingTop'),
+    rowGap: Number.parseFloat(getComputedStyle(host).rowGap),
+  }
+})
+
+for (const width of [1440, 375]) test(`Done 1, 2 and 4 at ${width}px: child_gap, gap_before, gap_after and padding are the drawn spacing`, async () => {
+  current = await fixture(capsules => {
+    setFixed(capsules.dest, CHILD_GAP, 24)
+    setFixed(capsules.two, GAP_BEFORE, 40)
+    setFixed(capsules.two, GAP_AFTER, 8)
+    setFixed(capsules.one, PADDING, 4)
+  })
+  const { page, errors } = await open(width)
+  try {
+    const drawn = await measure(page)
+    expect(drawn.betweenOneTwo, 'gap_before replaces child_gap before the middle child').toBeCloseTo(40, 0)
+    expect(drawn.betweenTwoThree, 'gap_after replaces child_gap after it').toBeCloseTo(8, 0)
+    expect(drawn.paddingOne, 'layout.padding sets the inner padding').toBeCloseTo(4, 0)
+    expect(drawn.paddingTwo, 'padding -1 keeps the theme padding at this width').toBeCloseTo(width === 375 ? 8 : 12, 0)
+    expect(await page.locator('[role="alert"]').count(), 'no setting is refused').toBe(0)
+    expect(errors).toEqual([])
+    // The catalogue default: child_gap 16 replaces the theme's 12 px --theme-pad, and its two-thirds rule, everywhere.
+    current = await fixture()
+    await page.goto(`${origin}/?image=/__spacing__.json`)
+    await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+    await page.locator('[data-capsule-id="one"]').waitFor()
+    const fallback = await measure(page)
+    expect(fallback.betweenOneTwo, 'child_gap\'s default 16 at every width').toBeCloseTo(16, 0)
+    expect(fallback.betweenTwoThree, 'the same on the next boundary').toBeCloseTo(16, 0)
+    expect(fallback.paddingOne, 'padding -1 keeps today\'s padding here too').toBeCloseTo(width === 375 ? 8 : 12, 0)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 250000)
