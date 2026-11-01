@@ -165,8 +165,10 @@ test('D1 browser files have shared test, hook and poll patience; unit patience i
   for (const path of inProject('browser')) {
     const config = configFor(path)
     expect(config.hookTimeout, `${path}: afterAll's browser.close() under load`).toBeGreaterThanOrEqual(60000)
-    expect(config.expect?.poll?.timeout, `${path}: expect.poll on a loaded machine`).toBeGreaterThanOrEqual(10000)
+    expect(config.expect?.poll?.timeout, `${path}: expect.poll on a loaded machine`).toBeGreaterThanOrEqual(60000)
     expect(config.testTimeout, `${path}: multi-window edits under full CPU load`).toBeGreaterThanOrEqual(180000)
+    expect(config.setupFiles.some(file => slash(file).endsWith('/browser-test-setup.mjs')),
+      `${path}: Playwright defaults and screen subprocesses`).toBe(true)
   }
   for (const path of [...fastFiles, ...timerFiles]) expect(configFor(path).expect?.poll?.timeout ?? 1000, path).toBe(1000)
 })
@@ -224,6 +226,95 @@ test.each([
   ["test('drop', async () => { await expect.poll(saved, { timeout: 600 }).toBe(true) })", false],
 ])('D1 timeout guard checks test patience and preserves inner deadlines: %s', (contents, rejects) => {
   expect(shorterBrowserTimeouts('probe.test.mjs', contents, 250000).length > 0).toBe(rejects)
+})
+
+// Sign-off round 4: Playwright's own 30 s locator/navigation defaults can fail before Vitest's deadline.
+// The shared setup also rejects shorter defaults at runtime (including aliases/computed calls and popups).
+function shorterPlaywrightTimeouts(path, contents) {
+  const source = ts.createSourceFile(path, contents, ts.ScriptTarget.Latest, true), shorter = []
+  const shared = new Set(), processes = new Set(), objects = new Map()
+  for (const statement of source.statements) if (ts.isImportDeclaration(statement)) {
+    for (const binding of statement.importClause?.namedBindings?.elements ?? []) {
+      const original = (binding.propertyName ?? binding.name).text
+      if (statement.moduleSpecifier.text === './browser-test-setup.mjs' && original === 'SCREEN_PROCESS_TIMEOUT')
+        shared.add(binding.name.text)
+      if (statement.moduleSpecifier.text === 'node:child_process' && ['execFile', 'exec'].includes(original))
+        processes.add(binding.name.text)
+    }
+  }
+  const processFunction = node => ts.isIdentifier(node) && processes.has(node.text) ||
+    ts.isCallExpression(node) && rootName(node.expression) === 'promisify' &&
+      node.arguments.some(arg => ts.isIdentifier(arg) && processes.has(arg.text))
+  function declarations(node) {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+      if (ts.isObjectLiteralExpression(node.initializer)) objects.set(node.name.text, node.initializer)
+      if (processFunction(node.initializer)) processes.add(node.name.text)
+    }
+    ts.forEachChild(node, declarations)
+  }
+  declarations(source)
+  function visit(node) {
+    if (ts.isCallExpression(node)) {
+      const expression = node.expression
+      const method = ts.isPropertyAccessExpression(expression) ? expression.name.text
+        : ts.isElementAccessExpression(expression) && ts.isStringLiteral(expression.argumentExpression)
+          ? expression.argumentExpression.text : undefined
+      const check = (value, minimum) => {
+        const time = value && ts.isIdentifier(value) && shared.has(value.text) ? 240000 : timeoutValue(value)
+        if (time !== 0 && (!Number.isFinite(time) || time < minimum))
+          shorter.push(`${path}:${source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1} ${node.getText(source)}`)
+      }
+      if (['setDefaultTimeout', 'setDefaultNavigationTimeout'].includes(method)) check(node.arguments[0], 120000)
+      else if (['beforeAll', 'beforeEach', 'afterAll', 'afterEach'].includes(rootName(expression))) {
+        if (node.arguments[1]) check(node.arguments[1], 60000)
+      }
+      else if (!['test', 'it', 'beforeAll', 'beforeEach', 'afterAll', 'afterEach'].includes(rootName(expression))) {
+        for (const arg of node.arguments) {
+          const options = ts.isIdentifier(arg) ? objects.get(arg.text) : arg
+          if (options && ts.isObjectLiteralExpression(options))
+            for (const property of options.properties) if (ts.isPropertyAssignment(property) &&
+              property.name.getText(source).replace(/['"]/g, '') === 'timeout')
+              check(property.initializer, processFunction(expression) ? 240000 : 60000)
+        }
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  return shorter
+}
+
+test('D1 browser files cannot shorten Playwright defaults or machine-only per-call patience', async () => {
+  const shorter = []
+  for (const path of inProject('browser'))
+    shorter.push(...shorterPlaywrightTimeouts(path, await readFile(join(app, path), 'utf8')))
+  expect(shorter, 'use the shared defaults; product deadlines belong in their explicit budget checks').toEqual([])
+})
+
+test.each([
+  ["context.setDefaultTimeout(30000)", true],
+  ["page.setDefaultNavigationTimeout(30000)", true],
+  ["page['setDefaultTimeout'](30000)", true],
+  ["page.setDefaultTimeout(machineTimeout)", true],
+  ["page.locator('input').waitFor({ timeout: 30000 })", true],
+  ["page.goto('/', { timeout: 30000 })", true],
+  ["expect.poll(saved, { timeout: 3000 }).toBe(1)", true],
+  ["chromium.launch({ timeout: 30000 })", true],
+  ["page.setDefaultTimeout(120000)", false],
+  ["context.setDefaultNavigationTimeout(180000)", false],
+  ["page.setDefaultTimeout(0)", false],
+  ["expect.poll(saved, { timeout: 60000 }).toBe(1)", false],
+  ["page.waitForTimeout(650)", false],
+  ["withDeadline(sample, () => start, 200)", false],
+  ["import { execFile } from 'node:child_process'; execFile('node', [], { timeout: 120000 })", true],
+  ["import { execFile } from 'node:child_process'; promisify(execFile)('node', [], { timeout: 120000 })", true],
+  ["import { execFile as run } from 'node:child_process'; const exec = promisify(run); const options = { timeout: 150000 }; exec('node', [], options)", true],
+  ["import { execFile } from 'node:child_process'; execFile('node', [], { timeout: SCREEN_PROCESS_TIMEOUT })", true],
+  ["import { execFile } from 'node:child_process'; import { SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'; execFile('node', [], { timeout: SCREEN_PROCESS_TIMEOUT })", false],
+  ["beforeAll(async () => {}, 30000)", true],
+  ["beforeAll(async () => {}, 120000)", false],
+])('D1 Playwright patience guard preserves product delays and budgets: %s', (contents, rejects) => {
+  expect(shorterPlaywrightTimeouts('probe.test.mjs', contents).length > 0).toBe(rejects)
 })
 
 test('D2 splitting projects neither drops nor duplicates any existing test file', () => {

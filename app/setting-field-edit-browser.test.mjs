@@ -87,7 +87,7 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
       value: { capsule: NAV, setting: SETTING, scope: 'personal', person: PERSON, value: 320 } })
     await notify(second)
     await expect.poll(() => control(second).inputValue()).toBe('320')
-    await expect.poll(() => field(page).locator('[data-part="provenance_tag"]').textContent()).toMatch(/personal/i)
+    await expect.poll(() => field(page).locator('[data-part="provenance_tag"]').textContent()).toBe('Yours')
     // At 375px the phone rule fits the top bar to its contents. Check the saved side-bar thickness at desktop
     // width, then return to the requested width for Reset; do not replace the established mobile fitting rule.
     if (width === 375) await page.setViewportSize({ width: 1440, height: 900 })

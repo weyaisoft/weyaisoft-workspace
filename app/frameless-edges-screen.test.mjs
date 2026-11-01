@@ -7,6 +7,7 @@ import { promisify } from 'node:util'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setFixed } from './src/fixtures/compiled'
+import { SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'
 const exec = promisify(execFile), PAGE = 'cas.pages.home', TEXT = 'cas.pages.home.text'
 let directory, app, original, baseCSS
 beforeAll(async () => {
@@ -24,7 +25,7 @@ for (const zero of ['child', 'parent']) test(`a declared zero on the ${zero} ${z
   setFixed(image.capsules[zero === 'child' ? TEXT : PAGE], 'appearance.opacity', 0)
   const file = join(directory, `zero-${zero}.json`); await writeFile(file, JSON.stringify(image))
   let result
-  try { result = { code: 0, ...await exec(process.execPath, ['screen-check.mjs', file], { cwd: app, windowsHide: true, timeout: 120000, maxBuffer: 4 * 1024 * 1024 }) } }
+  try { result = { code: 0, ...await exec(process.execPath, ['screen-check.mjs', file], { cwd: app, windowsHide: true, timeout: SCREEN_PROCESS_TIMEOUT, maxBuffer: 4 * 1024 * 1024 }) } }
   catch (error) { result = { code: error.code, stdout: error.stdout, stderr: error.stderr } }
   expect(result.code, result.stderr).toBe(zero === 'child' ? 1 : 0)
   if (zero === 'child') expect(result.stderr).toContain(`${PAGE}: not visible`)
@@ -43,7 +44,7 @@ for (const width of [1440, 375]) for (const mode of ['transparent stroke', 'visi
   const source=await readFile('screen-check.mjs','utf8'), command=join(app,'svg-screen-check.mjs')
   await writeFile(command,source.replace('[[1440, 900], [375, 812]]',width===375?'[[375, 812], [1440, 900]]':'[[1440, 900], [375, 812]]'))
   let result
-  try {result={code:0,...await exec(process.execPath,[command,file],{cwd:app,windowsHide:true,timeout:120000,maxBuffer:4*1024*1024})}}
+  try {result={code:0,...await exec(process.execPath,[command,file],{cwd:app,windowsHide:true,timeout:SCREEN_PROCESS_TIMEOUT,maxBuffer:4*1024*1024})}}
   catch(error){result={code:error.code,stdout:error.stdout,stderr:error.stderr}}
   expect(result.code,result.stderr).toBe(transparent?1:0)
   if(transparent)expect(result.stderr).toContain(`${width}px: ${id}: not visible`)
@@ -59,7 +60,7 @@ for(const fault of [false,true])test(`an elevated capsule under declared zero ${
  await writeFile(join(app,'src/style.css'),baseCSS+(fault?`\n[data-capsule-id="${id}"]{opacity:0!important}`:''))
  const file=join(directory,`elevated-zero-${fault}.json`);await writeFile(file,JSON.stringify(image))
  let result
- try{result={code:0,...await exec(process.execPath,['screen-check.mjs',file],{cwd:app,windowsHide:true,timeout:120000,maxBuffer:4*1024*1024})}}
+ try{result={code:0,...await exec(process.execPath,['screen-check.mjs',file],{cwd:app,windowsHide:true,timeout:SCREEN_PROCESS_TIMEOUT,maxBuffer:4*1024*1024})}}
  catch(error){result={code:error.code,stdout:error.stdout,stderr:error.stderr}}
  expect(result.code,result.stderr).toBe(fault?1:0)
  if(fault)expect(result.stderr).toContain(`${id}: not visible`)

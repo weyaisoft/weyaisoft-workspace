@@ -118,7 +118,7 @@ test(`D4 at ${width}px, by ${by}, Place-in moves crate into Destination's Childr
       await page.keyboard.press('Enter')
     } else await target.click()
     await page.waitForFunction(() => document.querySelector('[data-capsule-id="crate"]')?.parentElement
-      ?.closest('[data-capsule-id]')?.getAttribute('data-capsule-id') === 'dest', null, { timeout: 10000 })
+      ?.closest('[data-capsule-id]')?.getAttribute('data-capsule-id') === 'dest')
     expect(await page.getByRole('menu').count(), 'the menu closed').toBe(0)
     expect(await page.getByRole('alert').allTextContents()).toEqual([])
     const sets = fake.changeSets().map(c => c.set.map(s => [s.value.capsule, s.value.setting, s.value.scope, s.value.value]))

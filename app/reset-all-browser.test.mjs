@@ -93,14 +93,14 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: save two of the bar's s
     await expect.poll(() => fake.changeSets().length).toBe(1)
     // Implement round 1: let the store's re-read after the first save land before editing the second field, so its
     // redraw can't take the keyboard from the text box between the click and the first key.
-    await expect.poll(() => field(thickness).locator('[data-part="provenance_tag"]').textContent()).toMatch(/personal/i)
+    await expect.poll(() => field(thickness).locator('[data-part="provenance_tag"]').textContent()).toBe('Yours')
     await text().click()
     await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('Side menu'); await page.keyboard.press('Enter')
     await expect.poll(() => fake.changeSets().length).toBe(2)
     await expect.poll(barWidth).toBe(320)
     // Implement round 1: the store's re-read after the second save redraws the page, which would move the keyboard
     // mid-Tab; wait until it has landed (the name's provenance is the person's own) before tabbing.
-    await expect.poll(() => field(SECOND).locator('[data-part="provenance_tag"]').textContent()).toMatch(/personal/i)
+    await expect.poll(() => field(SECOND).locator('[data-part="provenance_tag"]').textContent()).toBe('Yours')
     // Tab from the field's capsule: the editor, Reset, then Reset all, each a keyboard stop of its own.
     await field(thickness).focus()
     for (let n = 0; n < 3; n++) await page.keyboard.press('Tab')

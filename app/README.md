@@ -141,7 +141,8 @@ A `setting_field` capsule shows one setting of another capsule, read-only (`src/
 family binding names the setting as `<capsule id>/<setting id>`. The field draws its type's parts: the `label` (the
 setting's label from its definition), the `value` as the control its value type calls for (a switch for on/off, a number
 with its bounds and unit for a whole number, a list for a choice, a text box otherwise), the `provenance_tag` naming the
-layer the value came from (catalogue default, type default, own value, shared, personal or global override), the
+layer the value came from in plain words (ticket 2064): Default, Type default, Set by this capsule, Shared, Yours or
+Set for everyone, each from a `cas.setting.layer.<layer>` text key with that English when the table lacks it, the
 `reset_link`, and a `refusal` when the store sent a value for that setting that doesn't fit it. The control's
 description is its provenance, and its refusal when there is one. With a store, a setting that takes a personal value
 and that no type lock or enabled global override pins is edited from its field (ticket 1972): a switch or choice saves
@@ -673,9 +674,13 @@ fold-store, live-store, setting-field-edit, place-in and reset-all units; the br
 `test-scheduling.test.mjs` fails a unit file that waits on real time (`setTimeout` or the fake store's `latency`) or
 imports Playwright without being in the matching project. Test isolation stays on; the browser project's hook patience
 is 60 s because a loaded Windows machine can take that long to close a browser in `afterAll`, and its `expect.poll`
-patience is 10 s instead of 1 s. Browser tests share a 250 s whole-test timeout so multi-window edits, reloads and
+patience is 60 s instead of 1 s. Browser tests share a 250 s whole-test timeout so multi-window edits, reloads and
 screen harnesses have time on a loaded machine; the guard rejects shorter per-test overrides. The 250 s retains the
-longest former browser test allowance. Product deadlines, waits inside tests, and unit timeouts are unchanged. To select a file,
+longest former browser test allowance. `browser-test-setup.mjs` gives Playwright actions and navigations 120 s in
+implicit contexts, explicit contexts and popups; screen-check subprocesses inherit it through Node's preload option.
+Shorter default setters fail immediately, and the scheduling guard rejects shorter machine-only per-call overrides.
+Screen subprocesses share 240 s of process patience within the 250 s test allowance, including builds and both widths.
+Product sleeps and deadlines (including the 600 ms drop and screen responsiveness budgets) and unit timeouts are unchanged. To select a file,
 use the usual `npm test -- <file>`; `--project unit`, `--project timers` or `--project browser` selects a whole project.
 
 React 18, Vite 7 and Vitest 3 follow the Fork's own React template (SpacetimeDB/templates/chat-react-ts at Fork

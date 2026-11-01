@@ -10,6 +10,7 @@ import { cp, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { setFixed } from './src/fixtures/compiled'
+import { SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'
 
 const PAGE = 'cas.pages.home', TEXT = 'cas.pages.home.text'
 let directory, appDirectory, css, cas
@@ -24,7 +25,7 @@ beforeAll(async () => {
     await symlink(source, target, 'junction')
   css = await readFile(join(appDirectory, 'src/style.css'), 'utf8')
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
-}, 30000)
+})
 afterAll(async () => { if (directory) await rm(directory, { recursive: true, force: true }) })
 const surface = id => `[data-capsule-id="${id}"]`
 function fixture(id) {
@@ -40,7 +41,7 @@ async function check(name, image, id, extra = '') {
     `${surface(id)} > .capsule-heading {display:none!important}\n${extra}`)
   try {
     const result = await promisify(execFile)(process.execPath, ['screen-check.mjs', path],
-      { cwd: appDirectory, windowsHide: true, timeout: 120000, maxBuffer: 4 * 1024 * 1024 })
+      { cwd: appDirectory, windowsHide: true, timeout: SCREEN_PROCESS_TIMEOUT, maxBuffer: 4 * 1024 * 1024 })
     return { code: 0, ...result }
   } catch (error) {
     if (typeof error.code !== 'number') throw error

@@ -27,11 +27,13 @@ export default defineConfig({
         pool: 'forks', poolOptions: { forks: { singleFork: true } }, sequence: { groupOrder: 1 } } },
       // Browser files keep their parallelism. On Windows in three full loaded runs every failure was afterAll's
       // browser.close() reaching a 10 s hook, with every assertion passing, so the hook patience grows; a loaded
-      // sign-off run then ran out of expect.poll's 1 s default waiting for a real bar to open, so polls get 10 s.
+      // sign-off run also exhausted poll and Playwright defaults while loading a second window.
       // Multi-window edits also need longer whole-test patience. Use one timeout, retaining the longest existing
-      // screen harness allowance; deadlines and waits inside tests and screen-check.mjs keep their limits.
+      // screen harness allowance; the browser-only setup shares Playwright patience with screen subprocesses.
+      // Product deadlines inside tests and screen-check.mjs keep their limits.
       { extends: true, test: { name: 'browser', include: browsers, testTimeout: 250000,
-        hookTimeout: 60000, expect: { poll: { timeout: 10000 } },
+        setupFiles: ['./test-setup.mjs', './browser-test-setup.mjs'],
+        hookTimeout: 60000, expect: { poll: { timeout: 60000 } },
         pool: 'forks', sequence: { groupOrder: 2 } } },
     ],
   },

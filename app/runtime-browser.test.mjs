@@ -87,7 +87,7 @@ test('npm run dev serves the runtime module and the app starts casmachines.bar f
   try {
     const { page, errors, modules, both } = await casPage(`http://127.0.0.1:${dev.httpServer.address().port}`)
     try {
-      await expect.poll(both, { timeout: 30000 }).toEqual(['closed', 'hidden'])
+      await expect.poll(both).toEqual(['closed', 'hidden'])
       served(modules)
       expect(errors).toEqual([])
     } finally { await page.close() }

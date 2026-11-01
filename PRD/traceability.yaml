@@ -10968,9 +10968,10 @@ files:
     list in the right-click menus paragraph, including round 3''s target-policy reasons and destinations restricted to the
     drawn app. Ticket 2058 documents Earlier and Later in the Place-in list. Ticket 1972 documents editing them with a store:
     save, reset, refusals, drafts across live updates, the read-only reasons and the editor having focus stops of its own.
-    Ticket 2029 documents Reset all in the setting-field paragraph. Ticket 2003 documents ordered test projects with
+    Ticket 2029 documents Reset all in the setting-field paragraph. Ticket 2064 documents the provenance tag''s plain
+    layer words and their text keys. Ticket 2003 documents ordered test projects with
     parallel units, serial timers and browser files (by name or a Playwright import) with shared test, hook and poll
-    patience, preserving discovery, isolation and product deadlines.'
+    patience and shared Playwright defaults, preserving discovery, isolation and product deadlines.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11156,7 +11157,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Documents the injected update workload and frame gate.
-  reviewed_sha256: 768f4e79b244d8a1ccae5b184ecdc6775d2dab510eee9be08779623ba9a306a4
+  reviewed_sha256: 5979f893c55d3b4446e227e40f8cf56b5c98cabace7c3e1e89b5212d52c03a51
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11488,7 +11489,7 @@ files:
   reason: Ticket 1051 - unedited capc output with package setting defaults. Regeneration also includes the baseline contrast.edges
     fixture absent from the prior CAS snapshot. Ticket 1877 adds the three Settings fields. Ticket 2019 adds the
     Place-in Home and Float words. Ticket 1972 adds the setting fields' read-only reasons to its text. Ticket 2058 adds
-    the Earlier and Later words.
+    the Earlier and Later words. Ticket 2064 adds the provenance tag's six cas.setting.layer.* words to its text.
   references:
   - id: REQ-0024
     reviewed_revision: 3
@@ -11779,7 +11780,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 85730783a37d95507a05b53d44ac96563dbbddb72701acecec21b4d9d4e54b96
+  reviewed_sha256: 2f9b64a8dee8183c21922d1a4d2715014c69d8d3664e3f72852c53ca80c0d9e7
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -12259,6 +12260,7 @@ files:
     its focus ring and arrow keys, no grip for "nowhere", and the pointer-up save and reload. Implement
     round 2 adds a real drag started during the keyboard delay, saved once on release; round 3 an arrow key
     with the pointer held still.
+    Ticket 2003 round 5 removes short post-release save polls so they inherit shared browser patience; product delays remain.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12357,12 +12359,13 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1901 - move rules enforced on drop and by keyboard, at 1440 and 375 px, for floats.
-  reviewed_sha256: 6961f548f6557de3098b39bbb1d0781a2692d33bbf1d2da50cd81d0b338f3420
+  reviewed_sha256: 1baaa4a5f4f5a5e5f5515353ec37568051f4c6c4f672b3a5c4bac86b89465577
 - path: app/floating-browser.test.mjs
   role: test
   mode: inline
   reason: Ticket 1693 spec and regressions - floating placement, content-host coordinates at both widths,
     and stable page identity across the last bar floating and docking.
+    Ticket 2003 round 5 shares the screen child process timeout without changing screen budgets.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12494,7 +12497,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: d70aab9dc06067288f53b9c60328924b234528522e2ceb0921a1469453862c40
+  reviewed_sha256: bd25c4b8430320adeb9b83f7359aa5671a469874f5cd320372383a969927f2ad
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -13021,7 +13024,8 @@ files:
   role: test
   mode: inline
   reason: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent box
-    and hidden, clipped or undeclared transparent content are refused.'
+    and hidden, clipped or undeclared transparent content are refused. Ticket 2003 round 5 shares screen process
+    patience and removes the shorter setup hook override; assertions and product budgets stay unchanged.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -13167,7 +13171,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
       box and hidden, clipped or undeclared transparent content are refused.'
-  reviewed_sha256: e96b208a772e1d21ff9e61fb9795adeaf0ae7da66124f49c2b9f4f514924673a
+  reviewed_sha256: 624fcbeffb69d41cfd7ad244b202ce987c5254241f5657c6e8ecd758404bfb0c
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -13907,7 +13911,9 @@ files:
 - path: app/opacity-screen.test.mjs
   role: test
   mode: inline
-  reason: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault injections.'
+  reason: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault injections.
+    Ticket 2003 round 5 shares screen process patience and removes the shorter setup hook override; assertions
+    and product budgets stay unchanged.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14045,7 +14051,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
       injections.'
-  reviewed_sha256: d8c8d6989c5926e64da6464948206405bfba8218ef968dcea9acac640bf5082b
+  reviewed_sha256: bdeedb5dc4ccb89c79e6d44cefbbebb0eaa6fdf2f0a9ad679403ae4887b73449
 - path: app/package-lock.json
   role: implementation
   mode: manifest
@@ -14249,6 +14255,7 @@ files:
     list against a fake store; choosing a host moves the capsule there, saves its target once, and a reload keeps it.
     Round 3 excludes accepting hosts outside the drawn app for anywhere and only, and disables a type-locked target
     with its reason and no write; fixtures are built in the test and original acceptance assertions are unchanged.
+    Ticket 2003 round 5 lets the placement wait inherit shared Playwright patience.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14346,7 +14353,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2019 - browser check of Place-in by keyboard and right-click at 1440 and 375 px.
-  reviewed_sha256: 36e26de7edbe389d23d964a0efc634a1fc05d8104de7af67eb1d65594fb79eb6
+  reviewed_sha256: b39ce7ad540ec43b863e7e901181fa127d192f530942f850240912af7f05769c
 - path: app/placement-home-browser.test.mjs
   role: test
   mode: inline
@@ -14457,7 +14464,7 @@ files:
     by Reset all, reached by keyboard; both fields and the drawn bar return to their earlier values and a reload keeps
     them. The fixture is built in the test, nothing emitted. Implement round 1 waits for the store's re-read after each save
     before the next keyboard step, and for the bar's box after a resize; no assertion changed. Round 2 reads the width
-    from the same box it waited for.
+    from the same box it waited for. Ticket 2064 changes only the personal provenance assertion to Yours.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14555,7 +14562,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2029 - browser check of Reset all at 1440 and 375 px.
-  reviewed_sha256: b5bf46f41591a2b6b5e0bcb9ae48399c41932752e0b20efde30e52d032f53d81
+  reviewed_sha256: 8c0fdd1ca36397976f32c01a9ccac9b123db04e438261e42592413bbdee67340
 - path: app/reorder-browser.test.mjs
   role: test
   mode: inline
@@ -14666,7 +14673,7 @@ files:
   reason: 'Ticket 1519 browser acceptance tests: the app loads the runtime module, and casmachines.bar
     decides when CAS''s bottom bar is open. Ticket 1548 reads the bar''s own machine instance per capsule.
     Ticket 1640 replaces the whole-module per-capsule alert expectations; start-failure controls stay
-    unchanged.'
+    unchanged. Ticket 2003 round 5 lets the development-server poll inherit shared browser patience.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14782,7 +14789,7 @@ files:
     reviewed_revision: 2
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
-  reviewed_sha256: f4c5ab5c4f2ca553aa8b5fec9c09064d95f5375272f56d7378d734661c2fc003
+  reviewed_sha256: 5860d9875e8e3f5137cef5a131979ec65edf942198cac30d6dbe6d6299bd1310
 - path: app/runtime-edges.test.mjs
   role: test
   mode: inline
@@ -15396,7 +15403,8 @@ files:
   role: test
   mode: inline
   reason: 'Ticket 1985: preserve the screen checks during concurrent runs; verify private build and
-    preview output, each report hash, unchanged flags, and cleanup after success and setup or close failures.'
+    preview output, each report hash, unchanged flags, and cleanup after success and setup or close failures.
+    Ticket 2003 round 5 shares screen process patience without changing assertions or product budgets.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15536,7 +15544,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
-  reviewed_sha256: b8ad2c8c37c7fc5e40c562344c179f246eea382186c1c823edde466506e2d18c
+  reviewed_sha256: 930906e019edc084cc32452344d360dcf8b5fbe9cc6361357062d3eff0a202be
 - path: app/screen-timing.test.mjs
   role: test
   mode: inline
@@ -23424,6 +23432,7 @@ files:
     capsule's values), every field of the capsule and a second window following, and a refusal or failure changing nothing.
     Implement round 1 adds two cases - a save in flight counts, and a live update never moves focus from Reset all to Reset.
     Round 2 asserts focus stays on the same Reset all after a confirmed live redraw, and lets go once moved on.
+    Ticket 2064 changes only the personal provenance assertion to Yours.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23521,7 +23530,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2029 - unit tests for the count, states, change-set shape, refusal and live follow.
-  reviewed_sha256: 50472f082b60432032122539c3bd6fc4af97edba19cae1970af1746c498e0bdd
+  reviewed_sha256: eb17116fdb2b7ffbf0c785a83547f37326f1420768be50b89d5041c1332f5ddd
 - path: app/src/reorder.test.tsx
   role: test
   mode: inline
@@ -24009,6 +24018,7 @@ files:
     checks the floating note in a window on Home. Round 2 adds draft-across-redraw and write-order regressions.
     Round 3 adds the focus regressions. A mouse press leaves the keyboard in the editor or Reset, and Tab from
     the field reaches the editor. Ticket 2029's spec finds Reset by its exact name, as Reset all sits beside it.
+    Ticket 2064 changes only the personal provenance assertion to Yours.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24106,12 +24116,118 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers saves per control kind, reset, refusals and rollback, disabled states and live redraw.
-  reviewed_sha256: 9eb3e049fd00299c7983c0b9d7abf1411e2a62073d9a571eef4e8042004b08be
+  reviewed_sha256: 76ffc318d33c397a8c9d9c9fd8bff385512702dcbbab5f6f0337370b76465744
+- path: app/src/setting-field-words.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2064 spec - all six provenance labels use their own text key, fall back independently to the new
+    English, and are published in the source and rebuilt CAS. The tag keeps its part, position and accessible
+    description. Expected red on 3eb704fa because labels are hard-coded and the six text keys are missing.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 2064 - checks provenance words, per-layer text lookup and fallback without changing layer resolution.
+  reviewed_sha256: 7fdc2ad1f2cf585a99c367bdc672beb61f47dc5165eac1e771fc87a6f92933eb
 - path: app/src/setting-field.test.tsx
   role: test
   mode: inline
   reason: Ticket 1877 acceptance tests for read-only controls, six layers, bad bindings and store refresh.
     Ticket 1972 expects the store refresh test's control enabled, since a personal setting is editable with a store.
+    Ticket 2064 expects the layers' new words in the tag and its description (Default, Set by this capsule, Yours and
+    Set for everyone); only those words changed.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24209,7 +24325,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers layer winners, refusal fallback and live replacement of resolved values.
-  reviewed_sha256: fb08f1e31b5dc381c84c389349c0bb86c00eb9c10a9fbc1ba2e07e01b7df1c7d
+  reviewed_sha256: cbd9d4a398cfbbcba26972737244d3e2ecde0f82a62d2d138f7b64680257637f
 - path: app/src/setting-field.tsx
   role: implementation
   mode: inline
@@ -24222,6 +24338,8 @@ files:
     Ticket 2029 adds Reset all beside Reset - it counts the person's own values on the bound capsule (saves in flight
     too) and resets them all in one change set; it isn't the reset_link part, so a live update can't move focus to Reset.
     Round 2 has the redrawn Reset all take the keyboard back after a live update when it had it.
+    Ticket 2064 names each layer on the provenance tag in plain words (Yours, Set by this capsule and the rest) from
+    cas.setting.layer.* text keys, with that English when the table lacks a key.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24317,7 +24435,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: 50b625af59fc3408af2bd142b334b47e5f49bf1e6abb6b7078d2df4b86e4cbc0
+  reviewed_sha256: 9a4fa888c296db1729a0a12f8ae99ce84760703ca7e4ec0e6d4c409766d3cd3d
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -25741,7 +25859,7 @@ files:
     its Settings field through the store client, a second window follows it live, it survives a reload, and Reset
     removes it with one exact reset entry. Round 3 edits with the mouse and keyboard, and checks a click and
     Tab leave focus in the editor and that Reset keeps it. Ticket 2029's spec finds Reset by its exact name, as Reset
-    all sits beside it.
+    all sits beside it. Ticket 2064 changes only the personal provenance assertion to Yours.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -25839,7 +25957,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers save, live second window, reload and reset in the built app.
-  reviewed_sha256: 934569307a984465d7ac688285856785fd8cee75c277dec11667be1827824a15
+  reviewed_sha256: f79643eb61ce1978830cb4bd8ab6ea173b0a8afe212c1ff033400b98b54cddbb
 - path: app/setting-field-browser.test.mjs
   role: test
   mode: inline
@@ -26452,11 +26570,308 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 106cd2034e8b7cd83183f700b53d7bef46d88bd63787544ba7d7c3dcc9022fc2
+- path: app/browser-test-setup.mjs
+  role: support
+  mode: inline
+  reason: Ticket 2003 round 5 - Browser-project setup and screen-child preload share 120 s Playwright action/navigation
+    defaults for implicit, explicit, popup and persistent contexts; reject shorter defaults.
+    Screen children share 240 s for the complete build and both widths within the 250 s test allowance.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  reviewed_sha256: 72e9a8062f716681cec665814ee0b13e54c7797f91c8dd1d66a59015be231858
+- path: app/patience-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2003 round 5 - Real Chromium regressions verify shared context/page defaults, popup and persistent
+    context coverage, rejection of shorter aliased setters and inheritance in screen subprocesses.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  reviewed_sha256: a99a85a6d3b92c846d4a1949a1f6eebb649c2f53eeb24760137981b22c793020
 - path: app/test-scheduling.test.mjs
   role: test
   mode: inline
   reason: Ticket 2003 - inspect resolved Vitest scheduling for every browser/screen family and real-timer file, keep parallel fast units at default timeouts, and prove complete once-only file discovery.
     Round 4 guards shared browser test patience against shorter explicit overrides while preserving inner deadlines.
+    Round 5 verifies browser-only setup and rejects shorter Playwright defaults and machine-only per-call overrides.
+    It also guards screen process patience and hooks, with direct, promisified and aliased child calls and named options.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -26563,7 +26978,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: c199dfd0e9d52e3c41d91411290ab711aaa96e61887effad640431d055ea7581
+  reviewed_sha256: c3beda33df137443e5c656e3a6548e23c346b9a2ce5ade399a0973a098c480c8
 - path: app/test-setup.mjs
   role: support
   mode: inline
@@ -26694,6 +27109,7 @@ files:
     failure. Ticket 2003 separates parallel units, serial real-timer tests and parallel real-browser tests with shared
     test, hook and poll patience, without changing assertions or product deadlines. The merge with ticket 2029 adds its
     reset-all unit to the real-timer project.
+    Round 5 installs browser-only Playwright defaults (also preloaded by screen children) and raises machine-only polling patience.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -26826,7 +27242,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: 887a78d760a137555a3c8157382fbbc536c2c4ac45bef8b4632d3cb4ac26422f
+  reviewed_sha256: 59456932ce1506186672dc772a0364b2077457153104ab6cb2d9c2d3c43a6bf2
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline
@@ -101126,7 +101542,7 @@ files:
   mode: manifest
   reason: CAS capsule or base-locale text table; JSON cannot contain trace comments. Ticket 1877 adds the three Settings fields'
     titles and help. Ticket 1972 adds the cas.setting.* read-only reasons. Ticket 2019 adds cas.place.home and cas.place.float for the Place-in list.
-    Ticket 2058 adds cas.place.earlier and cas.place.later.
+    Ticket 2058 adds cas.place.earlier and cas.place.later. Ticket 2064 adds the six cas.setting.layer.* provenance words.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -101236,7 +101652,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - the move grip's text key, read by the app's MoveGrip.
-  reviewed_sha256: 0741e5b3898efa214b21525628f55aa8b7a24eae0c03ba1ac84c428e3426d78e
+  reviewed_sha256: 4c63071ac43cd7f7c1d5cf19a37c48a518a4a11b8f8325f2d31a4afe48ab5451
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -112764,7 +113180,8 @@ files:
   mode: inline
   reason: 'Ticket 1657: a transparent child supplies no painted content for a frameless parent; a declared
     zero on the parent remains permitted by ticket 1652. Round 2 adds transparent and visible SVG fill/stroke
-    controls at both widths and declared-zero elevation with a CSS-only transparency refusal.'
+    controls at both widths and declared-zero elevation with a CSS-only transparency refusal. Ticket 2003 round 5
+    shares screen process patience without changing assertions or product budgets.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -112910,4 +113327,4 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
       zero opacity, preserving the parent''s own declared-zero exception.'
-  reviewed_sha256: c84742a7d6b238712ddb7a341194ee26a90907fe9033ac97285df87b10a2b9e0
+  reviewed_sha256: 90a2f820473f8b199389efbb0005d968775755274e0f4e022e4ed4268004f4c9

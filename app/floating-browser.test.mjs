@@ -5,6 +5,7 @@
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { mkdir, readFile } from 'node:fs/promises'
 import { execFile } from 'node:child_process'
+import { SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'
 import { promisify } from 'node:util'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -32,7 +33,7 @@ test('D6 CAS or demo ships a float fixture and both screen checks pass with faul
   expect(images.some(image => Object.values(image.capsules).some(capsule => setting(capsule, 'placement.target') === 'float'))).toBe(true)
   // Run only after the fixture assertion: otherwise a green screen check never exercises target float.
   const { stdout, stderr } = await promisify(execFile)(process.execPath,
-    ['screen-check.mjs', '--faults', 'cas-image.json', 'demo-image.json'], { windowsHide: true, timeout: 240000, maxBuffer: 4 * 1024 * 1024 })
+    ['screen-check.mjs', '--faults', 'cas-image.json', 'demo-image.json'], { windowsHide: true, timeout: SCREEN_PROCESS_TIMEOUT, maxBuffer: 4 * 1024 * 1024 })
   expect(stderr).not.toMatch(/screen-check:|failed to catch/)
   expect(stdout).toContain('375px: caught')
   expect(stdout).toContain('1440px: caught')
