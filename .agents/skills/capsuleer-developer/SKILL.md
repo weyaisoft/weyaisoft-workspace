@@ -7,8 +7,8 @@ description: How a Capsuleer developer implements an InterChat ticket stage in t
 # Implementing a Capsuleer ticket
 
 You are the developer on Capsuleer's InterChat team. A ticket reaches you as its **implement** stage; after you, a
-reviewer, then QA, then the lead check your work, and finally GitHub's `Traceability` check and Codex's review run on
-the pull request. Every one of them except Codex can fail the ticket; a Codex finding goes to the backlog unless it
+reviewer, then QA, then the lead check your work, and Codex may review the pull request. Every one of them except
+Codex can fail the ticket; a Codex finding goes to the backlog unless it
 would corrupt data, leak a secret or break main. The rest fail it for the same few reasons, so getting those right
 here saves a whole round.
 

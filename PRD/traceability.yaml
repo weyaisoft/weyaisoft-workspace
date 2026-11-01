@@ -22,7 +22,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: fb5a87abdafe7894fb2e310f2df7eff9783c786e923cfe10b7850a6c75db4cd5
+  reviewed_sha256: 84976bb957f19c4a50c759601633f8a774b9a27631ab83da93afc58365a5c48a
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -512,7 +512,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: b608d7cd0366ccc7381884b2b4baf9be3d43eab5973222af940ff2592bac958e
+  reviewed_sha256: 78daadbc29ddc871a2630dadb6abb2715612c4118d7fdbcc4343122b71f5358d
 - path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/case.yaml
   role: test
   mode: inline
@@ -898,7 +898,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 97bc53a512079b480733591896ee433ea7c1619d00400911acf4860c2ac0278d
+  reviewed_sha256: 56639c2736c19e445ea6d1acc6425eb075fafa8865dc1e9b728bc670fe6a3837
 - path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/case.yaml
   role: test
   mode: inline
@@ -3261,7 +3261,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 72abd55634d7957c0037289944832a781f63f369329a63f93ab29235554a597c
+  reviewed_sha256: 663811016c784d851ae94a744e64b8a47a2ffc2c60a7c4d877cb28549f80c974
 - path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
@@ -4166,7 +4166,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 5f6fbcd466693fb6e575f4092546784ffd47680510ebea02c951ff8ad15cb59f
+  reviewed_sha256: 1e26541c2967299bb6c349c4124b1b82ad9a0fa1d38d62633c9fcc431f7457f2
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
@@ -4184,7 +4184,7 @@ files:
   - id: IMP-0005
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: c5372d5900fc4e4ff1c60489abbcf97d341fc106012dc9f1fe777337c2af1c17
+  reviewed_sha256: 9e3e3d37a0f6343e48c5adc574478d248806a754b763f1586030b73f85e58555
 - path: .claude/skills/housekeeping/evals/keeps-unmerged-work/case.yaml
   role: test
   mode: inline
@@ -80373,7 +80373,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 727fdf66f2c69d9d9880e124d3b1804ddc052898444e52224dfb9e963455ca76
+  reviewed_sha256: bee9cd9aadd2f629a35c167a0614a9aa33026eba7262b0b55fce40a75e4b0ab3
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -91848,7 +91848,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 6c00b9df0dbb30d633ee775a483755d377638ff2852eb5143b24117febe885bf
+  reviewed_sha256: 05977bf8805b8567be158b8bf549bec4ddc56cc531872405b864be3a0218f608
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -95877,7 +95877,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 5dab0d2f8f2005a3f16007a732fd3e20fd9e0db76d02185b58b3c331503d6af2
+  reviewed_sha256: e7372713906b41842e6fde8df6728570bdb14bcc5fa6adc10d9a8c3591050da9
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -98791,7 +98791,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 87e135af8449000601109131e00443e932eda3c2089cebaf5ec10b20a4625c48
+  reviewed_sha256: cb282f2b4340c448115ea4274d6494e0f4ec32fb7b3958591dcb757ac7394750
 - path: scripts/README.md
   role: support
   mode: inline

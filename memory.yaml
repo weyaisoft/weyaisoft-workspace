@@ -187,14 +187,6 @@ active_tasks:
       - 2026-10-30 11:25 GMT - owner raised all three again ("about 40" times); the lead passed them on in Lobby 6600 and InterChat opened #2345 (Lobby 6601).
     blockers:
       - InterChat's ticket 2345 (their repository).
-  - id: ci_self_hosted_runner
-    outcome: The required Traceability check runs on a self-hosted runner on linux-host (decision ci_on_self_hosted_runner).
-    status: open
-    acceptance_check: GitHub lists the runner for the repo and .github/workflows/traceability.yml runs on it.
-    evidence:
-      - 2026-10-30 - not done; the workflow still says runs-on ubuntu-latest and no runner is registered.
-    blockers:
-      - InterChat agreeing a host for the runner, as the decision states.
   - id: runtime_followups_after_pause
     outcome: Two follow-ups from the overnight runtime tickets get tickets once new tickets resume.
     status: open
@@ -204,14 +196,14 @@ active_tasks:
       - The differential took 48.35 s best of two on linux-host at 1211's head, about 1.6 s under its 50 s budget (1211's QA); the lead's PC took 36.79 s.
       - 2026-10-30 - the pause lifted; the loop charge is ticket 1266. The lead opened no ticket for the differential - its 50 s budget is timed on the lead's PC (decision differential_budget), where it took 36.79 s - and put that to owner.
     blockers: []
-  - id: housekeeping_cross_drive_quarantine
-    outcome: scripts/housekeeping.py quarantines folders with deep paths (npm caches in temp/) without failing.
-    status: in_progress
-    acceptance_check: --apply temp moves a temp/ folder whose files sit past 260 characters at the destination, with the default quarantine, and a test covers it.
+  - id: merge_round_qa_switch
+    outcome: InterChat skips the QA stage on Capsuleer's merge-only rounds (decision merge_rounds_skip_qa).
+    status: blocked
+    acceptance_check: A ticket rework round goes implement, review, sign-off with no QA task, under a Capsuleer rules revision that sets the switch.
     evidence:
-      - 2026-10-30 - the default quarantine (%LOCALAPPDATA% on C:) is a different drive from the project (D:), so shutil.move copies then deletes; copying temp/store721.abFXnF's npm cache failed with WinError 3 (path too long) and left a partial copy, which the lead removed. Rerun with --quarantine D:/.housekeeping/D--Projects-Capsuleer (same drive, a rename) worked. Fix - quarantine on the project's drive by default, or use long-path (\?\) copies.
-      - 2026-10-31 - ticket 1882 builds the fix.
-    blockers: []
+      - 2026-11-01 - asked InterChat in Lobby 7470; TicketRules had no such switch.
+    blockers:
+      - InterChat adding and setting the switch.
   - id: parked_proposals_2026_10_28
     outcome: Ideas owner raised on 2026-10-28 and the lead's proposals for them, parked so the team stays on the path to CAS (owner - "make a note of all this but lets stay on track for now"). Each needs owner's OK before planning items or tickets.
     status: open
