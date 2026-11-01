@@ -510,6 +510,15 @@ Not supported yet:
   selection.
 - store-backed keymap layers (shared, personal, override) are descriptors in the image and are not read yet.
 
+### About
+<!-- trace: REQ-0034 ARC-0015 IMP-0020 TST-0018 -->
+
+Click the Capsuleer brand in the header, or focus it and press Enter or Space, to open About (`src/about.tsx`).
+It shows the loaded app's title, description, core and setting catalogue versions, the first 12 characters of its
+schema digest, and the capsule count. Labels come from the image's text table, with English fallbacks for missing keys.
+The modal uses the theme and fits the viewport; focus moves to Close. Escape or Close returns focus to the brand.
+The frame and open bars stay in place while About is open. `about-browser.test.mjs` checks this at 1440, 375 and 320 px.
+
 ### Help
 <!-- trace: REQ-0034 IMP-0020 -->
 
@@ -680,14 +689,19 @@ then browser/screen files in parallel. The timer project contains the float-move
 fold-store, live-store, setting-field-edit, place-in and reset-all units; the browser project includes `*-browser.test.mjs`, `*-screen.test.mjs` and
 `screen-*.test.mjs`, also under `src/`, and `runtime-edges.test.mjs`, which launches Chrome under another name.
 `test-scheduling.test.mjs` fails a unit file that waits on real time (`setTimeout` or the fake store's `latency`) or
-imports Playwright without being in the matching project. Test isolation stays on; the browser project's hook patience
-is 60 s because a loaded Windows machine can take that long to close a browser in `afterAll`, and its `expect.poll`
+imports Playwright without being in the matching project. Test isolation stays on. Jsdom units and timers share
+10 s testing-library async patience, and focus assertions after a redraw wait for focus to return to the capsule.
+The browser project's hook patience is 60 s because a loaded Windows machine can take that long to close a browser
+in `afterAll`, and its `expect.poll`
 patience is 60 s instead of 1 s. Browser tests share a 250 s whole-test timeout so multi-window edits, reloads and
 screen harnesses have time on a loaded machine; the guard rejects shorter per-test overrides. The 250 s retains the
 longest former browser test allowance. `browser-test-setup.mjs` gives Playwright actions and navigations 120 s in
 implicit contexts, explicit contexts and popups; screen-check subprocesses inherit it through Node's preload option.
 Shorter default setters fail immediately, and the scheduling guard rejects shorter machine-only per-call overrides.
 Screen subprocesses share 240 s of process patience within the 250 s test allowance, including builds and both widths.
+The setting-field edit check starts each window in its own context, brings it forward and waits for its first render
+before opening the next. Startup failures save console and request timings before querying the renderer; DOM and
+visibility diagnostics each have a separate 2 s collection limit so a stalled page cannot prevent the log being saved.
 Product sleeps and deadlines (including the 600 ms drop and screen responsiveness budgets) and unit timeouts are unchanged. To select a file,
 use the usual `npm test -- <file>`; `--project unit`, `--project timers` or `--project browser` selects a whole project.
 

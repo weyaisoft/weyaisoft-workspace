@@ -1,9 +1,10 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030 ARC-0015 IMP-0017 TST-0014
 // trace: BRN-0012
+// trace: REQ-0032 TST-0016
 // Ticket 2083 spec. Exercise the public menu and real store client, without prescribing a new swap API.
 // Expected red: Place-in has no Swap with submenu; CAS has no Swap with text yet. Negative-only controls pass.
 import '@testing-library/jest-dom/vitest'
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, getConfig, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
 import type { BarRuntime } from './bar-runtime'
@@ -14,6 +15,10 @@ import { fakeStore, PROFILE, stored, storeQuery, type FakeStore } from './fixtur
 import { live } from './fixtures/live-connection'
 import { schemaDigests } from './schema-digest'
 import cas from '../cas-image.json'
+
+test('D1 unit waitFor uses shared machine patience', () => {
+  expect(getConfig().asyncUtilTimeout).toBe(10000)
+})
 
 vi.mock('./module_bindings', async original => {
   const actual = await original<typeof import('./module_bindings')>()
@@ -216,7 +221,7 @@ test('D2 one change set exchanges both actual home hosts and exact orders at all
   await act(async () => live.publish(BigInt(fake.world.revision), BigInt(fake.world.revision)))
   await waitFor(() => expect(sequence(container, 'left')).toEqual(['before', 'beta', 'after']))
   expect(sequence(container, 'right')).toEqual(['alpha', 'spare'])
-  expect(document.activeElement).toBe(at(container, 'alpha'))
+  await waitFor(() => expect(document.activeElement).toBe(at(container, 'alpha')))
   expect(source.values!.filter(v => v.capsule === 'spare' || v.scope === 'shared' || v.person === 'person.two')).toEqual(unchanged)
   expect(fake.changeSets()).toHaveLength(1)
 })
@@ -279,12 +284,12 @@ test('D3 a second window follows both halves of the swap after a confirmed live 
   }
 })
 
-test('D3 without a store, both placements and orders swap for this session, focus stays, and swapping again reverses it', () => {
+test('D3 without a store, both placements and orders swap for this session, focus stays, and swapping again reverses it', async () => {
   const image = swapFixture(), original = structuredClone(image), view = render(<ImageView image={image} />)
   choose(view.container)
   expect(sequence(view.container, 'left')).toEqual(['before', 'beta', 'after'])
   expect(sequence(view.container, 'right')).toEqual(['alpha', 'spare'])
-  expect(document.activeElement).toBe(at(view.container, 'alpha'))
+  await waitFor(() => expect(document.activeElement).toBe(at(view.container, 'alpha')))
   choose(view.container)
   expect(sequence(view.container, 'left')).toEqual(['before', 'alpha', 'after'])
   expect(sequence(view.container, 'right')).toEqual(['beta', 'spare'])
