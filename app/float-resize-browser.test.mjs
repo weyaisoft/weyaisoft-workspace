@@ -1,0 +1,143 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
+// trace: REQ-0030 ARC-0015 IMP-0017 TST-0014
+// @vitest-environment node
+// Ticket 2154 spec: fixtures are built in memory, never emitted. Expected red: no resize button and no layout.height.
+import { afterAll, beforeAll, expect, test } from 'vitest'
+import { readFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { chromium } from 'playwright-core'
+import { build, preview } from 'vite'
+import { setFixed } from './src/fixtures/compiled'
+import { STORE, fakeStore } from './src/fixtures/store'
+
+const ID = 'cas.floating', NAME = 'Resize fixture', W = 'layout.width', H = 'layout.height'
+const outDir = join(tmpdir(), `capsuleer-float-resize-${process.pid}`)
+let server, browser, origin, cas
+beforeAll(async () => {
+  cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
+  server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
+    preview: { host: '127.0.0.1', port: 0 } })
+  origin = `http://127.0.0.1:${server.httpServer.address().port}`
+  browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+}, 250000)
+afterAll(async () => {
+  await browser?.close()
+  if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
+})
+function fixture(long = false) {
+  const image = structuredClone(cas), capsule = image.capsules[ID]
+  for (const [key, value] of Object.entries({ 'placement.target': 'float', 'placement.moves': 'nowhere',
+    'placement.float_x': 10, 'placement.float_y': 10, 'placement.float_width': 260,
+    'layout.resize_x': true, 'layout.resizable': true, [W]: 260, [H]: 180,
+    'layout.min_width': 160, 'layout.max_width': 700, 'layout.min_height': 100, 'layout.max_height': 600,
+    'appearance.show_title': true, 'behaviour.foldable': false })) setFixed(capsule, key, value)
+  image.text['en-GB']['cas.app.resize'] = { ...image.text['en-GB']['cas.app.move'], text: NAME }
+  if (long) image.text['en-GB'][capsule.text.title_key].text = 'Scrollable floating content. '.repeat(200)
+  return image
+}
+const capsule = page => page.locator(`[data-capsule-id="${ID}"]`)
+async function open(width, long = false) {
+  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } }), errors = []
+  const fake = fakeStore({ image: fixture(long), values: [] })
+  page.on('pageerror', error => errors.push(error.message))
+  await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+  await page.route(`${origin}/v1/database/**/call/*`, async route => {
+    const request = route.request(), response = await fake.fetch(request.url().replace(origin, STORE),
+      { method: request.method(), headers: request.headers(), body: request.postData() })
+    await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() })
+  })
+  await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=ann`)
+  await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+  await capsule(page).waitFor()
+  expect(await capsule(page).getAttribute('data-floating')).toBe('true')
+  expect(await page.locator('[role="alert"]').allTextContents()).toEqual([])
+  if (long) expect(await capsule(page).innerText()).toContain('Scrollable floating content.')
+  return { page, fake, errors }
+}
+async function grip(page) {
+  const buttons = capsule(page).getByRole('button', { name: NAME, exact: true })
+  expect(await buttons.count(), 'the fixture has one resize button named from its text').toBe(1)
+  return buttons
+}
+async function size(page, width, height) {
+  await expect.poll(async () => {
+    const b = await capsule(page).boundingBox()
+    return [Math.round(b.width), Math.round(b.height)]
+  }, { timeout: 10000 }).toEqual([width, height])
+}
+async function inside(page, viewport) {
+  const b = await capsule(page).boundingBox(), g = await (await grip(page)).boundingBox()
+  expect(b.x).toBeGreaterThanOrEqual(0); expect(b.y).toBeGreaterThanOrEqual(0)
+  expect(b.x + b.width).toBeLessThanOrEqual(viewport + 0.5)
+  expect(b.y + b.height).toBeLessThanOrEqual((viewport === 375 ? 812 : 900) + 0.5)
+  expect(g.x).toBeGreaterThanOrEqual(b.x); expect(g.y).toBeGreaterThanOrEqual(b.y)
+  expect(g.x + g.width).toBeLessThanOrEqual(b.x + b.width + 0.5)
+  expect(g.y + g.height).toBeLessThanOrEqual(b.y + b.height + 0.5)
+  expect(b.x + b.width - g.x - g.width, 'grip near the right corner').toBeLessThanOrEqual(32)
+  expect(b.y + b.height - g.y - g.height, 'grip near the bottom corner').toBeLessThanOrEqual(32)
+}
+const sets = change => Object.fromEntries(change.set.map(e => [e.value.setting, e.value.value]))
+
+for (const width of [1440, 375]) {
+  test(`Harness: in-memory resize fixture loads from the store without errors at ${width}px`, async () => {
+    const { page, fake, errors } = await open(width)
+    try {
+      expect(fake.changeSets()).toEqual([]); expect(errors).toEqual([])
+      await page.screenshot({ path: join(tmpdir(), `capsuleer-resize-${width}-base.png`) })
+    } finally { await page.close() }
+  }, 250000)
+
+  test(`Done 1-4: real mouse and keyboard resize, grip containment and reload persistence at ${width}px`, async () => {
+    const { page, fake, errors } = await open(width)
+    try {
+      const handle = await grip(page)
+      await size(page, 260, 180); await inside(page, width)
+      const b = await handle.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2
+      await page.mouse.move(x, y); await page.mouse.down()
+      await page.mouse.move(x + 40, y + 30, { steps: 8 })
+      await size(page, 300, 210); await inside(page, width)
+      await page.waitForTimeout(700)
+      expect(fake.changeSets(), 'nothing saved while held').toEqual([])
+      await page.mouse.up()
+      await expect.poll(() => fake.changeSets().length, { timeout: 10000 }).toBe(1)
+      expect(sets(fake.changeSets()[0])).toEqual({ [W]: 300, [H]: 210 })
+      for (const entry of fake.changeSets()[0].set) expect(entry.value).toMatchObject({ capsule: ID, scope: 'personal', person: 'ann' })
+      await (await grip(page)).focus()
+      await page.keyboard.press('ArrowRight'); await page.keyboard.press('Shift+ArrowUp')
+      await size(page, 310, 160)
+      await expect.poll(() => fake.changeSets().length, { timeout: 10000 }).toBe(2)
+      expect(sets(fake.changeSets()[1])).toEqual({ [W]: 310, [H]: 160 })
+      expect(await (await grip(page)).evaluate(e => e === document.activeElement)).toBe(true)
+      await inside(page, width)
+      await page.screenshot({ path: join(tmpdir(), `capsuleer-resize-${width}-saved.png`) })
+      await page.reload(); await capsule(page).waitFor()
+      await size(page, 310, 160); await inside(page, width)
+      expect(fake.changeSets()).toHaveLength(2)
+      expect(await page.locator('[role="alert"]').allTextContents()).toEqual([])
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  }, 250000)
+
+  test(`Done 1: overflowing content scrolls inside the sized capsule at ${width}px`, async () => {
+    const { page, fake, errors } = await open(width, true)
+    try {
+      await size(page, 260, 180)
+      const scrolled = await capsule(page).evaluate(element => {
+        const scroller = [element, ...element.querySelectorAll('*')].find(node => {
+          const s = getComputedStyle(node)
+          return /auto|scroll/.test(s.overflowY) && node.scrollHeight > node.clientHeight
+        })
+        if (!scroller) return false
+        scroller.scrollTop = 80
+        return scroller.scrollTop > 0
+      })
+      expect(scrolled, 'the overflowing content has a working internal scroll area').toBe(true)
+      await inside(page, width)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+      expect(fake.changeSets(), 'displaying and scrolling never writes clamped values').toEqual([])
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  }, 250000)
+}
