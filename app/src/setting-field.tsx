@@ -12,6 +12,8 @@
 // A value that doesn't fit the setting's type is refused on the field before anything is sent; a refused or failed save
 // or reset shows the store's reason there and the field goes back to what the store keeps. Without a store, or for a
 // setting that can't take a personal value, the control and Reset stay disabled and the description says why.
+// Ticket 2029: Reset all, beside Reset (and drawn as its reset_link part), removes every personal value the person has
+// stored on the bound capsule in one change set; its name counts them, and it's enabled with a store and at least one.
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { resolvedSetting, settingEntry, text, type AppImage, type Capsule, type Fields, type Layer } from './image'
 import { resetSetting, saveSettings, settingDefinition, settingMisfit, type StoredValueError } from './store'
@@ -77,10 +79,17 @@ export interface SettingEdits {
   take: (field: BoundSetting) => string | undefined
   save: (field: BoundSetting, value: unknown) => void
   reset: (field: BoundSetting) => void
+  // Reset all (ticket 2029): every personal value of the person on the field's bound capsule, in one change set.
+  resetAll: (field: BoundSetting) => void
   refuse: (field: BoundSetting, message: string) => void
 }
 export const SettingEditContext = createContext<SettingEdits>({ pending: new Map(), errors: new Map(), drafts: new Map(),
-  type() {}, take: () => undefined, save() {}, reset() {}, refuse() {} })
+  type() {}, take: () => undefined, save() {}, reset() {}, resetAll() {}, refuse() {} })
+
+// The person's own stored values on a capsule: personal scope, their profile. Shared, locale and override values and
+// other people's never count.
+const ownValues = (store: FoldStore | undefined, capsule: string) => store?.values?.filter(v => v.capsule === capsule &&
+  v.scope === 'personal' && v.person === store.address.profile) ?? []
 
 const without = <T,>(map: ReadonlyMap<string, T>, key: string) => {
   if (!map.has(key)) return map
@@ -153,8 +162,16 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
         replaces_revision: revision }], `Set ${field.capsule}/${field.setting}`)),
     reset: field => write(field, undefined, 'Not reset; the field shows the kept value.', (snapshot, revision) => {
       if (revision === null) throw Error('There is no personal value to reset.')
-      return resetSetting(snapshot.address, snapshot.revision, { capsule: field.capsule, setting: field.setting, revision },
+      return resetSetting(snapshot.address, snapshot.revision, [{ capsule: field.capsule, setting: field.setting, revision }],
         `Reset ${field.capsule}/${field.setting}`)
+    }),
+    // The values come from the newest snapshot, each with its stored revision, so the one change set removes exactly
+    // what the store keeps for the person on that capsule.
+    resetAll: field => write(field, undefined, 'Not reset; the fields show the kept values.', snapshot => {
+      const own = ownValues(snapshot, field.capsule)
+      if (!own.length) throw Error('There are no personal values to reset.')
+      return resetSetting(snapshot.address, snapshot.revision, own.map(v => ({ capsule: v.capsule, setting: v.setting,
+        revision: v.revision })), `Reset all ${field.capsule}`)
     }),
     refuse: (field, message) => { act(field.field); setErrors(previous => new Map(previous).set(field.field, message)) },
   }
@@ -234,6 +251,7 @@ export function SettingField(v: RendererView) {
   const refusals = [...field.refusals, ...(edits.errors.has(field.field) ? [edits.errors.get(field.field)!] : [])]
   const described = [provenance, ...(blocked ? [why] : []), ...(refusals.length ? [refusal] : [])].join(' ')
   const resettable = !!edits.store && field.layer === 'personal' && !edits.pending.has(field.field)
+  const own = ownValues(edits.store, field.capsule).length, all = !!edits.store && own > 0 && !edits.pending.has(field.field)
   return <div className="setting-field">
     <label htmlFor={control} {...v.part('label')}>{field.label}</label>
     <span className="setting-value" {...v.part('value')}>
@@ -242,6 +260,8 @@ export function SettingField(v: RendererView) {
     {blocked && <span id={why} className="setting-reason">{reason(v, READ_ONLY[blocked])}</span>}
     <button type="button" className="reset-link" disabled={!resettable} onClick={() => edits.reset(field)}
       {...(resettable ? { 'data-focus-stop': '' } : {})} {...v.part('reset_link')}>Reset</button>
+    <button type="button" className="reset-link reset-all" disabled={!all} onClick={() => edits.resetAll(field)}
+      {...(all ? { 'data-focus-stop': '' } : {})} {...v.part('reset_link')}>Reset all ({own})</button>
     {refusals.length > 0 && <p id={refusal} className="setting-refusal" {...v.part('refusal')}>{refusals.join(' ')}</p>}
   </div>
 }

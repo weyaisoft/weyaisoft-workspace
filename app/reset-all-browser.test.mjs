@@ -91,6 +91,8 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: save two of the bar's s
     await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('Side menu'); await page.keyboard.press('Enter')
     await expect.poll(() => fake.changeSets().length).toBe(2)
     await expect.poll(barWidth).toBe(320)
+    // Implement round 1: wait for the store's re-read after the second save to reach the field, so the count is 2.
+    await expect.poll(() => field(thickness).getByRole('button', { name: /^Reset all\b/ }).textContent()).toMatch(/\b2\b/)
     // Tab from the field's capsule: the editor, Reset, then Reset all, each a keyboard stop of its own.
     await field(thickness).focus()
     for (let n = 0; n < 3; n++) await page.keyboard.press('Tab')
@@ -108,7 +110,7 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: save two of the bar's s
     await number().waitFor()
     expect(await number().inputValue(), 'a reload keeps the reset').toBe(before.thickness)
     expect(await text().inputValue()).toBe(before.name)
-    expect(await barWidth()).toBe(before.bar)
+    await expect.poll(barWidth).toBe(before.bar) // polled, as above: the bar is laid out again after the resize
     expect(fake.changeSets(), 'the reload writes nothing').toHaveLength(3)
     const box = await field(SECOND).boundingBox()
     expect(box.x).toBeGreaterThanOrEqual(-1); expect(box.x + box.width).toBeLessThanOrEqual(width + 1)
