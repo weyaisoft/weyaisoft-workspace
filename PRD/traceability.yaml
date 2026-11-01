@@ -10963,7 +10963,8 @@ files:
     replies, WorldRevision included after merging 1741, and the corrected fake host. Ticket 1678 documents one-command local
     store startup with saving and ticket 1741 live updates; the three merged store paragraphs reviewed together. Ticket 1693
     documents floating placement and its four settings; retained alongside the merged store paragraphs. Ticket 1877 documents
-    read-only setting fields and the three CAS Settings fields.'
+    read-only setting fields and the three CAS Settings fields. Ticket 2003 documents ordered test projects with
+    parallel units, serial timers and serial browser files, preserving discovery, isolation and product deadlines.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11149,7 +11150,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y save.
-  reviewed_sha256: f2f5a84fccdbaef7653dc921357cdadb1891abc86ab59de5b08238d4ca040314
+  reviewed_sha256: a81ce27535c4468b5426052d7a7685fb3018e47456f3313b79dde71dc40201f1
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -17393,6 +17394,117 @@ files:
     review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
       and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   reviewed_sha256: e50013576d896b9bca604f3344fc86e6f3ee14e25679d476c0998989f2c16305
+- path: app/src/float-drop-deadline.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2003 - fake-clock controls retain exactly the 600 ms keyboard drop and one two-setting save, including a subsequent arrow resetting the deadline.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  reviewed_sha256: aa6ed489445b19e3c8ff4fa0763aeac43abb2a4ed69640cc52796812e9043b5a
 - path: app/src/float-move.test.tsx
   role: test
   mode: inline
@@ -25125,6 +25237,117 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 106cd2034e8b7cd83183f700b53d7bef46d88bd63787544ba7d7c3dcc9022fc2
+- path: app/test-scheduling.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2003 - inspect resolved Vitest scheduling for every browser/screen family and real-timer file, keep parallel fast units at default timeouts, and prove complete once-only file discovery.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  reviewed_sha256: 61d130f05a3ed603b517ec309dc39c92edbff0d4da15c8db9ff368d8327e32b6
 - path: app/test-setup.mjs
   role: support
   mode: inline
@@ -25252,7 +25475,8 @@ files:
   role: implementation
   mode: inline
   reason: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its first
-    failure.
+    failure. Ticket 2003 separates parallel units, serial real-timer tests and serial real-browser tests, without changing
+    their assertions, waits or timeouts.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -25358,7 +25582,34 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 08726e4e33b46ac980301e42d220f8dabe05570622beb7400cb19d629fafaafd
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 keeps keyboard interaction tests reliable under load without changing their time limits.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 serializes real-time keyboard tests and browser checks while retaining parallel fast units.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  reviewed_sha256: 40817c4b7071daddbd87e9a6596bea743ed2da2bd0353c8e4ab3abdde1181d68
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline

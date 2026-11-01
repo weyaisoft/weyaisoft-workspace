@@ -1,11 +1,30 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
-import { defineConfig } from 'vite'
+import { configDefaults, defineConfig } from 'vitest/config'
 // trace: REQ-0040
 import react from '@vitejs/plugin-react'
 import { registryCheck } from './src/registry-check'
 
+// trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0032 TST-0016
+// Keep real timers away from builds and browsers; serialize browser builds while fast units remain parallel.
+// Include nested browser files and both screen naming conventions, including future files in those families.
+const browsers = ['**/*-browser.test.mjs', '**/*-screen.test.mjs', '**/screen-*.test.mjs']
+const timers = ['src/float-move.test.tsx', 'src/fold-device.test.tsx',
+  'src/fold-store.test.tsx', 'src/live-store.test.tsx']
+
 export default defineConfig({
   plugins: [react(), registryCheck()],
   server: { fs: { allow: ['.', '../capsuleer-schemas', '../target/wasm32-unknown-unknown/release'] } },
-  test: { environment: 'jsdom', setupFiles: ['./test-setup.mjs'], bail: 1 },
+  test: {
+    environment: 'jsdom', setupFiles: ['./test-setup.mjs'], bail: 1,
+    // Vitest 3 sizes the shared pool from the root; a project-local maxWorkers is ineffective.
+    maxWorkers: 2,
+    projects: [
+      { extends: true, test: { name: 'unit',
+        exclude: [...configDefaults.exclude, ...browsers, ...timers], sequence: { groupOrder: 0 } } },
+      { extends: true, test: { name: 'timers', include: timers,
+        pool: 'forks', poolOptions: { forks: { singleFork: true } }, sequence: { groupOrder: 1 } } },
+      { extends: true, test: { name: 'browser', include: browsers,
+        pool: 'forks', poolOptions: { forks: { singleFork: true } }, sequence: { groupOrder: 2 } } },
+    ],
+  },
 })
