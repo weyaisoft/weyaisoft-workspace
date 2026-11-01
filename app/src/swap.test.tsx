@@ -295,6 +295,20 @@ test('D3 without a store, both placements and orders swap for this session, focu
   expect(sequence(fresh.container, 'right')).toEqual(['beta', 'spare'])
 })
 
+// ---------- Implement-stage edges (ticket 2083, round 1): added cases only ----------
+test.each([true, false])('Edge: "only" naming home allows a partner in its compiled home host (%s)', named => {
+  const image = swapFixture()
+  image.capsules.third = parcel('third', 'app', 'contents'); image.text['en-GB']['third.title'] = { text: 'Third shelf' }
+  setFixed(image.capsules.alpha, TARGET, 'third/members')
+  setFixed(image.capsules.alpha, 'placement.moves', 'only')
+  setFixed(image.capsules.alpha, 'placement.move_to', named ? ['home'] : ['right/members'])
+  image.capsules.beta.home = { capsule: 'left', revision: 1, host: 'members' }
+  const { container } = render(<ImageView image={image} />)
+  expect(sequence(container, 'third')).toEqual(['alpha'])
+  if (!named) return noSwap(container)
+  expect(items(partners(container)).map(label).join(' ')).toContain('Blue parcel')
+})
+
 test('D4 the emitted CAS publishes the Swap with words', () => {
   expect(Object.values(cas.text['en-GB']).map(entry => entry.text)).toContain('Swap with')
 })

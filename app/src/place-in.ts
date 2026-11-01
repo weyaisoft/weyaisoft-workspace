@@ -4,7 +4,7 @@
 // capsule's type (or "*"), has room under its max_children and isn't the capsule or inside it; "only" the entries of
 // placement.move_to that name such a place, in their order, leaving out the rest with no error. The place the capsule
 // is in now is never listed. A host is named with its capsule's title and the host's label; Home and Float with CAS's
-// cas.place.home and cas.place.float.
+// cas.place.home and cas.place.float. Earlier and Later (ticket 2058) and Swap with (ticket 2083) are further below.
 import core from '../../capsuleer-schemas/catalogue/core.json'
 import { hostsFor, placement, setting, settingEntry, text, type AppImage, type Capsule, type Fields } from './image'
 import { settingDefinition } from './store'
@@ -167,4 +167,50 @@ export function stepsFor(image: AppImage, id: string, locale: string, drawn: Rea
     return [{ label: wordIn(image, locale, key, fallback), writes }]
   }
   return [...step(-1, 'cas.place.earlier', 'Earlier'), ...step(1, 'cas.place.later', 'Later')]
+}
+
+// ---------- swapping with a capsule in another host (ticket 2083) ----------
+// Swap with exchanges the capsule's place with a partner's: each takes the other's current host (capsule-id/host, where
+// scene() draws it now) and placement.order. A partner is drawn, shown and not afloat, isn't the capsule, inside it or
+// containing it, and sits in a different host. Each capsule's move rule must allow the other's host: its type is accepted
+// there, and for "only" its placement.move_to names that host (or "home" when the host is its compiled home). A swap
+// replaces the host's occupant, so max_children doesn't apply. Both capsules' placement.target and placement.order must
+// take a personal value (moveReason's checks); otherwise the partner is left out, with no error.
+export interface Swap { label: string; writes: { capsule: string; target: string; order: number }[] }
+export function swapsFor(image: AppImage, id: string, locale: string, drawn: ReadonlySet<string>,
+  floating: (id: string) => boolean = () => false): Swap[] {
+  const { loaded, hostType, parentOf } = places(image)
+  const word = (key: unknown, fallback: string) => wordIn(image, locale, key, fallback)
+  const order = (c: Capsule) => Number(setting(c, 'placement.order') ?? 0)
+  const placed = (at: string, c: Capsule) => drawn.has(at) && setting(c, 'placement.shown') !== false && !floating(at)
+    && setting(c, 'placement.target') !== 'float'
+  const writable = (c: Capsule) => setting(c, 'placement.moves') !== 'nowhere'
+    && !moveReason(image, c, locale) && !moveReason(image, c, locale, 'placement.order')
+  // Whether capsule at sits inside capsule of (or is it), following each capsule's place up to the root.
+  const within = (at: string, of: string) => {
+    const seen = new Set<string>()
+    for (let node: string | undefined = at; node && !seen.has(node); node = parentOf(loaded(node)!)?.split('/')[0]) {
+      if (node === of) return true
+      seen.add(node)
+      if (!loaded(node)) return false
+    }
+    return false
+  }
+  const allows = (c: Capsule, key: string) => {
+    const [at, host] = key.split('/'), holder = loaded(at), type = holder && hostType(holder, host)
+    if (!type || !(type.accepts ?? ['*']).some(name => name === '*' || name === c.declaration.type.id)) return false
+    if (setting(c, 'placement.moves') !== 'only') return true
+    const to = setting(c, 'placement.move_to'), home = c.home && `${c.home.capsule}/${c.home.host}`
+    return Array.isArray(to) && (to.includes(key) || (key === home && to.includes('home')))
+  }
+  const moving = loaded(id), here = moving && parentOf(moving)
+  if (!moving || !here || !placed(id, moving) || !writable(moving)) return []
+  return Object.entries(image.capsules).flatMap(([at, c]): Swap[] => {
+    const there = parentOf(c)
+    if (at === id || !there || there === here || !placed(at, c) || !writable(c)) return []
+    if (within(at, id) || within(id, at) || !allows(moving, there) || !allows(c, here)) return []
+    const [holder, host] = there.split('/'), parent = loaded(holder)!
+    const label = `${word(c.text?.title_key, at)} (${word(parent.text?.title_key, holder)}: ${word(hostType(parent, host)?.label_key, host)})`
+    return [{ label, writes: [{ capsule: id, target: there, order: order(c) }, { capsule: at, target: here, order: order(moving) }] }]
+  })
 }

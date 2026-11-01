@@ -36,7 +36,12 @@ export function swapFixture(): AppImage {
     'host.toolbar': 'Toolbar', 'host.filters': 'Filters',
     ...Object.fromEntries(entries.map(c => [c.text.title_key, c.declaration.id])),
     'alpha.title': 'Red parcel', 'beta.title': 'Blue parcel', 'left.title': 'Left shelf', 'right.title': 'Right shelf' }
-  return { schema: 'capsuleer/app-image@1', format_version: 1, built_against: demo.built_against,
+  const image: AppImage = { schema: 'capsuleer/app-image@1', format_version: 1, built_against: demo.built_against,
     theme: demo.theme as AppImage['theme'], capsules,
-    text: { 'en-GB': Object.fromEntries(Object.entries(words).map(([key, text]) => [key, { text }])) } }
+    text: { 'en-GB': Object.fromEntries(Object.entries(words).map(([key, text]) =>
+      [key, { text, source: { text: 'en-GB', path: `/entries/${key}` } }])) } }
+  // Implement round 1: the real Wasm reader refuses an image without these sections ("$ missing programs") or a text
+  // entry without its source, which showed a runtime alert in the browser spec; the other browser fixtures carry both
+  // (place-in-browser).
+  return Object.assign(image, { programs: {}, scripts: {}, machines: {} })
 }
