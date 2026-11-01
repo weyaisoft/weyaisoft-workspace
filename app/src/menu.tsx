@@ -1,7 +1,9 @@
 // trace: REQ-0030 IMP-0017
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0018
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { object, setting, text, type AppImage } from './image'
+import { placesFor, type Place } from './place-in'
+import { MoveContext } from './stacking'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet } from './theme'
 import { foldable } from './fold'
 import type { Raised } from './keys'
@@ -10,8 +12,11 @@ import './menu.css'
 // A capsule's right-click menu (capsuleer-schemas/README.md, "Right-click menus"): the menu capsule its
 // interaction.menu resolves to, drawn from that capsule's content.menu.items and placed as its content.menu.opens says.
 // A right-click opens it at the pointer; the keymap's open_menu action (keys.ts raises it for the context-menu key and
-// Shift+F10) opens it against the capsule. Fold and Help work through the same capsule-dispatch path the keymap uses;
-// every other item needs the store or a setting editor, so it shows as disabled with the text table's reason.
+// Shift+F10) opens it against the capsule. Fold and Help work through the same capsule-dispatch path the keymap uses.
+// Move (ticket 2019) opens a Place-in submenu of the places the capsule's move rule allows (src/place-in.ts); choosing
+// one puts the capsule there through stacking.tsx's save path. It is disabled where placement.moves is "nowhere" or no
+// place is left. Every other item needs the store or a setting editor, so it shows as disabled with the text table's
+// reason.
 
 const WORKING = new Set(['fold', 'help'])
 // Linked menus are followed to six levels, as the menu schema allows.
@@ -69,7 +74,7 @@ const items = (value: unknown): Item[] => object(value) && Array.isArray(value.i
 // Builds a menu capsule's level, and its submenus with it, for the capsule whose menu it is. A label comes from the
 // item's own label_key, else the catalogue's name for what it is: action.<name>.label, setting.<id>.label,
 // part.<name>, or a linked menu's title. Fold works where folding hides something; Help always does.
-interface Acts { run: (action: string) => void; folds: boolean }
+interface Acts { run: (action: string) => void; folds: boolean; places?: Place[]; place: (target: string) => void }
 function level(image: AppImage, locale: string, owner: string, title: string, list: Item[], act: Acts, path: string[]): Level {
   const word = (key: unknown) => text(image, locale, String(key))
   const reason = word('action.unavailable')
@@ -79,6 +84,9 @@ function level(image: AppImage, locale: string, owner: string, title: string, li
       case 'separator': return 'separator'
       case 'action': {
         const action = String(item.action), label = word(own ?? `action.${action}.label`)
+        if (action === 'move') return act.places?.length
+          ? { label, submenu: { owner, title: label, entries: act.places.map(p => ({ label: p.label, run: () => act.place(p.target) })) } }
+          : { label, reason }
         const works = WORKING.has(action) && (action !== 'fold' || act.folds)
         return works ? { label, run: () => act.run(action) } : { label, reason }
       }
@@ -128,10 +136,16 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
     element?.dispatchEvent(new CustomEvent('capsule-dispatch', { bubbles: true,
       detail: { capsule: open.capsule, target: { kind: 'action', action, capsule: open.capsule } } }))
   }, [elements, open.capsule, close])
+  const moves = useContext(MoveContext)
+  const place = useCallback((target: string) => {
+    close()
+    moves.place(open.capsule, target)
+  }, [moves, open.capsule, close])
   const model = useMemo(() => {
     let owner: string | undefined
     try {
       const capsule = image.capsules[open.capsule], id = setting(capsule, 'interaction.menu')
+      const places = placesFor(image, open.capsule, locale)
       const menu = typeof id === 'string' ? image.capsules[id] : undefined
       if (!menu || menu.renderer !== 'menu') throw Error('The capsule\'s menu isn\'t a menu capsule.')
       owner = id as string
@@ -139,9 +153,9 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
       // Surface marks the heading of a capsule whose fold hides something (src/renderers.tsx).
       const folds = foldable(capsule) && !!elements.get(open.capsule)?.querySelector(':scope > .capsule-heading[data-folds]')
       return { opens, owner, top: level(image, locale, id as string, text(image, locale, menu.text.title_key),
-        items(setting(menu, 'content.menu.items')), { run, folds }, [id as string]) }
+        items(setting(menu, 'content.menu.items')), { run, folds, places, place }, [id as string]) }
     } catch (error) { return { owner, error: (error as Error).message } }
-  }, [image, locale, open.capsule, run, elements])
+  }, [image, locale, open.capsule, run, elements, moves, place])
   const levels: Level[] = []
   if (model.top) {
     levels.push(model.top)

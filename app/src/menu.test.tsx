@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0018 TST-0016
+// trace: REQ-0030 IMP-0017 TST-0014
 //! Ticket 1517 acceptance tests: a right-click, the context-menu key or Shift+F10 on a capsule opens the menu capsule
 //! its interaction.menu resolves to (capsuleer-schemas/README.md, "Right-click menus"). The menu is drawn from that
 //! capsule's content.menu.items as an ARIA menu; fold and help work, every other item is disabled with a reason.
@@ -386,8 +387,9 @@ test('a linked menu capsule opens as a submenu with its own items, named by its 
   const sub = menus().find(m => m !== top)!
   expect(sub).toBeDefined()
   expect(items(sub)).toEqual(labelled(sub, ['Move']))
-  // Move needs the store, so it is disabled inside the linked menu too.
-  expect(item(sub, 'Move').getAttribute('aria-disabled')).toBe('true')
+  // Ticket 2019: Move works inside the linked menu too, opening the capsule's Place-in list (src/place-in.test.tsx).
+  expect(item(sub, 'Move').getAttribute('aria-disabled')).toBeNull()
+  expect(item(sub, 'Move').getAttribute('aria-haspopup')).toBe('menu')
 })
 
 // Done line 4: fold and help work; everything else is disabled with a reason and does nothing.

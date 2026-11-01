@@ -281,3 +281,32 @@ test('D3 a refused save leaves the capsule where it was and shows the store\'s r
   expect(source.values).toEqual([])
   expect(within(container.querySelector<HTMLElement>('[data-capsule-id="dest"]')!).queryByRole('alert')).toBeNull()
 })
+
+// ---------- Implement-stage edges (ticket 2019, round 1): additions only, the spec's cases above are unchanged ----------
+test('Edge: without a store, Float floats the capsule for the session, and the next list offers Home but not Float', () => {
+  const { container } = render(<ImageView image={moving('anywhere')} />)
+  choose(openPlaces(container).list, 'float')
+  expect(container.querySelector('[data-capsule-id="crate"]')).toHaveAttribute('data-floating', 'true')
+  expect(document.activeElement).toBe(container.querySelector('[data-capsule-id="crate"]'))
+  const { places } = openPlaces(container)
+  expect(places).toContain('home'); expect(places).not.toContain('float')
+})
+
+test('Edge: "only" entries naming inherited names, nothing usable or no list at all leave Move disabled, with no error', () => {
+  for (const move_to of [['constructor/children', 'toString/members', '__proto__/children', 'home'], 'dest/children', []]) {
+    const { container, unmount } = render(<ImageView image={moving('only', { 'placement.move_to': move_to })} />)
+    fireEvent.contextMenu(container.querySelector('[data-capsule-id="crate"]')!, { button: 2, clientX: 40, clientY: 30 })
+    expect(moveItem().getAttribute('aria-disabled')).toBe('true')
+    expect(screen.queryAllByRole('alert')).toEqual([])
+    unmount()
+  }
+})
+
+test('Edge: an unreachable store leaves the capsule where it was and says so on it', async () => {
+  const { container, fake } = await withStore({ unreachableWrites: true })
+  choose(openPlaces(container).list, 'dest/children')
+  await waitFor(() => expect(within(container.querySelector<HTMLElement>('[data-capsule-id="crate"]')!).getByRole('alert'))
+    .toHaveTextContent(/not saved.*Cannot reach the store/))
+  expect(where(container, 'crate')).toBe('shelf')
+  expect(fake.changeSets(), 'one attempt, which never reached the store').toHaveLength(1)
+})
