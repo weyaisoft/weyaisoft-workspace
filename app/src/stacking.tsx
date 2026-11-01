@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0030 REQ-0032 REQ-0036 ARC-0012 IMP-0012 IMP-0017
 // trace: REQ-0029 ARC-0015
+// trace: TST-0014
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
   type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { capsuleOpacity } from './theme'
@@ -7,6 +8,7 @@ import { setting, type AppImage, type Capsule } from './image'
 import type { FoldStore } from './fold'
 import { saveSettings, type StoredValueError } from './store'
 import type { Session } from './place-in'
+import { DockMoveContext } from './drag-move'
 
 export const stackingPriority = (capsule: Capsule) => Number(setting(capsule, 'layout.layer') ?? 1) +
   (setting(capsule, 'layout.on_top') === true ? 100 : 0)
@@ -329,18 +331,21 @@ const DROP_MS = 600
 // A floating capsule's move grip: drag it, or with it focused press an arrow key (10 px, Shift 50 px). The capsule
 // stays inside the viewport and doesn't go above or left of the content origin its position is measured from, so a
 // saved position is never negative. A drop is the pointer's release, or 600 ms after the last arrow key.
-export function MoveGrip({ id, label }: { id: string; label: string }) {
+export function MoveGrip({ id, label, docked = false }: { id: string; label: string; docked?: boolean }) {
   const moves = useContext(MoveContext)
+  const dock = useContext(DockMoveContext)
   // A grip redrawn mid-drag takes the held pointer's capture over. Its part identity (data-part, data-part-of) lets
   // useKeepFocus (live-store.ts) give a redrawn grip the keyboard back, so arrow keys go on moving it.
   const take = useCallback((element: HTMLButtonElement | null) => {
-    const pointer = element ? moves.held(id) : undefined
+    const pointer = element ? (docked ? dock : moves).held(id) : undefined
     if (pointer !== undefined) try { element!.setPointerCapture?.(pointer) } catch { /* The pointer was released already. */ }
-  }, [moves, id])
+  }, [moves, dock, docked, id])
+  if (docked && !dock.places(id).length) return null
   return <button type="button" className="move-grip" aria-label={label} title={label} ref={take}
+    tabIndex={docked ? -1 : undefined} data-docked-grip={docked ? '' : undefined}
     data-part="move_grip" data-part-of={id}
     onPointerDown={event => {
-      if (event.button !== 0) return
+      if (docked || event.button !== 0) return // The docked controller owns its pointer before the keymap.
       event.preventDefault() // no text selection or native drag while moving
       // keys.ts focuses the capsule on a press; the grabbed grip keeps the keyboard, so arrow keys go on moving it.
       event.currentTarget.focus({ preventScroll: true })
@@ -348,6 +353,7 @@ export function MoveGrip({ id, label }: { id: string; label: string }) {
       moves.grab(id, event.nativeEvent)
     }}
     onKeyDown={event => {
+      if (docked) return
       const step = STEPS[event.key]
       if (!step || event.ctrlKey || event.altKey || event.metaKey) return
       event.preventDefault()
