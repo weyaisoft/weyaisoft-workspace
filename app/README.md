@@ -31,7 +31,9 @@ or to raw key text. Missing text is an error inside the capsule that requested i
 
 `?app=cas.app` selects CAS's root app; otherwise the first app by id is used. Children follow their
 compiled homes unless their fixed `placement.target` is `capsule-id/host`. Invalid targets show an error at the
-compiled home. Only existing compiled capsules and hosts are accepted. Fixed `placement.shown: false` removes
+compiled home. A well-formed target naming a capsule that isn't loaded, or a host that capsule doesn't have, isn't
+an error: the capsule draws at its home in its own order, and moves to the target when a later image (a live
+update included) has that place again (ticket 1981). Fixed `placement.shown: false` removes
 a capsule and its subtree, and `placement.order` orders siblings, with id breaking ties. The first placed page
 is shown; `?page=page-id` selects another placed page at load time. Bars, docks and page tabs are below;
 persisted selections come later.

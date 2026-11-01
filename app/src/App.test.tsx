@@ -3,6 +3,7 @@
 // trace: REQ-0033 IMP-0019
 // trace: BRN-0017 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0028 IMP-0014 TST-0012
 // trace: REQ-0031 IMP-0016 TST-0015
+// trace: REQ-0030 ARC-0015 IMP-0017 TST-0014
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
@@ -169,10 +170,10 @@ test('text uses the selected locale, and a missing key errors locally without di
 
 test('bad placement and missing compiled inputs leave siblings working', () => {
   quietErrors()
-  const bad = own(capsule('bad'), 'placement.target', 'unknown/host')
+  const bad = own(capsule('bad'), 'placement.target', 'unknown/host/extra')
   const incomplete = capsule('incomplete'); delete (incomplete as Partial<Capsule>).ports
   const { container } = render(<ImageView image={image(bad, incomplete, capsule('good'))} />)
-  expect(within(element(container, 'bad')).getByRole('alert').textContent).toContain('unknown capsule or host')
+  expect(within(element(container, 'bad')).getByRole('alert').textContent).toContain('Placement target must be home, float or capsule-id/host.')
   expect(within(element(container, 'incomplete')).getByRole('alert').textContent).toContain('ports have not arrived')
   expect(screen.getByText('Title good')).not.toBeNull()
 })
