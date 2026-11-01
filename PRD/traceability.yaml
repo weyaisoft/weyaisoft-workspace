@@ -512,7 +512,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 78daadbc29ddc871a2630dadb6abb2715612c4118d7fdbcc4343122b71f5358d
+  reviewed_sha256: 979918b5435193766f2cab44aacc5ac27edd94e070fe5feaca24e1c7ad5f15c6
 - path: .agents/skills/capsuleer-qa/evals/catches-ignored-filter/case.yaml
   role: test
   mode: inline
@@ -898,7 +898,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 56639c2736c19e445ea6d1acc6425eb075fafa8865dc1e9b728bc670fe6a3837
+  reviewed_sha256: 2d25b4bd8dce228aacbc7765520e09ed1598aeaaf29b32819ea00edb2aff0284
 - path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/case.yaml
   role: test
   mode: inline
