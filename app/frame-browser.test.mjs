@@ -92,7 +92,7 @@ for (const width of [1440, 375]) for (const closed of ['hidden', 'rail', 'strip'
       }
       expect(errors).toEqual([])
     } finally { await page.close() }
-  }, 60000)
+  })
 }
 
 // CAS's compiled image with its own bars taken off and two bars cloned from cas.bar.bottom on one edge: one shown
@@ -151,7 +151,7 @@ for (const closed of ['hidden', 'rail', 'strip']) for (const edge of ['top', 'le
       expect(await trigger.count()).toBe(1)
       expect(errors).toEqual([])
     } finally { await page.close() }
-  }, 60000)
+  })
 }
 
 // Keyboard access at 1440 px: the app's own page, driven by key presses only after the first focus.
@@ -197,7 +197,7 @@ for (const edge of ['left', 'right', 'top', 'bottom']) test(`dragging the ${edge
     await drag(-300); await expect.poll(thickness).toBeCloseTo(80, 0)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const rule of ['keep', 'hide', 'top', 'bottom']) test(`phone ${rule} moves or hides the bar and widening restores its left edge`, async () => {
   const { page, errors } = await keyboardPage(frameFixture('left', { 'placement.phone': rule }))
@@ -223,7 +223,7 @@ for (const rule of ['keep', 'hide', 'top', 'bottom']) test(`phone ${rule} moves 
     for (const key of ['x', 'y', 'width', 'height']) expect(restored[key]).toBeCloseTo(desktop[key], 0)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const width of [1440, 375]) test(`at ${width}px push consumes page width while float overlays it`, async () => {
   const boxes = {}
@@ -266,7 +266,7 @@ for (const width of [1440, 375]) test(`at ${width}px push consumes page width wh
   expect(overlap(boxes.float.bar, boxes.float.page).width).toBeGreaterThan(0)
   expect(overlap(boxes.float.bar, boxes.float.page).height).toBeGreaterThan(0)
   expect(overlap(boxes.displaced, boxes.float.page).height).toBeLessThanOrEqual(0)
-}, 60000)
+})
 
 test('at 375 px CAS\'s navigation, moved to the bottom, lays its tabs in a row and fits them', async () => {
   const page = await browser.newPage({ viewport: { width: 375, height: 812 } })
@@ -289,7 +289,7 @@ test('at 375 px CAS\'s navigation, moved to the bottom, lays its tabs in a row a
     expect(layout.below).toBeLessThanOrEqual(16)
     expect(layout.above).toBeLessThanOrEqual(16)
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const width of [320, 375, 1440]) test(`at ${width} px CAS's header keeps its name on one line and its controls apart, full size and inside it`, async () => {
   const page = await browser.newPage({ viewport: { width, height: width === 1440 ? 900 : 812 } })
@@ -339,7 +339,7 @@ for (const width of [320, 375, 1440]) test(`at ${width} px CAS's header keeps it
     // Nothing spills past the header's sides or ends, or past the page's sides.
     expect(layout.overflow).toEqual([0, 0, 0])
   } finally { await page.close() }
-}, 60000)
+})
 
 test.skipIf(process.env.CAPSULEER_CAPTURE !== '1')('capture the committed CAS image at desktop and phone widths', async () => {
   for (const [width, height] of [[1440, 900], [375, 812]]) {
@@ -351,7 +351,7 @@ test.skipIf(process.env.CAPSULEER_CAPTURE !== '1')('capture the committed CAS im
       await page.screenshot({ path: `screenshots/cas-frame-${width}x${height}.png` })
     } finally { await page.close() }
   }
-}, 60000)
+})
 
 for (const show of ['slide', 'hover']) test(`Tab reaches a ${show} bar closed to nothing: its zone opens it, Escape and Tab close it`, async () => {
   const { page, errors, focused } = await keyboardPage(edgeImage('left', 'hidden', show))
@@ -379,7 +379,7 @@ for (const show of ['slide', 'hover']) test(`Tab reaches a ${show} bar closed to
     expect(await zone.count()).toBe(1)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('a hover bar closed to nothing gives focus back to its zone when the pointer leaves, and Tab carries on from there', async () => {
   const page = await browser.newPage({ viewport: { width: 1540, height: 1000 } })
@@ -408,7 +408,7 @@ test('a hover bar closed to nothing gives focus back to its zone when the pointe
     expect(await active()).not.toBe('BODY')
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('Enter and Space open and close CAS\'s bottom bar, a slide bar that opens by hand', async () => {
   const { page, errors, focused } = await keyboardPage(cas)
@@ -427,4 +427,4 @@ test('Enter and Space open and close CAS\'s bottom bar, a slide bar that opens b
     await expect.poll(() => bar.getAttribute('data-state')).toBe('closed')
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})

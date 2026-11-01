@@ -107,7 +107,7 @@ for (const width of [1440, 375]) for (const percent of [0, 50, 100])
       expect(await nav.evaluate(element => element === document.activeElement)).toBe(true)
       expect(errors).toEqual([])
     } finally { await page.close() }
-  }, 60000)
+  })
 
 for (const width of [1440, 375]) for (const percent of [0, 50])
   test(`opened menu opacity ${percent}% survives outer and item animations at ${width}px`, async () => {
@@ -128,7 +128,7 @@ for (const width of [1440, 375]) for (const percent of [0, 50])
       expect(await item.evaluate(element => Number(getComputedStyle(element).opacity))).toBeCloseTo(0.6)
       expect(errors).toEqual([])
     } finally { await page.close() }
-  }, 60000)
+  })
 
 test('separator-only menus keep focus for Escape and submenu Left at 375 px', async () => {
   const fixture = withMenu({ 'content.menu.items': { items: [{ kind: 'separator' }] } })
@@ -162,7 +162,7 @@ test('separator-only menus keep focus for Escape and submenu Left at 375 px', as
     await view.page.keyboard.press('Escape')
     expect(await view.nav.evaluate(element => element === document.activeElement)).toBe(true)
   } finally { await view.page.close() }
-}, 120000)
+})
 // Inside the viewport, with nothing spilling sideways from the page.
 async function fits(page, menu, width) {
   const shown = await box(menu)
@@ -224,7 +224,7 @@ for (const width of [1440, 375]) test(`at ${width} px a right-click on CAS's nav
     expect(await frame(page)).toEqual(before)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 // Ticket 1652, task-1671-finding-1: menus render outside Draw but retain their owner's opacity and Design.
 for (const width of [1440, 375]) for (const scope of ['own', 'shared', 'personal']) for (const percent of [0, 50, 100])
@@ -288,7 +288,7 @@ for (const width of [1440, 375]) for (const scope of ['own', 'shared', 'personal
       if (store) expect(store.valueReads().every(([, profile]) => profile === PROFILE)).toBe(true)
       expect(errors).toEqual([])
     } finally { await page.close() }
-  }, 60000)
+  })
 
 for (const width of [1440, 375]) test(`at ${width} px the keyboard opens the menu, moves through it, and Fold and Help work`, async () => {
   const { page, errors, nav, focused, menus, tabs } = await open(width)
@@ -331,7 +331,7 @@ for (const width of [1440, 375]) test(`at ${width} px the keyboard opens the men
     expect(await focused()).toBe('cas.navigation')
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const width of [1440, 375]) test(`at ${width} px a menu opened at the viewport's corner moves inside it`, async () => {
   const { page, errors, menus } = await open(width)
@@ -341,7 +341,7 @@ for (const width of [1440, 375]) test(`at ${width} px a menu opened at the viewp
     await fits(page, menus.first(), width)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const width of [1440, 375]) test(`at ${width} px an anchored menu sits against its capsule wherever the pointer was`, async () => {
   const { page, errors, nav, heading, menus } = await open(width, withMenu({ 'content.menu.opens': 'anchored' }))
@@ -363,7 +363,7 @@ for (const width of [1440, 375]) test(`at ${width} px an anchored menu sits agai
     expect(((above || below) && across) || ((before || after) && along)).toBe(true)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const width of [1440, 375]) test(`at ${width} px a linked menu opens as a submenu beside the menu, inside the viewport`, async () => {
   const items = [...cas.capsules['menus.default'].settings['content.menu.items']?.layers?.own?.value?.items ??
@@ -398,7 +398,7 @@ for (const width of [1440, 375]) test(`at ${width} px a linked menu opens as a s
     expect(await focused()).toBe('cas.navigation')
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 test('the menu\'s Design parts take their colours from the theme through design.parts', async () => {
   const fixture = withMenu({ 'design.parts': { menu: { base: { background: { token: 'surface' } } },
@@ -415,4 +415,4 @@ test('the menu\'s Design parts take their colours from the theme through design.
     expect(colours).toEqual({ menu: rgb('surface'), item: rgb('surface_2') })
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})

@@ -547,3 +547,30 @@ decisions:
     consequences:
       - The QA skill says how to handle a merge round.
       - A clash that is only docs or a trace-map hash stays the lead's to fix directly (fix-doc-conflicts rule in capsuleer-team-ops), with no round at all.
+  - id: seats_gpt_sol_only
+    date: "2026-11-01"
+    title: Hosted seats run GPT-6.1 Sol only; leads stay as they are
+    status: accepted
+    context: owner, 2026-11-01 about 12:20 GMT - "we need to switch off claude seats for now and use only gpt sol 6.1 please except for leads". cap-dev-2 and cap-qa were on Claude Opus 5.5.
+    decision: Every hosted Capsuleer seat that implements, reviews or does QA runs codex gpt-6.1-sol on high, with no Claude fallback (seat config revisions 1789 and 1790; InterChat decision 1). cap-fix stays on DeepSeek as the inline fixer (decision deepseek_inline_fixer). The lead sessions are unchanged. It holds until owner lifts it, and overrides frontend_model and team_balance while it does.
+    consequences:
+      - The lead doesn't move a seat back to Claude or add a Claude fallback.
+      - A GPT outage pauses the seats; it doesn't move them to Claude (pattern one_provider_down_not_whole_team).
+  - id: cog_lists_compiled_fields
+    date: "2026-11-01"
+    title: A capsule's cog (its Settings action) opens the setting-field capsules bound to it; the app never makes fields up
+    status: accepted
+    context: REQ-0031 says each setting field is a capsule reached from its capsule's cog. Fields are compiled capsules bound to one capsule's setting (family.binding.key); CAS has three, for cas.navigation's thickness, the floating note's opacity and the app's status line. The screen check allows only compiled capsules on screen. The alternatives were generating a field capsule for every setting of every capsule in the compiler, which multiplies the image and clutters every menu, or drawing fields the image doesn't have. Decided by the lead under wwud on 2026-11-01; owner can overturn it.
+    decision: The capsule menu's Settings action (the cog) opens a small modal dialog listing the setting-field capsules whose binding names that capsule, drawn as the compiled capsules they are. With none, Settings is unavailable with a reason. More settings become reachable by adding field capsules to a package, not by generating them.
+    consequences:
+      - The cog ticket needs no schema or compiler change.
+      - CAS gains fields where people need them, each as an ordinary package change.
+  - id: status_line_from_status_port
+    date: "2026-11-01"
+    title: A capsule's status line shows the text its logic publishes on a declared status output, and hides when there is none
+    status: accepted
+    context: The standard frame lists a status_line part and appearance.show_status_line (default on) switches it, but nothing in the schema set says what a status line shows, so the app draws none. ARC-0012 says anything that decides what one capsule says is a capsule, so status text belongs to the capsule's own logic, not to the shell. Decided by the lead under wwud on 2026-11-01; owner can overturn it.
+    decision: A capsule's status line shows the text value of its interface output named status, when it declares one, it has a value, the value isn't empty and appearance.show_status_line is on. Otherwise the line isn't drawn. The output's name and type are added to the schema set by REQ-0027's build method, with valid and invalid examples, before the app draws it.
+    consequences:
+      - Two tickets, in order - the schema and catalogue addition, then the app drawing it.
+      - The compact form (heading and status line) has something to show.

@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030 ARC-0015 IMP-0017 TST-0014
 // @vitest-environment node
+// trace: REQ-0032 TST-0016
 // Ticket 2123 spec, in the built app with CAS's emitted image and a fake store. At 1440 and 375 px a real mouse
 // drags a header capsule (cas.header.help) by its grip: while the pointer is held every host place its Place-in list
 // offers is outlined dashed and the one under the pointer solid, nothing is saved and the capsule stays in the
@@ -115,7 +116,7 @@ for (const width of [1440, 375]) test(`D4 at ${width}px, a real mouse drags a he
     expect(await holder(page), 'the drawn place waits for the release').toBe('cas.header')
     if (process.env.CAPSULEER_CAPTURE === '1') await page.screenshot({ path: join('..', 'temp', `capsuleer-drag-${width}-held.png`) })
     await page.mouse.up()
-    await expect.poll(() => holder(page), { timeout: 10000 }).toBe('cas.pages.home')
+    await expect.poll(() => holder(page)).toBe('cas.pages.home')
     expect(await page.locator('[data-drop-target]').count(), 'the outlines go on release').toBe(0)
     expect(await page.evaluate(() => !!document.activeElement?.closest('[data-capsule-id="cas.header.help"]')),
       'the keyboard stays with the capsule').toBe(true)
@@ -131,4 +132,4 @@ for (const width of [1440, 375]) test(`D4 at ${width}px, a real mouse drags a he
     expect(fake.changeSets(), 'the reload saves nothing').toHaveLength(1)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 90000)
+})

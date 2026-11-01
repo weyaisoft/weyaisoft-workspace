@@ -98,7 +98,7 @@ for (const width of [1440, 375]) test(`frameless and title-less keeps only its n
     await page.screenshot({ path: join(tmpdir(), `frameless-content-${width}.png`) })
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 function overlapImage(panelTop, panelLayer, barTop, barLayer) {
   const image = structuredClone(cas)
@@ -138,7 +138,7 @@ for (const width of [1440, 375]) for (const [name, panelTop, panelLayer, barTop,
     await tabsReach(page, [PANEL, BAR])
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const width of [1440, 375]) test(`two floating bars on one edge retain their separate priorities at ${width}px`, async () => {
   const image = overlapImage(false, 50, false, 1), higher = 'cas.header'
@@ -151,7 +151,7 @@ for (const width of [1440, 375]) test(`two floating bars on one edge retain thei
     expect(await overlapWinner(page, BAR)).toBe(PANEL)
     expect(await overlapWinner(page, higher)).toBe(higher)
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const scope of ['shared', 'personal']) test(`stored ${scope} values control all four settings across stacking contexts`, async () => {
   const image = overlapImage(false, 1, false, 99)
@@ -165,7 +165,7 @@ for (const scope of ['shared', 'personal']) test(`stored ${scope} values control
     await tabsReach(page, [PANEL, BAR])
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const width of [1440, 375]) test(`frameless removes a floating bar's own shadow without hiding its text at ${width}px`, async () => {
   const image = overlapImage(false, 1, true, 99)
@@ -182,7 +182,7 @@ for (const width of [1440, 375]) test(`frameless removes a floating bar's own sh
     expect(await overlapWinner(page)).toBe(BAR)
     await tabsReach(page, [BAR, TEXT])
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const width of [1440, 375]) test(`title-less Fold and Help remain keyboard and menu actions at ${width}px`, async () => {
   const image = structuredClone(cas), id = 'cas.dock'
@@ -211,4 +211,4 @@ for (const width of [1440, 375]) test(`title-less Fold and Help remain keyboard 
     await page.getByRole('menuitem', { name: /^Help/ }).focus(); await page.keyboard.press('Enter')
     expect(await page.getByRole('dialog').isVisible()).toBe(true)
   } finally { await page.close() }
-}, 60000)
+})

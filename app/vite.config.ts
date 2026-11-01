@@ -1,11 +1,42 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
-import { defineConfig } from 'vite'
+import { configDefaults, defineConfig } from 'vitest/config'
 // trace: REQ-0040
 import react from '@vitejs/plugin-react'
 import { registryCheck } from './src/registry-check'
 
+// trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0032 TST-0016
+// Keep real timers away from builds and browsers; real-timer units run one file at a time while fast units stay parallel.
+// Include nested browser files and both screen naming conventions, including future files in those families, and files
+// that launch Chrome under another name (test-scheduling.test.mjs fails a unit file that imports Playwright).
+const browsers = ['**/*-browser.test.mjs', '**/*-screen.test.mjs', '**/screen-*.test.mjs', 'runtime-edges.test.mjs']
+const timers = ['src/float-move.test.tsx', 'src/fold-device.test.tsx',
+  'src/fold-store.test.tsx', 'src/live-store.test.tsx', 'src/setting-field-edit.test.tsx', 'src/place-in.test.tsx',
+  'src/reset-all.test.tsx', 'src/drag-move.test.tsx']
+// Leave room for the shared 10 s async assertions and real waits, even when the machine is loaded.
+const unitTestTimeout = 60000
+
 export default defineConfig({
   plugins: [react(), registryCheck()],
   server: { fs: { allow: ['.', '../capsuleer-schemas', '../target/wasm32-unknown-unknown/release'] } },
-  test: { environment: 'jsdom', setupFiles: ['./test-setup.mjs'], bail: 1 },
+  test: {
+    environment: 'jsdom', setupFiles: ['./test-setup.mjs'], bail: 1,
+    // Vitest 3 sizes the shared pool from the root; a project-local maxWorkers is ineffective.
+    maxWorkers: 2,
+    projects: [
+      { extends: true, test: { name: 'unit', testTimeout: unitTestTimeout,
+        exclude: [...configDefaults.exclude, ...browsers, ...timers], sequence: { groupOrder: 0 } } },
+      { extends: true, test: { name: 'timers', include: timers, testTimeout: unitTestTimeout,
+        pool: 'forks', poolOptions: { forks: { singleFork: true } }, sequence: { groupOrder: 1 } } },
+      // Browser files keep their parallelism. On Windows in three full loaded runs every failure was afterAll's
+      // browser.close() reaching a 10 s hook, with every assertion passing, so the hook patience grows; a loaded
+      // sign-off run also exhausted poll and Playwright defaults while loading a second window.
+      // Multi-window edits also need longer whole-test patience. Use one timeout, retaining the longest existing
+      // screen harness allowance; the browser-only setup shares Playwright patience with screen subprocesses.
+      // Product deadlines inside tests and screen-check.mjs keep their limits.
+      { extends: true, test: { name: 'browser', include: browsers, testTimeout: 250000,
+        setupFiles: ['./test-setup.mjs', './browser-test-setup.mjs'],
+        hookTimeout: 60000, expect: { poll: { timeout: 60000 } },
+        pool: 'forks', sequence: { groupOrder: 2 } } },
+    ],
+  },
 })
