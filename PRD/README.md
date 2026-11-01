@@ -279,3 +279,9 @@ branch protection or a ruleset requires that check. Local checks and workflow
 files alone do not prevent a permitted user from bypassing them. Schema and
 link checks cannot prove that code satisfies a requirement; tests and review
 remain necessary.
+
+GitHub Actions no longer runs for this account, so run the same checks locally with the validation Python:
+`python -B scripts/ci.py --event pr` runs a pull request's quick gates against `origin/main` (`--base REF` for
+another base), and `--event push` runs every step, as on main. It reads the steps from the workflow and the
+selection from `ci_paths.py`, starts each one hidden, and stops at the first failure with its last 40 lines.
+`--list` prints the steps it would run without running them.
