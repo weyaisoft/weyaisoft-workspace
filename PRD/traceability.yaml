@@ -11163,7 +11163,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: 3b2bc9cee4f55c3447a145c0c2f83a81d9dc4046156227bfdacdbef2bd018019
+  reviewed_sha256: dff475d5786c1456cafc3d5ed3ac68f23a788fa4fbfaf034f865a59c55deabb2
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11496,7 +11496,7 @@ files:
     fixture absent from the prior CAS snapshot. Ticket 1877 adds the three Settings fields. Ticket 2019 adds the
     Place-in Home and Float words. Ticket 1972 adds the setting fields' read-only reasons to its text. Ticket 2058 adds
     the Earlier and Later words. Ticket 2064 adds the provenance tag's six cas.setting.layer.* words to its text.
-    Ticket 2083 adds Swap with; ticket 2095 adds the About labels.
+    Ticket 2083 adds Swap with; ticket 2095 adds the About labels; ticket 2104 adds the Rename labels.
   references:
   - id: REQ-0024
     reviewed_revision: 3
@@ -11673,6 +11673,12 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - re-emitted after adding the move grip's text key; no other capsule changed.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2104 - publish the Rename dialog words in CAS.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2104 - personal Rename and one shared title helper.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - emitted About words are checked with the brand and modal acceptance tests.
@@ -11790,7 +11796,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 50e26f40c6a60b27e1164df69e18a994c3ec6a8f1819500255c26a4f2531a14b
+  reviewed_sha256: c1353349c57f8da5061b6553c4d651a35ef639998a083cf03ab8ab498aa5bac6
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -13651,7 +13657,8 @@ files:
   reason: Real-browser right-click menu on CAS - opening routes, placement, viewport, theme, Fold and
     Help. Round 2 checks focus and keyboard exit for separator-only menus and submenus. Ticket 1652 round
     3 checks own and stored opacity, Design states, animations and retained geometry for menu levels,
-    including known-owner error views and their keyboard exit at both widths.
+    including known-owner error views and their keyboard exit at both widths. Ticket 2104 checks the no-store
+    setting reason for Rename while retaining every disabled-action assertion.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -13773,7 +13780,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: 9adec492579146221b015b5602326dc38cbd1801fefa4707dabd0b8362ba5d69
+  reviewed_sha256: cd26e4897b9405cdea4c0a1f53981b5604622b14d3538c4cf0bd6fedaed62894
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -14675,6 +14682,110 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2029 - browser check of Reset all at 1440 and 375 px.
   reviewed_sha256: 8c0fdd1ca36397976f32c01a9ccac9b123db04e438261e42592413bbdee67340
+- path: app/rename-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Keyboard Rename, live tab and Move labels, Escape focus return, reload and Reset at 1440 and 375 pixels.
+    Fix round 2 gives both cases an explicit 250000 ms per-test timeout, the browser budget ticket 2003 sets, so the
+    full suite no longer holds them to vitest's 5 s default.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  reviewed_sha256: 3b3281fd02d211d382c30170a75812da0b21cc7dc22a914faa0e2f5b5819f899
 - path: app/reorder-browser.test.mjs
   role: test
   mode: inline
@@ -16812,10 +16923,16 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - passes the bound setting, with its stored-value refusals, to the setting_field
       renderer.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2104 - use resolved capsule titles for Rename and menu labels.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2104 - personal Rename and one shared title helper.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: 03a977fb8e019b9fcb2dc982f9b399ff606b1fd2ce148382f19ebc445535918f
+  reviewed_sha256: 1dc5da71cb10df1ce80f8d3b5444ea99d1607f5e1c9c4dcc11607342b8b68dc2
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -17808,6 +17925,108 @@ files:
     review_note: Ticket 1741 - SDK-shaped test connection exposes only world_revision and emits snapshots,
       updates and connection failures.
   reviewed_sha256: 15694e68861538634e6f10cf976f7903cca3beb6ec78d42333bf0a63e0eb5cb6
+- path: app/src/fixtures/rename.ts
+  role: test
+  mode: inline
+  reason: Shared CAS Rename fixture and reset-aware test transport; production title resolution and saves remain real.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  reviewed_sha256: c68047ff47179aff6902ad0690a33c6c8470850fbed1e373d03953b49b65731d
 - path: app/src/fixtures/store.ts
   role: test
   mode: inline
@@ -21398,7 +21617,8 @@ files:
   reason: Right-click menu opening, items, Design parts, keyboard, submenus, Fold, Help and disabled items.
     Round 2 checks focus and keyboard exit for separator-only menus and submenus. Ticket 1652 round 3
     checks opacity and Design composition for top, inline and linked menu owners, and known-owner error
-    views. Ticket 2019 expects the linked menu's Move enabled, opening a Place-in submenu.
+    views. Ticket 2019 expects the linked menu's Move enabled, opening a Place-in submenu. Ticket 2104 keeps
+    Rename disabled without a store and checks its setting-field reason instead of the former generic reason.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -21529,7 +21749,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2019 - the linked menu test expects Move enabled, as Place-in makes it.
-  reviewed_sha256: d3410891173bfb98bd4d5b364456b7507c4d5bb53de7020d10ee8cd1d8ed4fad
+  reviewed_sha256: 812b231e21c39c3b708f5b2c10e9923fe97c3729e95ef641f1ecc65b9be06361
 - path: app/src/menu.tsx
   role: implementation
   mode: inline
@@ -21669,7 +21889,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: opened menus and linked submenus use their own resolved frameless setting
       without altering keyboard navigation.'
-  reviewed_sha256: 86bb8223ad63e184fb232e596ff5916f013b195a0c6fc2431aa3e6bedfdfd071
+  reviewed_sha256: db315e89e48f7844a4b2df4691f96947aeede7b5e8372e994850e2c66db14efb
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -23381,7 +23601,13 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2019 - Place-in entries and their labels; a session target as a drawn image.
-  reviewed_sha256: ee44dd2ef15ceca23a4fde71b4fce86531a956e5c9fd2a4c2044e4067f557232
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2104 - use resolved capsule titles for Rename and menu labels.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2104 - personal Rename and one shared title helper.
+  reviewed_sha256: f2382563e5b7a07b1eea2a2f5b769e426f11282673e9bceb97ba7baf5ceddd07
 - path: app/src/placement-home.test.tsx
   role: test
   mode: inline
@@ -23711,6 +23937,212 @@ files:
     review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
       build.
   reviewed_sha256: 33664b2e963853a072c47aeabd4a25b251be45a05f864a2f09f4a97ed23d868b
+- path: app/src/rename.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 2104 - resolved capsule titles and the personal Rename dialog with policy checks, UTF-8
+    validation, Save, Reset, store refusals, keyboard focus containment and isolation of cancelled pending dialogs.
+    Round 2 gives each dialog label an English fallback when the image's Rename words are absent or unusable.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  reviewed_sha256: 2d06153bd9d3c8972898b09e289bad387cc483bd45a4cc0ceeff3d21f1c30f16
+- path: app/src/rename.test.tsx
+  role: test
+  mode: inline
+  reason: Resolved-title helper, title consumers, Rename policy reasons, UTF-8 limits, personal Save and Reset,
+    refusal and live updates without a page reload (lead-authorised assertion correction). Pending Save and Reset
+    replies cannot close a newer dialog or discard its draft.
+    Round 2 checks the shipped demo without Rename words, each partially supplied key, and blank or malformed labels.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
+  reviewed_sha256: fedcf1243d729df57a555a29c6eb4f34f809ee451700cf54bab1ff297d95cf67
 - path: app/src/renderers.tsx
   role: implementation
   mode: inline
@@ -102227,7 +102659,7 @@ files:
   reason: CAS capsule or base-locale text table; JSON cannot contain trace comments. Ticket 1877 adds the three Settings fields'
     titles and help. Ticket 1972 adds the cas.setting.* read-only reasons. Ticket 2019 adds cas.place.home and cas.place.float for the Place-in list.
     Ticket 2058 adds cas.place.earlier and cas.place.later. Ticket 2064 adds the six cas.setting.layer.* provenance words.
-    Ticket 2083 adds cas.place.swap; ticket 2095 adds cas.about.*.
+    Ticket 2083 adds cas.place.swap; ticket 2095 adds cas.about.*; ticket 2104 adds cas.rename.*.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -102337,6 +102769,12 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - the move grip's text key, read by the app's MoveGrip.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2104 - publish the Rename dialog words in CAS.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2104 - personal Rename and one shared title helper.
   - id: REQ-0034
     reviewed_revision: 2
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
@@ -102346,7 +102784,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: 6ae64d279bae903e44abd2d3452131f4205b02fbc293a797f181eb5322eaa25b
+  reviewed_sha256: 0d3984b64dfe19603f6b1e801b7c2fd1f7225fa4194125b3bebccee70ffeeb5b
 - path: packages/cas/manual.md
   role: support
   mode: generated
