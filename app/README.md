@@ -617,8 +617,16 @@ drawn afloat, declared by `placement.target` or popped out by its machine). The 
 `placement.order` indexes 0, 1, 2 ... in one change set, for each sibling whose order changes, through the same save
 path. A direction is offered only when the move rule isn't `nowhere` and the capsule's order, and every order
 it would change, can take a personal value (the same read-only checks as `placement.target`); otherwise it's left out.
-Move opens when either a step or a place is left. A refused or failed reorder leaves the order as it was and shows the
-reason on the capsule. `src/reorder.test.tsx` and `reorder-browser.test.mjs` check it. Every other action, and every setting or part item, needs the store or
+Move opens when a step, a place or a swap partner is left. A refused or failed reorder leaves the order as it was and shows the
+reason on the capsule. `src/reorder.test.tsx` and `reorder-browser.test.mjs` check it. Below the places, Swap with
+(ticket 2083, `cas.place.swap`) opens a list of partners to exchange places with: drawn, shown capsules that aren't
+afloat, this capsule, inside it or containing it, in a different host. Each capsule's move rule must allow the other's
+host (its type accepted there and, for `only`, that host named in `placement.move_to`); a full host still qualifies,
+since the swap replaces its occupant. Both capsules' `placement.target` and `placement.order` must take a personal value.
+A partner is named by its title, then its host capsule's title and the host's label. Choosing one saves four personal
+values in one change set through the same save path: each capsule takes the other's current host and order. A refusal
+leaves both where they were, with the reason on the chosen capsule; without a store the swap lasts for the session.
+With no partner, Swap with isn't shown. `src/swap.test.tsx` and `swap-browser.test.mjs` check it. Every other action, and every setting or part item, needs the store or
 a setting editor: it's disabled, says `action.unavailable` from the text table, and does nothing. The menu capsule's
 Design parts (`menu`, `item`, `label`, `separator`, `submenu_arrow`) take its `design.parts`. `src/menu.test.tsx` and
 `menu-browser.test.mjs` (CAS's navigation bar at 1440 and 375 px) check it; `src/place-in.test.tsx` and

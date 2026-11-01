@@ -14,6 +14,7 @@
     "cas.place.home": "Home (where it started)",
     "cas.place.earlier": "Earlier",
     "cas.place.later": "Later",
+    "cas.place.swap": "Swap with",
     "cas.place.float":"Float over the page",
     "cas.floating.title": "Floating note",
     "cas.floating.help": "This capsule floats above Home. Its position, width and layer come from placement settings and stay inside the viewport.",

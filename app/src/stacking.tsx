@@ -91,6 +91,8 @@ export interface FloatMoves {
   place: (id: string, target: string) => void
   // Ticket 2058: moves the capsule one place within its host (Earlier or Later), writing each changed sibling's order.
   reorder: (id: string, writes: { capsule: string; value: number }[]) => void
+  // Ticket 2083: exchanges the capsule's place with a partner's, writing both capsules' target and order.
+  swap: (id: string, writes: { capsule: string; target: string; order: number }[]) => void
 }
 interface Gesture {
   moved: boolean
@@ -98,7 +100,7 @@ interface Gesture {
   pointer?: { id: number; rebase: () => void; detach: () => void }
 }
 export const MoveContext = createContext<FloatMoves>({ at: () => undefined, subscribe: () => () => {}, step: () => {}, grab: () => {},
-  held: () => undefined, place: () => {}, reorder: () => {} })
+  held: () => undefined, place: () => {}, reorder: () => {}, swap: () => {} })
 // The session position of one capsule, so only that capsule redraws while it moves.
 export function useMoved(id: string): Point | undefined {
   const moves = useContext(MoveContext)
@@ -123,7 +125,7 @@ const SETTINGS = ['placement.float_x', 'placement.float_y'] as const
 // kept, the chosen target stands in for the stored one (targets, which App.tsx's ImageView draws with) until a new
 // store snapshot brings what the store keeps. A refused or failed save leaves the capsule where it was, with the reason on it.
 // Ticket 2058's Earlier and Later save the changed siblings' placement.order the same way, in one change set, with any
-// refusal on the capsule that moved.
+// refusal on the capsule that moved. Ticket 2083's Swap with saves both capsules' target and order in one change set.
 export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyMap<string, HTMLElement>, store?: FoldStore):
   { moves: FloatMoves; errors: StoredValueError[]; targets: ReadonlyMap<string, Session> } {
   const positions = useRef(new Map<string, Point>()), listeners = useRef(new Set<() => void>())
@@ -157,10 +159,11 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
     if (id && (!document.activeElement || document.activeElement === document.body)) elements.get(id)?.focus()
   }, [targets, elements])
   const moves = useMemo<FloatMoves & { end: () => void }>(() => {
-    // Place-in's and reordering's shared save path: the session values of one or more capsules for capsule id's action.
-    // Without a store they are kept for the session. With one, the setting's personal values are saved in one change
-    // set at the newest snapshot, queued with the float saves, each naming the stored revision it replaces; once kept,
-    // the session values draw until the store's next snapshot. A refusal or failure shows on capsule id only.
+    // Place-in's, reordering's and swapping's shared save path: the session values of one or more capsules for capsule
+    // id's action. Without a store they are kept for the session. With one, each session value (target, order or both)
+    // is saved as its setting's personal value in one change set at the newest snapshot, queued with the float saves,
+    // each naming the stored revision it replaces; once kept, the session values draw until the store's next snapshot.
+    // A refusal or failure shows on capsule id only, under setting.
     const personal = (id: string, setting: 'placement.target' | 'placement.order',
       changes: { capsule: string; session: Session }[], intent: string, failure: string) => {
       const store = current.current.store
@@ -182,10 +185,12 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
             latest.current = read
           }
           const snapshot = latest.current ?? store
-          const revision = (capsule: string) => snapshot.values?.find(v => v.capsule === capsule && v.setting === setting &&
+          const revision = (capsule: string, at: string) => snapshot.values?.find(v => v.capsule === capsule && v.setting === at &&
             v.scope === 'personal' && v.person === store.address.profile)?.revision ?? null
-          await saveSettings(store.address, snapshot.revision, changes.map(({ capsule, session }) => ({ capsule, setting,
-            value: setting === 'placement.target' ? session.target : session.order, replaces_revision: revision(capsule) })), intent)
+          await saveSettings(store.address, snapshot.revision, changes.flatMap(({ capsule, session }) =>
+            ([['placement.target', session.target], ['placement.order', session.order]] as const)
+              .filter(([, value]) => value !== undefined)
+              .map(([at, value]) => ({ capsule, setting: at, value, replaces_revision: revision(capsule, at) }))), intent)
           setErrors(others)
           apply()
         } catch (error) {
@@ -308,6 +313,9 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
         'The move was not saved, so the capsule stays where it was.'),
       reorder: (id, writes) => personal(id, 'placement.order', writes.map(w => ({ capsule: w.capsule, session: { order: w.value } })),
         `Reorder ${id}`, 'The new order was not saved, so the capsules stay where they were.'),
+      swap: (id, writes) => personal(id, 'placement.target', writes.map(w => ({ capsule: w.capsule,
+        session: { target: w.target, order: w.order } })), `Swap ${writes.map(w => w.capsule).join(' and ')}`,
+        'The swap was not saved, so both capsules stay where they were.'),
       end: () => { for (const id of [...gestures.current.keys()]) finish(id) },
     }
   }, [elements, set])
