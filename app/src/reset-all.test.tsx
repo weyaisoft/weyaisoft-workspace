@@ -188,14 +188,33 @@ test('Edge: a save still in flight counts, so the other field\'s Reset all says 
     'the store hasn\'t kept the save yet').toBe(false)
 })
 
-test('Edge: a live update while Reset all has the keyboard never hands it to Reset', async () => {
+// Round 2 (review finding task-2041-finding-1): a confirmed live redraw keeps the keyboard on the same Reset all, not on
+// Reset and not on the field's capsule, so Enter still activates it.
+test.each([
+  ['the bound capsule\'s name', () => stored(NAV, NAME, 'personal', 'Remote', { revision: 4 }), (view: Awaited<ReturnType<typeof open>>) =>
+    waitFor(() => expect(view.name()).toHaveValue('Remote'))],
+  ['another capsule\'s value', () => stored('cas.floating', 'appearance.opacity', 'personal', 50, { revision: 6 }),
+    // The floating note lives on Home; its Settings field shows the new value.
+    (view: Awaited<ReturnType<typeof open>>) => waitFor(() =>
+      expect(within(view.at('cas.pages.settings.note-opacity')).getByRole('spinbutton')).toHaveValue(50))],
+] as const)('Edge: a live update changing %s keeps the keyboard on the same Reset all', async (_, change, landed) => {
   const view = await open()
-  act(() => view.all().focus())
-  expect(document.activeElement).toBe(view.all())
-  view.fake.writeValue(stored('cas.floating', 'appearance.opacity', 'personal', 50, { revision: 6 }))
+  for (const id of [FIELD, FIELD2]) {
+    act(() => view.all(id).focus())
+    expect(document.activeElement).toBe(view.all(id))
+    view.fake.writeValue(change())
+    await act(async () => live.publish(BigInt(view.fake.world.revision), BigInt(view.fake.world.revision)))
+    await landed(view)
+    await settle()
+    expect(document.activeElement, `focus is on ${id}'s Reset all after the redraw`).toBe(view.all(id))
+  }
+  // Moving the keyboard on lets it go: the next redraw leaves it where the person put it.
+  act(() => view.thickness().focus())
+  view.fake.writeValue(stored(NAV, NAME, 'personal', 'Later', { revision: 9 }))
   await act(async () => live.publish(BigInt(view.fake.world.revision), BigInt(view.fake.world.revision)))
+  await waitFor(() => expect(view.name()).toHaveValue('Later'))
   await settle()
-  expect(document.activeElement?.textContent, 'focus is not on Reset').not.toBe('Reset')
+  expect(document.activeElement).not.toBe(view.all())
 })
 
 // ---------- Done 4: a refused or failed reset changes nothing ----------

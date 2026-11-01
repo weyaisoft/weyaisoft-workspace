@@ -75,9 +75,11 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: save two of the bar's s
   // side bar's drawn thickness is read at desktop width.
   const barWidth = async () => {
     if (width === 375) await page.setViewportSize({ width: 1440, height: 900 })
-    // Implement round 1: the frame redraws for the new width, so the bar has no box for a moment; wait for it.
-    await expect.poll(async () => (await nav().boundingBox()) !== null).toBe(true)
-    const value = Math.round((await nav().boundingBox()).width)
+    // Implement rounds 1-2: the frame redraws for the new width, so the bar has no box for a moment; wait for one and
+    // read the width from that same box (a second read can land in the next redraw).
+    let box = null
+    await expect.poll(async () => (box = await nav().boundingBox()) !== null).toBe(true)
+    const value = Math.round(box.width)
     if (width === 375) await page.setViewportSize({ width, height: 812 })
     return value
   }

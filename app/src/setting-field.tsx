@@ -85,9 +85,11 @@ export interface SettingEdits {
   refuse: (field: BoundSetting, message: string) => void
   // The address of each field's value being saved now (by field, as pending).
   saving: ReadonlyMap<string, { capsule: string; setting: string }>
+  // The field whose Reset all has the keyboard, so the redrawn button takes it back after a live update.
+  holding: { current?: string }
 }
 export const SettingEditContext = createContext<SettingEdits>({ pending: new Map(), errors: new Map(), drafts: new Map(), saving: new Map(),
-  type() {}, take: () => undefined, save() {}, reset() {}, resetAll() {}, refuse() {} })
+  holding: {}, type() {}, take: () => undefined, save() {}, reset() {}, resetAll() {}, refuse() {} })
 
 // The person's own stored values on a capsule: personal scope, their profile. Shared, locale and override values and
 // other people's never count.
@@ -115,6 +117,7 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
   const [errors, setErrors] = useState<ReadonlyMap<string, string>>(new Map())
   const [drafts, setDrafts] = useState<ReadonlyMap<string, string>>(new Map())
   const [saving, setSaving] = useState<SettingEdits['saving']>(new Map())
+  const holding = useRef<string>()
   // Read by a commit straight after the keystroke that typed it, before React has drawn the new draft.
   const typing = useRef(new Map<string, string>())
   const latest = useRef(store), stale = useRef(false), queue = useRef(Promise.resolve()), writing = useRef(new Map<string, number>())
@@ -163,7 +166,7 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
     })
   }
   return {
-    store, pending, errors, drafts, saving,
+    store, pending, errors, drafts, saving, holding,
     type: (field, text) => { typing.current.set(field.field, text); setDrafts(previous => new Map(previous).set(field.field, text)) },
     take: field => {
       const text = typing.current.get(field.field)
@@ -259,13 +262,21 @@ export function SettingField(v: RendererView) {
   const id = useId(), edits = useContext(SettingEditContext)
   // The engine resolves the binding before drawing and reports a bad one itself, so this is only a renderer drawn alone.
   const field = v.setting
+  // Reset all isn't a Design part of its own, so useKeepFocus (live-store.ts) would give a live update's redraw of the
+  // field to its capsule. The redrawn button takes the keyboard back itself, as a redrawn editor with a draft does.
+  const all = useRef<HTMLButtonElement>(null)
+  useLayoutEffect(() => {
+    const active = document.activeElement
+    if (field && edits.holding.current === field.field && (!active || active === document.body))
+      all.current?.focus({ preventScroll: true })
+  }, []) // only when the field is drawn: a button still on the page keeps its focus
   if (!field) return null
   const control = `${id}control`, provenance = `${id}provenance`, why = `${id}reason`, refusal = `${id}refusal`
   const blocked = !edits.store ? 'no_store' : field.personal === 'personal' ? undefined : field.personal
   const refusals = [...field.refusals, ...(edits.errors.has(field.field) ? [edits.errors.get(field.field)!] : [])]
   const described = [provenance, ...(blocked ? [why] : []), ...(refusals.length ? [refusal] : [])].join(' ')
   const resettable = !!edits.store && field.layer === 'personal' && !edits.pending.has(field.field)
-  const own = ownCount(edits, field.capsule), all = !!edits.store && own > 0 && !edits.pending.has(field.field)
+  const own = ownCount(edits, field.capsule), allowed = !!edits.store && own > 0 && !edits.pending.has(field.field)
   return <div className="setting-field">
     <label htmlFor={control} {...v.part('label')}>{field.label}</label>
     <span className="setting-value" {...v.part('value')}>
@@ -274,9 +285,12 @@ export function SettingField(v: RendererView) {
     {blocked && <span id={why} className="setting-reason">{reason(v, READ_ONLY[blocked])}</span>}
     <button type="button" className="reset-link" disabled={!resettable} onClick={() => edits.reset(field)}
       {...(resettable ? { 'data-focus-stop': '' } : {})} {...v.part('reset_link')}>Reset</button>
-    {/* Not the reset_link part: a live update gives focus back to a part by name (useKeepFocus), which would be Reset. */}
-    <button type="button" className="reset-link reset-all" disabled={!all} onClick={() => edits.resetAll(field)}
-      {...(all ? { 'data-focus-stop': '' } : {})}>Reset all ({own})</button>
+    {/* Not the reset_link part: a live update gives focus back to a part by name (useKeepFocus), which would be Reset.
+        Focus moving elsewhere clears holding; a redraw removing the button moves it nowhere (no relatedTarget). */}
+    <button ref={all} type="button" className="reset-link reset-all" disabled={!allowed} onClick={() => edits.resetAll(field)}
+      onFocus={() => { edits.holding.current = field.field }}
+      onBlur={event => { if (event.relatedTarget && edits.holding.current === field.field) edits.holding.current = undefined }}
+      {...(allowed ? { 'data-focus-stop': '' } : {})}>Reset all ({own})</button>
     {refusals.length > 0 && <p id={refusal} className="setting-refusal" {...v.part('refusal')}>{refusals.join(' ')}</p>}
   </div>
 }

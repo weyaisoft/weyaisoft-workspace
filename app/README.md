@@ -154,7 +154,8 @@ Reset all (ticket 2029) counts the person's own values on the bound capsule in i
 and any being saved now), and is enabled with a store and at least one. It sends one change set with a `reset` entry
 per value, each at its stored revision, through the same `resetSetting`; shared, locale and override values and other
 people's are never included, and every field bound to that capsule then shows its next layer. It isn't the
-`reset_link` part, so a live update can't hand its keyboard focus to Reset. After an accepted
+`reset_link` part, so a live update can't hand its keyboard focus to Reset; instead the redrawn button takes the
+keyboard back itself when it had it, so Enter still activates it. After an accepted
 write the store is read again, so the field shows what it keeps; a refused or failed write puts the value back and shows
 the store's reason in the field's `refusal`, unless a newer action on the field has come since. A number or text typed
 and not yet committed survives a live update that redraws the field, which keeps the keyboard. An enabled control and
