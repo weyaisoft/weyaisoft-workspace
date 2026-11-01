@@ -11,7 +11,7 @@ import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
 import { STORE, fakeStore } from './src/fixtures/store'
 
-const ID = 'cas.floating', NAME = 'Resize fixture', W = 'layout.width', H = 'layout.height'
+const ID = 'cas.floating', DOCKED = 'cas.pages.home.text', NAME = 'Resize fixture', W = 'layout.width', H = 'layout.height'
 const outDir = join(tmpdir(), `capsuleer-float-resize-${process.pid}`)
 let server, browser, origin, cas
 beforeAll(async () => {
@@ -28,12 +28,15 @@ afterAll(async () => {
 })
 function fixture(long = false) {
   const image = structuredClone(cas), capsule = image.capsules[ID]
-  for (const [key, value] of Object.entries({ 'placement.target': 'float', 'placement.moves': 'nowhere',
+  for (const [key, value] of Object.entries({ 'placement.target': 'float', 'placement.moves': 'anywhere',
     'placement.float_x': 10, 'placement.float_y': 10, 'placement.float_width': 260,
     'layout.resize_x': true, 'layout.resizable': true, [W]: 260, [H]: 180,
     'layout.min_width': 160, 'layout.max_width': 700, 'layout.min_height': 100, 'layout.max_height': 600,
     'appearance.show_title': true, 'behaviour.foldable': false })) setFixed(capsule, key, value)
   image.text['en-GB']['cas.app.resize'] = { ...image.text['en-GB']['cas.app.move'], text: NAME }
+  // A body-form capsule outside the header exercises the docked move grip's generic spacing rule.
+  for (const [key, value] of Object.entries({ 'placement.target': 'home', 'placement.moves': 'anywhere',
+    'placement.display': 'full', 'appearance.frameless': false })) setFixed(image.capsules[DOCKED], key, value)
   if (long) image.text['en-GB'][capsule.text.title_key].text = 'Scrollable floating content. '.repeat(200)
   return image
 }
@@ -78,6 +81,23 @@ async function inside(page, viewport) {
   expect(b.x + b.width - g.x - g.width, 'grip near the right corner').toBeLessThanOrEqual(32)
   expect(b.y + b.height - g.y - g.height, 'grip near the bottom corner').toBeLessThanOrEqual(32)
 }
+async function focusClearance(page, id, name) {
+  const body = page.locator(`[data-capsule-id="${id}"]`)
+  expect(await body.getAttribute('data-form'), 'measure a body form, not a header tab').toBe('full')
+  await body.focus()
+  const ring = await body.evaluate(element => {
+    const s = getComputedStyle(element)
+    return { focused: element === document.activeElement, style: s.outlineStyle,
+      width: parseFloat(s.outlineWidth), inset: Math.max(0, -parseFloat(s.outlineOffset)) }
+  })
+  expect(ring.focused).toBe(true); expect(ring.style).not.toBe('none'); expect(ring.width).toBeGreaterThan(0)
+  const handle = body.getByRole('button', { name, exact: true })
+  expect(await handle.count(), `${id} has its own ${name} grip`).toBe(1)
+  const b = await body.boundingBox(), g = await handle.boundingBox()
+  const edge = Math.min(g.x - b.x, g.y - b.y, b.x + b.width - g.x - g.width, b.y + b.height - g.y - g.height)
+  expect(edge, `${id}'s ${name} grip stays inside its capsule`).toBeGreaterThanOrEqual(0)
+  expect(edge - ring.inset, `${id}'s ${name} grip clears the focused capsule's outline by 4 px`).toBeGreaterThanOrEqual(4)
+}
 const sets = change => Object.fromEntries(change.set.map(e => [e.value.setting, e.value.value]))
 
 for (const width of [1440, 375]) {
@@ -87,6 +107,21 @@ for (const width of [1440, 375]) {
       expect(fake.changeSets()).toEqual([]); expect(errors).toEqual([])
       await page.screenshot({ path: join(tmpdir(), `capsuleer-resize-${width}-base.png`) })
     } finally { await page.close() }
+  }, 250000)
+
+  // Lead addition: measure the existing move grip separately, so a missing Resize button cannot mask its regression.
+  for (const id of [ID, DOCKED]) test(`Lead addition: focused ${id} move grip clears the focus ring at ${width}px`, async () => {
+    const { page, fake, errors } = await open(width)
+    try {
+      await focusClearance(page, id, cas.text['en-GB']['cas.app.move'].text)
+      expect(fake.changeSets()).toEqual([]); expect(errors).toEqual([])
+      await page.screenshot({ path: join(tmpdir(), `capsuleer-resize-${width}-${id}-focus.png`) })
+    } finally { await page.close() }
+  }, 250000)
+
+  test(`Lead addition: focused floating resize grip clears the focus ring at ${width}px`, async () => {
+    const { page } = await open(width)
+    try { await focusClearance(page, ID, NAME) } finally { await page.close() }
   }, 250000)
 
   test(`Done 1-4: real mouse and keyboard resize, grip containment and reload persistence at ${width}px`, async () => {

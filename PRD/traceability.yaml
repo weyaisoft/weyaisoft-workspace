@@ -12489,7 +12489,8 @@ files:
   role: test
   mode: inline
   reason: Ticket 2154 spec - in-memory fixtures at 1440 and 375 px; real mouse and keyboard resizing,
-    internal scrolling, grip containment and saved sizes after reload.
+    internal scrolling, grip containment and saved sizes after reload. Focused floating move and resize
+    grips and a docked body-form move grip must clear the capsule's focus outline by at least 4 px.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12587,7 +12588,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2154 - size limits, gesture boundaries, failure rollback and persistence acceptance.
-  reviewed_sha256: null
+  reviewed_sha256: a823c5cf66bd07cab872257af7720b702166bf8849b8fbfdee423d21ec9164e2
 - path: app/floating-browser.test.mjs
   role: test
   mode: inline
@@ -18944,7 +18945,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2154 - size limits, gesture boundaries, failure rollback and persistence acceptance.
-  reviewed_sha256: null
+  reviewed_sha256: 7d96b98d80e60515997e9c7df021b2feb302509b6d3dcf0aff07233f73336315
 - path: app/src/floating.test.tsx
   role: test
   mode: inline
