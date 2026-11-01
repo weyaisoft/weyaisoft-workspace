@@ -68,9 +68,17 @@ function scene(image: AppImage): Scene {
     try {
       where = placement(capsule)
       if (where) {
+        const target = setting(capsule, 'placement.target')
+        const exists = (id: string, host: string) => !!image.capsules[id] && hostsFor(image.capsules[id]).includes(host)
+        // A well-formed capsule-id/host target whose place is gone (a stored target that outlived the capsule or
+        // host it names) isn't an error: the capsule goes home in its own order, and follows the target again once
+        // a later image has that place. Its home is then checked as an explicit home is.
+        const gone = target !== 'home' && target !== 'float' && target !== undefined && !exists(where.parent, where.host)
+          && capsule.home !== undefined
+        if (gone) where = { ...where, parent: capsule.home!.capsule, host: capsule.home!.host }
         const parent = image.capsules[where.parent]
         if (!parent || !hostsFor(parent).includes(where.host)) throw Error('Placement names an unknown capsule or host.')
-        if (setting(capsule, 'placement.target') === 'home' && capsule.home?.revision !== parent.declaration.revision)
+        if ((target === 'home' || gone) && capsule.home?.revision !== parent.declaration.revision)
           throw Error('The compiled home revision does not match its capsule.')
       }
     } catch (error) {
