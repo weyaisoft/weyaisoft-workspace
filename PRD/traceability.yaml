@@ -14339,6 +14339,110 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1981 - browser check of the home fallback at 1440 and 375 px.
   reviewed_sha256: aee277b810d3d1cec5a6e8d1c2dd28430e9ba8aa44755a641fcd7a09f2fda321
+- path: app/reset-all-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2029 spec - at 1440 and 375 px, two settings of cas.navigation saved through their fields are cleared
+    by Reset all, reached by keyboard; both fields and the drawn bar return to their earlier values and a reload keeps
+    them. The fixture is built in the test, nothing emitted.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all on a setting field in the browser.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 2029 - a setting field offers reset all.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2029 - personal values removed through one change set of reset entries.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 2029 - Reset all by keyboard, drawn bar and reload, at both widths.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 2029 - browser check of Reset all at 1440 and 375 px.
+  reviewed_sha256: 3d748514f4a109686a2237460d99cdc7df03e36044f6a6e6b9aa1fd2f77eaf65
 - path: app/runtime-browser.test.mjs
   role: test
   mode: inline
@@ -22753,6 +22857,110 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - the registry's setting_field entry draws setting-field capsules.
   reviewed_sha256: 529774dcca2ac2813b7438cdcdf14a983b90d8e5d4f53760232e8ea123e2a2da
+- path: app/src/reset-all.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2029 spec - Reset all's count of the person's own values on the bound capsule, its enabled and disabled
+    states, the one change set of reset entries at each stored revision (never shared, another person's or another
+    capsule's values), every field of the capsule and a second window following, and a refusal or failure changing nothing.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2029 - Reset all clears a person's values on one capsule.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 2029 - reset all, with its count, its states and a refusal that changes nothing.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2029 - one change set of personal reset entries, each at its stored revision.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 2029 - Reset all beside Reset, and every field of the capsule following it.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 2029 - unit tests for the count, states, change-set shape, refusal and live follow.
+  reviewed_sha256: dc0e5fb7e73914b87d2254fa025798ef21abf37885285c197799bdd4508fa6ec
 - path: app/src/runtime.ts
   role: implementation
   mode: inline
@@ -23133,7 +23341,7 @@ files:
     Implement round 1, as the lead authorised - the status-line case checks only its save, and the opacity case
     checks the floating note in a window on Home. Round 2 adds draft-across-redraw and write-order regressions.
     Round 3 adds the focus regressions. A mouse press leaves the keyboard in the editor or Reset, and Tab from
-    the field reaches the editor.
+    the field reaches the editor. Ticket 2029's spec finds Reset by its exact name, as Reset all sits beside it.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23231,7 +23439,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers saves per control kind, reset, refusals and rollback, disabled states and live redraw.
-  reviewed_sha256: f3603e3f70c1d4915a005898254c15dfc4400a7854088b200dca36c220585494
+  reviewed_sha256: 9eb3e049fd00299c7983c0b9d7abf1411e2a62073d9a571eef4e8042004b08be
 - path: app/src/setting-field.test.tsx
   role: test
   mode: inline
@@ -24858,7 +25066,8 @@ files:
   reason: Ticket 1972 browser acceptance at 1440 and 375 px - the built CAS saves the navigation thickness from
     its Settings field through the store client, a second window follows it live, it survives a reload, and Reset
     removes it with one exact reset entry. Round 3 edits with the mouse and keyboard, and checks a click and
-    Tab leave focus in the editor and that Reset keeps it.
+    Tab leave focus in the editor and that Reset keeps it. Ticket 2029's spec finds Reset by its exact name, as Reset
+    all sits beside it.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24956,7 +25165,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers save, live second window, reload and reset in the built app.
-  reviewed_sha256: 57c91fe52ccf6e8efc3d0fbc8346e642edf549f26e028220ad2b4b66b3a2c877
+  reviewed_sha256: ec64136aba8250d2220d41e640f42645f468a645153fc6bc331f915a1c2dcfe3
 - path: app/setting-field-browser.test.mjs
   role: test
   mode: inline
