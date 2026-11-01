@@ -11155,7 +11155,10 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Documents the injected update workload and frame gate.
-  reviewed_sha256: f10c968c51f2e189ec9fa9f2040175073f43e617f75647bbc42cfb44fdc942dd
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
+  reviewed_sha256: dbcee1b7dca20c6fd07a2f95d1d094de4a84ca18eb08237ba209669092456ee4
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11664,6 +11667,9 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - re-emitted after adding the move grip's text key; no other capsule changed.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 2095 - emitted About words are checked with the brand and modal acceptance tests.
   generated_from:
   - packages/cas/emit.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -11778,7 +11784,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 2f9b64a8dee8183c21922d1a4d2715014c69d8d3664e3f72852c53ca80c0d9e7
+  reviewed_sha256: 879e2b868f1d62cd9e07d2206dfaff0d2e6d97c741d50f764f4fb1ebde1b9c68
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -13268,7 +13274,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
-  reviewed_sha256: d255df0b89235b3c87d651ec3a05fb28c21fa17d6fe4a09be2e0a0c741d4d73c
+  reviewed_sha256: c6ae278d0e0f760c629985ad0b529f4f6b85a0263cdddc3f86c0698819515758
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -16784,7 +16790,10 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - passes the bound setting, with its stored-value refusals, to the setting_field
       renderer.
-  reviewed_sha256: f2e9af63640d5910e39957cf4c195cd557b6e279ebf2a687254e54935f8dd6d8
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
+  reviewed_sha256: 03a977fb8e019b9fcb2dc982f9b399ff606b1fd2ce148382f19ebc445535918f
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -19667,6 +19676,108 @@ files:
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
   reviewed_sha256: cab9bf17b2bf2b485440b7fef04224f3ee00091fe579f2bfd41ba8a503fb8461
+- path: app/src/about.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 2095 - About from the brand, showing loaded app facts in a themed modal with focus return.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+  reviewed_sha256: 4dcf574216365ec80a8d44b4d8c5ab4767470b4bb3ba6934cb4bf79f9089799f
 - path: app/src/about.test.tsx
   role: test
   mode: inline
@@ -19768,7 +19879,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
-  reviewed_sha256: 5c382885b8688c7d1ec3880c1eba80fc31688c3361d5693d717f2fa365b21fa2
+  reviewed_sha256: 78b9ee99de025dda8f7d2e961fd064d15a74eefaffb3fa234cfcafad259025e6
 - path: app/src/help.test.tsx
   role: test
   mode: inline
@@ -23507,7 +23618,16 @@ files:
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - the registry's setting_field entry draws setting-field capsules.
-  reviewed_sha256: 529774dcca2ac2813b7438cdcdf14a983b90d8e5d4f53760232e8ea123e2a2da
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
+  reviewed_sha256: 3fd8485fe3e4cc4e73964554b3db6f1f3aff8a80a1be1ac02367ecdde51fbd74
 - path: app/src/reset-all.test.tsx
   role: test
   mode: inline
@@ -101297,7 +101417,16 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - the move grip's text key, read by the app's MoveGrip.
-  reviewed_sha256: 4c63071ac43cd7f7c1d5cf19a37c48a518a4a11b8f8325f2d31a4afe48ab5451
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
+  reviewed_sha256: 797ef1156aa25c5b0691c42b544000356f5d4749e2e67e9b5c5262387a6f7e21
 - path: packages/cas/manual.md
   role: support
   mode: generated

@@ -88,7 +88,7 @@ test(`D4 at ${width}px, ${by} on the brand opens About, which fits, and Escape g
     expect(await dialog.evaluate(d => getComputedStyle(d).backgroundColor), 'theme surface').toBe(rgb('surface_2'))
     expect(await dialog.evaluate(d => getComputedStyle(d).color), 'theme text').toBe(rgb('text'))
     // The keyboard is on its close button, and the frame behind it hasn't moved or closed a bar.
-    const close = dialog.getByRole('button', { name: cas.text['en-GB']['keys.close'].text })
+    const close = dialog.getByRole('button', { name: cas.text['en-GB']['cas.about.close'].text })
     expect(await close.evaluate(b => b === document.activeElement), 'focus moves to the close button').toBe(true)
     expect(await frame(page)).toEqual(before)
     await page.keyboard.press('Escape')
@@ -150,7 +150,7 @@ test('D2 the close button closes About too, at the narrowest width', async () =>
     await brand.click()
     const dialog = page.getByRole('dialog')
     await expect.poll(() => dialog.count()).toBe(1)
-    const close = dialog.getByRole('button', { name: cas.text['en-GB']['keys.close'].text })
+    const close = dialog.getByRole('button', { name: cas.text['en-GB']['cas.about.close'].text })
     expect(await close.evaluate(c => c === document.activeElement)).toBe(true)
     await close.click()
     await expect.poll(() => dialog.count()).toBe(0)

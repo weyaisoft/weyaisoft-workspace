@@ -18,6 +18,8 @@ import { drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
 import { HelpPanel, useHelp } from './help'
+import { AboutPanel } from './about'
+// trace: TST-0018
 import { FoldContext, foldable, useFolds, type FoldStore } from './fold'
 import { MenuLayer, useMenu } from './menu'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
@@ -173,6 +175,7 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
     {menu.open && <MenuLayer key={menu.open.serial} image={image} locale={locale} open={menu.open} style={theme.style}
       elements={elements.current} close={menu.close} />}
     {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}
+    <AboutPanel image={image} locale={locale} root={root} elements={elements.current} style={theme.style} />
   </SettingEditContext.Provider></StoredContext.Provider></MoveContext.Provider></FoldContext.Provider></FrameContext.Provider>
 }
 

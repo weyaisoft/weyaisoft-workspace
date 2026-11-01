@@ -21,15 +21,15 @@ import type { AppImage } from './image'
 import cas from '../cas-image.json'
 
 const KEYS = ['cas.about.open', 'cas.about.title', 'cas.about.core', 'cas.about.setting_catalogue', 'cas.about.schema_index',
-  'cas.about.capsules', 'keys.close'] as const
+  'cas.about.capsules', 'cas.about.close'] as const
 // Words unlike any the image has, so each shows where its key is read.
 const WORDS: Record<(typeof KEYS)[number], string> = { 'cas.about.open': 'Show what this app is', 'cas.about.title': 'Application details',
   'cas.about.core': 'Core catalogue edition', 'cas.about.setting_catalogue': 'Setting catalogue edition',
-  'cas.about.schema_index': 'Schema index digest', 'cas.about.capsules': 'Capsules loaded', 'keys.close': 'Dismiss details' }
+  'cas.about.schema_index': 'Schema index digest', 'cas.about.capsules': 'Capsules loaded', 'cas.about.close': 'Dismiss details' }
 // English defaults for the acceptance contract. A missing label must remain readable, not merely disappear.
 const FALLBACK: typeof WORDS = { 'cas.about.open': 'About this app', 'cas.about.title': 'About',
   'cas.about.core': 'Core', 'cas.about.setting_catalogue': 'Setting catalogue', 'cas.about.schema_index': 'Schema index',
-  'cas.about.capsules': 'Capsules', 'keys.close': 'Close' }
+  'cas.about.capsules': 'Capsules', 'cas.about.close': 'Close' }
 
 function image(words: Partial<typeof WORDS> = WORDS, change?: (image: AppImage) => void): AppImage {
   const copy = structuredClone(cas) as unknown as AppImage
@@ -149,7 +149,7 @@ test('D2 with every About key missing the panel still opens, in English, and sho
   expect(panel).toHaveAccessibleName(FALLBACK['cas.about.title'])
   for (const key of ['cas.about.core', 'cas.about.setting_catalogue', 'cas.about.schema_index', 'cas.about.capsules'] as const)
     expect(said(panel)).toContain(FALLBACK[key])
-  expect(within(panel).getByRole('button', { name: FALLBACK['keys.close'] })).toBeInTheDocument()
+  expect(within(panel).getByRole('button', { name: FALLBACK['cas.about.close'] })).toBeInTheDocument()
   expect(said(panel)).not.toMatch(/cas\.about\./)
   expect(button.outerHTML).not.toMatch(/cas\.about\./)
   expect(said(panel)).toContain(cas.built_against.schema_index.slice(0, 12))
@@ -165,7 +165,7 @@ test.each(KEYS)('D2 missing %s falls back on its own; the other labels still com
   const panel = dialog()!
   const content = said(panel)
   expect(panel).toHaveAccessibleName(words['cas.about.title'] ?? FALLBACK['cas.about.title'])
-  expect(within(panel).getByRole('button', { name: words['keys.close'] ?? FALLBACK['keys.close'] })).toBeInTheDocument()
+  expect(within(panel).getByRole('button', { name: words['cas.about.close'] ?? FALLBACK['cas.about.close'] })).toBeInTheDocument()
   for (const key of ['cas.about.core', 'cas.about.setting_catalogue', 'cas.about.schema_index', 'cas.about.capsules'] as const)
     expect(content, `${key} remains readable`).toContain(words[key] ?? FALLBACK[key])
   expect(content).not.toMatch(/cas\.about\./)
@@ -178,7 +178,7 @@ test.each(['Escape', 'Close'] as const)('D2 the close button has the focus; %s s
   act(() => button.focus())
   fireEvent.click(button)
   const panel = dialog()!
-  const close = within(panel).getByRole('button', { name: WORDS['keys.close'] })
+  const close = within(panel).getByRole('button', { name: WORDS['cas.about.close'] })
   expect(close, 'focus moves to the panel\'s close button').toHaveFocus()
   if (how === 'Escape') fireEvent(panel, new Event('cancel', { cancelable: true }))
   else fireEvent.click(close!)
