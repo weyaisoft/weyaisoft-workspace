@@ -120,7 +120,71 @@ for (const width of [1440, 375]) test(`Done 1, 2 and 4 at ${width}px: child_gap,
   } finally { await page.close() }
 }, 250000)
 
+// task-2169-finding-1: auto-fit grids keep their columns and choose the spacing axis from the rendered row.
+for (const [renderer, host] of [['logic_graph', 'nodes'], ['logic_graph', 'steps'], ['dock', 'tabs']]) {
+  test(`Responsive ${host}: gap overrides follow grid rows at 1440 and 375px`, async () => {
+    current = await fixture(capsules => {
+      capsules.dest.renderer = renderer; capsules.dest.declaration.type.id = renderer
+      if (renderer === 'dock') setFixed(capsules.dest, 'behaviour.tabs', true)
+      for (const id of ['one', 'two', 'three']) capsules[id].home.host = host
+      setFixed(capsules.dest, CHILD_GAP, 24)
+      setFixed(capsules.two, GAP_BEFORE, 40); setFixed(capsules.two, GAP_AFTER, 8)
+    })
+    const { page, errors } = await open(1440)
+    const boxes = () => page.evaluate(() => ['one', 'two', 'three'].map(id =>
+      document.querySelector(`[data-capsule-id="${id}"]`).getBoundingClientRect().toJSON()))
+    try {
+      await expect.poll(async () => {
+        const [a, b, c] = await boxes()
+        return [Math.round(b.left - a.right), Math.round(c.left - b.right), Math.round(b.top - a.top), Math.round(c.top - a.top)]
+      }).toEqual([40, 8, 0, 0])
+      await page.setViewportSize({ width: 600, height: 900 })
+      await expect.poll(async () => {
+        const [a, b, c] = await boxes()
+        return [Math.round(b.left - a.right), Math.round(b.top - a.top), Math.round(c.top - Math.max(a.bottom, b.bottom)), Math.round(c.left - a.left)]
+      }).toEqual([40, 0, 8, 0])
+      await page.setViewportSize({ width: 375, height: 812 })
+      await expect.poll(async () => {
+        const [a, b, c] = await boxes()
+        return [Math.round(b.top - a.bottom), Math.round(c.top - b.bottom), Math.round(b.left - a.left), Math.round(c.left - a.left)]
+      }).toEqual([40, 8, 0, 0])
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await expect.poll(async () => {
+        const [a, b, c] = await boxes()
+        return [Math.round(b.left - a.right), Math.round(c.left - b.right), Math.round(b.top - a.top)]
+      }).toEqual([40, 8, 0])
+      expect(await page.locator('[role="alert"]').allTextContents()).toEqual([])
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  }, 250000)
+}
+
 // Implement edges: measure the other flow axis and the frame host's main area, rather than only the plain grid.
+test('Responsive nodes: an inline run occupies one grid cell', async () => {
+  current = await fixture(capsules => {
+    capsules.dest.renderer = 'logic_graph'; capsules.dest.declaration.type.id = 'logic_graph'
+    capsules.four = structuredClone(capsules.three); capsules.four.declaration.id = 'four'
+    setFixed(capsules.four, 'placement.order', 3)
+    for (const id of ['one', 'two', 'three', 'four']) capsules[id].home.host = 'nodes'
+    for (const id of ['one', 'two']) {
+      capsules[id].renderer = 'frame'; capsules[id].declaration.type.id = 'spacing.panel'
+      setFixed(capsules[id], 'placement.display', 'inline')
+    }
+    setFixed(capsules.dest, CHILD_GAP, 24)
+    setFixed(capsules.three, GAP_BEFORE, 40); setFixed(capsules.three, GAP_AFTER, 8)
+  })
+  const { page, errors } = await open(1440)
+  try {
+    await expect.poll(() => page.evaluate(() => {
+      const a = document.querySelector('.capsule-flow').getBoundingClientRect()
+      const b = document.querySelector('[data-capsule-id="three"]').getBoundingClientRect()
+      const c = document.querySelector('[data-capsule-id="four"]').getBoundingClientRect()
+      return [Math.round(b.left - a.right), Math.round(c.left - b.right), Math.round(b.top - a.top), Math.round(c.top - a.top)]
+    })).toEqual([40, 8, 0, 0])
+    expect(await page.locator('[role="alert"]').allTextContents()).toEqual([]); expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 250000)
+
 for (const width of [1440, 375]) test(`Edge at ${width}px: horizontal hosts and facing overrides use one gap`, async () => {
   current = await fixture(capsules => {
     capsules.dest.renderer = 'bar'; capsules.dest.declaration.type.id = 'bar'

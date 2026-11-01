@@ -10970,7 +10970,8 @@ files:
     save, reset, refusals, drafts across live updates, the read-only reasons and the editor having focus stops of its own.
     Ticket 2029 documents Reset all in the setting-field paragraph. Ticket 2064 documents the provenance tag''s plain
     layer words and their text keys. Ticket 2083 documents Swap with in the Place-in paragraph. Ticket 2095 documents About beside Help.
-    Ticket 2159 documents host child gaps, facing side overrides, explicit padding and live spacing values.'
+    Ticket 2159 documents host child gaps, facing side overrides, explicit padding and live spacing values.
+    Round 2 clarifies spacing within and between responsive grid rows.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11162,7 +11163,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: d4a87dcb4a4a1e2b25081bbebb8231f2fc6eb3ac64dc72d2c608b90a9b119eac
+  reviewed_sha256: 2ffadc238ef1d9dd4c7d16e32777818061fb666b0cb330641bde7550883f0d6c
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -16859,7 +16860,9 @@ files:
     draws ImageView from the image with the session''s Place-in targets in place of the stored ones.
     Ticket 2159 draws resolved child_gap on each host and frame main, gap_before/after on placed children in their
     flow axis, and explicit padding on capsules. Hidden and floating children consume no gap; facing explicit
-    requests share the larger space. Existing store validation and live resolution supply the drawn values.'
+    requests share the larger space. Existing store validation and live resolution supply the drawn values.
+    Round 2 reads the host''s rendered grid tracks on resize, applying overrides within and between rows while
+    preserving column definitions and grouped inline cells (task-2169-finding-1).'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17065,7 +17068,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 319475cb735aadc140befd9c9e65b26fe83db81c3138c8f8ab1f5c3f36cfc5a4
+  reviewed_sha256: 919601764575e7c417608beac64f99afaab845dea80a28d97d750bfe2551f545
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -26562,7 +26565,9 @@ files:
     phone sizing through those wrappers. Ticket 1877 lays out setting fields. Ticket 2123 fix round 1 places a
     header tab''s docked grip inside the tab beside its label at desktop width, clear of the tab''s edge and focus
     ring. Ticket 2159 uses resolved child gaps in plain and frame hosts at every width, keeps automatic padding
-    and its narrow rule, and lets intrinsic horizontal columns draw reduced gaps without shrinking their capsules.'
+    and its narrow rule, and lets intrinsic horizontal columns draw reduced gaps without shrinking their capsules.
+    Round 2 also removes the percentage cap for children of multi-column grids so negative gap margins can fill
+    their existing grid area without changing the columns.'
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -26716,7 +26721,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: d496c5aa20dd2c7e31510ac97798bc8384997cce0df22f0bf12a07edb52b6fe8
+  reviewed_sha256: aee2d319ea9ce66659017971faae61ab0b44f8d8c86617e8a9236fd5590fb7ae
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -114297,7 +114302,8 @@ files:
     replace child_gap on their side, layout.padding sets its inner padding, and -1 keeps the theme's padding
     at each width. Expected red on the base commit - every distance and padding is the theme's 12 px, 8 px at
     375 px. Implementation adds measurements for horizontal facing overrides, a phone-relocated bar and the
-    app frame main host; original acceptance assertions are unchanged.
+    app frame main host; original acceptance assertions are unchanged. Round 2 adds responsive nodes, steps and
+    tabs regressions at 1440, 600 and 375 px, resize-back checks, and an inline run occupying one grid cell.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -114395,7 +114401,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
-  reviewed_sha256: a58fed8333e9c2f84f4155646f0232365a1d36ef11233cf98e3a92e436624161
+  reviewed_sha256: e5e59321c55352ce298eba98ab9390bb248e377d9cce5167d20f33a0baebccac
 
 - path: app/src/layout-spacing.test.tsx
   role: test

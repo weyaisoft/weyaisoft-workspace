@@ -114,6 +114,7 @@ body { margin: 0; }
 /* Intrinsic column widths already bound these children. A percentage max-width would shrink the visible box again
    when a smaller explicit gap contributes a negative margin to the column's intrinsic width. */
 :is([data-edge="top"], [data-edge="bottom"]) > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:not([data-floating]) { max-width: none; }
+[data-spacing-columns] > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:not([data-floating]) { max-width: none; }
 /* A top or bottom bar's name stays on one line: it never shrinks to break a word, and only a name wider than the bar
    ends in an ellipsis. On a phone its children wrap to a row of compact controls below the name when they don't fit
    beside it, so the bar keeps its thickness and nothing spills past its sides. */

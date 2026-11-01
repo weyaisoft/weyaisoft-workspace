@@ -324,6 +324,8 @@ that `design.parts.icon` colours the glyph. With `CAPSULEER_CAPTURE=1` it saves
 A host spaces its children by its resolved `layout.child_gap` (default 16 px), at every width.
 `layout.gap_before` and `layout.gap_after` replace that gap on the capsule's respective sides; when two
 facing sides are set, the larger request wins. These follow the host's flow, including horizontal bar hosts.
+In a multi-column host they follow each row horizontally; the first and last sides of a row space it from
+the rows above and below. The spacing follows the host's column count when its available width changes.
 `layout.padding` sets the capsule's inner padding. A value of `-1` leaves a side at its host's gap, or padding
 at the existing form and theme rules, including the narrow-width padding rule. Shared and personal values,
 including live updates, redraw immediately; invalid stored values show their reason and leave the next layer drawn.

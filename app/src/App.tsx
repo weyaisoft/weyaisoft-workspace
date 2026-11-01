@@ -9,7 +9,7 @@
 // trace: REQ-0031 IMP-0016
 // trace: TST-0014
 // trace: REQ-0032 IMP-0018
-import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
+import { cloneElement, Component, createContext, isValidElement, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
@@ -192,6 +192,26 @@ const StoredContext = createContext<{ errors: StoredValueError[]; root?: string;
 // The move grip's name (ticket 1901), from the image's text table.
 const MOVE_KEY = 'cas.app.move'
 
+// Auto-fit hosts choose columns from their own available width, not the viewport's breakpoint. Read the resolved
+// tracks after layout and whenever the host resizes; changing margins leaves the column definitions untouched.
+function SpacingHost({ host, gap, children }: { host: string; gap: number; children: (columns: number) => ReactNode }) {
+  const element = useRef<HTMLDivElement>(null), [columns, setColumns] = useState(1)
+  useLayoutEffect(() => {
+    const measure = () => {
+      const style = getComputedStyle(element.current!)
+      const tracks = style.display === 'grid' ? style.gridTemplateColumns.split(/\s+/).filter(track => Number.parseFloat(track) > 0) : []
+      setColumns(Math.max(1, tracks.length))
+    }
+    measure()
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure)
+    observer?.observe(element.current!)
+    window.addEventListener('resize', measure)
+    return () => { observer?.disconnect(); window.removeEventListener('resize', measure) }
+  }, [gap, children])
+  return <div ref={element} className={`capsule-host host-${host}`} data-host={host}
+    data-spacing-columns={columns > 1 ? columns : undefined} style={{ gap }}>{children(columns)}</div>
+}
+
 function drawing(image: AppImage, layout: Scene, locale: string, registry: Record<string, Renderer>,
   contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
   const floatRanks = floatingPriorities(image)
@@ -228,31 +248,66 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       const inline = (child: typeof entries[number] | undefined) => {
         try { return child !== undefined && drawnForm(image.capsules[child.id], child.form) === 'inline' } catch { return false }
       }
-      const spaces = new Map<string, CSSProperties>()
-      placed.forEach((child, index) => {
-        const flow = inline(child), previous = placed[index - 1], next = placed[index + 1]
-        const hasPrevious = flow ? inline(previous) : !!previous, hasNext = flow ? inline(next) : !!next
-        const before = side(child.id, 'layout.gap_before'), after = side(child.id, 'layout.gap_after')
-        const previousAfter = hasPrevious ? side(previous.id, 'layout.gap_after') : -1
-        const nextBefore = hasNext ? side(next.id, 'layout.gap_before') : -1
-        // A side replaces the host gap. Facing explicit sides share the larger request, rather than adding gaps.
-        const start = before < 0 ? undefined : hasPrevious && previousAfter >= 0 ? 0 : before - (hasPrevious ? gap : 0)
-        const end = after < 0 ? undefined : Math.max(after, nextBefore) - (hasNext ? gap : 0)
-        const marginStart = flow && hasPrevious ? gap + (start ?? 0) : start
-        spaces.set(child.id, horizontal || flow ? { marginInlineStart: marginStart, marginInlineEnd: end }
-          : { marginBlockStart: start, marginBlockEnd: end })
-      })
-      const draw = (child: string, childForm: Form) => image.capsules[child].renderer === 'bar'
-        ? <BarSlot key={child} image={image} id={child} form={childForm}
-          showError={!!frame.machines?.errorFor(child) || stored.errors.some(error => error.capsule === child)}
-          label={capsuleTitle(image, locale, child)}>
-          <Draw id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} /></BarSlot>
-        : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} style={spaces.get(child)} />
-      // An app host with bars stays a frame while they float or dock (FrameHost draws a floating bar in its main
-      // area), so floating or docking the last bar doesn't remount the page and lose its state and focus.
+      const drawHost = (columns = 1, framed = false) => {
+        const spaces = new Map<string, CSSProperties>()
+        const margins = (before: number, after: number, previousAfter: number, nextBefore: number, hasPrevious: boolean, hasNext: boolean) => ({
+          start: before < 0 ? undefined : hasPrevious && previousAfter >= 0 ? 0 : before - (hasPrevious ? gap : 0),
+          end: after < 0 ? undefined : Math.max(after, nextBefore) - (hasNext ? gap : 0),
+        })
+        // An inline run occupies one grid cell, just as flowed groups it below. Its internal gaps stay in text flow.
+        const cells: typeof placed[] = []
+        for (const child of placed) {
+          const previous = cells.at(-1)
+          if (inline(child) && previous && inline(previous[0])) previous.push(child)
+          else cells.push([child])
+        }
+        const gridSpaces = new Map<string, CSSProperties>()
+        const cellSide = (index: number, key: string) => inline(cells[index]?.[0]) ? -1 : side(cells[index]?.[0].id, key)
+        if (columns > 1 && !horizontal) cells.forEach((cell, index) => {
+          const rowStart = index - index % columns, rowEnd = Math.min(rowStart + columns - 1, cells.length - 1)
+          // Interior sides follow the row. The row's first/last sides space whole rows, keeping their cells aligned.
+          const across = margins(index > rowStart ? cellSide(index, 'layout.gap_before') : -1,
+            index < rowEnd ? cellSide(index, 'layout.gap_after') : -1,
+            index > rowStart ? cellSide(index - 1, 'layout.gap_after') : -1,
+            index < rowEnd ? cellSide(index + 1, 'layout.gap_before') : -1, index > rowStart, index < rowEnd)
+          const between = margins(cellSide(rowStart, 'layout.gap_before'), cellSide(rowEnd, 'layout.gap_after'),
+            cellSide(rowStart - 1, 'layout.gap_after'), cellSide(rowEnd + 1, 'layout.gap_before'),
+            rowStart > 0, rowEnd < cells.length - 1)
+          gridSpaces.set(cell[0].id, { marginInlineStart: across.start, marginInlineEnd: across.end,
+            marginBlockStart: between.start, marginBlockEnd: between.end })
+        })
+        placed.forEach((child, index) => {
+          const flow = inline(child), previous = placed[index - 1], next = placed[index + 1]
+          const hasPrevious = flow ? inline(previous) : !!previous, hasNext = flow ? inline(next) : !!next
+          const before = side(child.id, 'layout.gap_before'), after = side(child.id, 'layout.gap_after')
+          const previousAfter = hasPrevious ? side(previous.id, 'layout.gap_after') : -1
+          const nextBefore = hasNext ? side(next.id, 'layout.gap_before') : -1
+          // A side replaces the host gap. Facing explicit sides share the larger request, rather than adding gaps.
+          const { start, end } = margins(before, after, previousAfter, nextBefore, hasPrevious, hasNext)
+          const marginStart = flow && hasPrevious ? gap + (start ?? 0) : start
+          if (gridSpaces.has(child.id) && !flow) spaces.set(child.id, gridSpaces.get(child.id)!)
+          else spaces.set(child.id, horizontal || flow ? { marginInlineStart: marginStart, marginInlineEnd: end }
+            : { marginBlockStart: start, marginBlockEnd: end })
+        })
+        const draw = (child: string, childForm: Form) => image.capsules[child].renderer === 'bar'
+          ? <BarSlot key={child} image={image} id={child} form={childForm}
+            showError={!!frame.machines?.errorFor(child) || stored.errors.some(error => error.capsule === child)}
+            label={capsuleTitle(image, locale, child)}>
+            <Draw id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} /></BarSlot>
+          : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} style={spaces.get(child)} />
+        // An app host with bars stays a frame while they float or dock (FrameHost draws a floating bar in its main
+        // area), so floating or docking the last bar doesn't remount the page and lose its state and focus.
+        return framed
+          ? <FrameHost image={image} host={host} ids={ids} entries={entries} draw={draw} />
+          : flowed(image.capsules, entries, child => draw(child.id, child.form), floats).map(node => {
+            if (!isValidElement<{ className?: string; children?: ReactNode[]; style?: CSSProperties }>(node) || node.props.className !== 'capsule-flow') return node
+            const first = node.props.children?.find(child => isValidElement<{ id: string }>(child) && !floats(child.props.id))
+            const style = isValidElement<{ id: string }>(first) ? gridSpaces.get(first.props.id) : undefined
+            return style ? cloneElement(node, { style }) : node
+          })
+      }
       hosts[host] = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')
-        ? <FrameHost image={image} host={host} ids={ids} entries={entries} draw={draw} />
-        : <div className={`capsule-host host-${host}`} data-host={host} style={{ gap }}>{flowed(image.capsules, entries, child => draw(child.id, child.form), floats)}</div>
+        ? drawHost(1, true) : <SpacingHost host={host} gap={gap}>{columns => drawHost(columns)}</SpacingHost>
     }
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme,
       { part: outerPart(capsule.renderer, form), opacity: capsuleOpacity(capsule) })
