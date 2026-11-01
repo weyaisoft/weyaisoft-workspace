@@ -18527,7 +18527,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
-  reviewed_sha256: 5bf99403b7f098fa8df4c8398c5acf2b96c9c64c1a5d9ec76b01ff336b3d5965
+  reviewed_sha256: f6335a4cb1cfe59b2ea810085b1032a4c79635279de7e52e5fb4f2debbfe0aeb
 
 - path: app/src/drag-move.ts
   role: implementation
