@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0030 REQ-0032 REQ-0034 REQ-0036 ARC-0012 IMP-0012 IMP-0017 TST-0016
 // @vitest-environment node
+// trace: ARC-0015 TST-0014
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -34,7 +35,7 @@ function fixture(kind) {
   setFixed(image.capsules[PANEL],'appearance.opacity',50)
   return image
 }
-async function winner(page) {
+async function winner(page, peer = BAR) {
  return page.evaluate(({PANEL,BAR})=>{
   const a=document.querySelector(`[data-capsule-id="${PANEL}"]`),b=document.querySelector(`[data-capsule-id="${BAR}"]`)
   const x=a.getBoundingClientRect(),y=b.getBoundingClientRect(),left=Math.max(x.left,y.left),right=Math.min(x.right,y.right),top=Math.max(x.top,y.top),bottom=Math.min(x.bottom,y.bottom)
@@ -42,7 +43,21 @@ async function winner(page) {
   const yDocument=scrollY+(top+bottom)/2;scrollTo(0,yDocument-innerHeight/2)
   const hit=document.elementFromPoint((left+right)/2,yDocument-scrollY)
   return a.contains(hit)?PANEL:b.contains(hit)?BAR:hit?.closest('[data-capsule-id]')?.dataset.capsuleId
- },{PANEL,BAR})
+ },{PANEL,BAR:peer})
+}
+async function overlapPixel(page) {
+  await winner(page)
+  const point = await page.evaluate(({PANEL,BAR}) => {
+    const a = document.querySelector(`[data-capsule-id="${PANEL}"]`).getBoundingClientRect()
+    const b = document.querySelector(`[data-capsule-id="${BAR}"]`).getBoundingClientRect()
+    const left = Math.max(0,a.left,b.left), right = Math.min(innerWidth,a.right,b.right)
+    const top = Math.max(0,a.top,b.top), bottom = Math.min(innerHeight,a.bottom,b.bottom)
+    if(right-left<10||bottom-top<10)throw Error('fixture needs visible overlap')
+    return {x:Math.ceil(left)+4,y:Math.ceil(top)+8}
+  },{PANEL,BAR})
+  // A viewport screenshot needs a point in the visible intersection, rather than the off-screen top of a tall box.
+  const shot = await page.screenshot({clip:{...point,width:1,height:1}})
+  return page.evaluate(async encoded=>{const img=new Image();img.src='data:image/png;base64,'+encoded;await img.decode();const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);return [...ctx.getImageData(0,0,1,1).data]},shot.toString('base64'))
 }
 for(const width of [1440,375])for(const kind of ['setting','design','animation','layer','zero','nested'])test(`${kind} ancestor opacity preserves priority, composition and input at ${width}px`,async()=>{
  const image=fixture(kind),page=await browser.newPage({viewport:{width,height:900}}),errors=[]
@@ -58,10 +73,7 @@ for(const width of [1440,375])for(const kind of ['setting','design','animation',
   await expect.poll(opacity).toBeCloseTo(kind==='zero'?0:kind==='nested'?0.125:kind==='animation'?0.3:0.25)
   const box=await panel.boundingBox();expect(box.width).toBeGreaterThan(0);expect(box.height).toBeGreaterThan(0)
   if(kind==='setting') {
-    const point=await panel.evaluate((e,barId)=>{const a=e.getBoundingClientRect(),b=document.querySelector(`[data-capsule-id="${barId}"]`).getBoundingClientRect();return {x:Math.ceil(Math.max(a.left,b.left))+4,y:Math.ceil(Math.max(a.top,b.top))+8}},BAR)
-    const shot=await page.screenshot({clip:{...point,width:1,height:1}})
-    const pixel=await page.evaluate(async encoded=>{const img=new Image();img.src='data:image/png;base64,'+encoded;await img.decode();const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);return [...ctx.getImageData(0,0,1,1).data]},shot.toString('base64'))
-    expect(pixel).toEqual([64,0,191,255]) // 50% own opacity times 50% parent, painted over the blue bar.
+    await expect.poll(()=>overlapPixel(page)).toEqual([64,0,191,255]) // 50% own opacity times 50% parent, painted over the blue bar.
   }
   await panel.focus();await page.keyboard.press('Shift+F10');expect(await page.getByRole('menu').isVisible()).toBe(true)
   // Menus must paint above an elevated capsule, and Escape returns focus to it.
@@ -88,12 +100,7 @@ for (const width of [1440, 375]) test(`ancestor shimmer filter still brightens a
     const panel = page.locator(`[data-capsule-id="${PANEL}"]`)
     await expect.poll(() => winner(page)).toBe(PANEL)
     expect(await panel.evaluate(e => !!e.closest('[data-stack-surface]')?.matches(':popover-open'))).toBe(true)
-    const point = await panel.evaluate((e, barId) => { const a = e.getBoundingClientRect(), b = document.querySelector(`[data-capsule-id="${barId}"]`).getBoundingClientRect(); return { x: Math.ceil(Math.max(a.left, b.left)) + 4, y: Math.ceil(Math.max(a.top, b.top)) + 8 } }, BAR)
-    const pixel = async () => {
-      const shot = await page.screenshot({ clip: { ...point, width: 1, height: 1 } })
-      return page.evaluate(async encoded => { const img = new Image(); img.src = 'data:image/png;base64,' + encoded; await img.decode(); const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1; const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0); return [...ctx.getImageData(0, 0, 1, 1).data] }, shot.toString('base64'))
-    }
-    await expect.poll(pixel).toEqual([166, 0, 0, 255])
+    await expect.poll(()=>overlapPixel(page)).toEqual([166, 0, 0, 255])
     await panel.focus(); expect(await panel.evaluate(e => document.activeElement === e)).toBe(true)
     expect(errors).toEqual([])
     await page.screenshot({ path: join(tmpdir(), `stacking-shimmer-${width}.png`) })
@@ -154,8 +161,10 @@ for(const width of [1440,375])for(const peerLayer of [1,99])test(`peer layer ${p
  try{
   await page.route(`${origin}/fixture.json`,r=>r.fulfill({json:image}));await page.goto(`${origin}/?image=/fixture.json`);await page.waitForFunction(()=>!!window.capsuleBoxes)
   await expect.poll(()=>winner(page)).toBe(PANEL)
-  const panel=page.locator(`[data-capsule-id="${PANEL}"]`),top=page.locator(`[data-capsule-id="${higher}"]`)
-  await expect.poll(()=>top.evaluate((bar,panelId)=>{const panel=document.querySelector(`[data-capsule-id="${panelId}"]`),a=panel.getBoundingClientRect(),b=bar.getBoundingClientRect();const y=(Math.max(a.top,b.top)+Math.min(a.bottom,b.bottom))/2;return bar.contains(document.elementFromPoint((Math.max(a.left,b.left)+Math.min(a.right,b.right))/2,y))},PANEL)).toBe(true)
+  const panel=page.locator(`[data-capsule-id="${PANEL}"]`)
+  // The higher peer can overlap the panel below the viewport after winner(page) scrolls the other bar into view.
+  await page.evaluate(()=>scrollTo(0,0)) // Exercise that off-screen case rather than relying on the previous scroll.
+  await expect.poll(()=>winner(page,higher)).toBe(higher)
   await panel.focus();await page.setViewportSize({width:width===375?1440:375,height:900})
   await expect.poll(()=>winner(page)).toBe(PANEL)
   const geometry=()=>panel.evaluate(e=>{const a=e.closest('[data-stack-anchor]').getBoundingClientRect(),b=e.getBoundingClientRect();return [Math.abs(a.left-b.left),Math.abs(a.top-b.top),Math.abs(a.width-b.width),Math.abs(a.height-b.height)]})

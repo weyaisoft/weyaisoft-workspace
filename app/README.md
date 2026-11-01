@@ -645,6 +645,16 @@ Design parts (`menu`, `item`, `label`, `separator`, `submenu_arrow`) take its `d
 `menu-browser.test.mjs` (CAS's navigation bar at 1440 and 375 px) check it; `src/place-in.test.tsx` and
 `place-in-browser.test.mjs` (at 1440 and 375 px) check Place-in.
 
+<!-- trace: REQ-0030 ARC-0015 IMP-0017 TST-0014 -->
+A docked capsule has the same move grip when Place-in offers at least one host destination (ticket 2123).
+Its grip is pointer-only; use Place-in from the keyboard. While dragging, allowed hosts have dashed outlines and
+the host under the pointer has a solid outline. The capsule stays put until release. A drop on an allowed host saves
+the same personal placement as Place-in, keeps focus with the capsule and survives a reload. A drop elsewhere or
+on its current host does nothing. Escape, pointer cancellation, lost capture or window blur cancel without
+saving; a live redraw keeps the drag. A refused or failed save leaves the capsule where it was with the reason on it.
+Without a store the move lasts for the session. This gesture does not drop into Home or Float, reorder, or swap.
+`src/drag-move.test.tsx` and `drag-move-browser.test.mjs` (at 1440 and 375 px) check it.
+
 ## Rebuild the climate demo
 
 From the repository root:

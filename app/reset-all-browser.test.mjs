@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0031 ARC-0015 IMP-0016 TST-0015
 // @vitest-environment node
+// trace: REQ-0030 IMP-0017 TST-0014
 // Ticket 2029 spec, in the built app against the fake store (as setting-field-edit-browser.test.mjs). The fixture is
 // built here, nothing emitted: CAS plus a second field on Settings bound to cas.navigation's name, so two fields share
 // one capsule. At 1440 and 375 px the person saves both through their fields, reaches Reset all by keyboard, activates
@@ -13,6 +14,7 @@ import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
 import { schemaDigests } from './src/schema-digest'
+import { setting } from './src/image'
 
 const NAV = 'cas.navigation', THICKNESS = 'layout.thickness', NAME = 'text.name', PAGE = 'cas.pages.settings', PERSON = 'ann'
 const SECOND = 'spec.navigation-name'
@@ -74,7 +76,12 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: save two of the bar's s
   // At 375 px the phone rule fits the top bar to its contents (as setting-field-edit-browser.test.mjs notes), so the
   // side bar's drawn thickness is read at desktop width.
   const barWidth = async () => {
-    if (width === 375) await page.setViewportSize({ width: 1440, height: 900 })
+    if (width === 375) {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      // A non-null box can still be the phone bar stretched across the desktop viewport. Wait for the frame's
+      // desktop edge before sampling, so the saved baseline and the reload both measure the side bar.
+      await expect.poll(() => nav().getAttribute('data-edge')).toBe(setting(image.capsules[NAV], 'layout.edge') ?? 'left')
+    }
     // Implement rounds 1-2: the frame redraws for the new width, so the bar has no box for a moment; wait for one and
     // read the width from that same box (a second read can land in the next redraw).
     let box = null
