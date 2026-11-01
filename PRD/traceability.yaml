@@ -14274,6 +14274,109 @@ files:
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
   reviewed_sha256: 83e241e88f74ea025c12d9ba72aa29446dcb25e7c2bafb444633d615edcbc538
+- path: app/place-in-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2019 spec - at 1440 and 375 px, by keyboard and by right-click, a capsule's Move opens the Place-in
+    list against a fake store; choosing a host moves the capsule there, saves its target once, and a reload keeps it.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2019 - moving a capsule through its menu in the browser.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2019 - a Place-in menu of the places the move rule allows.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2019 - a chosen place is the person's placement.target, saved through the store.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2019 - Move through Place-in, drawn in place and kept after a reload, at both widths.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2019 - browser check of Place-in by keyboard and right-click at 1440 and 375 px.
+  reviewed_sha256: 2da34292c5de260500aa7f558d49ea098d4809e5db485f42000cde7a33b380e8
 - path: app/placement-home-browser.test.mjs
   role: test
   mode: inline
@@ -22300,6 +22403,110 @@ files:
     review_note: 'Ticket 1652 spec: own and stored opacity at zero, half and full, style preservation
       and documented input policy.'
   reviewed_sha256: 39e3f2b177101d1496e815d6b6dbd7378afc6288ff7499ff425eb736acbf2156
+- path: app/src/place-in.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2019 spec - Move stays unavailable for "nowhere" and otherwise opens a Place-in list; "anywhere" lists
+    accepting, non-full hosts outside the capsule plus Home and Float, "only" its usable move_to entries in order; the
+    current place is left out; a choice saves one personal placement.target, a refusal leaves the capsule put.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2019 - the places a capsule's move rule allows, and moving it there.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2019 - a Place-in menu that honours the move rule (nowhere, anywhere, only).
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2019 - hosts filtered by the catalogue's accepts and max_children, with no cycles.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2019 - Place-in entries, their labels, and the personal placement.target save.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2019 - unit tests for each move rule, the current place, a save and a refused save.
+  reviewed_sha256: 7c50060a947e4272cf7dcc83a8595776831db145f1bde68bcfd6b1a6f0bdb194
 - path: app/src/placement-home.test.tsx
   role: test
   mode: inline
