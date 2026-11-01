@@ -135,19 +135,25 @@ export function placesFor(image: AppImage, id: string, locale: string, drawn: Re
 // ---------- reordering within the host (ticket 2058) ----------
 // Earlier and Later move the capsule one place among its drawn siblings in the host it is in now: the capsules scene()
 // draws there in placement.order, ties broken by capsule id, leaving out hidden ones and floats, which hold no place.
+// A capsule its machine pops out floats as a declared one does (App.tsx draws both with data-floating), so both the
+// mover and its host-mates leave it out (review round 1, task-2067-finding-1).
 // The new sequence is written as indexes 0, 1, 2 ... in drawn order, for each sibling whose order changes. A step is
 // offered only when the move rule isn't "nowhere" and the capsule's order, and every order that would change, can take
 // a personal value (moveReason's checks); otherwise it's left out, with no error.
 export interface Step { label: string; writes: { capsule: string; value: number }[] }
-export function stepsFor(image: AppImage, id: string, locale: string, drawn: ReadonlySet<string>): Step[] {
+export function stepsFor(image: AppImage, id: string, locale: string, drawn: ReadonlySet<string>,
+  floating: (id: string) => boolean = () => false): Step[] {
   const { loaded, parentOf } = places(image)
   const moving = loaded(id)
-  if (!moving || setting(moving, 'placement.moves') === 'nowhere' || setting(moving, 'placement.target') === 'float'
+  // floating names what the app actually draws afloat (its machine's pop-out state, as App.tsx reads it); a declared
+  // float is the other way a capsule holds no place in a host.
+  const afloat = (at: string, c: Capsule) => floating(at) || setting(c, 'placement.target') === 'float'
+  if (!moving || setting(moving, 'placement.moves') === 'nowhere' || afloat(id, moving)
     || moveReason(image, moving, locale, 'placement.order')) return []
   const host = parentOf(moving)
   const order = (c: Capsule) => Number(setting(c, 'placement.order') ?? 0)
   const siblings = Object.entries(image.capsules).filter(([at, c]) => drawn.has(at) && setting(c, 'placement.shown') !== false
-    && setting(c, 'placement.target') !== 'float' && parentOf(c) === host)
+    && !afloat(at, c) && parentOf(c) === host)
     .sort(([a, x], [b, y]) => (order(x) - order(y)) || a.localeCompare(b, 'en')).map(([at]) => at)
   const at = siblings.indexOf(id)
   if (!host || at < 0) return []

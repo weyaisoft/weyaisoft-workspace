@@ -11192,7 +11192,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y
       save.
-  reviewed_sha256: 151fe1d180c8c13827c69bf74b983de402cbbe2c7f2f63f8988200f4ef375ca2
+  reviewed_sha256: 04c47f359e13e29a35d1b8a5251f2823b5206c00fefe70ba7990cd88f311eac7
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -21041,7 +21041,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: opened menus and linked submenus use their own resolved frameless setting
       without altering keyboard navigation.'
-  reviewed_sha256: 41a894c6c41ef91fe7101209516930925bb2fb95bc93f420379f0cbfe9acfe22
+  reviewed_sha256: b6ac9832b8a4d19d6eb5c9078d98d7a7d55dd9c1452a1c376d43957f574eaeb5
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -22744,7 +22744,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2019 - Place-in entries and their labels; a session target as a drawn image.
-  reviewed_sha256: a1178a9d5bf09e910b0cf0e1389c05601e3ea3ab1621d4ea0664a74af6d47ce1
+  reviewed_sha256: cfcdf1eebf7716291eb56a8271b1965a02fee66057da25b912d3883a88f1ca48
 - path: app/src/placement-home.test.tsx
   role: test
   mode: inline
@@ -23340,7 +23340,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
-  reviewed_sha256: 0bdbf21dc31d67765b53bd3c2a4043d5aaa240536a436e52da41ff2425860d85
+  reviewed_sha256: 62fd951662e92f8392bee06ad3c8d8be24374c4f4be5d570cde4f33db57ae05c
 - path: app/src/runtime.ts
   role: implementation
   mode: inline

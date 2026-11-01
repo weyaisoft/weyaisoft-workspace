@@ -7,6 +7,7 @@ import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
+import type { BarRuntime } from './bar-runtime'
 import { settingEntry, type AppImage, type Capsule } from './image'
 import { setFixed } from './fixtures/compiled'
 import { fakeStore, PROFILE, stored, storeQuery, type FakeStore } from './fixtures/store'
@@ -21,9 +22,16 @@ vi.mock('./module_bindings', async original => {
   fake.live.tables = actual.tables
   return { ...actual, DbConnection: fake.DbConnection }
 })
+// A machine-driven float for the regressions below: useBarRuntime reports afloat whatever this list holds.
+const floated = vi.hoisted(() => ({ ids: [] as string[] }))
 vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
   has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
-  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {} }) }))
+  popOut: () => undefined, floating: (id: string) => floated.ids.includes(id), hasPopOut: () => false, press() {}, longPress() {} }) }))
+
+// The runtime a direct ImageView draws with: a machine-driven float for the ids given, as useBarRuntime reports it.
+const floats = (...ids: string[]): BarRuntime => ({ ready: true, hasBindings: false, has: () => false, draw: () => {},
+  isOpen: () => false, setOpen: () => {}, errorFor: () => undefined, popOut: id => ids.includes(id) ? 'floating' : undefined,
+  floating: id => ids.includes(id), hasPopOut: () => false, press: () => {}, longPress: () => {} })
 
 const ORDER = 'placement.order', IDS = ['alpha', 'beta', 'gamma']
 function fixture(): AppImage {
@@ -100,6 +108,7 @@ async function open(source: FakeStore = { image: fixture(), values: [] }) {
   return { ...view, fake, source }
 }
 beforeEach(async () => {
+  floated.ids = []
   live.reset()
   vi.stubGlobal('crypto', (await vi.importActual<{ webcrypto: Crypto }>('node:crypto')).webcrypto)
 })
@@ -309,4 +318,34 @@ test('Edge: a floating capsule has no Earlier or Later, and its host-mates order
 test('D4 emitted CAS supplies the Earlier and Later words', () => {
   const words = Object.values(cas.text['en-GB']).map(entry => entry.text)
   expect(words).toContain('Earlier'); expect(words).toContain('Later')
+})
+
+// Review round 1 (task-2067-finding-1): a capsule its machine pops out floats as a declared one does (App.tsx draws
+// both with data-floating). It holds no place in its host, so its host-mates reorder without it and it gets no steps.
+test('D2 a machine-floated capsule is no neighbour: Later passes it by', () => {
+  floated.ids = ['beta']
+  const { container } = render(<ImageView image={fixture()} barRuntime={floats('beta')} />)
+  expect(at(container, 'beta'), 'beta is drawn afloat').toHaveAttribute('data-floating', 'true')
+  choose(container, 'alpha', 'Later')
+  expect(order(container).filter(id => at(container, id).dataset.floating !== 'true'),
+    'the docked sequence swaps, leaving the floating capsule out').toEqual(['gamma', 'alpha'])
+  expect(at(container, 'beta'), 'beta stays afloat').toHaveAttribute('data-floating', 'true')
+})
+
+test('D2 a machine-floated capsule offers no Earlier or Later and keeps its places', () => {
+  floated.ids = ['beta']
+  const { container } = render(<ImageView image={fixture()} barRuntime={floats('beta')} />)
+  const list = places(container, 'beta')
+  expect(directions(list)).toHaveLength(0)
+  expect(entries(list).some(item => label(item) === 'Float'), 'ordinary destinations remain').toBe(true)
+})
+
+test('D2 the saved sequence leaves a machine-floated capsule out', async () => {
+  floated.ids = ['beta']
+  const { container, fake } = await open({ image: fixture(), values: [] })
+  choose(container, 'alpha', 'Later')
+  await waitFor(() => expect(fake.changeSets()).toHaveLength(1))
+  const change = fake.changeSets()[0] as Record<string, any>
+  const writes = change.set.map((entry: any) => [entry.value.capsule, entry.value.value]).sort()
+  expect(writes).toEqual([['alpha', 1], ['gamma', 0]])
 })

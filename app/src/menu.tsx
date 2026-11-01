@@ -159,7 +159,10 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
     try {
       const capsule = image.capsules[open.capsule], id = setting(capsule, 'interaction.menu')
       const places = placesFor(image, open.capsule, locale, new Set(drawn))
-      const steps = stepsFor(image, open.capsule, locale, new Set(drawn))
+      // A capsule the app draws afloat (declared, or popped out by its machine: data-floating) holds no place in a host,
+      // so it gets no Earlier or Later and its host-mates reorder without it (review round 1, task-2067-finding-1).
+      const steps = stepsFor(image, open.capsule, locale, new Set(drawn),
+        at => elements.get(at)?.dataset.floating === 'true')
       // "nowhere" retains the original unavailable reason even when the target is also locked.
       const blocked = setting(capsule, 'placement.moves') === 'nowhere' ? undefined : moveReason(image, capsule, locale)
       const menu = typeof id === 'string' ? image.capsules[id] : undefined
