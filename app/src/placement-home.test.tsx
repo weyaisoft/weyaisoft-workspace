@@ -80,6 +80,31 @@ test.each(targets)('D1 %s keeps placement order and capsule-id ties at home', ta
   expect(children(container, 'home')).toEqual(['before', 'lost', 'z-tie', 'after'])
 })
 
+// Round 2 (review finding task-1995-finding-1): a target naming an inherited object property is a capsule that isn't
+// loaded, so it returns home silently too, rather than reading Object.prototype as a capsule.
+test.each(['constructor/children', 'toString/members', '__proto__/children', 'hasOwnProperty/contents', 'valueOf/main'])(
+  'D1 inherited-name target %s is not a loaded capsule: draws at home in order without an error', target => {
+    const image = fixture(target), before = structuredClone(image)
+    const { container } = render(<ImageView image={image} />)
+    const lost = at(container, 'lost')
+    expect(at(container, 'home')).toContainElement(lost)
+    expect(within(lost).getByText('Title lost')).toBeVisible()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(children(container, 'home')).toEqual(['before', 'lost', 'z-tie', 'after'])
+    expect(image).toEqual(before)
+  })
+
+test('D2 an explicit home that names an inherited property is an unknown capsule, not a TypeError', () => {
+  const image = fixture('home'), lost = image.capsules.lost
+  setFixed(lost, 'placement.target', 'constructor/children')
+  lost.home = { capsule: 'constructor', revision: 1, host: 'children' }
+  // Nowhere to draw it: it's left out like any capsule whose home is missing, and the rest of the app draws.
+  const { container } = render(<ImageView image={image} />)
+  expect(at(container, 'lost')).toBeNull()
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(children(container, 'home')).toEqual(['before', 'z-tie', 'after'])
+})
+
 test.each(['', 'destination', '/children', 'destination/', 'destination/children/extra', 42, null])(
   'D2 malformed target %j remains a contained error', target => {
     const { container } = render(<ImageView image={fixture(target)} />)

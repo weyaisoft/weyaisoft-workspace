@@ -14237,7 +14237,7 @@ files:
   role: test
   mode: inline
   reason: Ticket 1981 spec - at 1440 and 375 px a fixture built in the test, whose capsule targets a removed
-    capsule, draws that capsule at home with no error.
+    capsule, draws that capsule at home with no error. Round 2 adds a target naming the inherited property constructor.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14335,7 +14335,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1981 - browser check of the home fallback at 1440 and 375 px.
-  reviewed_sha256: cdb4d51b61204a78764a5df212cc86139ecf74b073fd92f4e00aaa58da5df4b3
+  reviewed_sha256: aee277b810d3d1cec5a6e8d1c2dd28430e9ba8aa44755a641fcd7a09f2fda321
 - path: app/runtime-browser.test.mjs
   role: test
   mode: inline
@@ -16016,7 +16016,8 @@ files:
     on_top/layer priorities; layer 1 preserves existing order without trapping descendants. Round 2 preserves
     DOM ancestry and geometry while letting independent overlap priorities escape ancestor painting groups.
     Ticket 1877 resolves a setting field''s binding inside its boundary and passes it to the renderer.
-    Ticket 1981 sends a well-formed target whose place is gone home, in its order, with no error.'
+    Ticket 1981 sends a well-formed target whose place is gone home, in its order, with no error. Round 2
+    looks capsules up as own entries only, so an inherited property name is not a loaded capsule.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -16210,7 +16211,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - passes the bound setting, with its stored-value refusals, to the setting_field
       renderer.
-  reviewed_sha256: 850c76f69518cb25cf3db833fbeb3fa3e5229a5121992669e5ad82aa8fb7af0b
+  reviewed_sha256: 72bf6c1d139683edf96df1f39511a6061a51d40aeb6bc6d02578c67c6572b4a0
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -22117,7 +22118,7 @@ files:
   mode: inline
   reason: Ticket 1981 spec - a missing capsule or host returns home in order with no error and stays
     focusable; malformed targets and home-revision mismatches stay errors; a returning place is followed,
-    through live world revisions too.
+    through live world revisions too. Round 2 covers targets and homes naming inherited object properties.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22215,7 +22216,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1981 - unit tests for missing capsule and host, malformed targets, revisions and return.
-  reviewed_sha256: 8669e4be460ab63b28ebf45edf6a605ffe72dae4c1ab7e3b14f0357fe0544958
+  reviewed_sha256: 68eeea8ba0caa69f822fefb34fe341662583b407fad2262c6e34375c16dc6e51
 - path: app/src/registry-check.ts
   role: implementation
   mode: inline

@@ -54,7 +54,8 @@ afterAll(async () => {
   if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
 })
 
-for (const width of [1440, 375]) for (const target of ['removed/children', 'home'])
+// Round 2 (task-1995-finding-1): constructor/children names an inherited property, not a loaded capsule.
+for (const width of [1440, 375]) for (const target of ['removed/children', 'home', 'constructor/children'])
 test(`D4 ${target} draws normally at home and Tab reaches it at ${width}px`, async () => {
   const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } })
   const errors = []
