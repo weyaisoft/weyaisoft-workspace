@@ -121,6 +121,12 @@ body { margin: 0; }
   [data-edge="top"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id],
   [data-edge="bottom"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] { padding: 2px 8px; }
 }
+/* On a phone a bar's tabs use the compact 18 px grip and keep only 12 px beside the label for it, so four tabs fit
+   beside the name at 375 px with Linux's wider fonts too (they overflowed by 7.5 px with the desktop grip's space). */
+@media (max-width: 699px) {
+  [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:has(> [data-docked-grip]) > .capsule-heading { padding-right: 12px; }
+  [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] > [data-docked-grip] { width: 18px; height: 18px; }
+}
 /* Below 360 px a bar's tabs drop their drag grips: four tabs and their grips don't fit beside the name at 320 px (a
    30 px overflow with Linux fonts), and Move in each tab's menu still offers every place by keyboard and touch. The
    tabs keep their compact phone padding. */
