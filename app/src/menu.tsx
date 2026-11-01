@@ -2,7 +2,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0018
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { object, setting, text, type AppImage } from './image'
-import { moveReason, placesFor, stepsFor, type Place, type Step } from './place-in'
+import { moveReason, placesFor, stepsFor, swapsFor, type Place, type Step, type Swap } from './place-in'
 import { MoveContext } from './stacking'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet } from './theme'
 import { foldable } from './fold'
@@ -15,8 +15,9 @@ import './menu.css'
 // Shift+F10) opens it against the capsule. Fold and Help work through the same capsule-dispatch path the keymap uses.
 // Move (ticket 2019) opens a Place-in submenu of the places the capsule's move rule allows (src/place-in.ts); choosing
 // one puts the capsule there through stacking.tsx's save path. Earlier and Later (ticket 2058) come first in it, moving
-// the capsule one place within its host. Move is disabled where placement.moves is "nowhere", or where neither a step
-// nor a drawn place is left (its target and order can't take a personal value, say). Every other item needs the store or a setting editor,
+// the capsule one place within its host; Swap with (ticket 2083) comes last, a submenu of capsules in other hosts to
+// exchange places with. Move is disabled where placement.moves is "nowhere", or where no step, drawn place
+// or swap partner is left (its target and order can't take a personal value, say). Every other item needs the store or a setting editor,
 // so it shows as disabled with the text table's reason.
 
 const WORKING = new Set(['fold', 'help'])
@@ -77,7 +78,7 @@ const items = (value: unknown): Item[] => object(value) && Array.isArray(value.i
 // part.<name>, or a linked menu's title. Fold works where folding hides something; Help always does.
 interface Acts {
   run: (action: string) => void; folds: boolean; places?: Place[]; moveReason?: string; place: (target: string) => void
-  steps: Step[]; reorder: (step: Step) => void
+  steps: Step[]; reorder: (step: Step) => void; swaps: Swap[]; swap: (swap: Swap) => void
 }
 function level(image: AppImage, locale: string, owner: string, title: string, list: Item[], act: Acts, path: string[]): Level {
   const word = (key: unknown) => text(image, locale, String(key))
@@ -89,9 +90,12 @@ function level(image: AppImage, locale: string, owner: string, title: string, li
       case 'action': {
         const action = String(item.action), label = word(own ?? `action.${action}.label`)
         if (action === 'move') {
-          // Earlier and Later (ticket 2058) come first, then the places.
-          const entries = [...act.steps.map(s => ({ label: s.label, run: () => act.reorder(s) })),
-            ...(act.places ?? []).map(p => ({ label: p.label, run: () => act.place(p.target) }))]
+          // Earlier and Later (ticket 2058) come first, then the places, then Swap with (ticket 2083) when a partner exists.
+          const swapLabel = (() => { try { return word('cas.place.swap') } catch { return 'Swap with' } })()
+          const entries: Entry[] = [...act.steps.map(s => ({ label: s.label, run: () => act.reorder(s) })),
+            ...(act.places ?? []).map(p => ({ label: p.label, run: () => act.place(p.target) })),
+            ...(act.swaps.length ? [{ label: swapLabel, submenu: { owner, title: swapLabel,
+              entries: act.swaps.map(s => ({ label: s.label, run: () => act.swap(s) })) } }] : [])]
           return entries.length ? { label, submenu: { owner, title: label, entries } } : { label, reason: act.moveReason ?? reason }
         }
         const works = WORKING.has(action) && (action !== 'fold' || act.folds)
@@ -152,6 +156,10 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
     close()
     moves.reorder(open.capsule, step.writes)
   }, [moves, open.capsule, close])
+  const swap = useCallback((partner: Swap) => {
+    close()
+    moves.swap(open.capsule, partner.writes)
+  }, [moves, open.capsule, close])
   const drawn = [...elements].filter(([, element]) => element.isConnected).map(([id]) => id).sort()
   const drawnKey = drawn.join('\0')
   const model = useMemo(() => {
@@ -161,8 +169,9 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
       const places = placesFor(image, open.capsule, locale, new Set(drawn))
       // A capsule the app draws afloat (declared, or popped out by its machine: data-floating) holds no place in a host,
       // so it gets no Earlier or Later and its host-mates reorder without it (review round 1, task-2067-finding-1).
-      const steps = stepsFor(image, open.capsule, locale, new Set(drawn),
-        at => elements.get(at)?.dataset.floating === 'true')
+      const afloat = (at: string) => elements.get(at)?.dataset.floating === 'true'
+      const steps = stepsFor(image, open.capsule, locale, new Set(drawn), afloat)
+      const swaps = swapsFor(image, open.capsule, locale, new Set(drawn), afloat)
       // "nowhere" retains the original unavailable reason even when the target is also locked.
       const blocked = setting(capsule, 'placement.moves') === 'nowhere' ? undefined : moveReason(image, capsule, locale)
       const menu = typeof id === 'string' ? image.capsules[id] : undefined
@@ -172,10 +181,10 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
       // Surface marks the heading of a capsule whose fold hides something (src/renderers.tsx).
       const folds = foldable(capsule) && !!elements.get(open.capsule)?.querySelector(':scope > .capsule-heading[data-folds]')
       return { opens, owner, top: level(image, locale, id as string, text(image, locale, menu.text.title_key),
-        items(setting(menu, 'content.menu.items')), { run, folds, places, moveReason: blocked, place, steps, reorder },
-        [id as string]) }
+        items(setting(menu, 'content.menu.items')), { run, folds, places, moveReason: blocked, place, steps, reorder,
+          swaps, swap }, [id as string]) }
     } catch (error) { return { owner, error: (error as Error).message } }
-  }, [image, locale, open.capsule, run, elements, moves, place, reorder, drawnKey])
+  }, [image, locale, open.capsule, run, elements, moves, place, reorder, swap, drawnKey])
   const levels: Level[] = []
   if (model.top) {
     levels.push(model.top)

@@ -10969,7 +10969,8 @@ files:
     drawn app. Ticket 2058 documents Earlier and Later in the Place-in list. Ticket 1972 documents editing them with a store:
     save, reset, refusals, drafts across live updates, the read-only reasons and the editor having focus stops of its own.
     Ticket 2029 documents Reset all in the setting-field paragraph. Ticket 2064 documents the provenance tag''s plain
-    layer words and their text keys. Ticket 2003 documents ordered test projects with
+    layer words and their text keys. Ticket 2083 documents Swap with in the Place-in paragraph. Ticket 2003 documents
+    ordered test projects with
     parallel units, serial timers and browser files (by name or a Playwright import) with shared test, hook and poll
     patience and shared Playwright defaults, preserving discovery, isolation and product deadlines.'
   references:
@@ -11157,7 +11158,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Documents the injected update workload and frame gate.
-  reviewed_sha256: 5979f893c55d3b4446e227e40f8cf56b5c98cabace7c3e1e89b5212d52c03a51
+  reviewed_sha256: 5e6e1e0b0cb13668be5315ad059c7833b3afd9ee259f9190bd6d2d9e6d141086
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11490,6 +11491,7 @@ files:
     fixture absent from the prior CAS snapshot. Ticket 1877 adds the three Settings fields. Ticket 2019 adds the
     Place-in Home and Float words. Ticket 1972 adds the setting fields' read-only reasons to its text. Ticket 2058 adds
     the Earlier and Later words. Ticket 2064 adds the provenance tag's six cas.setting.layer.* words to its text.
+    Ticket 2083 adds the Swap with word.
   references:
   - id: REQ-0024
     reviewed_revision: 3
@@ -11780,7 +11782,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 2f9b64a8dee8183c21922d1a4d2715014c69d8d3664e3f72852c53ca80c0d9e7
+  reviewed_sha256: 426755b44354466cd53c5bb901695cc4dda7521707778ee7ae3f408d95a60283
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -17845,6 +17847,110 @@ files:
     review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
       and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
   reviewed_sha256: e50013576d896b9bca604f3344fc86e6f3ee14e25679d476c0998989f2c16305
+- path: app/src/fixtures/swap.ts
+  role: test
+  mode: inline
+  reason: Ticket 2083 spec - shared unit and browser fixture with two home-host parcels, nonconsecutive order values, untouched siblings and keyboard menu bindings.
+    Implement round 1 adds the empty programs, scripts and machines and each text entry's source, which the real Wasm
+    reader requires (as place-in-browser's fixture has); no test assertion changed.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2083 - origin of the placement architecture and acceptance checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  reviewed_sha256: 41712691ea63bc3da98373b4ffe5dc438096f302cd9cd3f5c4ec50181dbf0cc0
 - path: app/src/float-drop-deadline.test.tsx
   role: test
   mode: inline
@@ -21104,7 +21210,8 @@ files:
     while retaining their keyboard and focus behaviour. Ticket 2019 makes Move open a Place-in submenu of
     the places the move rule allows, and choosing one puts the capsule there. Round 3 restricts destinations to the
     current view''s connected capsule elements and disables Move with the setting-field reason for a read-only target.
-    Ticket 2058 lists Earlier and Later first in Place-in, and opens Move when either a step or a place is left.'
+    Ticket 2058 lists Earlier and Later first in Place-in, and opens Move when either a step or a place is left.
+    Ticket 2083 ends Place-in with a Swap with submenu of partners when one exists, and runs the chosen swap.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -21230,7 +21337,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: opened menus and linked submenus use their own resolved frameless setting
       without altering keyboard navigation.'
-  reviewed_sha256: b6ac9832b8a4d19d6eb5c9078d98d7a7d55dd9c1452a1c376d43957f574eaeb5
+  reviewed_sha256: 86bb8223ad63e184fb232e596ff5916f013b195a0c6fc2431aa3e6bedfdfd071
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -22729,6 +22836,7 @@ files:
     Round 3 covers locked, closed, off and overridden placement targets, undrawn hosts in anywhere and only lists,
     and Home and Float retaining an undrawn parent. The fixture keeps an own target's open personal layer; the round-2
     Float assertion now rejects a vanished retained home or host, as the clarified reachability rule requires.
+    Ticket 2083 has openPlaces leave out the Swap with entry, which opens partners rather than naming a place.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22826,7 +22934,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2019 - unit tests for each move rule, the current place, a save and a refused save.
-  reviewed_sha256: 0f9ad7351d0c0230a87de1318828f0ce622d544393ba6639ef082489c1f2dc06
+  reviewed_sha256: 41111748049245b0cc445519ede128eef7539b5e0128d770f541072371824645
 - path: app/src/place-in.ts
   role: implementation
   mode: inline
@@ -22839,6 +22947,8 @@ files:
     destination's capsule (including Home and Float's retained parent) to be drawn in the current app.
     Ticket 2058 adds stepsFor (Earlier and Later among the drawn siblings, writing changed indexes only where every changed
     order can take a personal value), session orders beside session targets, and moveReason for any placement setting.
+    Ticket 2083 adds swapsFor - partners in other hosts whose move rules allow each other's host, with writable targets
+    and orders, labelled by title and host, each pair exchanging current host and order.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22933,7 +23043,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2019 - Place-in entries and their labels; a session target as a drawn image.
-  reviewed_sha256: cfcdf1eebf7716291eb56a8271b1965a02fee66057da25b912d3883a88f1ca48
+  reviewed_sha256: ee44dd2ef15ceca23a4fde71b4fce86531a956e5c9fd2a4c2044e4067f557232
 - path: app/src/placement-home.test.tsx
   role: test
   mode: inline
@@ -24445,7 +24555,8 @@ files:
     the content host when the main area is boxless and observes both across docking transitions. Ticket 2019
     adds place() to the float save path: a personal placement.target in one change set, its session target and
     its refusal on the capsule. Ticket 2058 shares that save path with reordering - one change set of the changed
-    siblings personal placement.order values, kept for the session without a store.'
+    siblings personal placement.order values, kept for the session without a store. Ticket 2083 adds swap() -
+    the save path writes each change''s target and order, so one change set holds both capsules'' four personal values.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24593,7 +24704,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1693 - resolved settings supply float coordinates, width and stacking.
-  reviewed_sha256: bb8e2d4a6a02e08e744b4da5a90fe166c84d79828f2c1f4145a776811bd322de
+  reviewed_sha256: c92e6c512c69cd72cb3cb55aa67e50824c429d1cf8efd99867173286dd47a8a1
 - path: app/src/store-encoding.test.tsx
   role: test
   mode: inline
@@ -25549,6 +25660,109 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - styles the read-only setting-field parts and the disabled reset.
   reviewed_sha256: 2b9d9bb3caeccc890f61b350be29c8ba5c198db5f92c7aff4c9b9329e8fa90e5
+- path: app/src/swap.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2083 spec - reciprocal swap eligibility, personal target and order policy, nesting and drawn membership, both float paths, one exact four-entry change set, confirmed live updates, rollback and session-only swaps.
+    Implement round 1 adds edge cases only - an "only" rule naming home allows a partner in its compiled home host.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2083 - origin of the placement architecture and acceptance checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  reviewed_sha256: f8ed34eccc9e20c86570a3752e856ea610690d045f54867ef0e41194cde39179
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
@@ -26380,6 +26594,108 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - two local HTTP servers prove no request reaches the redirect target.
   reviewed_sha256: b91bed5202929a1b382e9f5f2f6a59203ecd48906695c3988db81b45e2a59173
+- path: app/swap-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2083 spec - keyboard Swap with at 1440 and 375 px, partner labels, submenu navigation and viewport bounds, both drawn positions, four personal writes, focus and persistence after reload.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2083 - origin of the placement architecture and acceptance checks.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  reviewed_sha256: 1254619b57e1950c318d1d659849ea3fc7a5571c3edb9d490d2afb6cd3b18e16
 - path: app/tsconfig.json
   role: support
   mode: manifest
@@ -101543,6 +101859,7 @@ files:
   reason: CAS capsule or base-locale text table; JSON cannot contain trace comments. Ticket 1877 adds the three Settings fields'
     titles and help. Ticket 1972 adds the cas.setting.* read-only reasons. Ticket 2019 adds cas.place.home and cas.place.float for the Place-in list.
     Ticket 2058 adds cas.place.earlier and cas.place.later. Ticket 2064 adds the six cas.setting.layer.* provenance words.
+    Ticket 2083 adds cas.place.swap.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -101652,7 +101969,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - the move grip's text key, read by the app's MoveGrip.
-  reviewed_sha256: 4c63071ac43cd7f7c1d5cf19a37c48a518a4a11b8f8325f2d31a4afe48ab5451
+  reviewed_sha256: 3a4ab00cf8b6de115eecd5f5accb064c003a8a4f029bebeff0781b9db6c1b105
 - path: packages/cas/manual.md
   role: support
   mode: generated
