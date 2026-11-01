@@ -121,9 +121,12 @@ body { margin: 0; }
   [data-edge="top"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id],
   [data-edge="bottom"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] { padding: 2px 8px; }
 }
-/* Below 360 px the header's compact controls keep room for both the title and the grip. */
+/* Below 360 px the header's compact controls keep room for both the title and the grip. A tab with a grip gives up
+   2 px of its left padding so four tabs fit beside the name at 320 px; its label still ends 20 px from the right, clear
+   of the 18 px grip. */
 @media (max-width: 359px) {
-  [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:has(> [data-docked-grip]) > .capsule-heading { padding-right: 12px; }
+  [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:has(> [data-docked-grip]) { padding-left: 6px; padding-right: 6px; }
+  [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:has(> [data-docked-grip]) > .capsule-heading { padding-right: 14px; }
   [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] > [data-docked-grip] { width: 18px; height: 18px; }
 }
 [data-form="rail"] { overflow: hidden; padding: 4px; }
