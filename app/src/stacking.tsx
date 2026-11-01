@@ -86,6 +86,8 @@ export interface FloatMoves {
   grab: (id: string, event: globalThis.PointerEvent) => void
   // The pointer holding the capsule's gesture, so a redrawn grip can take its capture over.
   held: (id: string) => number | undefined
+  // Ticket 2019: puts the capsule in another place (home, float or capsule-id/host) from its menu's Place-in list.
+  place: (id: string, target: string) => void
 }
 interface Gesture {
   moved: boolean
@@ -93,7 +95,7 @@ interface Gesture {
   pointer?: { id: number; rebase: () => void; detach: () => void }
 }
 export const MoveContext = createContext<FloatMoves>({ at: () => undefined, subscribe: () => () => {}, step: () => {}, grab: () => {},
-  held: () => undefined })
+  held: () => undefined, place: () => {} })
 // The session position of one capsule, so only that capsule redraws while it moves.
 export function useMoved(id: string): Point | undefined {
   const moves = useContext(MoveContext)
@@ -113,8 +115,12 @@ const SETTINGS = ['placement.float_x', 'placement.float_y'] as const
 // capsule has one gesture record (whether it moved, the held pointer, the keyboard timer) that every input path writes
 // to. It lives here, not in the grip, so a live update that brings a new store snapshot or redraws the grip neither
 // ends a gesture nor saves it early.
+// Ticket 2019 puts a capsule in another place through the same save path: one change set saving placement.target as
+// the profile's personal value, queued with the float saves at the newest snapshot. Without a store, or once a save is
+// kept, the chosen target stands in for the stored one (targets, which App.tsx's ImageView draws with) until a new
+// store snapshot brings what the store keeps. A refused or failed save leaves the capsule where it was, with the reason on it.
 export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyMap<string, HTMLElement>, store?: FoldStore):
-  { moves: FloatMoves; errors: StoredValueError[] } {
+  { moves: FloatMoves; errors: StoredValueError[]; targets: ReadonlyMap<string, string> } {
   const positions = useRef(new Map<string, Point>()), listeners = useRef(new Set<() => void>())
   const notify = () => { for (const listener of listeners.current) listener() }
   const set = useCallback((next: Map<string, Point>) => { positions.current = next; notify() }, [])
@@ -124,6 +130,8 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
   const current = useRef({ image, root, store })
   current.current = { image, root, store }
   const [errors, setErrors] = useState<StoredValueError[]>([])
+  const [targets, setTargets] = useState<ReadonlyMap<string, string>>(new Map())
+  const placing = useRef(new Map<string, number>()), refocus = useRef<string>()
   const seen = useRef(store)
   useLayoutEffect(() => {
     const reread = store !== undefined && store !== seen.current
@@ -132,7 +140,17 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
     const next = new Map([...positions.current].filter(([id]) => Object.hasOwn(image.capsules, id) &&
       !(reread && !moving.current.has(id) && !pending.current.get(id))))
     if (next.size !== positions.current.size) set(next)
+    if (reread) setTargets(previous => {
+      const kept = new Map([...previous].filter(([id]) => placing.current.get(id)))
+      return kept.size === previous.size ? previous : kept
+    })
   }, [image, store, set])
+  // A capsule put in another place is drawn anew there; keyboard focus left on it (now on the page) follows it.
+  useLayoutEffect(() => {
+    const id = refocus.current
+    refocus.current = undefined
+    if (id && (!document.activeElement || document.activeElement === document.body)) elements.get(id)?.focus()
+  }, [targets, elements])
   const moves = useMemo<FloatMoves & { end: () => void }>(() => {
     const box = (id: string) => {
       const capsule = current.current.image.capsules[id]
@@ -242,12 +260,42 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
           detach: () => { for (const [name, listener] of events) window.removeEventListener(name, listener, true) } }
       },
       held: id => gestures.current.get(id)?.pointer?.id,
+      place: (id, target) => {
+        const store = current.current.store
+        if (elements.get(id)?.contains(document.activeElement)) refocus.current = id
+        if (!store) { setTargets(previous => new Map(previous).set(id, target)); return }
+        placing.current.set(id, (placing.current.get(id) ?? 0) + 1)
+        const others = (list: StoredValueError[]) => list.filter(error => !(error.capsule === id && error.setting === 'placement.target'))
+        queue.current = queue.current.then(async () => {
+          try {
+            if (stale.current && latest.current?.refresh) {
+              stale.current = false
+              const read = await latest.current.refresh()
+              if (!read) throw Error('The store could not be read before saving.')
+              latest.current = read
+            }
+            const snapshot = latest.current ?? store
+            const revision = snapshot.values?.find(v => v.capsule === id && v.setting === 'placement.target' &&
+              v.scope === 'personal' && v.person === store.address.profile)?.revision ?? null
+            await saveSettings(store.address, snapshot.revision, [{ capsule: id, setting: 'placement.target', value: target,
+              replaces_revision: revision }], `Place ${id} in ${target}`)
+            setErrors(others)
+            setTargets(previous => new Map(previous).set(id, target))
+          } catch (error) {
+            setErrors(previous => [...others(previous), { capsule: id, setting: 'placement.target',
+              message: `The move was not saved, so the capsule stays where it was. ${(error as Error).message}` }])
+          } finally {
+            placing.current.set(id, placing.current.get(id)! - 1)
+            stale.current = true
+          }
+        })
+      },
       end: () => { for (const id of [...gestures.current.keys()]) finish(id) },
     }
   }, [elements, set])
   // An app that stops drawing (a new view) still saves each move where it ended.
   useEffect(() => () => moves.end(), [moves])
-  return { moves, errors }
+  return { moves, errors, targets }
 }
 
 const STEPS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }

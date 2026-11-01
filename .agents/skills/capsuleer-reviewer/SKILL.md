@@ -76,6 +76,18 @@ the validation environment's Python (`D:/Projects/Capsuleer/temp/traceability-ve
 `python` and `node` on a seat hosted on linux-host) from the checkout's root, one command per call (hosted turns refuse
 `a && b`).
 
+The app's tests run on a hosted seat too. Set them up from `app/` with the committed npm cache; a missing cache is
+never a reason to skip them, and the path is `vendor/npm` relative to `app/`, not `../vendor/npm`:
+
+```
+cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline   (checkout root)
+npm ci --offline --ignore-scripts --cache vendor/npm                                       (in app/)
+npm --ignore-scripts test -- --bail 1 <files>                                              (in app/)
+```
+
+If a setup command fails, report the exact command and error; never carry "this seat can't run X" into a later turn
+without trying again.
+
 Report each command and how it ended. If you can't run commands (a Claude seat on this PC has no shell), say which checks are
 **not run** so QA and the lead run them; never imply they passed.
 

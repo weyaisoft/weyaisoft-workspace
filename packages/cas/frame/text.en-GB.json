@@ -4,6 +4,8 @@
   "entries": {
     "cas.app.title": "CAS",
     "cas.app.move": "Move (drag, or press the arrow keys)",
+    "cas.place.home": "Home (where it started)",
+    "cas.place.float": "Float over the page",
     "cas.floating.title": "Floating note",
     "cas.floating.help": "This capsule floats above Home. Its position, width and layer come from placement settings and stay inside the viewport.",
     "cas.header.title": "Capsuleer",
