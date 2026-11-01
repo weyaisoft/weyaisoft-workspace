@@ -30,6 +30,13 @@ body { margin: 0; }
 .fold-toggle:hover { border-color: var(--theme-line_2); background: var(--theme-surface); color: var(--theme-text); }
 .fold-toggle:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
 .fold-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* A floating capsule's move grip (ticket 1901), in its top right corner. touch-action keeps a touch drag a move. */
+.move-grip { position: absolute; top: 2px; right: 2px; z-index: 1; display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface); color: var(--theme-text_2);
+  cursor: move; touch-action: none; user-select: none; }
+.move-grip:hover { color: var(--theme-text); }
+.move-grip:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 2px; }
+.move-grip svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .capsule-host { display: grid; gap: var(--theme-pad); margin-top: 8px; min-width: 0; }
 .host-nodes, .host-steps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); align-items: start; }
 .host-tabs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }

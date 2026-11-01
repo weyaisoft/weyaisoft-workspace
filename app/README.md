@@ -200,6 +200,18 @@ Floating capsules draw above docked content, ordered by `layout.on_top`, then fl
 then current order. Menus and dialogs stay above them. Keyboard focus follows the capsule's home position,
 including its controls, and the box map reports its drawn position. CAS Home includes a floating note fixture.
 
+<!-- trace: REQ-0030 IMP-0017 -->
+A floating capsule whose resolved `placement.moves` isn't `nowhere` has a move grip in its top right corner, named
+by the `cas.app.move` text and its last Tab stop. Dragging the grip moves the capsule; with the grip focused, an arrow
+key moves it 10 px and Shift+arrow 50 px. It stays inside the viewport and doesn't go above or left of the content
+area, so its position is never negative. Without a store the move lasts for the session. With one, each gesture
+(drags and arrow keys together, until the pointer is released, cancelled or loses its capture, or 600 ms after the
+last arrow key when no pointer is held) saves `placement.float_x` and `placement.float_y` once, as the profile's
+personal values in one change set, at the drawn position from the content area's top-left. Nothing is saved while
+the pointer is held, and a live update during a gesture neither ends nor saves it. A refused or
+failed save puts the capsule back and shows the reason on it; a reload or another window's live update draws it at
+the saved position.
+
 `runtime.test.mjs` tests the wrapper against the built module. `runtime-browser.test.mjs` verifies the build
 and dev server, repeated pointer and keyboard cycles, other closes, and app-level failed-module errors at both widths.
 `runtime-edges.test.mjs` checks session disposal, byte views and successful Responses, window blur, and network,

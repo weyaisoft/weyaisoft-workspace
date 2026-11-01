@@ -321,9 +321,11 @@ try {
       await page.keyboard.press(reverse ? 'Shift+Tab' : 'Tab')
       const state = await page.evaluate(({ capsuleIds, zeroOpacity }) => {
         const element = document.activeElement, style = getComputedStyle(element)
-        // A focus stop is a capsule, a closed bar's edge zone or a capsule's fold control (src/fold.tsx).
+        // A focus stop is a capsule, a closed bar's edge zone, a capsule's fold control (src/fold.tsx) or a floating
+        // capsule's move grip (src/stacking.tsx).
         const identify = e => e.getAttribute('data-capsule-id') ?? (e.hasAttribute('data-zone-for') ? `zone:${e.getAttribute('data-zone-for')}` :
-          e.classList.contains('fold-toggle') ? `fold:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` : null)
+          e.classList.contains('fold-toggle') ? `fold:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` :
+          e.classList.contains('move-grip') ? `move:${e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id')}` : null)
         const id = identify(element)
         const visible = e => {
           let r = e.getBoundingClientRect(), left = r.left, right = r.right, top = r.top, bottom = r.bottom

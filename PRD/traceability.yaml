@@ -10952,134 +10952,107 @@ files:
 - path: app/README.md
   role: support
   mode: inline
-  reason: 'Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image
-    rebuild, and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level
-    runtime load errors from capsule-local machine startup errors. Ticket 1652 documents declared zero
-    opacity, composition with outer Design states and animations, and unchanged input and accessibility
-    policy. Round 3 documents owner opacity for opened menus and linked submenus. Ticket 1657: document
-    frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities. Round
-    2 documents cross-context stacking, ancestor opacity composition and visible SVG paint. Ticket 1683
-    documents device fold persistence and session fallback; reviewed together after merging main. Ticket
-    1786 documents positional SATS-JSON replies, WorldRevision included after merging 1741, and the corrected
-    fake host. Ticket 1678 documents one-command local store startup with saving and ticket 1741 live
-    updates; the three merged store paragraphs reviewed together. Ticket 1693 documents floating placement
-    and its four settings; retained alongside the merged store paragraphs. Ticket 1877 documents read-only
-    setting fields and the three CAS Settings fields.'
+  reason: 'Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image rebuild,
+    and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level runtime load errors from
+    capsule-local machine startup errors. Ticket 1652 documents declared zero opacity, composition with outer Design states
+    and animations, and unchanged input and accessibility policy. Round 3 documents owner opacity for opened menus and linked
+    submenus. Ticket 1657: document frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities.
+    Round 2 documents cross-context stacking, ancestor opacity composition and visible SVG paint. Ticket 1683 documents device
+    fold persistence and session fallback; reviewed together after merging main. Ticket 1786 documents positional SATS-JSON
+    replies, WorldRevision included after merging 1741, and the corrected fake host. Ticket 1678 documents one-command local
+    store startup with saving and ticket 1741 live updates; the three merged store paragraphs reviewed together. Ticket 1693
+    documents floating placement and its four settings; retained alongside the merged store paragraphs. Ticket 1877 documents
+    read-only setting fields and the three CAS Settings fields.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0026
     reviewed_revision: 1
     review_note: The screen check documents the fail-fast CAS workflow.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: REQ-0027
     reviewed_revision: 2
     review_note: The screen check documents the fail-fast CAS workflow.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
-      default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
   - id: IMP-0013
     reviewed_revision: 5
-    review_note: Documents the screen and responsiveness checks. Revision 5 records status and evidence;
-      the mapped coverage is unchanged.
+    review_note: Documents the screen and responsiveness checks. Revision 5 records status and evidence; the mapped coverage
+      is unchanged.
   - id: TST-0011
     reviewed_revision: 5
-    review_note: Documents the placed capsule screen check and fault injections. Revision 5 records status
-      and evidence; the mapped coverage is unchanged.
+    review_note: Documents the placed capsule screen check and fault injections. Revision 5 records status and evidence; the
+      mapped coverage is unchanged.
   - id: TST-0020
     reviewed_revision: 4
     review_note: Documents the injected update workload and frame gate.
@@ -11115,12 +11088,10 @@ files:
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: REQ-0033
     reviewed_revision: 3
-    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
-      per part.
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values per part.
   - id: IMP-0019
     reviewed_revision: 5
-    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
-      per part.
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values per part.
   - id: REQ-0029
     reviewed_revision: 2
     review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
@@ -11138,24 +11109,20 @@ files:
     review_note: Documents the keyboard reachability pass.
   - id: REQ-0034
     reviewed_revision: 2
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
   - id: IMP-0020
     reviewed_revision: 5
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
   - id: IMP-0018
     reviewed_revision: 5
-    review_note: Ticket 1517 documents right-click menus - opening, keyboard, labels, the working Fold
-      and Help actions and the disabled store actions.
+    review_note: Ticket 1517 documents right-click menus - opening, keyboard, labels, the working Fold and Help actions and
+      the disabled store actions.
   - id: ARC-0013
     reviewed_revision: 4
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained failures.
   - id: REQ-0040
     reviewed_revision: 3
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
-      contained failures.
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained failures.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
@@ -11170,12 +11137,18 @@ files:
     review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
   - id: REQ-0031
     reviewed_revision: 3
-    review_note: Ticket 1877 documents read-only setting fields - parts, controls, provenance, refusals and
-      contained binding errors.
+    review_note: Ticket 1877 documents read-only setting fields - parts, controls, provenance, refusals and contained binding
+      errors.
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 documents the three CAS Settings fields and what saving and reset leave for later.
-  reviewed_sha256: 48d871e194c66145d6fb7552dd04065df5aa8026113f9aa0aa03fbb2030190ad
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - the floating paragraph says how a floating capsule is moved and its position saved.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y save.
+  reviewed_sha256: b36fa8719c2cc535e1f39d64c3501106642c184eaafd0101fa687f610650fc27
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11504,9 +11477,8 @@ files:
 - path: app/cas-image.json
   role: support
   mode: generated
-  reason: Ticket 1051 - unedited capc output with package setting defaults. Regeneration also includes
-    the baseline contrast.edges fixture absent from the prior CAS snapshot. Ticket 1877 adds the three
-    Settings fields.
+  reason: Ticket 1051 - unedited capc output with package setting defaults. Regeneration also includes the baseline contrast.edges
+    fixture absent from the prior CAS snapshot. Ticket 1877 adds the three Settings fields.
   references:
   - id: REQ-0024
     reviewed_revision: 3
@@ -11519,8 +11491,8 @@ files:
     review_note: Ticket 689 - embed the checked theme and preserve named Design tokens in the app image.
   - id: IMP-0009
     reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - emission status and evidence changed; the image contract
-      and capability-list handover remain unchanged.
+    review_note: Ticket 823 reviewed revision 5 - emission status and evidence changed; the image contract and capability-list
+      handover remain unchanged.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
@@ -11658,30 +11630,31 @@ files:
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
   - id: REQ-0034
     reviewed_revision: 2
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
   - id: IMP-0020
     reviewed_revision: 5
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
   - id: REQ-0031
     reviewed_revision: 3
     review_note: Ticket 1877 - the emitted CAS Settings page carries three read-only setting fields.
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - capc output for the setting-field capsules and their bound settings' own values.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - the emitted CAS text carries cas.app.move, the floating move grip's name.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - re-emitted after adding the move grip's text key; no other capsule changed.
   generated_from:
   - packages/cas/emit.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -11796,7 +11769,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: e3d41c13abac1f51e84087c762f163f975b5935b4a665ab8c82eefc659620f34
+  reviewed_sha256: d8f1046a98a120e023d6e2383c1129f24e87a23bd04819e0ade2f3be5c8d2b80
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -12269,6 +12242,112 @@ files:
     review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser, and another
       context starts unfolded.
   reviewed_sha256: 5480b56c8fb99f4b4959ae7fdf9ba055198e50d2da82f1fa7313d09fe9392816
+- path: app/float-move-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 1901 spec - dragging CAS's floating capsule by its grip in the built app at 1440 and 375 px,
+    its focus ring and arrow keys, no grip for "nowhere", and the pointer-up save and reload. Implement
+    round 2 adds a real drag started during the keyboard delay, saved once on release; round 3 an arrow key
+    with the pointer held still.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; drags a floating capsule in a browser.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - capsules move by mouse or keyboard where their move rule allows; the saved
+      placement survives a reload.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1901 - placement keeps a floating capsule inside the viewport while it is dragged.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - the first move slice of placement, a floating capsule by grip and keyboard.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 1901 - move rules enforced on drop and by keyboard, at 1440 and 375 px, for floats.
+  reviewed_sha256: fbb868abfd786b76f53f4f41d13313a643647d4003981ac0acdd176958d09cdb
 - path: app/floating-browser.test.mjs
   role: test
   mode: inline
@@ -12405,7 +12484,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: e956352ba6b208516e36515fa27d0fb0c00a58ad606acad171e96842dcb74bc4
+  reviewed_sha256: ac68585de892e7598a76853ba6baa14b2794d0bcb0d5d3651fd781609de94f2e
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -14693,7 +14772,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: verify actual painted content of frameless capsules away from their centres;
       retain geometry, clipping, transparency and declared-zero checks.'
-  reviewed_sha256: bc4c199282b9f032eaa02d9b42b8e44389b46b9200e9a6e66bf2cf948611f769
+  reviewed_sha256: 9e7a79769e6302cfc11f3cdaabbab59bb3ea8345acb3c0dcf78f6e12bf002a9c
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -16013,7 +16092,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - passes the bound setting, with its stored-value refusals, to the setting_field
       renderer.
-  reviewed_sha256: 2749609f6d2ffa09d9aa6141599b2631ae5d56358574507ce98dd05cefbc9882
+  reviewed_sha256: fa28641570e4ae451bd99a87845b883df8748fde7216f4abba1b61ebbe75ebb1
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -17011,7 +17090,8 @@ files:
   mode: inline
   reason: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image and setting_values
     on the call route, in the host JSON encoding, filtering values as the store does. Ticket 1786 corrects
-    AppImage, SettingValue and PersonState replies to positional SATS-JSON from the Rust structs.
+    AppImage, SettingValue and PersonState replies to positional SATS-JSON from the Rust structs. Ticket 1901
+    keeps apply_change_set's set entries, refusing a wrong replaces_revision, revision or person.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17165,7 +17245,114 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
       and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
-  reviewed_sha256: 8d9bad93179399839ee8eb6964eae1cf9b6be20d77bd178cca01bd6d925b9a6a
+  reviewed_sha256: e50013576d896b9bca604f3344fc86e6f3ee14e25679d476c0998989f2c16305
+- path: app/src/float-move.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 1901 spec - a floating capsule's move grip by move rule, arrow-key steps and viewport bounds,
+    the drop's change set of two personal set entries, refusal rollback, no save without a store, reload and
+    a second window. Implement round 2 adds live updates and drags during the keyboard delay saving nothing early.
+    Round 3 covers the one-save-per-gesture rule for keys, drags, both together, snapshots, remounts and cancels.
+    Round 4 checks that a grip redrawn mid-gesture keeps keyboard focus without a focus() call.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1901 - inherited engine and keyboard origins; tests moving a floating capsule.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - capsules move by keyboard where their move rule allows; the saved placement
+      survives a reload.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1901 - placement saves a floating capsule's position as the person's own values.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - the first move slice of placement, a floating capsule by grip and keyboard.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 1901 - move rules enforced by keyboard and placements surviving a reload, for floats.
+  reviewed_sha256: 0357e226c9bf9c9142f7fbdfc0d215a1e0eb604cd4f1b34901a80fa577642ccb
 - path: app/src/floating.test.tsx
   role: test
   mode: inline
@@ -17716,7 +17903,13 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the fold items exercised by ticket 1158.
-  reviewed_sha256: 69ef8db1cfcc3952f3da5529127956476d1e98b5e1d504a6cf3a64811f9a88d3
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - the store snapshot carries the stored values a moved capsule's save replaces.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - FoldStore gains the stored values with their revisions; folds are unchanged.
+  reviewed_sha256: 29d1f70d1838b43098ee15ca3c41386fab6d4b3c41f7fb9ac4b34c3cbe2bef7c
 - path: app/src/forms-browser.test.mjs
   role: test
   mode: inline
@@ -20041,7 +20234,16 @@ files:
   - id: IMP-0012
     reviewed_revision: 4
     review_note: Ticket 1741 - the engine's loader re-reads and resolves the image and stored values live.
-  reviewed_sha256: ac07b43da5265c54724ac1cfc2d9e226ac78e37b79a01a0dcc2be7f0e78a4c26
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - each store snapshot carries the stored values it read, with their revisions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1901 - placements saved as personal values reach the snapshot a move's save replaces.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - live re-reads bring a saved floating position to every window.
+  reviewed_sha256: b05755a7c95b93b8019c55570f7d9a612559ee42aa1946f900cf130dfc1304c6
 - path: app/src/menu.test.tsx
   role: test
   mode: inline
@@ -22906,7 +23108,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1693 - resolved settings supply float coordinates, width and stacking.
-  reviewed_sha256: 151670d5150198b10332cd2529940351759337c7e6cf73473fef88114af1b1ea
+  reviewed_sha256: c03dfb69b86319a20c26dc19e6ac091575d5a50546890bf1b2f3d1f134531e3b
 - path: app/src/store-encoding.test.tsx
   role: test
   mode: inline
@@ -23230,11 +23432,11 @@ files:
 - path: app/src/store.ts
   role: implementation
   mode: inline
-  reason: Ticket 1596 - the capsule store client - the loopback address rule, the app_image and setting_values
-    reads over the Fork call route, and stored values put into a capsule's open layers with type checks.
-    Ticket 1786 decodes positional AppImage, SettingValue and PersonState rows, preserving JSON and profile
-    checks; merged with 1741, its loadStoredValues and loadWorldRevision (WorldRevision) decode positionally too.
-    Ticket 1877 exports the setting-definition lookup for setting fields.
+  reason: Ticket 1596 - the capsule store client - the loopback address rule, the app_image and setting_values reads over
+    the Fork call route, and stored values put into a capsule's open layers with type checks. Ticket 1786 decodes positional
+    AppImage, SettingValue and PersonState rows, preserving JSON and profile checks; merged with 1741, its loadStoredValues
+    and loadWorldRevision (WorldRevision) decode positionally too. Ticket 1877 exports the setting-definition lookup for setting
+    fields.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -23325,15 +23527,13 @@ files:
     review_note: Ticket 1596 - an origin of REQ-0022 and IMP-0010, cited for the store client.
   - id: REQ-0022
     reviewed_revision: 9
-    review_note: Ticket 1596 - the app reads only the active profile's personal values, never another
-      profile's.
+    review_note: Ticket 1596 - the app reads only the active profile's personal values, never another profile's.
   - id: REQ-0023
     reviewed_revision: 2
     review_note: Ticket 1596 - CAS draws the store's emitted image when started against a store.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 1596 - values saved through change sets show on screen once read back from the
-      store.
+    review_note: Ticket 1596 - values saved through change sets show on screen once read back from the store.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 1596 - the app reads stored values through the store's setting_values read path.
@@ -23342,8 +23542,7 @@ files:
     review_note: Ticket 1596 - a refused stored value shows its reason on its capsule.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 1596 - the renderer engine resolves the store's shared, personal and override
-      layers.
+    review_note: Ticket 1596 - the renderer engine resolves the store's shared, personal and override layers.
   - id: ARC-0014
     reviewed_revision: 4
     review_note: Ticket 1596 - the app reads the capsule store's app_image and setting_values procedures.
@@ -23355,12 +23554,21 @@ files:
     review_note: Ticket 1596 - the engine's loader and resolver take the store's image and stored values.
   - id: REQ-0031
     reviewed_revision: 3
-    review_note: Ticket 1877 - a stored value reaches a setting the compiler left out, and setting fields label
-      their setting from the shared definition lookup.
+    review_note: Ticket 1877 - a stored value reaches a setting the compiler left out, and setting fields label their setting
+      from the shared definition lookup.
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - stored values fill the six layers a setting field resolves, entry left out or not.
-  reviewed_sha256: 2a886fbc674f2b64b1a25d215969263b02a62b024e3fa8ed4dbcfced2b7b15a4
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - saveSettings stores a moved floating capsule's float_x and float_y as personal values.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 1901 - one change set of two set entries, each a whole setting-value document.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - the save beside saveState, through apply_change_set.
+  reviewed_sha256: b68321e56ac6cd15840dc4b45117f4f1fe33ca29475b81878355eab1f9e92ebe
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -23854,7 +24062,7 @@ files:
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - styles the read-only setting-field parts and the disabled reset.
-  reviewed_sha256: 2026229dcbcc505d24c2696917fe7c443cc22b24095dc43aeecf51e03aa94d5f
+  reviewed_sha256: 2b9d9bb3caeccc890f61b350be29c8ba5c198db5f92c7aff4c9b9329e8fa90e5
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
@@ -99301,8 +99509,8 @@ files:
 - path: packages/cas/frame/text.en-GB.json
   role: implementation
   mode: manifest
-  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments. Ticket 1877 adds the
-    three Settings fields' titles and help.
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments. Ticket 1877 adds the three Settings fields'
+    titles and help.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -99406,7 +99614,13 @@ files:
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - text the setting-field capsules CAS ships resolve.
-  reviewed_sha256: 4069aaa2ff37836d39243e3552f581568ccf5f80b0d3fa6d470eb940d7ff7612
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - adds cas.app.move, the accessible name of a floating capsule's move grip.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - the move grip's text key, read by the app's MoveGrip.
+  reviewed_sha256: 3ce8bd7bd8df0e31bbc4120b9a20a71d50ffd032e5be673bd1dd9b6809156395
 - path: packages/cas/manual.md
   role: support
   mode: generated
