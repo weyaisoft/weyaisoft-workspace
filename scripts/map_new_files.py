@@ -13,7 +13,8 @@ IDs that every file must cite: pass them with --ids. New entries get reviewed_sh
 update_trace_hashes.py after reviewing them. Stale reviews (a reference older than the item's current revision) are
 only listed: advancing one means inspecting the upstream change first (PRD/README.md).
 
-Requires scripts/requirements.txt. Writes only PRD/traceability.yaml, and nothing with --dry-run.
+Requires scripts/requirements.txt. Inserts only new entries in PRD/traceability.yaml, preserving existing bytes
+and line endings, and writes nothing with --dry-run or if the serialized result fails its read-back check.
 """
 import argparse
 from pathlib import Path
@@ -22,7 +23,8 @@ import sys
 
 import yaml
 
-from validate_traceability import ANNOTATION, ID, INLINE_SUFFIXES, read_records, read_yaml, schema_check
+from update_trace_hashes import PATH
+from validate_traceability import ANNOTATION, ID, INLINE_SUFFIXES, load_yaml, read_records, read_yaml, require, schema_check
 
 MAP = "PRD/traceability.yaml"
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)  # never open a console window on Windows
@@ -108,13 +110,30 @@ def plan(root, roles, manifests, manifest_ids):
 
 def write(root, manifest, added):
     path = root / MAP
-    header = "\n".join(line for line in path.read_text(encoding="utf-8").splitlines() if ANNOTATION.fullmatch(line))
-    files = manifest["files"]
+    lines = path.read_bytes().splitlines(keepends=True)
+    newline = next((line[len(line.rstrip(b"\r\n")):] for line in lines if line.endswith((b"\r", b"\n"))), b"\n")
+    starts = [i for i, line in enumerate(lines) if line.startswith(PATH)]
+    require(len(starts) == len(manifest["files"]), f"{MAP}: could not locate every entry's path line")
+    # Path scalars can span lines. Pair their text boundaries with the complete values already read by the loader.
+    boundaries = [(entry["path"], i) for entry, i in zip(manifest["files"], starts)]
+    end = next((i for i, line in enumerate(lines) if line.split(b"#", 1)[0].rstrip() == b"..."), len(lines))
+    insertions, files = {}, list(manifest["files"])
     for entry in sorted(added, key=lambda entry: entry["path"]):
-        # Before the first entry that sorts after it, so existing entries keep their order and the diff stays local.
+        # Compare paths in their existing order. Sorted additions sharing a boundary stay together in path order.
+        at = next((i for old, i in boundaries if old > entry["path"]), end)
+        text = yaml.safe_dump([entry], sort_keys=False, width=100).encode("utf-8").replace(b"\n", newline)
+        insertions.setdefault(at, []).append(text)
         files.insert(next((i for i, old in enumerate(files) if old["path"] > entry["path"]), len(files)), entry)
-    schema_check(root, "traceability.schema.json", manifest, MAP)
-    path.write_text(header + "\n" + yaml.safe_dump(manifest, sort_keys=False, width=100), encoding="utf-8", newline="\n")
+    expected = {**manifest, "files": files}
+    schema_check(root, "traceability.schema.json", expected, MAP)
+    data = b"".join(b"".join(insertions.get(i, [])) + line for i, line in enumerate(lines))
+    if len(lines) in insertions:
+        if data and not data.endswith((b"\r", b"\n")):
+            data += newline  # Separate an appended entry without changing the preceding unterminated line.
+        data += b"".join(insertions[len(lines)])
+    require(load_yaml(data.decode("utf-8"), MAP) == expected,
+            f"{MAP}: the in-place insertion changed more than the new entries")
+    path.write_bytes(data)
 
 
 def main():

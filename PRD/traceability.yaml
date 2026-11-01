@@ -10853,7 +10853,67 @@ files:
   - id: IMP-0029
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
-  reviewed_sha256: 69adf83c9565594c9fe5c5383e162d50c0244accc8f83dcb80213819ef594d88
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  reviewed_sha256: c88970b246ecac0d1941018a78cfd3a06eccc44a66bc4df120aa56f138f61b2d
 - path: agents.json
   role: support
   mode: manifest
@@ -11096,6 +11156,18 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
   - id: REQ-0031
     reviewed_revision: 3
     review_note: Ticket 1877 documents read-only setting fields - parts, controls, provenance, refusals and
@@ -11103,7 +11175,7 @@ files:
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 documents the three CAS Settings fields and what saving and reset leave for later.
-  reviewed_sha256: 43b1c904a5530eddbecbc3c4287489880b1ba693a50a4258aa184e5957eb68d6
+  reviewed_sha256: 48d871e194c66145d6fb7552dd04065df5aa8026113f9aa0aa03fbb2030190ad
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -99587,6 +99659,77 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: 3d0e82d57c25171422eb5a49c106d2bd3160a26a76962421838ccc4809357ba6
+- path: scripts/cas.py
+  role: implementation
+  mode: inline
+  reason: Ticket 1884 - starts the local store through dev_store and Vite directly through Node hidden;
+    preflights builds and port ownership, reuses both, records PID and creation time, and stops only matching processes.
+    Round 2 treats an unreadable identity (Windows' exited or protected PID) as not ours and forgets it on stop.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 1884 - an origin of REQ-0026 and IMP-0010, cited for the local store command.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 1884 - an origin of IMP-0010 and TST-0008, cited for the local store command.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of REQ-0026 and TST-0008, cited for the local store command.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of TST-0008, cited for the local store command.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 1884 - an origin of TST-0008, cited for the local store command.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 1884 - the store it sets up keeps what a person saves, and a second run leaves
+      it alone.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 1884 - it loads the store's embedded baseline with CAS, so the store can look
+      up every type and op.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 1884 - the capsule store is published to a local Fork and loaded through load_world_batch.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 1884 - builds the store module for wasm32, publishes it with a disposable CLI
+      config and loads it with run-fork.py's chunked request planning.
+  reviewed_sha256: 0c52344be7bd4b29f207108239dcebe80d9c410ad44e6a6fb7fece3bbb4e03d7
 - path: scripts/cas_pipeline.py
   role: implementation
   mode: inline
@@ -99823,6 +99966,7 @@ files:
     failed starts clean up their child and another port cannot replace its ownership record. Cargo runs
     from fork/capsule-store to select the Fork's vendored sources and build environment. The image check
     accepts positional SATS-JSON Some(AppImage) and waits on None; malformed replies are refused.
+    Ticket 1884 exposes its validated argument parser and app-address formatter to the CAS launcher.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -99887,7 +100031,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1678 - builds the store module for wasm32, publishes it with a disposable CLI
       config and loads it with run-fork.py's chunked request planning.
-  reviewed_sha256: 2332ebc906e897d124245d44a20ff9ac842087283f0152c9b0758b3d7e527de8
+  reviewed_sha256: 0bf700da7e20bfc29c67765e75c2820354807139daf08a1b43f70fe2f5001538
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -100147,12 +100291,17 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: IMP-0005
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 3e0610b4ddbb0b57c6d905d2edb769a1d8317eb5e2ce3c4a8347962bf475276d
+    review_note: Ticket 1882 - quarantines on the project's drive and copies across drives without leaving
+      a partial copy (revision 1). Round 2 enables POSIX directory traversal and removal without stripping modes
+      or following links when deleting a failed copy or a successfully copied source.
+      Round 3 routes file and folder copies through copy_path, including files copied inside a tree.
+  reviewed_sha256: 5e6d83c5f74798d3c56d536df484bbc8f1dac55d16830475352d3cd8c65a0b9a
 - path: scripts/map_new_files.py
   role: implementation
   mode: inline
-  reason: Mapped from its trace comment (BRN-0004 REQ-0004 ARC-0004 IMP-0004).
+  reason: Maps new files and inserts their YAML before the first later path without changing existing bytes.
+    Ticket 1880 keeps line endings and checks the serialized result with the validator before writing.
+    Round 2 compares complete parsed paths, including multiline YAML scalars, at their existing text boundaries.
   references:
   - id: BRN-0004
     reviewed_revision: 1
@@ -100180,7 +100329,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Ticket 96 - the mapper follows the validator's vendored coverage rule (revision 1).
-  reviewed_sha256: c5444826948cbb15ba421882abe8bf9cf7e86745606a0d4155cd08e31e06b885
+  reviewed_sha256: 9284e129a0a005716c0c5bcf9be8f12b92369ca28d0c7894c0f7d344116210dc
 - path: scripts/merge_trace_map.py
   role: implementation
   mode: inline
@@ -101061,6 +101210,82 @@ files:
       on current main, retaining async and nested Vitest regressions and extending Rust release identity
       and Python discoverability coverage.
   reviewed_sha256: 9fa2a4e1ed0a0665b88416c41030b4351ff31c11602d171fb47542bd703a17f6
+- path: scripts/tests/test_cas.py
+  role: test
+  mode: inline
+  reason: Ticket 1884 - fake-process and fake-store acceptance tests for the one command that starts the
+    local store and the app's Vite server hidden, reuses both on a second run, stops only the processes it
+    recorded, refuses a missing build or a taken app port without starting anything, and passes the
+    hidden-window flags to every child. Implementation regressions also cover foreign store ports,
+    recycled PIDs, non-HTTP listeners, partial dependency installs, cleanup and failed-stop retry. Round 2
+    adds Windows' errors for a gone PID (WinError 87, access denied), so start and stop work after a reboot.
+    Round 3 routes port availability through the fake host, checks real bind refusal on an ephemeral
+    port, and reruns the acceptance suite with the default app port occupied.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  reviewed_sha256: 9685bd39f4abc8793de9fc8126330e713ef6339a2523218ab6e2cbcaeed9daf1
 - path: scripts/tests/test_cas_help.py
   role: test
   mode: inline
@@ -101312,7 +101537,13 @@ files:
     review_note: Mapped when the file was added; reviewed against revision 1.
   - id: TST-0005
     reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
+    review_note: Ticket 1882 - covers same-drive deep moves, failed and interrupted copy cleanup,
+      Windows drive and UNC paths, long quarantine roots, link collisions and CLI failures.
+      Only the skill assertion was removed from the spec, as authorised by the lead.
+      Round 2 covers restrictive directory modes, read-only files, source permissions, external link targets
+      and simulated Windows junctions.
+      Round 3 injects failures through copy_path, with a regression modeling a backend that bypasses copyfile.
+      Round 4 writes byte-compared fixtures as bytes and exercises the failure test with Windows text newlines.
   - id: BRN-0006
     reviewed_revision: 1
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
@@ -101333,7 +101564,7 @@ files:
     reviewed_revision: 1
     review_note: Isolate temporary repositories from hook variables and verify outer config and indexes
       stay unchanged.
-  reviewed_sha256: 96dce614e243b5ed290bd76d34b72c7e0e6b5c0d63192378ce40cac435e7a23a
+  reviewed_sha256: 3e21f7ebb26bf57924c26bdc3a861420ada0add3de3741fc0bb013ac4db0b6d5
 - path: scripts/tests/test_machine_schema_description.py
   role: test
   mode: inline
@@ -101438,7 +101669,10 @@ files:
 - path: scripts/tests/test_map_new_files.py
   role: test
   mode: inline
-  reason: Mapped from its trace comment (BRN-0004 REQ-0004 ARC-0004 IMP-0004 TST-0004).
+  reason: Mapping regressions and ticket 1880 acceptance tests for byte-preserving insertion, CRLF,
+    out-of-order paths, manifest files, and refusing invalid or changed serialized YAML before writing.
+    Implement-stage regressions also cover explicit document ends, footer comments, and mixed or CR-only endings.
+    Round 2 covers wrapped plain and quoted paths and folded and literal scalars in unsorted maps with LF and CRLF.
   references:
   - id: BRN-0004
     reviewed_revision: 1
@@ -101465,7 +101699,7 @@ files:
   - id: TST-0001
     reviewed_revision: 1
     review_note: Ticket 96 - regression test for the vendored mode against revision 1.
-  reviewed_sha256: 759a3a81d98f12318ea3e6e05be3ca0383291ea1aefaf9c423fef089b0c7dec7
+  reviewed_sha256: 57fbc87a11277656964afd7daed32723f76c2f11fb9379e78d1d0b5350761a3c
 - path: scripts/tests/test_merge_trace_map.py
   role: test
   mode: inline

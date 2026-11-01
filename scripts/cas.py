@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+# trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0030 BRN-0038 BRN-0039 REQ-0025 REQ-0026 ARC-0014 IMP-0010
+"""Start CAS's local store and Vite server hidden, or stop the processes recorded in temp/cas.
+
+Run with the validation venv's Python: python -B scripts/cas.py [--stop].
+The database and saved values survive a stop. Logs and process identities live in --data-dir.
+No browser is opened. Dependencies and the runtime must be built before starting.
+"""
+import contextlib
+import json
+from pathlib import Path
+import shutil
+import socket
+import subprocess
+import sys
+import time
+
+import dev_store
+
+ROOT = Path(__file__).resolve().parents[1]
+APP = ROOT / "app"
+RUNTIME = ROOT / "target/wasm32-unknown-unknown/release/capsule_runtime_wasm.wasm"
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+def parse_args(argv):
+    # Let dev_store validate its own options and keep its defaults and naming rules in one place.
+    parser = dev_store.argument_parser(description=__doc__.split("\n\n")[0], data_dir=ROOT / "temp/cas", reset=False)
+    parser.add_argument("--app-port", type=dev_store._port, default=5173)
+    args = parser.parse_args(argv)
+    args.data_dir = args.data_dir.resolve()
+    if args.port == args.app_port:
+        parser.error("the store and app ports must differ")
+    return args
+
+
+def read_app(data):
+    path = data / "cas.json"
+    if not path.exists():
+        return None
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(record, dict) or any(type(record.get(k)) is not int for k in ("pid", "creation_time", "port")):
+        raise dev_store.Refused(f"invalid app process record in {path}; no process was signalled")
+    if not 0 < record["pid"] <= 0xFFFFFFFF or record["creation_time"] < 0 or not 1 <= record["port"] <= 65535:
+        raise dev_store.Refused(f"invalid app process identity in {path}")
+    return record
+
+
+def write_app(data, record):
+    path = data / "cas.json"
+    pending = path.with_suffix(".next.json")
+    pending.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    pending.replace(path)
+
+
+def matches(record):
+    """Whether the recorded process is still ours. An identity that can't be read is not ours: Windows reports an
+    exited PID as WinError 87 and a protected reused one as access denied, Linux as a missing /proc entry."""
+    if not record:
+        return False
+    try:
+        return dev_store.process_creation_time(record["pid"]) == record["creation_time"]
+    except OSError:
+        return False
+
+
+def free_port(port):
+    """Also catch listeners that don't speak HTTP; don't mistake them for a free port."""
+    try:
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", port))
+    except OSError as error:
+        raise dev_store.Refused(f"port {port} is taken or unavailable; nothing was started") from error
+
+
+def preflight(args, record):
+    if not (APP / "node_modules/vite/bin/vite.js").is_file():
+        raise dev_store.Refused("app dependencies are missing; run `npm ci --offline --cache vendor/npm` in app/")
+    if not RUNTIME.is_file():
+        raise dev_store.Refused("runtime module is missing; run `cargo build -p capsule-runtime-wasm "
+                                "--target wasm32-unknown-unknown --release --offline` from the repository root")
+    if not shutil.which("node"):
+        raise dev_store.Refused("Node.js is missing; install the app's Node.js toolchain before starting CAS")
+    app_owned = matches(record)
+    if app_owned and record["port"] != args.app_port:
+        raise dev_store.Refused(f"our app is recorded on port {record['port']}; use --stop before changing ports")
+    app_up = dev_store.answers(f"http://127.0.0.1:{args.app_port}")
+    if app_up and not app_owned:
+        raise dev_store.Refused(f"app port {args.app_port} is taken by a process we did not start; nothing was started")
+    if app_owned and not app_up:
+        raise dev_store.Refused(f"our app PID {record['pid']} is not answering; use --stop before restarting")
+    if not app_up:
+        free_port(args.app_port)
+    store = dev_store.read_state(args.data_dir).get("standalone") if args.data_dir.exists() else None
+    store_owned = matches(store)
+    if store_owned and store.get("port") != args.port:
+        raise dev_store.Refused(f"our store is recorded on port {store.get('port')}; use --stop before changing ports")
+    store_up = dev_store.answers(f"http://127.0.0.1:{args.port}")
+    if store_up and not store_owned:
+        raise dev_store.Refused(f"store port {args.port} is taken by a process we did not start; nothing was started")
+    if store_owned and not store_up:
+        raise dev_store.Refused("our store is not answering; use --stop before restarting")
+    if not store_up:
+        free_port(args.port)
+    return app_owned, store_up
+
+
+def store_args(args):
+    return ["--port", str(args.port), "--db", args.db, "--profile", args.profile,
+            "--data-dir", str(args.data_dir), "--standalone", str(args.standalone), "--cli", str(args.cli)]
+
+
+def stop(args, record):
+    failed = False
+    if record:
+        pid, created = record["pid"], record["creation_time"]
+        try:
+            actual = dev_store.process_creation_time(pid, terminate_if=created)
+            if actual == created:
+                print(f"Stopped the app this script started (PID {pid}).")
+            else:
+                print(f"PID {pid} no longer matches our app; nothing signalled.")
+            (args.data_dir / "cas.json").unlink(missing_ok=True)
+        except dev_store.StopFailed as error:
+            # Still our app, perhaps still running: keep the record for another try, as dev_store.stop does.
+            print(f"Could not stop app PID {pid}: {error}; its record is kept.", file=sys.stderr)
+            failed = True
+        except OSError as error:
+            # Gone or no longer ours (Windows: WinError 87 or access denied): forget it without signalling anything.
+            print(f"App PID {pid} is no longer our running app ({error}); forgot it without stopping a process.")
+            (args.data_dir / "cas.json").unlink(missing_ok=True)
+    else:
+        print("No app started by this script is recorded; nothing to stop.")
+    store_code = dev_store.main(store_args(args) + ["--stop"])
+    return 1 if failed or store_code else 0
+
+
+def start_app(args):
+    log = args.data_dir / "app.log"
+    # Run Node directly: npm.cmd would require a Windows shell and leave its child untracked.
+    with log.open("ab") as out:
+        child = subprocess.Popen([shutil.which("node"), str(APP / "node_modules/vite/bin/vite.js"),
+                                  "--configLoader", "runner", "--host", "127.0.0.1",
+                                  "--port", str(args.app_port), "--strictPort"],
+                                 cwd=APP, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT,
+                                 creationflags=HIDDEN, start_new_session=sys.platform != "win32")
+    try:
+        created = dev_store.process_creation_time(child.pid)
+        deadline = time.monotonic() + dev_store.START_SECONDS
+        while True:
+            if child.poll() is not None:
+                raise dev_store.Refused(f"Vite exited before answering; see {log}")
+            if dev_store.answers(f"http://127.0.0.1:{args.app_port}"):
+                break
+            if time.monotonic() > deadline:
+                raise dev_store.Refused(f"Vite did not answer on port {args.app_port}; see {log}")
+            time.sleep(0.5)
+        write_app(args.data_dir, {"pid": child.pid, "creation_time": created, "port": args.app_port})
+    except BaseException:
+        if child.poll() is None:
+            child.terminate()
+            try:
+                child.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+        raise
+
+
+def run(args):
+    record = read_app(args.data_dir)
+    if args.stop:
+        return stop(args, record)
+    app_owned, store_up = preflight(args, record)
+    args.data_dir.mkdir(parents=True, exist_ok=True)
+    # dev_store prints its own app URL. Keep that progress in a log so we print only the actual app address.
+    with (args.data_dir / "store-start.log").open("a", encoding="utf-8") as log, contextlib.redirect_stdout(log):
+        code = dev_store.main(store_args(args))
+    if code:
+        if not store_up:
+            dev_store.main(store_args(args) + ["--stop"])
+        return code
+    try:
+        if not app_owned:
+            start_app(args)
+    except BaseException:
+        if not store_up:
+            dev_store.main(store_args(args) + ["--stop"])
+        raise
+    print("Open CAS:")
+    print(dev_store.app_address(args.port, args.db, args.profile, app=f"http://127.0.0.1:{args.app_port}/"))
+    return 0
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    try:
+        return run(args)
+    except (dev_store.Refused, OSError, ValueError, KeyError, TypeError) as error:
+        print(f"cas: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

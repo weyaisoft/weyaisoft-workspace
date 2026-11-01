@@ -25,18 +25,21 @@ is gone); detached services are only counted. Nothing is stopped automatically: 
 an interpreter fed a script on stdin, may still be doing useful work. `stop PID` stops a process only when the
 report lists it as this repository's and abandoned, so it is for after you have confirmed it is stuck.
 
-Nothing is deleted on the spot: removals move to a dated quarantine folder outside the project
-(%LOCALAPPDATA%/housekeeping/<project>/YYYY-MM-DD, or --quarantine DIR), with moved.jsonl saying where each came
-from. --apply purge deletes quarantine folders older than --purge-days (default 14). Standard library only; every
-child process starts hidden.
+Nothing is deleted on the spot: removals move to a dated quarantine folder outside the project, by default on the
+project's own drive (<drive>/.housekeeping/<project>/YYYY-MM-DD, so a move is a rename), or --quarantine DIR, with
+moved.jsonl saying where each came from. A move to another drive copies with Windows long-path support, and a copy
+that fails is removed again, leaving the source as it was. --apply purge deletes quarantine folders older than
+--purge-days (default 14). Standard library only; every child process starts hidden.
 """
 import argparse
 from datetime import date, datetime, timedelta, timezone
+import errno
 import json
 import os
 from pathlib import Path, PureWindowsPath
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -65,21 +68,106 @@ def slug(root):
 # ----------------------------------------------------------------------------- removal
 
 def quarantine_base(root):
-    """Where removals wait out their grace period: outside the project, and not in %TEMP%, which Windows may empty."""
-    return Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".local" / "share") / "housekeeping" / slug(root)
+    """Where removals wait out their grace period: outside the project, and not in %TEMP%, which Windows may empty.
+    It is at the top of the project's own drive (off Windows, its file system's mount point), so a move is a rename:
+    a copy to another drive failed on 2026-10-30 on an npm cache's paths past 260 characters."""
+    root = Path(root).resolve()
+    if os.name == "nt":
+        top = Path(root.anchor)
+    else:
+        top = root
+        while top.parent != top and os.stat(top.parent).st_dev == os.stat(top).st_dev:
+            top = top.parent
+    return top / ".housekeeping" / slug(root)
+
+
+def long_path(path):
+    """path in the form Windows opens past 260 characters (\\\\?\\ prefixed); unchanged elsewhere."""
+    path = os.path.abspath(path)
+    if os.name != "nt" or path.startswith("\\\\?\\"):
+        return path
+    return "\\\\?\\UNC\\" + path[2:] if path.startswith("\\\\") else "\\\\?\\" + path
+
+
+def writable_retry(function, path, error):
+    if os.path.islink(path):
+        raise error[1]  # chmod must never change a link's target outside the tree being deleted
+    os.chmod(path, stat.S_IMODE(os.stat(path).st_mode) | stat.S_IWUSR)
+    function(path)
+
+
+def writable_directory(path):
+    mode = stat.S_IMODE(os.stat(path).st_mode)
+    if mode & stat.S_IRWXU != stat.S_IRWXU:
+        os.chmod(path, mode | stat.S_IRWXU)
+
+
+def delete(path):
+    """Delete a file, link or folder at a long_path() path."""
+    if os.path.isdir(path) and not os.path.islink(path):
+        # POSIX directory modes govern traversal and child removal. Enable both before descending; a retry on
+        # the child alone cannot fix its parent. Windows only needs the read-only-attribute retry below, and
+        # rmtree handles its junctions without a preliminary walk that might follow them.
+        if os.name != "nt":
+            writable_directory(path)
+            for folder, directories, _ in os.walk(path):
+                for name in directories:
+                    child = os.path.join(folder, name)
+                    if not os.path.islink(child):
+                        writable_directory(child)
+        shutil.rmtree(path, onerror=writable_retry)
+    elif os.path.lexists(path):
+        try:
+            os.unlink(path)
+        except PermissionError:
+            writable_retry(os.unlink, path, sys.exc_info())
+
+
+def copy_path(source, target):
+    """Copy a file or tree through the same entry point, including every file inside a tree."""
+    if os.path.isdir(source) and not os.path.islink(source):
+        return shutil.copytree(source, target, symlinks=True, copy_function=copy_path)
+    return shutil.copy2(source, target, follow_symlinks=False)
+
+
+def relocate(path, target):
+    """Rename path to target; across drives, copy it whole and then delete it. A copy that fails is removed again and
+    the source is left as it was."""
+    source, copy = long_path(path), long_path(target)
+    try:
+        os.rename(source, copy)
+        return
+    except OSError as exc:
+        if exc.errno != errno.EXDEV:  # only another drive needs a copy; any other refusal is reported as it is
+            raise OSError(f"could not quarantine {path}; it was left in place: {exc}") from exc
+    try:
+        copy_path(source, copy)
+    except BaseException as exc:  # an interrupted copy is as partial as a failed one
+        try:
+            delete(copy)
+            left = ""
+        except OSError as cleanup:
+            left = f"; its partial copy at {target} could not be removed: {cleanup}"
+        if not isinstance(exc, OSError):
+            raise
+        raise OSError(f"could not copy {path} to {target}, so it was left in place{left}: {exc}") from exc
+    try:
+        delete(source)
+    except OSError as exc:
+        raise OSError(f"copied {path} whole to {target}, but could not delete all of {path}: {exc}") from exc
 
 
 def remove(path, quarantine):
     """Move a file or folder into today's quarantine folder and log where it came from; never a delete."""
     path = Path(path)
     target_dir = Path(quarantine) / date.today().isoformat()
-    target_dir.mkdir(parents=True, exist_ok=True)
+    os.makedirs(long_path(target_dir), exist_ok=True)
     target = target_dir / path.name
     n = 1
-    while target.exists() or target.name == MANIFEST:
+    while os.path.lexists(long_path(target)) or target.name == MANIFEST:
         target, n = target_dir / f"{path.name}.{n}", n + 1
-    shutil.move(str(path), str(target))
-    with open(target_dir / MANIFEST, "a", encoding="utf-8") as log:
+    relocate(path, target)
+    with open(long_path(target_dir / MANIFEST), "a", encoding="utf-8") as log:
         log.write(json.dumps({"from": str(path), "to": str(target), "at": datetime.now().isoformat(timespec="seconds")})
                   + "\n")
     return str(target)
@@ -553,7 +641,7 @@ def main(argv=None):
     k.add_argument("pids", nargs="+", type=int)
     parser.add_argument("--stale-days", type=float, default=7)
     parser.add_argument("--apply", default="", help=f"comma-separated categories to tidy: {', '.join(CATEGORIES)}")
-    parser.add_argument("--quarantine", type=Path, help="quarantine folder (default %%LOCALAPPDATA%%/housekeeping/<project>)")
+    parser.add_argument("--quarantine", type=Path, help="quarantine folder (default <the project's drive>/.housekeeping/<project>, so a move is a rename)")
     parser.add_argument("--purge-days", type=float, default=14, help="days a removal waits in quarantine before purge")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
@@ -574,7 +662,12 @@ def main(argv=None):
     else:
         print_report(report)
     if categories:
-        for line in apply(args.root, report, categories, args.quarantine):
+        try:
+            done = apply(args.root, report, categories, args.quarantine)
+        except OSError as exc:  # moves before it are in moved.jsonl
+            print(f"housekeeping: {exc}", file=sys.stderr)
+            return 1
+        for line in done:
             print(line)
     return 0
 
