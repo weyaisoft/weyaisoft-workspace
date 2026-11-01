@@ -63,6 +63,119 @@ const save = (panel: HTMLElement, value: string) => {
   fireEvent.click(within(panel).getByRole('button', { name: 'Save' }))
 }
 
+// Ticket 2141 spec. capsuleLabel(image, locale, id) is the shared short-label helper beside capsuleTitle.
+// Expected red: the helper is absent and every naming consumer still uses the full title. Drawn titles and
+// Rename's full initial value are passing controls; shortening must not change what a capsule says about itself.
+function titleText(image: AppImage, id: string, value: string) {
+  const key = image.capsules[id].text.title_key
+  image.text['en-GB'][key] = { ...image.text['en-GB'][key], text: value }
+}
+const LONG_TITLE = 'Home is the starting point for your workspace. Use the header tabs or navigation to find Settings and Help.'
+const SHORT_TITLE = 'Home is the starting point for your…'
+
+test.each([
+  ['39 characters', 'a'.repeat(34) + ' word', 'a'.repeat(34) + ' word'],
+  ['40 characters', 'a'.repeat(35) + ' word', 'a'.repeat(35) + ' word'],
+  ['41 characters, last word boundary', 'a'.repeat(36) + ' word', 'a'.repeat(36) + '…'],
+  ['a word ends at position 40', 'a'.repeat(35) + ' word more', 'a'.repeat(35) + ' word…'],
+  ['one long word', 'x'.repeat(41), 'x'.repeat(40) + '…'],
+  ['first word itself exceeds the budget', 'x'.repeat(41) + ' rest', 'x'.repeat(40) + '…'],
+  ['characters rather than UTF-8 bytes', 'é'.repeat(40), 'é'.repeat(40)],
+  ['40 Unicode characters', '😀'.repeat(40), '😀'.repeat(40)],
+  ['41 Unicode characters without splitting one', '😀'.repeat(41), '😀'.repeat(40) + '…'],
+  ['empty title', '', ''],
+  ['CAS paragraph', LONG_TITLE, SHORT_TITLE],
+])('2141 D1 shared label helper: %s', async (_, full, expected) => {
+  const image = renameFixture(); titleText(image, TAB, full)
+  const module = await vi.importActual<{ capsuleLabel?: (image: AppImage, locale: string, id: string) => string }>('./rename')
+  expect(module.capsuleLabel, 'export the one capsule label helper beside capsuleTitle').toBeTypeOf('function')
+  expect(module.capsuleLabel!(image, 'en-GB', TAB)).toBe(expected)
+  expect((await import('./rename')).capsuleTitle(image, 'en-GB', TAB)).toBe(full)
+})
+test('2141 D1 the label helper uses the resolved personal title before shortening', async () => {
+  const image = renameFixture(); titleText(image, TAB, LONG_TITLE)
+  nameLayer(image, TAB, 'personal', 'My Home')
+  const module = await vi.importActual<{ capsuleLabel?: (image: AppImage, locale: string, id: string) => string }>('./rename')
+  expect(module.capsuleLabel).toBeTypeOf('function')
+  expect(module.capsuleLabel!(image, 'en-GB', TAB)).toBe('My Home')
+})
+test('2141 D1/D2 menu titles and linked submenu labels/titles use the same short name', () => {
+  const image = renameFixture(), linked = 'spec.linked'
+  image.capsules[linked] = structuredClone(image.capsules['menus.default'])
+  image.capsules[linked].declaration.id = linked
+  image.capsules[linked].text.title_key = 'spec.linked.title'
+  titleText(image, 'menus.default', LONG_TITLE); titleText(image, linked, LONG_TITLE)
+  image.text['en-GB']['spec.explicit'] = { text: 'Explicit wording' }
+  setFixed(image.capsules[linked], 'content.menu.items', { items: [{ kind: 'action', action: 'help' }] })
+  setFixed(image.capsules['menus.default'], 'content.menu.items', { items: [
+    { kind: 'menu', menu: linked }, { kind: 'menu', menu: linked, label_key: 'spec.explicit' }] })
+  const { container } = render(<ImageView image={image} />), top = menu(container)
+  expect.soft(top).toHaveAccessibleName(SHORT_TITLE)
+  const item = within(top).getAllByRole('menuitem')[0]
+  expect.soft(item.querySelector('.menu-label')).toHaveTextContent(SHORT_TITLE)
+  expect.soft(item).toHaveAccessibleName(SHORT_TITLE)
+  expect(within(top).getByRole('menuitem', { name: 'Explicit wording' })).toBeInTheDocument()
+  fireEvent.click(item)
+  expect(screen.getAllByRole('menu').at(-1)).toHaveAccessibleName(SHORT_TITLE)
+})
+test('2141 D1/D2 Move/Place-in destinations and Swap partners shorten each capsule title, retaining host words', () => {
+  const image = swapFixture(), drawn = new Set(Object.keys(image.capsules))
+  titleText(image, 'right', LONG_TITLE); titleText(image, 'beta', LONG_TITLE)
+  expect.soft(placesFor(image, 'alpha', 'en-GB', drawn)!.find(p => p.target === 'right/members')!.label)
+    .toBe(`${SHORT_TITLE}: Members`)
+  expect.soft(swapsFor(image, 'alpha', 'en-GB', drawn).map(s => s.label))
+    .toEqual([`${SHORT_TITLE} (${SHORT_TITLE}: Members)`])
+  // Earlier/Later are action words, not the neighbouring capsules' names, even when those names are long.
+  titleText(image, 'before', LONG_TITLE); titleText(image, 'after', LONG_TITLE)
+  expect(stepsFor(image, 'alpha', 'en-GB', drawn).map(s => s.label)).toEqual(['Earlier', 'Later'])
+  const { container } = render(<ImageView image={image} />)
+  fireEvent.click(within(menu(container, 'alpha')).getByRole('menuitem', { name: 'Move' }))
+  const places = screen.getAllByRole('menu').at(-1)!
+  for (const word of ['Earlier', 'Later']) {
+    const item = within(places).getByRole('menuitem', { name: word })
+    expect(item.querySelector('.menu-label')).toHaveTextContent(word)
+  }
+  const destination = within(places).getAllByRole('menuitem').find(item => item.textContent?.endsWith(': Members'))!
+  expect.soft(destination.querySelector('.menu-label')).toHaveTextContent(`${SHORT_TITLE}: Members`)
+  expect.soft(destination).toHaveAccessibleName(`${SHORT_TITLE}: Members`)
+  fireEvent.click(within(places).getByRole('menuitem', { name: 'Swap with' }))
+  const partner = within(screen.getAllByRole('menu').at(-1)!).getAllByRole('menuitem')[0]
+  expect.soft(partner.querySelector('.menu-label')).toHaveTextContent(`${SHORT_TITLE} (${SHORT_TITLE}: Members)`)
+  expect(partner).toHaveAccessibleName(`${SHORT_TITLE} (${SHORT_TITLE}: Members)`)
+})
+test('2141 D2 shortening leaves the drawn heading/content and Rename field full and editable', async () => {
+  const image = renameFixture(); titleText(image, TAB, LONG_TITLE)
+  const view = await open({ image, values: [] })
+  expect(heading(view.container)).toHaveTextContent(LONG_TITLE)
+  expect(at(view.container, 'cas.pages.home.text')).toHaveTextContent(LONG_TITLE)
+  const panel = dialog(view.container), field = within(panel).getByRole('textbox', { name: 'Name' })
+  expect(field).toHaveValue(LONG_TITLE)
+  save(panel, 'My short name')
+  await waitFor(() => expect(heading(view.container)).toHaveTextContent(/^My short name$/))
+  expect(view.fake.changeSets()).toHaveLength(1)
+})
+test('2141 D3 the brand name contains its full drawn title, not the menu abbreviation', () => {
+  const image = renameFixture(); titleText(image, 'cas.header', LONG_TITLE)
+  image.text['en-GB']['cas.about.open_named'] = { text: 'About {name}' }
+  const { container } = render(<ImageView image={image} />)
+  const brand = at(container, 'cas.header').querySelector<HTMLElement>('[data-about-brand]')!
+  expect(brand).toHaveTextContent(LONG_TITLE)
+  expect(brand).toHaveAccessibleName(`About ${LONG_TITLE}`)
+})
+test.each([true, false])('2141 D3 brand name follows a real Rename (named words present: %s)', async named => {
+  const image = renameFixture()
+  if (named) image.text['en-GB']['cas.about.open_named'] = { text: 'Details about {name}' }
+  else delete image.text['en-GB']['cas.about.open_named']
+  const view = await open({ image, values: [] })
+  const brand = () => at(view.container, 'cas.header').querySelector<HTMLElement>('[data-about-brand]')!
+  expect.soft(brand()).toHaveAccessibleName(named ? 'Details about Capsuleer' : 'About Capsuleer')
+  const panel = dialog(view.container, 'cas.header')
+  save(panel, 'My workspace')
+  await waitFor(() => expect(brand()).toHaveTextContent(/^My workspace$/))
+  expect(brand()).toHaveAccessibleName(named ? 'Details about My workspace' : 'About My workspace')
+  expect(view.fake.changeSets()).toHaveLength(1)
+})
+
 test.each([
   ['omitted setting', undefined, undefined, undefined, 'Home'],
   ['empty default', '', undefined, undefined, 'Home'],

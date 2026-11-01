@@ -1,9 +1,10 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0034 ARC-0015 IMP-0020 TST-0018
-// Ticket 2095 spec: the header's brand opens an About panel. Through ImageView and the emitted CAS image, as a person
+// trace: REQ-0032 IMP-0018 TST-0016
+// Tickets 2095/2141: the header's brand opens an About panel. Through ImageView and the emitted CAS image, as a person
 // meets it. The contract these tests read:
 // - The brand is a button inside cas.header's heading (its bar_head part) whose visible text is cas.header's title,
 //   "Capsuleer". A click, Enter or Space on it opens the panel. It's a focus stop of its own (data-focus-stop, so keys.ts
-//   leaves the keyboard on it) and its accessible name is the text of the CAS key cas.about.open.
+//   leaves the keyboard on it). Its name interpolates the visible title into cas.about.open_named (ticket 2141).
 // - The panel is a modal dialog (role dialog) named by the text of cas.about.title. It shows the app root capsule's title
 //   and its text.description; built_against.core, built_against.setting_catalogue and the first 12 characters of
 //   built_against.schema_index; and the number of capsules in the loaded image. Its labels are the CAS keys
@@ -11,8 +12,8 @@
 //   an English fallback when the table lacks it, as the setting field's reasons do: no key is ever shown.
 // - Its close button has the focus when it opens; Escape or Close shuts it and gives the focus back to the brand.
 // jsdom has no native dialog API (as keys.test.tsx); about-browser.test.mjs checks the real modal, fit and focus.
-// Expected red on the base commit: the brand is plain text (no button), so every test fails at its first lookup; the
-// CAS words test fails because no cas.about.* key exists.
+// Ticket 2141 expected red: the brand still uses cas.about.open, without its visible title; the new named key is
+// missing from CAS. Existing panel activation, content, fit and focus assertions are retained.
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
@@ -20,14 +21,14 @@ import { ImageView } from './App'
 import type { AppImage } from './image'
 import cas from '../cas-image.json'
 
-const KEYS = ['cas.about.open', 'cas.about.title', 'cas.about.core', 'cas.about.setting_catalogue', 'cas.about.schema_index',
+const KEYS = ['cas.about.open_named', 'cas.about.title', 'cas.about.core', 'cas.about.setting_catalogue', 'cas.about.schema_index',
   'cas.about.capsules', 'cas.about.close'] as const
 // Words unlike any the image has, so each shows where its key is read.
-const WORDS: Record<(typeof KEYS)[number], string> = { 'cas.about.open': 'Show what this app is', 'cas.about.title': 'Application details',
+const WORDS: Record<(typeof KEYS)[number], string> = { 'cas.about.open_named': 'Details about {name}', 'cas.about.title': 'Application details',
   'cas.about.core': 'Core catalogue edition', 'cas.about.setting_catalogue': 'Setting catalogue edition',
   'cas.about.schema_index': 'Schema index digest', 'cas.about.capsules': 'Capsules loaded', 'cas.about.close': 'Dismiss details' }
 // English defaults for the acceptance contract. A missing label must remain readable, not merely disappear.
-const FALLBACK: typeof WORDS = { 'cas.about.open': 'About this app', 'cas.about.title': 'About',
+const FALLBACK: typeof WORDS = { 'cas.about.open_named': 'About {name}', 'cas.about.title': 'About',
   'cas.about.core': 'Core', 'cas.about.setting_catalogue': 'Setting catalogue', 'cas.about.schema_index': 'Schema index',
   'cas.about.capsules': 'Capsules', 'cas.about.close': 'Close' }
 
@@ -67,10 +68,10 @@ afterEach(() => {
 })
 
 // ---------- Done 1: the brand is a button ----------
-test('D1 the header\'s brand is a button named by cas.about.open, a focus stop of its own', () => {
+test('2141 D3 the brand interpolates its visible title into cas.about.open_named and is a focus stop', () => {
   const { container } = render(<ImageView image={image()} />)
   const button = brand(container)
-  expect(button).toHaveAccessibleName(WORDS['cas.about.open'])
+  expect(button).toHaveAccessibleName('Details about Capsuleer')
   expect(button.hasAttribute('data-focus-stop'), 'keys.ts leaves the keyboard on it').toBe(true)
   act(() => button.focus())
   expect(document.activeElement).toBe(button)
@@ -141,7 +142,7 @@ test('D2 the facts are the loaded image\'s, not fixed numbers', () => {
 test('D2 with every About key missing the panel still opens, in English, and shows no key', () => {
   const { container } = render(<ImageView image={image({})} />)
   const button = brand(container)
-  expect(button).toHaveAccessibleName(FALLBACK['cas.about.open'])
+  expect(button).toHaveAccessibleName('About Capsuleer')
   fireEvent.click(button)
   const panel = dialog()!
   expect(panel, 'the panel opens without its words').not.toBeNull()
@@ -160,7 +161,7 @@ test.each(KEYS)('D2 missing %s falls back on its own; the other labels still com
   const words: Partial<typeof WORDS> = { ...WORDS }; delete words[missing]
   const { container } = render(<ImageView image={image(words)} />)
   const button = brand(container)
-  expect(button).toHaveAccessibleName(words['cas.about.open'] ?? FALLBACK['cas.about.open'])
+  expect(button).toHaveAccessibleName((words['cas.about.open_named'] ?? FALLBACK['cas.about.open_named']).replace('{name}', 'Capsuleer'))
   fireEvent.click(button)
   const panel = dialog()!
   const content = said(panel)
@@ -200,6 +201,33 @@ test('D3 the panel sits outside every capsule and leaves the frame drawn as it w
 })
 
 // ---------- CAS publishes the words ----------
+test('2141 D3 CAS publishes About {name} in the text source and emitted image', async () => {
+  const { readFile } = await vi.importActual<{ readFile: (path: string, encoding: 'utf8') => Promise<string> }>('node:fs/promises')
+  const source = JSON.parse(await readFile('../packages/cas/frame/text.en-GB.json', 'utf8')) as { entries: Record<string, string> }
+  expect.soft(source.entries['cas.about.open_named']).toBe('About {name}')
+  expect((cas as unknown as AppImage).text['en-GB']['cas.about.open_named']?.text).toBe('About {name}')
+})
+test('2141 D3 the shipped CAS brand has its visible text in its accessible name', () => {
+  const { container } = render(<ImageView image={cas as unknown as AppImage} />)
+  expect(brand(container)).toHaveTextContent(/^Capsuleer$/)
+  expect(brand(container)).toHaveAccessibleName('About Capsuleer')
+})
+test.each(['', ' \t '])('2141 D3 an empty named template %j falls back to About {name}', value => {
+  const { container } = render(<ImageView image={image({ ...WORDS, 'cas.about.open_named': value })} />)
+  expect(brand(container)).toHaveAccessibleName('About Capsuleer')
+})
+test('2141 edge: a named template without its placeholder keeps the visible brand in the name', () => {
+  const { container } = render(<ImageView image={image({ ...WORDS, 'cas.about.open_named': 'Application details' })} />)
+  expect(brand(container)).toHaveAccessibleName('About Capsuleer')
+})
+test('2141 edge: brand interpolation preserves literal replacement syntax and placeholder text in a name', () => {
+  const copy = image()
+  copy.text['en-GB'][copy.capsules['cas.header'].text.title_key].text = '$& {name}'
+  const { container } = render(<ImageView image={copy} />)
+  const button = header(container).querySelector<HTMLElement>('[data-about-brand]')!
+  expect(button).toHaveTextContent('$& {name}')
+  expect(button).toHaveAccessibleName('Details about $& {name}')
+})
 test('CAS\'s text and the committed image carry the About words', async () => {
   const { readFile } = await vi.importActual<{ readFile: (path: string, encoding: 'utf8') => Promise<string> }>('node:fs/promises')
   const source = JSON.parse(await readFile('../packages/cas/frame/text.en-GB.json', 'utf8')) as { entries: Record<string, string> }
