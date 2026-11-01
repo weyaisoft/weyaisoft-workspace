@@ -10974,7 +10974,8 @@ files:
     ordered test projects with
     parallel units, serial timers and browser files (by name or a Playwright import) with shared test, hook and poll
     patience and shared Playwright defaults, preserving discovery, isolation and product deadlines. Round 7 documents
-    separate foreground window startup and bounded startup evidence collection for the setting-field edit check.'
+    separate foreground window startup and bounded startup evidence collection for the setting-field edit check.
+    Ticket 2197 documents icon-sized bars with retained thickness and radius-inset screen-check corner samples.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11166,7 +11167,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 5c6366c5f8459e2ce43edf4263178ac7a10943d67dd0becf6fba4f1fb8eb271b
+  reviewed_sha256: fa9391cdcc473526aab626650b35a8f8fc8f87b82ac6c037d3ee446b9439c714
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -15621,7 +15622,8 @@ files:
     clipping, transparency and declared-zero checks. Round 2 requires painted SVG geometry, waits for
     scroll snapshots and permits exposed portions of deliberately overlapped capsules while retaining
     overlay and transparency faults. Ticket 1985 isolates each build, preview and report hash in a
-    temporary folder and removes it on success and failure without changing these checks.'
+    temporary folder and removes it on success and failure without changing these checks. Ticket 2197 samples
+    each rounded corner inside its radius as well as 1 px inside the box, retaining covered-centre refusals.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15792,7 +15794,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: 2545d768af70ce8ece8e76ef08266e4b9dcfc9c04c78abf5fcd94c21899b4c6b
+  reviewed_sha256: eab7eda369ddb6d1ff171f19fc3828612f12783e18ab51f16c96e3746cebcd10
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -20573,7 +20575,8 @@ files:
     settings say, docks with one child in full, and page tabs that switch the shown page. Ticket 1657
     round 2 keeps bar close and focus-return handlers addressing the capsule through its optional stacking
     surface. Ticket 1741 - forget a removed page selection and fall back to a surviving page during live
-    refresh. Merge round 5 retains the floating placement links and the live page-selection change.
+    refresh. Merge round 5 retains the floating placement links and the live page-selection change. Ticket 2197
+    lets icon form use its CSS dimensions without overwriting the compiled or session bar thickness.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -20746,7 +20749,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1693 - floating leaves no reserved bar slot or inline row.
-  reviewed_sha256: f3feecf01fbd21b26315f4f925e6f4268e01fbf2dd6a6864dcb59d6ff166017f
+  reviewed_sha256: bea766e1544db68e40aa58fff33e58e4afdfae00fa86348ef3bca63b8b67c02a
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline

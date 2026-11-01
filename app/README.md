@@ -342,6 +342,8 @@ When an app's contents include a bar, the app lays them out as a frame: bars on 
 `layout.thickness` (width on the left and right, height on the top and bottom). With `layout.resizable` an open
 bar has a grip on its inner edge; dragging it changes the thickness between `layout.min_thickness` and
 `layout.max_thickness`.
+In icon form a bar uses the icon's 40×40 px dimensions at every viewport width, and its edge slot reserves 40 px.
+Its saved and dragged thicknesses remain available when it changes back to another form.
 
 Each bar sits in a slot (the parent's markup) at its ordered place on its edge. The slot holds the bar, or, for a
 bar closed to nothing, its 8 px edge zone, so the zone is exactly where the bar opens.
@@ -687,7 +689,10 @@ Do not hand-edit the generated image.
 Run `npm run build` first to build the runtime module. From `app/`, run `node screen-check.mjs` for the demo,
 or pass image JSON paths as arguments. The script builds
 and serves the app locally, then uses a hidden headless browser at 1440 and 375 px. It checks the selected app's
-placed subtree, capsule tags, box geometry, console errors and phone-width horizontal overflow. Add `--faults`
+placed subtree, capsule tags, box geometry, console errors and phone-width horizontal overflow.
+If a declared higher layer covers a capsule's centre, the check requires an exposed corner: it samples both 1 px
+inside the box and inside each corner's border radius. Fully covered capsules and undeclared overlays still fail.
+Add `--faults`
 to exercise the injected outside element, hidden capsule, overflow and keyboard fault cases. It selects every page
 with its keyboard tab and checks forward and reverse focus order, control reachability and focus indicators at each
 width. It also runs a five-second frame
