@@ -1,11 +1,12 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0034 ARC-0015 IMP-0020 TST-0018
 // @vitest-environment node
+// trace: REQ-0032 IMP-0018 TST-0016
 // Ticket 2095 spec, in the built app with CAS's emitted image (nothing rebuilt or changed here). At 1440, 375 and 320 px
 // the header's brand (a button in cas.header's heading reading "Capsuleer") opens the About panel by click and by
 // keyboard (Enter and Space). The panel is a modal dialog that fits the viewport, has the keyboard on its close button,
 // leaves the frame behind it where it was, and closes with Escape, giving focus back to the brand. The contract is in
 // src/about.test.tsx's header.
-// Expected red on the base commit: the brand is plain text, so there is no button to activate.
+// Ticket 2141 expected red: CAS lacks cas.about.open_named and the brand still says "About this app".
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -57,7 +58,8 @@ test(`D4 at ${width}px, ${by} on the brand opens About, which fits, and Escape g
     expect(await brand.count(), 'the header\'s brand is a button').toBe(1)
     expect(await brand.isVisible()).toBe(true)
     expect(await brand.evaluate(b => b.hasAttribute('data-focus-stop')), 'a focus stop of its own').toBe(true)
-    const name = cas.text['en-GB']['cas.about.open']?.text
+    // Ticket 2141 replaces the old brand-only key with a template containing the visible title.
+    const name = cas.text['en-GB']['cas.about.open_named']?.text?.replace('{name}', 'Capsuleer')
     expect(name, 'CAS has the brand\'s name').toBeDefined()
     expect(await brand.getAttribute('aria-label') ?? (await brand.innerText()).trim()).toBe(name)
     const before = await frame(page)

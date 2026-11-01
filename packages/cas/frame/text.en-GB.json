@@ -5,6 +5,7 @@
     "cas.about.close": "Close",
     "cas.app.title": "CAS",
     "cas.about.open": "About this app",
+    "cas.about.open_named": "About {name}",
     "cas.about.title": "About",
     "cas.about.core": "Core",
     "cas.about.setting_catalogue": "Setting catalogue",

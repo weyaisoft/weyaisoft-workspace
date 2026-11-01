@@ -1,14 +1,19 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0034 ARC-0015 IMP-0020
 // trace: TST-0018
+// trace: REQ-0032 IMP-0018 TST-0016
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { text, type AppImage } from './image'
 
-const fallback = { 'cas.about.open': 'About this app', 'cas.about.title': 'About', 'cas.about.core': 'Core',
+const fallback = { 'cas.about.open': 'About this app', 'cas.about.open_named': 'About {name}', 'cas.about.title': 'About', 'cas.about.core': 'Core',
   'cas.about.setting_catalogue': 'Setting catalogue', 'cas.about.schema_index': 'Schema index',
   'cas.about.capsules': 'Capsules', 'cas.about.close': 'Close' }
 export function aboutWord(word: (key: string) => string, key: keyof typeof fallback): string {
   try { const value = word(key); if (value.trim()) return value } catch { /* Use the English label. */ }
   return fallback[key]
+}
+export function aboutBrandName(word: (key: string) => string, name: string): string {
+  const template = aboutWord(word, 'cas.about.open_named')
+  return (template.includes('{name}') ? template : fallback['cas.about.open_named']).replaceAll('{name}', () => name)
 }
 
 // Beside Help, outside the capsule tree so the keymap leaves the dialog's keys to the browser. The brand raises a
