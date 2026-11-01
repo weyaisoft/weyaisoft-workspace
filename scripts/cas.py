@@ -54,13 +54,13 @@ def write_app(data, record):
 
 
 def matches(record):
+    """Whether the recorded process is still ours. An identity that can't be read is not ours: Windows reports an
+    exited PID as WinError 87 and a protected reused one as access denied, Linux as a missing /proc entry."""
     if not record:
         return False
     try:
         return dev_store.process_creation_time(record["pid"]) == record["creation_time"]
-    except ProcessLookupError:
-        return False
-    except FileNotFoundError:
+    except OSError:
         return False
 
 
@@ -121,12 +121,14 @@ def stop(args, record):
             else:
                 print(f"PID {pid} no longer matches our app; nothing signalled.")
             (args.data_dir / "cas.json").unlink(missing_ok=True)
-        except (ProcessLookupError, FileNotFoundError):
-            print(f"App PID {pid} is no longer running; nothing to stop.")
-            (args.data_dir / "cas.json").unlink(missing_ok=True)
-        except OSError as error:
+        except dev_store.StopFailed as error:
+            # Still our app, perhaps still running: keep the record for another try, as dev_store.stop does.
             print(f"Could not stop app PID {pid}: {error}; its record is kept.", file=sys.stderr)
             failed = True
+        except OSError as error:
+            # Gone or no longer ours (Windows: WinError 87 or access denied): forget it without signalling anything.
+            print(f"App PID {pid} is no longer our running app ({error}); forgot it without stopping a process.")
+            (args.data_dir / "cas.json").unlink(missing_ok=True)
     else:
         print("No app started by this script is recorded; nothing to stop.")
     store_code = dev_store.main(store_args(args) + ["--stop"])

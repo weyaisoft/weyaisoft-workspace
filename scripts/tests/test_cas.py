@@ -404,6 +404,49 @@ class CasTests(unittest.TestCase):
         self.assertIsNotNone(self.host.processes[0].returncode)
         self.assertIn("--stop", self.host.store_calls[-1])
 
+    # Round 2 (review task-1937): Windows reports a PID that has exited as WinError 87, a plain OSError, and one now
+    # owned by a protected process as access denied, not as ProcessLookupError. After a reboot neither may block a
+    # start, and --stop forgets them; only StopFailed (ours, but not stopped) keeps a record.
+    WINDOWS_GONE = [("exited PID (WinError 87)", lambda pid: OSError(22, "The parameter is incorrect", None, 87)),
+                    ("protected reused PID", lambda pid: PermissionError(13, "Access is denied", None, 5))]
+
+    def reboot(self, error):
+        original = self.host.process_creation_time
+
+        def creation(pid, **kwargs):
+            if pid not in self.host.alive:
+                raise error(pid)
+            return original(pid, **kwargs)
+
+        self.host.process_creation_time = creation
+        self.host.app_up = self.host.store_up = False
+        self.host.alive.clear()
+
+    def test_a_start_after_a_reboot_starts_both_again(self):
+        for name, error in self.WINDOWS_GONE:
+            with self.subTest(name):
+                self.setUp()
+                self.assertEqual(self.main()[0], 0)
+                self.reboot(error)
+                code, out, err = self.main()
+                self.assertEqual(code, 0, err)
+                self.assertEqual(len(self.host.processes), 2)
+                self.assertIn(DEFAULT_ADDRESS, out.splitlines())
+                self.assertEqual(self.host.stopped, [])
+
+    def test_stop_after_a_reboot_forgets_both_records_without_signalling(self):
+        for name, error in self.WINDOWS_GONE:
+            with self.subTest(name):
+                self.setUp()
+                self.assertEqual(self.main()[0], 0)
+                self.reboot(error)
+                code, out, err = self.main("--stop")
+                self.assertEqual(code, 0, err)
+                self.assertFalse((self.data / "cas.json").exists())
+                self.assertIsNone(cas.dev_store.read_state(self.data)["standalone"])
+                self.assertEqual(self.host.stopped, [])
+                self.assertEqual(self.main()[0], 0)
+
     def test_failed_stop_keeps_the_app_record_for_retry(self):
         self.assertEqual(self.main()[0], 0)
         record = (self.data / "cas.json").read_bytes()

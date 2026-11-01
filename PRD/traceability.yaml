@@ -98886,6 +98886,7 @@ files:
   mode: inline
   reason: Ticket 1884 - starts the local store through dev_store and Vite directly through Node hidden;
     preflights builds and port ownership, reuses both, records PID and creation time, and stops only matching processes.
+    Round 2 treats an unreadable identity (Windows' exited or protected PID) as not ours and forgets it on stop.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -98950,7 +98951,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1884 - builds the store module for wasm32, publishes it with a disposable CLI
       config and loads it with run-fork.py's chunked request planning.
-  reviewed_sha256: fad1ecffcf57298a5ce4056e21e85af56dcedd7f2737d765779363b5262cdbd4
+  reviewed_sha256: 0c52344be7bd4b29f207108239dcebe80d9c410ad44e6a6fb7fece3bbb4e03d7
 - path: scripts/cas_pipeline.py
   role: implementation
   mode: inline
@@ -100433,7 +100434,8 @@ files:
     local store and the app's Vite server hidden, reuses both on a second run, stops only the processes it
     recorded, refuses a missing build or a taken app port without starting anything, and passes the
     hidden-window flags to every child. Implementation regressions also cover foreign store ports,
-    recycled PIDs, non-HTTP listeners, partial dependency installs, cleanup and failed-stop retry.
+    recycled PIDs, non-HTTP listeners, partial dependency installs, cleanup and failed-stop retry. Round 2
+    adds Windows' errors for a gone PID (WinError 87, access denied), so start and stop work after a reboot.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -100498,7 +100500,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: c533be9d0367a3bb07f36f334cd02e70b4bb7f2ca8ef06693b6d624ec59ef5c6
+  reviewed_sha256: 4baefe0821a82a38755929629d29956a8c31f83bf0d31231780673a4037ac695
 - path: scripts/tests/test_cas_help.py
   role: test
   mode: inline
