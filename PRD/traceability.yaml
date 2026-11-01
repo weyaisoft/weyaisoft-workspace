@@ -10953,107 +10953,135 @@ files:
 - path: app/README.md
   role: support
   mode: inline
-  reason: 'Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image rebuild,
-    and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level runtime load errors from
-    capsule-local machine startup errors. Ticket 1652 documents declared zero opacity, composition with outer Design states
-    and animations, and unchanged input and accessibility policy. Round 3 documents owner opacity for opened menus and linked
-    submenus. Ticket 1657: document frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities.
-    Round 2 documents cross-context stacking, ancestor opacity composition and visible SVG paint. Ticket 1683 documents device
-    fold persistence and session fallback; reviewed together after merging main. Ticket 1786 documents positional SATS-JSON
-    replies, WorldRevision included after merging 1741, and the corrected fake host. Ticket 1678 documents one-command local
-    store startup with saving and ticket 1741 live updates; the three merged store paragraphs reviewed together. Ticket 1693
-    documents floating placement and its four settings; retained alongside the merged store paragraphs. Ticket 1877 documents
-    read-only setting fields and the three CAS Settings fields. Ticket 1981 documents that a vanished place returns home.'
+  reason: 'Tickets 581, 593, 641 and 643 - Document focus and keys, screen checks, the CAS frame and default-image
+    rebuild, and how bars, docks and page tabs follow their settings. Ticket 1640 distinguishes app-level
+    runtime load errors from capsule-local machine startup errors. Ticket 1652 documents declared zero
+    opacity, composition with outer Design states and animations, and unchanged input and accessibility
+    policy. Round 3 documents owner opacity for opened menus and linked submenus. Ticket 1657: document
+    frameless/title settings, keyboard and menu Fold/Help, and existing-overlap stacking priorities. Round
+    2 documents cross-context stacking, ancestor opacity composition and visible SVG paint. Ticket 1683
+    documents device fold persistence and session fallback; reviewed together after merging main. Ticket
+    1786 documents positional SATS-JSON replies, WorldRevision included after merging 1741, and the corrected
+    fake host. Ticket 1678 documents one-command local store startup with saving and ticket 1741 live
+    updates; the three merged store paragraphs reviewed together. Ticket 1693 documents floating placement
+    and its four settings; retained alongside the merged store paragraphs. Ticket 1877 documents read-only
+    setting fields and the three CAS Settings fields. Ticket 1981 documents that a vanished place returns
+    home.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0008
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0009
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0010
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0011
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0012
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0013
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0015
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0016
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0019
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0020
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0021
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0022
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0023
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0024
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0025
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0026
     reviewed_revision: 1
     review_note: The screen check documents the fail-fast CAS workflow.
   - id: BRN-0027
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0028
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0030
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0038
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: BRN-0039
     reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: REQ-0023
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: REQ-0027
     reviewed_revision: 2
     review_note: The screen check documents the fail-fast CAS workflow.
   - id: REQ-0036
     reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
+    review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and
+      default corpus emission.
   - id: IMP-0013
     reviewed_revision: 5
-    review_note: Documents the screen and responsiveness checks. Revision 5 records status and evidence; the mapped coverage
-      is unchanged.
+    review_note: Documents the screen and responsiveness checks. Revision 5 records status and evidence;
+      the mapped coverage is unchanged.
   - id: TST-0011
     reviewed_revision: 5
-    review_note: Documents the placed capsule screen check and fault injections. Revision 5 records status and evidence; the
-      mapped coverage is unchanged.
+    review_note: Documents the placed capsule screen check and fault injections. Revision 5 records status
+      and evidence; the mapped coverage is unchanged.
   - id: TST-0020
     reviewed_revision: 4
     review_note: Documents the injected update workload and frame gate.
@@ -11089,10 +11117,12 @@ files:
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: REQ-0033
     reviewed_revision: 3
-    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values per part.
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
   - id: IMP-0019
     reviewed_revision: 5
-    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values per part.
+    review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values
+      per part.
   - id: REQ-0029
     reviewed_revision: 2
     review_note: Ticket 719 - draw each capsule in the form its resolved placement.display chooses.
@@ -11110,46 +11140,57 @@ files:
     review_note: Documents the keyboard reachability pass.
   - id: REQ-0034
     reviewed_revision: 2
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
   - id: IMP-0020
     reviewed_revision: 5
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
+      moving the frame.
   - id: IMP-0018
     reviewed_revision: 5
-    review_note: Ticket 1517 documents right-click menus - opening, keyboard, labels, the working Fold and Help actions and
-      the disabled store actions.
+    review_note: Ticket 1517 documents right-click menus - opening, keyboard, labels, the working Fold
+      and Help actions and the disabled store actions.
   - id: ARC-0013
     reviewed_revision: 4
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained failures.
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
   - id: REQ-0040
     reviewed_revision: 3
-    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain contained failures.
+    review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
+      contained failures.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked
+      stop.
   - id: REQ-0026
     reviewed_revision: 2
-    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked
+      stop.
   - id: ARC-0014
     reviewed_revision: 4
-    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked
+      stop.
   - id: IMP-0010
     reviewed_revision: 4
-    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
+    review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked
+      stop.
   - id: REQ-0031
     reviewed_revision: 3
-    review_note: Ticket 1877 documents read-only setting fields - parts, controls, provenance, refusals and contained binding
-      errors.
+    review_note: Ticket 1877 documents read-only setting fields - parts, controls, provenance, refusals
+      and contained binding errors.
   - id: IMP-0016
     reviewed_revision: 5
-    review_note: Ticket 1877 documents the three CAS Settings fields and what saving and reset leave for later.
+    review_note: Ticket 1877 documents the three CAS Settings fields and what saving and reset leave for
+      later.
   - id: REQ-0030
     reviewed_revision: 3
-    review_note: Ticket 1901 - the floating paragraph says how a floating capsule is moved and its position saved.
+    review_note: Ticket 1901 - the floating paragraph says how a floating capsule is moved and its position
+      saved.
   - id: IMP-0017
     reviewed_revision: 6
-    review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y save.
-  reviewed_sha256: 79c319fdac1f8e1a0c2f96e4155a99500313fa1b7001c18d40f11a9a49d6abd8
+    review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y
+      save.
+  reviewed_sha256: null
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -14714,7 +14755,8 @@ files:
     1657: verify actual painted content of frameless capsules away from their centres; retain geometry,
     clipping, transparency and declared-zero checks. Round 2 requires painted SVG geometry, waits for
     scroll snapshots and permits exposed portions of deliberately overlapped capsules while retaining
-    overlay and transparency faults.'
+    overlay and transparency faults. Ticket 1985 isolates each build, preview and report hash in a
+    temporary folder and removes it on success and failure without changing these checks.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14876,7 +14918,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: verify actual painted content of frameless capsules away from their centres;
       retain geometry, clipping, transparency and declared-zero checks.'
-  reviewed_sha256: 9e7a79769e6302cfc11f3cdaabbab59bb3ea8345acb3c0dcf78f6e12bf002a9c
+  reviewed_sha256: ef9aa0336cfefe4d7db914fa68d56fada5b0cda5289fd557f667ef75834f29bd
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -15067,6 +15109,151 @@ files:
     reviewed_revision: 4
     review_note: Screen check verifies placed capsules and injected update responsiveness.
   reviewed_sha256: c3509018864c6bf8b18a60c27bab3854f6beb81dc730459a71328027c18b9848
+- path: app/screen-isolation.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 1985: preserve the screen checks during concurrent runs; verify private build and
+    preview output, each report hash, unchanged flags, and cleanup after success and setup or close failures.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: IMP-0013
+    reviewed_revision: 5
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: TST-0011
+    reviewed_revision: 5
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: TST-0012
+    reviewed_revision: 5
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: TST-0020
+    reviewed_revision: 4
+    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  reviewed_sha256: aa5f0fe31b40297cd8f7707299e0c5e9cf81b561a22eaa778e85eb50cf746401
 - path: app/screen-timing.test.mjs
   role: test
   mode: inline
