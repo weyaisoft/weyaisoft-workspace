@@ -36,7 +36,7 @@ merge rounds and trace-map hashes, reporting what you ran, and timeouts that onl
    reproduce that the list misses is a finding; one you couldn't reproduce is a non-blocking note.
 4. **Security:** secrets in code, tests, logs or fixtures; unvalidated input used in paths, commands, SQL or HTML;
    broader permissions than needed; failing open at a security boundary.
-5. **Traceability** (the GitHub `Traceability` check fails on these; `PRD/README.md` has the rules): every added or
+5. **Traceability** (the validator fails on these; `PRD/README.md` has the rules): every added or
    changed file has a `trace:` comment (or a `manifest` mapping with a reason), its IDs match its entry in
    `PRD/traceability.yaml`, implementation files cite an `IMP-` and test files a `TST-` plus every `REQ-` those
    items serve, and the hashes were refreshed. Tracking records (`memory.yaml`, `changelog.yaml` and the rest) are the
@@ -69,8 +69,8 @@ for the lead to log; it doesn't fail this ticket.
 
 ## Prove what you can
 
-QA runs the repository's full gates (every step the required check selects) on this commit, and
-GitHub reruns them on the pull request, so don't run them yourself. If your seat can run commands, run only what
+QA runs the repository's full gates (every step the workflow selects) on this commit, so don't run them
+yourself. If your seat can run commands, run only what
 confirms or refutes a specific finding: a single test, a probe of the changed code, the validator on one example. Use
 the validation environment's Python (`D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe` on this PC;
 `python` and `node` on a seat hosted on linux-host) from the checkout's root, one command per call (hosted turns refuse
@@ -99,7 +99,7 @@ review again. Never pass or fail a change on a review you didn't finish.
 
 ## Verdict
 
-- **fail** when anything in checks 1 to 6 is wrong, or a required check fails. Each such finding blocks.
+- **fail** when anything in checks 1 to 6 is wrong, or a gate fails. Each such finding blocks.
 - **pass** when nothing blocks. Smaller suggestions (naming, a clearer comment) go in the summary as non-blocking
   notes; they don't fail the ticket.
 

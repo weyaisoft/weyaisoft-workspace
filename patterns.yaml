@@ -373,3 +373,21 @@ patterns:
     approach: Give a patch as a path to a file in the repo, or as indented lines, never inside triple backticks.
     examples:
       - 2026-10-31 - the lead's DeepSeek patch for 1741 round 3 reached the seat as an empty "```diff". cap-dev-2 wrote its own fix and said so.
+  - id: switch_the_bus_before_github
+    name: Change InterChat's gate before GitHub's, never the other way round
+    context: ticket merge asks GitHub for the PR's required checks. With main's required check removed and InterChat still requiring checks, `ticket merge 1884` merged PR 284 on GitHub and then failed with "required checks have not been reported", leaving the ticket unrecorded (2026-11-01).
+    approach: Change InterChat's rules first and confirm the revision, then change branch protection. If a merge half-happens, ask InterChat to reconcile the ticket against the merge commit; don't retry ticket merge.
+    examples:
+      - 1884, PR 284 merged as 0f1301df at 02:09 GMT on 2026-11-01; InterChat's PR follower recorded it.
+  - id: fault_injection_must_hit_the_windows_path
+    name: Inject a test's failure where Windows actually goes, and write byte-compared fixtures as bytes
+    context: Ticket 1882's tests passed on the Linux seats but failed on Windows. They patched shutil.copyfile, which Python 3.12+ on Windows bypasses (shutil.copy2 calls _winapi.CopyFile2), and they wrote fixtures with write_text, which writes CRLF on Windows and broke byte comparisons.
+    approach: Route the operation through one function of the script's own and patch that. Write fixtures that are compared as bytes with write_bytes. The lead runs the test file on Windows at sign-off, since no seat has Windows Python.
+    examples:
+      - 1882 rounds 2-4 (2026-10-31 to 2026-11-01).
+  - id: background_vite_outlives_its_task
+    name: Stopping a background npx vite leaves Vite and esbuild running on Windows
+    context: TaskStop on a background `npx vite` ends the shell, but node vite.js and esbuild.exe keep running and hold the port. On 2026-11-01 three were found from earlier checks, and one held 5173 so 1884's tests failed.
+    approach: Start Vite with Start-Process -WindowStyle Hidden -PassThru, keep its PID, and stop its process tree afterwards. Or use scripts/cas.py, which records and stops what it started. Check the port is free after every live check.
+    examples:
+      - 2026-11-01 00:40 GMT, node 22960, 11376 and 51396 and their esbuild children stopped by the lead.

@@ -11,7 +11,9 @@ processes running that nobody owns. Tidy as you go, but never at the cost of som
 records, unmerged work, another project's processes.
 
 `scripts/housekeeping.py` does the finding; you do the judging. It only reports unless you pass `--apply`, and what
-it removes moves to a dated quarantine folder outside the project (`%LOCALAPPDATA%/housekeeping/<project>/<date>`,
+it removes moves to a dated quarantine folder outside the project, by default on the project's own drive so a move
+is a rename (`<drive>/.housekeeping/<project>/<date>`, such as `D:/.housekeeping/D--Projects-Capsuleer`;
+`--quarantine DIR` picks another place;
 with `moved.jsonl` saying where each item came from), so a mistake can be undone by moving it back. Run it with the validation venv's Python by full
 path: `temp/traceability-venv/Scripts/python.exe scripts/housekeeping.py`.
 
