@@ -21,6 +21,7 @@ import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
+import { placesFor } from './place-in'
 import type { AppImage, Capsule } from './image'
 import { schemaDigests } from './schema-digest'
 import { fakeStore, PROFILE, storeQuery, type FakeStore } from './fixtures/store'
@@ -309,4 +310,37 @@ test('Edge: an unreachable store leaves the capsule where it was and says so on 
     .toHaveTextContent(/not saved.*Cannot reach the store/))
   expect(where(container, 'crate')).toBe('shelf')
   expect(fake.changeSets(), 'one attempt, which never reached the store').toHaveLength(1)
+})
+
+// Round 2: Home is an alias for its host, so every host eligibility check applies to it too.
+test.each(['anywhere', 'only'])('D2 %s: Home cannot cycle after its parent moves inside the capsule (task-2033-finding-1)', moves => {
+  const image = moving(moves, { 'placement.move_to': ['dest/children', 'home', 'shelf/members', 'float', 'app/contents'] })
+  own(image.capsules.shelf, 'placement.moves', 'anywhere')
+  const { container } = render(<ImageView image={image} />)
+  choose(openPlaces(container).list, 'dest/children')
+  expect(where(container, 'crate')).toBe('dest')
+  fireEvent.contextMenu(container.querySelector('[data-capsule-id="shelf"]')!, { button: 2, clientX: 40, clientY: 30 })
+  fireEvent.click(moveItem())
+  choose(menus().at(-1)!, 'crate/members')
+  expect(where(container, 'shelf')).toBe('crate')
+  const { list, places } = openPlaces(container)
+  expect(places, 'Home must not put crate inside its own child shelf').not.toContain('home')
+  expect(places).not.toContain('shelf/members')
+  expect(places, 'Float retains its compiled home as its DOM parent').not.toContain('float')
+  choose(list, 'app/contents')
+  expect(where(container, 'crate')).toBe('app')
+  expect(where(container, 'shelf')).toBe('crate')
+  expect(screen.queryAllByRole('alert')).toEqual([])
+})
+
+test.each(['anywhere', 'only'])('D2 %s: Home and its explicit host share existence, accepts and capacity checks', moves => {
+  for (const [parent, host] of [['gone', 'members'], ['shelf', 'gone'], ['grid', 'toolbar'], ['full', 'tabs']]) {
+    const image = moving(moves, { 'placement.target': 'dest/children',
+      'placement.move_to': ['home', `${parent}/${host}`, 'float'] })
+    image.capsules.crate.home = { capsule: parent, revision: 1, host }
+    const targets = placesFor(image, 'crate', 'en-GB')!.map(place => place.target)
+    expect(targets, `Home at ${parent}/${host} must be eligible`).not.toContain('home')
+    expect(targets).not.toContain(`${parent}/${host}`)
+    expect(targets).toContain('float')
+  }
 })

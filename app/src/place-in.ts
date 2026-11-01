@@ -84,9 +84,11 @@ export function placesFor(image: AppImage, id: string, locale: string, session?:
     const [at, host] = key.split('/'), c = loaded(at)!
     return `${word(c.text?.title_key, at)}: ${word(hostType(c, host)?.label_key, host)}`
   }
-  // Home is listed as Home, so its host isn't listed again; the place it is in now isn't listed at all.
-  const usable = (key: string) => key === 'home' ? !!homeKey && now !== 'home'
-    : key === 'float' ? now !== 'float'
+  // Home uses the same host checks: its parent may have moved inside this capsule since compilation.
+  // A float retains its home as its DOM parent, so that parent must not introduce a cycle either.
+  // It is listed as Home, so its host isn't listed again; the place it is in now isn't listed at all.
+  const usable = (key: string) => key === 'home' ? !!homeKey && now !== 'home' && accepts(homeKey)
+    : key === 'float' ? now !== 'float' && (!moving.home || !inside(moving.home.capsule))
     : key !== now && !(key === homeKey && (now === 'home' || moves !== 'only')) && accepts(key)
   const keys = moves === 'only'
     ? (Array.isArray(setting(moving, 'placement.move_to')) ? setting(moving, 'placement.move_to') as unknown[] : [])
