@@ -29313,6 +29313,7 @@ files:
     reset-all unit to the real-timer project.
     Round 5 installs browser-only Playwright defaults (also preloaded by screen children) and raises machine-only polling patience.
     Round 9 gives unit and timers one shared 60 s test timeout above their 10 s async assertion patience.
+    Ticket 2188 includes its delayed-redraw focus regression in timers because it waits on real time.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -29445,7 +29446,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: 8d5aec80de2bc170105a5a0a3d4896685630ba319c9fa0daa85babdf32d9aabd
+  reviewed_sha256: 4af72c335af1fec73c3e929e25cc15f227836f756420c9cb8ac10820836d2983
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline
