@@ -515,3 +515,35 @@ decisions:
     consequences:
       - An idle seat beside a full board is not a stall; the lead leaves it.
       - The capsuleer-team-ops skill points here.
+  - id: github_gate_retired
+    date: "2026-11-01"
+    title: GitHub's Traceability check no longer gates sign-off or merge; the gates run locally
+    status: accepted
+    context: From 22:00 GMT on 2026-10-31 GitHub refused every Actions job for billing, and from 23:47 every run ended as startup_failure before any job, including a self-hosted-only probe at 01:44. owner, 2026-11-01 - "not paying for github anymore", then, after GitHub returned his payment, "fuck them retire the github gate".
+    decision: >-
+      main keeps its pull-request requirement, administrator enforcement and its bans on force pushes and deletion, but no longer requires a status check.
+      InterChat's sign-off and ticket merge ignore GitHub checks (Capsuleer rules revision 1741, pr.required_checks off; InterChat #3372).
+      The gates run locally: review and QA run them on the seats, and the lead runs the Windows checks at sign-off. scripts/ci.py (ticket 1957) runs the workflow's steps on this PC.
+      The workflow file stays; when GitHub runs it, its result is information only.
+      Supersedes the required-check part of enforce_traceability_on_main and allow_behind_main_with_full_push_checks, and all of ci_on_self_hosted_runner.
+    consequences:
+      - Nothing runs the full suites after a merge unless the lead does; the lead runs scripts/ci.py --event push after a batch of merges.
+      - Remove the required check only after InterChat's switch is live. With the check gone first, ticket merge 1884 merged PR 284 on GitHub and then failed to record it.
+  - id: deepseek_inline_fixer
+    date: "2026-11-01"
+    title: A failed review or QA goes to DeepSeek (cap-fix) for an inline fix before any full implement round
+    status: accepted
+    context: owner asked for DeepSeek to fix findings inline, and the replay trial on 2026-10-31 fixed all three cases at low effort. InterChat built the fixer (#3106), but Capsuleer's rules never named a fixer seat, so every failed check on the night of 2026-10-31 went back for a full scout and implement round. owner, 2026-11-01 - "what the fuck happened to using deepsek in line for fixes?".
+    decision: Capsuleer's rules set tickets.fixer.seat to cap-fix (DeepSeek V4.1 Flash, medium, on linux-host; revision 1744). A failed review or QA with findings opens one inline fix step in the same round, followed by a targeted re-check. A failed or refuted fix falls back to the usual implement round.
+    consequences:
+      - cap-fix keeps the developer role, which the fixer needs.
+      - When something owner asked for ships in InterChat, the lead checks it's switched on for Capsuleer.
+  - id: merge_rounds_skip_qa
+    date: "2026-11-01"
+    title: A merge-only round has no QA stage
+    status: accepted
+    context: Ticket 1877's round 4 only resolved a PRD/traceability.yaml clash after main moved. Review re-ran its tests, then QA re-ran the full suites for about 25 minutes, adding nothing. owner agreed to skip QA on such rounds ("yes make that durable").
+    decision: A round opened by ticket rework that only resolves main moving goes implement, review, sign-off. Real rounds keep QA. The lead runs the Windows gates at sign-off as usual. InterChat has been asked for a rules switch (Lobby 7470). Until it's live, a QA seat offered a merge round checks only the resolution (the conflicted files and the ticket's own tests), not the full suites.
+    consequences:
+      - The QA skill says how to handle a merge round.
+      - A clash that is only docs or a trace-map hash stays the lead's to fix directly (fix-doc-conflicts rule in capsuleer-team-ops), with no round at all.

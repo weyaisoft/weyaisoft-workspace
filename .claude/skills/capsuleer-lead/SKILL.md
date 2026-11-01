@@ -129,6 +129,9 @@ use the next choice.
 
 - **Stalled or failed for a reason outside the work** (a crashed turn, a sign-in failure, a seat on a fallback that
   couldn't run its checks): `ticket_retry` the stage.
+- **A failed review or QA** goes to cap-fix (DeepSeek) as an inline fix and a targeted re-check before any full
+  implement round (decision `deepseek_inline_fixer`, rules `tickets.fixer`). If failed checks are going back for
+  full rounds, check the rules still name the fixer.
 - **A stage stuck with no free seat:** you may claim a review or QA stage on your board, never one for work you
   implemented, and never an implement round, even an empty one: it blocks your sign-off (decision
   `independent_subagent_signoff`). If no lead or seat may sign off, delegate with `ticket_delegate_signoff` to an idle
@@ -169,13 +172,14 @@ a merge request. Pass only when all of these hold, each checked by you:
    reviewer's read of the whole change. A time budget is judged on a quiet or exclusively booked host, timed on its
    own, best of two, with host and load recorded; a miss under load is an observation, not a fail (decision
    `timing_on_a_quiet_host`).
-2. **Gates pass on the final commit, without rerunning what already passed.** Review and QA run the gates, and the
-   pull request's `Traceability` check runs only the quick gates (traceability, the failure log, the build, capc over
-   CAS and the generated-files-current checks); the test suites run after merge, on main (owner, 2026-10-30). Check that QA's results name the commit you're signing off. Run a check
+2. **Gates pass on the final commit, without rerunning what already passed.** Review and QA run the gates on the seats;
+   nothing on GitHub runs them for us any more (decision `github_gate_retired`). After a batch of merges, run the
+   full set on this PC (`scripts/ci.py --event push` once ticket 1957 has merged). Check that QA's results name the commit you're signing off. Run a check
    yourself only when a stage reported it as not run, when the commit changed after QA (a merge of main, a fix), or
    to reproduce an open finding.
 3. **Review and QA passed**, and every earlier finding is addressed or answered.
-4. **On GitHub** (below): the pull request's `Traceability` check is green. Don't wait for Codex (decision
+4. **On GitHub** (below): GitHub's checks no longer gate anything (decision `github_gate_retired`); the Windows checks
+   at sign-off are yours, since every seat runs Linux. Don't wait for Codex (decision
    `codex_findings_to_backlog`). Read every inline review comment there is (`gh api repos/OWNER/REPO/pulls/N/comments`):
    a P1 that would corrupt data, leak a secret or break main fails the sign-off. The bus files every other Codex
    inline finding on the `github-review` board itself, once each; file one by hand only for a finding it can't see
@@ -191,8 +195,8 @@ Your note uses the template `Verdict: pass | fail` · `Notes: <what you verified
 
 ## GitHub: pull request and merge
 
-`main` only accepts pull requests that pass the `Traceability` check (admins included). Merge a pull request yourself,
-without asking owner, once that check passes and the findings from our own review and QA that affect real use are
+`main` only accepts pull requests (admins included); no status check is required any more (decision
+`github_gate_retired`). Merge a pull request yourself, without asking owner, once sign-off passes and the findings from our own review and QA that affect real use are
 fixed; answer the rest in the thread (pattern `review_rounds_converge`). Codex findings follow decision
 `codex_findings_to_backlog`: only a P1 that would corrupt data, leak a secret or break main holds the merge; every
 other one goes on the `github-review` board. Never merge a ticket onto local `main` and never push to `main`.
@@ -202,7 +206,7 @@ Capsuleer runs InterChat's GitHub flow (rules `merge_mode: github_pr`, `merge_ne
 
 - **The host publishes the pull request** when a developer finishes an implement round, and updates it each round. You
   don't push seat branches or open ticket PRs yourself.
-- **Sign off while the PR is open.** Wait for the required check (a watcher, not a polling loop), not for Codex. The
+- **Sign off while the PR is open.** Don't wait for GitHub's check or for Codex (rules `pr.required_checks: off`). The
   bus doesn't gate on Codex (rules `pr.codex_gate: off`, `pr.codex_findings_board: github-review`, InterChat #1819):
   it files each new Codex inline finding on the `github-review` board itself, so no `Override:` line is needed. Read
   the PR's inline comments anyway; a P1 still fails the sign-off. Comment `@codex security review` on changes
@@ -211,8 +215,9 @@ Capsuleer runs InterChat's GitHub flow (rules `merge_mode: github_pr`, `merge_ne
   that's a clean merge of the signed-off commit with main (#1240).
 - **Then run `ticket merge N`.** It merges the PR on GitHub, fast-forwards local `main` and records the ticket as
   merged. It refuses unless local `main` is clean and in step with `origin`.
-- **A PR that conflicts with main** isn't merged by hand: fail the sign-off (or `ticket_retry`). The next implement
-  round starts with main merged in, and the developer resolves the conflict.
+- **A PR that conflicts with main:** a clash that's only docs or a trace-map hash is yours to fix directly
+  (`capsuleer-team-ops`). A code clash gets `ticket rework`; that merge round has no QA stage (decision
+  `merge_rounds_skip_qa`).
 - **A ticket superseded by an integration ticket** is closed with `ticket supersede N --by M` (InterChat #1235), never
   with `ticket merge`, which would merge its stale commit.
 - **Your own branches** (records, skills) still go through a pull request you open, and you merge it once its check

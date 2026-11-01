@@ -132,6 +132,29 @@ not fabricate rows, series, values or actions. Focus and keys, the theme and rig
 pop-out windows, drag and drop, and the menu actions that need the store (rename, hide, delete, move and the rest) remain
 later work.
 
+## Setting fields
+<!-- trace: REQ-0031 ARC-0015 IMP-0016 -->
+
+A `setting_field` capsule shows one setting of another capsule, read-only (`src/setting-field.tsx`, ticket 1877). Its
+family binding names the setting as `<capsule id>/<setting id>`. The field draws its type's parts: the `label` (the
+setting's label from its definition), the `value` as the control its value type calls for (a switch for on/off, a number
+with its bounds and unit for a whole number, a list for a choice, a text box otherwise), the `provenance_tag` naming the
+layer the value came from (catalogue default, type default, own value, shared, personal or global override), the
+`reset_link`, and a `refusal` when the store sent a value for that setting that doesn't fit it. The control and reset
+are disabled until saving arrives; the control's description is its provenance, and its refusal when there is one. The
+value is resolved as the bound capsule resolves it, so with a store the field shows the stored values and follows them
+live, and without one it shows the image's. capc leaves out a setting a capsule's type has on with no own or type
+value; such a setting resolves through its definition's default layers (the image's `settings` table for a package
+setting, the catalogue's scopes otherwise), so the field shows its default, and a stored value for it applies. A binding of another kind, to a capsule or setting that doesn't exist, or to
+a setting the bound capsule's type turns off shows one error on the field, and the rest of the page still draws.
+
+CAS's Settings page has three fields: the navigation bar's `layout.thickness`, the app's `appearance.show_status_line`
+and the floating note's `appearance.opacity` (`packages/cas/frame/pages.settings.navigation-thickness.json`,
+`pages.settings.status-line.json` and `pages.settings.note-opacity.json`). The app and the floating note
+set those two settings to their catalogue defaults as their own values, so the compiled image carries their store layers
+and a stored value for them applies. `src/setting-field.test.tsx` checks the controls, provenance from each layer, a
+refused value and bad bindings; `setting-field-browser.test.mjs` checks the three CAS fields at 1440 and 375 px.
+
 ## Runtime and capsule machines
 <!-- trace: REQ-0040 ARC-0013 -->
 
@@ -176,6 +199,18 @@ clamps the drawn box inside the viewport without changing stored values; tall co
 Floating capsules draw above docked content, ordered by `layout.on_top`, then float layer, then `layout.layer`,
 then current order. Menus and dialogs stay above them. Keyboard focus follows the capsule's home position,
 including its controls, and the box map reports its drawn position. CAS Home includes a floating note fixture.
+
+<!-- trace: REQ-0030 IMP-0017 -->
+A floating capsule whose resolved `placement.moves` isn't `nowhere` has a move grip in its top right corner, named
+by the `cas.app.move` text and its last Tab stop. Dragging the grip moves the capsule; with the grip focused, an arrow
+key moves it 10 px and Shift+arrow 50 px. It stays inside the viewport and doesn't go above or left of the content
+area, so its position is never negative. Without a store the move lasts for the session. With one, each gesture
+(drags and arrow keys together, until the pointer is released, cancelled or loses its capture, or 600 ms after the
+last arrow key when no pointer is held) saves `placement.float_x` and `placement.float_y` once, as the profile's
+personal values in one change set, at the drawn position from the content area's top-left. Nothing is saved while
+the pointer is held, and a live update during a gesture neither ends nor saves it. A refused or
+failed save puts the capsule back and shows the reason on it; a reload or another window's live update draws it at
+the saved position.
 
 `runtime.test.mjs` tests the wrapper against the built module. `runtime-browser.test.mjs` verifies the build
 and dev server, repeated pointer and keyboard cycles, other closes, and app-level failed-module errors at both widths.

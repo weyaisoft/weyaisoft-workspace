@@ -18,7 +18,8 @@
       "placement.float_y": 260,
       "placement.float_width": 220,
       "placement.float_layer": 5,
-      "behaviour.foldable": false
+      "behaviour.foldable": false,
+      "appearance.opacity": 100
     },
     "state_fields": {
       "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }

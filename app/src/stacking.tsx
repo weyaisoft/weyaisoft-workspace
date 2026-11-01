@@ -1,8 +1,11 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0030 REQ-0032 REQ-0036 ARC-0012 IMP-0012 IMP-0017
 // trace: REQ-0029 ARC-0015
-import { useLayoutEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
+  type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { capsuleOpacity } from './theme'
 import { setting, type AppImage, type Capsule } from './image'
+import type { FoldStore } from './fold'
+import { saveSettings, type StoredValueError } from './store'
 
 export const stackingPriority = (capsule: Capsule) => Number(setting(capsule, 'layout.layer') ?? 1) +
   (setting(capsule, 'layout.on_top') === true ? 100 : 0)
@@ -24,20 +27,31 @@ export function floatingPriorities(image: AppImage): Map<string, number> {
   }))
 }
 
+// A floating capsule's position in the content-relative pixels of placement.float_x and float_y.
+export interface Point { x: number; y: number }
+const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(value, high))
+// Where a floating capsule draws: its float_x/float_y (or a session position) from the content origin, kept inside
+// the viewport. The origin is the app root's content host; the undocked frame keeps its main subtree with
+// display: contents, so its host supplies the actual content box.
+export function floatBox(capsule: Capsule, root: string, elements: ReadonlyMap<string, HTMLElement>, moved?: Point) {
+  const host = elements.get(root)?.querySelector(':scope > .host-contents')
+  const area = host?.querySelector(':scope:not(.frame-undocked) > .frame-main') ?? host
+  const rect = area?.getBoundingClientRect(), origin = { left: rect?.left ?? 0, top: rect?.top ?? 0 }
+  const width = Math.min(Number(setting(capsule, 'placement.float_width') ?? 380), window.innerWidth)
+  const height = Math.min(elements.get(capsule.declaration.id)?.getBoundingClientRect().height || 1, window.innerHeight)
+  const x = moved?.x ?? Number(setting(capsule, 'placement.float_x') ?? 0), y = moved?.y ?? Number(setting(capsule, 'placement.float_y') ?? 0)
+  return { width, height, origin, left: clamp(origin.left + x, 0, window.innerWidth - width),
+    top: clamp(origin.top + y, 0, window.innerHeight - height) }
+}
+
 // Viewport geometry is derived at draw time; resizing never writes clamped values back to the settings.
 export function useFloatingGeometry(enabled: boolean, capsule: Capsule, root: string,
-  elements: ReadonlyMap<string, HTMLElement>): CSSProperties | undefined {
+  elements: ReadonlyMap<string, HTMLElement>, moved?: Point): CSSProperties | undefined {
   const id = capsule.declaration.id
   const host = () => elements.get(root)?.querySelector(':scope > .host-contents')
-  // The undocked frame keeps its main subtree with display: contents; its host supplies the actual content box.
-  const content = () => host()?.querySelector(':scope:not(.frame-undocked) > .frame-main') ?? host()
   const measure = () => {
-    const element = elements.get(id), origin = content()?.getBoundingClientRect()
-    const width = Math.min(Number(setting(capsule, 'placement.float_width') ?? 380), window.innerWidth)
-    const height = Math.min(element?.getBoundingClientRect().height || 1, window.innerHeight)
-    return { width, left: Math.max(0,Math.min((origin?.left ?? 0) + Number(setting(capsule, 'placement.float_x') ?? 0), window.innerWidth-width)),
-      top: Math.max(0,Math.min((origin?.top ?? 0) + Number(setting(capsule, 'placement.float_y') ?? 0), window.innerHeight-height)),
-      maxHeight: window.innerHeight }
+    const { width, left, top } = floatBox(capsule, root, elements, moved)
+    return { width, left, top, maxHeight: window.innerHeight }
   }
   const [box, setBox] = useState(measure)
   useLayoutEffect(() => {
@@ -56,8 +70,218 @@ export function useFloatingGeometry(enabled: boolean, capsule: Capsule, root: st
     update()
     window.addEventListener('resize',update); window.addEventListener('scroll',update,true)
     return () => { observer?.disconnect(); window.removeEventListener('resize',update); window.removeEventListener('scroll',update,true) }
-  }, [enabled, capsule, root, elements, id])
+  }, [enabled, capsule, root, elements, id, moved])
   return enabled ? { position: 'fixed', ...box, height: 'auto', maxWidth: 'none', margin: 0, overflow: 'auto' } : undefined
+}
+
+// ---------- moving a floating capsule (ticket 1901) ----------
+// A floating capsule moves where its resolved placement.moves isn't "nowhere".
+export const movable = (capsule: Capsule) => setting(capsule, 'placement.moves') !== 'nowhere'
+export interface FloatMoves {
+  at: (id: string) => Point | undefined
+  subscribe: (listener: () => void) => () => void
+  // An arrow-key step: moves the capsule and drops it 600 ms after the last step.
+  step: (id: string, dx: number, dy: number) => void
+  // A drag from the grip, followed on the window until the pointer is released; the release drops it.
+  grab: (id: string, event: globalThis.PointerEvent) => void
+  // The pointer holding the capsule's gesture, so a redrawn grip can take its capture over.
+  held: (id: string) => number | undefined
+}
+interface Gesture {
+  moved: boolean
+  timer?: ReturnType<typeof setTimeout>
+  pointer?: { id: number; rebase: () => void; detach: () => void }
+}
+export const MoveContext = createContext<FloatMoves>({ at: () => undefined, subscribe: () => () => {}, step: () => {}, grab: () => {},
+  held: () => undefined })
+// The session position of one capsule, so only that capsule redraws while it moves.
+export function useMoved(id: string): Point | undefined {
+  const moves = useContext(MoveContext)
+  return useSyncExternalStore(moves.subscribe, () => moves.at(id))
+}
+const SETTINGS = ['placement.float_x', 'placement.float_y'] as const
+
+// Where the person moved floating capsules this session. Without a store a move lasts for the session. With one, each
+// drop saves float_x and float_y as the profile's personal values in one change set, one save at a time, at the newest
+// store snapshot: the first save uses the values read at load, and a save after an earlier one settled reads the store
+// first. A refused or failed save puts the capsule back where the store last had it, shows the reason on it and drops
+// its moves already waiting. A new store snapshot (a live update) takes over every position that isn't being moved or
+// saved, so the capsule then draws at what the store keeps.
+// One rule for every gesture (lead, 2026-10-31): from the first change of position to the gesture's end, the final
+// position is saved exactly once; nothing is saved while a pointer is held, and no move is lost. A gesture ends on
+// pointer up, pointer cancel or a lost capture, or 600 ms after the last arrow key when no pointer is held. Each
+// capsule has one gesture record (whether it moved, the held pointer, the keyboard timer) that every input path writes
+// to. It lives here, not in the grip, so a live update that brings a new store snapshot or redraws the grip neither
+// ends a gesture nor saves it early.
+export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyMap<string, HTMLElement>, store?: FoldStore):
+  { moves: FloatMoves; errors: StoredValueError[] } {
+  const positions = useRef(new Map<string, Point>()), listeners = useRef(new Set<() => void>())
+  const notify = () => { for (const listener of listeners.current) listener() }
+  const set = useCallback((next: Map<string, Point>) => { positions.current = next; notify() }, [])
+  const latest = useRef(store), stale = useRef(false), queue = useRef(Promise.resolve())
+  const moving = useRef(new Set<string>()), pending = useRef(new Map<string, number>()), dropped = useRef(new Map<string, number>())
+  const gestures = useRef(new Map<string, Gesture>())
+  const current = useRef({ image, root, store })
+  current.current = { image, root, store }
+  const [errors, setErrors] = useState<StoredValueError[]>([])
+  const seen = useRef(store)
+  useLayoutEffect(() => {
+    const reread = store !== undefined && store !== seen.current
+    seen.current = store
+    if (reread) latest.current = store
+    const next = new Map([...positions.current].filter(([id]) => Object.hasOwn(image.capsules, id) &&
+      !(reread && !moving.current.has(id) && !pending.current.get(id))))
+    if (next.size !== positions.current.size) set(next)
+  }, [image, store, set])
+  const moves = useMemo<FloatMoves & { end: () => void }>(() => {
+    const box = (id: string) => {
+      const capsule = current.current.image.capsules[id]
+      return capsule && floatBox(capsule, current.current.root, elements, positions.current.get(id))
+    }
+    // A drawn position as float_x/float_y: inside the viewport, and not above or left of the content origin.
+    const to = (b: NonNullable<ReturnType<typeof box>>, left: number, top: number): Point => {
+      const px = (n: number) => clamp(Math.round(n), 0, 10000)
+      return { x: px(clamp(left, 0, window.innerWidth - b.width) - b.origin.left),
+        y: px(clamp(top, 0, window.innerHeight - b.height) - b.origin.top) }
+    }
+    const gesture = (id: string) => {
+      let g = gestures.current.get(id)
+      if (!g) { g = { moved: false }; gestures.current.set(id, g); moving.current.add(id) }
+      return g
+    }
+    // Every change of position goes through here and marks its gesture as moved.
+    const move = (id: string, g: Gesture, at: Point) => {
+      const old = positions.current.get(id)
+      if (old?.x === at.x && old?.y === at.y) return
+      g.moved = true
+      set(new Map(positions.current).set(id, at))
+    }
+    // The gesture's end: its listeners and timer go, and a gesture that moved is saved, once.
+    const finish = (id: string) => {
+      const g = gestures.current.get(id)
+      if (!g) return
+      gestures.current.delete(id)
+      clearTimeout(g.timer)
+      g.pointer?.detach()
+      if (g.moved) drop(id)
+      else moving.current.delete(id)
+    }
+    const drop = (id: string) => {
+      moving.current.delete(id)
+      const at = positions.current.get(id), store = current.current.store
+      if (!store || !at) return
+      const turn = dropped.current.get(id) ?? 0
+      pending.current.set(id, (pending.current.get(id) ?? 0) + 1)
+      const settled = () => { pending.current.set(id, pending.current.get(id)! - 1); stale.current = true }
+      queue.current = queue.current.then(async () => {
+        if ((dropped.current.get(id) ?? 0) !== turn) return settled()
+        try {
+          if (stale.current && latest.current?.refresh) {
+            stale.current = false
+            const read = await latest.current.refresh()
+            if (!read) throw Error('The store could not be read before saving.')
+            latest.current = read
+          }
+          const snapshot = latest.current ?? store
+          const revision = (setting: string) => snapshot.values?.find(v => v.capsule === id && v.setting === setting &&
+            v.scope === 'personal' && v.person === store.address.profile)?.revision ?? null
+          await saveSettings(store.address, snapshot.revision, SETTINGS.map((setting, i) =>
+            ({ capsule: id, setting, value: i ? at.y : at.x, replaces_revision: revision(setting) })), `Move ${id}`)
+          setErrors(previous => previous.filter(error => error.capsule !== id))
+        } catch (error) {
+          dropped.current.set(id, turn + 1)
+          const next = new Map(positions.current); next.delete(id); set(next)
+          setErrors(previous => [...previous.filter(error => error.capsule !== id), { capsule: id, setting: SETTINGS[0],
+            message: `The position was not saved, so the capsule is back where it was. ${(error as Error).message}` }])
+        } finally { settled() }
+      })
+    }
+    return {
+      at: id => positions.current.get(id),
+      subscribe: listener => { listeners.current.add(listener); return () => listeners.current.delete(listener) },
+      step: (id, dx, dy) => {
+        const b = box(id)
+        if (!b) return
+        const g = gesture(id)
+        move(id, g, to(b, b.left + dx, b.top + dy))
+        clearTimeout(g.timer)
+        g.timer = undefined
+        // While a pointer holds the capsule its release ends the gesture; the next pointer move continues from here.
+        if (g.pointer) g.pointer.rebase()
+        else g.timer = setTimeout(() => finish(id), DROP_MS)
+      },
+      grab: (id, event) => {
+        const b = box(id)
+        if (!b) return
+        const g = gesture(id)
+        // Arrow-key steps waiting for their timer are carried into this drag and saved with its release.
+        clearTimeout(g.timer)
+        g.timer = undefined
+        g.pointer?.detach()
+        const pointer = event.pointerId
+        let last = { x: event.clientX, y: event.clientY }, start = { ...last, left: b.left, top: b.top }
+        const follow = (e: globalThis.PointerEvent) => {
+          if (e.pointerId !== pointer) return
+          const now = box(id)
+          if (!now) return
+          last = { x: e.clientX, y: e.clientY }
+          move(id, g, to(now, start.left + e.clientX - start.x, start.top + e.clientY - start.y))
+        }
+        const release = (e: globalThis.PointerEvent) => { if (e.pointerId === pointer) finish(id) }
+        // A capture lost because the grip was redrawn (a live update) isn't an end: the pointer is still held, and the
+        // new grip takes the capture over. Any other lost capture ends the gesture.
+        const lost = (e: globalThis.PointerEvent) => {
+          if (e.pointerId !== pointer) return
+          const target = e.target
+          if (target instanceof Element && target.isConnected) finish(id)
+        }
+        const events = [['pointermove', follow], ['pointerup', release], ['pointercancel', release], ['lostpointercapture', lost]] as const
+        for (const [name, listener] of events) window.addEventListener(name, listener, true)
+        g.pointer = { id: pointer,
+          rebase: () => { const now = box(id); if (now) start = { ...last, left: now.left, top: now.top } },
+          detach: () => { for (const [name, listener] of events) window.removeEventListener(name, listener, true) } }
+      },
+      held: id => gestures.current.get(id)?.pointer?.id,
+      end: () => { for (const id of [...gestures.current.keys()]) finish(id) },
+    }
+  }, [elements, set])
+  // An app that stops drawing (a new view) still saves each move where it ended.
+  useEffect(() => () => moves.end(), [moves])
+  return { moves, errors }
+}
+
+const STEPS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+const DROP_MS = 600
+// A floating capsule's move grip: drag it, or with it focused press an arrow key (10 px, Shift 50 px). The capsule
+// stays inside the viewport and doesn't go above or left of the content origin its position is measured from, so a
+// saved position is never negative. A drop is the pointer's release, or 600 ms after the last arrow key.
+export function MoveGrip({ id, label }: { id: string; label: string }) {
+  const moves = useContext(MoveContext)
+  // A grip redrawn mid-drag takes the held pointer's capture over. Its part identity (data-part, data-part-of) lets
+  // useKeepFocus (live-store.ts) give a redrawn grip the keyboard back, so arrow keys go on moving it.
+  const take = useCallback((element: HTMLButtonElement | null) => {
+    const pointer = element ? moves.held(id) : undefined
+    if (pointer !== undefined) try { element!.setPointerCapture?.(pointer) } catch { /* The pointer was released already. */ }
+  }, [moves, id])
+  return <button type="button" className="move-grip" aria-label={label} title={label} ref={take}
+    data-part="move_grip" data-part-of={id}
+    onPointerDown={event => {
+      if (event.button !== 0) return
+      event.preventDefault() // no text selection or native drag while moving
+      // keys.ts focuses the capsule on a press; the grabbed grip keeps the keyboard, so arrow keys go on moving it.
+      event.currentTarget.focus({ preventScroll: true })
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+      moves.grab(id, event.nativeEvent)
+    }}
+    onKeyDown={event => {
+      const step = STEPS[event.key]
+      if (!step || event.ctrlKey || event.altKey || event.metaKey) return
+      event.preventDefault()
+      const n = event.shiftKey ? 50 : 10
+      moves.step(id, step[0] * n, step[1] * n)
+    }}>
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v14M1 8h14M8 1 6 3M8 1l2 2M8 15l-2-2M8 15l2-2M1 8l2-2M1 8l2 2M15 8l-2-2M15 8l-2 2" /></svg>
+  </button>
 }
 // Normally these wrappers generate no boxes. A surface that must escape an ancestor's painting group uses the
 // browser's top layer, while its anchor keeps its place. The section and all native event ancestry stay intact.

@@ -3,6 +3,7 @@
   "locale": "en-GB",
   "entries": {
     "cas.app.title": "CAS",
+    "cas.app.move": "Move (drag, or press the arrow keys)",
     "cas.floating.title": "Floating note",
     "cas.floating.help": "This capsule floats above Home. Its position, width and layer come from placement settings and stay inside the viewport.",
     "cas.header.title": "Capsuleer",
@@ -46,6 +47,12 @@
     "cas.dock.help": "The tool dock holds Notes, Activity and Reference. Select a tool to show it.",
     "cas.dock.notes.help": "Notes keeps workspace notes within reach. Select it in the tool dock to show it.",
     "cas.dock.activity.help": "Activity keeps workspace activity within reach. Select it in the tool dock to show it.",
-    "cas.dock.reference.help": "Reference keeps useful material within reach. Select it in the tool dock to show it."
+    "cas.dock.reference.help": "Reference keeps useful material within reach. Select it in the tool dock to show it.",
+    "cas.pages.settings.navigation-thickness.title": "Navigation thickness",
+    "cas.pages.settings.navigation-thickness.help": "How wide the navigation bar is when it's open, in pixels.",
+    "cas.pages.settings.status-line.title": "Status line",
+    "cas.pages.settings.status-line.help": "Whether the workspace shows its status line.",
+    "cas.pages.settings.note-opacity.title": "Floating note opacity",
+    "cas.pages.settings.note-opacity.help": "How opaque the floating note on Home is, from 0 to 100 per cent."
   }
 }

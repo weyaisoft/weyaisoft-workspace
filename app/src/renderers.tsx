@@ -1,11 +1,13 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 ARC-0012 IMP-0012
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0033 IMP-0019
 // trace: REQ-0029 ARC-0015 IMP-0015
+// trace: REQ-0031 IMP-0016
 import type { ComponentType, ReactNode } from 'react'
 import type { Fields } from './image'
 import type { Form } from './frame'
 import { drawsBody, Icon } from './forms'
 import { FoldToggle } from './fold'
+import { SettingField, type BoundSetting } from './setting-field'
 
 // A renderer never receives the declaration's content.props. Only the contract reader can supply inputs.
 export interface RendererView {
@@ -24,6 +26,8 @@ export interface RendererView {
   // Whether it is folded, and how to fold or unfold it: fold is there only when its behaviour.foldable resolves true.
   folded?: boolean
   fold?: () => void
+  // A setting_field's bound setting, resolved by the engine (src/setting-field.tsx).
+  setting?: BoundSetting
 }
 export type Renderer = ComponentType<RendererView>
 
@@ -68,7 +72,8 @@ function ControlRenderer(v: RendererView) { return <Surface view={v} title="labe
 function TabRenderer(v: RendererView) { return <Surface view={v} title="label" /> }
 function TextRenderer(v: RendererView) { return <Surface view={v} head="head" title="title" /> }
 function CellRenderer(v: RendererView) { return <Surface view={v} /> }
-function SettingFieldRenderer(v: RendererView) { return <Surface view={v} title="label" /> }
+// The capsule's title, then its setting's label, value, provenance, reset and refusal (src/setting-field.tsx).
+function SettingFieldRenderer(v: RendererView) { return <><Surface view={v} /><SettingField {...v} /></> }
 function TableRenderer(v: RendererView) {
   return <Surface view={v} head="head" title="title">{v.hosts.toolbar}{v.hosts.filters}</Surface>
 }
