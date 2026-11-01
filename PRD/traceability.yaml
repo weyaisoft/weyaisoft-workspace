@@ -26711,7 +26711,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: d83539ffc1aacd2d3b4c045236c3f59c34de0a5576ffea62fa8e340132b15315
+  reviewed_sha256: 0ca0106e4a9f98e7da9fe3ec0646110ec0cc9e4720176f317fb66152e51738c4
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
