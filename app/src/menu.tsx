@@ -4,6 +4,8 @@ import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, u
 import { object, setting, text, type AppImage } from './image'
 import { moveReason, placesFor, stepsFor, swapsFor, type Place, type Step, type Swap } from './place-in'
 import { MoveContext } from './stacking'
+import { capsuleTitle, renameReason, RenamePanel } from './rename'
+import { SettingEditContext } from './setting-field'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet } from './theme'
 import { foldable } from './fold'
 import type { Raised } from './keys'
@@ -17,7 +19,8 @@ import './menu.css'
 // one puts the capsule there through stacking.tsx's save path. Earlier and Later (ticket 2058) come first in it, moving
 // the capsule one place within its host; Swap with (ticket 2083) comes last, a submenu of capsules in other hosts to
 // exchange places with. Move is disabled where placement.moves is "nowhere", or where no step, drawn place
-// or swap partner is left (its target and order can't take a personal value, say). Every other item needs the store or a setting editor,
+// or swap partner is left (its target and order can't take a personal value, say). Rename edits personal text.name.
+// Every other item needs the store or a setting editor,
 // so it shows as disabled with the text table's reason.
 
 const WORKING = new Set(['fold', 'help'])
@@ -79,6 +82,7 @@ const items = (value: unknown): Item[] => object(value) && Array.isArray(value.i
 interface Acts {
   run: (action: string) => void; folds: boolean; places?: Place[]; moveReason?: string; place: (target: string) => void
   steps: Step[]; reorder: (step: Step) => void; swaps: Swap[]; swap: (swap: Swap) => void
+  renameReason?: string
 }
 function level(image: AppImage, locale: string, owner: string, title: string, list: Item[], act: Acts, path: string[]): Level {
   const word = (key: unknown) => text(image, locale, String(key))
@@ -89,6 +93,8 @@ function level(image: AppImage, locale: string, owner: string, title: string, li
       case 'separator': return 'separator'
       case 'action': {
         const action = String(item.action), label = word(own ?? `action.${action}.label`)
+        if (action === 'rename') return act.renameReason ? { label, reason: act.renameReason }
+          : { label, run: () => act.run(action) }
         if (action === 'move') {
           // Earlier and Later (ticket 2058) come first, then the places, then Swap with (ticket 2083) when a partner exists.
           const swapLabel = (() => { try { return word('cas.place.swap') } catch { return 'Swap with' } })()
@@ -110,10 +116,10 @@ function level(image: AppImage, locale: string, owner: string, title: string, li
       case 'menu': {
         const id = String(item.menu), linked = image.capsules[id]
         if (!linked || linked.renderer !== 'menu') throw Error(`The menu links ${id}, which isn't a menu capsule.`)
-        const label = word(own ?? linked.text.title_key)
+        const label = own ? word(own) : capsuleTitle(image, locale, id)
         // A link back into a menu already open, or past the depth the schema allows, isn't followed.
         if (path.includes(id) || path.length >= DEPTH) return { label, reason }
-        return { label, submenu: level(image, locale, id, word(linked.text.title_key),
+        return { label, submenu: level(image, locale, id, capsuleTitle(image, locale, id),
           items(setting(linked, 'content.menu.items')), act, [...path, id]) }
       }
       default: throw Error(`Unknown menu item kind ${String(item.kind)}.`)
@@ -128,6 +134,8 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
   image: AppImage; locale: string; open: Opening; style?: CSSProperties
   elements: ReadonlyMap<string, HTMLElement>; close: () => void
 }) {
+  const [renaming, setRenaming] = useState(false)
+  const { store } = useContext(SettingEditContext)
   const layer = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const element = layer.current
@@ -141,6 +149,7 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
   const [stack, setStack] = useState<number[]>([])
   const focus = useRef<{ level: number; entry?: number }>({ level: 0 })
   const run = useCallback((action: string) => {
+    if (action === 'rename') { setRenaming(true); return }
     const element = elements.get(open.capsule)
     close()
     // The same action the keymap raises (keys.ts), so fold.tsx and help.tsx act on it as they do for a key.
@@ -180,11 +189,11 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
       const opens = setting(menu, 'content.menu.opens')
       // Surface marks the heading of a capsule whose fold hides something (src/renderers.tsx).
       const folds = foldable(capsule) && !!elements.get(open.capsule)?.querySelector(':scope > .capsule-heading[data-folds]')
-      return { opens, owner, top: level(image, locale, id as string, text(image, locale, menu.text.title_key),
+      return { opens, owner, top: level(image, locale, id as string, capsuleTitle(image, locale, id as string),
         items(setting(menu, 'content.menu.items')), { run, folds, places, moveReason: blocked, place, steps, reorder,
-          swaps, swap }, [id as string]) }
+          swaps, swap, renameReason: renameReason(image, locale, open.capsule, store) }, [id as string]) }
     } catch (error) { return { owner, error: (error as Error).message } }
-  }, [image, locale, open.capsule, run, elements, moves, place, reorder, swap, drawnKey])
+  }, [image, locale, open.capsule, run, elements, moves, place, reorder, swap, drawnKey, store])
   const levels: Level[] = []
   if (model.top) {
     levels.push(model.top)
@@ -252,6 +261,7 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
 
   // A press outside every open menu closes them all and gives focus back to the capsule, before the press can move it.
   useEffect(() => {
+    if (renaming) return
     const outside = (event: MouseEvent) => {
       if (layer.current?.contains(event.target as Node)) return
       event.preventDefault()
@@ -259,7 +269,7 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
     }
     document.addEventListener('mousedown', outside, true)
     return () => document.removeEventListener('mousedown', outside, true)
-  }, [close])
+  }, [close, renaming])
 
   const enter = (n: number, entry: number) => { focus.current = { level: n + 1 }; setStack([...stack.slice(0, n), entry]) }
   const leave = (n: number) => { focus.current = { level: n - 1, entry: stack[n - 1] }; setStack(stack.slice(0, n - 1)) }
@@ -294,6 +304,7 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
     event.stopPropagation()
   }
 
+  if (renaming) return <RenamePanel image={image} locale={locale} capsule={open.capsule} style={style} close={close} />
   return <div ref={layer} className="menu-layer" style={style} data-over-frame="" onContextMenu={event => event.preventDefault()}>
     {sheets && <style>{sheets}</style>}
     {model.error !== undefined

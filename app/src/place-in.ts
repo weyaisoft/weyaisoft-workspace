@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030 ARC-0015 IMP-0017
+// trace: REQ-0032 IMP-0018
 // The places a capsule may move to from its menu's Move item (ticket 2019), as its resolved placement.moves allows:
 // "nowhere" none; "anywhere" its compiled home, Float and every host of a drawn capsule whose type's host accepts the
 // capsule's type (or "*"), has room under its max_children and isn't the capsule or inside it; "only" the entries of
@@ -8,6 +9,7 @@
 import core from '../../capsuleer-schemas/catalogue/core.json'
 import { hostsFor, placement, setting, settingEntry, text, type AppImage, type Capsule, type Fields } from './image'
 import { settingDefinition } from './store'
+import { capsuleTitle } from './rename'
 
 export interface Place { target: string; label: string }
 interface HostType { name: string; accepts?: string[]; max_children?: number; label_key?: string }
@@ -115,7 +117,7 @@ export function placesFor(image: AppImage, id: string, locale: string, drawn: Re
     if (key === 'home') return word('cas.place.home', 'Home')
     if (key === 'float') return word('cas.place.float', 'Float')
     const [at, host] = key.split('/'), c = loaded(at)!
-    return `${word(c.text?.title_key, at)}: ${word(hostType(c, host)?.label_key, host)}`
+    return `${capsuleTitle(image, locale, at)}: ${word(hostType(c, host)?.label_key, host)}`
   }
   // Home uses the same host checks: its parent may have moved inside this capsule since compilation.
   // A float retains its home as its DOM parent, so that parent must not introduce a cycle either.
@@ -210,7 +212,7 @@ export function swapsFor(image: AppImage, id: string, locale: string, drawn: Rea
     if (at === id || !there || there === here || !placed(at, c) || !writable(c)) return []
     if (within(at, id) || within(id, at) || !allows(moving, there) || !allows(c, here)) return []
     const [holder, host] = there.split('/'), parent = loaded(holder)!
-    const label = `${word(c.text?.title_key, at)} (${word(parent.text?.title_key, holder)}: ${word(hostType(parent, host)?.label_key, host)})`
+    const label = `${capsuleTitle(image, locale, at)} (${capsuleTitle(image, locale, holder)}: ${word(hostType(parent, host)?.label_key, host)})`
     return [{ label, writes: [{ capsule: id, target: there, order: order(c) }, { capsule: at, target: here, order: order(moving) }] }]
   })
 }

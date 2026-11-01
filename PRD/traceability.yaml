@@ -11155,7 +11155,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Documents the injected update workload and frame gate.
-  reviewed_sha256: 15ae9a7f280787f518f3a3271efdcdac54565eed78e05eba08488a971147c216
+  reviewed_sha256: 7276d2c2fa66cb0cdf6e8f58d49944687a458ecba0155c14e9d4d5540f4b933b
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11665,6 +11665,12 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - re-emitted after adding the move grip's text key; no other capsule changed.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2104 - publish the Rename dialog words in CAS.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2104 - personal Rename and one shared title helper.
   generated_from:
   - packages/cas/emit.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -11779,7 +11785,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 426755b44354466cd53c5bb901695cc4dda7521707778ee7ae3f408d95a60283
+  reviewed_sha256: 041be38180083053213612e635b99df851864cfb75ba7b2a1ca89a93d8d287bf
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -16785,7 +16791,13 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - passes the bound setting, with its stored-value refusals, to the setting_field
       renderer.
-  reviewed_sha256: f2e9af63640d5910e39957cf4c195cd557b6e279ebf2a687254e54935f8dd6d8
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2104 - use resolved capsule titles for Rename and menu labels.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2104 - personal Rename and one shared title helper.
+  reviewed_sha256: 7f4dbb47cb480af9dbdc8ec74e93f078fce0e4013ef7baad247eae75418944c1
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -21420,7 +21432,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: opened menus and linked submenus use their own resolved frameless setting
       without altering keyboard navigation.'
-  reviewed_sha256: 86bb8223ad63e184fb232e596ff5916f013b195a0c6fc2431aa3e6bedfdfd071
+  reviewed_sha256: db315e89e48f7844a4b2df4691f96947aeede7b5e8372e994850e2c66db14efb
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -23126,7 +23138,13 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2019 - Place-in entries and their labels; a session target as a drawn image.
-  reviewed_sha256: ee44dd2ef15ceca23a4fde71b4fce86531a956e5c9fd2a4c2044e4067f557232
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2104 - use resolved capsule titles for Rename and menu labels.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2104 - personal Rename and one shared title helper.
+  reviewed_sha256: f2382563e5b7a07b1eea2a2f5b769e426f11282673e9bceb97ba7baf5ceddd07
 - path: app/src/placement-home.test.tsx
   role: test
   mode: inline
@@ -23456,6 +23474,106 @@ files:
     review_note: Ticket 555 - Exercise missing and extra renderer failures through the production Vite
       build.
   reviewed_sha256: 33664b2e963853a072c47aeabd4a25b251be45a05f864a2f09f4a97ed23d868b
+- path: app/src/rename.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 2104 - resolved capsule titles and the personal Rename dialog with policy checks, UTF-8
+    validation, Save, Reset and store refusals.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2104 - implement personal Rename and shared title resolution.
+  reviewed_sha256: 77528d97add0fa27823b9a9cbfac59e8576abffab00d4543fb72ab2575533a44
 - path: app/src/rename.test.tsx
   role: test
   mode: inline
@@ -101715,7 +101833,13 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - the move grip's text key, read by the app's MoveGrip.
-  reviewed_sha256: 3a4ab00cf8b6de115eecd5f5accb064c003a8a4f029bebeff0781b9db6c1b105
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2104 - publish the Rename dialog words in CAS.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2104 - personal Rename and one shared title helper.
+  reviewed_sha256: 1c0289065203e4d85c76cdcd1985150fb5cba6e6661daea2da8cbf88647b9d4f
 - path: packages/cas/manual.md
   role: support
   mode: generated

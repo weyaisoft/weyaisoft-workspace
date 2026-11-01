@@ -7,11 +7,13 @@
 // trace: REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 // trace: ARC-0015
 // trace: REQ-0031 IMP-0016
+// trace: REQ-0032 IMP-0018
 import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
 import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
 import { withTargets } from './place-in'
+import { capsuleTitle } from './rename'
 import { outerPart, renderers, type Renderer } from './renderers'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle } from './theme'
 import { drawnForm, flowed } from './forms'
@@ -197,7 +199,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     if (!Object.hasOwn(registry, capsule.renderer) || !RendererComponent || !contract)
       throw Error(`Unknown renderer: ${capsule.renderer}.`)
     if (!object(capsule.settings) || !object(capsule.declaration.type)) throw Error('The compiled capsule fields have not arrived.')
-    const title = text(image, locale, capsule.text?.title_key)
+    const title = capsuleTitle(image, locale, id)
     const content = capsule.declaration.content
     if (content !== undefined && !object(content)) throw Error('Renderer content must be an object.')
     const inputs = resolveProps(capsule.renderer, contract, content && Object.hasOwn(content, 'props') ? content.props : {})
@@ -212,7 +214,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       const draw = (child: string, childForm: Form) => image.capsules[child].renderer === 'bar'
         ? <BarSlot key={child} image={image} id={child} form={childForm}
           showError={!!frame.machines?.errorFor(child) || stored.errors.some(error => error.capsule === child)}
-          label={image.text[locale]?.[image.capsules[child].text?.title_key]?.text}>
+          label={capsuleTitle(image, locale, child)}>
           <Draw id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} /></BarSlot>
         : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} />
       // An app host with bars stays a frame while they float or dock (FrameHost draws a floating bar in its main
@@ -253,7 +255,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     if (alerted && extra.style?.height !== undefined) extra = { ...extra, style: { ...extra.style, height: undefined } }
     // A bad placement.display draws the capsule in full, with the error inside its own boundary.
     try { shape = drawnForm(capsule, form) } catch (error) { problem = (error as Error).message }
-    const title = image.text[locale]?.[capsule.text?.title_key]?.text
+    let title: string | undefined
+    try { title = capsuleTitle(image, locale, id) } catch { /* Content reports a missing title inside its boundary. */ }
     if (alerted) shape = 'full'
     const opacity = capsuleOpacity(capsule)
     const opacityRule = opacitySheet(id, opacity)

@@ -3,6 +3,11 @@
   "locale": "en-GB",
   "entries": {
     "cas.app.title": "CAS",
+    "cas.rename.title": "Rename",
+    "cas.rename.name": "Name",
+    "cas.rename.save": "Save",
+    "cas.rename.reset": "Reset",
+    "cas.rename.cancel": "Cancel",
     "cas.app.move": "Move (drag, or press the arrow keys)",
     "cas.place.home": "Home (where it started)",
     "cas.place.earlier": "Earlier",
