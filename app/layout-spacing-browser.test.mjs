@@ -204,7 +204,7 @@ for (const width of [1440, 375]) test(`Edge at ${width}px: horizontal hosts and 
   } finally { await page.close() }
 }, 250000)
 
-for (const width of [1440, 375]) test(`Edge at ${width}px: the app frame main uses the app's child_gap`, async () => {
+for (const width of [1440, 375]) test(`Edge at ${width}px: the app frame main is a column of the app's children`, async () => {
   current = await fixture(capsules => {
     const bar = capsule('edge', 'bar'); capsules.edge = bar
     for (const [key, value] of Object.entries({ 'layout.edge': 'top', 'layout.thickness': 80,
@@ -214,17 +214,132 @@ for (const width of [1440, 375]) test(`Edge at ${width}px: the app frame main us
     }
     setFixed(capsules.dest, 'placement.shown', false)
     setFixed(capsules.app, CHILD_GAP, 24)
+    // The main area is one column at either width, so a child's side spaces it from the child above it.
+    setFixed(capsules.three, GAP_BEFORE, 40)
   })
   // The extra bar's title belongs to this in-memory fixture too.
   current.text['en-GB']['edge.title'] = { text: 'Edge' }
   const { page, errors } = await open(width)
   try {
-    const distance = await page.evaluate(() => {
+    const distances = await page.evaluate(() => {
       const one = document.querySelector('[data-capsule-id="one"]').getBoundingClientRect()
       const two = document.querySelector('[data-capsule-id="two"]').getBoundingClientRect()
-      return two.top - one.bottom
+      const three = document.querySelector('[data-capsule-id="three"]').getBoundingClientRect()
+      return [Math.round(two.top - one.bottom), Math.round(three.top - two.bottom)]
     })
-    expect(distance).toBe(24)
+    expect(distances, 'child_gap, then the gap before the third child').toEqual([24, 40])
     expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 250000)
+
+// Review round 2 (task-2178-finding-1): every way a host lays out its children reads the rows the host actually drew, so
+// a child's gap_before and gap_after move the distance to its neighbour in the direction that neighbour was drawn:
+// across a row, down a column, and down once a wrapping host puts each child on a line of its own. The middle child asks
+// for 40 px before it and 8 px after it, and the children's 80 px padding keeps each on its own line at 375 px in every
+// host that wraps. Each kind below is measured at 1440 and 375 px.
+const boxes = page => page.evaluate(() => ['one', 'two', 'three'].map(id =>
+  document.querySelector(`[data-capsule-id="${id}"]`).getBoundingClientRect().toJSON()))
+// The two gaps, and whether the three children share a line's top (across) or a column's left (down).
+async function spacing(page) {
+  const [one, two, three] = await boxes(page)
+  return { across: [Math.round(two.left - one.right), Math.round(three.left - two.right)],
+    down: [Math.round(two.top - one.bottom), Math.round(three.top - two.bottom)],
+    line: Math.round(Math.abs(two.top - one.top)), column: Math.round(Math.abs(two.left - one.left)) }
+}
+// The overrides every kind sets, and the host that lays them out.
+const spaced = (capsules, host) => {
+  for (const id of ['one', 'two', 'three']) { capsules[id].home.host = host; setFixed(capsules[id], PADDING, 80) }
+  setFixed(capsules.dest, CHILD_GAP, 24)
+  setFixed(capsules.two, GAP_BEFORE, 40); setFixed(capsules.two, GAP_AFTER, 8)
+}
+async function expectSpacing(width, axis) {
+  const { page, errors } = await open(width)
+  try {
+    await expect.poll(async () => {
+      const at = await spacing(page)
+      return axis === 'across' ? [...at.across, at.line] : [...at.down, at.column]
+    }, { timeout: 10000 }).toEqual([40, 8, 0])
+    expect(await page.locator('[role="alert"]').allTextContents()).toEqual([])
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}
+// .host-filters: a flex row that wraps to one child per line on a phone.
+for (const width of [1440, 375]) test(`Kind filters at ${width}px: a wrapping filters host spaces its lines`, async () => {
+  current = await fixture(capsules => {
+    capsules.dest.renderer = 'table'; capsules.dest.declaration.type.id = 'table'
+    spaced(capsules, 'filters')
+  })
+  await expectSpacing(width, width === 375 ? 'down' : 'across')
+}, 250000)
+// .host-toolbar: the same flex row for a table's toolbar.
+for (const width of [1440, 375]) test(`Kind toolbar host at ${width}px: a wrapping toolbar host spaces its lines`, async () => {
+  current = await fixture(capsules => {
+    capsules.dest.renderer = 'table'; capsules.dest.declaration.type.id = 'table'
+    spaced(capsules, 'toolbar')
+  })
+  await expectSpacing(width, width === 375 ? 'down' : 'across')
+}, 250000)
+// A capsule drawn in the toolbar form draws its own children in a wrapping flex row too.
+for (const width of [1440, 375]) test(`Kind toolbar form at ${width}px: a toolbar capsule spaces its children`, async () => {
+  current = await fixture(capsules => {
+    capsules.dest.declaration.type.id = 'spacing.panel'
+    setFixed(capsules.dest, 'placement.display', 'toolbar')
+    spaced(capsules, 'children')
+  })
+  await expectSpacing(width, width === 375 ? 'down' : 'across')
+}, 250000)
+// A top bar's body is one row of columns that scrolls sideways, at every width.
+for (const width of [1440, 375]) test(`Kind bar row at ${width}px: a top bar spaces its children across`, async () => {
+  current = await fixture(capsules => {
+    capsules.dest.renderer = 'bar'; capsules.dest.declaration.type.id = 'bar'
+    for (const [key, value] of Object.entries({ 'layout.edge': 'top', 'layout.thickness': 160,
+      'behaviour.show': 'always', 'placement.phone': 'keep' })) setFixed(capsules.dest, key, value)
+    spaced(capsules, 'body')
+  })
+  await expectSpacing(width, 'across')
+}, 250000)
+// A left bar's body is a column of children.
+for (const width of [1440, 375]) test(`Kind bar column at ${width}px: a left bar spaces its children down`, async () => {
+  current = await fixture(capsules => {
+    capsules.dest.renderer = 'bar'; capsules.dest.declaration.type.id = 'bar'
+    for (const [key, value] of Object.entries({ 'layout.edge': 'left', 'layout.thickness': 160,
+      'behaviour.show': 'always', 'placement.phone': 'keep' })) setFixed(capsules.dest, key, value)
+    spaced(capsules, 'body')
+  })
+  await expectSpacing(width, 'down')
+}, 250000)
+// An inline run's capsules draw their gaps in the run's text; the run is one cell of its host at both widths. At
+// 1440 px the three cells share one grid row, so the middle cell's sides run across it; at 375 px each cell takes a
+// row of its own, so they run down the column.
+for (const width of [1440, 375]) test(`Kind inline run at ${width}px: an inline run spaces its capsules and its neighbour`, async () => {
+  current = await fixture(capsules => {
+    capsules.dest.renderer = 'logic_graph'; capsules.dest.declaration.type.id = 'logic_graph'
+    capsules.four = structuredClone(capsules.three); capsules.four.declaration.id = 'four'
+    setFixed(capsules.four, 'placement.order', 3)
+    for (const id of ['one', 'two', 'three', 'four']) capsules[id].home.host = 'nodes'
+    for (const id of ['one', 'two']) {
+      capsules[id].renderer = 'frame'; capsules[id].declaration.type.id = 'spacing.panel'
+      setFixed(capsules[id], 'placement.display', 'inline')
+    }
+    setFixed(capsules.dest, CHILD_GAP, 24)
+    setFixed(capsules.two, GAP_BEFORE, 40)
+    setFixed(capsules.three, GAP_BEFORE, 40); setFixed(capsules.three, GAP_AFTER, 8)
+  })
+  const { page, errors } = await open(width)
+  try {
+    await expect.poll(() => page.evaluate(w => {
+      const one = document.querySelector('[data-capsule-id="one"]').getBoundingClientRect()
+      const two = document.querySelector('[data-capsule-id="two"]').getBoundingClientRect()
+      const run = document.querySelector('.capsule-flow').getBoundingClientRect()
+      const three = document.querySelector('[data-capsule-id="three"]').getBoundingClientRect()
+      const four = document.querySelector('[data-capsule-id="four"]').getBoundingClientRect()
+      // The two capsules inside the run, then the run's neighbour's side, then the following side.
+      return w === 1440
+        ? [Math.round(two.left - one.right), Math.round(three.left - run.right), Math.round(four.left - three.right),
+          Math.round(Math.abs(three.top - run.top))]
+        : [Math.round(two.left - one.right), Math.round(three.top - run.bottom), Math.round(four.top - three.bottom),
+          Math.round(Math.abs(three.left - run.left)), Math.round(Math.abs(four.left - run.left))]
+    }, width), { timeout: 10000 }).toEqual(width === 1440 ? [40, 40, 8, 0] : [40, 40, 8, 0, 0])
+    expect(await page.locator('[role="alert"]').allTextContents()).toEqual([]); expect(errors).toEqual([])
   } finally { await page.close() }
 }, 250000)

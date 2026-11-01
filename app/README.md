@@ -323,9 +323,12 @@ that `design.parts.icon` colours the glyph. With `CAPSULEER_CAPTURE=1` it saves
 
 A host spaces its children by its resolved `layout.child_gap` (default 16 px), at every width.
 `layout.gap_before` and `layout.gap_after` replace that gap on the capsule's respective sides; when two
-facing sides are set, the larger request wins. These follow the host's flow, including horizontal bar hosts.
-In a multi-column host they follow each row horizontally; the first and last sides of a row space it from
-the rows above and below. The spacing follows the host's column count when its available width changes.
+facing sides are set, the larger request wins. A side moves the distance to its neighbour the way the host
+drew that neighbour: across a row (a toolbar, a top or bottom bar, an auto-fit grid's columns), down a column
+(a plain host, a left or right bar), or along an inline run's text. A row's first and last sides space it from
+the rows above and below. `src/App.tsx` reads the rows from the drawn layout, so a host that wraps to one child
+per row at a narrow width carries the sides down with it, and the spacing follows the host's width and its
+children as they change.
 `layout.padding` sets the capsule's inner padding. A value of `-1` leaves a side at its host's gap, or padding
 at the existing form and theme rules, including the narrow-width padding rule. Shared and personal values,
 including live updates, redraw immediately; invalid stored values show their reason and leave the next layer drawn.
