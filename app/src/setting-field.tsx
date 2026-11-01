@@ -70,12 +70,17 @@ export interface SettingEdits {
   store?: FoldStore
   pending: ReadonlyMap<string, unknown>
   errors: ReadonlyMap<string, string>
+  // A number or text typed and not yet committed, so a live update that redraws its field doesn't drop it.
+  drafts: ReadonlyMap<string, string>
+  type: (field: BoundSetting, text: string) => void
+  // The field's draft, which it gives up: committing it clears it.
+  take: (field: BoundSetting) => string | undefined
   save: (field: BoundSetting, value: unknown) => void
   reset: (field: BoundSetting) => void
   refuse: (field: BoundSetting, message: string) => void
 }
-export const SettingEditContext = createContext<SettingEdits>({ pending: new Map(), errors: new Map(),
-  save() {}, reset() {}, refuse() {} })
+export const SettingEditContext = createContext<SettingEdits>({ pending: new Map(), errors: new Map(), drafts: new Map(),
+  type() {}, take: () => undefined, save() {}, reset() {}, refuse() {} })
 
 const without = <T,>(map: ReadonlyMap<string, T>, key: string) => {
   if (!map.has(key)) return map
@@ -84,10 +89,17 @@ const without = <T,>(map: ReadonlyMap<string, T>, key: string) => {
 // One write at a time, as folds and moves save (fold.tsx, stacking.tsx). Each names the stored revision and the world
 // revision of the newest store snapshot, read again first when the previous write failed; after an accepted write the
 // store is read again, so the field shows what it keeps. A refused or failed write shows its reason on its field.
+// A field's message follows its newest action (a write, or a value refused before sending): a write that completes
+// after a newer action on the same field leaves the message alone, so an earlier failure can't outlive a later save.
 export function useSettingEdits(store?: FoldStore): SettingEdits {
   const [pending, setPending] = useState<ReadonlyMap<string, unknown>>(new Map())
   const [errors, setErrors] = useState<ReadonlyMap<string, string>>(new Map())
+  const [drafts, setDrafts] = useState<ReadonlyMap<string, string>>(new Map())
+  // Read by a commit straight after the keystroke that typed it, before React has drawn the new draft.
+  const typing = useRef(new Map<string, string>())
   const latest = useRef(store), stale = useRef(false), queue = useRef(Promise.resolve()), writing = useRef(new Map<string, number>())
+  const newest = useRef(new Map<string, number>())
+  const act = (id: string) => { const n = (newest.current.get(id) ?? 0) + 1; newest.current.set(id, n); return n }
   const seen = useRef(store)
   useLayoutEffect(() => {
     if (store === seen.current) return
@@ -97,7 +109,7 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
   const write = (field: BoundSetting, draft: { value: unknown } | undefined, failure: string,
     send: (snapshot: FoldStore, revision: number | null) => Promise<void>) => {
     if (!latest.current) return
-    const id = field.field
+    const id = field.field, turn = act(id), last = () => newest.current.get(id) === turn
     writing.current.set(id, (writing.current.get(id) ?? 0) + 1)
     setErrors(previous => without(previous, id))
     if (draft) setPending(previous => new Map(previous).set(id, draft.value))
@@ -116,9 +128,10 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
         stale.current = true
         const read = await snapshot.refresh?.()
         if (read) { latest.current = read; stale.current = false }
+        if (last()) setErrors(previous => without(previous, id))
       } catch (error) {
         stale.current = true
-        setErrors(previous => new Map(previous).set(id, `${failure} ${(error as Error).message}`))
+        if (last()) setErrors(previous => new Map(previous).set(id, `${failure} ${(error as Error).message}`))
       } finally {
         const left = writing.current.get(id)! - 1
         writing.current.set(id, left)
@@ -127,7 +140,14 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
     })
   }
   return {
-    store, pending, errors,
+    store, pending, errors, drafts,
+    type: (field, text) => { typing.current.set(field.field, text); setDrafts(previous => new Map(previous).set(field.field, text)) },
+    take: field => {
+      const text = typing.current.get(field.field)
+      typing.current.delete(field.field)
+      setDrafts(previous => without(previous, field.field))
+      return text
+    },
     save: (field, value) => write(field, { value }, 'Not saved; the field shows the kept value.', (snapshot, revision) =>
       saveSettings(snapshot.address, snapshot.revision, [{ capsule: field.capsule, setting: field.setting, value,
         replaces_revision: revision }], `Set ${field.capsule}/${field.setting}`)),
@@ -136,7 +156,7 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
       return resetSetting(snapshot.address, snapshot.revision, { capsule: field.capsule, setting: field.setting, revision },
         `Reset ${field.capsule}/${field.setting}`)
     }),
-    refuse: (field, message) => setErrors(previous => new Map(previous).set(field.field, message)),
+    refuse: (field, message) => { act(field.field); setErrors(previous => new Map(previous).set(field.field, message)) },
   }
 }
 
@@ -149,9 +169,15 @@ function typed(type: Fields, entered: string): { value: unknown } | { refused: s
 
 function Control({ field, id, described, editable }: { field: BoundSetting; id: string; described: string; editable: boolean }) {
   const edits = useContext(SettingEditContext)
-  // A number or text being typed; it's committed on Enter or when the control is left, once.
-  const [entered, setEntered] = useState<string>()
-  const draft = useRef<string>()
+  // A number or text being typed; it's committed on Enter or when the control is left, once. The draft lives with the
+  // image view, so a live update that redraws the field keeps it, and the redrawn control takes the keyboard back: a
+  // draft means it was being typed in, since leaving it commits.
+  const entered = edits.drafts.get(field.field)
+  const typedIn = useRef<HTMLInputElement>(null)
+  useLayoutEffect(() => {
+    const active = document.activeElement
+    if (edits.drafts.has(field.field) && (!active || active === document.body)) typedIn.current?.focus({ preventScroll: true })
+  }, []) // only when the control is drawn: a draft typed into it since already has its focus
   const { type } = field
   const value = edits.pending.has(field.field) ? edits.pending.get(field.field) : field.value
   const submit = (next: unknown) => {
@@ -160,12 +186,10 @@ function Control({ field, id, described, editable }: { field: BoundSetting; id: 
     if (why) edits.refuse(field, `Not saved: ${why}.`)
     else edits.save(field, next)
   }
-  const enter = (text: string) => { draft.current = text; setEntered(text) }
+  const enter = (text: string) => edits.type(field, text)
   const commit = () => {
-    const text = draft.current
+    const text = edits.take(field)
     if (text === undefined) return
-    draft.current = undefined
-    setEntered(undefined)
     const read = typed(type, text)
     if ('refused' in read) edits.refuse(field, read.refused)
     else submit(read.value)
@@ -178,7 +202,7 @@ function Control({ field, id, described, editable }: { field: BoundSetting; id: 
     const unit = typeof type.unit === 'string' ? units[type.unit] ?? type.unit : undefined
     return <><input type="number" step={1} min={typeof type.min === 'number' ? type.min : undefined}
       max={typeof type.max === 'number' ? type.max : undefined} value={entered ?? (typeof value === 'number' ? value : '')} {...common}
-      onChange={event => enter(event.target.value)} onKeyDown={keyDown} onBlur={commit} />
+      ref={typedIn} onChange={event => enter(event.target.value)} onKeyDown={keyDown} onBlur={commit} />
       {unit && <span className="setting-unit">{unit}</span>}</>
   }
   if (type.kind === 'choice' && Array.isArray(type.values)) {
@@ -192,7 +216,7 @@ function Control({ field, id, described, editable }: { field: BoundSetting; id: 
     return <input type="text" value={JSON.stringify(value) ?? ''} readOnly {...common} disabled />
   }
   return <input type="text" value={entered ?? (typeof value === 'string' ? value : '')} {...common}
-    onChange={event => enter(event.target.value)} onKeyDown={keyDown} onBlur={commit} />
+    ref={typedIn} onChange={event => enter(event.target.value)} onKeyDown={keyDown} onBlur={commit} />
 }
 
 // The field's parts, below its title heading (src/renderers.tsx), which appearance.show_title hides as on any capsule.

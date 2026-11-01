@@ -282,3 +282,61 @@ test.each([
     await waitFor(() => expect(note()?.getAttribute('style')).toContain('--capsule-opacity: 0.45'))
   }
 })
+
+// ---------- implement round 2: regressions for review task 2006 ----------
+// Finding 1: a number or text typed and not committed survives a live update that redraws its field, keeps the
+// keyboard there without anyone calling focus(), and is saved once when it's committed.
+const redrawn = async (view: Awaited<ReturnType<typeof open>>) => {
+  const before = view.control()
+  view.fake.writeValue(stored('cas.floating', 'appearance.opacity', 'personal', 60))
+  await act(async () => live.publish(BigInt(view.fake.world.revision), BigInt(view.fake.world.revision)))
+  await waitFor(() => expect(view.control(), 'the live update redrew the field').not.toBe(before))
+}
+test.each([
+  ['number', THICKNESS, 360, '420', 420],
+  ['text', 'text.name', 'Before', 'Typed', 'Typed'],
+] as const)('Draft: a %s typed but not committed survives a live redraw and is saved once on Enter', async (_, id, old, text, value) => {
+  const view = await open({ image: imageFor(id), values: [stored(NAV, id, 'personal', old, { revision: 7 })] })
+  act(() => view.control().focus())
+  fireEvent.change(view.control(), { target: { value: text } })
+  await redrawn(view)
+  expect(view.control()).toHaveValue(value)
+  expect(document.activeElement, 'the redrawn control has the keyboard').toBe(view.control())
+  expect(view.fake.changeSets()).toEqual([])
+  const target = document.activeElement as HTMLElement
+  fireEvent.keyDown(target, { key: 'Enter' }); fireEvent.keyUp(target, { key: 'Enter' })
+  await waitFor(() => expect(view.fake.changeSets()).toHaveLength(1))
+  personalSet(view.fake.changeSets()[0], NAV, id, value, 7)
+  await settle()
+  expect(view.fake.changeSets()).toHaveLength(1)
+})
+
+// Finding 2: a field's message follows its newest action. An earlier write refused after a later one was queued
+// leaves no stale refusal once the later write is kept; a value refused on the field while a write is in flight keeps
+// its message when that write is kept.
+const refuseFirstWrite = () => {
+  const real = globalThis.fetch
+  let writes = 0
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => String(input).endsWith('/apply_change_set') && writes++ === 0
+    ? new Response(JSON.stringify({ refusals: [{ code: 'R_REPLACES_REVISION', path: 'settings', message: 'First write refused.' }] }), { status: 530 })
+    : real(input, init)))
+}
+test('Order: a refused write followed by a kept one leaves no refusal on the field', async () => {
+  const view = await open({ image: imageFor(), values: [stored(NAV, THICKNESS, 'personal', 360, { revision: 7 })] })
+  refuseFirstWrite()
+  commit(view.control(), '420', 'Enter')
+  commit(view.control(), '440', 'Enter')
+  await waitFor(() => expect(view.source.values?.find(v => v.setting === THICKNESS)?.value).toBe(440))
+  await waitFor(() => expect(view.control()).toHaveValue(440))
+  await settle()
+  expect(view.field().querySelector('[data-part="refusal"]')?.textContent ?? '').toBe('')
+  expect(view.fake.changeSets()).toHaveLength(1) // the refused write never reached the store
+})
+test('Order: a value refused on the field while a write is in flight keeps its message after the write is kept', async () => {
+  const view = await open({ image: imageFor(), values: [stored(NAV, THICKNESS, 'personal', 360, { revision: 7 })] })
+  commit(view.control(), '420', 'Enter')
+  commit(view.control(), '8.5', 'Enter')
+  await waitFor(() => expect(view.source.values?.find(v => v.setting === THICKNESS)?.value).toBe(420))
+  await settle()
+  expect(view.field().querySelector('[data-part="refusal"]')).toHaveTextContent('not a whole number')
+})

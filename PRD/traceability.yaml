@@ -10963,7 +10963,8 @@ files:
     replies, WorldRevision included after merging 1741, and the corrected fake host. Ticket 1678 documents one-command local
     store startup with saving and ticket 1741 live updates; the three merged store paragraphs reviewed together. Ticket 1693
     documents floating placement and its four settings; retained alongside the merged store paragraphs. Ticket 1877 documents
-    read-only setting fields and the three CAS Settings fields.'
+    read-only setting fields and the three CAS Settings fields. Ticket 1972 documents editing them with a store: save,
+    reset, refusals, drafts across live updates and the read-only reasons.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11149,7 +11150,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y save.
-  reviewed_sha256: 73c0cc90423a6588f8d2cae4aaf6e37c04a901bb2fd4c03a3bc33f37e2885b28
+  reviewed_sha256: a6c95f6804c4095f64a4d02c901fc351b231c2959847313ae3b8e6b5cd5c0074
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -22907,7 +22908,7 @@ files:
     timing, the exact set and reset change sets and revisions, refusal before saving, store refusals and failures
     rolling back on the field, disabled states with their text-key reasons, and redraw, live and remount.
     Implement round 1, as the lead authorised - the status-line case checks only its save, and the opacity case
-    checks the floating note in a window on Home.
+    checks the floating note in a window on Home. Round 2 adds draft-across-redraw and write-order regressions.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23005,7 +23006,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers saves per control kind, reset, refusals and rollback, disabled states and live redraw.
-  reviewed_sha256: 8ded5f6c7588def289d8f3268ab15c4f70b0b967a2331c8b356c8cffdd834e39
+  reviewed_sha256: 98e816f82f284015d568961cd102f4ff99905d0672de048faa7fdf67fe520c7c
 - path: app/src/setting-field.test.tsx
   role: test
   mode: inline
@@ -23115,7 +23116,8 @@ files:
   reason: Ticket 1877 - the setting_field renderer draws its bound setting read-only, with its label, value
     control, provenance tag, disabled reset and refusal, and contains a bad binding's error on the field.
     Ticket 1972 edits it with a store - saves through saveSettings, resets through resetSetting, refuses a misfit
-    before sending, rolls a refused write back on the field, and says from a text key why a field is read-only.
+    before sending, rolls a refused write back on the field, and says from a text key why a field is read-only. Round 2 keeps typed drafts
+    across live redraws and orders each field's message by its newest action.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23211,7 +23213,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: f6d29c57aca2ca71ad1889234cffe24dc320817b496389bd85c412c8e7161896
+  reviewed_sha256: 635784dc06a2dbb6de2dbb6289f228095e4871c13656acb87a15bb283a6f51bf
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
