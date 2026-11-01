@@ -1,0 +1,193 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0034 ARC-0015 IMP-0020 TST-0018
+// Ticket 2095 spec: the header's brand opens an About panel. Through ImageView and the emitted CAS image, as a person
+// meets it. The contract these tests read:
+// - The brand is a button inside cas.header's heading (its bar_head part) whose visible text is cas.header's title,
+//   "Capsuleer". A click, Enter or Space on it opens the panel. It's a focus stop of its own (data-focus-stop, so keys.ts
+//   leaves the keyboard on it) and its accessible name is the text of the CAS key cas.about.open.
+// - The panel is a modal dialog (role dialog) named by the text of cas.about.title. It shows the app root capsule's title
+//   and its text.description; built_against.core, built_against.setting_catalogue and the first 12 characters of
+//   built_against.schema_index; and the number of capsules in the loaded image. Its labels are the CAS keys
+//   cas.about.title, cas.about.core, cas.about.setting_catalogue, cas.about.schema_index and cas.about.capsules, each with
+//   an English fallback when the table lacks it, as the setting field's reasons do: no key is ever shown.
+// - Its close button has the focus when it opens; Escape or Close shuts it and gives the focus back to the brand.
+// jsdom has no native dialog API (as keys.test.tsx); about-browser.test.mjs checks the real modal, fit and focus.
+// Expected red on the base commit: the brand is plain text (no button), so every test fails at its first lookup; the
+// CAS words test fails because no cas.about.* key exists.
+import '@testing-library/jest-dom/vitest'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { ImageView } from './App'
+import type { AppImage } from './image'
+import cas from '../cas-image.json'
+
+const KEYS = ['cas.about.open', 'cas.about.title', 'cas.about.core', 'cas.about.setting_catalogue', 'cas.about.schema_index',
+  'cas.about.capsules'] as const
+// Words unlike any the image has, so each shows where its key is read.
+const WORDS: Record<(typeof KEYS)[number], string> = { 'cas.about.open': 'Show what this app is', 'cas.about.title': 'About this app',
+  'cas.about.core': 'Core catalogue edition', 'cas.about.setting_catalogue': 'Setting catalogue edition',
+  'cas.about.schema_index': 'Schema index digest', 'cas.about.capsules': 'Capsules loaded' }
+
+function image(words: Partial<typeof WORDS> = WORDS, change?: (image: AppImage) => void): AppImage {
+  const copy = structuredClone(cas) as unknown as AppImage
+  for (const key of KEYS) delete copy.text['en-GB'][key]
+  for (const [key, text] of Object.entries(words)) copy.text['en-GB'][key] = { text }
+  change?.(copy)
+  return copy
+}
+const header = (container: HTMLElement) => container.querySelector<HTMLElement>('[data-capsule-id="cas.header"]')!
+const heading = (container: HTMLElement) =>
+  header(container).querySelector<HTMLElement>('[data-part="bar_head"][data-part-of="cas.header"]')!
+// The brand: the one button in the header's heading whose visible text is the header's title.
+function brand(container: HTMLElement) {
+  expect(heading(container), 'the header draws its heading').not.toBeNull()
+  const found = within(heading(container)).queryAllByRole('button').filter(b => b.textContent?.trim() === 'Capsuleer')
+  expect(found, 'the header\'s brand is a button').toHaveLength(1)
+  return found[0]
+}
+const dialog = () => screen.queryByRole('dialog')
+const said = (element: HTMLElement) => element.textContent?.replace(/\s+/g, ' ') ?? ''
+
+beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true }
+  HTMLDialogElement.prototype.close = function () { this.open = false }
+  vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1440)
+})
+afterEach(() => {
+  cleanup(); vi.restoreAllMocks()
+  Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal'); Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
+})
+
+// ---------- Done 1: the brand is a button ----------
+test('D1 the header\'s brand is a button named by cas.about.open, a focus stop of its own', () => {
+  const { container } = render(<ImageView image={image()} />)
+  const button = brand(container)
+  expect(button).toHaveAccessibleName(WORDS['cas.about.open'])
+  expect(button.hasAttribute('data-focus-stop'), 'keys.ts leaves the keyboard on it').toBe(true)
+  act(() => button.focus())
+  expect(document.activeElement).toBe(button)
+  expect(dialog(), 'nothing opens until it is activated').toBeNull()
+})
+
+test.each([
+  ['a click', (b: HTMLElement) => fireEvent.click(b)],
+  ['Enter', (b: HTMLElement) => { fireEvent.keyDown(b, { key: 'Enter' }); fireEvent.click(b) }],
+  ['Space', (b: HTMLElement) => { fireEvent.keyDown(b, { key: ' ' }); fireEvent.keyUp(b, { key: ' ' }); fireEvent.click(b) }],
+] as const)('D1 %s on the brand opens one About panel', (_, activate) => {
+  const { container } = render(<ImageView image={image()} />)
+  const button = brand(container)
+  act(() => button.focus())
+  activate(button)
+  expect(screen.getAllByRole('dialog'), 'one panel').toHaveLength(1)
+  expect(dialog()).toHaveAccessibleName(WORDS['cas.about.title'])
+})
+
+test('D1 only the header with the brand gets one: other bars\' titles stay plain text', () => {
+  const { container } = render(<ImageView image={image()} />)
+  brand(container)
+  for (const bar of container.querySelectorAll<HTMLElement>('[data-renderer="bar"]')) {
+    if (bar.dataset.capsuleId === 'cas.header') continue
+    const name = bar.querySelector(`[data-part="bar_name"][data-part-of="${bar.dataset.capsuleId}"]`)
+    if (name) expect(name.closest('button'), `${bar.dataset.capsuleId}'s title is no About button`).toBeNull()
+  }
+})
+
+// ---------- Done 2: what the panel shows ----------
+test('D2 the panel shows the app\'s title and description, the build facts and the capsule count, each labelled', () => {
+  const shown = image()
+  const { container } = render(<ImageView image={shown} />)
+  fireEvent.click(brand(container))
+  const panel = dialog()!
+  const content = said(panel)
+  expect(content).toContain('CAS') // cas.app's title_key, cas.app.title
+  expect(content).toContain((shown.capsules['cas.app'].text as unknown as { description: string }).description)
+  const facts = shown.built_against as { core: number; setting_catalogue: number; schema_index: string }
+  expect(content).toContain(facts.schema_index.slice(0, 12))
+  expect(content, 'only the first 12 characters of the digest').not.toContain(facts.schema_index.slice(0, 13))
+  for (const key of ['cas.about.core', 'cas.about.setting_catalogue', 'cas.about.schema_index', 'cas.about.capsules'] as const)
+    expect(content, `${key} labels its fact`).toContain(WORDS[key])
+  // Each label sits with its own value (a definition list, a table or "label: value" text all satisfy this).
+  const near = (label: string, value: string) => new RegExp(`${label}\\W*${value}\\b`).test(content)
+  expect(near(WORDS['cas.about.core'], String(facts.core))).toBe(true)
+  expect(near(WORDS['cas.about.setting_catalogue'], String(facts.setting_catalogue))).toBe(true)
+  expect(near(WORDS['cas.about.capsules'], String(Object.keys(shown.capsules).length))).toBe(true)
+})
+
+test('D2 the facts are the loaded image\'s, not fixed numbers', () => {
+  const shown = image(WORDS, copy => {
+    copy.built_against = { ...copy.built_against, core: 7, setting_catalogue: 9, schema_index: 'abcdef0123456789'.repeat(4) }
+    copy.capsules['spec.extra'] = { ...structuredClone(copy.capsules['cas.pages.home.text']),
+      declaration: { ...copy.capsules['cas.pages.home.text'].declaration, id: 'spec.extra' } }
+    ;(copy.capsules['cas.app'].text as unknown as { description: string }).description = 'A workspace described differently.'
+  })
+  const { container } = render(<ImageView image={shown} />)
+  fireEvent.click(brand(container))
+  const content = said(dialog()!)
+  expect(content).toMatch(new RegExp(`${WORDS['cas.about.core']}\\W*7\\b`))
+  expect(content).toMatch(new RegExp(`${WORDS['cas.about.setting_catalogue']}\\W*9\\b`))
+  expect(content).toContain('abcdef012345')
+  expect(content).toMatch(new RegExp(`${WORDS['cas.about.capsules']}\\W*${Object.keys(shown.capsules).length}\\b`))
+  expect(content).toContain('A workspace described differently.')
+})
+
+test('D2 with every About key missing the panel still opens, in English, and shows no key', () => {
+  const { container } = render(<ImageView image={image({})} />)
+  const button = brand(container)
+  expect(button.getAttribute('aria-label') ?? button.textContent ?? '', 'the brand keeps a name').toMatch(/\S/)
+  fireEvent.click(button)
+  const panel = dialog()!
+  expect(panel, 'the panel opens without its words').not.toBeNull()
+  expect(panel.getAttribute('aria-label') ?? panel.getAttribute('aria-labelledby') ?? '', 'the dialog keeps a name').toMatch(/\S/)
+  expect(panel).toHaveAccessibleName(/\S/)
+  expect(said(panel)).not.toMatch(/cas\.about\./)
+  expect(button.outerHTML).not.toMatch(/cas\.about\./)
+  expect(said(panel)).toContain('e9a790823511') // the facts still show
+  expect(within(panel).queryAllByRole('alert'), 'a missing word is a fallback, not an error').toEqual([])
+})
+
+test('D2 one missing key falls back on its own; the others still come from the table', () => {
+  const words = { ...WORDS }; delete (words as Partial<typeof WORDS>)['cas.about.capsules']
+  const { container } = render(<ImageView image={image(words)} />)
+  fireEvent.click(brand(container))
+  const content = said(dialog()!)
+  expect(content).toContain(WORDS['cas.about.core'])
+  expect(content).not.toContain(WORDS['cas.about.capsules'])
+  expect(content).not.toMatch(/cas\.about\./)
+})
+
+// ---------- Done 2: focus and closing ----------
+test.each(['Escape', 'Close'] as const)('D2 the close button has the focus; %s shuts the panel and gives focus back to the brand', how => {
+  const { container } = render(<ImageView image={image()} />)
+  const button = brand(container)
+  act(() => button.focus())
+  fireEvent.click(button)
+  const panel = dialog()!
+  const close = within(panel).getAllByRole('button').find(b => b === document.activeElement)
+  expect(close, 'focus moves to the panel\'s close button').toBeDefined()
+  if (how === 'Escape') fireEvent(panel, new Event('cancel', { cancelable: true }))
+  else fireEvent.click(close!)
+  expect(dialog()).toBeNull()
+  expect(document.activeElement).toBe(brand(container))
+})
+
+// ---------- Done 3: the frame stays as it is ----------
+test('D3 the panel sits outside every capsule and leaves the frame drawn as it was', () => {
+  const { container } = render(<ImageView image={image()} />)
+  const states = () => [...container.querySelectorAll<HTMLElement>('[data-renderer="bar"]')]
+    .map(bar => [bar.dataset.capsuleId, bar.dataset.state, bar.dataset.form])
+  const before = states()
+  fireEvent.click(brand(container))
+  const panel = dialog()!
+  expect(panel.closest('[data-capsule-id]'), 'like Help, beside the app root').toBeNull()
+  expect(panel.hasAttribute('data-over-frame'), 'the frame keeps its bars open while it is up (src/frame.tsx)').toBe(true)
+  expect(states(), 'no bar opens, closes or changes form').toEqual(before)
+})
+
+// ---------- CAS publishes the words ----------
+test('CAS\'s text and the committed image carry the About words', async () => {
+  const { readFile } = await vi.importActual<{ readFile: (path: string, encoding: 'utf8') => Promise<string> }>('node:fs/promises')
+  const source = JSON.parse(await readFile('../packages/cas/frame/text.en-GB.json', 'utf8')) as { entries: Record<string, string> }
+  for (const key of KEYS) {
+    expect(source.entries[key] ?? '', `${key} in packages/cas/frame/text.en-GB.json`).toMatch(/\S/)
+    expect((cas as unknown as AppImage).text['en-GB'][key]?.text, `${key} in cas-image.json`).toBe(source.entries[key])
+  }
+})
