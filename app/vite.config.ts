@@ -9,7 +9,7 @@ import { registryCheck } from './src/registry-check'
 // Include nested browser files and both screen naming conventions, including future files in those families.
 const browsers = ['**/*-browser.test.mjs', '**/*-screen.test.mjs', '**/screen-*.test.mjs']
 const timers = ['src/float-move.test.tsx', 'src/fold-device.test.tsx',
-  'src/fold-store.test.tsx', 'src/live-store.test.tsx']
+  'src/fold-store.test.tsx', 'src/live-store.test.tsx', 'src/setting-field-edit.test.tsx']
 
 export default defineConfig({
   plugins: [react(), registryCheck()],
@@ -23,8 +23,10 @@ export default defineConfig({
         exclude: [...configDefaults.exclude, ...browsers, ...timers], sequence: { groupOrder: 0 } } },
       { extends: true, test: { name: 'timers', include: timers,
         pool: 'forks', poolOptions: { forks: { singleFork: true } }, sequence: { groupOrder: 1 } } },
-      { extends: true, test: { name: 'browser', include: browsers,
-        pool: 'forks', poolOptions: { forks: { singleFork: true } }, sequence: { groupOrder: 2 } } },
+      // Browser files keep their parallelism. On Windows in three full loaded runs every failure was afterAll's
+      // browser.close() reaching a 10 s hook, with every assertion passing, so only the hook patience grows.
+      { extends: true, test: { name: 'browser', include: browsers, hookTimeout: 60000,
+        pool: 'forks', sequence: { groupOrder: 2 } } },
     ],
   },
 })

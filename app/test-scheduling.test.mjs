@@ -17,7 +17,7 @@ const slash = path => path.replaceAll('\\', '/')
 const browserFile = path => /(?:-browser|-screen|(?:^|\/)screen-[^/]+)\.test\.mjs$/.test(path)
 // These files use actual elapsed time (settle/setTimeout), sometimes mixed with fake-clock cases.
 const timerFiles = ['src/float-move.test.tsx', 'src/fold-device.test.tsx',
-  'src/fold-store.test.tsx', 'src/live-store.test.tsx']
+  'src/fold-store.test.tsx', 'src/live-store.test.tsx', 'src/setting-field-edit.test.tsx']
 const fastFiles = ['src/registry.test.ts', 'src/schema-digest.test.ts', 'src/keys.test.tsx',
   'src/frame.test.tsx', 'src/opacity.test.tsx']
 let runner, specifications, files
@@ -82,8 +82,11 @@ async function lacksHeadroom(path, config, browser) {
         const asynchronous = callback?.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword)
         // Metadata-only assertions in a browser file need no browser timeout.
         const slow = browser ? /\b(?:page|browser|build|launch|exec|execFile|screen)\b/.test(body) : asynchronous
-        if (callback && slow) {
-          const hook = name !== 'test' && name !== 'it'
+        const hook = name !== 'test' && name !== 'it'
+        // Round 1 review, lead's Windows evidence: a browser file's assertions passed in every loaded run; the wait
+        // that ran out was afterAll's browser.close(). Browser files therefore need patience on their hooks only,
+        // and keep the normal assertion patience so a real hang still fails.
+        if (callback && slow && !(browser && !hook)) {
           const explicit = node.arguments.find(arg => ts.isNumericLiteral(arg) || ts.isObjectLiteralExpression(arg))
           const patience = timeoutValue(explicit) ?? (hook ? config.hookTimeout : config.testTimeout)
           if (!Number.isFinite(patience) || !(patience > (hook ? 10000 : 5000))) {
@@ -131,6 +134,23 @@ test('D1 fast jsdom units retain file parallelism and their normal timeouts', ()
     expect(config.testTimeout, `${path}: avoid a global timeout increase`).toBe(5000)
     expect(config.hookTimeout, `${path}: avoid a global hook timeout increase`).toBe(10000)
   }
+})
+
+// Review round 1 (finding 2): the timer list is hand-written, so a unit file that starts waiting on real time would
+// silently keep sharing two workers with everything else. Read each unit file's code (comments stripped, since a
+// comment naming setTimeout is not a wait) and require a real-time wait to live in the timers project.
+const waitsOnRealTime = async path => {
+  const source = await readFile(join(app, path), 'utf8')
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
+  return /setTimeout\s*\(/.test(code) && !/useFakeTimers/.test(code)
+}
+
+test('D1 a unit file that waits on real time is in the timers project', async () => {
+  const unitFiles = specifications.filter(spec => spec.project.config.name === 'unit')
+    .map(spec => slash(relative(app, spec.moduleId))).sort()
+  const missing = []
+  for (const path of unitFiles) if (await waitsOnRealTime(path)) missing.push(path)
+  expect(missing, 'real-time waits must not share the parallel unit project').toEqual([])
 })
 
 test('D2 splitting projects neither drops nor duplicates any existing test file', () => {

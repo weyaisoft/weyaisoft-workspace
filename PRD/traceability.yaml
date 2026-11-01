@@ -11152,7 +11152,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y save.
-  reviewed_sha256: fd5dd694c0a30893d79c19efc0c74308671d2fbf1b3b62b20b86a6c8ee29ea31
+  reviewed_sha256: 7f1afd0504378d1432c8a5ed22e030d2196d6a98258a21083aaac697ecc08813
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -25791,7 +25791,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: 61d130f05a3ed603b517ec309dc39c92edbff0d4da15c8db9ff368d8327e32b6
+  reviewed_sha256: b4f9398a0410343224c2cd22f92338e0dc47728b60d5e4601a8dc5b883bef7e8
 - path: app/test-setup.mjs
   role: support
   mode: inline
@@ -26053,7 +26053,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: 40817c4b7071daddbd87e9a6596bea743ed2da2bd0353c8e4ab3abdde1181d68
+  reviewed_sha256: 1b7c25bb2ca1e2a29b92ff7a96371bbc8a3b2e424f00976fa050c4ead608ed94
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline

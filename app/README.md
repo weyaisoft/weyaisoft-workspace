@@ -638,10 +638,11 @@ The scripts use Vite's runner config loader: its default bundled loader attempts
 outside this Windows seat's sandbox. No npm dependencies were added. Vitest stops at its first failure.
 
 Vitest runs three projects in order: fast unit files with two workers, real-timer units one file at a time,
-then browser/screen files one file at a time. The timer project contains the float-move, fold-device,
-fold-store and live-store units; the browser project includes `*-browser.test.mjs`, `*-screen.test.mjs` and
-`screen-*.test.mjs`, also under `src/`. Browser builds cannot overlap unit tests or another browser file. Test isolation stays on;
-assertions, waits, product deadlines and the normal test and hook timeouts are unchanged. To select a file,
+then browser/screen files in parallel. The timer project contains the float-move, fold-device,
+fold-store, live-store and setting-field-edit units; the browser project includes `*-browser.test.mjs`, `*-screen.test.mjs` and
+`screen-*.test.mjs`, also under `src/`. Test isolation stays on; the browser project's hook patience is 60 s because
+a loaded Windows machine can take that long to close a browser in `afterAll`, while assertions, waits, product
+deadlines and the normal test timeouts are unchanged. To select a file,
 use the usual `npm test -- <file>`; `--project unit`, `--project timers` or `--project browser` selects a whole project.
 
 React 18, Vite 7 and Vitest 3 follow the Fork's own React template (SpacetimeDB/templates/chat-react-ts at Fork
