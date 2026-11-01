@@ -18,7 +18,7 @@ import { PROFILE, STORE, fakeStore } from './src/fixtures/store'
 const demo = JSON.parse(await readFile('demo-image.json', 'utf8'))
 const action = name => ({ kind: 'action', action: name })
 const chord = (key, ...modifiers) => ({ kind: 'chord', chord: { key, modifiers } })
-async function fixture() {
+async function fixture(change = () => {}) {
   const capsule = (id, renderer = 'text', parent = 'app', host = 'contents') => {
     // Retain the compiled declaration/source envelope the real Wasm reader requires (as placement-home-browser does).
     const c = structuredClone(Object.values(demo.capsules).find(c => c.renderer === 'app' && !c.home))
@@ -46,6 +46,7 @@ async function fixture() {
     capsules: Object.fromEntries(entries.map(c => [c.declaration.id, c])),
     text: { 'en-GB': Object.fromEntries(Object.entries(words).map(([key, text]) =>
       [key, { text, source: { text: 'en-GB', path: `/entries/${key}` } }])) } }
+  change(image)
   image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
   return image
 }
@@ -130,6 +131,58 @@ test(`D4 at ${width}px, by ${by}, Place-in moves crate into Destination's Childr
     ;({ page, errors } = await open(width, fake))
     expect(await holder(page), 'a reload draws it from the stored target').toBe('dest')
     expect(fake.changeSets(), 'the reload saves nothing').toHaveLength(1)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 90000)
+
+// Round 3 sign-off regressions: an accepting host in the image can still be outside this app's drawing tree.
+for (const width of [1440, 375]) for (const moves of ['anywhere', 'only'])
+test(`D2 at ${width}px, ${moves} excludes an undrawn accepting host`, async () => {
+  const image = await fixture(image => {
+    const ghost = structuredClone(image.capsules.dest)
+    ghost.declaration.id = 'ghost'; delete ghost.home
+    ghost.text.title_key = 'ghost.title'; ghost.declaration.text.title_key = ghost.text.title_key
+    image.capsules.ghost = ghost
+    image.text['en-GB']['ghost.title'] = { text: 'Undrawn destination', source: { text: 'en-GB', path: '/entries/ghost.title' } }
+    setFixed(image.capsules.crate, 'placement.moves', moves)
+    setFixed(image.capsules.crate, 'placement.move_to', ['ghost/children', 'dest/children', 'float'])
+  })
+  const fake = fakeStore({ image, values: [] }), { page, errors } = await open(width, fake)
+  try {
+    expect(await page.locator('[data-capsule-id="ghost"]').count()).toBe(0)
+    await page.locator('[data-capsule-id="crate"]').focus(); await page.keyboard.press('Shift+F10')
+    await page.getByRole('menuitem', { name: /^Move/ }).click()
+    const list = page.getByRole('menu').last()
+    expect(await list.getByRole('menuitem', { name: /Undrawn destination/ }).count()).toBe(0)
+    await list.getByRole('menuitem', { name: /Destination.*Children/ }).click()
+    await expect.poll(() => holder(page)).toBe('dest')
+    expect(fake.changeSets()).toHaveLength(1)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 90000)
+
+for (const width of [1440, 375]) test(`D1 at ${width}px, a type-locked target disables Move without a write`, async () => {
+  const image = await fixture(image => {
+    setFixed(image.capsules.crate, 'placement.target', 'home')
+    image.capsules.crate.settings['placement.target'].policy = 'locked'
+    image.capsules.crate.settings['placement.target'].layers.personal = { closed: 'locked' }
+  })
+  const fake = fakeStore({ image, values: [] }), { page, errors } = await open(width, fake)
+  try {
+    await page.locator('[data-capsule-id="crate"]').focus(); await page.keyboard.press('Shift+F10')
+    const move = page.getByRole('menuitem', { name: /^Move/ })
+    expect(await move.getAttribute('aria-disabled')).toBe('true')
+    expect(await move.textContent()).toContain('Locked by its type')
+    const box = await page.getByRole('menu').first().boundingBox()
+    expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x + box.width).toBeLessThanOrEqual(width + 1)
+    if (process.env.CAPSULEER_CAPTURE === '1') await page.getByRole('menu').first().screenshot({
+      path: `test-results/place-in-locked-${width}.png` })
+    await move.focus(); await page.keyboard.press('Enter'); await page.keyboard.press('ArrowRight')
+    // Send a real mouse press to the aria-disabled div; Playwright otherwise waits for it to become enabled.
+    await move.click({ force: true })
+    expect(await page.getByRole('menu').count()).toBe(1)
+    expect(await holder(page)).toBe('shelf')
+    expect(fake.changeSets()).toHaveLength(0)
     expect(errors).toEqual([])
   } finally { await page.close() }
 }, 90000)

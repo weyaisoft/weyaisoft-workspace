@@ -22,7 +22,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
 import { placesFor } from './place-in'
-import type { AppImage, Capsule } from './image'
+import { settingEntry, type AppImage, type Capsule } from './image'
 import { schemaDigests } from './schema-digest'
 import { fakeStore, PROFILE, storeQuery, type FakeStore } from './fixtures/store'
 import { live } from './fixtures/live-connection'
@@ -59,7 +59,11 @@ function capsule(id: string, renderer = 'text', parent = 'app', host = 'contents
     text: { title_key: `capsule.${id}.title` }, ports: [], settings: {},
     ...(parent ? { home: { capsule: parent, revision: 1, host } } : {}) }
 }
-function own(c: Capsule, key: string, value: unknown) { c.settings[key] = { policy: 'on', layers: { own: { value } } }; return c }
+function own(c: Capsule, key: string, value: unknown) {
+  // A target with an own value still has the compiler's open personal layer.
+  c.settings[key] = { policy: 'on', layers: { own: { value }, ...(key === 'placement.target' ? { personal: {} } : {}) } }
+  return c
+}
 const action = (name: string) => ({ kind: 'action', action: name })
 const chord = (key: string, ...modifiers: string[]) => ({ kind: 'chord', chord: { key, modifiers } })
 
@@ -338,9 +342,57 @@ test.each(['anywhere', 'only'])('D2 %s: Home and its explicit host share existen
     const image = moving(moves, { 'placement.target': 'dest/children',
       'placement.move_to': ['home', `${parent}/${host}`, 'float'] })
     image.capsules.crate.home = { capsule: parent, revision: 1, host }
-    const targets = placesFor(image, 'crate', 'en-GB')!.map(place => place.target)
+    const targets = placesFor(image, 'crate', 'en-GB', new Set(Object.keys(image.capsules)))!.map(place => place.target)
     expect(targets, `Home at ${parent}/${host} must be eligible`).not.toContain('home')
     expect(targets).not.toContain(`${parent}/${host}`)
-    expect(targets).toContain('float')
+    // Round 3: Float needs its retained home to exist too, or the capsule would disappear.
+    expect(targets.includes('float')).toBe(parent !== 'gone' && host !== 'gone')
   }
+})
+
+// Round 3: the Place-in list must be both writable and reachable from the current app.
+test.each(['policy lock', 'personal lock', 'override', 'no personal layer', 'closed scope', 'off'])
+('D1 Move is unavailable when placement.target has %s, with its read-only reason', kind => {
+  const image = moving('anywhere'), crate = image.capsules.crate
+  const entry = structuredClone(settingEntry(image, crate, 'placement.target')!)
+  crate.settings['placement.target'] = entry
+  if (kind === 'policy lock') entry.policy = 'locked'
+  if (kind === 'personal lock') Object.assign(entry.layers!.personal, { closed: 'locked' })
+  if (kind === 'override') entry.layers!.global_override = { value: 'home' }
+  if (kind === 'no personal layer') delete entry.layers!.personal
+  if (kind === 'closed scope') Object.assign(entry.layers!.personal, { closed: 'scope' })
+  if (kind === 'off') entry.policy = 'off'
+  const { container } = render(<ImageView image={image} />)
+  fireEvent.contextMenu(container.querySelector('[data-capsule-id="crate"]')!, { button: 2 })
+  const move = moveItem()
+  expect(move).toHaveAttribute('aria-disabled', 'true')
+  expect(move).toHaveTextContent(kind.includes('lock') ? 'Locked by its type'
+    : kind === 'override' ? 'Pinned by a global override' : "Can't take a personal value")
+  fireEvent.click(move); act(() => move.focus()); press('Enter'); press('ArrowRight')
+  expect(menus()).toHaveLength(1)
+  expect(where(container, 'crate')).toBe('shelf')
+  expect(screen.queryAllByRole('alert')).toEqual([])
+})
+
+test.each(['anywhere', 'only'])('D2 %s leaves out accepting hosts outside the drawn app, hidden capsules and their children', moves => {
+  const image = moving(moves, { 'placement.move_to': ['ghost/children', 'dest/children', 'hidden/members',
+    'nested/children', 'other-app/contents', 'float', 'app/contents'] })
+  image.capsules.ghost = capsule('ghost', 'frame', '')
+  image.capsules.hidden = own(capsule('hidden', 'group'), 'placement.shown', false)
+  image.capsules.nested = capsule('nested', 'frame', 'hidden', 'members')
+  image.capsules['other-app'] = capsule('other-app', 'app', '')
+  const { container } = render(<ImageView image={image} />)
+  for (const id of ['ghost', 'hidden', 'nested', 'other-app']) expect(container.querySelector(`[data-capsule-id="${id}"]`)).toBeNull()
+  const { places } = openPlaces(container)
+  expect(places).toEqual(moves === 'only' ? ['dest/children', 'float', 'app/contents'] : ['float', 'app/contents', 'dest/children'])
+})
+
+test('D2 Home and Float cannot return a capsule to its undrawn retained parent', () => {
+  const image = moving('anywhere', { 'placement.target': 'dest/children' })
+  own(image.capsules.shelf, 'placement.shown', false)
+  const { container } = render(<ImageView image={image} />)
+  expect(where(container, 'crate')).toBe('dest')
+  const { places } = openPlaces(container)
+  expect(places).not.toContain('home'); expect(places).not.toContain('float')
+  expect(places).toContain('app/contents')
 })

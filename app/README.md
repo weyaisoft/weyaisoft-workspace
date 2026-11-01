@@ -583,13 +583,15 @@ closes the menu, and focus goes back to the capsule. An item's label is its own 
 Two actions work, through the same `capsule-dispatch` the keymap raises: Fold (where the capsule's heading has a
 fold control's place, `data-folds`) and Help. Move works too (ticket 2019): it opens a Place-in submenu of the places
 the capsule's `placement.moves` allows (`src/place-in.ts`). With `anywhere` that is Home (its compiled home), Float and
-every host of a loaded capsule whose type's host accepts the capsule's type (or `*`), has room under its
+every host of a capsule drawn under the current app root whose type's host accepts the capsule's type (or `*`), has room under its
 `max_children` and isn't the capsule or inside it; with `only`, the `placement.move_to` entries that name such a place,
 in their order, leaving out the rest with no error. The place it is in now isn't listed. A host is named with its
 capsule's title and the host's label; Home and Float with CAS's `cas.place.home` and `cas.place.float`. Home uses the same
-host checks. Home and Float are unavailable if their compiled home parent has moved inside the capsule: a float
-retains that parent in the drawing tree. With `nowhere`,
-or no place left, Move is disabled with the reason. Choosing a place saves `placement.target` as the profile's personal
+host checks. Home and Float are unavailable if their compiled home parent isn't drawn or has moved inside the capsule:
+a float retains that parent in the drawing tree. Unplaced examples, other apps and hidden capsules aren't destinations,
+including entries in an `only` list. With `nowhere`, or no place left, Move is disabled with the reason. It is also
+disabled when `placement.target` is locked by its type, pinned by a global override or can't take a personal value,
+using the setting fields' read-only reasons. Choosing a place saves `placement.target` as the profile's personal
 value in one change set, through the float save's queue (`src/stacking.tsx`); the capsule draws there at once, and the
 store's next snapshot takes over. A refused or failed save leaves it where it was, with the reason on it. Without a
 store, the choice lasts for the session. Every other action, and every setting or part item, needs the store or

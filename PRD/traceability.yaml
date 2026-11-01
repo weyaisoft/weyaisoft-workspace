@@ -10967,7 +10967,8 @@ files:
     and its four settings; retained alongside the merged store paragraphs. Ticket 1877 documents read-only
     setting fields and the three CAS Settings fields. Ticket 1981 documents that a vanished place returns
     home. Ticket 1972 documents setting-field editing, reset, refusals and read-only reasons.
-    Ticket 2019 documents Move''s Place-in list in the right-click menus paragraph.'
+    Ticket 2019 documents Move''s Place-in list in the right-click menus paragraph, including round 3''s target-policy
+    reasons and destinations restricted to the drawn app.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11191,7 +11192,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y
       save.
-  reviewed_sha256: d48ef9dabbcc16fc5796f31fe0713bf1b84b7a1c96222e55fd4783d80c1d2135
+  reviewed_sha256: 36f2c657009e2b38d5b3c7899eafc4244610bb715672255408cbc07f1f5b3b88
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -14281,6 +14282,8 @@ files:
   mode: inline
   reason: Ticket 2019 spec - at 1440 and 375 px, by keyboard and by right-click, a capsule's Move opens the Place-in
     list against a fake store; choosing a host moves the capsule there, saves its target once, and a reload keeps it.
+    Round 3 excludes accepting hosts outside the drawn app for anywhere and only, and disables a type-locked target
+    with its reason and no write; fixtures are built in the test and original acceptance assertions are unchanged.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14378,7 +14381,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2019 - browser check of Place-in by keyboard and right-click at 1440 and 375 px.
-  reviewed_sha256: 2da34292c5de260500aa7f558d49ea098d4809e5db485f42000cde7a33b380e8
+  reviewed_sha256: b6934f854e3fa7753e3e504667a2b7e6368df9655f923db14184eeaab2aee632
 - path: app/placement-home-browser.test.mjs
   role: test
   mode: inline
@@ -20805,7 +20808,8 @@ files:
     view. Ticket 1657: opened menus and linked submenus use their own resolved frameless setting without
     altering keyboard navigation. Round 2 places opened menus above independently elevated capsule surfaces
     while retaining their keyboard and focus behaviour. Ticket 2019 makes Move open a Place-in submenu of
-    the places the move rule allows, and choosing one puts the capsule there.'
+    the places the move rule allows, and choosing one puts the capsule there. Round 3 restricts destinations to the
+    current view''s connected capsule elements and disables Move with the setting-field reason for a read-only target.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -20931,7 +20935,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: opened menus and linked submenus use their own resolved frameless setting
       without altering keyboard navigation.'
-  reviewed_sha256: af7ad66ea77e88ccfd8dfba061701f6350016fa3854d12d7f2306767023be7c7
+  reviewed_sha256: 601fa659cc3cbaff614d463d5e5a2d68670d75f338a153105a76b2b1f7bc5c19
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -22427,6 +22431,9 @@ files:
     lists leave Move disabled, and an unreachable store leaves the capsule put. Round 2 proves Home and its explicit
     host share cycle, existence, accepts and capacity checks for both anywhere and only, including two menu moves
     that put the former home parent inside the capsule. Float also refuses a cycle through its implicit home parent.
+    Round 3 covers locked, closed, off and overridden placement targets, undrawn hosts in anywhere and only lists,
+    and Home and Float retaining an undrawn parent. The fixture keeps an own target's open personal layer; the round-2
+    Float assertion now rejects a vanished retained home or host, as the clarified reachability rule requires.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22524,7 +22531,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2019 - unit tests for each move rule, the current place, a save and a refused save.
-  reviewed_sha256: 0299641719de3bfa5d3d9239185f0ab1495ec6a8c7a35dc83377f7635b8f7c7f
+  reviewed_sha256: 0f9ad7351d0c0230a87de1318828f0ce622d544393ba6639ef082489c1f2dc06
 - path: app/src/place-in.ts
   role: implementation
   mode: inline
@@ -22533,6 +22540,8 @@ files:
     it is in now - with their labels, and the image a session target draws. Round 2 applies the same host eligibility
     check to Home so its alias cannot introduce a cycle or bypass existence, accepts or capacity. Float checks its
     implicit home ancestry for cycles too.
+    Round 3 checks the target's personal policy like setting fields, preserves it in session targets, and requires a
+    destination's capsule (including Home and Float's retained parent) to be drawn in the current app.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22627,7 +22636,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2019 - Place-in entries and their labels; a session target as a drawn image.
-  reviewed_sha256: 0aadcb14dfa09b2b5def84f349f89713c986fe9f821a7b2dfe1985261c8c9336
+  reviewed_sha256: 73ffb18971857baaa8b0cb1debda4b455f5e6ef23499e9a020ebddc6bf480787
 - path: app/src/placement-home.test.tsx
   role: test
   mode: inline
