@@ -216,7 +216,7 @@ test('D2 one change set exchanges both actual home hosts and exact orders at all
   await act(async () => live.publish(BigInt(fake.world.revision), BigInt(fake.world.revision)))
   await waitFor(() => expect(sequence(container, 'left')).toEqual(['before', 'beta', 'after']))
   expect(sequence(container, 'right')).toEqual(['alpha', 'spare'])
-  expect(document.activeElement).toBe(at(container, 'alpha'))
+  await waitFor(() => expect(document.activeElement).toBe(at(container, 'alpha')))
   expect(source.values!.filter(v => v.capsule === 'spare' || v.scope === 'shared' || v.person === 'person.two')).toEqual(unchanged)
   expect(fake.changeSets()).toHaveLength(1)
 })
