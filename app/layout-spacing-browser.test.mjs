@@ -67,11 +67,15 @@ afterAll(async () => {
 })
 
 // The app at a width, drawing whatever image the test has put in `current`.
-async function open(width) {
+async function open(width, css = '') {
   const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } }), errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
   await page.route(`${origin}/__spacing__.json`, route => route.fulfill({ json: current }))
+  if (css) await page.route('**/*.css', async route => {
+    const response = await route.fetch()
+    await route.fulfill({ response, body: `${await response.text()}\n${css}` })
+  })
   await page.goto(`${origin}/?image=/__spacing__.json`)
   await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
   await page.locator('[data-capsule-id="one"]').waitFor()
@@ -347,6 +351,41 @@ test('Kind filters: child size changes reflow at the same host width', async () 
     await page.locator('.host-filters [data-capsule-id]').evaluateAll(elements => elements.forEach(e => { e.style.padding = '80px' }))
     await expect.poll(async () => { const at = await spacing(page); return [...at.down, at.column] }).toEqual([40, 8, 0])
     expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 250000)
+
+// task-2211-finding-1: layout positions have more precision than CSSOM serializes. A fractional host width must not
+// leave reserved trailing space behind when its children shrink, in any of the wrapping hosts or an inline run.
+for (const width of [1440, 375]) for (const kind of ['filters', 'toolbar host', 'toolbar form', 'inline run']) test(
+  `Edge fractional reservation ${kind} at ${width}px: shrinking children releases wrap space`, async () => {
+  current = await fixture(capsules => {
+    const host = kind === 'filters' ? 'filters' : kind === 'toolbar host' ? 'toolbar' : 'children'
+    if (kind === 'filters' || kind === 'toolbar host') {
+      capsules.dest.renderer = 'table'; capsules.dest.declaration.type.id = 'table'
+    } else if (kind === 'toolbar form') {
+      capsules.dest.declaration.type.id = 'spacing.panel'; setFixed(capsules.dest, 'placement.display', 'toolbar')
+    } else for (const id of ['one', 'two', 'three']) {
+      capsules[id].renderer = 'frame'; capsules[id].declaration.type.id = 'spacing.panel'
+      setFixed(capsules[id], 'placement.display', 'inline')
+    }
+    spaced(capsules, host)
+  })
+  const { page, errors } = await open(width, '[data-capsule-id="dest"] > .capsule-host { width: 297.328125px; }')
+  try {
+    const selector = '[data-capsule-id="dest"] > .capsule-host'
+    const drawn = async axis => {
+      const at = await spacing(page)
+      return axis === 'across' ? [...at.across, at.line] : [...at.down, at.column]
+    }
+    await expect.poll(() => drawn('down')).toEqual([40, 8, 0])
+    // Repeat the transition: releasing one reservation must not prevent the next wrap from being reserved afresh.
+    for (const padding of [0, 80, 0]) {
+      await page.locator(`${selector} [data-capsule-id]`).evaluateAll((elements, value) => {
+        for (const element of elements) element.style.padding = `${value}px`
+      }, padding)
+      await expect.poll(() => drawn(padding === 0 ? 'across' : 'down')).toEqual([40, 8, 0])
+    }
+    expect(await page.locator('[role="alert"]').allTextContents()).toEqual([]); expect(errors).toEqual([])
   } finally { await page.close() }
 }, 250000)
 

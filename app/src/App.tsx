@@ -230,6 +230,8 @@ function SpacingHost({ owner, host, gap, structure, framed = false, children }: 
   useLayoutEffect(() => {
     const { outer, container } = locate()
     if (!outer || !container) return
+    // Store reservations in the same CSSOM spelling as the applied margin; layout coordinates carry more digits.
+    const reservation = document.createElement('div').style
     const measure = () => {
       const style = getComputedStyle(container)
       const tracks = style.display === 'grid' ? style.gridTemplateColumns.split(/\s+/).filter(track => Number.parseFloat(track) > 0) : []
@@ -281,8 +283,10 @@ function SpacingHost({ owner, host, gap, structure, framed = false, children }: 
               // This changes no box or inter-capsule distance and is released when the host or its inputs change.
               const tail = Math.max(0, groupBox.right - (Number.parseFloat(groupStyle.paddingInlineEnd) || 0) - previous.box.right)
               breaks.set(previous.id, tail)
-              if (!filled.current.has(previous.at))
-                filled.current.set(previous.at, { margin: previous.at.style.marginInlineEnd, reserved: `${tail}px` })
+              if (!filled.current.has(previous.at)) {
+                reservation.marginInlineEnd = `${tail}px`
+                filled.current.set(previous.at, { margin: previous.at.style.marginInlineEnd, reserved: reservation.marginInlineEnd })
+              }
             }
           }
           row.set(cell.id, index)
