@@ -596,7 +596,8 @@ open a submenu, and Left or Escape close it; Enter, Space or a click activate an
 closes the menu, and focus goes back to the capsule. An item's label is its own `label_key`, else
 `action.<name>.label`, `setting.<id>.label`, `part.<name>` or the linked menu's title, from the text table.
 
-Rename opens a modal with the capsule's current shown title. Save trims the name and writes one personal
+Rename opens a modal with the capsule's current shown title. Dialog labels use the image's Rename words, with
+English fallbacks for missing or blank labels. Save trims the name and writes one personal
 `text.name` value through the store; names over 40 UTF-8 bytes are refused before saving. Reset removes just the
 profile's personal name, revealing the next layer. Cancel and Escape discard the draft and return focus to the
 capsule. Rename is unavailable without a store or when the setting's policy forbids a personal value; the menu

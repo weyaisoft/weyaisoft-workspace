@@ -16,6 +16,7 @@ import { stored, storeQuery, type FakeStore, PROFILE } from './fixtures/store'
 import { swapFixture } from './fixtures/swap'
 import { NAME, TAB, RENAME_WORDS, nameLayer, renameFixture, renameTransport } from './fixtures/rename'
 import cas from '../cas-image.json'
+import demo from '../demo-image.json'
 
 vi.mock('./module_bindings', async original => {
   const actual = await original<typeof import('./module_bindings')>()
@@ -275,4 +276,56 @@ test.each(['Save', 'Reset'] as const)('a cancelled pending %s cannot close a new
     expect(screen.getByRole('dialog', { name: 'Rename' })).toBe(next)
     expect(within(next).getByRole('textbox')).toHaveValue('Next draft')
   } finally { release() }
+})
+
+test('D2 shipped demo without Rename words opens, saves and resets with fallback labels (task-2125-finding-1)', async () => {
+  const image = structuredClone(demo) as unknown as AppImage, id = 'climate.app'
+  expect(Object.keys(image.text['en-GB']).filter(key => key.startsWith('cas.rename.'))).toEqual([])
+  const original = text(image, 'en-GB', image.capsules[id].text.title_key)
+  image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
+  const source = { image, values: [] }, fake = renameTransport(source)
+  window.history.replaceState(null, '', storeQuery()); vi.stubGlobal('fetch', fake.fetcher)
+  const view = render(<App />)
+  await waitFor(() => expect(at(view.container, id)).not.toBeNull())
+  let panel = dialog(view.container, id)
+  expect(within(panel).getByRole('textbox', { name: 'Name' })).toHaveValue(original)
+  expect(within(panel).getByRole('textbox')).toHaveFocus()
+  expect(within(panel).getByRole('button', { name: 'Reset' })).toBeDisabled()
+  fireEvent.click(within(panel).getByRole('button', { name: 'Cancel' }))
+  expect(at(view.container, id)).toHaveFocus()
+  panel = dialog(view.container, id); save(panel, 'My demo page')
+  await waitFor(() => expect(heading(view.container, id)).toHaveTextContent(/^My demo page$/))
+  panel = dialog(view.container, id)
+  fireEvent.click(within(panel).getByRole('button', { name: 'Reset' }))
+  await waitFor(() => expect(heading(view.container, id)).toHaveTextContent(original))
+  expect(screen.queryByRole('dialog')).toBeNull(); expect(at(view.container, id)).toHaveFocus()
+  expect(fake.changeSets()).toHaveLength(2)
+})
+
+test.each(Object.keys(RENAME_WORDS) as (keyof typeof RENAME_WORDS)[])(
+  'D2 missing %s falls back while other Rename labels keep supplied text (task-2125-finding-1)', async missing => {
+    const image = renameFixture(), expected = { ...RENAME_WORDS }
+    for (const key of Object.keys(expected) as (keyof typeof RENAME_WORDS)[]) {
+      if (key === missing) delete image.text['en-GB'][key]
+      else image.text['en-GB'][key] = { text: expected[key] = `Custom ${expected[key]}` }
+    }
+    const view = await open({ image, values: [stored(TAB, NAME, 'personal', 'Before')] })
+    fireEvent.click(renameItem(view.container))
+    const panel = screen.getByRole('dialog', { name: expected['cas.rename.title'] })
+    expect(within(panel).getByRole('textbox', { name: expected['cas.rename.name'] })).toHaveFocus()
+    for (const key of ['cas.rename.save', 'cas.rename.reset', 'cas.rename.cancel'] as const)
+      expect(within(panel).getByRole('button', { name: expected[key] })).toBeEnabled()
+    fireEvent.click(within(panel).getByRole('button', { name: expected['cas.rename.cancel'] }))
+    expect(screen.queryByRole('dialog')).toBeNull(); expect(at(view.container)).toHaveFocus()
+    expect(view.fake.changeSets()).toEqual([])
+  })
+
+test.each(['', ' \t ', null])('D2 unusable Rename text %j uses all five fallback labels (task-2125-finding-1)', async value => {
+  const image = renameFixture()
+  for (const key of Object.keys(RENAME_WORDS)) image.text['en-GB'][key] = { text: value as unknown as string }
+  const view = await open({ image, values: [stored(TAB, NAME, 'personal', 'Before')] }), panel = dialog(view.container)
+  expect(within(panel).getByRole('textbox', { name: 'Name' })).toHaveFocus()
+  for (const name of ['Save', 'Reset', 'Cancel']) expect(within(panel).getByRole('button', { name })).toBeEnabled()
+  fireEvent.click(within(panel).getByRole('button', { name: 'Cancel' }))
+  expect(screen.queryByRole('dialog')).toBeNull(); expect(at(view.container)).toHaveFocus()
 })

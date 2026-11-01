@@ -11158,7 +11158,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
-  reviewed_sha256: 851afe53b857c7ece4a89dcc3abe7f10c138b7e0937382f77eeee891bdf6e2c6
+  reviewed_sha256: 397db18d8d92f465a6868514a9b144dde487717b81f72bc1ddf6724660f1f06b
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -23805,6 +23805,7 @@ files:
   mode: inline
   reason: Ticket 2104 - resolved capsule titles and the personal Rename dialog with policy checks, UTF-8
     validation, Save, Reset, store refusals, keyboard focus containment and isolation of cancelled pending dialogs.
+    Round 2 gives each dialog label an English fallback when the image's Rename words are absent or unusable.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23899,13 +23900,14 @@ files:
   - id: IMP-0018
     reviewed_revision: 5
     review_note: Ticket 2104 - implement personal Rename and shared title resolution.
-  reviewed_sha256: fdedbf7b564106b0186161336dfb69ed53f502bf746d90070826cb23369825f2
+  reviewed_sha256: 2d06153bd9d3c8972898b09e289bad387cc483bd45a4cc0ceeff3d21f1c30f16
 - path: app/src/rename.test.tsx
   role: test
   mode: inline
   reason: Resolved-title helper, title consumers, Rename policy reasons, UTF-8 limits, personal Save and Reset,
     refusal and live updates without a page reload (lead-authorised assertion correction). Pending Save and Reset
     replies cannot close a newer dialog or discard its draft.
+    Round 2 checks the shipped demo without Rename words, each partially supplied key, and blank or malformed labels.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24003,7 +24005,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
-  reviewed_sha256: 1bf9ae5e314c6f5792397932a00410b90cdb47b3b4e43c9258bac39a47eae530
+  reviewed_sha256: fedcf1243d729df57a555a29c6eb4f34f809ee451700cf54bab1ff297d95cf67
 - path: app/src/renderers.tsx
   role: implementation
   mode: inline

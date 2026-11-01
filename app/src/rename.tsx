@@ -9,6 +9,7 @@ import { resetSetting, saveSettings } from './store'
 import type { FoldStore } from './fold'
 
 const NAME = 'text.name'
+const labels = { title: 'Rename', name: 'Name', save: 'Save', reset: 'Reset', cancel: 'Cancel' }
 export function capsuleTitle(image: AppImage, locale: string, id: string): string {
   const capsule = image.capsules[id], name = resolvedSetting(image, capsule, NAME)?.value
   return typeof name === 'string' && name !== '' ? name : text(image, locale, capsule.text?.title_key)
@@ -36,7 +37,11 @@ export function RenamePanel({ image, locale, capsule, style, close }: {
     input.current?.focus()
     return () => { alive.current = false }
   }, [])
-  const word = (part: string) => text(image, locale, `cas.rename.${part}`)
+  const word = (part: keyof typeof labels) => {
+    try { const value = text(image, locale, `cas.rename.${part}`); if (value.trim()) return value }
+    catch { /* An image may omit CAS's Rename words. Keep every dialog control usable. */ }
+    return labels[part]
+  }
   const blocked = renameReason(image, locale, capsule, store)
   const own = store?.values?.find(v => v.capsule === capsule && v.setting === NAME && v.scope === 'personal'
     && v.person === store.address.profile)
