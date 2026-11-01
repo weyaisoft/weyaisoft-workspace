@@ -177,6 +177,27 @@ test('D3 a second window follows Reset all through the live path', async () => {
   expect(second.container.querySelector(`[data-capsule-id="${NAV}"]`)).toHaveStyle({ width: '300px' })
 })
 
+// ---------- Implement-stage regressions (ticket 2029, round 1): added cases only ----------
+test('Edge: a save still in flight counts, so the other field\'s Reset all says (1) before the store is read again', async () => {
+  const view = await open({ image: imageFor(), values: others(), latency: 150 })
+  fireEvent.change(view.thickness(), { target: { value: '320' } })
+  fireEvent.keyDown(view.thickness(), { key: 'Enter' }); fireEvent.keyUp(view.thickness(), { key: 'Enter' })
+  await waitFor(() => expect(view.all(FIELD2).textContent).toMatch(/^Reset all\b.*\b1\b/))
+  expect(view.all(FIELD2)).toBeEnabled()
+  expect(view.source.values!.some(v => v.capsule === NAV && v.scope === 'personal' && v.person === PROFILE),
+    'the store hasn\'t kept the save yet').toBe(false)
+})
+
+test('Edge: a live update while Reset all has the keyboard never hands it to Reset', async () => {
+  const view = await open()
+  act(() => view.all().focus())
+  expect(document.activeElement).toBe(view.all())
+  view.fake.writeValue(stored('cas.floating', 'appearance.opacity', 'personal', 50, { revision: 6 }))
+  await act(async () => live.publish(BigInt(view.fake.world.revision), BigInt(view.fake.world.revision)))
+  await settle()
+  expect(document.activeElement?.textContent, 'focus is not on Reset').not.toBe('Reset')
+})
+
 // ---------- Done 4: a refused or failed reset changes nothing ----------
 test.each(['refused', 'unreachable'] as const)('D4 a %s Reset all keeps every value and shows the reason on the field', async kind => {
   const values = [...mine(), ...others()]

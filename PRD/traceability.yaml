@@ -10965,7 +10965,8 @@ files:
     documents floating placement and its four settings; retained alongside the merged store paragraphs. Ticket 1877 documents
     read-only setting fields and the three CAS Settings fields. Ticket 1972 documents editing them with a store: save,
     reset, refusals, drafts across live updates, the read-only reasons and the editor having focus stops of its own.
-    Ticket 1981 documents that a vanished place returns home.'
+    Ticket 1981 documents that a vanished place returns home. Ticket 2029 documents Reset all in the setting-field
+    paragraph.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11151,7 +11152,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y save.
-  reviewed_sha256: 84121c6fd6c6e46e1a73d9fb9fc4ed4344f5cb601f2863268fa7da76d693d1c1
+  reviewed_sha256: 52cc8f1a8818d2b0aae41344d126802ebdb8ae6d43ecc11383d9065d2cebf67e
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -14344,7 +14345,8 @@ files:
   mode: inline
   reason: Ticket 2029 spec - at 1440 and 375 px, two settings of cas.navigation saved through their fields are cleared
     by Reset all, reached by keyboard; both fields and the drawn bar return to their earlier values and a reload keeps
-    them. The fixture is built in the test, nothing emitted.
+    them. The fixture is built in the test, nothing emitted. Implement round 1 waits for the store's re-read after each save
+    before the next keyboard step, and for the bar's box after a resize; no assertion changed.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14442,7 +14444,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2029 - browser check of Reset all at 1440 and 375 px.
-  reviewed_sha256: 3d748514f4a109686a2237460d99cdc7df03e36044f6a6e6b9aa1fd2f77eaf65
+  reviewed_sha256: 24e89d18e7fb62c0f859116d23d242b28e276f65cd75eba6fb5473a95d101471
 - path: app/runtime-browser.test.mjs
   role: test
   mode: inline
@@ -22863,6 +22865,7 @@ files:
   reason: Ticket 2029 spec - Reset all's count of the person's own values on the bound capsule, its enabled and disabled
     states, the one change set of reset entries at each stored revision (never shared, another person's or another
     capsule's values), every field of the capsule and a second window following, and a refusal or failure changing nothing.
+    Implement round 1 adds two cases - a save in flight counts, and a live update never moves focus from Reset all to Reset.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22960,7 +22963,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2029 - unit tests for the count, states, change-set shape, refusal and live follow.
-  reviewed_sha256: dc0e5fb7e73914b87d2254fa025798ef21abf37885285c197799bdd4508fa6ec
+  reviewed_sha256: 885ad00de5e0493d79d8c07ba235f2efcd0d2112e1dbc19d6352ddaaad951d84
 - path: app/src/runtime.ts
   role: implementation
   mode: inline
@@ -23552,6 +23555,8 @@ files:
     before sending, rolls a refused write back on the field, and says from a text key why a field is read-only. Round 2 keeps typed drafts
     across live redraws and orders each field's message by its newest action. Round 3 makes an enabled editor
     and Reset focus stops of their own, so native mouse and keyboard editing keeps the keyboard.
+    Ticket 2029 adds Reset all beside Reset - it counts the person's own values on the bound capsule (saves in flight
+    too) and resets them all in one change set; it isn't the reset_link part, so a live update can't move focus to Reset.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23647,7 +23652,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: cd91e6a696a60999a7e6b15fa0bb20000aeae0df12b0a779ffff59adca974b98
+  reviewed_sha256: b121c4468d027749d6d787dedeb670d3f49d6d1263bed38397b61eefb439f53a
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -24131,6 +24136,7 @@ files:
     AppImage, SettingValue and PersonState rows, preserving JSON and profile checks; merged with 1741, its loadStoredValues
     and loadWorldRevision (WorldRevision) decode positionally too. Ticket 1877 exports the setting-definition lookup for setting
     fields. Ticket 1972 adds resetSetting (one personal reset entry) and exports the value check setting fields refuse with.
+    Ticket 2029 makes resetSetting take a list, one personal reset entry per value, for Reset all.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -24262,7 +24268,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - the save beside saveState, through apply_change_set.
-  reviewed_sha256: 436b3d5bb3f01818d9cfb927ed2533f4780ea08eec3f8dd9cc307d086eab06bf
+  reviewed_sha256: 818488ec9f2508212ac8db5b29090b931fb57c622c62043915a0abd909bf437b
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
