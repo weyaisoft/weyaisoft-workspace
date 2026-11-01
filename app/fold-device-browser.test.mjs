@@ -86,4 +86,4 @@ for (const withStore of [false, true]) test(`a device-kept fold survives a reloa
     expect(await fresh.state(), 'another device starts from the folded default').toBe('true')
     expect(fresh.errors).toEqual([])
   } finally { await other.close() }
-}, 60000)
+})

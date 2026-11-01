@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // trace: REQ-0030 ARC-0015 IMP-0017 TST-0014
+// trace: REQ-0032 TST-0016
 // Ticket 1901 spec: a floating capsule whose resolved placement.moves isn't "nowhere" draws a move grip, a button named
 // by CAS's text key cas.app.move. Arrow keys on the grip move it 10 px, Shift+arrow 50 px, inside the viewport as
 // stacking.tsx clamps it. The drop (600 ms after the last arrow key here; pointer up in float-move-browser.test.mjs)
@@ -78,7 +79,14 @@ function press(target: HTMLElement, key: string, shiftKey = false) {
   expect(document.activeElement, 'focus stays on the grip').toBe(target)
 }
 const alerts = (element: HTMLElement | null) => [...element?.querySelectorAll('[role="alert"]') ?? []].map(a => a.textContent ?? '')
-const settle = (ms = 50) => act(() => new Promise(resolve => setTimeout(resolve, ms)))
+// Deadline checks advance the product clock explicitly: a starved test cannot observe 450 ms after 600 ms passed.
+const settle = (ms = 50) => act(() => vi.isFakeTimers() ? vi.advanceTimersByTimeAsync(ms)
+  : new Promise(resolve => setTimeout(resolve, ms)))
+function clock() {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  // Testing Library detects a fake clock through Jest's adapter, including its zero-delay async-wrapper drain.
+  vi.stubGlobal('jest', { advanceTimersByTime: vi.advanceTimersByTime.bind(vi) })
+}
 
 // ---------- ImageView: the grip and keyboard steps (no store) ----------
 const fixture = (target = 'float', values: Record<string, unknown> = {}) => floatingImage(cas as unknown as AppImage, target, values)
@@ -206,6 +214,7 @@ const sets = (change: Record<string, unknown>) => [...(change.set as SetEntry[])
 test('Done 3: the drop, 600 ms after the last arrow key, sends one change set of two personal set entries', async () => {
   const before = Date.now()
   const { at, grip: button, fake } = await start({ values: [personal(X, 200, 4)] })
+  clock()
   expect(position(at())).toEqual({ left: 200, top: 260 })
   press(button(), 'ArrowRight'); await settle(400)
   press(button(), 'ArrowRight'); await settle(400)
@@ -320,6 +329,7 @@ test('Done 5: a second window follows the move through the live world revision',
 test.each(['a world-only rise (new store snapshot)', 'an image rise (the grip is redrawn)'] as const)(
   'Edge: %s during the keyboard delay saves nothing early and keeps the move', async kind => {
     const { at, grip: button, fake } = await start()
+    clock()
     press(button(), 'ArrowRight', true)
     await settle(250)
     fake.world.revision = 4
@@ -349,6 +359,7 @@ class TestPointerEvent extends MouseEvent {
 test('Edge: a drag started during the keyboard delay saves nothing while held, then once on release', async () => {
   vi.stubGlobal('PointerEvent', TestPointerEvent)
   const { at, grip: button, fake } = await start()
+  clock()
   press(button(), 'ArrowRight')
   await settle(200)
   fireEvent.pointerDown(button(), { button: 0, pointerId: 7, clientX: 100, clientY: 100 })
@@ -401,6 +412,7 @@ async function held(fake: ReturnType<typeof fakeStore>, ms = 900) {
 
 test('Gesture (a): arrow keys only save once, 600 ms after the last key', async () => {
   const { at, grip: button, fake } = await start()
+  clock()
   press(button(), 'ArrowRight'); await settle(300); press(button(), 'ArrowDown', true); await settle(400)
   expect(fake.changeSets()).toEqual([])
   await exactlyOnce(fake, 190, 310)
@@ -524,6 +536,7 @@ test.each(['a drag', 'a stationary hold'] as const)(
 
 test('Remount: the grip redrawn during the keyboard delay keeps focus; the next key moves it, saved once 600 ms later', async () => {
   const { at, grip: button, fake } = await start()
+  clock()
   press(button(), 'ArrowRight')
   await settle(200)
   await redraw(fake, button)

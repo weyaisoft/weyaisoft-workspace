@@ -71,7 +71,7 @@ test('window blur closes the machine, restores focus, and the next press still o
     await expect.poll(both).toEqual(['open', 'visible'])
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 // Ticket 1548: the missing machine is the one the bar's behaviour.show_machine resolves to (the catalogue default). A
 // whole-runtime failure leaves no machine running; a missing bar machine is that bar's alone.
@@ -107,4 +107,4 @@ for (const [failure, image, wasm, whole] of [
     }
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})

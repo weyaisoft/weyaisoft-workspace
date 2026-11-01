@@ -105,7 +105,7 @@ for (const width of [1440, 375]) test(`fold control toggles the body by keyboard
     await foldBody(page, true)
     expect(await capsule.evaluate((element) => element.contains(document.activeElement))).toBe(true)
   } finally { await page.close() }
-}, 60000)
+})
 
 test('clicking the heading control folds and unfolds the body', async () => {
   const page = await openFoldPage(1440)
@@ -117,7 +117,7 @@ test('clicking the heading control folds and unfolds the body', async () => {
     await control.click()
     await foldBody(page, true)
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const width of [1440, 375]) test(`folded default starts with the heading but no visible body and survives a viewport change at ${width}px`, async () => {
   const page = await openFoldPage(width, { folded: true })
@@ -132,7 +132,7 @@ for (const width of [1440, 375]) test(`folded default starts with the heading bu
     await control.click()
     await foldBody(page, true)
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const width of [1440, 375]) test(`the existing focused key action folds and unfolds the targeted capsule at ${width}px`, async () => {
   const page = await openFoldPage(width)
@@ -148,7 +148,7 @@ for (const width of [1440, 375]) test(`the existing focused key action folds and
     await page.keyboard.press('Alt+f')
     await foldBody(page, true)
   } finally { await page.close() }
-}, 60000)
+})
 
 test('a routed fold action toggles only its target capsule', async () => {
   const page = await openFoldPage(1440)
@@ -160,7 +160,7 @@ test('a routed fold action toggles only its target capsule', async () => {
     await raiseFold(page, 'forms.plain', 'forms.full')
     await foldBody(page, true)
   } finally { await page.close() }
-}, 60000)
+})
 
 // Ticket 1158 review round 1: a bar drawn in full folds too. CAS's navigation bar resolves behaviour.foldable true and
 // names its heading bar_head, not head; the fold action hides its three tabs and its heading has one fold control.
@@ -190,7 +190,7 @@ for (const width of [1440, 375]) test(`CAS's navigation bar folds by the fold ac
     await control.click()
     await expect.poll(tabs).toEqual([true, true, true])
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const width of [1440, 375]) test(`non-foldable capsules have no fold control and ignore fold actions at ${width}px`, async () => {
   const page = await openFoldPage(width, { foldable: false, folded: true })
@@ -208,7 +208,7 @@ for (const width of [1440, 375]) test(`non-foldable capsules have no fold contro
     expect(await capsule.evaluate(element => element === document.activeElement)).toBe(true)
     expect(errors).toEqual([])
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const width of [1440, 375]) test(`a toggled fold survives focus, Help and viewport changes in the session at ${width}px`, async () => {
   const page = await openFoldPage(width)
@@ -230,7 +230,7 @@ for (const width of [1440, 375]) test(`a toggled fold survives focus, Help and v
     await page.keyboard.press('Alt+f')
     await foldBody(page, true)
   } finally { await page.close() }
-}, 60000)
+})
 
 for (const [name, settings, folded] of [
   ['catalogue defaults', {}, false],
@@ -251,7 +251,7 @@ for (const [name, settings, folded] of [
     await control.click()
     await foldBody(page, folded)
   } finally { await page.close() }
-}, 60000)
+})
 
 test('the fold control uses the selected locales text table', async () => {
   const label = '⟦fr-FR fold control⟧'
@@ -269,7 +269,7 @@ test('the fold control uses the selected locales text table', async () => {
     await foldBody(page, false)
     expect(await heading.getByRole('button', { name: 'Fold fixture', exact: true }).count()).toBe(0)
   } finally { await page.close() }
-}, 60000)
+})
 
 test('at 1440 px all eight forms draw on one page, visible, themed and as their form says', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 })
@@ -325,7 +325,7 @@ test('at 1440 px all eight forms draw on one page, visible, themed and as their 
     expect(errors).toEqual([])
     if (process.env.CAPSULEER_CAPTURE === '1') await page.screenshot({ path: 'screenshots/forms-1440x900.png' })
   } finally { await page.close() }
-}, 60000)
+})
 
 // A capsule in each form that clips or hides content, each with an error: the icon an icon name outside the set, the
 // others a Design token the theme lacks; CAS's navigation closed to a rail and its status bar to a strip.
@@ -362,7 +362,7 @@ for (const [width, height] of [[1440, 900], [375, 812]]) test(`at ${width} px a 
     }
     expect(shown).toEqual(['forms.icon', 'forms.control', 'forms.line', 'forms.inline', 'cas.navigation', 'cas.bar.bottom'].map(id => `${id}: shown in full`))
   } finally { await page.close() }
-}, 60000)
+})
 
 test('the icon is its capsule\'s icon Design part: its style reaches the glyph', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
@@ -378,7 +378,7 @@ test('the icon is its capsule\'s icon Design part: its style reaches the glyph',
     })
     expect(glyph).toEqual(['rgb(255, 0, 0)', 'rgb(255, 0, 0)'])
   } finally { await page.close() }
-}, 60000)
+})
 
 // Ticket 1158: a folded capsule in CAS itself, for the result. The right bar's edge zone opens it, and its dock, drawn
 // in full there, folds to its heading.
@@ -394,4 +394,4 @@ test.skipIf(process.env.CAPSULEER_CAPTURE !== '1')('capture a folded capsule in 
     expect(await page.locator('[data-capsule-id="cas.dock"] [data-capsule-id]').count()).toBe(0)
     await page.screenshot({ path: 'screenshots/cas-fold-1440x900.png' })
   } finally { await page.close() }
-}, 60000)
+})

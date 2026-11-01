@@ -11,6 +11,7 @@ import { cp, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { setFixed } from './src/fixtures/compiled'
+import { SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'
 
 const TEXT = 'cas.pages.home.text', PAGE = 'cas.pages.home', OPACITY = 'appearance.opacity'
 let directory, appDirectory, css, cas
@@ -25,7 +26,7 @@ beforeAll(async () => {
     await symlink(source, target, 'junction')
   css = await readFile(join(appDirectory, 'src/style.css'), 'utf8')
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
-}, 30000)
+})
 afterAll(async () => { if (directory) await rm(directory, { recursive: true, force: true }) })
 
 function fixture(id, opacity = 0) {
@@ -41,7 +42,7 @@ async function check(name, image, faults = false, injected = '') {
   await writeFile(join(appDirectory, 'src/style.css'), css + '\n' + injected)
   try {
     const output = await promisify(execFile)(process.execPath, ['screen-check.mjs', ...(faults ? ['--faults'] : []), path],
-      { cwd: appDirectory, windowsHide: true, timeout: 120000, maxBuffer: 4 * 1024 * 1024 })
+      { cwd: appDirectory, windowsHide: true, timeout: SCREEN_PROCESS_TIMEOUT, maxBuffer: 4 * 1024 * 1024 })
     return { code: 0, ...output }
   } catch (error) {
     if (typeof error.code !== 'number') throw error
@@ -60,7 +61,7 @@ for (const [name, id] of [
     if (name === 'own zero') for (const fault of ['hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay'])
       expect(output.stdout).toContain(`${width}px: caught ${fault} injection`)
   }
-}, 150000)
+})
 
 for (const [name, style] of [
   ['display none', 'display:none!important'],
@@ -72,14 +73,14 @@ for (const [name, style] of [
   const output = await check(name.replaceAll(' ', '-'), fixture(TEXT), false, `[data-capsule-id="${TEXT}"] {${style}}`)
   expect(output.code, output.stderr).toBe(1)
   expect(output.stderr).toContain(`${TEXT}: not visible`)
-}, 150000)
+})
 
 test('an invisible ancestor does not excuse a hidden descendant', async () => {
   const output = await check('hidden-descendant', fixture(PAGE), false,
     `[data-capsule-id="${TEXT}"] {visibility:hidden!important}`)
   expect(output.code, output.stderr).toBe(1)
   expect(output.stderr).toContain(`${TEXT}: not visible`)
-}, 150000)
+})
 
 for (const [name, selector] of [
   ['capsule', `[data-capsule-id="${TEXT}"]`],
@@ -91,4 +92,4 @@ for (const [name, selector] of [
   const output = await check(`undeclared-${name.replaceAll(' ', '-')}`, image, false, `${selector} {opacity:0!important}`)
   expect(output.code, output.stderr).toBe(1)
   expect(output.stderr).toContain(`${TEXT}: not visible`)
-}, 150000)
+})

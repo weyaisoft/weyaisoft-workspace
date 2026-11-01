@@ -70,6 +70,6 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 
             expect(result.running.some(animation => animation.name === `capsule-${name}`)).toBe(true)
         }
       } finally { await page.close() }
-    }, 60000)
+    })
   }
 }

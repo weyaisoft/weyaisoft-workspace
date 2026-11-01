@@ -1,9 +1,10 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0031 ARC-0015 IMP-0016 TST-0015
 // @vitest-environment node
+// trace: REQ-0032 TST-0016
 // #1972 D5/D6. The built CAS edits through the real store client, reloads and receives a revision in another window.
 // Only the HTTP store and generated live connection are replaced. Expected red: the control is disabled.
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -14,6 +15,58 @@ import { fakeStore } from './src/fixtures/store'
 const NAV = 'cas.navigation', SETTING = 'layout.thickness', PAGE = 'cas.pages.settings', PERSON = 'ann'
 const outDir = join(tmpdir(), `capsuleer-setting-edit-${process.pid}`)
 const liveFixture = fileURLToPath(new URL('./src/fixtures/live-connection.ts', import.meta.url))
+// Diagnostics must survive a renderer that no longer answers CDP. This is a bound on collecting evidence,
+// not more startup patience: the action/navigation limit remains the shared 120 s.
+const DIAGNOSTIC_TIMEOUT = 2000
+async function diagnostic(read) {
+  let timer
+  try {
+    return await Promise.race([Promise.resolve().then(read), new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`Renderer diagnostic did not answer in ${DIAGNOSTIC_TIMEOUT} ms`)), DIAGNOSTIC_TIMEOUT)
+    })])
+  } finally { clearTimeout(timer) }
+}
+async function startupFailure(p, prefix, journal, error) {
+  journal.error = String(error)
+  // Console and request events arrive outside the page. Save them before content() or evaluate() can stall.
+  await writeFile(`${prefix}.json`, JSON.stringify(journal, null, 2))
+  const [html, state] = await Promise.allSettled([
+    diagnostic(() => p.content()),
+    diagnostic(() => p.evaluate(() => ({ visibility: document.visibilityState, ready: document.readyState,
+      rootChildren: document.getElementById('root')?.childElementCount, text: document.body.innerText }))),
+  ])
+  if (html.status === 'fulfilled') await writeFile(`${prefix}.html`, html.value)
+  else journal.domError = String(html.reason)
+  if (state.status === 'fulfilled') journal.state = state.value
+  else journal.stateError = String(state.reason)
+  await writeFile(`${prefix}.json`, JSON.stringify(journal, null, 2))
+}
+function startupJournal(p, width, windowName, errors) {
+  const started = performance.now(), requests = new Map()
+  const journal = { window: windowName, width, started: new Date().toISOString(), messages: [], requests: [] }
+  const elapsed = () => Math.round(performance.now() - started)
+  p.on('pageerror', error => { errors.push(error.message); journal.messages.push({ at: elapsed(), pageerror: error.message }) })
+  p.on('console', message => journal.messages.push({ at: elapsed(), type: message.type(), text: message.text() }))
+  // Include the document, JS (including index-*.js), wasm, cas-image JSON and every /v1/database call. Record
+  // only request metadata; the fake store's data is not needed to diagnose asset loading or a blocked main thread.
+  p.on('request', request => {
+    const entry = { url: request.url(), method: request.method(), type: request.resourceType(), start: elapsed() }
+    requests.set(request, entry); journal.requests.push(entry)
+  })
+  p.on('response', response => {
+    const entry = requests.get(response.request())
+    if (entry) Object.assign(entry, { response: elapsed(), status: response.status() })
+  })
+  p.on('requestfinished', request => {
+    const entry = requests.get(request)
+    if (entry) entry.finish = elapsed()
+  })
+  p.on('requestfailed', request => {
+    const entry = requests.get(request)
+    if (entry) Object.assign(entry, { finish: elapsed(), failure: request.failure()?.errorText })
+  })
+  return journal
+}
 let browser, server, origin, cas
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
@@ -34,8 +87,25 @@ afterAll(async () => {
   if (server) await new Promise((resolve, reject) => server.httpServer.close(error => error ? reject(error) : resolve()))
 })
 
+test('D1 startup evidence is saved before querying an unresponsive renderer', async () => {
+  const prefix = join(outDir, 'unresponsive-renderer-probe')
+  const journal = { window: 'editor', messages: ['console before hang'], requests: [
+    { url: '/assets/index-probe.js', start: 1, finish: 4 }, { url: '/assets/runtime.wasm', start: 5 },
+  ] }
+  let savedBeforeEvaluate
+  const stalled = { content: async () => '<div id="root"></div>', evaluate: async () => {
+    savedBeforeEvaluate = JSON.parse(await readFile(`${prefix}.json`, 'utf8'))
+    return new Promise(() => {})
+  } }
+  await startupFailure(stalled, prefix, journal, new Error('startup probe'))
+  expect(savedBeforeEvaluate).toMatchObject({ window: 'editor', messages: journal.messages, requests: journal.requests })
+  const saved = JSON.parse(await readFile(`${prefix}.json`, 'utf8'))
+  expect(saved.stateError).toContain('Renderer diagnostic did not answer')
+  expect(await readFile(`${prefix}.html`, 'utf8')).toBe('<div id="root"></div>')
+})
+
 for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload and reset navigation thickness at ${width}px`, async () => {
-  const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+  const contexts = []
   const source = { image: structuredClone(cas), values: [], at: origin }
   const fake = fakeStore(source), errors = []
   // Match the real field by its binding rather than requiring a particular capsule id.
@@ -43,8 +113,7 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
     c.family?.binding?.key === `${NAV}/${SETTING}`)
   expect(fields).toHaveLength(1)
   const fieldId = fields[0].declaration.id
-  await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
-  await context.route(`${origin}/v1/database/**`, async route => {
+  const serve = async route => {
     const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
       headers: request.headers(), body: request.postData() })
     if (response.ok && request.url().endsWith('/apply_change_set')) {
@@ -53,22 +122,40 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
         doc.setting === reset.setting && doc.scope === reset.scope && doc.person === reset.person))
     }
     await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })
-  })
-  const page = await context.newPage(), second = await context.newPage()
+  }
   const url = `${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PERSON}&page=${PAGE}`
   const field = p => p.locator(`[data-capsule-id="${fieldId}"]`)
   const control = p => field(p).getByRole('spinbutton', { name: 'Thickness' })
   const nav = p => p.locator(`[data-capsule-id="${NAV}"]`)
   const notify = async p => {
+    await p.bringToFront()
     await expect.poll(() => p.evaluate(() => window.__settingsLive?.connections.some(c => c.isActive))).toBe(true)
     await p.evaluate(revision => window.__settingsLive.publish(BigInt(revision), BigInt(revision)), fake.world.revision)
   }
   try {
-    for (const p of [page, second]) {
-      p.on('pageerror', error => errors.push(error.message))
-      await p.goto(url)
-      await control(p).waitFor()
+    const pages = []
+    // Model two independent windows and finish each first render before opening the next. Foreground startup
+    // explicitly instead of depending on Chrome's choice after creating two tabs before either navigates.
+    for (const windowName of ['editor', 'observer']) {
+      const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 } })
+      contexts.push(context)
+      await context.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+      await context.route(`${origin}/v1/database/**`, serve)
+      const p = await context.newPage(), journal = startupJournal(p, width, windowName, errors)
+      pages.push(p)
+      const prefix = join(outDir, `startup-${width}-${windowName}`)
+      try {
+        await p.bringToFront()
+        await p.goto(url)
+        await control(p).waitFor()
+        await writeFile(`${prefix}.json`, JSON.stringify({ ...journal, ready: true }, null, 2))
+      } catch (error) {
+        await startupFailure(p, prefix, journal, error)
+        throw new Error(`${windowName} startup failed; DOM and console: ${prefix}.{html,json}`, { cause: error })
+      }
     }
+    const [page, second] = pages
+    await page.bringToFront()
     const original = await control(page).inputValue()
     expect(await control(page).isEnabled(), 'a personal setting is editable with a store').toBe(true)
     // Round 3 (review finding task-2012-finding-1): edit the way a person does, with the mouse and the keyboard. The
@@ -87,6 +174,7 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
       value: { capsule: NAV, setting: SETTING, scope: 'personal', person: PERSON, value: 320 } })
     await notify(second)
     await expect.poll(() => control(second).inputValue()).toBe('320')
+    await page.bringToFront()
     await expect.poll(() => field(page).locator('[data-part="provenance_tag"]').textContent()).toBe('Yours')
     // At 375px the phone rule fits the top bar to its contents. Check the saved side-bar thickness at desktop
     // width, then return to the requested width for Reset; do not replace the established mobile fitting rule.
@@ -113,6 +201,7 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
     await expect.poll(() => control(page).inputValue()).toBe(original)
     await notify(second)
     await expect.poll(() => control(second).inputValue()).toBe(original)
+    await page.bringToFront()
     expect(await reset.isDisabled()).toBe(true)
     if (width === 375) await page.setViewportSize({ width: 1440, height: 900 })
     await expect.poll(async () => Math.round((await nav(page).boundingBox()).width)).toBe(Number(original))
@@ -122,5 +211,5 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
     expect(box.x).toBeGreaterThanOrEqual(-1); expect(box.x + box.width).toBeLessThanOrEqual(width + 1)
     expect(errors).toEqual([])
     await page.screenshot({ path: join(outDir, `settings-edit-${width}.png`), fullPage: true })
-  } finally { await context.close() }
-}, 60000)
+  } finally { await Promise.all(contexts.map(context => context.close())) }
+})

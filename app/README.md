@@ -707,6 +707,34 @@ npm test
 The scripts use Vite's runner config loader: its default bundled loader attempts ancestor-directory discovery
 outside this Windows seat's sandbox. No npm dependencies were added. Vitest stops at its first failure.
 
+Vitest runs three projects in order: fast unit files with two workers, real-timer units one file at a time,
+then browser/screen files in parallel. The timer project contains the float-move, fold-device,
+fold-store, live-store, setting-field-edit, place-in, reset-all and drag-move units; the browser project includes `*-browser.test.mjs`, `*-screen.test.mjs` and
+`screen-*.test.mjs`, also under `src/`, and `runtime-edges.test.mjs`, which launches Chrome under another name.
+`test-scheduling.test.mjs` fails a unit file that waits on real time (`setTimeout` or the fake store's `latency`) or
+imports Playwright without being in the matching project. Test isolation stays on. Jsdom units and timers share
+10 s testing-library async patience and a 60 s whole-test timeout, leaving time for async assertions and real waits
+under load. The scheduling guard checks that the test timeout exceeds async patience and rejects shorter test,
+suite or runtime overrides. Focus assertions after a redraw wait for focus to return to the capsule.
+The browser project's hook patience is 60 s because a loaded Windows machine can take that long to close a browser
+in `afterAll`, and its `expect.poll`
+patience is 60 s instead of 1 s. Browser tests share a 250 s whole-test timeout so multi-window edits, reloads and
+screen harnesses have time on a loaded machine; the guard rejects shorter per-test overrides. The 250 s retains the
+longest former browser test allowance. `browser-test-setup.mjs` gives Playwright actions and navigations 120 s in
+implicit contexts, explicit contexts and popups; screen-check subprocesses inherit it through Node's preload option.
+Shorter default setters fail immediately, and the scheduling guard rejects shorter machine-only per-call overrides.
+Screen subprocesses share 240 s of process patience within the 250 s test allowance, including builds and both widths.
+The setting-field edit check starts each window in its own context, brings it forward and waits for its first render
+before opening the next. Startup failures save console and request timings before querying the renderer; DOM and
+visibility diagnostics each have a separate 2 s collection limit so a stalled page cannot prevent the log being saved.
+Float-move checks that assert nothing saves before the 600 ms deadline use a controlled clock, including live redraws
+and a pointer taking over a pending keyboard drop. Bar-machine keyboard checks wait for the active page, DOM focus,
+the app's focused capsule and the machine's expected state before sending Enter or Space.
+The pointer is clear of the bar slots during keyboard checks, so a changing slot cannot close a bar by pointerleave.
+The pending-save Reset all check holds its request until the assertion completes, instead of racing a transport delay.
+Product sleeps and deadlines (including the 600 ms drop and screen responsiveness budgets) are unchanged. To select a file,
+use the usual `npm test -- <file>`; `--project unit`, `--project timers` or `--project browser` selects a whole project.
+
 React 18, Vite 7 and Vitest 3 follow the Fork's own React template (SpacetimeDB/templates/chat-react-ts at Fork
 build 94), so the Fork's TypeScript SDK can be added later without a React upgrade.
 

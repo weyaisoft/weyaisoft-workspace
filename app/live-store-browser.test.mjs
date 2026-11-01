@@ -86,4 +86,4 @@ test('Done 6: a live revision changes the 1440px screen without reload while its
     expect(errors).toEqual([])
     await page.screenshot({ path: join(outDir, 'live-store-1440.png') })
   } finally { await page.close() }
-}, 30000)
+})

@@ -10969,7 +10969,12 @@ files:
     drawn app. Ticket 2058 documents Earlier and Later in the Place-in list. Ticket 1972 documents editing them with a store:
     save, reset, refusals, drafts across live updates, the read-only reasons and the editor having focus stops of its own.
     Ticket 2029 documents Reset all in the setting-field paragraph. Ticket 2064 documents the provenance tag''s plain
-    layer words and their text keys. Ticket 2083 documents Swap with in the Place-in paragraph. Ticket 2095 documents About beside Help.'
+    layer words and their text keys. Ticket 2083 documents Swap with in the Place-in paragraph. Ticket 2095 documents About beside Help.
+    Ticket 2003 documents
+    ordered test projects with
+    parallel units, serial timers and browser files (by name or a Playwright import) with shared test, hook and poll
+    patience and shared Playwright defaults, preserving discovery, isolation and product deadlines. Round 7 documents
+    separate foreground window startup and bounded startup evidence collection for the setting-field edit check.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11161,7 +11166,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: c97003acb26582800899036ec3dd8915c5839a635e3e06e7be28ce02eb61ed1a
+  reviewed_sha256: bcf15f91745c9c4218b4c142cbddd3fe456413c7d1eaac0d3563499f8fb6a3c3
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11387,7 +11392,13 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1548 - two bars on one machine, a pop-out round trip and a contained start failure
       in a browser.
-  reviewed_sha256: 5cfd044a4768d874e50d77f1f3a029635a0d70914fe3105682f403a3dcf32550
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 8 - await active-page, DOM and keymap focus and the machine state before bar keys; gated-focus regression proves the lost-key ordering.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 round 8 - await active-page, DOM and keymap focus and the machine state before bar keys; gated-focus regression proves the lost-key ordering.
+  reviewed_sha256: 065386686001dae811bc9f48e1b9d503699a1731644b3e1efaea98c302943b98
 - path: app/capsule-machines.test.mjs
   role: test
   mode: inline
@@ -12269,7 +12280,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1683 spec - a device-kept fold survives a reload in a real browser, and another
       context starts unfolded.
-  reviewed_sha256: 5480b56c8fb99f4b4959ae7fdf9ba055198e50d2da82f1fa7313d09fe9392816
+  reviewed_sha256: 3f29e17ea4516b637d620d197547d8565e71f09c4e38da8ec1a08c464ba2f05d
 - path: app/drag-move-browser.test.mjs
   role: test
   mode: inline
@@ -12377,7 +12388,13 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
-  reviewed_sha256: bdfa21e59f2332a4d51bd36fe1f35efa11401bf3492921624e6ec98cc9a2c55e
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 8 - inherit shared browser test and poll patience after merging docked-drag tests; assertions and product deadlines stay unchanged.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 round 8 - inherit shared browser test and poll patience after merging docked-drag tests; assertions and product deadlines stay unchanged.
+  reviewed_sha256: 4ca27216a6e69f6c9aa6a4e4bb5385c28278730e774be16ec53dc174d220283c
 
 - path: app/float-move-browser.test.mjs
   role: test
@@ -12386,6 +12403,7 @@ files:
     its focus ring and arrow keys, no grip for "nowhere", and the pointer-up save and reload. Implement
     round 2 adds a real drag started during the keyboard delay, saved once on release; round 3 an arrow key
     with the pointer held still.
+    Ticket 2003 round 5 removes short post-release save polls so they inherit shared browser patience; product delays remain.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12484,12 +12502,13 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1901 - move rules enforced on drop and by keyboard, at 1440 and 375 px, for floats.
-  reviewed_sha256: fbb868abfd786b76f53f4f41d13313a643647d4003981ac0acdd176958d09cdb
+  reviewed_sha256: 1baaa4a5f4f5a5e5f5515353ec37568051f4c6c4f672b3a5c4bac86b89465577
 - path: app/floating-browser.test.mjs
   role: test
   mode: inline
   reason: Ticket 1693 spec and regressions - floating placement, content-host coordinates at both widths,
     and stable page identity across the last bar floating and docking.
+    Ticket 2003 round 5 shares the screen child process timeout without changing screen budgets.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12621,7 +12640,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: ac68585de892e7598a76853ba6baa14b2794d0bcb0d5d3651fd781609de94f2e
+  reviewed_sha256: bd25c4b8430320adeb9b83f7359aa5671a469874f5cd320372383a969927f2ad
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -12780,7 +12799,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1666 spec - a fold survives a reload for its profile and not for another, against
       the fake store.
-  reviewed_sha256: 77038de76587786a14e3697e63ee48b85101c7a973adc986bec11d4f2ccef9f0
+  reviewed_sha256: 90ab742a0ddbd8b98c27d8a7e0519e2f0dd1609457ad8115c369ae5147fee984
 - path: app/frame-browser.test.mjs
   role: test
   mode: inline
@@ -12984,7 +13003,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
-  reviewed_sha256: edf08c243d867170e59b34bf614b81551c95a21ca3c354e9c46f7c01ca6b5411
+  reviewed_sha256: 247d0961e2b80dbb72e8e5ed49025aa7e6cfd72d5409e20dc789a4816b4eb399
 - path: app/frameless-browser.test.mjs
   role: test
   mode: inline
@@ -13143,12 +13162,13 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
       tie order, stored settings, and keyboard Fold and Help at both widths.'
-  reviewed_sha256: 372970f458de73686869daac67ceb4598ca2faf4e5465d3650e6617574e6f7c3
+  reviewed_sha256: 21a0fa99aa117f8eb814f61cb102828913824e30f942a835da1c6596b6da55c5
 - path: app/frameless-screen.test.mjs
   role: test
   mode: inline
   reason: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent box
-    and hidden, clipped or undeclared transparent content are refused.'
+    and hidden, clipped or undeclared transparent content are refused. Ticket 2003 round 5 shares screen process
+    patience and removes the shorter setup hook override; assertions and product budgets stay unchanged.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -13297,7 +13317,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - the content visibility fixture has moves nowhere so its empty case still contains no painted move control; all visibility assertions remain.
-  reviewed_sha256: 4ef0bfc99df4f4cbcbf44e0235ef581275945ba87fa50a5b84ccac5e6a62215c
+  reviewed_sha256: 9e2e3dc99d8f6a16d600eddd32297c7b8da1e8ec470e290cf24b3a5458625534
 - path: app/about-browser.test.mjs
   role: test
   mode: inline
@@ -13409,7 +13429,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2141 - real browser checks the named brand without changing modal or focus assertions.
-  reviewed_sha256: a924c6e5221e00c2bcab5a4f74b8e8739b25246376a889dc9741a726e98a4317
+  reviewed_sha256: b0b8c7d9c5fe2cd05edac75b9519d5baf11a78e129a32db83954bc4b158162b1
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -13528,7 +13548,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: 0100731cf2f694254b7bd90c70005a465dca84e1b53fc02df5eecc5d5589a19e
+  reviewed_sha256: 81ff0a9d509ce3a379fc78b3f502c5d8d8aa1c4c1b50a21aed14dacb06381b32
 - path: app/index.html
   role: implementation
   mode: inline
@@ -13770,7 +13790,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1741 - browser acceptance at 1440px checks a live screen update without reload,
       preserving its menu and focus.
-  reviewed_sha256: aa1fee2bba6cf915fd691a0839df8050501072a395ea7c6848a7156a7071b6f0
+  reviewed_sha256: d21e470c52721ae34addfa1d5b8e9916ff196fca8ba1e3e7751d7721484bb535
 - path: app/menu-browser.test.mjs
   role: test
   mode: inline
@@ -13900,7 +13920,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: 04a5f357f012158397c81f491939260ded4596932e09f23f887239d7bb164f6a
+  reviewed_sha256: cd26e4897b9405cdea4c0a1f53981b5604622b14d3538c4cf0bd6fedaed62894
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -14002,7 +14022,7 @@ files:
   - id: TST-0017
     reviewed_revision: 5
     review_note: Check both motion preferences in a real browser at both widths.
-  reviewed_sha256: 2d04b7758fdb60b78fd6ca0e9e7dc0e03344f94b3c71e40f7559021d1b1ed6d5
+  reviewed_sha256: 94f1d2180bac52833b2a09c6d60ef956133de61e595a72260f5085afa276e3a0
 - path: app/opacity-browser.test.mjs
   role: test
   mode: inline
@@ -14146,11 +14166,13 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
       focus and accessible names.'
-  reviewed_sha256: 27c416b59cea5af379c31a53fb927b3e1e7f3e8514230000bca455773aa2f900
+  reviewed_sha256: 65e5ffd33052f21b5018a0648fa2a63a76af7fa928a48332a2560101e8a8157a
 - path: app/opacity-screen.test.mjs
   role: test
   mode: inline
-  reason: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault injections.'
+  reason: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault injections.
+    Ticket 2003 round 5 shares screen process patience and removes the shorter setup hook override; assertions
+    and product budgets stay unchanged.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14288,7 +14310,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1652 spec: CLI accepts declared zero on a capsule or ancestor and retains fault
       injections.'
-  reviewed_sha256: ae7d131a7ca3110be6275c9b22a7cad311d7a25c93198db2cab48fbd25a06fbc
+  reviewed_sha256: bdeedb5dc4ccb89c79e6d44cefbbebb0eaa6fdf2f0a9ad679403ae4887b73449
 - path: app/package-lock.json
   role: implementation
   mode: manifest
@@ -14492,6 +14514,7 @@ files:
     list against a fake store; choosing a host moves the capsule there, saves its target once, and a reload keeps it.
     Round 3 excludes accepting hosts outside the drawn app for anywhere and only, and disables a type-locked target
     with its reason and no write; fixtures are built in the test and original acceptance assertions are unchanged.
+    Ticket 2003 round 5 lets the placement wait inherit shared Playwright patience.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14589,7 +14612,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2019 - browser check of Place-in by keyboard and right-click at 1440 and 375 px.
-  reviewed_sha256: b6934f854e3fa7753e3e504667a2b7e6368df9655f923db14184eeaab2aee632
+  reviewed_sha256: b39ce7ad540ec43b863e7e901181fa127d192f530942f850240912af7f05769c
 - path: app/placement-home-browser.test.mjs
   role: test
   mode: inline
@@ -14692,7 +14715,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1981 - browser check of the home fallback at 1440 and 375 px.
-  reviewed_sha256: aee277b810d3d1cec5a6e8d1c2dd28430e9ba8aa44755a641fcd7a09f2fda321
+  reviewed_sha256: 907abd554aa8947118266d5086023740c8803d99286b8d985d52df9a2d7a53ec
 - path: app/reset-all-browser.test.mjs
   role: test
   mode: inline
@@ -14807,7 +14830,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - wait for the desktop edge after resizing before comparing bar widths; grip rendering must not turn the reference into a transient phone width.
-  reviewed_sha256: 8b8c0ae4c699fb44160fecd6ed5256c10901567b8741f97c739bf4ab88e7293c
+  reviewed_sha256: 1eb449627717ed49d7a1e89f4224a93646b186702ded5f8db23daf080d57d4f1
 - path: app/rename-browser.test.mjs
   role: test
   mode: inline
@@ -15016,14 +15039,14 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
-  reviewed_sha256: 77b31d7495a5c453fb2dfc7eff86bef06d6610eda0e88379973f0601d8b2fb1a
+  reviewed_sha256: 1382d19d3fa81ea92ba0ad70a25db6b62fc603c704978f64d6df1aaa3080b50b
 - path: app/runtime-browser.test.mjs
   role: test
   mode: inline
   reason: 'Ticket 1519 browser acceptance tests: the app loads the runtime module, and casmachines.bar
     decides when CAS''s bottom bar is open. Ticket 1548 reads the bar''s own machine instance per capsule.
     Ticket 1640 replaces the whole-module per-capsule alert expectations; start-failure controls stay
-    unchanged.'
+    unchanged. Ticket 2003 round 5 lets the development-server poll inherit shared browser patience.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15139,7 +15162,7 @@ files:
     reviewed_revision: 2
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
-  reviewed_sha256: ad7eb95416412b3b64c915258d5ea350c25ad655adc4aa5a161a5ed3baf1908d
+  reviewed_sha256: 5860d9875e8e3f5137cef5a131979ec65edf942198cac30d6dbe6d6299bd1310
 - path: app/runtime-edges.test.mjs
   role: test
   mode: inline
@@ -15290,7 +15313,7 @@ files:
     reviewed_revision: 2
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
-  reviewed_sha256: 1849b27840aa354a58277604fe15775649796e772427b6513624db2c23d0120b
+  reviewed_sha256: 64e36142feb944661e3100cd57e2f6ab071e16e115036c24be2efd8a6bdc8015
 - path: app/runtime.test.mjs
   role: test
   mode: inline
@@ -15762,7 +15785,8 @@ files:
   role: test
   mode: inline
   reason: 'Ticket 1985: preserve the screen checks during concurrent runs; verify private build and
-    preview output, each report hash, unchanged flags, and cleanup after success and setup or close failures.'
+    preview output, each report hash, unchanged flags, and cleanup after success and setup or close failures.
+    Ticket 2003 round 5 shares screen process patience without changing assertions or product budgets.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15902,7 +15926,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
-  reviewed_sha256: aa5f0fe31b40297cd8f7707299e0c5e9cf81b561a22eaa778e85eb50cf746401
+  reviewed_sha256: 930906e019edc084cc32452344d360dcf8b5fbe9cc6361357062d3eff0a202be
 - path: app/screen-timing.test.mjs
   role: test
   mode: inline
@@ -15997,7 +16021,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
-  reviewed_sha256: 9d9b67c161604f5e784e76fd778cb19c7a211262e349344c43f594fba3dd24ef
+  reviewed_sha256: 7935ecbb933ab88198255471444a6d729fa2016647305613ac0770a882c8e464
 - path: app/screenshots/cas-fold-1440x900.png
   role: test
   mode: generated
@@ -18527,7 +18551,13 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
-  reviewed_sha256: f6335a4cb1cfe59b2ea810085b1032a4c79635279de7e52e5fb4f2debbfe0aeb
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 8 - await the existing post-drop focus assertion after live redraw, as for Swap and Place-in; no focus condition changed.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 round 8 - full-suite timing exposed the merged drag test checking focus before the scheduled focus restoration; keep the assertion and await it.
+  reviewed_sha256: 1d5c29c91c9a80a776adc3e1b2cc44c2539dcb491a64b5497499de952124eabe
 
 - path: app/src/drag-move.ts
   role: implementation
@@ -18631,6 +18661,117 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
   reviewed_sha256: 1a8595e777b15417173a99af0e045900367ff0a08496918c0617d35b5374b8c8
+- path: app/src/float-drop-deadline.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2003 - fake-clock controls retain exactly the 600 ms keyboard drop and one two-setting save, including a subsequent arrow resetting the deadline.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  reviewed_sha256: aa6ed489445b19e3c8ff4fa0763aeac43abb2a4ed69640cc52796812e9043b5a
 - path: app/src/float-move.test.tsx
   role: test
   mode: inline
@@ -18738,7 +18879,13 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1901 - move rules enforced by keyboard and placements surviving a reload, for floats.
-  reviewed_sha256: ce87e8f4ba828c277cfeddc2cded7543ff33c41139cdc6893c416b310a3feced
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 8 - control the 600 ms clock in all early-save checks, including live redraws and pointer takeover; preserve every assertion.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 round 8 - control the 600 ms clock in all early-save checks, including live redraws and pointer takeover; preserve every assertion.
+  reviewed_sha256: f8ebf8966b6a26719479c124308691b2d35163c1d8027b84065169558aeb3d7a
 - path: app/src/floating.test.tsx
   role: test
   mode: inline
@@ -19034,7 +19181,13 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1666 spec - fold persistence through the fake store - read, first write, replacement,
       refusal, fold_kept and no store.
-  reviewed_sha256: 144d943dfea84f47bc94dc147d25d7d42919bca52fdd6e2ec9910164b3e1895e
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 - Runtime guard verifies the timers project uses the shared 10 s testing-library async patience.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 - Runtime guard verifies the timers project uses the shared 10 s testing-library async patience.
+  reviewed_sha256: 2796ad20bc81f3a2fc80abf1adc6262b3242ff1c287fd73303a38476238cf086
 - path: app/src/fold-device.test.tsx
   role: test
   mode: inline
@@ -19447,7 +19600,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 719 - all eight display forms on one page in the real browser at 1440 px, visible,
       themed and shaped as each form says.
-  reviewed_sha256: bad4064ba396c8e98d986d93d3cffd8c84492574596a474e3c22e2428d8fac29
+  reviewed_sha256: f709567e2b2a4f1802164a870e253284cd77eae5ef495db76e2b16829323ec43
 - path: app/src/forms.test.tsx
   role: test
   mode: inline
@@ -23740,7 +23893,13 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2019 - unit tests for each move rule, the current place, a save and a refused save.
-  reviewed_sha256: 41111748049245b0cc445519ede128eef7539b5e0128d770f541072371824645
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 - Wait for capsule focus after session placement redraws, keeping the asserted focus target.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 - Wait for capsule focus after session placement redraws, keeping the asserted focus target.
+  reviewed_sha256: d77e48f1dd3ce99d655a54a0b44b6ac236dd73263cc13f2c9a0df4118574587f
 - path: app/src/place-in.ts
   role: implementation
   mode: inline
@@ -24684,7 +24843,13 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2029 - unit tests for the count, states, change-set shape, refusal and live follow.
-  reviewed_sha256: eb17116fdb2b7ffbf0c785a83547f37326f1420768be50b89d5041c1332f5ddd
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 8 - gate a pending save instead of observing it within a real 150 ms window; retain the pending assertions and check completion after release.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 round 8 - a starved machine cannot complete the gated write before the pending-save assertion.
+  reviewed_sha256: c3e891baa8704b2132b935479b572c21effe14dab80340b818bf7ce9196a2bf7
 - path: app/src/reorder.test.tsx
   role: test
   mode: inline
@@ -26814,7 +26979,13 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: ecbe9888f322abc73a5cfb022acc0c5405608d4fde2f68e5a200718c77d43883
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 - Runtime guard verifies unit async patience; wait for focus after stored and session swaps without changing the focus assertion.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 - Runtime guard verifies unit async patience; wait for focus after stored and session swaps without changing the focus assertion.
+  reviewed_sha256: cb722bef5c637d55f246396353a25f47b724e07b083a31839cb56c2c1aae8c24
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
@@ -27125,7 +27296,10 @@ files:
     its Settings field through the store client, a second window follows it live, it survives a reload, and Reset
     removes it with one exact reset entry. Round 3 edits with the mouse and keyboard, and checks a click and
     Tab leave focus in the editor and that Reset keeps it. Ticket 2029's spec finds Reset by its exact name, as Reset
-    all sits beside it. Ticket 2064 changes only the personal provenance assertion to Yours.
+    all sits beside it. Ticket 2064 changes only the personal provenance assertion to Yours. Ticket 2003 round 7 starts
+    each window in a separate foreground context, finishes its first render before opening the next, and saves console
+    and request timings before bounded renderer diagnostics. A stalled-renderer probe checks evidence survives an
+    evaluate call that never answers; product assertions and startup patience are unchanged.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -27223,7 +27397,13 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers save, live second window, reload and reset in the built app.
-  reviewed_sha256: 32aaf7faf7cc0575c929f4f274fc9f5ef730861bfff9f6c10b9677997d480bcb
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 - Start separate foreground windows in sequence and persist request and console evidence before bounded DOM and visibility queries.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 - Regression proves startup evidence survives an unresponsive renderer; retain all save, live update, reload and reset assertions at both widths.
+  reviewed_sha256: a23f4a5e96fc8c1e908f85b34f0c61ae840287cefb6300bf02b5064a5dfa19db
 - path: app/setting-field-browser.test.mjs
   role: test
   mode: inline
@@ -27326,7 +27506,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers layer winners, refusal fallback and live replacement of resolved values.
-  reviewed_sha256: e9c6f49524c367933a059c5120d0d961f5b2d27e194d4449e7c79222dca578ce
+  reviewed_sha256: f7fdada5b5decde69268056c552f78c949d0d4522ef09d30798ed59a24f849f6
 - path: app/stacking-browser.test.mjs
   role: test
   mode: inline
@@ -27531,7 +27711,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - explicit off-screen overlap regression; exact pixel, priority and focus assertions retained.
-  reviewed_sha256: d616c819aca6b6be7e5ca94186d8aaefeaa705714cbfc3471f044b0337085474
+  reviewed_sha256: ef55052f9e26551ffa374b8b80a724b294cee5a52450c579104081c1b8e218a8
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline
@@ -27754,7 +27934,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: 9acfbd0ebd331b9eacb0748d8ad637863ad58d521d9dcfa40821ccad0b75da14
+  reviewed_sha256: 1254619b57e1950c318d1d659849ea3fc7a5571c3edb9d490d2afb6cd3b18e16
 - path: app/tsconfig.json
   role: support
   mode: manifest
@@ -27945,10 +28125,420 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 106cd2034e8b7cd83183f700b53d7bef46d88bd63787544ba7d7c3dcc9022fc2
+- path: app/browser-test-setup.mjs
+  role: support
+  mode: inline
+  reason: Ticket 2003 round 5 - Browser-project setup and screen-child preload share 120 s Playwright action/navigation
+    defaults for implicit, explicit, popup and persistent contexts; reject shorter defaults.
+    Screen children share 240 s for the complete build and both widths within the 250 s test allowance.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  reviewed_sha256: 72e9a8062f716681cec665814ee0b13e54c7797f91c8dd1d66a59015be231858
+- path: app/patience-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2003 round 5 - Real Chromium regressions verify shared context/page defaults, popup and persistent
+    context coverage, rejection of shorter aliased setters and inheritance in screen subprocesses.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
+      deadlines.
+  reviewed_sha256: a99a85a6d3b92c846d4a1949a1f6eebb649c2f53eeb24760137981b22c793020
+- path: app/test-scheduling.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2003 - inspect resolved Vitest scheduling for every browser/screen family and real-timer file, keep fast units parallel, and prove complete once-only file discovery.
+    Round 4 guards shared browser test patience against shorter explicit overrides while preserving inner deadlines.
+    Round 5 verifies browser-only setup and rejects shorter Playwright defaults and machine-only per-call overrides.
+    It also guards screen process patience and hooks, with direct, promisified and aliased child calls and named options.
+    Round 9 verifies shared unit/timer test patience exceeds async assertion patience and rejects shorter test, suite and runtime overrides.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  reviewed_sha256: 49c980801f46cbea2df695cb3d708a2695712a897d2c2f8fd2adf1837fb2aaea
 - path: app/test-setup.mjs
   role: support
   mode: inline
-  reason: Ticket 1683 - expose jsdom storage for app tests on newer Node versions.
+  reason: Ticket 1683 - expose jsdom storage for app tests on newer Node versions. Ticket 2003 shares async assertion patience; round 9 exposes the same value to the whole-test timeout guard.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -28067,12 +28657,22 @@ files:
   - id: ARC-0012
     reviewed_revision: 3
     review_note: Test setup supplies browser storage to renderer tests.
-  reviewed_sha256: 0cf0baf4086fc536d4c8a4b279fc523dffd7df2328bed27ea476952f6b3c76c2
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 - Shared 10 s testing-library async patience for jsdom units and timers; Node browser tests keep their own setup.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 - Shared 10 s testing-library async patience for jsdom units and timers; Node browser tests keep their own setup.
+  reviewed_sha256: f189b2aa3e93e8be58a6bf9d2e72c84d58f6118ac4c5ce4cc229c5807249ff08
 - path: app/vite.config.ts
   role: implementation
   mode: inline
   reason: Ticket 555 - Run the actual registry coverage gate at build time and stop Vitest at its first
-    failure.
+    failure. Ticket 2003 separates parallel units, serial real-timer tests and parallel real-browser tests with shared
+    test, hook and poll patience, without changing assertions or product deadlines. The merge with ticket 2029 adds its
+    reset-all unit to the real-timer project.
+    Round 5 installs browser-only Playwright defaults (also preloaded by screen children) and raises machine-only polling patience.
+    Round 9 gives unit and timers one shared 60 s test timeout above their 10 s async assertion patience.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -28178,7 +28778,34 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 08726e4e33b46ac980301e42d220f8dabe05570622beb7400cb19d629fafaafd
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2003 keeps keyboard interaction tests reliable under load without changing their time limits.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2003 serializes real-time keyboard tests and browser checks while retaining parallel fast units.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
+  reviewed_sha256: 8d5aec80de2bc170105a5a0a3d4896685630ba319c9fa0daa85babdf32d9aabd
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline
@@ -114135,7 +114762,8 @@ files:
   mode: inline
   reason: 'Ticket 1657: a transparent child supplies no painted content for a frameless parent; a declared
     zero on the parent remains permitted by ticket 1652. Round 2 adds transparent and visible SVG fill/stroke
-    controls at both widths and declared-zero elevation with a CSS-only transparency refusal.'
+    controls at both widths and declared-zero elevation with a CSS-only transparency refusal. Ticket 2003 round 5
+    shares screen process patience without changing assertions or product budgets.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -114281,4 +114909,4 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
       zero opacity, preserving the parent''s own declared-zero exception.'
-  reviewed_sha256: 87f086db60b1032987971b79ef9f2c383d789822766cceecb6f9ab5761db3e21
+  reviewed_sha256: 90a2f820473f8b199389efbb0005d968775755274e0f4e022e4ed4268004f4c9

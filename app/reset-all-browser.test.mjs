@@ -132,4 +132,4 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: save two of the bar's s
     expect(box.x).toBeGreaterThanOrEqual(-1); expect(box.x + box.width).toBeLessThanOrEqual(width + 1)
     expect(errors).toEqual([])
   } finally { await context.close() }
-}, 90000)
+})

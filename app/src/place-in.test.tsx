@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030 ARC-0015 IMP-0017 TST-0014
+// trace: REQ-0032 TST-0016
 // Ticket 2019 spec: a capsule's menu Move item opens a Place-in list of the places its resolved placement.moves allows,
 // and choosing one puts the capsule there. The contract these tests read, through ImageView and App as a person meets
 // them (menu.test.tsx's conventions):
@@ -230,13 +231,13 @@ test('D2 CAS\'s text and the committed image carry the Home and Float words', as
 })
 
 // ---------- Done 3: choosing a place ----------
-test('D3 without a store, choosing a place moves the capsule there for the session, closes the menu and keeps focus on it', () => {
+test('D3 without a store, choosing a place moves the capsule there for the session, closes the menu and keeps focus on it', async () => {
   const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher)
   const { container } = render(<ImageView image={moving('anywhere')} />)
   choose(openPlaces(container).list, 'dest/children')
   expect(where(container, 'crate')).toBe('dest')
   expect(menus()).toEqual([])
-  expect(document.activeElement).toBe(container.querySelector('[data-capsule-id="crate"]'))
+  await waitFor(() => expect(document.activeElement).toBe(container.querySelector('[data-capsule-id="crate"]')))
   expect(within(container.querySelector<HTMLElement>('[data-capsule-id="crate"]')!).queryByRole('alert')).toBeNull()
   expect(fetcher).not.toHaveBeenCalled()
 })
@@ -289,11 +290,11 @@ test('D3 a refused save leaves the capsule where it was and shows the store\'s r
 })
 
 // ---------- Implement-stage edges (ticket 2019, round 1): additions only, the spec's cases above are unchanged ----------
-test('Edge: without a store, Float floats the capsule for the session, and the next list offers Home but not Float', () => {
+test('Edge: without a store, Float floats the capsule for the session, and the next list offers Home but not Float', async () => {
   const { container } = render(<ImageView image={moving('anywhere')} />)
   choose(openPlaces(container).list, 'float')
   expect(container.querySelector('[data-capsule-id="crate"]')).toHaveAttribute('data-floating', 'true')
-  expect(document.activeElement).toBe(container.querySelector('[data-capsule-id="crate"]'))
+  await waitFor(() => expect(document.activeElement).toBe(container.querySelector('[data-capsule-id="crate"]')))
   const { places } = openPlaces(container)
   expect(places).toContain('home'); expect(places).not.toContain('float')
 })

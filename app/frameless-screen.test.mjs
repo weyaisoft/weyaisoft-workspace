@@ -11,6 +11,7 @@ import { cp, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { setFixed } from './src/fixtures/compiled'
+import { SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'
 
 const PAGE = 'cas.pages.home', TEXT = 'cas.pages.home.text'
 let directory, appDirectory, css, cas
@@ -25,7 +26,7 @@ beforeAll(async () => {
     await symlink(source, target, 'junction')
   css = await readFile(join(appDirectory, 'src/style.css'), 'utf8')
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
-}, 30000)
+})
 afterAll(async () => { if (directory) await rm(directory, { recursive: true, force: true }) })
 const surface = id => `[data-capsule-id="${id}"]`
 function fixture(id) {
@@ -43,7 +44,7 @@ async function check(name, image, id, extra = '') {
     `${surface(id)} > .capsule-heading {display:none!important}\n${extra}`)
   try {
     const result = await promisify(execFile)(process.execPath, ['screen-check.mjs', path],
-      { cwd: appDirectory, windowsHide: true, timeout: 120000, maxBuffer: 4 * 1024 * 1024 })
+      { cwd: appDirectory, windowsHide: true, timeout: SCREEN_PROCESS_TIMEOUT, maxBuffer: 4 * 1024 * 1024 })
     return { code: 0, ...result }
   } catch (error) {
     if (typeof error.code !== 'number') throw error
@@ -54,20 +55,20 @@ test('a frameless title-less capsule with visible child text passes and keeps ev
   const result = await check('visible-content', fixture(PAGE), PAGE)
   expect(result.code, result.stderr).toBe(0)
   for (const width of [1440, 375]) expect(result.stdout).toContain(`${width}px passed`)
-}, 150000)
+})
 
 test('a frameless title-less capsule with no visible content is refused despite its nonzero padded box', async () => {
   // TextRenderer's heading is its only painted content. Hiding it leaves the outer element and its layout intact.
   const result = await check('empty-content', fixture(TEXT), TEXT)
   expect(result.code, result.stdout).toBe(1)
   expect(result.stderr).toContain(`${TEXT}: not visible`)
-}, 150000)
+})
 
 test('visible content away from a frameless capsule centre still counts as drawn', async () => {
   const result = await check('off-centre-content', fixture(PAGE), PAGE, `${surface(PAGE)} {padding-bottom:400px!important}`)
   expect(result.code, result.stderr).toBe(0)
   for (const width of [1440, 375]) expect(result.stdout).toContain(`${width}px passed`)
-}, 150000)
+})
 
 for (const [name, style] of [
   ['display none', 'display:none!important'], ['visibility hidden', 'visibility:hidden!important'],
@@ -76,4 +77,4 @@ for (const [name, style] of [
   const result = await check(name.replaceAll(' ', '-'), fixture(PAGE), PAGE, `${surface(TEXT)} {${style}}`)
   expect(result.code, result.stdout).toBe(1)
   expect(result.stderr).toMatch(/not visible/)
-}, 150000)
+})
