@@ -150,7 +150,9 @@ is sent. Reset is enabled while the value comes from the person's own layer; it 
 `reset` entry names the capsule, setting, personal scope, person and stored revision (`resetSetting`). After an accepted
 write the store is read again, so the field shows what it keeps; a refused or failed write puts the value back and shows
 the store's reason in the field's `refusal`, unless a newer action on the field has come since. A number or text typed
-and not yet committed survives a live update that redraws the field, which keeps the keyboard. Without a store, or for a setting that can't take a personal value, the
+and not yet committed survives a live update that redraws the field, which keeps the keyboard. An enabled control and
+Reset are focus stops of their own (`data-focus-stop`), so a click or Tab leaves the keyboard in the editor rather than
+on the field's capsule, which is one focus stop otherwise. Without a store, or for a setting that can't take a personal value, the
 control and reset stay disabled and the description adds why, from the `cas.setting.*` text keys. The value is resolved as the bound capsule resolves it, so with a store the field shows the stored values and follows them
 live, and without one it shows the image's. capc leaves out a setting a capsule's type has on with no own or type
 value; such a setting resolves through its definition's default layers (the image's `settings` table for a package

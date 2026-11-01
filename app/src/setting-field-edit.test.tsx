@@ -340,3 +340,27 @@ test('Order: a value refused on the field while a write is in flight keeps its m
   await settle()
   expect(view.field().querySelector('[data-part="refusal"]')).toHaveTextContent('not a whole number')
 })
+
+// Round 3 (review finding task-2012-finding-1): a capsule is one focus stop, so keys.ts sends focus that lands inside
+// it back to the capsule unless the element is a stop of its own (keys.ts:242-244). Native mouse and keyboard editing
+// needs the editor and Reset to keep the keyboard; fill() missed this because it sets the value without typing.
+test.each(['number', 'reset'] as const)('Focus: an enabled %s keeps the keyboard instead of the field capsule', async kind => {
+  const view = await open({ image: imageFor(), values: [stored(NAV, THICKNESS, 'personal', 320, { revision: 7 })] })
+  const target: HTMLElement = kind === 'number' ? view.control() : view.reset()
+  expect(target).toHaveAttribute('data-focus-stop')
+  // A mouse press focuses the capsule first (keys.ts pointerdown), then the browser focuses the control; both must
+  // leave the keyboard in the control.
+  fireEvent.pointerDown(target)
+  target.focus()
+  expect(document.activeElement).toBe(target)
+  target.blur()
+  target.focus()
+  expect(document.activeElement).toBe(target)
+})
+
+test('Focus: Tab from the field reaches its editor', async () => {
+  const view = await open({ image: imageFor(), values: [stored(NAV, THICKNESS, 'personal', 320, { revision: 7 })] })
+  view.field().focus()
+  fireEvent.keyDown(document.body, { key: 'Tab' })
+  expect(document.activeElement).toBe(view.control())
+})

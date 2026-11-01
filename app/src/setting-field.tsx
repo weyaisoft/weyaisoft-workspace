@@ -196,18 +196,22 @@ function Control({ field, id, described, editable }: { field: BoundSetting; id: 
   }
   const keyDown = (event: KeyboardEvent) => { if (event.key === 'Enter') commit() }
   const common = { id, disabled: !editable, 'aria-describedby': described }
-  if (type.kind === 'bool') return <input type="checkbox" role="switch" checked={value === true} {...common}
+  // A capsule is one focus stop, so an enabled editor is a focus stop of its own (as a closed bar's zone and a fold
+  // control are): keys.ts would otherwise hand focus straight back to the field's capsule and typing would go
+  // nowhere. A disabled editor can't take focus, so it isn't one.
+  const keyboard = editable ? { 'data-focus-stop': '' } : {}
+  if (type.kind === 'bool') return <input type="checkbox" role="switch" checked={value === true} {...common} {...keyboard}
     onChange={event => submit(event.target.checked)} />
   if (type.kind === 'int') {
     const unit = typeof type.unit === 'string' ? units[type.unit] ?? type.unit : undefined
     return <><input type="number" step={1} min={typeof type.min === 'number' ? type.min : undefined}
       max={typeof type.max === 'number' ? type.max : undefined} value={entered ?? (typeof value === 'number' ? value : '')} {...common}
-      ref={typedIn} onChange={event => enter(event.target.value)} onKeyDown={keyDown} onBlur={commit} />
+      {...keyboard} ref={typedIn} onChange={event => enter(event.target.value)} onKeyDown={keyDown} onBlur={commit} />
       {unit && <span className="setting-unit">{unit}</span>}</>
   }
   if (type.kind === 'choice' && Array.isArray(type.values)) {
     const options = type.values
-    return <select value={String(value)} {...common}
+    return <select value={String(value)} {...common} {...keyboard}
       onChange={event => { const picked = options.find(option => String(option) === event.target.value); if (picked !== undefined) submit(picked) }}>
       {options.map(option => <option key={String(option)} value={String(option)}>{String(option)}</option>)}</select>
   }
@@ -215,7 +219,7 @@ function Control({ field, id, described, editable }: { field: BoundSetting; id: 
     // Other value types have no editor yet: their value shows as JSON and isn't edited here.
     return <input type="text" value={JSON.stringify(value) ?? ''} readOnly {...common} disabled />
   }
-  return <input type="text" value={entered ?? (typeof value === 'string' ? value : '')} {...common}
+  return <input type="text" value={entered ?? (typeof value === 'string' ? value : '')} {...common} {...keyboard}
     ref={typedIn} onChange={event => enter(event.target.value)} onKeyDown={keyDown} onBlur={commit} />
 }
 
@@ -237,7 +241,7 @@ export function SettingField(v: RendererView) {
     <span id={provenance} className="provenance-tag" {...v.part('provenance_tag')}>{layerNames[field.layer]}</span>
     {blocked && <span id={why} className="setting-reason">{reason(v, READ_ONLY[blocked])}</span>}
     <button type="button" className="reset-link" disabled={!resettable} onClick={() => edits.reset(field)}
-      {...v.part('reset_link')}>Reset</button>
+      {...(resettable ? { 'data-focus-stop': '' } : {})} {...v.part('reset_link')}>Reset</button>
     {refusals.length > 0 && <p id={refusal} className="setting-refusal" {...v.part('refusal')}>{refusals.join(' ')}</p>}
   </div>
 }

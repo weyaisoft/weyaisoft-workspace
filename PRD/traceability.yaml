@@ -10964,7 +10964,7 @@ files:
     store startup with saving and ticket 1741 live updates; the three merged store paragraphs reviewed together. Ticket 1693
     documents floating placement and its four settings; retained alongside the merged store paragraphs. Ticket 1877 documents
     read-only setting fields and the three CAS Settings fields. Ticket 1972 documents editing them with a store: save,
-    reset, refusals, drafts across live updates and the read-only reasons.'
+    reset, refusals, drafts across live updates, the read-only reasons and the editor having focus stops of its own.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -11150,7 +11150,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y save.
-  reviewed_sha256: a6c95f6804c4095f64a4d02c901fc351b231c2959847313ae3b8e6b5cd5c0074
+  reviewed_sha256: b311db84ba982b660c2397e5754e3c6e58d3a984a74ec4437a587eb2c6296657
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -22909,6 +22909,8 @@ files:
     rolling back on the field, disabled states with their text-key reasons, and redraw, live and remount.
     Implement round 1, as the lead authorised - the status-line case checks only its save, and the opacity case
     checks the floating note in a window on Home. Round 2 adds draft-across-redraw and write-order regressions.
+    Round 3 adds the focus regressions. A mouse press leaves the keyboard in the editor or Reset, and Tab from
+    the field reaches the editor.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23006,7 +23008,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers saves per control kind, reset, refusals and rollback, disabled states and live redraw.
-  reviewed_sha256: 98e816f82f284015d568961cd102f4ff99905d0672de048faa7fdf67fe520c7c
+  reviewed_sha256: f3603e3f70c1d4915a005898254c15dfc4400a7854088b200dca36c220585494
 - path: app/src/setting-field.test.tsx
   role: test
   mode: inline
@@ -23117,7 +23119,8 @@ files:
     control, provenance tag, disabled reset and refusal, and contains a bad binding's error on the field.
     Ticket 1972 edits it with a store - saves through saveSettings, resets through resetSetting, refuses a misfit
     before sending, rolls a refused write back on the field, and says from a text key why a field is read-only. Round 2 keeps typed drafts
-    across live redraws and orders each field's message by its newest action.
+    across live redraws and orders each field's message by its newest action. Round 3 makes an enabled editor
+    and Reset focus stops of their own, so native mouse and keyboard editing keeps the keyboard.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23213,7 +23216,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: 635784dc06a2dbb6de2dbb6289f228095e4871c13656acb87a15bb283a6f51bf
+  reviewed_sha256: cd91e6a696a60999a7e6b15fa0bb20000aeae0df12b0a779ffff59adca974b98
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -24631,7 +24634,8 @@ files:
   mode: inline
   reason: Ticket 1972 browser acceptance at 1440 and 375 px - the built CAS saves the navigation thickness from
     its Settings field through the store client, a second window follows it live, it survives a reload, and Reset
-    removes it with one exact reset entry.
+    removes it with one exact reset entry. Round 3 edits with the mouse and keyboard, and checks a click and
+    Tab leave focus in the editor and that Reset keeps it.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -24729,7 +24733,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers save, live second window, reload and reset in the built app.
-  reviewed_sha256: 93cd936b49c14c2f9f2a10204535662093d0db5a00bbb3d0d933b597d65d1d19
+  reviewed_sha256: 57c91fe52ccf6e8efc3d0fbc8346e642edf549f26e028220ad2b4b66b3a2c877
 - path: app/setting-field-browser.test.mjs
   role: test
   mode: inline

@@ -71,7 +71,16 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
     }
     const original = await control(page).inputValue()
     expect(await control(page).isEnabled(), 'a personal setting is editable with a store').toBe(true)
-    await control(page).fill('320'); await control(page).press('Enter'); await control(page).blur()
+    // Round 3 (review finding task-2012-finding-1): edit the way a person does, with the mouse and the keyboard. The
+    // control is a focus stop of its own, so a click leaves the keyboard in the editor; keys.ts used to hand focus
+    // straight back to the field's capsule, and typing then went nowhere (fill() hid that by setting the value).
+    await control(page).click()
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('type')), 'a click leaves focus in the editor').toBe('number')
+    await page.keyboard.press('ControlOrMeta+a')
+    await page.keyboard.type('320')
+    expect(await control(page).inputValue()).toBe('320')
+    await page.keyboard.press('Enter')
+    await control(page).blur()
     await expect.poll(() => fake.changeSets().length).toBe(1)
     expect(fake.changeSets()[0].set).toHaveLength(1)
     expect(fake.changeSets()[0].set[0]).toMatchObject({ replaces_revision: null,
@@ -87,6 +96,13 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
     await expect.poll(() => control(page).inputValue()).toBe('320')
     await expect.poll(async () => Math.round((await nav(page).boundingBox()).width)).toBe(320)
     if (width === 375) await page.setViewportSize({ width, height: 812 })
+    // Tab from the field's capsule reaches the editor, and the next Tab reaches Reset: both are keyboard stops of
+    // their own, so the field's capsule no longer swallows the keyboard.
+    await field(page).focus()
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('type')), 'Tab reaches the editor').toBe('number')
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement?.className), 'Tab reaches Reset').toContain('reset-link')
     const reset = field(page).getByRole('button', { name: /reset/i })
     expect(await reset.isEnabled()).toBe(true)
     await reset.click()
