@@ -10969,7 +10969,8 @@ files:
     drawn app. Ticket 2058 documents Earlier and Later in the Place-in list. Ticket 1972 documents editing them with a store:
     save, reset, refusals, drafts across live updates, the read-only reasons and the editor having focus stops of its own.
     Ticket 2029 documents Reset all in the setting-field paragraph. Ticket 2064 documents the provenance tag''s plain
-    layer words and their text keys. Ticket 2083 documents Swap with in the Place-in paragraph. Ticket 2095 documents About beside Help.'
+    layer words and their text keys. Ticket 2083 documents Swap with in the Place-in paragraph. Ticket 2095 documents About beside Help.
+    Ticket 2159 documents host child gaps, facing side overrides, explicit padding and live spacing values.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11161,7 +11162,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: c97003acb26582800899036ec3dd8915c5839a635e3e06e7be28ce02eb61ed1a
+  reviewed_sha256: d4a87dcb4a4a1e2b25081bbebb8231f2fc6eb3ac64dc72d2c608b90a9b119eac
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -16855,7 +16856,10 @@ files:
     Ticket 1972 gives setting fields the store and their refused writes through useSettingEdits.
     Ticket 1981 sends a well-formed target whose place is gone home, in its order, with no error. Round 2
     looks capsules up as own entries only, so an inherited property name is not a loaded capsule. Ticket 2019
-    draws ImageView from the image with the session''s Place-in targets in place of the stored ones.'
+    draws ImageView from the image with the session''s Place-in targets in place of the stored ones.
+    Ticket 2159 draws resolved child_gap on each host and frame main, gap_before/after on placed children in their
+    flow axis, and explicit padding on capsules. Hidden and floating children consume no gap; facing explicit
+    requests share the larger space. Existing store validation and live resolution supply the drawn values.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17061,7 +17065,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 8f4be0d28d90d175040102257193d9cf0b60e4d2639d9795ac1e855098f979a0
+  reviewed_sha256: 319475cb735aadc140befd9c9e65b26fe83db81c3138c8f8ab1f5c3f36cfc5a4
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -26557,7 +26561,8 @@ files:
     stacking to individual capsules. Round 2 uses boxless wrappers until elevation is needed and retains
     phone sizing through those wrappers. Ticket 1877 lays out setting fields. Ticket 2123 fix round 1 places a
     header tab''s docked grip inside the tab beside its label at desktop width, clear of the tab''s edge and focus
-    ring.'
+    ring. Ticket 2159 uses resolved child gaps in plain and frame hosts at every width, keeps automatic padding
+    and its narrow rule, and lets intrinsic horizontal columns draw reduced gaps without shrinking their capsules.'
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -26711,7 +26716,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 0ca0106e4a9f98e7da9fe3ec0646110ec0cc9e4720176f317fb66152e51738c4
+  reviewed_sha256: 6c75ec9dd3cb680c35958f941c51c8b0e6edded4370df32df6614aae2ef3fd1b
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -114291,7 +114296,8 @@ files:
     theme's 12 px --theme-pad at both widths, including under 700 px), a child's gap_before and gap_after
     replace child_gap on their side, layout.padding sets its inner padding, and -1 keeps the theme's padding
     at each width. Expected red on the base commit - every distance and padding is the theme's 12 px, 8 px at
-    375 px.
+    375 px. Implementation adds measurements for horizontal facing overrides, a phone-relocated bar and the
+    app frame main host; original acceptance assertions are unchanged.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -114389,7 +114395,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
-  reviewed_sha256: 2b42513624452c4a6e001b9ed3f83395a2de1b126f38ce5207317cb233a4a066
+  reviewed_sha256: a58fed8333e9c2f84f4155646f0232365a1d36ef11233cf98e3a92e436624161
 
 - path: app/src/layout-spacing.test.tsx
   role: test
@@ -114400,6 +114406,8 @@ files:
     out-of-range and non-integer values refused on their capsule with the next layer's spacing still drawn, and
     a live update redrawing the spacing with no reload. Expected red on the base commit - the app reads none of
     the four settings, so no drawn element declares a gap, margin or padding and every drawn space reads NaN.
+    Implementation adds facing-side precedence, hidden/floating siblings and first/last side regressions;
+    original acceptance assertions are unchanged.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -114497,4 +114505,4 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
-  reviewed_sha256: 5454b2bf9cfb873fc7d19293dfe8e6abb427460f54d1abe2fc0bc21806af8c79
+  reviewed_sha256: b606d0a102610540bdf751305359716596ebb8313704070d3cf5113a31d14f43

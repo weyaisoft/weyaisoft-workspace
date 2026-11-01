@@ -321,6 +321,14 @@ that `design.parts.icon` colours the glyph. With `CAPSULEER_CAPTURE=1` it saves
 
 ## Frame: bars, docks and pages
 
+A host spaces its children by its resolved `layout.child_gap` (default 16 px), at every width.
+`layout.gap_before` and `layout.gap_after` replace that gap on the capsule's respective sides; when two
+facing sides are set, the larger request wins. These follow the host's flow, including horizontal bar hosts.
+`layout.padding` sets the capsule's inner padding. A value of `-1` leaves a side at its host's gap, or padding
+at the existing form and theme rules, including the narrow-width padding rule. Shared and personal values,
+including live updates, redraw immediately; invalid stored values show their reason and leave the next layer drawn.
+Floating capsules do not reserve gaps in their former host, and bar slots keep their existing edge spacing.
+
 `src/frame.tsx` draws the frame from capsule settings (REQ-0028, IMP-0014). The choices made while the app runs
 (the shown page, bars without a runtime binding, dock choices, dragged thicknesses) live in the view and redraw in place, so focus
 stays where it was. They are not saved yet.

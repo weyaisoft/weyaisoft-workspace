@@ -246,3 +246,28 @@ test('D4 a live update that turns a set side back to -1 restores child_gap', asy
   await waitFor(() => expect(space(container, 'one', 'two')).toBe(16))
   expect(alertsOn(at(container, 'two'))).toEqual([])
 })
+
+// Implement edges: two facing requests share one boundary; absent and floating siblings do not consume a place.
+test.each([[8, 40], [40, 8], [0, 0]])('Edge: facing gap_after %s and gap_before %s use the larger request', (a, b) => {
+  const image = fixture(capsules => {
+    setFixed(capsules.dest, CHILD_GAP, 24)
+    setFixed(capsules.one, GAP_AFTER, a); setFixed(capsules.two, GAP_BEFORE, b)
+  })
+  const { container } = render(<ImageView image={image} />)
+  expect(space(container, 'one', 'two')).toBe(Math.max(a, b))
+  expect(space(container, 'two', 'three')).toBe(24)
+})
+test.each(['hidden', 'floating'])('Edge: a %s middle capsule contributes no gap to its former neighbours', kind => {
+  const image = fixture(capsules => {
+    setFixed(capsules.one, GAP_AFTER, 40); setFixed(capsules.three, GAP_BEFORE, 8)
+    setFixed(capsules.two, GAP_BEFORE, 200); setFixed(capsules.two, GAP_AFTER, 200)
+    setFixed(capsules.two, kind === 'hidden' ? 'placement.shown' : 'placement.target', kind === 'hidden' ? false : 'float')
+  })
+  const { container } = render(<ImageView image={image} />)
+  expect(space(container, 'one', 'three')).toBe(40)
+})
+test('Edge: first and last explicit sides leave space inside the host, not outside its root', () => {
+  const image = fixture(capsules => { setFixed(capsules.one, GAP_BEFORE, 8); setFixed(capsules.three, GAP_AFTER, 12) })
+  const { container } = render(<ImageView image={image} />)
+  expect(before(at(container, 'one'))).toBe(8); expect(after(at(container, 'three'))).toBe(12)
+})

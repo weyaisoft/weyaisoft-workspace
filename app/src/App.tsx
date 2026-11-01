@@ -217,18 +217,42 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     for (const [host, ids] of layout.children.get(id) ?? []) {
       const entries = arrange(image, id, form, ids, frame)
       if (entries.some(child => child.id === id || ancestors.includes(child.id))) throw Error('Placement contains a cycle.')
+      const gap = Number(setting(capsule, 'layout.child_gap') ?? 16)
+      const floats = (child: string) => setting(image.capsules[child], 'placement.target') === 'float' || !!frame.machines?.floating(child)
+      // Floats hold no place, and the app's bar slots keep their own edge spacing. Use the arranged (visible) order.
+      const placed = entries.filter(child => !floats(child.id) && child.form !== 'hidden' &&
+        !(capsule.renderer === 'app' && image.capsules[child.id].renderer === 'bar'))
+      const horizontal = form === 'toolbar' || host === 'toolbar' || host === 'filters' ||
+        (capsule.renderer === 'bar' && ['top', 'bottom'].includes(barSettings(capsule, frame.phone).edge))
+      const side = (child: string | undefined, key: string) => child === undefined ? -1 : Number(setting(image.capsules[child], key) ?? -1)
+      const inline = (child: typeof entries[number] | undefined) => {
+        try { return child !== undefined && drawnForm(image.capsules[child.id], child.form) === 'inline' } catch { return false }
+      }
+      const spaces = new Map<string, CSSProperties>()
+      placed.forEach((child, index) => {
+        const flow = inline(child), previous = placed[index - 1], next = placed[index + 1]
+        const hasPrevious = flow ? inline(previous) : !!previous, hasNext = flow ? inline(next) : !!next
+        const before = side(child.id, 'layout.gap_before'), after = side(child.id, 'layout.gap_after')
+        const previousAfter = hasPrevious ? side(previous.id, 'layout.gap_after') : -1
+        const nextBefore = hasNext ? side(next.id, 'layout.gap_before') : -1
+        // A side replaces the host gap. Facing explicit sides share the larger request, rather than adding gaps.
+        const start = before < 0 ? undefined : hasPrevious && previousAfter >= 0 ? 0 : before - (hasPrevious ? gap : 0)
+        const end = after < 0 ? undefined : Math.max(after, nextBefore) - (hasNext ? gap : 0)
+        const marginStart = flow && hasPrevious ? gap + (start ?? 0) : start
+        spaces.set(child.id, horizontal || flow ? { marginInlineStart: marginStart, marginInlineEnd: end }
+          : { marginBlockStart: start, marginBlockEnd: end })
+      })
       const draw = (child: string, childForm: Form) => image.capsules[child].renderer === 'bar'
         ? <BarSlot key={child} image={image} id={child} form={childForm}
           showError={!!frame.machines?.errorFor(child) || stored.errors.some(error => error.capsule === child)}
           label={capsuleTitle(image, locale, child)}>
           <Draw id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} /></BarSlot>
-        : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} />
+        : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} style={spaces.get(child)} />
       // An app host with bars stays a frame while they float or dock (FrameHost draws a floating bar in its main
       // area), so floating or docking the last bar doesn't remount the page and lose its state and focus.
       hosts[host] = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')
         ? <FrameHost image={image} host={host} ids={ids} entries={entries} draw={draw} />
-        : <div className={`capsule-host host-${host}`} data-host={host}>{flowed(image.capsules, entries, child => draw(child.id, child.form),
-          child => setting(image.capsules[child], 'placement.target') === 'float' || !!frame.machines?.floating(child))}</div>
+        : <div className={`capsule-host host-${host}`} data-host={host} style={{ gap }}>{flowed(image.capsules, entries, child => draw(child.id, child.form), floats)}</div>
     }
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme,
       { part: outerPart(capsule.renderer, form), opacity: capsuleOpacity(capsule) })
@@ -275,7 +299,10 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined}
       data-part={outerPart(capsule.renderer, shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
-      style={{ ...style, ...extra.style, ...framelessStyle(capsule), ...(zIndex !== undefined ? { position: 'relative', zIndex } : {}), ...floatStyle, '--capsule-opacity': opacity } as CSSProperties}
+      style={{ ...style, ...extra.style, ...framelessStyle(capsule),
+        ...(Number(setting(capsule, 'layout.padding') ?? -1) >= 0 ? { padding: Number(setting(capsule, 'layout.padding')) } : {}),
+        ...(zIndex !== undefined ? { position: 'relative', zIndex } : {}), ...floatStyle,
+        '--child-gap': `${setting(capsule, 'layout.child_gap') ?? 16}px`, '--capsule-opacity': opacity } as CSSProperties}
       {...popOut}
       onClick={event => { popOut.onClick?.(event); if (!event.defaultPrevented) extra.onClick?.(event) }}
       onKeyDown={event => {

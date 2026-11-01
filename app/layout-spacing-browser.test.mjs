@@ -119,3 +119,48 @@ for (const width of [1440, 375]) test(`Done 1, 2 and 4 at ${width}px: child_gap,
     expect(errors).toEqual([])
   } finally { await page.close() }
 }, 250000)
+
+// Implement edges: measure the other flow axis and the frame host's main area, rather than only the plain grid.
+for (const width of [1440, 375]) test(`Edge at ${width}px: horizontal hosts and facing overrides use one gap`, async () => {
+  current = await fixture(capsules => {
+    capsules.dest.renderer = 'bar'; capsules.dest.declaration.type.id = 'bar'
+    for (const id of ['one', 'two', 'three']) capsules[id].home.host = 'body'
+    for (const [key, value] of Object.entries({ 'layout.edge': width === 375 ? 'left' : 'top', 'layout.thickness': 160,
+      'behaviour.show': 'always', 'placement.phone': width === 375 ? 'bottom' : 'keep', [CHILD_GAP]: 24 })) setFixed(capsules.dest, key, value)
+    setFixed(capsules.one, GAP_AFTER, 8); setFixed(capsules.two, GAP_BEFORE, 40); setFixed(capsules.two, GAP_AFTER, 0)
+  })
+  const { page, errors } = await open(width)
+  try {
+    const distances = await page.evaluate(() => {
+      const box = id => document.querySelector(`[data-capsule-id="${id}"]`).getBoundingClientRect()
+      return [box('two').left - box('one').right, box('three').left - box('two').right]
+    })
+    expect(distances).toEqual([40, 0])
+    expect(await page.locator('[role="alert"]').allTextContents()).toEqual([]); expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 250000)
+
+for (const width of [1440, 375]) test(`Edge at ${width}px: the app frame main uses the app's child_gap`, async () => {
+  current = await fixture(capsules => {
+    const bar = capsule('edge', 'bar'); capsules.edge = bar
+    for (const [key, value] of Object.entries({ 'layout.edge': 'top', 'layout.thickness': 80,
+      'behaviour.show': 'always', 'placement.phone': 'keep' })) setFixed(bar, key, value)
+    for (const [order, id] of ['one', 'two', 'three'].entries()) {
+      capsules[id].home = { capsule: 'app', host: 'contents', revision: 1 }; setFixed(capsules[id], 'placement.order', order)
+    }
+    setFixed(capsules.dest, 'placement.shown', false)
+    setFixed(capsules.app, CHILD_GAP, 24)
+  })
+  // The extra bar's title belongs to this in-memory fixture too.
+  current.text['en-GB']['edge.title'] = { text: 'Edge' }
+  const { page, errors } = await open(width)
+  try {
+    const distance = await page.evaluate(() => {
+      const one = document.querySelector('[data-capsule-id="one"]').getBoundingClientRect()
+      const two = document.querySelector('[data-capsule-id="two"]').getBoundingClientRect()
+      return two.top - one.bottom
+    })
+    expect(distance).toBe(24)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+}, 250000)
