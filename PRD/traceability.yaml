@@ -14485,6 +14485,110 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1981 - browser check of the home fallback at 1440 and 375 px.
   reviewed_sha256: aee277b810d3d1cec5a6e8d1c2dd28430e9ba8aa44755a641fcd7a09f2fda321
+- path: app/reorder-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2058 spec - keyboard opens Place-in and reaches Later at 1440 and 375 px. The new sibling sequence,
+    personal save shape, focus on the mover and persistence after reload are checked with a test-only compiled fixture.
+    Expected red on 84aebc50 because Earlier and Later do not exist.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  reviewed_sha256: 77b31d7495a5c453fb2dfc7eff86bef06d6610eda0e88379973f0601d8b2fb1a
 - path: app/runtime-browser.test.mjs
   role: test
   mode: inline
@@ -23127,6 +23231,111 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - the registry's setting_field entry draws setting-field capsules.
   reviewed_sha256: 529774dcca2ac2813b7438cdcdf14a983b90d8e5d4f53760232e8ea123e2a2da
+- path: app/src/reorder.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2058 spec - first, middle and last directions precede destinations; personal order policy checks,
+    per-direction sibling eligibility, unchanged locks, tied and sparse indexes, the current host, exact atomic saves,
+    refused and unreachable saves, live second windows, session moves and the emitted words. Expected red on 84aebc50
+    because Earlier and Later do not exist; negative availability guards already pass.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+  reviewed_sha256: c83702fbee7108cc622339dac632bdbabdb1e3e2b54f66972589d6786ed5d345
 - path: app/src/runtime.ts
   role: implementation
   mode: inline
