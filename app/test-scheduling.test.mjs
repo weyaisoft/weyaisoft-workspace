@@ -1,0 +1,139 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0032 REQ-0036 REQ-0040 ARC-0012 IMP-0012 TST-0016
+// @vitest-environment node
+// Ticket 2003: inspect the real runner's discovery and resolved per-file settings without running a nested suite.
+// Expected red: browser/build and real-timer files share unrestricted workers and default machine patience.
+// Three loaded full runs, Windows sign-off and before/after duration remain implementation evidence;
+// a deterministic configuration check cannot establish those measurements.
+import { afterAll, beforeAll, expect, test } from 'vitest'
+import { createVitest, parseCLI } from 'vitest/node'
+import { readFile, readdir } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
+import { dirname, join, relative } from 'node:path'
+import ts from 'typescript'
+
+const app = dirname(fileURLToPath(import.meta.url))
+const slash = path => path.replaceAll('\\', '/')
+const browserFile = path => /(?:-browser|-screen|(?:^|\/)screen-[^/]+)\.test\.mjs$/.test(path)
+// These files use actual elapsed time (settle/setTimeout), sometimes mixed with fake-clock cases.
+const timerFiles = ['src/float-move.test.tsx', 'src/fold-device.test.tsx',
+  'src/fold-store.test.tsx', 'src/live-store.test.tsx']
+const fastFiles = ['src/registry.test.ts', 'src/schema-digest.test.ts', 'src/keys.test.tsx',
+  'src/frame.test.tsx', 'src/opacity.test.tsx']
+let runner, specifications, files
+beforeAll(async () => {
+  const { scripts } = JSON.parse(await readFile(join(app, 'package.json'), 'utf8'))
+  const { options, filter } = parseCLI(scripts.test)
+  runner = await createVitest('test', { ...options, root: app, watch: false, reporters: [] })
+  specifications = await runner.globTestSpecifications(filter)
+  // Discover independently of Vitest include/exclude so excluding a troublesome file cannot make this pass.
+  const top = await readdir(app), source = await readdir(join(app, 'src'), { recursive: true })
+  files = [...top, ...source.map(path => `src/${slash(path)}`)]
+    .filter(path => /\.test\.(?:mjs|tsx?)$/.test(path)).sort()
+}, 30000)
+afterAll(async () => { await runner?.close() })
+
+const specsFor = path => specifications.filter(spec => slash(relative(app, spec.moduleId)) === path)
+function configFor(path) {
+  const specs = specsFor(path)
+  expect(specs, `${path} must run exactly once`).toHaveLength(1)
+  return specs[0].project.config
+}
+function workerLimit(config) {
+  const name = config.pool ?? runner.config.pool ?? 'forks'
+  const pool = runner.config.poolOptions?.[name] ?? {}, projectPool = config.poolOptions?.[name] ?? {}
+  const single = name === 'threads' ? 'singleThread' : 'singleFork'
+  if (runner.config.fileParallelism === false || pool[single] || projectPool[single]) return 1
+  // Vitest 3 sizes the shared pool from ROOT options. A project-local maxWorkers/fileParallelism
+  // setting alone is not an effective bound; project singleFork/singleThread is honored separately.
+  return (name === 'threads' ? pool.maxThreads : pool.maxForks) ?? runner.config.maxWorkers
+}
+function bounded(config) {
+  const limit = workerLimit(config)
+  // Percentages are deliberate limits too; the unconfigured CPU-sized default is undefined in Vitest 3.
+  return typeof limit === 'number' ? Number.isFinite(limit) && limit > 0
+    : typeof limit === 'string' && /^\d+(?:\.\d+)?%$/.test(limit) && parseFloat(limit) > 0 && parseFloat(limit) < 100
+}
+
+// Also accept the ticket's alternative of scoped hook/test patience, including existing explicit per-call
+// timeouts. Parse callbacks rather than searching strings: comments and test titles cannot supply a timeout.
+function rootName(expression) {
+  if (ts.isIdentifier(expression)) return expression.text
+  if (ts.isPropertyAccessExpression(expression)) return rootName(expression.expression)
+  if (ts.isCallExpression(expression)) return rootName(expression.expression)
+}
+function timeoutValue(node) {
+  if (!node) return undefined
+  if (ts.isNumericLiteral(node)) return Number(node.text)
+  if (ts.isObjectLiteralExpression(node)) {
+    const property = node.properties.find(p => ts.isPropertyAssignment(p) && p.name.getText() === 'timeout')
+    return property && timeoutValue(property.initializer)
+  }
+}
+async function lacksHeadroom(path, config, browser) {
+  const source = ts.createSourceFile(path, await readFile(join(app, path), 'utf8'), ts.ScriptTarget.Latest, true)
+  const missing = []
+  function visit(node) {
+    if (ts.isCallExpression(node)) {
+      const name = rootName(node.expression)
+      if (['test', 'it', 'beforeAll', 'beforeEach', 'afterAll', 'afterEach'].includes(name)) {
+        const callback = node.arguments.find(arg => ts.isArrowFunction(arg) || ts.isFunctionExpression(arg))
+        const body = callback?.body.getText(source) ?? ''
+        const asynchronous = callback?.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword)
+        // Metadata-only assertions in a browser file need no browser timeout.
+        const slow = browser ? /\b(?:page|browser|build|launch|exec|execFile|screen)\b/.test(body) : asynchronous
+        if (callback && slow) {
+          const hook = name !== 'test' && name !== 'it'
+          const explicit = node.arguments.find(arg => ts.isNumericLiteral(arg) || ts.isObjectLiteralExpression(arg))
+          const patience = timeoutValue(explicit) ?? (hook ? config.hookTimeout : config.testTimeout)
+          if (!Number.isFinite(patience) || !(patience > (hook ? 10000 : 5000))) {
+            const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1
+            missing.push(`${path}:${line} ${name}=${patience}ms`)
+          }
+        }
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  return missing
+}
+
+test('D1 all browser and screen file families have a worker bound or scoped machine patience', async () => {
+  const browserFiles = files.filter(browserFile)
+  // In particular, do not miss the nested src browser file, or either screen naming convention.
+  for (const path of ['src/forms-browser.test.mjs', 'live-store-browser.test.mjs', 'motion-browser.test.mjs',
+    'setting-field-browser.test.mjs', 'opacity-screen.test.mjs', 'screen-isolation.test.mjs', 'screen-timing.test.mjs'])
+    expect(browserFiles).toContain(path)
+  const missing = []
+  for (const path of browserFiles) {
+    const config = configFor(path)
+    if (!bounded(config)) missing.push(...await lacksHeadroom(path, config, true))
+  }
+  expect(missing, 'real builds/browsers still compete without scoped headroom').toEqual([])
+})
+
+test('D1 real-timer unit files receive the same starvation protection', async () => {
+  const missing = []
+  for (const path of timerFiles) {
+    const config = configFor(path)
+    if (!bounded(config)) missing.push(...await lacksHeadroom(path, config, false))
+  }
+  expect(missing, 'real timers still compete without scoped headroom').toEqual([])
+})
+
+test('D1 fast jsdom units retain file parallelism and their normal timeouts', () => {
+  for (const path of fastFiles) {
+    const config = configFor(path), limit = workerLimit(config)
+    expect(config.environment, path).toBe('jsdom')
+    expect(runner.config.fileParallelism, path).toBe(true)
+    if (typeof limit === 'number') expect(limit, path).toBeGreaterThan(1)
+    expect(config.testTimeout, `${path}: avoid a global timeout increase`).toBe(5000)
+    expect(config.hookTimeout, `${path}: avoid a global hook timeout increase`).toBe(10000)
+  }
+})
+
+test('D2 splitting projects neither drops nor duplicates any existing test file', () => {
+  const discovered = specifications.map(spec => slash(relative(app, spec.moduleId))).sort()
+  expect(discovered).toEqual(files)
+  for (const path of [...timerFiles, ...fastFiles]) expect(discovered).toContain(path)
+})
