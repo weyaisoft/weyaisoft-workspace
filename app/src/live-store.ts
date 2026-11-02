@@ -7,7 +7,7 @@
 // its world_revision rises, the stored values and the person state. Rises in quick succession, or during a read, end in
 // one read of the newest revision. A failed read keeps the last good view and reports one error; the next rise retries.
 // A lost connection shows a status note and reconnects with a backoff.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import type { AppImage } from './image'
 import type { FoldStore } from './fold'
 import { DbConnection, tables } from './module_bindings'
@@ -202,27 +202,38 @@ export function useLiveStore(query: URLSearchParams): LiveStore {
   return useMemo(() => ({ active, ...state, ...(address.error ? { error: address.error } : {}) }), [active, state, address])
 }
 
-// Keyboard focus on a capsule that a new view redrew goes back to that capsule (or the same part of it), so a live
-// update doesn't move the keyboard. Focus outside the capsules, in a menu or dialog, is left where it is.
-export function useKeepFocus(view: unknown) {
-  const last = useRef<{ capsule: string; part?: string }>()
-  useEffect(() => {
-    const track = (event: FocusEvent) => {
-      const target = event.target instanceof HTMLElement ? event.target : null
-      const section = target?.closest<HTMLElement>('[data-capsule-id]')
-      if (!target || !section) { last.current = undefined; return }
-      const part = target !== section && target.dataset.part && target.dataset.partOf ? target.dataset.part : undefined
-      last.current = { capsule: section.dataset.capsuleId!, part }
-    }
-    document.addEventListener('focusin', track)
-    return () => document.removeEventListener('focusin', track)
-  }, [])
+// Focus follows DOM replacements, including child commits after a view update. Only a detached focus target arms
+// restoration; deliberate focus changes, including menus and dialogs nested in capsules, cancel it.
+export function useKeepFocus(_view: unknown) {
   useLayoutEffect(() => {
-    const at = last.current, active = document.activeElement
-    if (!at || (active && active !== document.body)) return
-    const section = [...document.querySelectorAll<HTMLElement>('[data-capsule-id]')].find(s => s.dataset.capsuleId === at.capsule)
-    const part = at.part ? [...section?.querySelectorAll<HTMLElement>('[data-part]') ?? []]
-      .find(p => p.dataset.part === at.part && p.dataset.partOf === at.capsule) : undefined
-    ;(part ?? section)?.focus()
-  }, [view])
+    let last: { capsule: string; part?: string; element?: HTMLElement } | undefined
+    const observer = new MutationObserver(changes => {
+      const at = last, active = document.activeElement
+      if (!at || (active && active !== document.body)) return
+      if (at.element) {
+        const element = at.element
+        // A node removed and reinserted before this callback is connected again, but has still lost focus.
+        if (element.isConnected && !changes.some(change => [...change.removedNodes].some(node => node.contains(element)))) return
+        at.element = undefined
+      }
+      const section = [...document.querySelectorAll<HTMLElement>('[data-capsule-id]')].find(s => s.dataset.capsuleId === at.capsule)
+      const target = at.part ? [...section?.querySelectorAll<HTMLElement>('[data-part]') ?? []]
+        .find(p => p.dataset.part === at.part && p.dataset.partOf === at.capsule) : section
+      target?.focus()
+    })
+    const remember = (target: HTMLElement | null) => {
+      const section = target?.closest<HTMLElement>('[data-capsule-id]')
+      if (!target || !section || target.closest('[role="menu"], [role="dialog"], [role="alertdialog"], dialog')) {
+        last = undefined; observer.disconnect(); return
+      }
+      const part = target !== section && target.dataset.partOf === section.dataset.capsuleId ? target.dataset.part : undefined
+      last = { capsule: section.dataset.capsuleId!, part, element: target }
+      observer.observe(document.documentElement, { childList: true, subtree: true })
+    }
+    const track = (event: FocusEvent) => remember(event.target instanceof HTMLElement ? event.target : null)
+    document.addEventListener('focusin', track)
+    // A child's layout effect can focus its editor before this parent installs the listener.
+    remember(document.activeElement instanceof HTMLElement ? document.activeElement : null)
+    return () => { observer.disconnect(); document.removeEventListener('focusin', track) }
+  }, [])
 }

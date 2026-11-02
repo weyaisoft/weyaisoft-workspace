@@ -128,6 +128,12 @@ static image doesn't change. The client bindings in `src/module_bindings` are ge
 edit them. Regenerate them after a store change with
 `spacetimedb-cli generate --lang typescript --out-dir app/src/module_bindings --bin-path <capsule_store.wasm>`.
 
+`useKeepFocus` returns keyboard focus to the same capsule or part after its focused element is removed and drawn
+again, including a child redraw committed after the live view changed. It watches DOM replacements while focus
+belongs to a capsule, and leaves focus alone while its element remains in place. A missing capsule or part waits
+until it is drawn again. Moving to another capsule, a menu, a dialog or an outside control cancels the old target;
+typing there is left alone. The observer and focus listener are removed when the keeper unmounts.
+
 The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
 not fabricate rows, series, values or actions. Focus and keys, the theme and right-click menus are below; other logic,
