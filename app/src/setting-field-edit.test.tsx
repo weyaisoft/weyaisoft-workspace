@@ -1,10 +1,11 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0031 ARC-0015 IMP-0016 TST-0015
 // #1972 acceptance: use App, its layer resolver and real store client. Only transport and machine execution are fake.
 // Expected red: controls and Reset are disabled; disabled explanations have no text key yet. Existing read-only tests stay.
-import { act, cleanup, fireEvent, render, waitFor, within } from '@testing-library/react'
+// trace: REQ-0032 IMP-0018 TST-0016
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { App } from './App'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { App, ImageView } from './App'
 import type { AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
 import { fakeStore, PROFILE, stored, storeQuery, type FakeStore } from './fixtures/store'
@@ -364,4 +365,257 @@ test('Focus: Tab from the field reaches its editor', async () => {
   view.field().focus()
   fireEvent.keyDown(document.body, { key: 'Tab' })
   expect(document.activeElement).toBe(view.control())
+})
+
+// Ticket 2224 spec. Expected red: Settings is still disabled with the generic unavailable reason.
+// Use compiled setting_field capsules and the existing store transport; no dialog implementation is mocked.
+describe('2224 cog opens compiled setting fields', () => {
+  beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function () { this.open = true }
+    HTMLDialogElement.prototype.close = function () { this.open = false }
+  })
+  afterEach(() => {
+    cleanup()
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal')
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'close')
+  })
+  function cogImage() {
+    const image = imageFor()
+    for (const [id, capsule] of Object.entries(image.capsules))
+      if (capsule.renderer === 'setting_field' && id !== FIELD) delete image.capsules[id]
+    return image
+  }
+  function drawCog(image = cogImage(), pageId = 'cas.pages.home') {
+    return render(<ImageView image={image} appId="cas.app" pageId={pageId} />)
+  }
+  function settings(container: HTMLElement, target = NAV, route = 'right-click') {
+    const owner = container.querySelector<HTMLElement>(`[data-capsule-id="${target}"]`)!
+    expect(owner, 'the menu belongs to a drawn capsule').not.toBeNull()
+    act(() => owner.focus())
+    if (route === 'right-click') fireEvent.contextMenu(owner, { button: 2 })
+    else fireEvent.keyDown(owner, { key: route === 'Shift+F10' ? 'F10' : 'ContextMenu', shiftKey: route === 'Shift+F10' })
+    return within(screen.getAllByRole('menu')[0]).getByRole('menuitem', { name: /^Settings\b/ })
+  }
+  function panel(container: HTMLElement, target = NAV, route = 'right-click') {
+    const action = settings(container, target, route)
+    expect(action, 'a compiled shown field enables Settings even without a store').not.toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(action)
+    return screen.getByRole('dialog')
+  }
+  const inPanel = (dialog: HTMLElement, id = FIELD) => dialog.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)!
+  const editor = (dialog: HTMLElement) => within(inPanel(dialog)).getByRole('spinbutton', { name: 'Thickness' }) as HTMLInputElement
+  const shut = (dialog: HTMLElement) => fireEvent.click(within(dialog).getByRole('button', { name: /^Close$/ }))
+  const description = (element: HTMLElement) => [element.textContent ?? '', ...(element.getAttribute('aria-describedby') ?? '')
+    .split(/\s+/).filter(Boolean).map(id => document.getElementById(id)?.textContent ?? '')].join(' ')
+
+  test('D3 emitted CAS has a dedicated no-settings text key', () => {
+    expect(Object.entries(cas.text['en-GB']).some(([key, entry]) => key !== 'action.unavailable' &&
+      entry.text === 'No settings for this capsule')).toBe(true)
+  })
+  test.each(['right-click', 'Shift+F10', 'ContextMenu'])('D1 %s reaches a field placed on the inactive Settings page', route => {
+    const image = cogImage(), view = drawCog(image)
+    expect(view.container.querySelector(`[data-capsule-id="${FIELD}"]`)).toBeNull()
+    const dialog = panel(view.container, NAV, route)
+    expect(inPanel(dialog)).toHaveAttribute('data-renderer', 'setting_field')
+    expect(editor(dialog)).toHaveValue(224)
+    expect(dialog).toHaveAccessibleName(new RegExp(image.text['en-GB'][image.capsules[NAV].text.title_key].text))
+  })
+  test.each(['none', 'hidden', 'ancestor hidden', 'other capsule', 'no binding', 'wrong kind', 'malformed', 'unknown setting',
+    'setting turned off', 'unknown capsule', 'prefix only', 'not a setting field', 'outside the app'] as const)('D1 D3 %s cannot enable Settings', how => {
+    const image = cogImage(), field = image.capsules[FIELD]
+    if (how === 'none') delete image.capsules[FIELD]
+    if (how === 'hidden') setFixed(field, 'placement.shown', false)
+    if (how === 'ancestor hidden') setFixed(image.capsules[PAGE], 'placement.shown', false)
+    if (how === 'other capsule') field.family!.binding.key = 'cas.floating/appearance.opacity'
+    if (how === 'no binding') delete field.family
+    if (how === 'wrong kind') Object.assign(field.family!.binding, { kind: 'port' })
+    if (how === 'malformed') field.family!.binding.key = `${NAV}/${THICKNESS}/extra`
+    if (how === 'unknown setting') field.family!.binding.key = `${NAV}/not.a.setting`
+    if (how === 'setting turned off') image.capsules[NAV].settings[THICKNESS].policy = 'off'
+    if (how === 'unknown capsule') field.family!.binding.key = `missing.capsule/${THICKNESS}`
+    if (how === 'prefix only') field.family!.binding.key = `${NAV}.other/${THICKNESS}`
+    if (how === 'not a setting field') field.renderer = 'text'
+    if (how === 'outside the app') delete field.home
+    const view = drawCog(image), action = settings(view.container)
+    expect(action).toHaveAttribute('aria-disabled', 'true')
+    expect(description(action)).toContain('No settings for this capsule')
+    expect(description(action)).not.toContain('Not available yet')
+    fireEvent.click(action)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.keyDown(action, { key: 'Enter' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+  test('D3 the unavailable explanation reads the new text key rather than hard-coded English', () => {
+    const image = cogImage(); delete image.capsules[FIELD]
+    const key = Object.entries(image.text['en-GB']).find(([, entry]) => entry.text === 'No settings for this capsule')?.[0]
+    expect(key, 'the dedicated reason must exist in the emitted text table').toBeDefined()
+    image.text['en-GB'][key!].text = 'There are no bound fields here'
+    const action = settings(drawCog(image).container)
+    expect(description(action)).toContain('There are no bound fields here')
+  })
+  test('D1 several fields use placement order then capsule id, and no unrelated field is generated', () => {
+    const image = cogImage()
+    setFixed(image.capsules[FIELD], 'placement.order', 10)
+    for (const [id, order] of [['spec.z', 10], ['spec.early', 0], ['spec.a', 10]] as const) {
+      const field = structuredClone(image.capsules[FIELD])
+      field.declaration.id = id; setFixed(field, 'placement.order', order); image.capsules[id] = field
+    }
+    const dialog = panel(drawCog(image).container)
+    expect([...dialog.querySelectorAll('[data-renderer="setting_field"]')].map(e => e.getAttribute('data-capsule-id')))
+      .toEqual(['spec.early', 'spec.a', FIELD, 'spec.z'])
+    expect(within(dialog).getAllByRole('spinbutton')).toHaveLength(4)
+    const controls = within(dialog).getAllByRole('spinbutton')
+    expect(new Set(controls.map(control => control.id)).size).toBe(4)
+    for (const control of controls) expect(control).toHaveAccessibleName('Thickness')
+  })
+  test.each(['missing target', 'another app', 'cycle'] as const)('Edge: a field placed at %s follows app membership', how => {
+    const image = cogImage(), field = image.capsules[FIELD]
+    if (how === 'missing target') setFixed(field, 'placement.target', 'missing/main')
+    if (how === 'another app') {
+      image.capsules['spec.other'] = { ...structuredClone(image.capsules['cas.app']),
+        declaration: { ...image.capsules['cas.app'].declaration, id: 'spec.other' } }
+      setFixed(field, 'placement.target', 'spec.other/contents')
+    }
+    if (how === 'cycle') {
+      for (const [id, parent] of [['spec.first', 'spec.second'], ['spec.second', 'spec.first']]) {
+        image.capsules[id] = { ...structuredClone(field), renderer: 'frame', family: undefined,
+          declaration: { ...field.declaration, id, type: { id: 'frame', version: 1 } },
+          home: { capsule: parent, host: 'children', revision: 1 } }
+      }
+      setFixed(field, 'placement.target', 'spec.first/children')
+    }
+    const view = drawCog(image)
+    if (how === 'missing target') expect(editor(panel(view.container))).toHaveValue(224)
+    else expect(settings(view.container)).toHaveAttribute('aria-disabled', 'true')
+  })
+  test.each(['control', 'inline'] as const)('Edge: the compiled %s form and explicit padding reach the dialog', form => {
+    const image = cogImage()
+    setFixed(image.capsules[FIELD], 'placement.display', form)
+    setFixed(image.capsules[FIELD], 'layout.padding', 17)
+    const field = inPanel(panel(drawCog(image).container))
+    expect(field).toHaveAttribute('data-form', form)
+    expect(field).toHaveStyle({ padding: '17px' })
+    expect(within(field).getByRole('spinbutton', { name: 'Thickness' })).toHaveValue(224)
+  })
+  test('Edge: removing the last field closes the modal and returns focus to its owner', async () => {
+    const image = cogImage(), view = drawCog(image)
+    panel(view.container)
+    const next = structuredClone(image); delete next.capsules[FIELD]
+    view.rerender(<ImageView image={next} appId="cas.app" pageId="cas.pages.home" />)
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(document.activeElement).toBe(view.container.querySelector(`[data-capsule-id="${NAV}"]`))
+  })
+  test('Edge: an ignored stored value has the same refusal and next-layer control in the dialog', async () => {
+    const view = await open({ image: cogImage(), values: [stored(NAV, THICKNESS, 'personal', 7)] })
+    const pageMessage = view.field().querySelector('[data-part="refusal"]')?.textContent
+    expect(pageMessage).toMatch(/ignored/)
+    const dialog = panel(view.container)
+    expect(editor(dialog)).toHaveValue(224)
+    expect(inPanel(dialog).querySelector('[data-part="refusal"]')?.textContent).toBe(pageMessage)
+  })
+  test('D1 the title uses the resolved personal name instead of the capsule title', async () => {
+    const view = await open({ image: cogImage(), values: [stored(NAV, 'text.name', 'personal', 'My navigation')] })
+    expect(panel(view.container)).toHaveAccessibleName(/My navigation/)
+  })
+  test('D3 a field for an undrawn owner cannot appear from another capsule', () => {
+    const image = cogImage(); setFixed(image.capsules[NAV], 'placement.shown', false)
+    const view = drawCog(image)
+    expect(view.container.querySelector(`[data-capsule-id="${NAV}"]`)).toBeNull()
+    const action = settings(view.container, 'cas.app')
+    expect(action).toHaveAttribute('aria-disabled', 'true')
+    expect(description(action)).toContain('No settings for this capsule')
+    fireEvent.click(action); expect(screen.queryByRole('dialog')).toBeNull()
+  })
+  test.each(['Close', 'Escape'])('D4 focus enters the dialog and returns to its current owner after %s', how => {
+    const view = drawCog(), dialog = panel(view.container)
+    expect(dialog.contains(document.activeElement)).toBe(true)
+    if (how === 'Close') shut(dialog)
+    else fireEvent(dialog, new Event('cancel', { bubbles: false, cancelable: true })) // native Escape's dialog event
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(document.activeElement).toBe(view.container.querySelector(`[data-capsule-id="${NAV}"]`))
+  })
+  test('D2 the dialog saves once through the store, redraws navigation and shares the Settings page field', async () => {
+    const view = await open({ image: cogImage(), values: [stored(NAV, THICKNESS, 'personal', 360, { revision: 7 })] })
+    const dialog = panel(view.container)
+    expect(editor(dialog)).toHaveValue(360)
+    expect(inPanel(dialog).querySelector('[data-part="provenance_tag"]')).toHaveTextContent('Yours')
+    commit(editor(dialog), '420', 'Enter')
+    await waitFor(() => expect(view.fake.changeSets()).toHaveLength(1))
+    personalSet(view.fake.changeSets()[0], NAV, THICKNESS, 420, 7)
+    await waitFor(() => expect(view.container.querySelector(`[data-capsule-id="${NAV}"]`)).toHaveStyle({ width: '420px' }))
+    shut(screen.getByRole('dialog'))
+    await waitFor(() => expect(view.control()).toHaveValue(420))
+    expect(document.activeElement, 'Close finds the owner after the save redrew it')
+      .toBe(view.container.querySelector(`[data-capsule-id="${NAV}"]`))
+  })
+  test.each([false, true])('D2 live values redraw an open dialog; preserve a typed draft = %s', async draft => {
+    const view = await open({ image: cogImage(), values: [stored(NAV, THICKNESS, 'personal', 360, { revision: 7 })] })
+    const dialog = panel(view.container)
+    act(() => editor(dialog).focus())
+    if (draft) fireEvent.change(editor(dialog), { target: { value: '420' } })
+    view.fake.writeValue(stored(NAV, THICKNESS, 'personal', 400, { revision: 9 }))
+    await act(async () => live.publish(BigInt(view.fake.world.revision), BigInt(view.fake.world.revision)))
+    // A draft already equals 420 before the async live read. Observe the kept value arriving before committing it.
+    await waitFor(() => expect(view.container.querySelector(`[data-capsule-id="${NAV}"]`)).toHaveStyle({ width: '400px' }))
+    await waitFor(() => expect(editor(screen.getByRole('dialog'))).toHaveValue(draft ? 420 : 400))
+    expect(document.activeElement).toBe(editor(screen.getByRole('dialog')))
+    expect(view.fake.changeSets()).toEqual([])
+    if (draft) {
+      commit(editor(screen.getByRole('dialog')), '420', 'Enter')
+      await waitFor(() => expect(view.fake.changeSets()).toHaveLength(1))
+      personalSet(view.fake.changeSets()[0], NAV, THICKNESS, 420, 9)
+    }
+  })
+  test.each(['Reset', 'Reset all'] as const)('D2 %s uses the same personal addresses and revisions as the page', async kind => {
+    const values = [stored(NAV, THICKNESS, 'personal', 360, { revision: 7 }),
+      stored(NAV, 'text.name', 'personal', 'My nav', { revision: 5 }), stored(NAV, THICKNESS, 'shared', 300),
+      stored(NAV, THICKNESS, 'personal', 500, { person: 'someone_else' })]
+    const view = await open({ image: cogImage(), values }), dialog = panel(view.container)
+    fireEvent.click(within(inPanel(dialog)).getByRole('button', { name: kind === 'Reset' ? /^Reset$/ : /^Reset all \(2\)$/ }))
+    await waitFor(() => expect(view.fake.changeSets()).toHaveLength(1))
+    const change = view.fake.changeSets()[0]
+    expect(change.set).toEqual([])
+    expect(change.reset).toEqual(expect.arrayContaining([{ capsule: NAV, setting: THICKNESS, scope: 'personal', person: PROFILE, revision: 7 }]))
+    expect(change.reset).toHaveLength(kind === 'Reset' ? 1 : 2)
+    if (kind === 'Reset all') expect(change.reset).toContainEqual({ capsule: NAV, setting: 'text.name', scope: 'personal', person: PROFILE, revision: 5 })
+    await waitFor(() => expect(editor(screen.getByRole('dialog'))).toHaveValue(300))
+  })
+  test.each(['invalid value', 'store refusal'] as const)('D2 %s stays on the dialog field and preserves the drawn value', async why => {
+    const source: FakeStore = { image: cogImage(), values: [stored(NAV, THICKNESS, 'personal', 360)] }
+    if (why === 'store refusal') source.reply = { apply_change_set: { status: 530,
+      body: JSON.stringify({ refusals: [{ code: 'R_REPLACES_REVISION', path: 'settings', message: 'Changed in another window.' }] }) } }
+    const view = await open(source), dialog = panel(view.container)
+    commit(editor(dialog), why === 'invalid value' ? '7' : '420', 'Enter')
+    await waitFor(() => expect(inPanel(screen.getByRole('dialog')).querySelector('[data-part="refusal"]')).toHaveTextContent(/\S/))
+    if (why === 'store refusal') {
+      expect(inPanel(screen.getByRole('dialog'))).toHaveTextContent('Changed in another window.')
+      expect(editor(screen.getByRole('dialog'))).toHaveValue(360)
+    }
+    else expect(view.fake.changeSets()).toEqual([])
+    expect(source.values![0].value).toBe(360)
+    expect(view.container.querySelector(`[data-capsule-id="${NAV}"]`)).toHaveStyle({ width: '360px' })
+  })
+  test.each(['no store', 'shared only', 'type lock', 'active override'] as const)('D2 %s keeps Settings available with the page read-only reasons', async why => {
+    const image = cogImage(), values = [stored(NAV, THICKNESS, 'personal', 360)]
+    if (why === 'shared only') {
+      const entry = structuredClone(image.settings!['content.acme.zoom'])
+      ;(entry.definition as typeof entry.definition & { scopes: string[] }).scopes = ['shared']
+      entry.layers.personal = { closed: 'scope' }
+      image.settings!['content.acme.zoom'] = entry
+      image.capsules[FIELD].family!.binding.key = `${NAV}/content.acme.zoom`
+      values.length = 0
+    }
+    if (why === 'type lock') {
+      const entry = image.capsules[NAV].settings[THICKNESS]; entry.policy = 'locked'
+      for (const layer of ['own', 'shared', 'personal', 'global_override'])
+        (entry.layers as Record<string, unknown>)[layer] = { closed: 'locked' }
+    }
+    if (why === 'active override') values.push(stored(NAV, THICKNESS, 'override', 400, { enabled: true }))
+    const view = await open({ image, values }, why === 'no store')
+    const pageReason = description(view.control()), dialog = panel(view.container)
+    const control = inPanel(dialog).querySelector<HTMLElement>('input,select')!
+    expect(control).toBeDisabled()
+    expect(description(control)).toBe(pageReason)
+    expect(within(inPanel(dialog)).getByRole('button', { name: /^Reset$/ })).toBeDisabled()
+  })
 })

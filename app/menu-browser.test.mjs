@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0018 TST-0016
 // @vitest-environment node
+// trace: REQ-0031 IMP-0016 TST-0015
 // Ticket 1517 real-browser acceptance tests: CAS's default menu (menus.default, the catalogue default of every capsule's
 // interaction.menu) opens on CAS's navigation bar by right-click, the context-menu key and Shift+F10, at 1440 and
 // 375 px. It sits at the pointer or anchored to the capsule as content.menu.opens says, stays inside the viewport,
@@ -36,7 +37,7 @@ const heights = { 1440: 900, 375: 812 }
 const word = key => cas.text['en-GB'][key]?.text
 // The catalogue default of content.menu.items, which menus.default takes (capsuleer-schemas/catalogue/settings.json).
 const actions = ['settings', 'move', 'fold', 'rename', 'help', 'hide']
-const working = ['fold', 'help']
+const working = ['settings', 'fold', 'help']
 function labels() {
   for (const key of [...actions.map(name => `action.${name}.label`), 'action.unavailable'])
     expect(word(key), `CAS's text table names ${key}`).toBeTypeOf('string')
@@ -189,7 +190,7 @@ for (const width of [1440, 375]) test(`at ${width} px a right-click on CAS's nav
     expect(await items.count()).toBe(names.length)
     for (const [index, name] of names.entries()) expect((await items.nth(index).innerText()).startsWith(name)).toBe(true)
     expect(await menu.getByRole('separator').count()).toBe(1)
-    // Fold and Help work on this foldable bar; the store's actions are disabled, each with the reason.
+    // Its compiled field enables Settings; Fold and Help work too. Remaining actions explain why they are disabled.
     for (const [index, action] of actions.entries()) {
       const entry = items.nth(index)
       const said = await entry.evaluate(element => [element.textContent, ...(element.getAttribute('aria-describedby') ?? '')
