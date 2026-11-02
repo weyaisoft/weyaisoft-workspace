@@ -1,7 +1,7 @@
 // trace: REQ-0030 IMP-0017
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0033 REQ-0036 ARC-0012 IMP-0012 IMP-0019
-import type { CSSProperties } from 'react'
-import { object, setting, type Capsule } from './image'
+import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from 'react'
+import { object, setting, type AppImage, type Capsule } from './image'
 
 export type TokenKind = 'colour' | 'px' | 'font' | 'font_size' | 'shadow' | 'animation'
 export interface Theme {
@@ -112,6 +112,39 @@ const quote = (text: string) => `"${text.replace(/["\\]/g, '\\$&')}"`
 export const capsuleOpacity = (capsule: Capsule) => Number(setting(capsule, 'appearance.opacity') ?? 100) / 100
 export const framelessStyle = (capsule: Capsule): CSSProperties => setting(capsule, 'appearance.frameless') === true
   ? { background: 'none', border: '0px solid transparent', boxShadow: 'none', backdropFilter: 'none' } : {}
+// Whether the app animates: the drawn app capsule's state.reduced_motion read against the device's own answer
+// (ticket 2317). on and off win over prefers-reduced-motion; follow_device, the catalogue default a capsule's entry
+// is left out for, is the device's answer. A root the image doesn't draw carries no setting, so the device decides.
+export function reducedMotion(image: AppImage, root: string, device: boolean): boolean {
+  const capsule = Object.hasOwn(image.capsules, root) ? image.capsules[root] : undefined
+  const value = capsule ? setting(capsule, 'state.reduced_motion') : undefined
+  return value === 'on' ? true : value === 'off' ? false : device
+}
+const reduceQuery = '(prefers-reduced-motion: reduce)'
+// jsdom has no matchMedia; a host without it answers no preference, as the stylesheet's media rule does.
+const motionQuery = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+  ? window.matchMedia(reduceQuery) : undefined
+// The app's motion answer, published on the document root where style.css's motion rules read it, so it reaches every
+// capsule, panel and pseudo-element without passing a prop down. The device's answer stays live, as the media rule was,
+// and a new image (a stored value or a live update) redraws with the value it resolves.
+export function useReducedMotion(image: AppImage, root: string): boolean {
+  const [device, setDevice] = useState(() => motionQuery()?.matches ?? false)
+  useEffect(() => {
+    const query = motionQuery()
+    if (!query) return
+    setDevice(query.matches)
+    const changed = (event: MediaQueryListEvent) => setDevice(event.matches)
+    query.addEventListener('change', changed)
+    return () => query.removeEventListener('change', changed)
+  }, [])
+  const reduced = useMemo(() => reducedMotion(image, root, device), [image, root, device])
+  useLayoutEffect(() => {
+    const element = document.documentElement
+    element.dataset.reducedMotion = reduced ? 'on' : 'off'
+    return () => { delete element.dataset.reducedMotion }
+  }, [reduced])
+  return reduced
+}
 // Menu views use their outer part instead of a placement tag, so they leave the placed capsule map and key routing alone.
 const surface = (id: string, part?: string) => part === undefined ? `[data-capsule-id=${quote(id)}]` :
   `[data-part-of=${quote(id)}][data-part=${quote(part)}]`

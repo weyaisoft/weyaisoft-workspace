@@ -74,6 +74,7 @@
   "interaction.slash_command",
   "layout.align",
   "layout.child_gap",
+  "layout.collapse_order",
   "layout.columns",
   "layout.edge",
   "layout.edge_order",

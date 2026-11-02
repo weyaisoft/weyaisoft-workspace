@@ -73,3 +73,54 @@ Re-audited 2026-10-30; most important first.
 - IMP-0014: a valid and refused example for every CAS addition — none names a CAS frame document.
 - IMP-0014: evidence that each CAS piece was built through the fail-fast pipeline in delivery order — today's re-emission can't show the history (`packages/cas/emit.mjs:10`).
 - TST-0013: a product-code search proving no capsule key decides behaviour — one behavior so far (`app/src/forms.test.tsx:105`).
+
+## Re-audit 2026-11-02 (ticket 2390)
+
+Date: 2026-11-02. Main commit: `394647e2746890c74ca925eb27e0e4d6162930db`, run on linux-host. This section re-checks IMP-0014 and TST-0012 only; TST-0013 and the sections above are left as they were.
+Clauses are the item descriptions in `PRD/implementation.yaml` (IMP-0014 at line 749, TST-0012 at line 1527), split at "and", commas and full stops. REQ-0028 (`PRD/prd.yaml:831`) is the requirement both serve.
+
+Commands, all run for this re-audit from the repository root unless noted. App commands run in `app/` after `cargo build -p capsule-runtime-wasm --target wasm32-unknown-unknown --release --offline` and `npm ci --offline --ignore-scripts --cache vendor/npm`:
+
+- Emit: `cargo run --offline -p capsule-compiler --bin capc -- emit --output target/imp-0014-cas.json` with the 28 sorted `packages/cas/frame/*.json` files (the list `packages/cas/emit.mjs` builds) exited 0. `cmp` found the output byte-identical to `app/cas-image.json`; both SHA-256 hashes are `229653ddcdcee18ec36a5614dace7a6306f975e41e62f4e2cae6ba86467bf6f1`.
+- Pipeline: `python -B scripts/cas_pipeline.py` printed `cas_pipeline: capc accepted 28 CAS documents` and exited 0. `python -B scripts/failure_log.py` printed `failure_log: 0 entries, 0 closed, each closed one naming an existing test`.
+- History: `git log --reverse --diff-filter=A -- packages/cas` lists `46bf9083a` (2026-10-28 20:26, ticket 584, "Fail-fast pipeline: capc over CAS in the hooks and CI, and the failure log") first and `d29dd651c` (2026-10-28 22:33, ticket 641, "CAS frame, part 1: the frame as capsules in packages/cas/") second. `git merge-base --is-ancestor 46bf9083a d29dd651c` succeeded. `packages/cas/frame` is the only directory under `packages/cas/`.
+- Schemas: `node capsuleer-schemas/validate.mjs` exited 0. It printed `schemas (22), catalogue (131 settings), core (17 renderers, 29 types, 65 ops, 10 events, 5 effect actions), units (8), 59 valid examples together` and 392 `PASS refused` lines.
+- Examples per frame type: a `node -e` walk over every `capsuleer-schemas/examples/valid/*.json` and `invalid/*.json` file. It counts the files in which some object has an `id` and a `type.id` naming the type of a `packages/cas/frame/*.json` document. It printed app valid 1 / refused 1, bar 2 / 3, dock 0 / 0, page 1 / 0, setting_field 2 / 0, tab 2 / 1, text 0 / 0.
+- Image probe: `node -e` over `app/cas-image.json` printed the bars' resolved `layout.edge`: `cas.header` top, `cas.bar.right` right and `cas.bar.bottom` bottom. `cas.navigation` has no edge entry, so it takes the catalogue default, left. It also printed the pages `cas.pages.home cas.pages.settings cas.pages.support` (plus the shared example `rooms`) and the dock `cas.dock` with the children `cas.dock.activity cas.dock.notes cas.dock.reference`. The catalogue's bar settings are `behaviour.show` (always, slide, hover), `behaviour.opens` (selection, manual), `behaviour.closed` (rail, strip, hidden), `behaviour.push` (push, float) and `placement.phone` (keep, hide, bottom, top).
+- App tests: `npx vitest run --configLoader runner --bail 0 src/frame.test.tsx src/registry.test.ts src/floating.test.tsx capsule-machines.test.mjs capsule-machine-edges.test.mjs frame-browser.test.mjs floating-browser.test.mjs capsule-machines-browser.test.mjs bar-icon-browser.test.mjs` printed `Test Files  9 passed (9)`, `Tests  162 passed | 1 skipped (163)` (frame 28, registry 3, floating 20, capsule-machines 8, capsule-machine-edges 12, frame-browser 37 with 1 skipped, floating-browser 26, capsule-machines-browser 9, bar-icon-browser 20). The skipped test is `frame-browser.test.mjs:344`, which captures screenshots only when `CAPSULEER_CAPTURE=1`.
+- Screen: `node screen-check.mjs --faults cas-image.json demo-image.json` exited 0. It printed `cas-image.json: 1440px passed` and `375px passed` and the same for `demo-image.json`. It caught every injected fault, including `unreachable dock tab cas.dock.notes` at 1440 px and `cas.dock.activity` at 375 px, and printed `responsiveness: 301 frames`.
+- Scripts: `python -B -m unittest discover -s scripts/tests -f` stopped at `Ran 59 tests`, `FAILED (failures=1)`, in `test_ci_edges` (its bash child printed only `ci: push against base-ref ... 3 steps`). Without `-f` it printed `Ran 438 tests`, `FAILED (failures=4, errors=2, skipped=1)`. Every failure is in `test_ci_edges` (2 failures), `test_ticket_check` (2 failures, 2 errors; this checkout has no `origin/main` or trusted Git store) or `test_git_hooks` (1 failure, which re-runs the suite in a linked worktree). None of them touches the frame; QA runs the suite where `origin/main` exists.
+
+### IMP-0014: Build CAS's frame
+
+| Clause | File and command result | Verdict |
+| --- | --- | --- |
+| First CAS piece | The history command lists the frame (`d29dd651c`, ticket 641) as the first CAS addition after the pipeline itself, and `packages/cas/frame` is still the only CAS directory. | Holds |
+| built fail fast through the pipeline | `scripts/cas_pipeline.py` predates the frame (`46bf9083a` is an ancestor of `d29dd651c`). It runs in CI (`.github/workflows/traceability.yml:97`) and pre-push (`scripts/git_hooks.py:156`), and today it accepted all 28 CAS documents. The re-emission is byte-identical to the committed image. | Holds |
+| Add the capsules under packages/cas/ | 28 documents under `packages/cas/frame/`: `app.json`, `header.json` with its tabs, `navigation.json` with its tabs, `pages.home.json`, `pages.settings.json` and `pages.support.json` with their contents, `bar.right.json`, `bar.bottom.json`, `dock.json` with its three children, and `floating.json`. The pipeline accepted them and the screen check passed the image. | Holds |
+| any catalogue types or renderers the frame needs | `src/registry.test.ts` "the real registry covers the catalogue and contracts exactly" passed (3 tests). The schema command checked the catalogue and core (17 renderers, 29 types). The emit compiled every frame document's type. | Holds |
+| each with its examples | The examples command found no valid or refused example of `dock` or `text`, and no refused example of `page` or `setting_field`. `app`, `bar` and `tab` have both. | Missing (see "Still missing") |
+| and failure-log entry | `packages/cas/failures.yaml:5` is still `failures: []` and the failure-log check printed `0 entries`. `PRD/README.md:205` adds an entry only "when building CAS turns up a schema gap or a compiler fault", so the clause as written (an entry for each addition) and the README disagree, and nothing records which it is. | Missing (see "Still missing") |
+
+IMP-0014 stays `accepted`: two clauses are missing.
+
+### TST-0012: The frame is built from capsules alone
+
+| Clause | File and command result | Verdict |
+| --- | --- | --- |
+| A shell with a header, navigation, three pages, a bar on each edge and a dock compiles | The emit command compiled the 28 frame documents byte-identically to `app/cas-image.json`. The image probe shows a header (top), navigation (left), three CAS pages, the right and bottom bars and a three-child dock. | Holds |
+| and passes the screen check | `node screen-check.mjs --faults cas-image.json demo-image.json` exited 0 with `cas.pages.home`, `cas.pages.settings` and `cas.pages.support` passing at 1440 and 375 px, and every injected fault caught. | Holds |
+| every bar show setting changes the screen as stated | `src/frame.test.tsx:82` covers always, slide and hover (open and closed state, form, pointer and window blur). `frame-browser.test.mjs:123` runs a hover bar on each of the four edges and `:356` slide and hover bars closed to nothing, both on synthetic images in the real browser. All passed. | Holds |
+| open setting | `src/frame.test.tsx:117` covers manual and selection, and `frame-browser.test.mjs:413` works CAS's bottom bar, a slide bar that opens by hand, with Enter and Space. Both passed. | Holds |
+| close setting | `src/frame.test.tsx:139` covers rail (min thickness, compact children), strip (8 px bare edge) and hidden (an edge zone that opens it). `frame-browser.test.mjs:38` sets CAS's bottom bar closed to hidden, rail or strip and checks its normal form at 1440 and 375 px, and `:123` closes hover bars to each form. All passed. | Holds |
+| push setting | `src/frame.test.tsx:213` (push beside the page, float over it) and `frame-browser.test.mjs:228` (push takes page width while float overlays it, at 1440 and 375 px) passed. | Holds |
+| and phone setting | `src/frame.test.tsx:224` covers keep, hide, top and bottom below 700 px, and their undoing on widening. `frame-browser.test.mjs:202` runs each of the four rules and `:271` CAS's navigation moved to the bottom at 375 px. All passed. | Holds |
+| a dock shows exactly one child at a time | `src/frame.test.tsx:249` passed: one child is `full` and the others `compact` (tabs), or `icon` with `behaviour.tabs` off, as REQ-0028 puts it ("one child at a time with the others as tabs or icons"). It runs on `src/fixtures/frame.ts`, a frame image in CAS's shape with the same `cas.dock.notes`, `.activity` and `.reference` children the image probe found in CAS. The description doesn't require CAS's own image for this clause, as for the bar clauses. | Holds |
+| and choosing another shows that one instead | The same test passed: a click on `cas.dock.activity` and Enter on `cas.dock.reference` each make that child the `full` one, with `data-selected`, by tabs and by icons. | Holds |
+
+Every TST-0012 clause holds, so TST-0012 is set to `verified` (revision 6), with evidence for `app/src/frame.test.tsx`, `app/frame-browser.test.mjs` and `app/screen-check.mjs`. No clause relies on a handover to another item.
+
+### Still missing
+
+- IMP-0014 "each with its examples": add a valid and a refused example of a `dock` and of a `text` capsule under `capsuleer-schemas/examples/`, and a refused example of a `page` and of a `setting_field` (listed in `examples/invalid/expect.json`), so `node capsuleer-schemas/validate.mjs` checks each type the frame added.
+- IMP-0014 "and failure-log entry": the lead decides whether the clause means an entry for each failure found (then the ticket records the schema gaps and compiler faults found while building the frame, such as later frame tickets' compiler and catalogue fixes, in `packages/cas/failures.yaml`) or should be reworded to match `PRD/README.md:205`. Either way, `python -B scripts/failure_log.py` must then pass.
