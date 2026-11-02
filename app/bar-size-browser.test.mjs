@@ -89,7 +89,7 @@ for (const width of [1440, 375]) {
       expect(fake.changeSets(), 'reloading writes nothing').toHaveLength(1)
       expect(errors).toEqual([])
     } finally { await page.close() }
-  }, 120000)
+  })
 
   test(`at ${width} px a second drag replaces the person's stored thickness and a reload keeps the newer one`, async () => {
     const { page, fake, load } = await open(width)
@@ -105,5 +105,5 @@ for (const width of [1440, 375]) {
       await load()
       await expect.poll(() => thickness(page, id, edge)).toBe(before + 10)
     } finally { await page.close() }
-  }, 120000)
+  })
 }

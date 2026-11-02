@@ -11586,7 +11586,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: c24d1f2ad0b5caedac900494d7ac0062483bb5c25a173510defd1c85f8f1574a
+  reviewed_sha256: 485b74551afe5918a311f3339b55da2294933b65cd5410d4cfc455db62f37f84
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -30386,7 +30386,7 @@ files:
 - path: app/bar-icon-browser.test.mjs
   role: test
   mode: inline
-  reason: 'Ticket 2197 spec - all four icon bar edges at 1440 and 375 px; 40x40 drawn box and edge reservation, session thickness restored after live form changes, compiled thickness retained on reload. Round 2 covers renderer, stored-value and runtime errors on both side edges at both widths, retaining saved and session thickness and recovering to icon form.'
+  reason: 'Ticket 2197 spec - all four icon bar edges at 1440 and 375 px; 40x40 drawn box and edge reservation, session thickness restored after live form changes, compiled thickness retained on reload. Round 2 covers renderer, stored-value and runtime errors on both side edges at both widths, retaining saved and session thickness and recovering to icon form. Ticket 2397: the drag is saved once as the person''s own thickness (never the icon''s 40), and a reload keeps it.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -30478,7 +30478,7 @@ files:
   - id: TST-0011
     reviewed_revision: 5
     review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
-  reviewed_sha256: a87771e7b94a910f400f6fa7f54574a5b23b24b8b362af439b5652e6ff4d7765
+  reviewed_sha256: 1f1b29cca39a444f023af302f39169ba346eb8823d64e83c32fbc94ef6d80341
 - path: app/browser-test-setup.mjs
   role: support
   mode: inline
@@ -31040,6 +31040,7 @@ files:
     Round 9 gives unit and timers one shared 60 s test timeout above their 10 s async assertion patience.
     Ticket 2188 includes its delayed-redraw focus regression in timers because it waits on real time.
     Ticket 2373 includes its Make default unit in timers because it waits on real time.
+    Ticket 2397 includes its bar-size unit in timers because it waits on real time.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -31172,7 +31173,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: 667e361f64783e84783e00db77f7078c1157afb6900dddfaada4e6213850ffb5
+  reviewed_sha256: acba9671f2666eb269237313f3a6c78f39323e9d5ea7e1742d2972a8a446b0d2
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline
