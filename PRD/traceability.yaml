@@ -42075,7 +42075,19 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 2f9bda547fc151a099e4fa726cc60e51f6bfa5035e14e8ae7ebeb617c799fb2c
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 adds the shared stable status-port refusal expectations.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 adds the shared stable status-port refusal expectations.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 adds the shared stable status-port refusal expectations.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 adds the shared stable status-port refusal expectations.
+  reviewed_sha256: f11c8bd3ce424e59a9060c3e05864ac430a6e144e38712c3a9df432986534cf4
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -74331,6 +74343,522 @@ files:
     review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
       retention and execution remain IMP-0011.
   reviewed_sha256: aab1682282bc3f94d764369bd814d40b9beb4b7da8e5a9ba9dd18b3d07a20e65
+- path: capsuleer-schemas/examples/invalid/status-port-duplicate.json
+  role: test
+  mode: manifest
+  reason: JSON refusal fixture for the duplicate status-port constraint.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  reviewed_sha256: c896f3c6d967dae19440576ffd65b710cc9ae06bbf678c4136878284e9ebdf29
+- path: capsuleer-schemas/examples/invalid/status-port-input.json
+  role: test
+  mode: manifest
+  reason: JSON refusal fixture for the input status-port constraint.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  reviewed_sha256: da3a6f9fc8e0afb97d161a7ccbe78d5d0b97d6b118450535f557a636ac8919da
+- path: capsuleer-schemas/examples/invalid/status-port-no-part.json
+  role: test
+  mode: manifest
+  reason: JSON refusal fixture for the no-part status-port constraint.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  reviewed_sha256: adbed5fa6aeb26e4ceb35b35dec35a034e28268b7c829291a1e647eba541df48
+- path: capsuleer-schemas/examples/invalid/status-port-type.json
+  role: test
+  mode: manifest
+  reason: JSON refusal fixture for the type status-port constraint.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  reviewed_sha256: ad5eb07830cfd19697a267504a3e60972fde53c41a833b9e043f084ec0836852
 - path: capsuleer-schemas/examples/invalid/step-outside-script.json
   role: support
   mode: manifest
@@ -80766,6 +81294,135 @@ files:
     review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
       contracts.
   reviewed_sha256: c745411773d0683ce33e51536e747bf8695de92893ba74475bc81e024e134750
+- path: capsuleer-schemas/examples/valid/status-line.json
+  role: test
+  mode: manifest
+  reason: JSON acceptance fixture for a wired text status output and a capsule without status.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  reviewed_sha256: 249b13b728125f8b0d463e20a270e3df508626fbfd57adbca7af21e3186194a0
 - path: capsuleer-schemas/examples/valid/tab-family.json
   role: support
   mode: manifest
@@ -91396,6 +92053,135 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
   reviewed_sha256: 2bf9aae4861bd6d92f6682c463398e002fb11b919f4a6d94140601173e27b2d0
+- path: crates/capsule-compiler/tests/status_ports.rs
+  role: test
+  mode: inline
+  reason: Status output compiler diagnostics and full versus incremental checking regressions.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  reviewed_sha256: 31584aa73f98dc4a1eb9f08c0d7674bc85e6db8718ef93ffd6fd58f545fc6121
 - path: crates/capsule-compiler/tests/test_recordings.rs
   role: test
   mode: inline
@@ -91805,6 +92591,135 @@ files:
     review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
       and checked-session persistence.
   reviewed_sha256: ea13732ad45f6faaf1697f6b254ab24f154178cfc41edb9a8b7ea9c3ddb1cf7d
+- path: capsuleer-schemas/status-ports.test.mjs
+  role: test
+  mode: inline
+  reason: Status output schema and reference-checker acceptance tests.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  reviewed_sha256: bb71e269a12c4ef2550444c840c8d38e2c47f77794603f1937b54397665f1cef
 - path: capsuleer-schemas/test-recordings.test.mjs
   role: test
   mode: inline
