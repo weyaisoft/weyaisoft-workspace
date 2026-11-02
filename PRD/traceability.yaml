@@ -118993,7 +118993,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  reviewed_sha256: 0596d88a4fb3c1b81589e0c1e2c73e19f8aa023fdb9750cdf0cefd26aa1ad8da
+  reviewed_sha256: d607fd455d1bec1f6137df37f765583b9cc21fc96d812ef5a93345adcf79f17b
 - path: app/src/layout-spacing.test.tsx
   role: test
   mode: inline

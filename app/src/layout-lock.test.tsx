@@ -183,6 +183,46 @@ test.each(['Fold', 'Help', 'Rename'] as const)('D2 control: %s still works with 
   }
 })
 
+// Ticket 2408 spec. The Fold case above failed twice on GitHub's runner: the menu had no Fold item when it read it at once
+// after lock.partner drew. App draws nothing until the store's image, stored values and person state have all arrived, so
+// those reads cannot be held back past the first draw (a held read leaves the page undrawn). What can still be late at the
+// first draw is the world-revision read behind the live connection; these open the menu at the earliest moment the host is
+// drawn with it held, and once it lands. Both pass on the base commit: they are controls, and no deterministic red case for
+// the flake was found in the spec stage (see the spec result).
+async function earliestMenu(hold: ('read_world_revision')[]) {
+  const image = fixture(true), host = image.capsules['lock.host']
+  host.settings['behaviour.foldable'] = { policy: 'on', layers: { own: { value: true } } }
+  setFixed(host, 'state.fold_kept', 'session')
+  const fake = fakeStore({ image, values: [] })
+  let release!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  history.replaceState(null, '', storeQuery())
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (hold.some(name => String(input).endsWith(`/call/${name}`))) await gate
+    return fake.fetch(input, init)
+  }))
+  render(<App />)
+  await waitFor(() => expect(at('lock.partner')).not.toBeNull())
+  return { fake, release }
+}
+test('D2 control: Fold is offered the moment lock.host draws, with the world-revision read still pending, and works', async () => {
+    const { release } = await earliestMenu(['read_world_revision'])
+    try {
+      fireEvent.contextMenu(at('lock.host'))
+      const item = await screen.findByRole('menuitem', { name: /^Fold/ }, { timeout: 100 })
+      expect(item).not.toHaveAttribute('aria-disabled', 'true')
+      fireEvent.click(item)
+      expect(at('lock.partner'), 'folding hides the host\'s body').toBeNull()
+    } finally { release() }
+})
+
+test('D2 control: the menu opened at the earliest moment still offers Fold once the reads land', async () => {
+  const { release } = await earliestMenu(['read_world_revision'])
+  fireEvent.contextMenu(at('lock.host'))
+  await act(async () => { release(); await new Promise(resolve => setTimeout(resolve, 50)) })
+  expect(screen.getByRole('menuitem', { name: /^Fold/ })).not.toHaveAttribute('aria-disabled', 'true')
+})
+
 test.each(['docked', 'float', 'resize', 'bar', 'float keys', 'resize keys'] as const)(
   'D2 live: locking cancels an active %s gesture; release and unlock cannot save it', async kind => {
     const fake = fakeStore({ image: fixture(), values: [] })
