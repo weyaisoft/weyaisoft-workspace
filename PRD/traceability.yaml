@@ -12616,6 +12616,8 @@ files:
   reason: Ticket 1693 spec and regressions - floating placement, content-host coordinates at both widths,
     and stable page identity across the last bar floating and docking.
     Ticket 2003 round 5 shares the screen child process timeout without changing screen budgets.
+    Ticket 2220 spec ties both-width fault evidence to a shipped float image and caps D6 elapsed time
+    at half the process limit (at most 120 seconds), including the loaded acceptance run.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12747,7 +12749,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: bd25c4b8430320adeb9b83f7359aa5671a469874f5cd320372383a969927f2ad
+  reviewed_sha256: e7cdccf307c03286a3eca3a8560e173df678306321df238bab96781f27edc91b
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
