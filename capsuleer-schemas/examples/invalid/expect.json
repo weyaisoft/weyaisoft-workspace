@@ -1,4 +1,8 @@
 {
+ "layout-weight-high.json": "101 is outside 0..100",
+ "layout-weight-low.json": "-1 is outside 0..100",
+ "layout-weight-fraction.json": "expected a whole number",
+ "layout-weight-string.json": "expected a whole number",
  "nearest-event.json": "debounce names unknown event lifetimes.inpt (nearest: lifetimes.input",
  "nearest-effect.json": "effect names unknown action open_capsul (nearest: open_capsule",
  "nearest-type.json": "type panl does not exist (nearest: panel",
