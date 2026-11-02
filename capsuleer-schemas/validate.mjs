@@ -1057,9 +1057,12 @@ function meaning(world, resolvedPorts) {
   // and each type variable is bound to one value type per capsule. Ports left out are filled in from the signature.
   const matchPorts = (c, L) => {
     const declarations = declaredPorts(c)
+    const o = op(c), e = o && world.ops.get(o.name)
+    // Only a capsule's own interface gives status its status-line meaning, not an op's signature.
+    const ownInterface = !e || e.ports_from?.source === 'interface'
     const type = world.types.get(c.type.id)
     let statusSeen = false
-    for (const [i, p] of declarations.entries()) if (p.name === 'status') {
+    for (const [i, p] of declarations.entries()) if (ownInterface && p.name === 'status') {
       const problem = statusSeen ? 'declare at most one status output per capsule'
         : p.direction !== 'out' ? 'status must be an output port'
         : p.value_type.kind !== 'text' ? 'status output must have value type text'
@@ -1067,7 +1070,6 @@ function meaning(world, resolvedPorts) {
       statusSeen = true
       if (problem) E(`${L} ports[${i}]`, `T_STATUS_PORT: ${problem}`)
     }
-    const o = op(c), e = o && world.ops.get(o.name)
     if (o && !c.logic && ['variable', 'timer', 'trigger', 'state_get', 'state_set', 'debounce', 'throttle', 'timer_start', 'timer_cancel', 'secret'].includes(o.name)) {
       const schema = schemas.get('urn:capsuleer:capsule:1')
       check(schema.$defs.Op, o, `${L} effective op`, schema, errs)

@@ -165,3 +165,127 @@ fn text_containers_are_not_text_status_outputs() {
         assert!(report.accepted(), "ordinary status-like data is legal: {:?}", reasons(&report));
     }
 }
+
+fn signature_status(kind: &str, explicit: bool) {
+    let mut docs = docs();
+    let mut c = docs.last().unwrap().1["capsules"][1].clone();
+    c["id"] = json!("statusline.operation");
+    c.as_object_mut().unwrap().remove("home");
+    c["type"]["id"] = json!(if kind == "use" { "use" } else { "rule" });
+    c["logic"]["op"] = if kind == "use" {
+        json!({"name":"use","component":"statusline.panel.main","revision":1})
+    } else {
+        json!({"name":"record_make","value_type":{"kind":"object","fields":{"status":{"kind":"bool"}},"required":[]}})
+    };
+    if explicit {
+        c["ports"] = if kind == "use" {
+            json!([{"name":"status","direction":"out","value_type":{"kind":"text","max_bytes":128,"format":"plain"}}])
+        } else { json!([{"name":"status","direction":"in","value_type":{"kind":"bool"}}]) };
+    }
+    let report = check(&docs, &[("operation.json".into(), c.clone())]);
+    assert!(report.accepted(), "an op port has no status-line meaning: {:?}", reasons(&report));
+    if explicit {
+        let mut ty = docs.iter().flat_map(|(_, d)| d["types"].as_array().into_iter().flatten())
+            .find(|t| t["id"] == c["type"]["id"]).unwrap().clone();
+        ty["id"] = json!(format!("statusline.{kind}_type"));
+        ty["logic"] = json!({"op":kind});
+        ty["ports"] = c["ports"].take();
+        c["type"]["id"] = ty["id"].clone();
+        c.as_object_mut().unwrap().remove("ports");
+        docs.push(("operation-type.json".into(), ty));
+        let report = check(&docs, &[("operation.json".into(), c)]);
+        assert!(report.accepted(), "inherited ports: {:?}", reasons(&report));
+    }
+}
+#[test] fn record_status_implicit() { signature_status("record_make", false); }
+#[test] fn record_status_explicit() { signature_status("record_make", true); }
+#[test] fn use_status_implicit() { signature_status("use", false); }
+#[test] fn use_status_explicit() { signature_status("use", true); }
+
+#[test]
+fn fixed_signature_status_with_inherited_op() {
+    let mut docs = docs();
+    let core = docs.iter_mut().find(|(_, d)| d["ops"].is_array()).unwrap();
+    let ty = core.1["types"].as_array().unwrap().iter().find(|t| t["id"] == "rule").unwrap().clone();
+    let op = core.1["ops"].as_array_mut().unwrap().iter_mut().find(|o| o["name"] == "not").unwrap();
+    op["ports"].as_array_mut().unwrap().iter_mut().find(|p| p["direction"] == "in").unwrap()["name"] = json!("status");
+    let mut ty = ty;
+    ty["id"] = json!("statusline.not_type");
+    ty["logic"] = json!({"op":"not"});
+    ty["ports"] = json!([{"name":"status","direction":"in","value_type":{"kind":"bool"}}]);
+    let mut c = read("examples/invalid/status-port-input.json");
+    c["type"]["id"] = ty["id"].clone();
+    c.as_object_mut().unwrap().remove("ports");
+    c["bindings"] = json!([{"port":"status","source":{"kind":"context","ref":"example.status"}}]);
+    docs.push(("not-type.json".into(), ty));
+    let report = check(&docs, &[("not.json".into(), c)]);
+    assert!(report.accepted(), "{:?}", reasons(&report));
+}
+
+#[test]
+fn program_and_script_own_status_interfaces_still_refuse_all_four_cases() {
+    for op in ["program", "script"] {
+        for kind in ["input", "type", "duplicate", "no-part"] {
+            let (docs, mut c) = prepared(kind, false);
+            c["logic"] = json!({"op":{"name":op,"max_effects":0}});
+            refusal(&check(&docs, &[("interface.json".into(), c.clone())]), c["id"].as_str().unwrap(), kind);
+        }
+    }
+}
+
+#[test]
+fn return_step_status_explicit_and_implicit_are_op_inputs() {
+    for explicit in [false, true] {
+        let mut docs = world(&["text.en-GB", "logic-script"]);
+        let text = json!({"kind":"text","max_bytes":128,"format":"plain"});
+        for c in docs.last_mut().unwrap().1["capsules"].as_array_mut().unwrap() {
+            match c["id"].as_str().unwrap() {
+                "alerts.log" => {
+                    c["ports"] = json!([{"name":"status","direction":"out","value_type":text}]);
+                    c["wires"][0]["to"]["port"] = json!("status");
+                },
+                "alerts.log.yes" => {
+                    c["logic"]["op"]["value_type"] = text.clone();
+                    c["logic"]["op"]["value"] = json!("Ready");
+                    c["ports"][0]["value_type"] = text.clone();
+                },
+                "alerts.log.end" => {
+                    if explicit { c["ports"] = json!([{"name":"status","direction":"in","value_type":text}]); }
+                    else { c.as_object_mut().unwrap().remove("ports"); }
+                },
+                _ => {},
+            }
+        }
+        let report = check(&docs, &[]);
+        assert!(report.accepted(), "{:?}", reasons(&report));
+    }
+}
+
+#[test]
+fn event_and_action_status_explicit_and_implicit_are_op_ports() {
+    for event in [false, true] {
+        for explicit in [false, true] {
+            let mut docs = world(&["text.en-GB", "logic-script"]);
+            if event { docs.last_mut().unwrap().1["events"][0]["payload"][0]["name"] = json!("status"); }
+            else {
+                let core = docs.iter_mut().find(|(_, d)| d["effects"].is_array()).unwrap();
+                core.1["effects"].as_array_mut().unwrap().iter_mut().find(|e| e["id"] == "notify").unwrap()["ports"][0]["name"] = json!("status");
+            }
+            let id = if event { "alerts.on_alert.start" } else { "alerts.on_alert.tell" };
+            for c in docs.last_mut().unwrap().1["capsules"].as_array_mut().unwrap() {
+                if c["id"] == id {
+                    if explicit { c["ports"][0]["name"] = json!("status"); }
+                    else { c.as_object_mut().unwrap().remove("ports"); }
+                }
+                if let Some(wires) = c.get_mut("wires").and_then(Value::as_array_mut) {
+                    for wire in wires {
+                        if event && wire["from"]["capsule"] == id && wire["from"]["port"] == "who" { wire["from"]["port"] = json!("status"); }
+                        if !event && wire["to"]["capsule"] == id && wire["to"]["port"] == "to" { wire["to"]["port"] = json!("status"); }
+                    }
+                }
+            }
+            let report = check(&docs, &[]);
+            assert!(report.accepted(), "{:?}", reasons(&report));
+        }
+    }
+}

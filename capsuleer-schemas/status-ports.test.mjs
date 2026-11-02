@@ -150,3 +150,88 @@ test('2229 shipped examples and expectation manifest cover each refusal without 
   for (const doc of docs) for (const c of doc.schema === 'capsuleer/capsule@1' ? [doc] : doc.capsules ?? [])
     assert(!(c.ports ?? []).some(p => p.name === 'status'), `${c.id}: CAS is outside this ticket`)
 })
+
+for (const kind of ['record_make', 'use']) for (const explicit of [false, true])
+  test(`2229 ${kind} signature status ${explicit ? 'explicit' : 'implicit'} has no status-line meaning`, () => {
+    const w = world(), c = structuredClone(w.capsules.get('statusline.panel.main.message'))
+    c.id = 'statusline.operation'
+    delete c.label
+    delete c.home
+    c.type.id = kind === 'use' ? 'use' : 'rule'
+    c.logic.op = kind === 'use'
+      ? { name: 'use', component: 'statusline.panel.main', revision: 1 }
+      : { name: 'record_make', value_type: { kind: 'object', fields: { status: { kind: 'bool' } }, required: [] } }
+    if (explicit) c.ports = [{ name: 'status', direction: kind === 'use' ? 'out' : 'in',
+      value_type: kind === 'use' ? { kind: 'text', max_bytes: 128, format: 'plain' } : { kind: 'bool' } }]
+    assert.deepEqual(structure(c, 'operation.json'), [])
+    add(w, c, [], 'operation.json')
+    assert.deepEqual(meaning(w), [], 'an op port is not a declaration of the capsule\'s own status interface')
+    if (explicit) {
+      const type = structuredClone(w.types.get(c.type.id))
+      delete type.label
+      type.id = `statusline.${kind}_type`
+      type.logic = { op: kind }
+      type.ports = c.ports
+      add(w, type, [], 'operation-type.json')
+      const inherited = w.capsules.get(c.id)
+      inherited.type.id = type.id
+      delete inherited.ports
+      assert.deepEqual(meaning(w), [], 'inherited ports have the same meaning')
+    }
+  })
+
+test('2229 a fixed signature with an inherited op has no status-line meaning', () => {
+  const w = world(), type = structuredClone(w.types.get('rule'))
+  delete type.label
+  type.id = 'statusline.not_type'
+  type.logic = { op: 'not' }
+  type.ports = [{ name: 'status', direction: 'in', value_type: { kind: 'bool' } }]
+  w.ops.get('not').ports.find(p => p.direction === 'in').name = 'status'
+  add(w, type, [], 'not-type.json')
+  const c = read('examples/invalid/status-port-input.json')
+  c.type.id = type.id
+  delete c.ports
+  c.bindings = [{ port: 'status', source: { kind: 'context', ref: 'example.status' } }]
+  add(w, c, [], 'not.json')
+  assert.deepEqual(meaning(w), [])
+})
+
+for (const op of ['program', 'script']) for (const kind of kinds)
+  test(`2229 ${op} own interface still refuses ${kind}`, () => {
+    const { w, c } = prepared(kind)
+    c.logic = { op: { name: op, max_effects: 0 } }
+    add(w, c, [], 'interface.json')
+    refusal(meaning(w), c, kind)
+  })
+
+for (const explicit of [false, true]) test(`2229 return step status ${explicit ? 'explicit' : 'implicit'} is an op input`, () => {
+  const w = newWorld(), errors = []
+  load([...BASE, `${ROOT}/examples/valid/text.en-GB.json`, `${ROOT}/examples/valid/logic-script.json`], w, errors)
+  const text = { kind: 'text', max_bytes: 128, format: 'plain' }
+  const script = w.capsules.get('alerts.log'), value = w.capsules.get('alerts.log.yes'), end = w.capsules.get('alerts.log.end')
+  script.ports = [{ name: 'status', direction: 'out', value_type: text }]
+  script.wires[0].to.port = 'status'
+  value.logic.op.value_type = text
+  value.logic.op.value = 'Ready'
+  value.ports[0].value_type = text
+  if (explicit) end.ports = [{ name: 'status', direction: 'in', value_type: text }]
+  else delete end.ports
+  assert.deepEqual([...errors, ...meaning(w)], [])
+})
+
+for (const source of ['event', 'action']) for (const explicit of [false, true])
+  test(`2229 ${source} signature status ${explicit ? 'explicit' : 'implicit'} is an op port`, () => {
+    const w = newWorld(), errors = []
+    load([...BASE, `${ROOT}/examples/valid/text.en-GB.json`, `${ROOT}/examples/valid/logic-script.json`], w, errors)
+    const event = source === 'event', id = event ? 'alerts.on_alert.start' : 'alerts.on_alert.tell'
+    const c = w.capsules.get(id)
+    if (event) w.events.get('alerts.alert').payload[0].name = 'status'
+    else w.effects.get('notify').ports[0].name = 'status'
+    if (explicit) c.ports[0].name = 'status'
+    else delete c.ports
+    for (const cap of w.capsules.values()) for (const wire of cap.wires ?? []) {
+      if (event && wire.from.capsule === id && wire.from.port === 'who') wire.from.port = 'status'
+      if (!event && wire.to.capsule === id && wire.to.port === 'to') wire.to.port = 'status'
+    }
+    assert.deepEqual([...errors, ...meaning(w)], [])
+  })

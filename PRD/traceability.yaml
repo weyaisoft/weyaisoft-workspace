@@ -30031,7 +30031,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 915b8e47327c10c9d32c36ebf18fbeb090bb052b7ac46df960f14abc9be7f543
+  reviewed_sha256: a5c13613b07458f0997456cba33ffb0dddbedb179d790f995514cdc1c601c9e4
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -86206,7 +86206,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: fdede8b020992f5c9645b40353639a8383e6555475954c335724a1650abf55e0
+  reviewed_sha256: 2dd451a9e6f057fd61fc09d3473c09a98381186f3373a46c3afa9c9bedd8d586
 - path: changelog.yaml
   role: support
   mode: inline
@@ -89761,7 +89761,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 57988be68123646779ea925801b194faf04ecf03f3e6b7121fa92b7fcaa8ce4a
+  reviewed_sha256: fed6629879328e8e036a59ab9acd4d3b596fea7928473032085bb91693ab4553
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -92401,7 +92401,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  reviewed_sha256: 31584aa73f98dc4a1eb9f08c0d7674bc85e6db8718ef93ffd6fd58f545fc6121
+  reviewed_sha256: 7ce21aeffd15a6a4fd4a3973f5f1e042ac4941e2a9d80fb0abf493fedf333dea
 - path: crates/capsule-compiler/tests/test_recordings.rs
   role: test
   mode: inline
@@ -92939,7 +92939,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  reviewed_sha256: bb71e269a12c4ef2550444c840c8d38e2c47f77794603f1937b54397665f1cef
+  reviewed_sha256: b86e2390ea7808a1b3e10c8fcfbba9c0035240293c01b3bf3d8d5288076283bb
 - path: capsuleer-schemas/test-recordings.test.mjs
   role: test
   mode: inline

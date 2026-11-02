@@ -202,6 +202,10 @@ A capsule's interface output named `status` supplies its status line text. It mu
 with value type `text`, declared at most once per capsule across its type and its own ports. Its type must declare
 a `status_line` part. Both checkers refuse a broken declaration with `T_STATUS_PORT`.
 
+This applies to the capsule's own interface, including a program's or script's interface. Ports supplied by an
+op's signature, such as a record field, a component call or a step's input, have no status-line meaning, whether
+they are declared explicitly or filled in from the signature.
+
 The line shows the output's text when it has a value, the value is not empty and `appearance.show_status_line` is
 on. Otherwise it is not drawn. The output is optional; an empty or not-yet-valued output is valid. This defines the
 schema contract; the app will draw the line in a later ticket. See `examples/valid/status-line.json` for a panel

@@ -898,12 +898,15 @@ fn ports(
 ) -> Vec<Value> {
     let id = s(&c["id"]);
     let declarations = declared(w, c);
-    // Status belongs to the declared interface, including ports inherited from the type.
+    let o = w.op(c);
+    // Only a capsule's own interface gives status its status-line meaning, not an op's signature.
+    let own_interface = w.get("op", s(&o["name"]))
+        .map_or(true, |e| e["ports_from"]["source"] == "interface");
     let ty = w.table("type").get(s(&c["type"]["id"]));
     let inherited = ty.map(|t| list(&t.value["ports"]).len()).unwrap_or(0);
     let has_part = ty.is_some_and(|t| list(&t.value["parts"]).iter().any(|p| p["name"] == "status_line"));
     let mut status_seen = false;
-    for (i, p) in declarations.iter().enumerate().filter(|(_, p)| p["name"] == "status") {
+    for (i, p) in declarations.iter().enumerate().filter(|(_, p)| own_interface && p["name"] == "status") {
         let problem = if status_seen {
             Some(("declare at most one status output per capsule", "Remove the duplicate status port from the type or capsule."))
         } else if p["direction"] != "out" {
@@ -922,7 +925,6 @@ fn ports(
             errors.last_mut().unwrap().fix = fix.into();
         }
     }
-    let o = w.op(c);
     if !c["logic"].is_object()
         && [
             "variable",
