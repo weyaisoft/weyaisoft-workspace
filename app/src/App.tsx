@@ -28,6 +28,7 @@ import { FoldContext, foldable, useFolds, type FoldStore } from './fold'
 import { MenuLayer, useMenu } from './menu'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { floatingLabel } from './capsule-machines'
+import { statusLine } from './status-line'
 import { type StoredValueError } from './store'
 import { useKeepFocus, useLiveStore } from './live-store'
 import { boundSetting, SettingEditContext, useSettingEdits } from './setting-field'
@@ -203,7 +204,17 @@ interface HostRows { columns: number; row: ReadonlyMap<string, number>; breaks: 
 // Before the first measurement the host is read as a column of one cell per child, the grid it drew with until now.
 const columnRows: HostRows = { columns: 1, row: new Map(), breaks: new Map() }
 
-function SpacingHost({ owner, host, gap, structure, framed = false, children }: { owner: string; host: string; gap: number; structure: string; framed?: boolean;
+// Keep fractional shares in CSS pixels. Sorting the sum by id makes allocation independent of declaration order.
+export function distributeWeight(available: number | undefined,
+  children: readonly { id: string; size: number; weight?: number; min: number; max: number }[]): number[] {
+  const ordered = [...children].sort((a, b) => a.id.localeCompare(b.id))
+  const base = (child: typeof children[number]) => Math.max(child.min, Math.min(child.max, child.size))
+  const room = Math.max(0, (available ?? 0) - ordered.reduce((sum, child) => sum + base(child), 0))
+  const total = ordered.reduce((sum, child) => sum + (child.weight ?? 1), 0)
+  return children.map(child => Math.min(child.max, base(child) + (total ? room * (child.weight ?? 1) / total : 0)))
+}
+
+function SpacingHost({ owner, host, gap, structure, image, framed = false, children }: { owner: string; host: string; gap: number; structure: string; image: AppImage; framed?: boolean;
   children: (rows: HostRows, flows: Map<string, CSSProperties>) => ReactNode }) {
   const element = useRef<HTMLDivElement>(null), [layout, setLayout] = useState(columnRows)
   const measured = useRef(''), filled = useRef(new Map<HTMLElement, { margin: string; reserved: string }>())
@@ -232,9 +243,56 @@ function SpacingHost({ owner, host, gap, structure, framed = false, children }: 
   useLayoutEffect(() => {
     const { outer, container } = locate()
     if (!outer || !container) return
+    const changed = new Map<HTMLElement, { width: string; height: string }>()
+    const allocate = () => {
+      // Measure content again after any content, store or viewport update, never a previously allocated size.
+      for (const [element, style] of changed) { element.style.width = style.width; element.style.height = style.height }
+      changed.clear()
+      const edge = outer.parentElement?.dataset.edge
+      const horizontal = host === 'toolbar' || host === 'filters' || host === 'body' && (edge === 'top' || edge === 'bottom')
+      const vertical = host === 'body' && (edge === 'left' || edge === 'right')
+      if (!horizontal && !vertical) return
+      const style = getComputedStyle(container), box = container.getBoundingClientRect()
+      const numeric = (value: string) => Number.parseFloat(value) || 0
+      const extent = horizontal ? box.width - numeric(style.paddingLeft) - numeric(style.paddingRight) - numeric(style.borderLeftWidth) - numeric(style.borderRightWidth)
+        : box.height - numeric(style.paddingTop) - numeric(style.paddingBottom) - numeric(style.borderTopWidth) - numeric(style.borderBottomWidth)
+      const elements = [...container.querySelectorAll<HTMLElement>('[data-capsule-id]')].filter(element =>
+        element.closest('.capsule-host') === outer && element.dataset.floating !== 'true' && element.getClientRects().length)
+      const rows: HTMLElement[][] = []
+      for (const element of elements) {
+        const previous = rows.at(-1), rect = element.getBoundingClientRect()
+        // Gap overrides can still be on the previous axis during the first spacing pass. Remove that offset,
+        // just as the row measurement below does, before deciding which children share a row.
+        const top = rect.top - numeric(getComputedStyle(element).marginBlockStart)
+        const before = previous?.[0], prior = before?.getBoundingClientRect()
+        const priorTop = before && prior ? prior.top - numeric(getComputedStyle(before).marginBlockStart) : 0
+        if (vertical || prior && top < priorTop + prior.height - 0.5 && priorTop < top + rect.height - 0.5) {
+          if (previous) previous.push(element); else rows.push([element])
+        } else rows.push([element])
+      }
+      for (const row of rows) {
+        const axis = horizontal ? 'width' : 'height'
+        const spaces = row.reduce((sum, element) => {
+          const css = getComputedStyle(element)
+          return sum + (horizontal ? numeric(css.marginLeft) + numeric(css.marginRight) : numeric(css.marginTop) + numeric(css.marginBottom))
+        }, Math.max(0, row.length - 1) * numeric(horizontal ? style.columnGap : style.rowGap))
+        const inputs = row.map(element => {
+          const id = element.dataset.capsuleId!, capsule = image.capsules[id]
+          return { id, size: element.getBoundingClientRect()[axis], weight: Number(setting(capsule, 'layout.weight') ?? 1),
+            min: Number(setting(capsule, `layout.min_${axis}`) ?? 0), max: Number(setting(capsule, `layout.max_${axis}`) ?? Infinity) }
+        })
+        const sizes = distributeWeight(extent - spaces, inputs)
+        row.forEach((element, index) => {
+          if (Math.abs(sizes[index] - inputs[index].size) < 0.01) return
+          changed.set(element, { width: element.style.width, height: element.style.height })
+          element.style[axis] = `${sizes[index]}px`
+        })
+      }
+    }
     // Store reservations in the same CSSOM spelling as the applied margin; layout coordinates carry more digits.
     const reservation = document.createElement('div').style
     const measure = () => {
+      allocate()
       const style = getComputedStyle(container)
       const tracks = style.display === 'grid' ? style.gridTemplateColumns.split(/\s+/).filter(track => Number.parseFloat(track) > 0) : []
       const hostBox = (style.display === 'contents' ? outer : container).getBoundingClientRect()
@@ -306,8 +364,11 @@ function SpacingHost({ owner, host, gap, structure, framed = false, children }: 
     for (const cell of container.children) observer?.observe(cell)
     for (const cell of container.querySelectorAll('[data-capsule-id]')) observer?.observe(cell)
     window.addEventListener('resize', measure)
-    return () => { observer?.disconnect(); window.removeEventListener('resize', measure) }
-  }, [owner, host, gap, structure, framed, children])
+    return () => {
+      observer?.disconnect(); window.removeEventListener('resize', measure)
+      for (const [element, style] of changed) { element.style.width = style.width; element.style.height = style.height }
+    }
+  }, [owner, host, gap, structure, image, framed, children])
   return framed ? children(layout, flows) : <div ref={element} className={`capsule-host host-${host}`} data-host={host}
     data-spacing-columns={layout.columns > 1 ? layout.columns : undefined} style={{ gap }}>{children(layout, flows)}</div>
 }
@@ -422,15 +483,18 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         setting(image.capsules[child.id], 'layout.padding'), setting(image.capsules[child.id], 'placement.display'),
         image.capsules[child.id].declaration.content, setting(image.capsules[child.id], 'text.name'),
         image.text[locale]?.[image.capsules[child.id].text?.title_key ?? '']?.text])])
-      hosts[host] = <SpacingHost owner={id} host={host} gap={gap} structure={structure} framed={framed}>
+      hosts[host] = <SpacingHost owner={id} host={host} gap={gap} structure={structure} image={image} framed={framed}>
         {(rows, flows) => drawHost(rows, flows, framed)}</SpacingHost>
     }
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme,
       { part: outerPart(capsule.renderer, form), opacity: capsuleOpacity(capsule) })
+    // The capsule's own status output, read from its program through the runtime (src/status-line.ts).
+    const status = statusLine(image, capsule, program => frame.machines?.status?.(program))
     return <>{design && <style>{design}</style>}
       <RendererComponent title={title} inputs={inputs} hosts={hosts} form={form}
         readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
         op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding} setting={bound}
+        status={status}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>
   }

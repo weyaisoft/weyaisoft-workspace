@@ -181,6 +181,9 @@ body { margin: 0; }
 [data-form="control"] > .capsule-heading { font-weight: 500; }
 [data-form="line"] { padding: 4px var(--theme-pad); border-width: 0 0 1px; border-radius: 0; background: none; }
 [data-form="line"] > .capsule-heading { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 400; }
+/* A capsule's status line (src/renderers.tsx): plain text cut off with an ellipsis at the part's width. full draws it
+   below the body, compact under the title, and line in the title's place, inside the heading. */
+.capsule-status-line { display: block; min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 [data-form="toolbar"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--theme-pad); }
 [data-form="toolbar"] > .capsule-host { display: flex; flex-wrap: wrap; align-items: center; margin-top: 0; }
 [data-selected="true"] > .capsule-heading { color: var(--theme-accent); }

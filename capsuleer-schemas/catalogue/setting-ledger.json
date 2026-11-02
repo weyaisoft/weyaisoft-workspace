@@ -97,6 +97,7 @@
   "layout.space_above",
   "layout.space_below",
   "layout.thickness",
+  "layout.weight",
   "layout.width",
   "lifecycle.ask_before_remove",
   "lifecycle.protected",

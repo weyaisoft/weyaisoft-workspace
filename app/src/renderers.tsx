@@ -31,6 +31,9 @@ export interface RendererView {
   fold?: () => void
   // A setting_field's bound setting, resolved by the engine (src/setting-field.tsx).
   setting?: BoundSetting
+  // The capsule's status line text, when it declares a text output named status with a value and the setting is on
+  // (src/status-line.ts). Surface draws it in full, compact and line; no other form shows it.
+  status?: string
 }
 export type Renderer = ComponentType<RendererView>
 
@@ -57,8 +60,14 @@ function Surface({ view, head, title, children }: { view: RendererView; head?: s
   const folded = folds && view.folded === true
   let name: string | undefined
   if (folds) try { name = view.word('part.fold_toggle') } catch { name = undefined }
+  // The status line is the capsule's status_line part: plain text, announced as its status, and never a focus stop.
+  const showsStatus = (view.form === 'full' || view.form === 'compact' || view.form === 'line') && view.status !== undefined
+  const status = showsStatus ? <span className="capsule-status-line" role="status" aria-live="polite" tabIndex={-1}
+    {...view.part('status_line')}>{view.status}</span> : undefined
+  // line draws the status text where the title was, so the title is not drawn at all.
+  const replacesTitle = view.form === 'line' && status !== undefined
   // Keep the heading in the DOM so the menu can still discover its fold action when the title is hidden.
-  const hideTitle = view.readSetting('appearance.show_title') === false
+  const hideTitle = view.readSetting('appearance.show_title') === false && !replacesTitle
   // CAS's brand is the header bar's title; the other bars keep their ordinary title text.
   const brand = head === 'bar_head' && view.part(head)['data-part-of'] === 'cas.header'
   const label = brand ? <button type="button" data-focus-stop="" data-about-brand=""
@@ -67,9 +76,9 @@ function Surface({ view, head, title, children }: { view: RendererView; head?: s
     onClick={event => event.currentTarget.dispatchEvent(new Event('capsule-about', { bubbles: true }))}>{view.title}</button> : view.title
   return <><header className="capsule-heading" hidden={hideTitle} style={hideTitle ? { display: 'none' } : undefined}
     {...(head && view.part(head))} {...(folds && { 'data-folds': '' })}>
-    {title ? <span {...view.part(title)}>{label}</span> : label}
+    {replacesTitle ? status : title ? <span {...view.part(title)}>{label}</span> : label}
     {name !== undefined && <FoldToggle name={name} folded={folded} toggle={view.fold!} part={view.part('fold_toggle')} />}
-  </header>{drawsBody(view.form) && !folded && children}</>
+  </header>{view.form === 'compact' && status}{drawsBody(view.form) && !folded && children}{view.form === 'full' && status}</>
 }
 function AppRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.contents}</Surface> }
 function PageRenderer(v: RendererView) { return <Surface view={v}>{v.hosts.main}</Surface> }

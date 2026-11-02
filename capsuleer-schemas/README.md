@@ -109,7 +109,7 @@ Groups marked * live in the capsule record itself; the others are settings in th
 | Content | which approved renderer draws it, its inputs, renderer settings | `content.table.page_size`, `content.chart.range` |
 | Structure* | hosts it offers, its home, family membership and binding | `header.tabs.lounge` binds record `lounge` |
 | Placement | where it sits now (`float` overlays the page at its viewport-clamped floating position), display form, order, where it may move, phone rule | `placement.moves`, `placement.float_x` |
-| Layout | width, height and their limits, resize switches, padding and gaps, bar edge, thickness, length, layer; the app's lock hides handles and prevents moves | `layout.locked`, `layout.resize_x`, `layout.gap_after` |
+| Layout | width, height and their limits, resize switches, padding and gaps, free-space weight (whole number 0–100, default 1, shared/personal; zero keeps content size), bar edge, thickness, length, layer; the app's lock hides handles and prevents moves | `layout.weight`, `layout.locked`, `layout.resize_x`, `layout.gap_after` |
 | Behaviour | fold, pop out, bar show/open/close/push/expand, split, tabs, transitions | `behaviour.tabs`, `behaviour.transition` |
 | Lifecycle | protected, removable, ask first, restorable, transient, runs while hidden | `lifecycle.runs_hidden` |
 | Appearance | whole-capsule look: frameless, shape, opacity, edge colour, icon, title and status line shown | `appearance.opacity` |

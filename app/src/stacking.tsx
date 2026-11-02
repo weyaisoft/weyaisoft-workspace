@@ -304,6 +304,8 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
       if (g.before) next.set(id, g.before); else next.delete(id)
       set(next)
     }
+    // A drop ends a gesture that moved, so the move is the person's and its save is kept: layout.locked stops new
+    // gestures and cancels one still in progress (finish above and the lock effect below), never a save already queued.
     const drop = (id: string) => {
       moving.current.delete(id)
       const at = positions.current.get(id), store = current.current.store
@@ -314,7 +316,6 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
       queue.current = queue.current.then(async () => {
         if ((dropped.current.get(id) ?? 0) !== turn) return settled()
         try {
-          if (isLocked()) return
           if (stale.current && latest.current?.refresh) {
             stale.current = false
             const read = await latest.current.refresh()
@@ -322,7 +323,6 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
             latest.current = read
           }
           const snapshot = latest.current ?? store
-          if (isLocked()) return
           const revision = (setting: string) => snapshot.values?.find(v => v.capsule === id && v.setting === setting &&
             v.scope === 'personal' && v.person === store.address.profile)?.revision ?? null
           await saveSettings(store.address, snapshot.revision, SETTINGS.map((setting, i) =>

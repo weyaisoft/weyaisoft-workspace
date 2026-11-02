@@ -1,11 +1,11 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0029 REQ-0030 REQ-0032 ARC-0012 ARC-0015 IMP-0017 TST-0016
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0029 REQ-0030 REQ-0032 ARC-0012 ARC-0015 IMP-0017 TST-0014 TST-0016
 // @vitest-environment node
 // Ticket 1693 spec. Expected base failures: invalid float placement, unchanged flow, absent geometry/layers,
 // omitted descendants, no shipped float fixture, and missing float documentation. Production source is unchanged.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { mkdir, readFile } from 'node:fs/promises'
 import { execFile } from 'node:child_process'
-import { SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'
+import { SCREEN_PROCESS_TIMEOUT, enforcesTimingBudget } from './browser-test-setup.mjs'
 import { promisify } from 'node:util'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -28,6 +28,19 @@ test('D8 schema README Placement row explains float', async () => {
   expect(/position|screen|overlay|viewport/i.test(row ?? '')).toBe(true)
 })
 
+// Ticket 2337 spec. Expected red: browser-test-setup.mjs has no shared helper yet, so D6 cannot ask whether to enforce its budget.
+test('D6 unit: the time budget is enforced everywhere except GitHub Actions, and only when GITHUB_ACTIONS is exactly "true"', async () => {
+  const setup = await import('./browser-test-setup.mjs')
+  expect(setup.enforcesTimingBudget, 'one shared helper decides whether D6 asserts its budget').toBeTypeOf('function')
+  expect(setup.enforcesTimingBudget({})).toBe(true)
+  expect(setup.enforcesTimingBudget({ GITHUB_ACTIONS: '' })).toBe(true)
+  expect(setup.enforcesTimingBudget({ GITHUB_ACTIONS: 'false' })).toBe(true)
+  expect(setup.enforcesTimingBudget({ GITHUB_ACTIONS: '1' })).toBe(true)
+  expect(setup.enforcesTimingBudget({ GITHUB_ACTIONS: 'TRUE' })).toBe(true)
+  expect(setup.enforcesTimingBudget({ GITHUB_ACTIONS: 'true' }), 'GitHub runs report D6 and do not assert its budget').toBe(false)
+  expect(setup.SCREEN_SAMPLE_LOCK, 'screen checks of one test run share a sample lock path').toBeTypeOf('string')
+})
+
 test('D6 a shipped float passes the screen check with faults within half the process limit', async () => {
   // Ticket 2220: run this same assertion unloaded and with ticket 2003's 32 BelowNormal Node burners.
   const started = performance.now()
@@ -38,15 +51,18 @@ test('D6 a shipped float passes the screen check with faults within half the pro
   expect(floatPaths.length, 'CAS or demo must ship a resolved float placement').toBeGreaterThan(0)
   // Run only after the fixture assertion: otherwise a green screen check never exercises target float.
   // One shipped float-bearing image proves D6; the workflow separately checks both complete images.
+  // Ticket 2337: GitHub's shared runner is not a quiet host (decision timing_on_a_quiet_host), so there the run
+  // reports its elapsed time and the budget instead of asserting the budget; everywhere else the assertion stands.
+  const budget = Math.min(120000, SCREEN_PROCESS_TIMEOUT / 2), enforce = enforcesTimingBudget()
   const { stdout, stderr } = await promisify(execFile)(process.execPath,
     ['screen-check.mjs', '--faults', floatPaths[0]], { windowsHide: true, timeout: SCREEN_PROCESS_TIMEOUT, maxBuffer: 4 * 1024 * 1024 })
     .finally(() => {
       const elapsed = performance.now() - started
-      console.info(`D6 elapsed: ${elapsed.toFixed(0)} ms; half-limit budget: ${Math.min(120000, SCREEN_PROCESS_TIMEOUT / 2)} ms`)
+      console.info(`D6 elapsed: ${elapsed.toFixed(0)} ms; half-limit budget: ${budget} ms${enforce ? '' : ' (reported, not asserted: GitHub Actions)'}`)
       // Also report the budget failure if the slower child reaches its existing process timeout.
       // Raising SCREEN_PROCESS_TIMEOUT alone cannot relax the original 120 s acceptance budget.
-      expect(elapsed, 'D6 must leave at least half its process limit free, including under CPU load')
-        .toBeLessThanOrEqual(Math.min(120000, SCREEN_PROCESS_TIMEOUT / 2))
+      if (enforce) expect(elapsed, 'D6 must leave at least half its process limit free, including under CPU load')
+        .toBeLessThanOrEqual(budget)
     })
   expect(stderr).not.toMatch(/screen-check:|failed to catch/)
   // Fault evidence must belong to the float-bearing image, even if an implementation checks only one image.
