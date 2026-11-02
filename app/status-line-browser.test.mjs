@@ -40,9 +40,12 @@ async function fixture({ value = 'Ready', show, form, width } = {}) {
   const twin = image.capsules[TWIN]
   twin.home = { capsule: 'cas.app', host: 'contents', revision: 1 }
   own(image, twin, 'placement.target', 'home'); own(image, twin, 'placement.order', 91)
-  image.text['en-GB']['statusline.twin.title'] = { text: 'Twin' }
+  // The real runtime loads the image too, so the added text entry carries the source map a compiled entry has.
+  image.text['en-GB']['statusline.twin.title'] = { text: 'Twin', source: { text: 'en-GB', path: '/entries/statusline.twin.title' } }
   twin.text = { ...twin.text, title_key: 'statusline.twin.title' }
   image.capsules[MESSAGE].declaration.logic.op.value = value
+  // The runtime also loads the image and checks the compiled operation against the declaration.
+  image.capsules[MESSAGE].execution.op.value = value
   image.built_against = { ...image.built_against, schema_index: [...await schemaDigests(image)][0] }
   return image
 }
@@ -160,8 +163,9 @@ for (const width of [1440, 375]) test(`D2/D3: the value follows its logic and a 
     fake.writeValue(stored(PANEL, 'appearance.show_status_line', 'personal', 'yes', { person: 'ann', revision: 3 }))
     await publish(fake.world.revision)
     await expect.poll(() => status(page).count()).toBe(1)
-    const alerts = await page.locator(`[data-capsule-id="${PANEL}"] [role="alert"]`).allTextContents()
-    expect(alerts.some(text => text.includes('appearance.show_status_line') && text.includes('ignored'))).toBe(true)
+    // The live read is asynchronous, and the line was already up, so wait for the refusal rather than reading it once.
+    await expect.poll(async () => (await page.locator(`[data-capsule-id="${PANEL}"] [role="alert"]`).allTextContents())
+      .some(text => text.includes('appearance.show_status_line') && text.includes('ignored'))).toBe(true)
     expect(errors).toEqual([])
   } finally { await context.close() }
 })

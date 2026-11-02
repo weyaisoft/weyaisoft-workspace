@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012 IMP-0015
 // trace: BRN-0017 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 REQ-0022 REQ-0025 REQ-0026 ARC-0014 IMP-0010
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { type AppImage } from './image'
@@ -12,6 +12,8 @@ export interface BarRuntime {
   hasBindings: boolean
   has(id: string): boolean
   draw(id: string): void
+  // A capsule program's interface output named status, or undefined when it has none (src/status-line.ts).
+  status?(program: string): string | undefined
   isOpen(id: string): boolean
   setOpen(id: string, open: boolean): void
   error?: string
@@ -67,6 +69,7 @@ export function useBarRuntime(image: AppImage | undefined, locale: string, compi
     hasBindings: Object.keys(bindings.show).length + Object.keys(bindings.popOut).length > 0,
     has: id => Object.hasOwn(bindings.show, id),
     draw,
+    status: program => machines?.status(program),
     isOpen: id => isShown(machines?.state(id, 'show')),
     setOpen(id, open) { run(current => { current.draw(id); if (isShown(current.state(id, 'show')) !== open) current.press(id, 'show') }) },
     error,

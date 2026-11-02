@@ -195,10 +195,11 @@ fields means adding compiled capsules to the package; the dialog generates none.
 
 `src/runtime.ts` loads the built module with the platform WebAssembly API. `loadRuntime(bytes | Response)`
 returns a runtime whose `open(imageJson, locale?)` creates a session. Sessions expose `start(machine, inputs?, instance?)`,
-`event(machine, event, inputs?, instance?)`, `state(machine, instance?)`, `states(instance?)`, `snapshot()` and `close()`. Omitting
+`event(machine, event, inputs?, instance?)`, `evaluate(program, inputs?)`, `state(machine, instance?)`, `states(instance?)`, `snapshot()` and `close()`. Omitting
 `instance` selects the default instance; a string selects that named instance. Input maps are
 `{capsule: {port: value}}`; the wrapper translates these into the ABI's `ports` triples. Refusals throw
-`RuntimeRefusal` with the runtime's `.code`. Each request and result buffer is freed, including on refusal.
+`RuntimeRefusal` with the runtime's `.code`. `evaluate` returns the program's interface outputs, which is how the
+status line reads its `status` output. Each request and result buffer is freed, including on refusal.
 Vite includes the cargo-built module as a hashed asset and serves it during development.
 
 `src/capsule-machines.ts` resolves each hand-opened bar's `behaviour.show_machine` and each capsule with
@@ -312,12 +313,12 @@ boundary, its focus stop and the theme's tokens.
 | Form | What it draws |
 | --- | --- |
 | `full` | the framed panel: heading and whole body (its hosts and the renderer's content) |
-| `compact` | the framed heading only; the status line comes with the status line ticket |
+| `compact` | the framed heading, with the capsule's status line under the title when it has one |
 | `icon` | a 40 px square with the capsule's icon, named by its title (`role="img"`, `aria-label`); no heading or body |
 | `plain` | heading and body with no frame: no border, background or padding |
 | `inline` | the title as text, with no frame, flowing in its host's text: inline siblings next to each other share one block of text, each as wide as its words |
 | `control` | a single control: the title in a small framed chip as wide as its text |
-| `line` | one line: the title, cut off with an ellipsis, over a rule |
+| `line` | one line over a rule: the title, cut off with an ellipsis, or the capsule's status line in its place |
 | `toolbar` | the heading and the body's children laid out in a row that wraps |
 
 Choices where `capsule-type.schema.json` says more than this stage draws:
@@ -326,7 +327,12 @@ Choices where `capsule-type.schema.json` says more than this stage draws:
   `settings`, `help`, `notes`, `activity` and `reference`. The icon draws the glyph its resolved `appearance.icon`
   names, kept in `data-icon`; any other name is the capsule's own error. The icon is the capsule's `icon` Design
   part, so `design.parts.icon` styles it. Opening as a pop-out comes later.
-- `compact` and `line`: there is no status line yet, so both show the title.
+- Status line: a capsule whose type has a `status_line` part and whose own interface declares a text output named
+  `status` draws that output's text when the value is non-empty and its resolved `appearance.show_status_line` is on.
+  `full` draws it below the body, `compact` under the title, and `line` in place of the title. It is plain text cut
+  off with an ellipsis at the part's width, is the capsule's `status_line` Design part (`design.parts.status_line`
+  styles it), and is announced with `role="status"`/`aria-live="polite"` without becoming a focus stop. Ports copied
+  from an operation's signature are the operation's, not the capsule's own interface, so they draw no line.
 - `inline` and `control`: the capsule stays the one focus stop, with no button inside it. A host lays out its
   children in a grid, so each run of inline children next to each other is drawn as one block of text within it
   (`capsule-flow`, inside the parent capsule), and the capsules flow in it, not each as a grid row of its own.
