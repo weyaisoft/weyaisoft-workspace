@@ -16000,7 +16000,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: e38439ed89b4ca099560a7c62feca8615d70cb63a663cde0b9b6057f8846e5fa
+  reviewed_sha256: afa882454eea4c276693351beedd0593a6162f4c614edbc223dba807f16ea9ef
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -16343,7 +16343,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
-  reviewed_sha256: 337405a01a0c4d1cd46e1397b58be05632ae30b5ccc18ecbeeaa9efbdf2d7b63
+  reviewed_sha256: 539664018a368ea867ce8bb4a9240f6a79ed8280bf7a1b60ae9228a7d99c054d
 - path: app/screen-timing.test.mjs
   role: test
   mode: inline
@@ -16438,7 +16438,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
-  reviewed_sha256: 7935ecbb933ab88198255471444a6d729fa2016647305613ac0770a882c8e464
+  reviewed_sha256: 67a0740a774655767dea23aa7a58105df022a8623c03effe8ec96dbd90f01790
 - path: app/screenshots/cas-fold-1440x900.png
   role: test
   mode: generated
@@ -29564,7 +29564,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
       deadlines.
-  reviewed_sha256: cc07d6efe9c3ca2b77b4c0d093c9749396e689d4b6be50bcc10cb83c87f3d5d0
+  reviewed_sha256: 11d5f51697925743bd40bbe9f788c0acd66cfb5fef0eb22662b7860c91df38ff
 - path: app/patience-browser.test.mjs
   role: test
   mode: inline
