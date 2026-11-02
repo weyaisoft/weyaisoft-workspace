@@ -111911,6 +111911,159 @@ files:
     reviewed_revision: 4
     review_note: Bring the two remaining JavaScript diagnostic paths into agreement with capc.
   reviewed_sha256: 658ec1c3e0dbe217c03c4e250b77899937a6aeb23a1825b115c5ff54cfae240a
+- path: capsuleer-schemas/renderer-props-checkers.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2507 spec - validate.mjs refuses a capsule's content.props that its renderer's contract does not name
+    (naming the capsule, the prop and the contract), accepts none or empty props, and the three refused renderer-props examples are pinned in an
+    expect.json beside them.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by validate.mjs.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2507 - a renderer's props are checked against its contract.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2507 - a renderer's props are checked against its contract.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2507 - a renderer's props are checked against its contract.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2507 - a renderer's props are checked against its contract.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2507 - the renderer contracts wired into validate.mjs.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 2507 - refused props, naming capsule, prop and contract.
+  reviewed_sha256: a9c36841de9f864037cef903ab779c193e45544c73d0493de31fd972c4a1c497
+- path: crates/capsule-compiler/tests/renderer_props_checkers.rs
+  role: test
+  mode: inline
+  reason: Ticket 2507 spec - capc refuses a capsule's content.props that its renderer's contract does not name (naming the
+    capsule, the prop and the contract) and accepts none or empty props, as validate.mjs does.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2507 - renderer contracts checked by capc.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2507 - a renderer's props are checked against its contract.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2507 - a renderer's props are checked against its contract.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2507 - a renderer's props are checked against its contract.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2507 - a renderer's props are checked against its contract.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2507 - the renderer contracts wired into capc.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 2507 - refused props, naming capsule, prop and contract.
+  reviewed_sha256: b4270cfe7d9a03a46753e45b21e68742a816d8367612fb50bfd98a38ba92907b
 - path: capsuleer-schemas/renderer-props.test.mjs
   role: test
   mode: inline
