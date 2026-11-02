@@ -11179,7 +11179,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: 9173f766e700d8217df7aa142589f3bd46945af77e393ae896178f5ce2ca07a2
+  reviewed_sha256: a5169a600a4c58555dd1c198829bfdca64251ce06a93fa8e9a0c3de782d8924c
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -17403,7 +17403,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: f5a60f7037a9916f020cc901957a9023a4d6fc1c4756e54999afaf1c8710aa9d
+  reviewed_sha256: 3ccf2a2c4acb68a29ec5f7649833082dfdbb0f4b430138599f1875394c8fde9c
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -17557,7 +17557,13 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - the bar runtime opens the store's image as compiled.
-  reviewed_sha256: 3894919f2358c2c5a6b14b6f643266b15851cc4181b8decf58082c4ea0d7fc43
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
+  reviewed_sha256: fb96aceefde6176491557decfa1856e2e6ff543987748a96e963a2a80f8532d6
 - path: app/src/capsule-machines.ts
   role: implementation
   mode: inline
@@ -17671,7 +17677,34 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1548 - settings choose machines; capsule ids select instances; contract checks
       and startup errors stay per capsule.
-  reviewed_sha256: 09ff963904ea3928d90a210ed04eefb37454975e52438b024682db404e353e48
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2299 - a capsule program's status output is evaluated once per session for its status line.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2299 - a capsule program's status output is evaluated once per session for its status line.
+  reviewed_sha256: dd5f47555b06e049072a72034f91964ad1be5b861a9128e8dcc81a6dd8c65d5e
 - path: app/src/fixtures/compiled.ts
   role: test
   mode: inline
@@ -25600,7 +25633,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2141 - use the named About template with English fallback and literal title interpolation.
-  reviewed_sha256: 1db50a451c04490aa203f3e4c346be74254d51de511af13b88bfc5c281f81a39
+  reviewed_sha256: 821820103d6fae6e1f0c499b9d1a655cd10dc1fef7092b216124059f48b69758
 - path: app/src/reset-all.test.tsx
   role: test
   mode: inline
@@ -25934,7 +25967,34 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
       contained failures.
-  reviewed_sha256: 1c1045af46b9882bf56dd1f5fe999881b906cba9d3224878ef313b16f9110efd
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of IMP-0015, whose status-line evidence this file carries.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2299 - the runtime's evaluate returns a program's interface outputs, including the status output the status line reads.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2299 - the runtime's evaluate returns a program's interface outputs, including the status output the status line reads.
+  reviewed_sha256: ea3176fe0bb22f9337bd207b61d0ccf42f752f22e593d8838ebc42182c36bc74
 - path: app/src/schema-digest.test.ts
   role: test
   mode: inline
@@ -27876,7 +27936,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths.
-  reviewed_sha256: dc88dc9b847b12921ad0ac5f1f736a2832ad66c7ff15d08fafd235ecda6a6375
+  reviewed_sha256: 967b8e88cea7b573e31f78b9dc0b7d333523af4dd480a225714d21a320eaf39d
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -118596,3 +118656,300 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
   reviewed_sha256: fea5ac9949cf88537d3b7ec3e5a1897b580e595f231da81c99c6526a86fb4551
+- path: app/status-line-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2299 spec - a real browser at 1440 and 375 px draws the status output's text in full, compact and line, follows a live value and a personal setting, and leaves CAS unchanged at three widths.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  reviewed_sha256: 02fa6ead700f429d1455b1ee8011c1bc461dff8b5d8711745d5ff5a57c3d4592
+- path: app/src/status-line.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2299 spec - the status line part in each display form, from the capsule's own logic, with a live value, a live setting, a refusal, and no part without a port, a value or the setting.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  reviewed_sha256: 4dd1cc1e47a697a27957317f09c99619daeffe9289dfb25d265521890d31ff71
+- path: app/src/status-line.ts
+  role: implementation
+  mode: inline
+  reason: Ticket 2299 - read a capsule's own status output through the runtime and draw its non-empty text when appearance.show_status_line is on.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2299 - origin of the status-line implementation and its acceptance evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2299 - the status line is the capsule's own text output named status, with the setting on and a non-empty value.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2299 - the status line is the capsule's own text output named status, with the setting on and a non-empty value.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2299 - the status line is the capsule's own text output named status, with the setting on and a non-empty value.
+  reviewed_sha256: 3eee4426de95d756918f5eeb97f521d6a27db1aff8d36fb06303702f7727cb56
