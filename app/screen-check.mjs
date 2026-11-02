@@ -69,6 +69,14 @@ try {
     await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
     return { page, errors }
   }
+  // Faults are independent DOM mutations. Undo each one before the next, rather than reloading and rebuilding the
+  // whole app (and its 2.8 MB image) for every fault on a loaded runner.
+  async function clean(page) {
+    await page.evaluate(() => {
+      for (const restore of window.__screenCleanup ?? []) restore()
+      window.__screenCleanup = []
+    })
+  }
   async function inspect(page, image, width, errors, selectedPage) {
     const problem = await page.evaluate(async ({ width, selectedPage, zeroOpacity }) => {
       // Transfer JSON as an HTTP body, avoiding Playwright's recursive argument encoding of the full image per check.
@@ -460,12 +468,17 @@ try {
         const floatBars = page.locator('[data-renderer="bar"][data-push="float"]')
         const floatBar = await floatBars.count() ? await floatBars.first().getAttribute('data-capsule-id') : null
         if (floatBar) {
-          await page.locator(`[data-capsule-id="${floatBar}"]`).evaluate(element => element.style.setProperty('outline', 'none', 'important'))
+          await page.locator(`[data-capsule-id="${floatBar}"]`).evaluate(element => {
+            window.__screenCleanup = []
+            const value = element.style.getPropertyValue('outline'), priority = element.style.getPropertyPriority('outline')
+            element.style.setProperty('outline', 'none', 'important')
+            window.__screenCleanup.push(() => element.style.setProperty('outline', value, priority))
+          })
           let reason = ''
           try { await keyboard(page, image, width, `${file} floating bar`) } catch (error) { reason = error.message }
           if (!reason.includes(`${floatBar} has no focus indicator`)) throw Error(`${width}px: failed to catch floating-bar focus fault ${floatBar}: ${reason || 'no error'}`)
           report.push(`${width}px: caught floating-bar focus fault ${floatBar}: ${reason}`)
-          await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+          await clean(page)
         }
         let dockTab = forward.order.find(id => image.capsules[id]?.home && image.capsules[image.capsules[id].home.capsule]?.renderer === 'dock')
         if (!dockTab && width === 375) {
@@ -484,21 +497,45 @@ try {
         }
         if (dockTab) {
           for (let i = 0; i < 200 && !await page.locator(`[data-capsule-id="${dockTab}"]`).count(); i++) await page.keyboard.press('Tab')
-          await page.locator(`[data-capsule-id="${dockTab}"]`).evaluate(element => { element.inert = true })
+          await page.locator(`[data-capsule-id="${dockTab}"]`).evaluate(element => {
+            window.__screenCleanup = []
+            const inert = element.inert
+            element.inert = true
+            window.__screenCleanup.push(() => { element.inert = inert })
+          })
           let reason = ''
           try { reachable(await walk(page, width, false, image), width) } catch (error) { reason = error.message }
           if (!reason.includes(`control ${dockTab} is unreachable by keyboard`)) throw Error(`${width}px: failed to catch unreachable dock tab ${dockTab}: ${reason || 'no error'}`)
           report.push(`${width}px: caught unreachable dock tab ${dockTab}: ${reason}`)
+          await clean(page)
           servedImage = image
           await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
         }
         for (const fault of ['unreachable-tab', 'no-focus-indicator', 'focus-trap']) {
           const target = await page.evaluate(fault => {
+            window.__screenCleanup = []
             const element = document.querySelector('[data-renderer="tab"]') ?? [...document.querySelectorAll('[data-capsule-id]')].at(-1)
             if (!element) throw Error('no focusable capsule for keyboard fault')
-            if (fault === 'unreachable-tab') { if (element.dataset.renderer !== 'tab') element.setAttribute('role', 'button'); element.inert = true }
-            if (fault === 'no-focus-indicator') { element.style.setProperty('outline', 'none', 'important'); element.style.setProperty('box-shadow', 'none', 'important') }
-            if (fault === 'focus-trap') element.addEventListener('keydown', event => { if (event.key === 'Tab') { event.preventDefault(); event.stopImmediatePropagation(); element.focus() } }, true)
+            if (fault === 'unreachable-tab') {
+              const role = element.getAttribute('role'), inert = element.inert
+              if (element.dataset.renderer !== 'tab') element.setAttribute('role', 'button')
+              element.inert = true
+              window.__screenCleanup.push(() => { element.inert = inert; role === null ? element.removeAttribute('role') : element.setAttribute('role', role) })
+            }
+            if (fault === 'no-focus-indicator') {
+              const outline = element.style.getPropertyValue('outline'), outlinePriority = element.style.getPropertyPriority('outline')
+              const shadow = element.style.getPropertyValue('box-shadow'), shadowPriority = element.style.getPropertyPriority('box-shadow')
+              element.style.setProperty('outline', 'none', 'important'); element.style.setProperty('box-shadow', 'none', 'important')
+              window.__screenCleanup.push(() => {
+                element.style.setProperty('outline', outline, outlinePriority)
+                element.style.setProperty('box-shadow', shadow, shadowPriority)
+              })
+            }
+            if (fault === 'focus-trap') {
+              const trap = event => { if (event.key === 'Tab') { event.preventDefault(); event.stopImmediatePropagation(); element.focus() } }
+              element.addEventListener('keydown', trap, true)
+              window.__screenCleanup.push(() => element.removeEventListener('keydown', trap, true))
+            }
             return element.getAttribute('data-capsule-id')
           }, fault)
           let reason = ''
@@ -506,29 +543,40 @@ try {
           const expected = { 'unreachable-tab': `control ${target} is unreachable by keyboard`, 'no-focus-indicator': `${target} has no focus indicator`, 'focus-trap': `keyboard focus trap at ${target}` }[fault]
           if (!reason.includes(expected)) throw Error(`${width}px: failed to catch ${fault} injection: ${reason || 'no error'}`)
           report.push(`${width}px: caught ${fault} injection at ${target}: ${reason}`)
-          await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+          await clean(page)
         }
         for (const fault of ['outside', 'zero-height', 'bare-text', 'hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', ...(width === 375 ? ['overflow'] : [])]) {
           await page.evaluate(fault => {
-            if (fault === 'outside') { const e = document.createElement('div'); e.textContent = 'intruder'; e.id = 'injected'; document.body.append(e) }
-            if (fault === 'zero-height') { const e = document.createElement('div'); e.style.height = '0'; e.textContent = 'intruder'; document.body.append(e) }
-            if (fault === 'bare-text') document.getElementById('root').append(document.createTextNode('intruder'))
-            if (fault === 'hidden') document.querySelector('[data-capsule-id]').style.display = 'none'
-            if (fault === 'invisible-ancestor') document.querySelector('[data-host]').style.visibility = 'hidden'
-            if (fault === 'transparent') document.querySelector('[data-capsule-id]').style.opacity = '0'
-            if (fault === 'transparent-ancestor') document.querySelector('[data-host]').style.opacity = '0'
-            if (fault === 'off-screen') document.querySelector('[data-capsule-id]').style.transform = 'translateX(-100000px)'
-            if (fault === 'clipped') document.querySelector('[data-capsule-id]').style.clipPath = 'inset(50%)'
-            if (fault === 'overlay') { const e = document.createElement('div'); e.style.cssText = 'position:fixed;inset:0;z-index:99999;background:white'; document.body.append(e) }
-            if (fault === 'overflow') { const element = document.querySelector('[data-capsule-id]'); element.style.maxWidth = 'none'; element.style.width = '1000px' }
+            window.__screenCleanup = []
+            const restore = fn => window.__screenCleanup.push(fn)
+            const style = (element, property, value) => {
+              const previous = element.style.getPropertyValue(property), priority = element.style.getPropertyPriority(property)
+              element.style.setProperty(property, value, 'important')
+              restore(() => element.style.setProperty(property, previous, priority))
+            }
+            const append = element => { document.body.append(element); restore(() => element.remove()) }
+            if (fault === 'outside') { const e = document.createElement('div'); e.textContent = 'intruder'; e.id = 'injected'; append(e) }
+            if (fault === 'zero-height') { const e = document.createElement('div'); e.style.height = '0'; e.textContent = 'intruder'; append(e) }
+            if (fault === 'bare-text') { const node = document.createTextNode('intruder'); document.getElementById('root').append(node); restore(() => node.remove()) }
+            if (fault === 'hidden') style(document.querySelector('[data-capsule-id]'), 'display', 'none')
+            if (fault === 'invisible-ancestor') style(document.querySelector('[data-host]'), 'visibility', 'hidden')
+            if (fault === 'transparent') style(document.querySelector('[data-capsule-id]'), 'opacity', '0')
+            if (fault === 'transparent-ancestor') style(document.querySelector('[data-host]'), 'opacity', '0')
+            if (fault === 'off-screen') style(document.querySelector('[data-capsule-id]'), 'transform', 'translateX(-100000px)')
+            if (fault === 'clipped') style(document.querySelector('[data-capsule-id]'), 'clip-path', 'inset(50%)')
+            if (fault === 'overlay') { const e = document.createElement('div'); e.style.cssText = 'position:fixed;inset:0;z-index:99999;background:white'; append(e) }
+            if (fault === 'overflow') { const element = document.querySelector('[data-capsule-id]'); style(element, 'max-width', 'none'); style(element, 'width', '1000px') }
           }, fault)
           let reason = ''
           try { await inspect(page, image, width, errors) } catch (error) { reason = error.message }
           const expected = { outside: 'visible element outside a capsule', 'zero-height': 'visible element outside a capsule', 'bare-text': 'visible text outside a capsule', hidden: 'not visible', 'invisible-ancestor': 'not visible', transparent: 'not visible', 'transparent-ancestor': 'not visible', 'off-screen': 'not visible', clipped: 'not visible', overlay: 'not visible', overflow: 'horizontal overflow' }[fault]
           if (!reason.includes(expected)) throw Error(`${width}px: failed to catch ${fault} injection: ${reason || 'no error'}`)
           report.push(`${width}px: caught ${fault} injection`)
-          await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+          await clean(page)
         }
+        // The next fault must start from the same clean page a reload used to provide.
+        await inspect(page, image, width, errors)
+        report.push(`${width}px: fault cleanup left a clean page`)
       }
       await page.close()
       return report
