@@ -26,6 +26,14 @@ test('late frames cannot make a stalled sample pass', async () => {
   assert.throws(() => checkFrameResult(result), /only 199/)
 })
 
+test('a test suite on GitHub reports a low frame count instead of failing, and still refuses a broken sample', () => {
+  const low = { frames: 141, start: 0, end: 5000 }
+  assert.throws(() => checkFrameResult(low), /only 141/)
+  assert.throws(() => checkFrameResult(low, 'enforce'), /only 141/)
+  assert.doesNotThrow(() => checkFrameResult(low, 'report'))
+  assert.throws(() => checkFrameResult({ frames: Number.NaN, start: 0, end: 5000 }, 'report'), /only NaN/)
+})
+
 test('200 callbacks inside the window pass', async () => {
   const result = await sampleFrames([...Array.from({ length: 200 }, (_, i) => 100 + i * 20), 5100])
   assert.equal(result.frames, 200)
