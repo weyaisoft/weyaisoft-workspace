@@ -10982,7 +10982,9 @@ files:
     Ticket 2197 documents icon-sized bars with retained thickness and radius-inset screen-check corner samples.
     Ticket 2220 documents D6 selecting a shipped float-bearing image and preserving the separate full workflow check.
     Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-    Ticket 2244 documents startup refreshing CAS through checked change sets while keeping saved values and person state. Ticket 2317 documents state.reduced_motion and its layers.'
+    Ticket 2244 documents startup refreshing CAS through checked change sets while keeping saved values and person state.
+    Ticket 2246 documents that the runner-like browser runs take DejaVu Sans from the committed test font through a
+    generated fontconfig rather than from the host''s font set. Ticket 2317 documents state.reduced_motion and its layers.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11177,7 +11179,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: 04e4946f81ba3e42e8a1f6d15a9c0dc66973ce5589c50e41727c15e1f619cb1b
+  reviewed_sha256: a4b243fd0480ec47075ec242acea4a1b7604ddf559e9b0e6c5c9f296beb6d969
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -13979,7 +13981,13 @@ files:
     3 checks own and stored opacity, Design states, animations and retained geometry for menu levels,
     including known-owner error views and their keyboard exit at both widths. Ticket 2104 checks the no-store
     setting reason for Rename while retaining every disabled-action assertion.
-    Ticket 2224 updates the existing navigation-menu expectation because its compiled field now enables Settings; disabled-action assertions remain.
+    Ticket 2246 repeats the complete 375 px right-click case twenty times on fresh pages with DejaVu Sans
+    and sixfold renderer CPU throttling, refusing a missing font instead of silently accepting a fallback,
+    and retaining exact frame, placement and focus assertions and deadlines. A deferred scheduler case exposes
+    premature measurements without changing capsule data or geometry assertions. A regression shows the
+    font gate refuses a family the browser lacks and resolves DejaVu Sans from the committed
+    app/test-fonts/DejaVuSans.ttf, which a generated fontconfig adds to the browser's own font set.
+    Ticket 2224 updates the navigation-menu expectation because its compiled field enables Settings; disabled-action assertions remain.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14103,14 +14111,14 @@ files:
       steps out, focus returns.
   - id: REQ-0031
     reviewed_revision: 3
-    review_note: Ticket 2224 updates the existing navigation-menu expectation because its compiled field now enables Settings; disabled-action assertions remain.
+    review_note: Ticket 2224 enables Settings for the compiled field without weakening disabled-action assertions.
   - id: IMP-0016
     reviewed_revision: 5
-    review_note: Ticket 2224 updates the existing navigation-menu expectation because its compiled field now enables Settings; disabled-action assertions remain.
+    review_note: Ticket 2224 enables Settings for the compiled field without weakening disabled-action assertions.
   - id: TST-0015
     reviewed_revision: 5
-    review_note: Ticket 2224 updates the existing navigation-menu expectation because its compiled field now enables Settings; disabled-action assertions remain.
-  reviewed_sha256: 853e9b38ea07e43592d722da6724bbafba53ef3e54428d5594a7aa14a42dee21
+    review_note: Ticket 2224 enables Settings for the compiled field without weakening disabled-action assertions.
+  reviewed_sha256: 70f458874da298211b96091db65b4707b53cd27ccdf17224765f852e29882e81
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -15815,7 +15823,9 @@ files:
     transfers the immutable expected image through a local JSON route instead of recursive browser-protocol
     argument encoding, preserving every visibility, keyboard, fault and responsiveness check.
     Both widths run concurrently in independent pages with reports and failures kept in viewport order;
-    the responsiveness gate runs afterward without overlapping either page.'
+    the responsiveness gate runs afterward without overlapping either page. Ticket 2246 cleans each
+    independent fault injection in place and checks the page is clean before the next, instead of rebuilding
+    the app for every fault, retaining every injection and assertion.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15986,7 +15996,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: cdef7653d7883512a22fc89c8396ebf7eab86aeee4d08d2c0de82997a3ddd1b5
+  reviewed_sha256: c074eab774880f625d6664d2e35d122dcba602dfc3b1b2621dc85918eabcc37a
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -16182,7 +16192,9 @@ files:
   mode: inline
   reason: 'Ticket 1985: preserve the screen checks during concurrent runs; verify private build and
     preview output, each report hash, unchanged flags, and cleanup after success and setup or close failures.
-    Ticket 2003 round 5 shares screen process patience without changing assertions or product budgets.'
+    Ticket 2003 round 5 shares screen process patience without changing assertions or product budgets.
+    Ticket 2246 records real width-page and responsiveness-sample phases across both CLI children and refuses
+    competing screen-test work during sampling, retaining both concurrent launches and the 200-frame gate.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -16322,7 +16334,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
-  reviewed_sha256: 930906e019edc084cc32452344d360dcf8b5fbe9cc6361357062d3eff0a202be
+  reviewed_sha256: a9749a510b78e4d1a8e3d45727fd82d5982f9ab95fb0bdd5478014eb3716e472
 - path: app/screen-timing.test.mjs
   role: test
   mode: inline
@@ -18865,6 +18877,7 @@ files:
     host saving nothing, a save held until the release, a live update mid-drag, a refusal leaving it put with its reason,
     and the session-only move without a store. Expected red on the base commit - the grip lookup finds no docked grip.
     Implement adds pointer ownership, policy updates, click isolation, blur and empty-host regressions; generated change-set UUIDs are format-checked then normalized for comparison.
+    Ticket 2246 checks that the first committed frame already draws the docked grip, before passive effects settle the drawn set.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -18968,12 +18981,12 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 round 8 - full-suite timing exposed the merged drag test checking focus before the scheduled focus restoration; keep the assertion and await it.
-  reviewed_sha256: 1d5c29c91c9a80a776adc3e1b2cc44c2539dcb491a64b5497499de952124eabe
+  reviewed_sha256: 5705a77cecbd222ec80a8d4003d65c90262ae2d9ae1e8fb35cd86407adb58778
 
 - path: app/src/drag-move.ts
   role: implementation
   mode: inline
-  reason: Ticket 2123 - docked pointer gestures use Place-in eligibility and saving, with live-safe outlines, capture, cancellation and click isolation.
+  reason: Ticket 2123 - docked pointer gestures use Place-in eligibility and saving, with live-safe outlines, capture, cancellation and click isolation. Ticket 2246 draws a grip from the image's placed capsules on the first render, before refs fill the element map, so the header reserves its width before geometry is published.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -19071,7 +19084,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
-  reviewed_sha256: 50badbb6974acc6706dfda7fca54415f9f7c83d3c37c421f0028c3106d344c0d
+  reviewed_sha256: 9d37e6c920725695d97f59956b4fb358afe88a980c7cc82eee16ddd8d4ee723d
 - path: app/src/float-drop-deadline.test.tsx
   role: test
   mode: inline
@@ -28713,7 +28726,12 @@ files:
   reason: 'Ticket 1657 regressions: ancestor setting and Design opacity, animation, nested and zero opacity,
     pixel composition, menu focus, equal-priority peers, resize and removal at desktop and phone widths.
     Round 3 covers both DOM orders of equal on_top and layer priorities through ancestor opacity.
-    Ticket 2123 keeps the exact composition and priority checks while scrolling each tested overlap into view.'
+    Ticket 2123 keeps the exact composition and priority checks while scrolling each tested overlap into view.
+    Ticket 2246 repeats the layer-99/1440 px resize and removal case twenty times on fresh pages with DejaVu Sans
+    and sixfold renderer CPU throttling, refusing font fallback and retaining priority, subpixel geometry,
+    focus and cleanup assertions. A deferred scheduler case probes late rendering after viewport changes.
+    A regression shows the font gate refuses a family the browser lacks and resolves DejaVu Sans from the
+    committed app/test-fonts/DejaVuSans.ttf, which a generated fontconfig adds to the browser''s own font set.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -28911,7 +28929,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - explicit off-screen overlap regression; exact pixel, priority and focus assertions retained.
-  reviewed_sha256: ef55052f9e26551ffa374b8b80a724b294cee5a52450c579104081c1b8e218a8
+  reviewed_sha256: 240974af94af7764b45765ba860deac88b9f36bc26849119cac1ba0d04d5a208
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline
@@ -101807,6 +101825,49 @@ files:
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
   reviewed_sha256: 0212c4e1992eaa883bfeb27e1f2164cbadf78d90393565b7379673ffceb5659f
+- path: app/test-fonts/DejaVuSans.ttf
+  role: support
+  mode: manifest
+  reason: 'Ticket 2246 - unmodified DejaVu Sans Book 2.37 (fontversion 155320) from Debian''s fonts-dejavu-core,
+    the face GitHub''s Ubuntu runner renders in. The browser tests add it to the browser''s own font set through a
+    generated fontconfig, so the twenty DejaVu Sans geometry runs per test use the runner''s metrics even where the
+    browser ships no DejaVu. A binary cannot carry a trace comment; redistributed under the Bitstream Vera licence
+    recorded in app/test-fonts/DejaVuSans.LICENCE.txt.'
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1517 spec - required origin of REQ-0032, the menu the runner-like browser runs exercise.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - every menu action is reached by right-click and by keyboard, with Escape and focus return.
+  reviewed_sha256: b4c632e3cdf9acc7f28758fb5a323c8524d7fc6660d46904d9b6cbe2809c419c
+- path: app/test-fonts/DejaVuSans.LICENCE.txt
+  role: support
+  mode: manifest
+  reason: 'Ticket 2246 - Debian fonts-dejavu-core copyright file for app/test-fonts/DejaVuSans.ttf: the Bitstream
+    Vera licence that permits redistribution, plus the DejaVu public-domain note. Plain text, so it cannot carry a
+    trace comment.'
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1517 spec - required origin of REQ-0032, the menu the runner-like browser runs exercise.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - every menu action is reached by right-click and by keyboard, with Escape and focus return.
+  reviewed_sha256: 63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9
+- path: app/test-fonts/README.md
+  role: support
+  mode: inline
+  reason: 'Ticket 2246 - says which DejaVu Sans face is committed, why the browser cannot be trusted to have it,
+    how the two browser tests make it a local font through a generated fontconfig, and where its licence is.'
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1517 spec - required origin of REQ-0032, the menu the runner-like browser runs exercise.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - every menu action is reached by right-click and by keyboard, with Escape and focus return.
+  reviewed_sha256: b9249733dd76777d087126e4c1bc8080600d6fba66766d46ba0d8a4d3a3ca406
 - path: app/vendor/npm
   role: support
   mode: vendored
