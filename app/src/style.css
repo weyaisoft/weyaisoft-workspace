@@ -4,6 +4,7 @@
 /* trace: REQ-0029 IMP-0015 */
 /* trace: REQ-0040 */
 /* trace: REQ-0031 IMP-0016 */
+/* trace: TST-0015 */
 /* trace: TST-0014 */
 :root { font-family: system-ui, sans-serif; }
 * { box-sizing: border-box; }
@@ -85,6 +86,11 @@ body { margin: 0; }
    on a narrow screen, and a refusal on its own line below. */
 .setting-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .setting-field > [data-part="label"] { font-weight: 500; min-width: min(10em, 100%); }
+/* The cog keeps Close visible while its compiled fields scroll inside the viewport. */
+.settings-panel .help-head { flex-shrink: 0; }
+.settings-panel .help-head button { flex: none; }
+.settings-fields { display: grid; gap: var(--theme-pad); }
+.settings-fields .setting-value input, .settings-fields .setting-value select { max-width: 100%; }
 .setting-value { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; }
 .setting-value input[type="number"] { width: 7em; min-width: 0; }
 .setting-value input[type="text"] { width: 16em; min-width: 0; }
