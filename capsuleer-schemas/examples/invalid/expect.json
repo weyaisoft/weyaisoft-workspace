@@ -270,7 +270,7 @@
  "step-outside-script.json": "a branch step lives inside a script",
  "test-recording-clock-backwards.json": "clock readings must not go backwards",
  "test-recording-event-before-start.json": "before the start",
-  "test-recording-payload-type.json": "expected a capsule id",
+ "test-recording-payload-type.json": "expected a capsule id",
  "test-recording-time-out-of-range.json": "9007199254740991",
  "test-recording-uncatalogued-event.json": "recording event gesture.tap is uncatalogued",
  "app-with-home.json": "an app is the root of its capsules and has no home",
@@ -395,5 +395,9 @@
  "collapse-order-above.json": "100 is outside 0..99",
  "collapse-order-below.json": "-1 is outside 0..99",
  "collapse-order-fraction.json": "expected a whole number",
- "collapse-order-text.json": "expected a whole number"
+ "collapse-order-text.json": "expected a whole number",
+ "dock-wrong-host.json": "dh.dock has no host \"children\"",
+ "text-as-host.json": "th.note has no host \"children\"",
+ "page-setting-off.json": "setting layout.thickness is off for type page",
+ "setting-field-binds-record.json": "members of type setting_field bind to setting, not record"
 }
