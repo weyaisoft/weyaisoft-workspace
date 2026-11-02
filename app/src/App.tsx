@@ -28,6 +28,7 @@ import { FoldContext, foldable, useFolds, type FoldStore } from './fold'
 import { MenuLayer, useMenu } from './menu'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { floatingLabel } from './capsule-machines'
+import { useBarSizes } from './bar-size'
 import { statusLine } from './status-line'
 import { type StoredValueError } from './store'
 import { useKeepFocus, useLiveStore } from './live-store'
@@ -132,9 +133,12 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   const folds = useFolds(image, root, elements.current, store)
   // Setting fields save and reset through the store, and show a refused write on the field (ticket 1972).
   const edits = useSettingEdits(store)
+  // A bar's dragged thickness is saved for the person and shows a refused save on the bar (ticket 2397).
+  const barSizes = useBarSizes(image, root, store)
   // A fold or a move the store refused shows on its capsule as a stored-value error does.
-  const given = useMemo(() => folds.errors.length || moved.errors.length ? [...storedErrors, ...folds.errors, ...moved.errors] : storedErrors,
-    [storedErrors, folds.errors, moved.errors])
+  const given = useMemo(() => folds.errors.length || moved.errors.length || barSizes.errors.length
+    ? [...storedErrors, ...folds.errors, ...moved.errors, ...barSizes.errors] : storedErrors,
+    [storedErrors, folds.errors, moved.errors, barSizes.errors])
   // A stored-value error shows on its capsule while that capsule is drawn. Every capsule the frame doesn't draw now
   // (not shown, on another page, in a folded or closed parent or a form without a body) is unmounted, so its error
   // shows on the app root instead, naming the capsule; no error is lost.
@@ -149,7 +153,7 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
     [given, root, mark, drawn])
   const pages = useMemo(() => [...layout.children.get(root)?.values() ?? []].flat()
     .filter(id => image.capsules[id].renderer === 'page'), [image, layout, root])
-  const frame = useFrameState(root, pages, pageId, barRuntime)
+  const frame = useFrameState(root, pages, pageId, barRuntime, barSizes)
   // The drawing components keep their identity while the frame state changes, so choosing a page, tab or bar
   // redraws in place instead of remounting the tree and losing focus.
   const Draw = useMemo(() => drawing(image, layout, locale, registry, contracts, elements.current),
