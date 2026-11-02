@@ -248,9 +248,9 @@ test('Edge host resize recomputes shares in place, including after a viewport ch
 for (const width of [1440, 375, 320]) test(`D4 CAS default weights preserve the zero-growth drawing at ${width}px`, async () => {
   // Zero is the pre-feature layout control. This detects an implementation stretching CAS bodies to fill bars.
   const zero = structuredClone(cas)
-  for (const c of Object.values(zero.capsules)) {
-    if (c.settings['layout.child_gap']?.policy !== 'off') weight(c, 0)
-  }
+  // Every capsule gets weight 0, so no child can grow: a pure pre-feature drawing. (The earlier guard skipped
+  // capsules whose layout.child_gap policy is 'off'; no CAS capsule has that policy, so it skipped nothing.)
+  for (const c of Object.values(zero.capsules)) weight(c, 0)
   const a = await open(width, cas), b = await open(width, cas)
   try {
     // Serve the same CAS shape with explicit zero weights in the second page.
