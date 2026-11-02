@@ -11286,7 +11286,7 @@ files:
     Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
     Ticket 2244 documents startup refreshing CAS through checked change sets while keeping saved values and person state.
     Ticket 2246 documents that the runner-like browser runs take DejaVu Sans from the committed test font through a
-    generated fontconfig rather than from the host''s font set.'
+    generated fontconfig rather than from the host''s font set. Ticket 2317 documents state.reduced_motion and its layers.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11481,7 +11481,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: f35b67a6cfd404e3522237cfd2eb5b605f1d38863984af3c400984bea9fc9ae4
+  reviewed_sha256: 7c1bce111e57302dfaf080506037a2d0ab7f36c1128dcab74844e20e97472253
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -15336,6 +15336,111 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2123 - wait for the desktop edge after resizing before comparing bar widths; grip rendering must not turn the reference into a transient phone width.
   reviewed_sha256: 1eb449627717ed49d7a1e89f4224a93646b186702ded5f8db23daf080d57d4f1
+- path: app/reduced-motion-browser.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 2317 spec: real CAS at 1440 and 375 px with the device''s prefers-reduced-motion emulated as reduce
+    and no-preference, for state.reduced_motion follow_device, on and off. Measures the sliding bar''s computed
+    transition and a themed pulse animation''s computed name and duration, and that nothing is running; expected
+    red for on and off until the app reads the setting.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Reduced motion suppresses renderer animation and transitions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Exercise the renderer's theme and frame motion.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Check reduced motion with theme keyframes and a sliding bar.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Check both motion preferences in a real browser at both widths.
+  reviewed_sha256: b78867fb78c060479859944cc78a4a155a5708afe91f1ac41d473290dea9e403
 - path: app/rename-browser.test.mjs
   role: test
   mode: inline
@@ -17514,7 +17619,7 @@ files:
     neighbours in the neighbour''s direction instead of indenting or padding the run, and releasing a wrap
     reservation leaves a newer margin standing (task-2202-finding-1). Round 5 stores reservations in CSSOM''s
     serialized form so fractional coordinates release stale wrap space without overwriting newer margins
-    when children shrink (task-2211-finding-1).'
+    when children shrink (task-2211-finding-1). Ticket 2317 publishes the drawn app capsule''s motion answer for the stylesheet.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17720,7 +17825,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 43b48b7a70ebc160b654c07d93d2bc9c63eb36ea26577528720fd8a77d7dc2fe
+  reviewed_sha256: 12d3d37f0bb7bcc10a3a3ae3d725322c60c878487c1f5c8b81b27eb53bb577e5
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -25665,6 +25770,110 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2141 - shared capsule labels cut at a word boundary within 40 Unicode characters; full titles remain available.
   reviewed_sha256: 880b8c53cf9a9a6f2fd33d8bbb492fd5e11a63306a45990b61250a0e29e62943
+- path: app/src/reduced-motion.test.tsx
+  role: test
+  mode: inline
+  reason: 'Ticket 2317 spec: theme.ts''s reducedMotion(image, root, device) for on, off and follow_device against both
+    device answers, the catalogue default when the entry was left out, the drawn app capsule alone, a stored shared
+    and personal value on the next redraw, and a refused value''s error and next layer. Expected red: no export.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Reduced motion suppresses renderer animation and transitions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Exercise the renderer's theme and frame motion.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Check reduced motion with theme keyframes and a sliding bar.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Check both motion preferences in a real browser at both widths.
+  reviewed_sha256: e485acd0700cd051e7d5f46e97d8e5ffe37174c8bdb6bebdef8fbc79694278f5
 - path: app/src/rename.test.tsx
   role: test
   mode: inline
@@ -28098,7 +28307,7 @@ files:
     their existing grid area without changing the columns. Round 3 wraps inline runs in a flex host while the
     stacking anchors keep each capsule inline and as wide as its words; internal rows share the host gap.
     Ticket 2197 sizes icon bars from the final data-form, preserving side-bar width on full-form error fallbacks.
-    Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths.'
+    Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths. Ticket 2317 turns every animation and transition off, or keeps them on whatever the device asks, from state.reduced_motion on the document root, keeping the device''s media rule for follow_device.'
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -28255,7 +28464,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths.
-  reviewed_sha256: 967b8e88cea7b573e31f78b9dc0b7d333523af4dd480a225714d21a320eaf39d
+  reviewed_sha256: 683ba1e6d35792ea2ad4cf0a09c3b0f68f8cfab4aacd8c017a3e6907d7e7d83c
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -28370,7 +28579,7 @@ files:
   mode: inline
   reason: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value resolution,
     a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens. Ticket 1652
-    round 2 checks opacity composition on full, rail and strip bar parts.
+    round 2 checks opacity composition on full, rail and strip bar parts. Ticket 2317 checks the published answer for on, off, follow_device, a live image redraw and a live device change.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -28512,7 +28721,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - the contrast check computes WCAG AA ratios from the dark theme's tokens;
       switching themes, theme rules and reduced motion are later IMP-0019 work.
-  reviewed_sha256: b8cec4f3594b7fe59deed2d24a08db341367293d32dd67b16d4f834ba7393e5b
+  reviewed_sha256: 3775b5017eddd4d267dd80cfd98b39b7f48223c07fda50cf8392c8255e4004a5
 - path: app/src/theme.ts
   role: implementation
   mode: inline
@@ -28521,7 +28730,7 @@ files:
     multiplies the outer Design part''s opacity in every state without changing inner-part values. Round
     3 shares the resolved reader and supports menu outer parts as an alternative to placed capsule tags.
     Ticket 1657: share resolved frameless outer styles between placed capsules and opened menus, preserving
-    all Design validation and opacity composition.'
+    all Design validation and opacity composition. Ticket 2317 resolves the drawn app capsule''s state.reduced_motion against the device''s answer and publishes it on the document root for the motion rules.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -28667,7 +28876,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: share resolved frameless outer styles between placed capsules and opened
       menus, preserving all Design validation and opacity composition.'
-  reviewed_sha256: 243dc9aed034a4ad6d34d421b7930b829840c136ee9b593e78b76e6c1fab89e9
+  reviewed_sha256: f38edd9a568aae1a657f10f07af3185f79716a5ee98d658f87148a6de65d6b07
 - path: app/setting-field-edit-browser.test.mjs
   role: test
   mode: inline
