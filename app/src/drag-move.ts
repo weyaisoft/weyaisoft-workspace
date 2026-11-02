@@ -3,7 +3,7 @@
 // Docked drops use Place-in's eligibility and save operation. The gesture belongs to ImageView, so replacing the
 // drawing tree for a live image does not end it. Outlines are disposable viewport boxes, including for empty hosts.
 import { createContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { placesFor } from './place-in'
+import { layoutLocked, placesFor } from './place-in'
 import { placement, setting, type AppImage } from './image'
 import type { FloatMoves } from './stacking'
 
@@ -24,6 +24,7 @@ export function useDockMoves(image: AppImage, locale: string, root: string,
   const controller = useMemo(() => {
     const places = (id: string) => {
       const { image, locale, root } = current.current, app = elements.get(root)
+      if (layoutLocked(image, root)) return []
       const connected = [...elements].filter(([, e]) => e.isConnected && app?.contains(e))
       // The first render runs before refs fill the map, so a grip would appear only on the next render and shift
       // the header after its geometry was published. Use the image's placed capsules for that render; the map
@@ -142,7 +143,10 @@ export function useDockMoves(image: AppImage, locale: string, root: string,
         paint()
       } }
   }, [elements, moves])
-  useLayoutEffect(() => { controller.paint() }, [controller, image, locale, root, drawn])
+  useLayoutEffect(() => {
+    if (layoutLocked(image, root)) controller.cancel()
+    else controller.paint()
+  }, [controller, image, locale, root, drawn])
   useEffect(() => {
     // Own the grip before the document's keymap and tab handlers: a drag must not become a long press or select
     // the tab on release. The browser's following click is consumed even if the saved capsule has just remounted.

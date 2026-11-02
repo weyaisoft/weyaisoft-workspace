@@ -50,14 +50,16 @@ function withMenu(values) {
   return fixture
 }
 
+// Resolves only when the machine has the font installed; rejects (NetworkError) when it lacks it.
+function installed(page, family) {
+  return page.evaluate(family => new FontFace('ticket2246-font-check', `local("${family}")`).load().then(() => true), family)
+}
+
 async function open(width, fixture = cas, values, runnerLike = false) {
   const page = await browser.newPage({ viewport: { width, height: heights[width] }, deviceScaleFactor: 1 })
   if (runnerLike) {
-    // A CSS family name alone silently falls back when the machine lacks this font. Chromium 156 refuses
-    // FontFace.load() for a local() face (NetworkError on about:blank and on a data: URL), so gate on the font set,
-    // which reports false while a matching face is still loading or failed to load. The family is forced for every element
-    // below, before the first render, so changing the font is not itself the layout shift under test.
-    expect(await page.evaluate(() => document.fonts.check('16px "DejaVu Sans"')), 'the font set has DejaVu Sans usable').toBe(true)
+    // A CSS family name alone silently falls back when the machine lacks this font.
+    await installed(page, 'DejaVu Sans')
     // Ticket 2246: slow the renderer rather than extending any test/action/poll deadline. Install the runner's
     // font before the first render, so changing the font is not itself the layout shift under test.
     const cpu = await page.context().newCDPSession(page)
@@ -223,6 +225,15 @@ async function fits(page, menu, width) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
   return shown
 }
+
+// The runner-like runs below are only evidence if the gate in open() refuses a machine without the font.
+test('[2246] the DejaVu Sans gate refuses a family this machine lacks', async () => {
+  const page = await browser.newPage()
+  try {
+    await expect(installed(page, 'Ticket 2246 No Such Family')).rejects.toThrow()
+    await expect(installed(page, 'DejaVu Sans')).resolves.toBe(true)
+  } finally { await page.close() }
+})
 
 // Keep the original cases and run the complete failing scenario twenty times with runner-like rendering pressure.
 // Fresh pages exercise initial rendering too: a settled page reused twenty times would miss the reported failure.

@@ -83,6 +83,7 @@
   "layout.layer",
   "layout.length",
   "layout.length_px",
+  "layout.locked",
   "layout.max_height",
   "layout.max_thickness",
   "layout.max_width",

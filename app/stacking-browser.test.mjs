@@ -35,6 +35,10 @@ function fixture(kind) {
   setFixed(image.capsules[PANEL],'appearance.opacity',50)
   return image
 }
+// Resolves only when the machine has the font installed; rejects (NetworkError) when it lacks it.
+function installed(page, family) {
+ return page.evaluate(family=>new FontFace('ticket2246-font-check',`local("${family}")`).load().then(()=>true),family)
+}
 async function winner(page, peer = BAR) {
  return page.evaluate(async ({PANEL,BAR})=>{
   const a=document.querySelector(`[data-capsule-id="${PANEL}"]`),b=document.querySelector(`[data-capsule-id="${BAR}"]`)
@@ -166,6 +170,15 @@ test(`equal ${priority} priorities retain ${childLast ? 'later' : 'earlier'} des
   } finally {await page.close()}
 })
 
+// The DejaVu runs below are only evidence if their gate refuses a machine without the font.
+test('[2246] the DejaVu Sans gate refuses a family this machine lacks',async()=>{
+ const page=await browser.newPage()
+ try{
+  await expect(installed(page,'Ticket 2246 No Such Family')).rejects.toThrow()
+  await expect(installed(page,'DejaVu Sans')).resolves.toBe(true)
+ }finally{await page.close()}
+})
+
 // Ticket 2246: keep every original assertion and repeat the reported layer-99/1440 scenario on fresh pages.
 // Priority before/after resize, anchor geometry within 1 px, exact focus and removal all remain independent oracles;
 // a recurrence must fail its original assertion, rather than being hidden by a longer wait or a weaker comparison.
@@ -179,9 +192,7 @@ for(const {width,peerLayer,run} of [
  setFixed(image.capsules[BAR],'layout.edge_order',1)
  try{
   if(run){
-   // Chromium 156 refuses FontFace.load() for a local() face, so gate on the font set, which reports false while a
-   // matching face is still loading or failed to load. The family is forced for every element before the first render.
-   expect(await page.evaluate(()=>document.fonts.check('16px "DejaVu Sans"')),'the font set has DejaVu Sans usable').toBe(true)
+   await installed(page,'DejaVu Sans')
    const cpu=await page.context().newCDPSession(page)
    await cpu.send('Emulation.setCPUThrottlingRate',{rate:6})
    await page.addInitScript(()=>{
