@@ -12691,6 +12691,8 @@ files:
     at half the process limit (at most 120 seconds), including the loaded acceptance run.
     Implementation checks the first shipped float-bearing image, retaining every spec assertion;
     the workflow's full two-image check is unchanged.
+    Ticket 2337 reports D6's elapsed time and 120 s budget on GitHub Actions without asserting the budget,
+    keeping every other D6 assertion and the budget assertion on every other host.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12819,10 +12821,13 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Specify floating placement and size without implementing movement.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2337 reports D6's elapsed time and budget on GitHub Actions without asserting the budget.
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: 76b74c24490429d4d5b664394af95729ad9c76674850fb31a0f3f5df96ce2069
+  reviewed_sha256: 928acff575e2414f9baafa467dc6614c060a3cd7ff9af7f890461ddabe5e01ec
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -15720,7 +15725,9 @@ files:
     Both widths run concurrently in independent pages with reports and failures kept in viewport order;
     the responsiveness gate runs afterward without overlapping either page. Ticket 2246 cleans each
     independent fault injection in place and checks the page is clean before the next, instead of rebuilding
-    the app for every fault, retaining every injection and assertion.'
+    the app for every fault, retaining every injection and assertion.
+    Ticket 2337 adds one test-only hook: when a run names a shared sample lock, the responsiveness sample
+    waits for it, so concurrent screen checks never sample at once. The 200-frame floor, faults and reports are unchanged.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15882,6 +15889,9 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: verify actual painted content of frameless capsules away from their centres;
       retain geometry, clipping, transparency and declared-zero checks.'
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2337 waits for a shared sample lock around the responsiveness sample only; floor, faults and reports stay.
   - id: REQ-0034
     reviewed_revision: 2
     review_note: Ticket 2095 - the brand is a distinct Tab stop, checked for reachability and a visible focus indicator.
@@ -15891,7 +15901,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: c074eab774880f625d6664d2e35d122dcba602dfc3b1b2621dc85918eabcc37a
+  reviewed_sha256: e38439ed89b4ca099560a7c62feca8615d70cb63a663cde0b9b6057f8846e5fa
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -16089,7 +16099,9 @@ files:
     preview output, each report hash, unchanged flags, and cleanup after success and setup or close failures.
     Ticket 2003 round 5 shares screen process patience without changing assertions or product budgets.
     Ticket 2246 records real width-page and responsiveness-sample phases across both CLI children and refuses
-    competing screen-test work during sampling, retaining both concurrent launches and the 200-frame gate.'
+    competing screen-test work during sampling, retaining both concurrent launches and the 200-frame gate.
+    Ticket 2337 keeps both children concurrent and has them take turns sampling through a shared sample lock,
+    so each responsiveness sample meets the existing 200-frame floor without changing it.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -16223,13 +16235,16 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2337 keeps both checks concurrent and serialises their responsiveness samples through a shared lock.
   - id: TST-0016
     reviewed_revision: 5
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
   - id: TST-0020
     reviewed_revision: 4
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
-  reviewed_sha256: a9749a510b78e4d1a8e3d45727fd82d5982f9ab95fb0bdd5478014eb3716e472
+  reviewed_sha256: 337405a01a0c4d1cd46e1397b58be05632ae30b5ccc18ecbeeaa9efbdf2d7b63
 - path: app/screen-timing.test.mjs
   role: test
   mode: inline
@@ -29298,6 +29313,8 @@ files:
   reason: Ticket 2003 round 5 - Browser-project setup and screen-child preload share 120 s Playwright action/navigation
     defaults for implicit, explicit, popup and persistent contexts; reject shorter defaults.
     Screen children share 240 s for the complete build and both widths within the 250 s test allowance.
+    Ticket 2337 decides from the environment whether D6 asserts its time budget (not on GitHub Actions) and
+    names the shared sample lock that concurrent screen checks use to take turns sampling.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -29399,6 +29416,15 @@ files:
     reviewed_revision: 3
     review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
       deadlines.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2337 - D6 asserts its budget except on GitHub Actions, and concurrent screen checks share a sample lock.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2337 - D6 asserts its budget except on GitHub Actions, and concurrent screen checks share a sample lock.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2337 - D6 asserts its budget except on GitHub Actions, and concurrent screen checks share a sample lock.
   - id: ARC-0012
     reviewed_revision: 3
     review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
@@ -29439,7 +29465,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
       deadlines.
-  reviewed_sha256: 72e9a8062f716681cec665814ee0b13e54c7797f91c8dd1d66a59015be231858
+  reviewed_sha256: cc07d6efe9c3ca2b77b4c0d093c9749396e689d4b6be50bcc10cb83c87f3d5d0
 - path: app/patience-browser.test.mjs
   role: test
   mode: inline

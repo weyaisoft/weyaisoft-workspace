@@ -1,9 +1,9 @@
 // trace: REQ-0030 IMP-0017
 // trace: REQ-0034 IMP-0020 TST-0018
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0036 ARC-0012 IMP-0013 IMP-0014 TST-0011 TST-0012 TST-0020
-// trace: REQ-0029 REQ-0032 ARC-0015 IMP-0012 IMP-0015 TST-0016
+// trace: REQ-0029 REQ-0032 ARC-0015 IMP-0012 IMP-0015 TST-0014 TST-0016
 // Run from app/: node screen-check.mjs [--faults] [image.json ...]
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import os from 'node:os'
 import { performance } from 'node:perf_hooks'
@@ -37,6 +37,21 @@ export async function withDeadline(operation, lastFrame, milliseconds = 15000) {
       timer = setTimeout(() => reject(Error(`responsiveness: page stalled (no frames for ${Math.round(performance.now() - lastFrame())} ms)`)), milliseconds)
     })])
   } finally { clearTimeout(timer) }
+}
+
+// Ticket 2337: test-only coordination. When the isolation test names a shared sample lock, take it around the
+// responsiveness sample, so two screen checks of one run never sample at once. The 200-frame floor and
+// checkFrameResult are unchanged; no product budget or fault moves.
+export async function withSampleLock(lock, sample) {
+  if (!lock) return sample()
+  for (;;) {
+    try { await writeFile(lock, String(process.pid), { flag: 'wx' }); break }
+    catch (error) {
+      if (error.code !== 'EEXIST') throw error
+      await new Promise(resolve => setTimeout(resolve, 50))
+    }
+  }
+  try { return await sample() } finally { await rm(lock, { force: true }) }
 }
 
 async function run() {
@@ -596,7 +611,8 @@ try {
   const before = await values()
   let lastFrame = performance.now()
   await page.exposeFunction('screenFrameHeartbeat', () => { lastFrame = performance.now() })
-  const result = await withDeadline(page.evaluate(measureFrames), () => lastFrame)
+  const result = await withSampleLock(process.env.CAPSULEER_SCREEN_SAMPLE_LOCK,
+    () => withDeadline(page.evaluate(measureFrames), () => lastFrame))
   checkFrameResult(result)
   if (errors.length) throw Error(`1440px fixture: console error: ${errors[0]}`)
   const after = await values()
