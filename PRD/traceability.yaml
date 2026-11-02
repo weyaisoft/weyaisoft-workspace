@@ -11177,7 +11177,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: 9934a2005b5c6211a8ffdfa8e002f549cb80ee493ff5a2e6b1031c1871cb2333
+  reviewed_sha256: fee1d90a58d95a030c3b9d74a2f025544647ef51021a61d7d15abad4f504748d
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11825,7 +11825,7 @@ files:
   - packages/cas/frame/text.en-GB.json
   - capsuleer-schemas/examples/valid/layout-lock.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: f85d1fa9d6532defdbde888b6f3337b64cb03d213b8b3effdb11960eb3f7579c
+  reviewed_sha256: 78ba9510a511e31b242eda2a26907cc5e6e33fd04701fdfe48b65cea05d152a9
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -15207,7 +15207,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
-  reviewed_sha256: 1382d19d3fa81ea92ba0ad70a25db6b62fc603c704978f64d6df1aaa3080b50b
+  reviewed_sha256: fa54b3ebfeb42974c2f1659d7146581b4fa41a62b01329874af1dadacfb5db04
 - path: app/rounded-corners-screen.test.mjs
   role: test
   mode: inline
@@ -19169,7 +19169,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 round 8 - control the 600 ms clock in all early-save checks, including live redraws and pointer takeover; preserve every assertion.
-  reviewed_sha256: f8ebf8966b6a26719479c124308691b2d35163c1d8027b84065169558aeb3d7a
+  reviewed_sha256: 2696f31e32fbf740ca53f805f4b47e9aed6bcb8d5b2267b9e736c2f704e2d564
 - path: app/src/float-resize-edges.test.tsx
   role: test
   mode: inline
@@ -22972,7 +22972,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2019 - the linked menu test expects Move enabled, as Place-in makes it.
-  reviewed_sha256: 812b231e21c39c3b708f5b2c10e9923fe97c3729e95ef641f1ecc65b9be06361
+  reviewed_sha256: 86fbf18914bd61fd70c60728f0e2eca7a4bb364f7a22d9e19c67ef359c20d481
 - path: app/src/menu.tsx
   role: implementation
   mode: inline
@@ -22987,7 +22987,7 @@ files:
     current view''s connected capsule elements and disables Move with the setting-field reason for a read-only target.
     Ticket 2058 lists Earlier and Later first in Place-in, and opens Move when either a step or a place is left.
     Ticket 2083 ends Place-in with a Swap with submenu of partners when one exists, and runs the chosen swap.
-    Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none.'
+    Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none. Ticket 2287 draws a Back entry first in every submenu, labelled cas.menu.back, which leaves it for the entry that opened it.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23125,7 +23125,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none.
-  reviewed_sha256: 2443f4eb9600ab569c9618db554b0e98254734da906f9f377240ac9ad111b8ce
+  reviewed_sha256: ec11d0788a14783395b3d0550e3049278fca02daa327a98ade3e30fb5087edf4
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -24728,7 +24728,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 - Wait for capsule focus after session placement redraws, keeping the asserted focus target.
-  reviewed_sha256: d77e48f1dd3ce99d655a54a0b44b6ac236dd73263cc13f2c9a0df4118574587f
+  reviewed_sha256: 0a0befd89111f87acf942496a7f486b1f2c45f2d6ba15d1e3c80ff89244e53dc
 - path: app/src/place-in.ts
   role: implementation
   mode: inline
@@ -25386,7 +25386,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
-  reviewed_sha256: cb569e4390e2bf1022d7ca6f5d44d1c8bd35afcb798314ea2bb8c03a119fbecc
+  reviewed_sha256: 4edce899d2b23433112d1ffec4564184e6edf34e0997065ebc16062ab54c8da1
 - path: app/src/renderers.tsx
   role: implementation
   mode: inline
@@ -25784,7 +25784,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
-  reviewed_sha256: 9f4b97982ec02b50090ce377dbba1cb57fa7b4d243c2ccb683122c326d7b415f
+  reviewed_sha256: fa4dc95eb4f7912e73c4e43491948e27ed5cf087d471a6822b5b3e7d6dfa109b
 - path: app/src/runtime.ts
   role: implementation
   mode: inline
@@ -26715,7 +26715,7 @@ files:
     adds place() to the float save path: a personal placement.target in one change set, its session target and
     its refusal on the capsule. Ticket 2058 shares that save path with reordering - one change set of the changed
     siblings personal placement.order values, kept for the session without a store. Ticket 2083 adds swap() -
-    the save path writes each change''s target and order, so one change set holds both capsules'' four personal values.'
+    the save path writes each change''s target and order, so one change set holds both capsules'' four personal values. Ticket 2287 exposes cancel() to the move grip, so Escape during an arrow-key move puts the capsule back and saves nothing.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -26866,7 +26866,13 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 8c09ea1214d8bebf49e860cd8497169fbb7055875cdd939f4782015a4a6377bf
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2287 - the floating capsule move grip cancels an arrow-key move with Escape, restoring the position and saving nothing.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2287 - a keyboard move cancelled with Escape goes back exactly and saves no change set.
+  reviewed_sha256: e6f4f355c71ee74f916152b27ad24870b37cf83205a121b9caa9befa3ed4380c
 - path: app/src/store-encoding.test.tsx
   role: test
   mode: inline
@@ -27944,7 +27950,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 - Runtime guard verifies unit async patience; wait for focus after stored and session swaps without changing the focus assertion.
-  reviewed_sha256: cb722bef5c637d55f246396353a25f47b724e07b083a31839cb56c2c1aae8c24
+  reviewed_sha256: 25bfc289050cf54a56d058b8b837d0ff1432ec97816e53df3d1bdfac3952945b
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
@@ -28897,7 +28903,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: 1254619b57e1950c318d1d659849ea3fc7a5571c3edb9d490d2afb6cd3b18e16
+  reviewed_sha256: 52e2834c0e2e3a64ed376abb97c1e286a57cce9e55bbf1e7790095717c6ae2ad
 - path: app/tsconfig.json
   role: support
   mode: manifest
@@ -104993,7 +104999,7 @@ files:
     titles and help. Ticket 1972 adds the cas.setting.* read-only reasons. Ticket 2019 adds cas.place.home and cas.place.float for the Place-in list.
     Ticket 2058 adds cas.place.earlier and cas.place.later. Ticket 2064 adds the six cas.setting.layer.* provenance words.
     Ticket 2083 adds cas.place.swap; ticket 2095 adds cas.about.*; ticket 2104 adds cas.rename.*.
-    Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
+    Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason. Ticket 2287 adds cas.menu.back, the word every submenu's first entry uses to leave it.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -105124,7 +105130,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
-  reviewed_sha256: 116e7ca03c2e28003b25838d45bd076d3e1cbf5586477c0402b2e87ac1aead00
+  reviewed_sha256: d7583da2d27c35e2a51277c1d2f2a2d701522a11a72fcb6bbd2ac18c9191bad7
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -117422,4 +117428,4 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
-  reviewed_sha256: 48c74a4bfd4552df28973ffcc07112851efebd08a0651e2596eec9509bb5b1c4
+  reviewed_sha256: fea5ac9949cf88537d3b7ec3e5a1897b580e595f231da81c99c6526a86fb4551

@@ -121,12 +121,15 @@ async function focusEntry(page, label, limit = 16) {
   }
   throw Error(`No menu entry ${label}; focus is on ${await menuFocus(page)}`)
 }
-// Open the Move submenu of the open menu and focus its entry at index (0-based, separators excluded).
+// Open the Move submenu of the open menu and focus its entry at index (0-based, separators and the Back entry excluded:
+// ticket 2287 draws Back first in every submenu, and Back is not a Move entry).
 async function focusMoveEntry(page, index) {
   await focusEntry(page, word('action.move.label'))
   await page.keyboard.press('ArrowRight')
   await expect.poll(() => menus(page).count()).toBe(2)
   await page.keyboard.press('Home')
+  // Home lands on Back; step past it to the first entry this list moves with.
+  await page.keyboard.press('ArrowDown')
   for (let i = 0; i < index; i++) await page.keyboard.press('ArrowDown')
 }
 
@@ -282,7 +285,9 @@ for (const width of [1440, 375]) test(`at ${width} px each Move entry activated 
     await tabTo(probe.page, id)
     await openMenu(probe.page)
     await focusMoveEntry(probe.page, 0)
-    count = await menus(probe.page).nth(1).getByRole('menuitem').count()
+    // Every entry that moves the capsule, not the Back entry ticket 2287 draws first in the submenu.
+    count = await menus(probe.page).nth(1).getByRole('menuitem')
+      .evaluateAll(entries => entries.filter(entry => entry.dataset.index !== '-1').length)
   } finally { await probe.page.close() }
   expect(count, 'the Move submenu has entries').toBeGreaterThan(0)
   for (let index = 0; index < count; index++) {
@@ -297,6 +302,8 @@ for (const width of [1440, 375]) test(`at ${width} px each Move entry activated 
       if (swap) {
         await page.keyboard.press('ArrowRight')
         await expect.poll(() => menus(page).count()).toBe(3)
+        // The partner list is a submenu too, so ticket 2287's Back is its first entry: step past it to the partners.
+        await page.keyboard.press('ArrowDown')
         await page.keyboard.press('Enter')
       } else await page.keyboard.press('Enter')
       await expect.poll(() => fake.changeSets().length, `${entry}: saved through the store`).toBeGreaterThan(0)

@@ -83,9 +83,11 @@ for (const width of [1440, 375]) test(`D4 at ${width}px: keyboard Later saves or
     expect(await move.evaluate(item => document.activeElement === item)).toBe(true)
     await page.keyboard.press('Enter')
     const list = page.getByRole('menu').last()
-    const labels = await list.getByRole('menuitem').allTextContents()
-    expect(labels.slice(0, 2).map(text => text.trim()), 'reorder actions precede destinations').toEqual(['Earlier', 'Later'])
-    await page.keyboard.press('Home'); await page.keyboard.press('ArrowDown')
+    const labels = (await list.getByRole('menuitem').allTextContents()).map(text => text.trim())
+    // Ticket 2287's Back is the submenu's first entry, so the reorder actions follow it.
+    expect(labels.slice(1, 3), 'reorder actions precede destinations').toEqual(['Earlier', 'Later'])
+    // Home lands on Back; the next two steps reach Earlier and then Later.
+    await page.keyboard.press('Home'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown')
     const later = list.getByRole('menuitem', { name: /^Later\b/ })
     expect(await later.evaluate(item => document.activeElement === item), 'arrows reach Later').toBe(true)
     const box = await list.boundingBox()
