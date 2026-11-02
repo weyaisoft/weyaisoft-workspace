@@ -192,6 +192,124 @@ const StoredContext = createContext<{ errors: StoredValueError[]; root?: string;
 // The move grip's name (ticket 1901), from the image's text table.
 const MOVE_KEY = 'cas.app.move'
 
+// Where a host's children actually landed, read from the browser's own layout: the row each cell was drawn in, and the
+// host's column count. A host can lay its children out in a column grid, an auto-fit grid of columns, a bar's row or
+// column, a wrapping toolbar or filters row, an inline run's text or the app frame's main area, and the same host can
+// change between them with the width. Every gap_before and gap_after override is worked out from these rows, so a side
+// always moves the distance to its neighbour in the direction that neighbour was drawn (ticket 2178, review round 2).
+interface HostRows { columns: number; row: ReadonlyMap<string, number>; breaks: ReadonlyMap<string, number> }
+// Before the first measurement the host is read as a column of one cell per child, the grid it drew with until now.
+const columnRows: HostRows = { columns: 1, row: new Map(), breaks: new Map() }
+
+function SpacingHost({ owner, host, gap, structure, framed = false, children }: { owner: string; host: string; gap: number; structure: string; framed?: boolean;
+  children: (rows: HostRows, flows: Map<string, CSSProperties>) => ReactNode }) {
+  const element = useRef<HTMLDivElement>(null), [layout, setLayout] = useState(columnRows)
+  const measured = useRef(''), filled = useRef(new Map<HTMLElement, { margin: string; reserved: string }>())
+  const flows = new Map<string, CSSProperties>()
+  const locate = () => {
+    // FrameHost must remain directly inside the app capsule. Locate its main area without adding a wrapper or
+    // changing its edge slots; it uses the same measurement and spacing calculation as every other host.
+    const outer = element.current ?? [...document.querySelectorAll<HTMLElement>('.capsule-host')].find(e =>
+      e.dataset.host === host && e.closest('[data-capsule-id]')?.getAttribute('data-capsule-id') === owner)
+    return { outer, container: framed ? outer?.querySelector<HTMLElement>(':scope > .frame-main') : outer }
+  }
+  // A run's own sides are drawn from the rows the host measured, so they are applied after every render: the
+  // layout state that chose their axis can change between commits (ticket 2159, review round 4).
+  useLayoutEffect(() => {
+    const { outer, container } = locate()
+    if (!outer || !container) return
+    // flowed() also runs inside FrameHost. Apply the run's margins here so both drawing paths use this calculation.
+    for (const run of container.querySelectorAll<HTMLElement>('.capsule-flow')) {
+      if (run.closest('.capsule-host') !== outer) continue
+      const first = [...run.querySelectorAll<HTMLElement>('[data-capsule-id]')].find(e => e.dataset.floating !== 'true')
+      const style = flows.get(first?.dataset.capsuleId ?? '')
+      for (const key of ['marginInlineStart', 'marginInlineEnd', 'marginBlockStart', 'marginBlockEnd'] as const)
+        run.style[key] = style?.[key] === undefined ? '' : `${style[key]}px`
+    }
+  })
+  useLayoutEffect(() => {
+    const { outer, container } = locate()
+    if (!outer || !container) return
+    // Store reservations in the same CSSOM spelling as the applied margin; layout coordinates carry more digits.
+    const reservation = document.createElement('div').style
+    const measure = () => {
+      const style = getComputedStyle(container)
+      const tracks = style.display === 'grid' ? style.gridTemplateColumns.split(/\s+/).filter(track => Number.parseFloat(track) > 0) : []
+      const hostBox = (style.display === 'contents' ? outer : container).getBoundingClientRect()
+      const groups = [container, ...container.querySelectorAll<HTMLElement>('.capsule-flow')].filter(e =>
+        e === container || e.closest('.capsule-host') === outer)
+      const sizes = groups.some(e => getComputedStyle(e).display === 'flex') ? [...container.querySelectorAll<HTMLElement>('[data-capsule-id]')]
+        .filter(e => e.parentElement?.closest('[data-capsule-id]')?.getAttribute('data-capsule-id') === owner && e.dataset.floating !== 'true')
+        .map(e => `${e.dataset.capsuleId}:${e.offsetWidth}:${e.offsetHeight}`).join() : ''
+      const reset = `${hostBox.width}|${style.paddingInlineStart}|${style.paddingInlineEnd}|${sizes}|${structure}`
+      if (measured.current !== reset) {
+        // A new host width or new settings/content permits a fresh wrap. Release only the empty trailing space
+        // reserved below; never change a child's requested gap or its size to get a preferred row count. A rerender
+        // (or an inline run's own side) may already have replaced the reservation, and that newer margin stands.
+        for (const [cell, { margin, reserved }] of filled.current)
+          if (cell.style.marginInlineEnd === reserved) cell.style.marginInlineEnd = margin
+        filled.current.clear()
+        measured.current = reset
+      }
+      const row = new Map<string, number>(), breaks = new Map<string, number>()
+      for (const group of groups) {
+        const groupStyle = getComputedStyle(group)
+        const groupBox = group === container ? hostBox : group.getBoundingClientRect()
+        const cells: { id: string; at: HTMLElement; box: DOMRect; start: number; top: number; bottom: number }[] = []
+        for (const cell of [...group.children]) {
+          if (cell.classList.contains('frame-float')) continue
+          const capsules = cell.matches('[data-capsule-id]') ? [cell as HTMLElement] : [...cell.querySelectorAll<HTMLElement>('[data-capsule-id]')]
+          const capsule = capsules.find(e => e.dataset.floating !== 'true' && e.getClientRects().length > 0)
+          // A floating child holds no place in its host, and a hidden one has no box.
+          if (!capsule) continue
+          const at = (cell.classList.contains('capsule-flow') ? cell : capsule) as HTMLElement, box = at.getBoundingClientRect()
+          if (!box.width && !box.height) continue
+          // Remove the offsets we already applied on either axis. Even a 200 px side cannot disguise the grid row.
+          const css = getComputedStyle(at), block = Number.parseFloat(css.marginBlockStart) || 0
+          const start = box.left - (Number.parseFloat(css.marginInlineStart) || 0)
+          cells.push({ id: `${cell.classList.contains('capsule-flow') ? 'flow:' : ''}${capsule.dataset.capsuleId!}`,
+            at, box, start, top: box.top - block, bottom: box.bottom - block })
+        }
+        let index = -1
+        cells.forEach((cell, i) => {
+          const previous = cells[i - 1]
+          const same = previous && cell.start > previous.start + 0.5 &&
+            cell.top < previous.bottom - 0.5 && previous.top < cell.bottom - 0.5
+          if (!same) {
+            index++
+            if (previous && groupStyle.display === 'flex' && groupStyle.flexWrap === 'wrap') {
+              // If an explicit gap caused the wrap, that gap now runs vertically. Reserve the preceding row's
+              // unused tail so removing the horizontal margin cannot unwrap the cell and flip the axis forever.
+              // This changes no box or inter-capsule distance and is released when the host or its inputs change.
+              const tail = Math.max(0, groupBox.right - (Number.parseFloat(groupStyle.paddingInlineEnd) || 0) - previous.box.right)
+              breaks.set(previous.id, tail)
+              if (!filled.current.has(previous.at)) {
+                reservation.marginInlineEnd = `${tail}px`
+                filled.current.set(previous.at, { margin: previous.at.style.marginInlineEnd, reserved: reservation.marginInlineEnd })
+              }
+            }
+          }
+          row.set(cell.id, index)
+        })
+      }
+      const columns = Math.max(1, tracks.length)
+      setLayout(old => old.columns === columns && old.row.size === row.size &&
+        [...row].every(([id, at]) => old.row.get(id) === at) && old.breaks.size === breaks.size &&
+        [...breaks].every(([id, tail]) => Math.abs((old.breaks.get(id) ?? -1) - tail) < 0.5) ? old : { columns, row, breaks })
+    }
+    measure()
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure)
+    observer?.observe(outer)
+    observer?.observe(container)
+    for (const cell of container.children) observer?.observe(cell)
+    for (const cell of container.querySelectorAll('[data-capsule-id]')) observer?.observe(cell)
+    window.addEventListener('resize', measure)
+    return () => { observer?.disconnect(); window.removeEventListener('resize', measure) }
+  }, [owner, host, gap, structure, framed, children])
+  return framed ? children(layout, flows) : <div ref={element} className={`capsule-host host-${host}`} data-host={host}
+    data-spacing-columns={layout.columns > 1 ? layout.columns : undefined} style={{ gap }}>{children(layout, flows)}</div>
+}
+
 function drawing(image: AppImage, layout: Scene, locale: string, registry: Record<string, Renderer>,
   contracts: Record<string, Contract>, elements: Map<string, HTMLElement>) {
   const floatRanks = floatingPriorities(image)
@@ -217,18 +335,93 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     for (const [host, ids] of layout.children.get(id) ?? []) {
       const entries = arrange(image, id, form, ids, frame)
       if (entries.some(child => child.id === id || ancestors.includes(child.id))) throw Error('Placement contains a cycle.')
-      const draw = (child: string, childForm: Form) => image.capsules[child].renderer === 'bar'
-        ? <BarSlot key={child} image={image} id={child} form={childForm}
-          showError={!!frame.machines?.errorFor(child) || stored.errors.some(error => error.capsule === child)}
-          label={capsuleTitle(image, locale, child)}>
-          <Draw id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} /></BarSlot>
-        : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} />
-      // An app host with bars stays a frame while they float or dock (FrameHost draws a floating bar in its main
-      // area), so floating or docking the last bar doesn't remount the page and lose its state and focus.
-      hosts[host] = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')
-        ? <FrameHost image={image} host={host} ids={ids} entries={entries} draw={draw} />
-        : <div className={`capsule-host host-${host}`} data-host={host}>{flowed(image.capsules, entries, child => draw(child.id, child.form),
-          child => setting(image.capsules[child], 'placement.target') === 'float' || !!frame.machines?.floating(child))}</div>
+      const gap = Number(setting(capsule, 'layout.child_gap') ?? 16)
+      const floats = (child: string) => setting(image.capsules[child], 'placement.target') === 'float' || !!frame.machines?.floating(child)
+      // Floats hold no place, and the app's bar slots keep their own edge spacing. Use the arranged (visible) order.
+      const placed = entries.filter(child => !floats(child.id) && child.form !== 'hidden' &&
+        !(capsule.renderer === 'app' && image.capsules[child.id].renderer === 'bar'))
+      const side = (child: string | undefined, key: string) => child === undefined ? -1 : Number(setting(image.capsules[child], key) ?? -1)
+      const inline = (child: typeof entries[number] | undefined) => {
+        try { return child !== undefined && drawnForm(image.capsules[child.id], child.form) === 'inline' } catch { return false }
+      }
+      const drawHost = (rows: HostRows, flowSpaces: Map<string, CSSProperties>, framed = false) => {
+        const spaces = new Map<string, CSSProperties>()
+        const margins = (before: number, after: number, previousAfter: number, nextBefore: number, hasPrevious: boolean, hasNext: boolean) => ({
+          start: before < 0 ? undefined : hasPrevious && previousAfter >= 0 ? 0 : before - (hasPrevious ? gap : 0),
+          end: after < 0 ? undefined : Math.max(after, nextBefore) - (hasNext ? gap : 0),
+        })
+        // An inline run occupies one host cell. Its children use the same calculation inside that run.
+        const cells: typeof placed[] = []
+        for (const child of placed) {
+          const previous = cells.at(-1)
+          if (inline(child) && previous && inline(previous[0])) previous.push(child)
+          else cells.push([child])
+        }
+        // The rows the host drew, as runs of neighbouring cells. A cell measured in a row of its own takes the space
+        // above it; a cell beside others takes the space across its row, and the row's outer sides space whole rows.
+        const cellSpaces = new Map<string, CSSProperties>()
+        // A cell is one placed child, or one inline run. A run's outer sides belong to its first and last capsule, so
+        // its endpoint overrides space the run from the host's neighbours instead of padding or indenting its text.
+        const spaceCells = (items: { id: string; before?: string; after?: string }[], destination: Map<string, CSSProperties>) => {
+          const cellSide = (index: number, key: string) =>
+            side(key === 'layout.gap_before' ? items[index]?.before : items[index]?.after, key)
+          // A cell the measurement never saw (it had no box yet) keeps a row of its own.
+          const rowOf = (index: number) => rows.row.get(items[index].id) ?? 1e6 + index
+          const runs: { start: number; end: number }[] = []
+          for (let index = 0; index < items.length; index++) {
+            const run = runs.at(-1)
+            if (run && rowOf(run.start) === rowOf(index)) run.end = index
+            else runs.push({ start: index, end: index })
+          }
+          for (const { start, end } of runs) {
+            // Facing explicit sides share the larger request, rather than adding gaps.
+            const between = margins(cellSide(start, 'layout.gap_before'), cellSide(end, 'layout.gap_after'),
+              cellSide(start - 1, 'layout.gap_after'), cellSide(end + 1, 'layout.gap_before'),
+              start > 0, end < items.length - 1)
+            // A row with other cells puts its outer sides along the row. A row of one spaces the column.
+            const blockStart = start === 0 && end > start ? undefined : between.start
+            const blockEnd = end === items.length - 1 && end > start ? undefined : between.end
+            for (let index = start; index <= end; index++) {
+              const lead = index > start || (start === 0 && end > start) ? cellSide(index, 'layout.gap_before') : -1
+              const trail = index < end || (end === items.length - 1 && end > start) ? cellSide(index, 'layout.gap_after') : -1
+              const across = margins(lead, trail, index > start ? cellSide(index - 1, 'layout.gap_after') : -1,
+                index < end ? cellSide(index + 1, 'layout.gap_before') : -1, index > start, index < end)
+              destination.set(items[index].id, { marginInlineStart: across.start,
+                marginInlineEnd: rows.breaks.get(items[index].id) ?? across.end, marginBlockStart: blockStart, marginBlockEnd: blockEnd })
+            }
+          }
+        }
+        spaceCells(cells.map(cell => inline(cell[0])
+          ? { id: `flow:${cell[0].id}`, before: cell[0].id, after: cell[cell.length - 1].id }
+          : { id: cell[0].id, before: cell[0].id, after: cell[0].id }), cellSpaces)
+        for (const cell of cells) {
+          if (inline(cell[0])) {
+            flowSpaces.set(cell[0].id, cellSpaces.get(`flow:${cell[0].id}`)!)
+            // Inside the run, the first and last capsules have no neighbour on their outer sides; those are the run's.
+            spaceCells(cell.map((child, index) => ({ id: child.id,
+              before: index > 0 ? child.id : undefined, after: index < cell.length - 1 ? child.id : undefined })), spaces)
+          } else spaces.set(cell[0].id, cellSpaces.get(cell[0].id)!)
+        }
+        const draw = (child: string, childForm: Form) => image.capsules[child].renderer === 'bar'
+          ? <BarSlot key={child} image={image} id={child} form={childForm}
+            showError={!!frame.machines?.errorFor(child) || stored.errors.some(error => error.capsule === child)}
+            label={capsuleTitle(image, locale, child)}>
+            <Draw id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} /></BarSlot>
+          : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} style={spaces.get(child)} />
+        // An app host with bars stays a frame while they float or dock (FrameHost draws a floating bar in its main
+        // area), so floating or docking the last bar doesn't remount the page and lose its state and focus.
+        return framed
+          ? <FrameHost image={image} host={host} ids={ids} entries={entries} draw={draw} />
+          : flowed(image.capsules, entries, child => draw(child.id, child.form), floats)
+      }
+      const framed = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')
+      const structure = JSON.stringify([gap, setting(capsule, 'layout.padding'), entries.map(child => [child.id, child.form,
+        floats(child.id), side(child.id, 'layout.gap_before'), side(child.id, 'layout.gap_after'),
+        setting(image.capsules[child.id], 'layout.padding'), setting(image.capsules[child.id], 'placement.display'),
+        image.capsules[child.id].declaration.content, setting(image.capsules[child.id], 'text.name'),
+        image.text[locale]?.[image.capsules[child.id].text?.title_key ?? '']?.text])])
+      hosts[host] = <SpacingHost owner={id} host={host} gap={gap} structure={structure} framed={framed}>
+        {(rows, flows) => drawHost(rows, flows, framed)}</SpacingHost>
     }
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme,
       { part: outerPart(capsule.renderer, form), opacity: capsuleOpacity(capsule) })
@@ -275,7 +468,10 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined}
       data-part={outerPart(capsule.renderer, shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
-      style={{ ...style, ...extra.style, ...framelessStyle(capsule), ...(zIndex !== undefined ? { position: 'relative', zIndex } : {}), ...floatStyle, '--capsule-opacity': opacity } as CSSProperties}
+      style={{ ...style, ...extra.style, ...framelessStyle(capsule),
+        ...(Number(setting(capsule, 'layout.padding') ?? -1) >= 0 ? { padding: Number(setting(capsule, 'layout.padding')) } : {}),
+        ...(zIndex !== undefined ? { position: 'relative', zIndex } : {}), ...floatStyle,
+        '--child-gap': `${setting(capsule, 'layout.child_gap') ?? 16}px`, '--capsule-opacity': opacity } as CSSProperties}
       {...popOut}
       onClick={event => { popOut.onClick?.(event); if (!event.defaultPrevented) extra.onClick?.(event) }}
       onKeyDown={event => {

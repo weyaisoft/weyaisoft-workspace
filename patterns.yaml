@@ -138,6 +138,7 @@ patterns:
     approach: Run the affected tests under WSL (Ubuntu-24.04) with CI's Python as well, using a standalone build in WSL's /tmp. Windows paths in tests must survive as strings on Linux; build Windows forms with PureWindowsPath(str(path)), never from a Path object.
     examples:
       - housekeeping's process test passed on Windows but failed in CI twice (2026-10-26). First, resolving D:/Projects/Capsuleer on Linux made it a relative POSIX path. Then PureWindowsPath(PosixPath(...)) on Python 3.11 gave D:Projects\Capsuleer; 3.12 was fine. Both reproduced under WSL before fixing.
+      - Width-sensitive UI too - the Ubuntu runner draws with DejaVu Sans, wider than Windows' fonts. CAS's 320 px header fitted on Windows but overflowed on GitHub after 2123 (PRs 307-309) and again after 2159 (16 px gaps, 326.5 px in a 312 px bar; PR 317). Reproduce on Windows by forcing DejaVu Sans 2.37 in a disposable app copy (temp/ci-font-probe.mjs) before changing anything, and judge any width fix against it (2026-11-01 and 2026-11-02).
   - id: review_rounds_converge
     name: Fix a review round's real defects once, then stop asking for more
     context: Codex reviews on pull requests, with Auto-fix on.
@@ -432,9 +433,18 @@ patterns:
       - Point the script at its own checkout, and check the RUN line in the log before trusting it.
     examples:
       - 2026-11-01 - the script hung after run 1 (npx under cmd /K), then ran run 2 after a failed run 1 (exit code hidden), then once ran in the QA checkout instead of 2003's (a failed path substitution) - each fixed in temp/so2003-loaded.ps1.
+      - 2026-11-01 - owner - "so ignoring repo rules to fail fasty fix first aye": a loaded run that had failed was left running. The script now stops the suite at the first failed test (a log watch and taskkill /T), since --bail doesn't stop later project groups.
+      - 2026-11-01 23:13 GMT - a loaded run is the only check on the PC while it runs. 2188's run 2 failed floating-browser D6 at 240 s after the lead started another ticket's tests beside it; the run was discarded.
+      - 2026-11-02 - owner asked why the sign-offs were taking so long again: three loaded runs (about 30 min each) held 2188's sign-off and two other sign-offs queued behind them. Sign off on the ticket's own gates; long extra runs go after the merge and never gate other sign-offs.
   - id: fix_round_checker_independence
     name: A targeted fix-round check is independent of the round's original implementer
     context: After a failed check, the inline fixer changes a few lines and a targeted re-check covers only that diff. The seat that implemented the round can be offered that re-check.
     approach: Before moving a check, read its Round kind and whose commit it checks. A targeted re-check of the fixer's diff is independent of the round's implementer. InterChat #3556 now refuses a seat whose own commits are under check, so leave it to the bus.
     examples:
       - 2026-11-01 - the lead stopped cap-qa's re-check of 2104 (task 2136) as a conflict, then restored it. The stop hung the seat for about 55 minutes (InterChat #3724).
+  - id: spec_seats_set_at_claim
+    name: Restrict a ticket's implement seats as soon as its spec is claimed
+    context: Decision spec_stage_seats - a ticket's spec writer doesn't implement it. The bus offers implement to any developer seat unless the ticket lists seats.
+    approach: When a spec stage is claimed, amend the ticket at once with seats that leave out the spec writer. If the writer has already claimed implement, steer it to release without changes, then ticket_retry the stage.
+    examples:
+      - 2026-11-02 01:11 GMT - cap-dev wrote 2224's spec (task 2225) and claimed its implement (task 2227) while the lead was writing the manual. The lead amended the seats, cap-dev released with no files changed and the stage was offered again (task 2228).
