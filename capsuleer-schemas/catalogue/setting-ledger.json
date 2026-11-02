@@ -73,6 +73,7 @@
   "interaction.searchable",
   "interaction.slash_command",
   "layout.align",
+  "layout.weight",
   "layout.child_gap",
   "layout.columns",
   "layout.edge",

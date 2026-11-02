@@ -725,6 +725,16 @@
    "help_key": "setting.layout.gap_after.help"
   },
   {
+   "id": "layout.weight",
+   "group": "layout",
+   "value_type": { "kind": "int", "min": 0, "max": 100 },
+   "default": 1,
+   "scopes": [ "shared", "personal" ],
+   "label_key": "setting.layout.weight.label",
+   "since": 1,
+   "help_key": "setting.layout.weight.help"
+  },
+  {
    "id": "layout.child_gap",
    "group": "layout",
    "value_type": {
