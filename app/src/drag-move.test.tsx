@@ -23,6 +23,8 @@
 // an empty rule or only the current host, and the CAS word) pass because they state the contract the grip must meet.
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { flushSync } from 'react-dom'
+import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
 import type { AppImage, Capsule } from './image'
@@ -172,6 +174,19 @@ test('D1 a docked capsule with a host place draws one grip named by cas.app.move
   expect(button).toHaveClass('move-grip')
   expect(button).toHaveAttribute('tabindex', '-1')
   expect(button, 'the keyboard route is Place-in, so the docked grip is no focus stop').not.toHaveAttribute('data-focus-stop')
+})
+
+test('D1 the first committed frame already draws the grip, before passive effects settle the drawn set', () => {
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+  try {
+    flushSync(() => root.render(<ImageView image={moving('anywhere')} />))
+    expect(grips(container, 'crate'), 'the header reserves its grip before its first paint').toHaveLength(1)
+  } finally {
+    act(() => root.unmount())
+    container.remove()
+  }
 })
 
 test.each([
