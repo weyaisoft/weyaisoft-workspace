@@ -11813,7 +11813,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 2468ea66e4261e16180580af36a361b0d72d4ac0e0228ea7f240ebce83e806e4
+  reviewed_sha256: 2c9e4fc51094eedb3871e7fe0069d70f43b92dfc4f781d61df30cb88aeeec0aa
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -102579,7 +102579,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: a56bbfbc48b42a97475411302befd5515276a40e0871de478831db9418656d0d
+  reviewed_sha256: 0882e3c49663c692a1c5efeca7f538d7da13db1f50aff01f20b1164c6c9af56e
 - path: packages/cas/frame/header.settings.json
   role: implementation
   mode: manifest
