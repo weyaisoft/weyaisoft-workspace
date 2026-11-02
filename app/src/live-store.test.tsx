@@ -448,10 +448,28 @@ test('Done 4: connection loss shows a non-modal status, backs off and catches a 
 })
 
 test('Done 4 edge: an initial connection error leaves the screen usable and shows a status note', async () => {
+  // Ticket 2435: the first retry is due 0.5 to 1 s after the failure, which a loaded runner can reach before a real-timer
+  // wait reads. Fake timers would also stop testing-library's own setTimeout(0) drain, so this holds back only the
+  // retry's timer and fires it by hand when the test says. With Math.random at 0.5 the first delay is exactly 750 ms
+  // (1000 * (0.5 + 0.5 / 2)); no other timer in the page or in testing-library uses that value.
+  const real = globalThis.setTimeout.bind(globalThis), held: (() => void)[] = []
+  vi.spyOn(globalThis, 'setTimeout').mockImplementation(((handler: TimerHandler, ms?: number, ...args: unknown[]) => {
+    if (typeof handler === 'function' && ms === 750) { held.push(() => handler(...args)); return 0 as unknown as ReturnType<typeof setTimeout> }
+    return real(handler, ms, ...args)
+  }) as typeof setTimeout)
+  vi.spyOn(Math, 'random').mockReturnValue(0.5)
   live.failNextConnect = true
   const { container } = await start()
   await waitFor(() => expect(live.connections).toHaveLength(1))
+  expect(held, 'the first retry is scheduled and not yet due').toHaveLength(1)
+  expect(live.connections, 'so exactly one connection exists').toHaveLength(1)
   expect(screen.getByRole('status')).toBeDefined()
+  expect(at(container, HEADER)?.textContent).toContain('Before live update')
+  expect(screen.queryByRole('dialog')).toBeNull()
+  // The first retry fires and connects: the screen stays usable and the note goes.
+  await act(async () => { held.shift()!() })
+  await waitFor(() => expect(live.connections).toHaveLength(2))
+  await waitFor(() => expect(screen.queryByRole('status')).toBeNull())
   expect(at(container, HEADER)?.textContent).toContain('Before live update')
   expect(screen.queryByRole('dialog')).toBeNull()
 })
