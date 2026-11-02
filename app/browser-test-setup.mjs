@@ -1,11 +1,21 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0032 REQ-0036 REQ-0040 ARC-0012 IMP-0012 TST-0016
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0030 REQ-0032 REQ-0036 REQ-0040 ARC-0012 IMP-0012 IMP-0017 TST-0014 TST-0016
 // Ticket 2003: machine patience for the browser project, including screen-check subprocesses. Product deadlines
 // remain in their callers. This module has no Vitest dependency, so Node can preload it in a screen-check child.
 import * as playwright from 'playwright-core'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 export const BROWSER_TIMEOUT = 120000
 // A screen child performs many actions at two widths; leave cleanup time inside the project's 250 s test timeout.
 export const SCREEN_PROCESS_TIMEOUT = 240000
+// Ticket 2337: a time budget is judged on its own on a quiet host (decision timing_on_a_quiet_host), and GitHub's
+// shared two-core runner is not one. D6 reports its elapsed time there and asserts the budget everywhere else.
+export function enforcesTimingBudget(env = process.env) { return env.GITHUB_ACTIONS !== 'true' }
+// The same holds for the screen check's 200-frame floor when a browser test file starts one (D6, the isolation test,
+// the screen tests): its children inherit this, so on GitHub they report a low count. Elsewhere the floor fails them.
+if (!enforcesTimingBudget()) process.env.CAPSULEER_SCREEN_FRAME_FLOOR = 'report'
+// Screen checks of one test run take turns sampling the responsiveness fixture through this shared path.
+export const SCREEN_SAMPLE_LOCK = join(tmpdir(), 'capsuleer-screen-sample.lock')
 const configured = Symbol.for('capsuleer.browser-test-patience')
 function defaults(object) {
   if (!object || object[configured]) return false

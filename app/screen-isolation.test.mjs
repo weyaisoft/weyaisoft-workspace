@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0013 IMP-0014 IMP-0015 IMP-0017 TST-0011 TST-0012 TST-0016 TST-0020
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0013 IMP-0014 IMP-0015 IMP-0017 TST-0011 TST-0012 TST-0014 TST-0016 TST-0020
 // @vitest-environment node
 // Ticket 1985. Expected red: the CLI leaves partial builds behind and both real runs use app/dist.
 // Fault injection changes only dependency boundaries; the CLI source is copied byte-for-byte.
@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
-import { SCREEN_PROCESS_TIMEOUT } from './browser-test-setup.mjs'
+import { SCREEN_PROCESS_TIMEOUT, enforcesTimingBudget } from './browser-test-setup.mjs'
 
 const exec = promisify(execFile), appSource = process.cwd()
 let directory, loader
@@ -215,9 +215,13 @@ test('D2 D3 two real screen checks on one checkout pass with independent builds,
   await cp(join(app, 'demo-image.json'), image)
   const traces = ['first', 'second'].map(name => join(root, `${name}.jsonl`))
   const timing = join(root, 'timing.jsonl')
+  // Ticket 2337: one shared sample lock, so the two children take turns sampling the responsiveness fixture.
+  const sampleLock = join(root, 'sample.lock')
   // Start both promises before awaiting either; both processes build and serve this exact same app directory.
-  const first = launch(app, [], traces[0], { CAPSULEER_SCREEN_TEST_REAL: '1', CAPSULEER_SCREEN_TEST_RUN: 'first', CAPSULEER_SCREEN_TEST_TIMING: timing })
-  const second = launch(app, ['--faults', image], traces[1], { CAPSULEER_SCREEN_TEST_REAL: '1', CAPSULEER_SCREEN_TEST_RUN: 'second', CAPSULEER_SCREEN_TEST_TIMING: timing })
+  const first = launch(app, [], traces[0], { CAPSULEER_SCREEN_TEST_REAL: '1', CAPSULEER_SCREEN_TEST_RUN: 'first',
+    CAPSULEER_SCREEN_TEST_TIMING: timing, CAPSULEER_SCREEN_SAMPLE_LOCK: sampleLock })
+  const second = launch(app, ['--faults', image], traces[1], { CAPSULEER_SCREEN_TEST_REAL: '1', CAPSULEER_SCREEN_TEST_RUN: 'second',
+    CAPSULEER_SCREEN_TEST_TIMING: timing, CAPSULEER_SCREEN_SAMPLE_LOCK: sampleLock })
   const results = await Promise.all([first, second]), outputs = []
   for (const result of results) expect(result.code, result.stdout + result.stderr).toBe(0)
   for (const [index, result] of results.entries()) {
@@ -232,7 +236,7 @@ test('D2 D3 two real screen checks on one checkout pass with independent builds,
     expect(built).toBeDefined(); expect(served).toBeDefined()
     const report = result.stdout.match(/^responsiveness: (\d+) frames in window [\d.]+–[\d.]+ms; host .+; browser .+; build screen-harness\.html sha256 ([a-f0-9]{64}); 50 capsules, injected React value updates at 10 Hz \(updates per capsule: ([\d,]+)\)$/m)
     expect(report, result.stdout).not.toBeNull()
-    expect(Number(report[1])).toBeGreaterThanOrEqual(200)
+    if (enforcesTimingBudget()) expect(Number(report[1])).toBeGreaterThanOrEqual(200)
     expect(report[2]).toBe(built.hash)
     expect(report[3].split(',')).toHaveLength(50)
     expect(served.outDir).toBe(built.outDir)
@@ -262,4 +266,35 @@ test('D2 D3 two real screen checks on one checkout pass with independent builds,
   }
   expect(active.size).toBe(0)
   expect(overlaps, '2246: responsiveness samples must not include competing screen-test work').toEqual([])
+  // Control (2337): the two checks stay concurrent; each has width pages open while the other does too.
+  const open = new Map(), count = run => open.get(run) ?? 0
+  let together = false
+  for (const event of phases) {
+    if (event.kind === 'width-start') open.set(event.run, count(event.run) + 1)
+    if (event.kind === 'width-end') open.set(event.run, count(event.run) - 1)
+    if (count('first') > 0 && count('second') > 0) together = true
+  }
+  expect(together, '2337: both checks run their width pages at the same time').toBe(true)
+})
+
+// Ticket 2337 spec. Expected red: screen-check.mjs does not read a shared sample lock, so its responsiveness sample starts
+// while another screen check holds the lock. Sibling runs' flags are pre-written so this one-child run is not gated.
+test('D2 D3 a responsiveness sample waits while another screen check holds the sample lock', async () => {
+  // Until browser-test-setup.mjs exports the shared path (checked by D6's unit test), this run uses the same default.
+  const lock = (await import('./browser-test-setup.mjs')).SCREEN_SAMPLE_LOCK ?? join(tmpdir(), 'capsuleer-screen-sample.lock')
+  const dir = join(directory, 'sample-lock'), timing = join(dir, 'timing.jsonl'), trace = join(dir, 'trace.jsonl')
+  await mkdir(dir)
+  for (const name of ['first-widths-done', 'second-widths-done']) await writeFile(join(dir, name), '')
+  await writeFile(lock, 'a sibling screen check is sampling')
+  const child = launch(appSource, ['demo-image.json'], trace, { CAPSULEER_SCREEN_TEST_REAL: '1', CAPSULEER_SCREEN_TEST_RUN: 'locked',
+    CAPSULEER_SCREEN_TEST_TIMING: timing, CAPSULEER_SCREEN_SAMPLE_LOCK: lock })
+  const kinds = async () => (await readFile(timing, 'utf8').catch(() => '')).split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line).kind)
+  try {
+    // Give the child up to 15 s after its fixture page to start sampling; a sample that starts now breaks the lock.
+    for (let i = 0; i < 300 && !(await kinds()).includes('sample-start'); i++) await new Promise(resolve => setTimeout(resolve, 50))
+    expect(await kinds(), '2337: no responsiveness sample starts while another check holds the lock').not.toContain('sample-start')
+  } finally { await rm(lock, { force: true }) }
+  const result = await child
+  expect(result.code, result.stderr).toBe(0)
+  expect(await kinds(), '2337: the sample runs once the lock is released').toContain('sample-start')
 })
