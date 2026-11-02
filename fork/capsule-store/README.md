@@ -262,7 +262,16 @@ In order, `scripts/dev_store.py`:
    `http://127.0.0.1:5173/?store=http://127.0.0.1:3299&db=capsuleer-dev&profile=owner` (`--profile`, a Token). Run
    `npm run dev` in `app/` and open it.
 
-A second run leaves a database it loaded, and everything saved in it, alone and just prints the address.
+A second run reads the actual stored CAS capsules and text using the owner's isolated CLI login and compares
+them with `packages/cas/frame/`. It puts new or changed capsules, deletes removed package capsules, and puts
+changed or new text in one `apply_change_set`. Other source packages are untouched. It ignores formatting and
+revision-only differences, supplies the next stored capsule revision when needed (reporting the adjustment),
+and reports put, deleted and unchanged counts. Text has no deletion operation in the change-set contract:
+removed text entries are retained and the text deletion count is zero. No differences means no writes.
+Saved setting values and all profiles' person state are never reset by the script. It reports affected saved
+setting addresses (capsule, setting and scope), leaving the store to accept or refuse them. A refusal prints
+the store's reason, saves none of the set, and still opens the app against the existing world. An accepted
+refresh waits for the new image before printing the address. The live old-store check is the lead's sign-off.
 `--reset` publishes over its own database with the data cleared and loads it again; a new `--db` starts another. It
 refuses to publish over, or reset, a database it didn't create: it records each database it publishes, with its
 identity, in `temp/dev-store/dev-store.json`. A standalone it starts is recorded by PID and OS creation time.
