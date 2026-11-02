@@ -9918,6 +9918,209 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
   reviewed_sha256: de168d0327bf9102bfa069c695db8a9307da941ed23c7c61b9a9f58bc0d7f4f2
+- path: PRD/research/imp-0018-audit.md
+  role: support
+  mode: inline
+  reason: Clause-by-clause audit of the capsule menu, its opening routes, keymaps, Escape handling and focus return.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2335 - audited its four opening routes; right-click, the context-menu key and Shift+F10 hold,
+      the long press is missing.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2335 - audited every clause of revision 5; the menu capsules, submenus, keymaps, Escape handling
+      and focus return hold, the long-press opening route is missing, so the status stays accepted.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2335 - audited every clause of revision 5; the keyboard pass, Escape layering, Back, arrows and
+      focus return hold, the long press is missing and a floating pointer drag's Escape is unverified, so the status
+      stays accepted.
+  reviewed_sha256: 5c0328bbe85f5a62c7621cd0828b6f4963d1b2aacd08a3d1891e0df509b87ab4
+- path: PRD/research/imp-0017-audit.md
+  role: support
+  mode: inline
+  reason: Clause-by-clause audit of move rules, drop, swap, reorder, Place-in, return home, resizing, layout weight,
+    collapse order, gaps, the layout lock and named layouts.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  reviewed_sha256: 6b55a1594ebd8cbe2230da535b46dfcf79b1d8e363ad2d2ff7efaf42d235a283
 - path: PRD/research/imp-0020-audit.md
   role: support
   mode: inline
@@ -16000,7 +16203,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: e38439ed89b4ca099560a7c62feca8615d70cb63a663cde0b9b6057f8846e5fa
+  reviewed_sha256: 260ba2d919ed1e2388dce1379f371765bfb7aed071fada977937000cb5aa2857
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -16343,7 +16546,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
-  reviewed_sha256: 337405a01a0c4d1cd46e1397b58be05632ae30b5ccc18ecbeeaa9efbdf2d7b63
+  reviewed_sha256: 539664018a368ea867ce8bb4a9240f6a79ed8280bf7a1b60ae9228a7d99c054d
 - path: app/screen-timing.test.mjs
   role: test
   mode: inline
@@ -16438,7 +16641,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: The frame gate counts callbacks in a bounded sample and refuses stalls.
-  reviewed_sha256: 7935ecbb933ab88198255471444a6d729fa2016647305613ac0770a882c8e464
+  reviewed_sha256: 67a0740a774655767dea23aa7a58105df022a8623c03effe8ec96dbd90f01790
 - path: app/screenshots/cas-fold-1440x900.png
   role: test
   mode: generated
@@ -29105,7 +29308,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - explicit off-screen overlap regression; exact pixel, priority and focus assertions retained.
-  reviewed_sha256: 240974af94af7764b45765ba860deac88b9f36bc26849119cac1ba0d04d5a208
+  reviewed_sha256: d5112ad8fad3a26096f72f9257fac07abe862ae6675ee92572b5952b25fd07da
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline
@@ -29773,7 +29976,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
       deadlines.
-  reviewed_sha256: cc07d6efe9c3ca2b77b4c0d093c9749396e689d4b6be50bcc10cb83c87f3d5d0
+  reviewed_sha256: 11d5f51697925743bd40bbe9f788c0acd66cfb5fef0eb22662b7860c91df38ff
 - path: app/patience-browser.test.mjs
   role: test
   mode: inline

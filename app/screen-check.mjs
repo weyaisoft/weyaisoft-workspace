@@ -25,9 +25,14 @@ export function measureFrames() {
   })
 }
 
-export function checkFrameResult(result) {
-  if (!Number.isInteger(result.frames) || result.frames < 200)
-    throw Error(`1440px fixture: only ${result.frames} frames in five seconds`)
+// The floor fails a screen check unless the caller asks for 'report': screen checks a test suite starts on GitHub's
+// shared two-core runner, beside other test files, report a low count instead (decision timing_on_a_quiet_host). The
+// workflow's own screen-check step runs alone and always enforces it.
+export function checkFrameResult(result, floor = 'enforce') {
+  if (!Number.isInteger(result.frames)) throw Error(`1440px fixture: only ${result.frames} frames in five seconds`)
+  if (result.frames >= 200) return
+  if (floor === 'report') console.log(`responsiveness: below the 200-frame floor (${result.frames}); reported, not asserted under a test suite on GitHub Actions`)
+  else throw Error(`1440px fixture: only ${result.frames} frames in five seconds`)
 }
 
 export async function withDeadline(operation, lastFrame, milliseconds = 15000) {
@@ -613,13 +618,18 @@ try {
   await page.exposeFunction('screenFrameHeartbeat', () => { lastFrame = performance.now() })
   const result = await withSampleLock(process.env.CAPSULEER_SCREEN_SAMPLE_LOCK,
     () => withDeadline(page.evaluate(measureFrames), () => lastFrame))
-  checkFrameResult(result)
+  checkFrameResult(result, process.env.CAPSULEER_SCREEN_FRAME_FLOOR)
   if (errors.length) throw Error(`1440px fixture: console error: ${errors[0]}`)
   const after = await values()
   const updates = after.map((value, index) => value - before[index])
   const buildId = createHash('sha256').update(await readFile(join(outDir, 'screen-harness.html'))).digest('hex')
   console.log(`responsiveness: ${result.frames} frames in window ${result.start.toFixed(1)}–${result.end.toFixed(1)}ms; host ${os.hostname()} (${os.platform()} ${os.arch()}); browser ${browser.version()}; build screen-harness.html sha256 ${buildId}; 50 capsules, injected React value updates at 10 Hz (updates per capsule: ${updates.join(',')})`)
-  if (updates.some(count => !Number.isFinite(count) || count < 49)) throw Error('1440px fixture: injected updates did not keep pace')
+  if (updates.some(count => !Number.isFinite(count))) throw Error('1440px fixture: injected updates did not keep pace')
+  // Keeping pace is a timing floor too: under a test suite on GitHub it is reported, like the frame floor above.
+  if (updates.some(count => count < 49)) {
+    if (process.env.CAPSULEER_SCREEN_FRAME_FLOOR === 'report') console.log(`responsiveness: injected updates below 49 (${Math.min(...updates)}); reported, not asserted under a test suite on GitHub Actions`)
+    else throw Error('1440px fixture: injected updates did not keep pace')
+  }
   await page.close()
 } catch (error) {
   console.error(`screen-check: ${error.message}`)
