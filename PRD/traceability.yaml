@@ -10975,7 +10975,8 @@ files:
     parallel units, serial timers and browser files (by name or a Playwright import) with shared test, hook and poll
     patience and shared Playwright defaults, preserving discovery, isolation and product deadlines. Round 7 documents
     separate foreground window startup and bounded startup evidence collection for the setting-field edit check.
-    Ticket 2188 documents focus restoration after any DOM replacement, delayed part reappearance and deliberate focus changes.'
+    Ticket 2188 documents focus restoration after any DOM replacement, delayed part reappearance and deliberate focus changes.
+    Ticket 2197 documents icon-sized bars with retained thickness and radius-inset screen-check corner samples.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11167,7 +11168,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 5b07473722f205ee80d0d0552430053811f34bae788a3e8b1cdfe45ea60fd73b
+  reviewed_sha256: 21366ec2d5bd03b56a0fa9a77d79bba2155759091512bf171ef3d15d2627404a
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -15147,6 +15148,102 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
   reviewed_sha256: 1382d19d3fa81ea92ba0ad70a25db6b62fc603c704978f64d6df1aaa3080b50b
+- path: app/rounded-corners-screen.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 2197 spec - the real screen-check CLI accepts each separately exposed rounded corner with unequal radii at both widths; square corners still pass, full coverage and undeclared overlays still fail.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: IMP-0013
+    reviewed_revision: 5
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: TST-0011
+    reviewed_revision: 5
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  reviewed_sha256: 044a28f7457bfc800e6eebd69124f90ae4c30e5a26020600d83cfdc8bc43c83d
 - path: app/runtime-browser.test.mjs
   role: test
   mode: inline
@@ -15526,7 +15623,8 @@ files:
     clipping, transparency and declared-zero checks. Round 2 requires painted SVG geometry, waits for
     scroll snapshots and permits exposed portions of deliberately overlapped capsules while retaining
     overlay and transparency faults. Ticket 1985 isolates each build, preview and report hash in a
-    temporary folder and removes it on success and failure without changing these checks.'
+    temporary folder and removes it on success and failure without changing these checks. Ticket 2197 samples
+    each rounded corner inside its radius as well as 1 px inside the box, retaining covered-centre refusals.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15697,7 +15795,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: 2545d768af70ce8ece8e76ef08266e4b9dcfc9c04c78abf5fcd94c21899b4c6b
+  reviewed_sha256: eab7eda369ddb6d1ff171f19fc3828612f12783e18ab51f16c96e3746cebcd10
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -20478,7 +20576,9 @@ files:
     settings say, docks with one child in full, and page tabs that switch the shown page. Ticket 1657
     round 2 keeps bar close and focus-return handlers addressing the capsule through its optional stacking
     surface. Ticket 1741 - forget a removed page selection and fall back to a surviving page during live
-    refresh. Merge round 5 retains the floating placement links and the live page-selection change.
+    refresh. Merge round 5 retains the floating placement links and the live page-selection change. Ticket 2197
+    lets the final icon form use its CSS dimensions without overwriting the compiled or session bar thickness;
+    full-form side-bar error fallbacks retain their width.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -20651,7 +20751,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1693 - floating leaves no reserved bar slot or inline row.
-  reviewed_sha256: f3feecf01fbd21b26315f4f925e6f4268e01fbf2dd6a6864dcb59d6ff166017f
+  reviewed_sha256: d42dfa71f4d10b0cf49fa576f235b41b9fe6aeeafaeba32c5cbf0f6afbbedda3
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline
@@ -27362,7 +27462,7 @@ files:
     stacking to individual capsules. Round 2 uses boxless wrappers until elevation is needed and retains
     phone sizing through those wrappers. Ticket 1877 lays out setting fields. Ticket 2123 fix round 1 places a
     header tab''s docked grip inside the tab beside its label at desktop width, clear of the tab''s edge and focus
-    ring.'
+    ring. Ticket 2197 sizes icon bars from the final data-form, preserving side-bar width on full-form error fallbacks.'
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -27516,7 +27616,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 6bf6463591ad484d9fede905ad10d337be50cc241e97f1d1e31693dc8b465994
+  reviewed_sha256: 87bba7d3798172dde6c1d11879b6253fa6c2a6ae09e53047b96d09b8a62c3c51
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -28765,6 +28865,102 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 106cd2034e8b7cd83183f700b53d7bef46d88bd63787544ba7d7c3dcc9022fc2
+- path: app/bar-icon-browser.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 2197 spec - all four icon bar edges at 1440 and 375 px; 40x40 drawn box and edge reservation, session thickness restored after live form changes, compiled thickness retained on reload. Round 2 covers renderer, stored-value and runtime errors on both side edges at both widths, retaining saved and session thickness and recovering to icon form.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: IMP-0013
+    reviewed_revision: 5
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: TST-0011
+    reviewed_revision: 5
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  reviewed_sha256: a87771e7b94a910f400f6fa7f54574a5b23b24b8b362af439b5652e6ff4d7765
 - path: app/browser-test-setup.mjs
   role: support
   mode: inline
