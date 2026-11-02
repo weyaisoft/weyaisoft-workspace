@@ -7,6 +7,7 @@
 // trace: ARC-0014 IMP-0010 BRN-0023 BRN-0039
 // trace: ARC-0011 IMP-0009 REQ-0023
 // trace: IMP-0008 REQ-0025 REQ-0026
+// trace: IMP-0022 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051
 use crate::{entries, integer, list, s, schema::Schemas, Diagnostic, Phase};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -1781,6 +1782,13 @@ pub(crate) fn nearest<'a>(name: &str, names: impl Iterator<Item = &'a str>) -> V
         .take(3)
         .map(|(_, _, n)| n.into())
         .collect()
+}
+/// Ticket 2507: props on their own (a renderer props example) against a contract, by the check every capsule's
+/// content.props takes. The contract's value types are self-contained, so no world is consulted.
+pub(crate) fn renderer_props(schemas: &Schemas, renderer: &str, contract: &Value, props: &Value) -> Vec<Diagnostic> {
+    let mut errors = vec![];
+    types::props(&World::default(), schemas, renderer, contract, props, "", "props", &mut errors, &mut BTreeMap::new());
+    errors
 }
 pub fn check(
     documents: &[&(String, Value)],

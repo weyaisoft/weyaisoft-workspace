@@ -157,6 +157,9 @@ function isTypes(error, world) {
     if (/\) (const|variable)(\.|\[|$)|\) state_fields\.\S+ default|\) range\[|\) timeout_ms$| effective op/.test(label)) return true
     const rest = label.slice(label.indexOf(')') + 2)
     if ([...world.settings.keys()].some(k => rest === k || rest.startsWith(k + '.') || rest.startsWith(k + '['))) return true
+    // Ticket 2507: content.props against the renderer's contract - a prop it doesn't name or lacks, or a prop's value.
+    if (/^\S+: (?:unknown prop |missing required prop )/.test(message)) return true
+    if ([...world.renderers.keys()].some(r => rest.startsWith(r + '.'))) return true
   }
   if (/^(record_get names unknown field|record_make field ports|union_(make|read) names unknown case|interval_math requires numeric|sort requires ordered|branch ranges require interval-compatible)/.test(message)) return true
   if (/ component interface must be .*matching types and units$/.test(message)) return true
@@ -1190,6 +1193,28 @@ try {
         assert(e && e.capsule && e.path.includes('.put[') && e.nearest.length)
       }
       return { label: 'family-' + valid, expected, actual }
+    })
+  }
+  await runTrials(trialJobs.splice(0))
+  // Ticket 2507: content.props against the renderer's contract. No version 1 renderer takes props, so both checkers
+  // refuse any prop in the types phase, naming the capsule, the prop and the renderer; props {} is accepted.
+  for (const [name, predicate, props, valid] of [
+    ['setting-field-setting', c => c.type.id === 'setting_field', { setting: 'layout.width' }, false],
+    ['table-columns', c => c.type.id === 'table', { columns: ['room', 'temperature'] }, false],
+    ['setting-field-empty', c => c.type.id === 'setting_field', {}, true],
+  ]) {
+    const capsule = sample(predicate)
+    capsule.content = { props }
+    const doc = change(capsule)
+    assert.deepEqual(structure(doc, name), [])
+    const path = join(temporary, 'props-' + name + '.json')
+    writeFileSync(path, JSON.stringify(doc))
+    trialJobs.push(async channel => {
+      const pending = native([path], channel.process, channel.responses), expected = reference([...files, path]), actual = await pending
+      assert.equal(expected.resolve, true, name); assert.equal(expected.types, valid, name)
+      const prop = Object.keys(props)[0]
+      if (!valid) assert(actual.errors.some(e => e.code === 'T_PROP_UNKNOWN' && e.capsule === capsule.id && e.message.endsWith(`unknown prop ${prop}`)), name)
+      return { label: 'props-' + name, expected, actual }
     })
   }
   await runTrials(trialJobs.splice(0))

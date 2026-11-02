@@ -70,6 +70,43 @@ pub(super) fn value(
     cache.insert(key, relative);
     errors.extend(found);
 }
+/// The input contract a renderer declares in schemas/renderer-contracts.json, if it has one.
+pub(super) fn renderer_contract<'a>(schemas: &'a Schemas, renderer: &str) -> Option<&'a Value> {
+    schemas.docs.get("urn:capsuleer:renderer-contracts:1")?["const"]["renderers"].get(renderer)
+}
+/// Ticket 2507: props against a renderer's input contract (renderer-contracts.json, or a table in its format), as
+/// validate.mjs checks them: no prop the contract doesn't name, every required input given, each value fitting its
+/// input's value type. Each reason names the renderer and the prop.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn props(
+    w: &World,
+    schemas: &Schemas,
+    renderer: &str,
+    contract: &Value,
+    props: &Value,
+    cap: &str,
+    path: &str,
+    errors: &mut Vec<Diagnostic>,
+    cache: &mut ValueCache,
+) {
+    for (name, _) in entries(props) {
+        if contract["props"].get(name).is_none() {
+            issue(errors, "T_PROP_UNKNOWN", cap, &format!("{path}.{name}"), format!("{renderer}: unknown prop {name}"));
+        }
+    }
+    for (name, input) in entries(&contract["props"]) {
+        if let Some(v) = props.get(name) {
+            let mut found = vec![];
+            value(w, schemas, &input["value_type"], v, cap, &format!("{path}.{name}"), &mut found, cache);
+            errors.extend(found.into_iter().map(|mut e| {
+                e.message = format!("{renderer}.{name}: {}", e.message);
+                e
+            }));
+        } else if input["required"] == true {
+            issue(errors, "T_PROP_MISSING", cap, path, format!("{renderer}: missing required prop {name}"));
+        }
+    }
+}
 
 // One entry: only unchanged base worlds are reused; each proposed trial is checked afresh.
 #[derive(Default)]
@@ -1379,6 +1416,13 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                     errors,
                     &mut values,
                 );
+            }
+        }
+        // content.props against the contract the type's renderer declares; a renderer with no contract is unchecked.
+        if let Some(t) = w.get("type", s(&c["type"]["id"])) {
+            let renderer = s(&t["renderer"]);
+            if let Some(contract) = renderer_contract(schemas, renderer) {
+                props(w, schemas, renderer, contract, &c["content"]["props"], id, &format!("{path}.content.props"), errors, &mut values);
             }
         }
         for (i, b) in list(&c["bindings"]).iter().enumerate() {

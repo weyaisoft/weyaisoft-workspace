@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0023 REQ-0025 REQ-0026 REQ-0037 IMP-0022 TST-0022
+// trace: BRN-0008 BRN-0009 BRN-0020 BRN-0039 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051
 // Ticket 2507 spec: validate.mjs checks every capsule's content.props against the contract its renderer declares in
 // schemas/renderer-contracts.json (renderer-props.test.mjs only checks the example props on their own). In version 1 no
 // renderer takes props, so any prop on a chart or a setting field is "unknown prop <name>". The reason names the capsule,
