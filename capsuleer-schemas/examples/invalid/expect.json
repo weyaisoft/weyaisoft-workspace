@@ -194,6 +194,7 @@
  "change-set-setting-wrong-type.json": "change-set-setting-wrong-type.json.set[0].value): expected a whole number, got \"wide\"",
  "change-set-setting-out-of-range.json": "change-set-setting-out-of-range.json.set[0].value): 4001 is outside 40..4000 px",
  "change-set-setting-locked.json": "change-set-setting-locked.json.set[0].value): setting is locked for this capsule's type",
+ "change-set-setting-override-locked.json": "change-set-setting-override-locked.json.set[0].value): setting is locked for this capsule's type",
  "change-set-setting-no-person.json": "change-set-setting-no-person.json.set[0].value): a personal value needs its person",
  "change-set-reset-no-locale.json": "reset[0]: a locale reset needs its locale",
  "change-set-setting-enabled.json": "change-set-setting-enabled.json.set[0].value): only an override has enabled",
