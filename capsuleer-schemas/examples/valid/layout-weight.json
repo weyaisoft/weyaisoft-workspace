@@ -1,0 +1,15 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "weight.panel",
+ "type": { "id": "panel", "version": 1 },
+ "revision": 1,
+ "owner": { "kind": "system", "id": "capsuleer" },
+ "text": {
+  "title_key": "capsule.header.title",
+  "intent": "Shares the remaining space in its host using a declared layout weight.",
+  "description": "A panel with weight three, used to check the catalogue's weight value contract."
+ },
+ "home": { "capsule": "rooms", "host": "main" },
+ "values": { "layout.weight": 3 },
+ "origin": { "made_by": { "kind": "system", "id": "capsuleer" }, "created_ms": 1793059200000 }
+}

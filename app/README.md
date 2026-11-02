@@ -371,6 +371,11 @@ at the existing form and theme rules, including the narrow-width padding rule. S
 including live updates, redraw immediately; invalid stored values show their reason and leave the next layer drawn.
 Floating capsules do not reserve gaps in their former host, and bar slots keep their existing edge spacing.
 
+In toolbar and filters rows and bar bodies, `layout.weight` shares any unused main-axis space after content
+and gaps. The whole-number weight is 0–100, default 1; zero keeps the content size. Each share stays within
+the child's width or height limits. All-zero weights leave the space empty, and content-sized hosts have no
+space to share. Shared and personal weights, including live updates and refusal fallback, use the same setting layers.
+
 `src/frame.tsx` draws the frame from capsule settings (REQ-0028, IMP-0014). The choices made while the app runs
 (the shown page, bars without a runtime binding, dock choices, dragged thicknesses) live in the view and redraw in place, so focus
 stays where it was. They are not saved yet.

@@ -1,4 +1,8 @@
 {
+ "layout-weight-high.json": "101 is outside 0..100",
+ "layout-weight-low.json": "-1 is outside 0..100",
+ "layout-weight-fraction.json": "expected a whole number",
+ "layout-weight-string.json": "expected a whole number",
  "status-port-input.json": "T_STATUS_PORT:",
  "status-port-type.json": "T_STATUS_PORT:",
  "status-port-duplicate.json": "T_STATUS_PORT:",
