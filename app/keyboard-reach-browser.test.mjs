@@ -8,8 +8,6 @@
 // with the Back entry; it activates Fold, Help, Rename, Settings and each Move entry with Enter and checks each effect;
 // it checks Escape closes only the topmost layer (submenu, then menu, then a dialog) with focus back where it was; and
 // it checks a keyboard move cancelled with Escape puts the capsule back exactly and saves nothing.
-// Every test here passes: the Back entry exists in each CAS submenu and the floating capsule's move grip cancels a
-// keyboard move on Escape, restoring its place and saving nothing.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'

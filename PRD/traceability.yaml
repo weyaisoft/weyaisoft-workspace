@@ -120251,7 +120251,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
-  reviewed_sha256: 6e8b893ecf54318dae28c4fa744af032e9cfc19df16c64d29b03986c69ca5a5d
+  reviewed_sha256: a6e647922603c94a4b9f01da4a3b803767587cfc690d6038819f45742b5d669f
 - path: app/status-line-browser.test.mjs
   role: test
   mode: inline
