@@ -36,7 +36,8 @@ const at = (container: HTMLElement, id: string) => container.querySelector<HTMLE
 const sequence = (container: HTMLElement, host: string) => [...at(container, host).querySelectorAll<HTMLElement>('[data-capsule-id]')]
   .filter(c => c.parentElement?.closest('[data-capsule-id]') === at(container, host)).map(c => c.dataset.capsuleId!)
 const lists = () => screen.getAllByRole('menu')
-const items = (list: HTMLElement) => within(list).queryAllByRole('menuitem')
+// A submenu's own items: ticket 2287's Back entry (data-index -1) is a way out, not one of them.
+const items = (list: HTMLElement) => within(list).queryAllByRole('menuitem').filter(item => item.dataset.index !== '-1')
 const label = (item: HTMLElement) => item.querySelector('.menu-label')?.textContent ?? ''
 function places(container: HTMLElement, id = 'alpha') {
   fireEvent.contextMenu(at(container, id), { button: 2, clientX: 30, clientY: 30 })

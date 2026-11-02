@@ -246,6 +246,22 @@ test('Done 3: the drop, 600 ms after the last arrow key, sends one change set of
   expect(alerts(at())).toEqual([])
 })
 
+// Ticket 2287: Escape cancels an arrow-key move in progress. The capsule goes back exactly where it was and the drop
+// waiting 600 ms after the last key never saves (REQ-0032).
+test('2287 Escape cancels a keyboard move: the capsule goes back exactly and the waiting drop saves nothing', async () => {
+  const { at, grip: button, fake } = await start({ values: [personal(X, 200, 4)] })
+  clock()
+  expect(position(at())).toEqual({ left: 200, top: 260 })
+  press(button(), 'ArrowRight'); await settle(100)
+  press(button(), 'ArrowDown'); await settle(100)
+  expect(position(at()), 'the arrow keys moved it').toEqual({ left: 210, top: 270 })
+  press(button(), 'Escape')
+  expect(position(at()), 'Escape puts it back exactly where it was').toEqual({ left: 200, top: 260 })
+  await settle(1200)
+  expect(fake.changeSets(), 'a cancelled move saves nothing').toEqual([])
+  expect(alerts(at())).toEqual([])
+})
+
 test('Done 3: the next drop replaces the revisions the last save produced, at the world revision it left', async () => {
   const { grip: button, fake } = await start({ values: [personal(X, 200, 4)] })
   press(button(), 'ArrowRight')

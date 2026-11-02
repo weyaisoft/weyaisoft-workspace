@@ -239,7 +239,8 @@ including its controls, and the box map reports its drawn position. CAS Home inc
 A floating capsule whose resolved `placement.moves` isn't `nowhere` has a move grip in its top right corner, named
 by the `cas.app.move` text. Dragging the grip moves the capsule; with the grip focused, an arrow
 key moves it 10 px and Shift+arrow 50 px. It stays inside the viewport and doesn't go above or left of the content
-area, so its position is never negative. Without a store the move lasts for the session. With one, each gesture
+area, so its position is never negative. Escape cancels a move in progress: the capsule goes back exactly where the
+gesture started and saves nothing. Without a store the move lasts for the session. With one, each gesture
 (drags and arrow keys together, until the pointer is released, cancelled or loses its capture, or 600 ms after the
 last arrow key when no pointer is held) saves `placement.float_x` and `placement.float_y` once, as the profile's
 personal values in one change set, at the drawn position from the content area's top-left. Nothing is saved while
@@ -638,7 +639,9 @@ the pointer, or against its capsule when `content.menu.opens` is `anchored` or `
 it stays inside the viewport. It sits beside the app root, outside every capsule, so the keymap leaves its keys to it.
 
 It's an ARIA menu: arrow keys move through every item, disabled ones too; Home and End jump; Right, Enter or Space
-open a submenu, and Left or Escape close it; Enter, Space or a click activate an item. Escape, Tab or a press outside
+open a submenu, and Left or Escape close it; Enter, Space or a click activate an item. Every submenu draws Back
+first, labelled `cas.menu.back` (an image without that key falls back to "Back"); activating it with Enter, Space or
+a click closes that submenu and returns focus to the item that opened it, as Left does. Escape, Tab or a press outside
 closes the menu, and focus goes back to the capsule. An item's label is its own `label_key`, else
 `action.<name>.label`, `setting.<id>.label`, `part.<name>` or the linked menu's title, from the text table.
 

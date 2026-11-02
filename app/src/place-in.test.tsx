@@ -144,8 +144,9 @@ function openPlaces(container: HTMLElement, by: 'keyboard' | 'mouse' = 'keyboard
   const list = menus().at(-1)!
   expect(list, 'Move opened the Place-in list').toBeDefined()
   expect(items(list).some(i => name(i).startsWith('Move')), 'the last open menu is the Place-in list, not the capsule menu').toBe(false)
-  // Ticket 2083's Swap with ends the list when a partner exists; it opens partners, not a place, so it isn't listed here.
-  return { list, places: items(list).filter(i => !name(i).startsWith('Swap with')).map(i => place(name(i))) }
+  // Ticket 2287's Back is the list's first entry and isn't a place; ticket 2083's Swap with ends the list when a
+  // partner exists and opens partners, not a place, so neither is listed here.
+  return { list, places: items(list).filter(i => i.dataset.index !== '-1' && !name(i).startsWith('Swap with')).map(i => place(name(i))) }
 }
 const choose = (list: HTMLElement, target: string) => {
   const found = items(list).find(i => place(name(i)) === target)
@@ -216,7 +217,8 @@ test('D2 "only" lists exactly the move_to entries that name an accepting place, 
 
 test('D2 each host entry names its capsule\'s title and its host\'s label', () => {
   const { container } = render(<ImageView image={moving('only', { 'placement.move_to': ['dest/children', 'float'] })} />)
-  const names = items(openPlaces(container).list).map(name)
+  // Ticket 2287's Back is the list's first entry, so the places start after it.
+  const names = items(openPlaces(container).list).filter(item => item.dataset.index !== '-1').map(name)
   expect(names[0]).toMatch(/Destination/); expect(names[0]).toMatch(/Children/)
   expect(names[1]).toMatch(/^Floating over/)
 })

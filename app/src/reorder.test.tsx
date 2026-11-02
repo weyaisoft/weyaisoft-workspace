@@ -121,7 +121,8 @@ test.each([
   expect(order(container)).toEqual(IDS)
   const list = places(container, id)
   expect(enabled(list)).toEqual(expected)
-  expect(entries(list).slice(0, expected.length).map(label)).toEqual(expected)
+  // Ticket 2287 draws Back first in every submenu, so the reorder directions start after it.
+  expect(entries(list).filter(item => item.dataset.index !== '-1').slice(0, expected.length).map(label)).toEqual(expected)
   expect(entries(list).some(item => label(item) === 'Float'), 'ordinary destinations remain below').toBe(true)
 })
 
