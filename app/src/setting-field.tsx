@@ -15,9 +15,13 @@
 // Ticket 2029: Reset all, beside Reset, removes every personal value the person has stored on the bound capsule in one
 // change set; its name counts them, and it's enabled with a store and at least one. Without a store it's disabled and
 // the field's read-only reason says why, as for Reset.
+// Ticket 2373: Make default, beside Reset all, turns the person's own value into the setting's shared value and removes
+// theirs, in one change set through makeDefault. It's enabled only with a store, when the field shows the person's own
+// value, the setting's shared layer is open, its type doesn't lock it and no save of the field is pending; otherwise it's
+// disabled and its description says why.
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { resolvedSetting, settingEntry, text, type AppImage, type Capsule, type Fields, type Layer } from './image'
-import { resetSetting, saveSettings, settingDefinition, settingMisfit, type StoredValueError } from './store'
+import { makeDefault, resetSetting, saveSettings, settingDefinition, settingMisfit, type StoredValueError } from './store'
 import type { FoldStore } from './fold'
 import type { RendererView } from './renderers'
 
@@ -26,6 +30,8 @@ type Personal = 'personal' | 'not_personal' | 'locked' | 'overridden'
 export interface BoundSetting {
   label: string; type: Fields; value: unknown; layer: Layer; refusals: string[]
   field: string; capsule: string; setting: string; personal: Personal
+  // Whether the setting can take a shared value: its scopes include shared and the image's shared layer is open.
+  shared: boolean
   // Why a value doesn't fit the setting's type, as the store would refuse it, or undefined when it fits.
   misfit: (value: unknown) => string | undefined
 }
@@ -44,6 +50,10 @@ const READ_ONLY: Record<Exclude<Personal, 'personal'> | 'no_store', [string, str
   no_store: ['cas.setting.no_store', 'Read-only without a store'],
   not_personal: ['cas.setting.not_personal', 'Can\'t take a personal value'],
   locked: ['cas.setting.locked', 'Locked by its type'], overridden: ['cas.setting.overridden', 'Pinned by a global override'] }
+// Why Make default is disabled, beyond the reasons above: the same key-or-English pairs.
+const NOT_DEFAULT = { not_shared: ['cas.setting.not_shared', 'Can\'t take a shared value'],
+  not_yours: ['cas.setting.not_yours', 'Only your own value can become the default'],
+  pending: ['cas.setting.pending', 'Waiting for the save to finish'] } satisfies Record<string, [string, string]>
 const reason = (v: RendererView, [key, english]: [string, string]) => { try { return v.word(key) } catch { return english } }
 
 export function boundSetting(image: AppImage, capsule: Capsule, locale: string, errors: StoredValueError[]): BoundSetting {
@@ -65,9 +75,11 @@ export function boundSetting(image: AppImage, capsule: Capsule, locale: string, 
   const personal: Personal = entry.policy === 'locked' || own?.closed === 'locked' ? 'locked'
     : !(Array.isArray(definition.scopes) && definition.scopes.includes('personal')) || !own || Object.hasOwn(own, 'closed') ? 'not_personal'
     : entry.layers?.global_override && Object.hasOwn(entry.layers.global_override, 'value') ? 'overridden' : 'personal'
+  const common = entry.layers?.shared as Fields | undefined
+  const shared = Array.isArray(definition.scopes) && definition.scopes.includes('shared') && !!common && !Object.hasOwn(common, 'closed')
   return { label: text(image, locale, definition.label_key), type: definition.value_type, ...resolved,
     refusals: errors.filter(error => error.capsule === target && error.setting === id).map(error => error.message),
-    field: capsule.declaration.id, capsule: target, setting: id, personal,
+    field: capsule.declaration.id, capsule: target, setting: id, personal, shared,
     misfit: value => settingMisfit(image, id, definition.value_type, value) }
 }
 
@@ -86,6 +98,8 @@ export interface SettingEdits {
   reset: (field: BoundSetting) => void
   // Reset all (ticket 2029): every personal value of the person on the field's bound capsule, in one change set.
   resetAll: (field: BoundSetting) => void
+  // Make default (ticket 2373): the person's value becomes the shared value and theirs is removed, in one change set.
+  makeDefault: (field: BoundSetting) => void
   refuse: (field: BoundSetting, message: string) => void
   // The address of each field's value being saved now (by field, as pending).
   saving: ReadonlyMap<string, { capsule: string; setting: string }>
@@ -93,7 +107,7 @@ export interface SettingEdits {
   holding: { current?: string }
 }
 export const SettingEditContext = createContext<SettingEdits>({ pending: new Map(), errors: new Map(), drafts: new Map(), saving: new Map(),
-  holding: {}, type() {}, take: () => undefined, save() {}, reset() {}, resetAll() {}, refuse() {} })
+  holding: {}, type() {}, take: () => undefined, save() {}, reset() {}, resetAll() {}, makeDefault() {}, refuse() {} })
 
 // The person's own stored values on a capsule: personal scope, their profile. Shared, locale and override values and
 // other people's never count.
@@ -194,6 +208,16 @@ export function useSettingEdits(store?: FoldStore): SettingEdits {
       return resetSetting(snapshot.address, snapshot.revision, own.map(v => ({ capsule: v.capsule, setting: v.setting,
         revision: v.revision })), `Reset all ${field.capsule}`)
     }),
+    // The person's value and both stored revisions come from the newest snapshot, so the change set replaces exactly the
+    // shared value the store keeps and removes exactly the person's.
+    makeDefault: field => write(field, undefined, 'Not made the default; the field shows the kept value.', (snapshot, revision) => {
+      const mine = snapshot.values?.find(v => v.capsule === field.capsule && v.setting === field.setting &&
+        v.scope === 'personal' && v.person === snapshot.address.profile)
+      if (!mine || revision === null) throw Error('There is no personal value to make the default.')
+      const common = snapshot.values?.find(v => v.capsule === field.capsule && v.setting === field.setting && v.scope === 'shared')
+      return makeDefault(snapshot.address, snapshot.revision, { capsule: field.capsule, setting: field.setting, value: mine.value,
+        replaces_revision: common?.revision ?? null, revision }, `Make default ${field.capsule}/${field.setting}`)
+    }),
     refuse: (field, message) => { act(field.field); setErrors(previous => new Map(previous).set(field.field, message)) },
   }
 }
@@ -275,12 +299,16 @@ export function SettingField(v: RendererView) {
       all.current?.focus({ preventScroll: true })
   }, []) // only when the field is drawn: a button still on the page keeps its focus
   if (!field) return null
-  const control = `${id}control`, provenance = `${id}provenance`, why = `${id}reason`, refusal = `${id}refusal`
+  const control = `${id}control`, provenance = `${id}provenance`, why = `${id}reason`, refusal = `${id}refusal`, whyNot = `${id}default`
   const blocked = !edits.store ? 'no_store' : field.personal === 'personal' ? undefined : field.personal
   const refusals = [...field.refusals, ...(edits.errors.has(field.field) ? [edits.errors.get(field.field)!] : [])]
   const described = [provenance, ...(blocked ? [why] : []), ...(refusals.length ? [refusal] : [])].join(' ')
   const resettable = !!edits.store && field.layer === 'personal' && !edits.pending.has(field.field)
   const own = ownCount(edits, field.capsule), allowed = !!edits.store && own > 0 && !edits.pending.has(field.field)
+  // Why Make default is disabled, first reason first; none when it's enabled.
+  const notDefault = !edits.store ? READ_ONLY.no_store : field.personal === 'locked' ? READ_ONLY.locked
+    : !field.shared ? NOT_DEFAULT.not_shared : field.layer !== 'personal' ? NOT_DEFAULT.not_yours
+    : edits.pending.has(field.field) ? NOT_DEFAULT.pending : undefined
   return <div className="setting-field">
     <label htmlFor={control} {...v.part('label')}>{field.label}</label>
     <span className="setting-value" {...v.part('value')}>
@@ -295,6 +323,11 @@ export function SettingField(v: RendererView) {
       onFocus={() => { edits.holding.current = field.field }}
       onBlur={event => { if (event.relatedTarget && edits.holding.current === field.field) edits.holding.current = undefined }}
       {...(allowed ? { 'data-focus-stop': '' } : {})}>Reset all ({own})</button>
+    {/* Its reason is announced as its description, not shown: most fields show no value of the person's, so a visible
+        reason would sit under nearly every field. */}
+    <button type="button" className="reset-link make-default" disabled={!!notDefault} onClick={() => edits.makeDefault(field)}
+      {...(notDefault ? { 'aria-describedby': whyNot } : { 'data-focus-stop': '' })}>Make default</button>
+    {notDefault && <span id={whyNot} hidden>{reason(v, notDefault)}</span>}
     {refusals.length > 0 && <p id={refusal} className="setting-refusal" {...v.part('refusal')}>{refusals.join(' ')}</p>}
   </div>
 }

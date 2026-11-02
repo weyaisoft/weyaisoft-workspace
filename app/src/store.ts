@@ -208,6 +208,22 @@ export async function resetSetting(address: StoreAddress, base: number, entries:
   await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
 }
 
+// Make default (ticket 2373): one change set at the given world revision that puts the profile's value as the setting's
+// shared value (no person; null replaces_revision and revision 1 when none is stored yet, otherwise one more than the
+// stored one) and removes the profile's personal value at its stored revision. It resolves when the store accepted both;
+// a refusal (a stale revision, say) or an unreachable store rejects with the reason, and the store writes neither.
+export async function makeDefault(address: StoreAddress, base: number,
+  entry: { capsule: string; setting: string; value: unknown; replaces_revision: number | null; revision: number },
+  intent: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  const id = `settings.${crypto.randomUUID()}`, { capsule, setting, value, replaces_revision, revision } = entry
+  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
+    base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [],
+    set: [{ replaces_revision, value: { schema: 'capsuleer/setting-value@1', capsule, setting, scope: 'shared', value,
+      revision: (replaces_revision ?? 0) + 1, changed_ms: Date.now(), changed_by: address.profile } }],
+    reset: [{ capsule, setting, scope: 'personal', person: address.profile, revision }] }
+  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+}
+
 // ---------- value types ----------
 // Whether a stored value fits its setting, as validate.mjs's checkSettingValue and checkValue decide it, with the image
 // standing in for the world: its capsules, its theme, and the catalogue's and its own package settings.
