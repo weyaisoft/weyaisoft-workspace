@@ -58,7 +58,7 @@ for (const width of [1440, 375]) test(`D4 at ${width}px: save a thickness, Make 
   try {
     await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PERSON}&page=${PAGE}`)
     await number().waitFor()
-    await make().waitFor({ timeout: 10000 })
+    await make().waitFor()
     await expect.poll(async () => await make().isDisabled(), { message: 'with no value of the person\'s, Make default is disabled' }).toBe(true)
     await number().click()
     await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('320'); await page.keyboard.press('Enter')

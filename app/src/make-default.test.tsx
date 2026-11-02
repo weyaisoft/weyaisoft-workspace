@@ -183,7 +183,11 @@ test('D2 afterwards the field shows the value as the shared default, with Reset 
   await waitFor(() => expect(view.make()).toBeDisabled())
   expect(view.personal()).toEqual([])
   expect(view.refusal()?.textContent ?? '').toBe('')
-  expect(view.fake.procedures().filter(name => name === 'app_image'), 'the image was read once, at start').toHaveLength(1)
+  // Implement (ticket 2373): the store re-emits its image after every accepted change set (apply_change_set sets
+  // image_pending in fork/capsule-store/src/lib.rs) and the fake reports it at every world revision, so the read after
+  // the write takes the image once more, as after any Save or Reset. That's the live path, not a reload: the image is
+  // read exactly twice.
+  expect(view.fake.procedures().filter(name => name === 'app_image'), 'at start, then once by the read after the write').toHaveLength(2)
 })
 
 test('D2 a second window follows Make default through the live path and shows the shared tag', async () => {

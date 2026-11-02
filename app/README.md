@@ -166,7 +166,13 @@ and any being saved now), and is enabled with a store and at least one. It sends
 per value, each at its stored revision, through the same `resetSetting`; shared, locale and override values and other
 people's are never included, and every field bound to that capsule then shows its next layer. It isn't the
 `reset_link` part, so a live update can't hand its keyboard focus to Reset; instead the redrawn button takes the
-keyboard back itself when it had it, so Enter still activates it. After an accepted
+keyboard back itself when it had it, so Enter still activates it. Make default (ticket 2373), beside Reset all, turns the
+person's own value into everyone's: one change set through `makeDefault` (`src/store.ts`) puts it as the setting's
+shared value (no person, replacing the stored shared revision, or revision 1 when there is none) and resets the
+person's value at its stored revision, so the field then shows it with the Shared tag. It's enabled only with a store,
+when the field shows the person's own value, the setting's scopes include shared and its shared layer is open, its type
+doesn't lock it and no save of the field is pending; otherwise it's disabled and its description says why. CAS runs
+for one person, so no permission beyond the setting's scopes and type locks is asked. After an accepted
 write the store is read again, so the field shows what it keeps; a refused or failed write puts the value back and shows
 the store's reason in the field's `refusal`, unless a newer action on the field has come since. A number or text typed
 and not yet committed survives a live update that redraws the field, which keeps the keyboard. An enabled control and

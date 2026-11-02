@@ -11286,7 +11286,8 @@ files:
     Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
     Ticket 2244 documents startup refreshing CAS through checked change sets while keeping saved values and person state.
     Ticket 2246 documents that the runner-like browser runs take DejaVu Sans from the committed test font through a
-    generated fontconfig rather than from the host''s font set.'
+    generated fontconfig rather than from the host''s font set.
+    Ticket 2373 documents Make default beside Reset all, its one change set and when it is enabled.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11481,7 +11482,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: f35b67a6cfd404e3522237cfd2eb5b605f1d38863984af3c400984bea9fc9ae4
+  reviewed_sha256: e06efb973bc295df8cd907918d850c0800b4f93b2caca66f4ee31610b29951d6
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -26069,7 +26070,8 @@ files:
   mode: inline
   reason: Ticket 2373 spec - in the built app at 1440 and 375 px against the fake store, a person saves a thickness, reaches
     Make default by keyboard, and sees one change set (a shared put and a personal reset), the shared tag, Reset and Make
-    default disabled, and the value kept after a reload.
+    default disabled, and the value kept after a reload. Implement waits for the button with the shared Playwright default
+    rather than a shorter timeout, as ticket 2003's scheduling guard requires.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -26167,14 +26169,15 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2373 spec - browser test of Make default at both widths.
-  reviewed_sha256: aa559f30774ae9ba48c91090bb7f35a90ef3038deb0c44c2141a08458059e4d9
+  reviewed_sha256: 53a0ab9f6ee8bebd1771a1ec21da80a8022d10175b9b948d9d9ffa56dda835d0
 - path: app/src/make-default.test.tsx
   role: test
   mode: inline
   reason: Ticket 2373 spec - Make default beside Reset; enabled only with the person's own value on an open shared layer, not
     locked, no save pending, with a store; the one change set (shared put over the stored shared revision, personal reset at
     its revision); the field then shows the shared tag; a second window following; a refused, failed or stale write
-    changing nothing.
+    changing nothing. Implement counts the image read after the write (the store re-emits its image after every change
+    set), which is the live path, not a reload.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -26272,7 +26275,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2373 spec - unit tests for the states, change-set shape, refusal and live follow.
-  reviewed_sha256: c141e6f7e88e9436bc4cf30d2dab5896e08a31de0915b5c62e6a35c8c13edf2b
+  reviewed_sha256: 9407e5574b05b8f5d1ad1fc3340f6220d8bcc81c189d3d2c75a5a27f5492d3cd
 - path: app/src/reorder.test.tsx
   role: test
   mode: inline
@@ -27120,6 +27123,8 @@ files:
     Ticket 2029 adds Reset all beside Reset - it counts the person's own values on the bound capsule (saves in flight
     too) and resets them all in one change set; it isn't the reset_link part, so a live update can't move focus to Reset.
     Round 2 has the redrawn Reset all take the keyboard back after a live update when it had it.
+    Ticket 2373 adds Make default beside Reset all - enabled with the person's own value on an open, unlocked shared layer
+    and no save pending, otherwise disabled with its reason as its description; it writes through makeDefault.
     Ticket 2064 names each layer on the provenance tag in plain words (Yours, Set by this capsule and the rest) from
     cas.setting.layer.* text keys, with that English when the table lacks a key.
   references:
@@ -27217,7 +27222,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: 9a4fa888c296db1729a0a12f8ae99ce84760703ca7e4ec0e6d4c409766d3cd3d
+  reviewed_sha256: fe37424b1f5d9e36485277e520d57f30053ca788ed1a6b21a3ec4335f6def07d
 - path: app/src/settings-dialog.tsx
   role: implementation
   mode: inline
@@ -27825,6 +27830,7 @@ files:
     and loadWorldRevision (WorldRevision) decode positionally too. Ticket 1877 exports the setting-definition lookup for setting
     fields. Ticket 1972 adds resetSetting (one personal reset entry) and exports the value check setting fields refuse with.
     Ticket 2029 makes resetSetting take a list, one personal reset entry per value, for Reset all.
+    Ticket 2373 adds makeDefault - one change set putting the person's value as the shared value and resetting theirs.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -27956,7 +27962,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - the save beside saveState, through apply_change_set.
-  reviewed_sha256: 818488ec9f2508212ac8db5b29090b931fb57c622c62043915a0abd909bf437b
+  reviewed_sha256: 8893e1168091a7add25e9325b73b8870d651c4ad42e18575724b70ff1713928e
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -30378,6 +30384,7 @@ files:
     Round 5 installs browser-only Playwright defaults (also preloaded by screen children) and raises machine-only polling patience.
     Round 9 gives unit and timers one shared 60 s test timeout above their 10 s async assertion patience.
     Ticket 2188 includes its delayed-redraw focus regression in timers because it waits on real time.
+    Ticket 2373 includes its Make default unit in timers because it waits on real time.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -30510,7 +30517,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: 4af72c335af1fec73c3e929e25cc15f227836f756420c9cb8ac10820836d2983
+  reviewed_sha256: 667e361f64783e84783e00db77f7078c1157afb6900dddfaada4e6213850ffb5
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline
