@@ -145,8 +145,9 @@ later work.
 
 ## Setting fields
 <!-- trace: REQ-0031 ARC-0015 IMP-0016 -->
+<!-- trace: TST-0015 -->
 
-A `setting_field` capsule shows one setting of another capsule, read-only (`src/setting-field.tsx`, ticket 1877). Its
+A `setting_field` capsule shows one setting of another capsule (`src/setting-field.tsx`, ticket 1877). Its
 family binding names the setting as `<capsule id>/<setting id>`. The field draws its type's parts: the `label` (the
 setting's label from its definition), the `value` as the control its value type calls for (a switch for on/off, a number
 with its bounds and unit for a whole number, a list for a choice, a text box otherwise), the `provenance_tag` naming the
@@ -183,6 +184,11 @@ and the floating note's `appearance.opacity` (`packages/cas/frame/pages.settings
 set those two settings to their catalogue defaults as their own values, so the compiled image carries their store layers
 and a stored value for them applies. `src/setting-field.test.tsx` checks the controls, provenance from each layer, a
 refused value and bad bindings; `setting-field-browser.test.mjs` checks the three CAS fields at 1440 and 375 px.
+
+The capsule's Settings action opens these same compiled fields in a dialog, ordered by `placement.order`, then id.
+Fields on inactive pages remain reachable; hidden fields, hidden ancestors and fields outside the drawn app are excluded.
+The dialog shares the page's editing context, so saves, resets, refusals and live drafts stay in sync. Adding more
+fields means adding compiled capsules to the package; the dialog generates none.
 
 ## Runtime and capsule machines
 <!-- trace: REQ-0040 ARC-0013 -->
@@ -635,6 +641,11 @@ It's an ARIA menu: arrow keys move through every item, disabled ones too; Home a
 open a submenu, and Left or Escape close it; Enter, Space or a click activate an item. Escape, Tab or a press outside
 closes the menu, and focus goes back to the capsule. An item's label is its own `label_key`, else
 `action.<name>.label`, `setting.<id>.label`, `part.<name>` or the linked menu's title, from the text table.
+
+Settings opens a modal named for the capsule's resolved shown name, listing its bound setting-field capsules
+(`src/settings-dialog.tsx`). Without a valid shown field in this app, the item is disabled with `cas.setting.none`
+("No settings for this capsule"). The fields scroll within the viewport while Close stays visible. Close or Escape
+returns focus to the current capsule, and the frame and open bars keep their positions.
 
 Rename opens a modal with the capsule's current shown title. Dialog labels use the image's Rename words, with
 English fallbacks for missing or blank labels. Save trims the name and writes one personal

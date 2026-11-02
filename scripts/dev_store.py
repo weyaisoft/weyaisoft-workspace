@@ -89,6 +89,77 @@ def package_source(name):
                 or re.fullmatch(r"packages/cas/frame/refresh@[0-9]+\.(?:put\[[0-9]+\]\.capsule|text\.[^/]+)", name))
 
 
+def owner_name(name):
+    """A column name from the host's SATS-JSON schema: an Option name is {"some": "world"}."""
+    if isinstance(name, dict) and set(name) == {"some"} and isinstance(name["some"], str):
+        return name["some"]
+    raise ValueError("column name")
+
+
+def owner_option(algebraic_type):
+    """Whether a column's SATS-JSON type is Option, or None when the host's type encoding isn't readable."""
+    if isinstance(algebraic_type, dict):
+        if set(algebraic_type) == {"option"}:
+            return True
+        variants = algebraic_type.get("sum")
+        if isinstance(variants, dict) and isinstance(variants.get("variants"), list):
+            names = [owner_name_or_string(variant.get("name")) for variant in variants["variants"]
+                     if isinstance(variant, dict)]
+            return names == ["some", "none"]
+        return False
+    return None
+
+
+def owner_name_or_string(name):
+    """A variant name in the host's schema, or None when it isn't one."""
+    if isinstance(name, str):
+        return name
+    try:
+        return owner_name(name)
+    except ValueError:
+        return None
+
+
+def owner_option_value(value):
+    """Some(v) is [0, v] and None is [1, []] in positional SATS-JSON; {"some": v} and {"none": []} name them."""
+    if isinstance(value, dict) and len(value) == 1:
+        if "some" in value:
+            return value["some"]
+        if value.get("none") == []:
+            return None
+    if isinstance(value, list) and len(value) == 2 and type(value[0]) is int:
+        tag, payload = value
+        if tag == 0:
+            return payload
+        if tag == 1 and payload == []:
+            return None
+    raise ValueError("option value")
+
+
+def owner_rows(result):
+    """Decode one /sql result's positional SATS-JSON rows into dicts, by its schema's names and Option types."""
+    columns = []
+    for element in result["schema"]["elements"]:
+        columns.append((owner_name(element["name"]), owner_option(element.get("algebraic_type"))))
+    if not columns:
+        raise ValueError("missing columns")
+    rows = []
+    for row in result["rows"]:
+        if not isinstance(row, list) or len(row) != len(columns):
+            raise ValueError("row width")
+        decoded = {}
+        for (name, optional), value in zip(columns, row, strict=True):
+            # An unreadable type is only trusted when the value has the host's exact Option shape.
+            try:
+                decoded[name] = value if optional is False else owner_option_value(value)
+            except ValueError:
+                if optional:
+                    raise
+                decoded[name] = value
+        rows.append(decoded)
+    return rows
+
+
 def refresh_cas(args, data, server):
     """Diff actual owner tables, then let apply_change_set decide atomically. Never write saved rows."""
     config = data / f"cli-{args.port}.toml"
@@ -111,9 +182,7 @@ def refresh_cas(args, data, server):
             results = json.loads(body)
             if not isinstance(results, list) or len(results) != 1:
                 raise ValueError("missing table")
-            result = results[0]
-            columns = [column["name"] for column in result["schema"]["elements"]]
-            rows[table] = [dict(zip(columns, row, strict=True)) for row in result["rows"]]
+            rows[table] = owner_rows(results[0])
         except (ValueError, KeyError, TypeError, IndexError, AttributeError):
             raise Refused(f"CAS refresh owner read of {table} was malformed; no store writes attempted") from None
     try:

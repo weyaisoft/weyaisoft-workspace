@@ -60,6 +60,18 @@ class RefreshHost(support.FakeHost):
     def snapshot(self):
         return copy.deepcopy((self.capsules, self.sources, self.text, self.settings, self.states, self.revision))
 
+    # The owner tables exactly as fork/capsule-store/src/lib.rs declares them, in column order.
+    OWNER_COLUMNS = {
+        "world": ("singleton", "revision", "next_document", "ready", "catalogues", "documents",
+                  "checkpoint_pending", "image_pending", "trials", "load_next", "load_total"),
+        "document": ("ordinal", "name", "template", "active"),
+        "capsule": ("id", "document", "slot", "standalone", "body"),
+        "text_entry": ("id", "document", "locale", "key", "value"),
+        "setting_value": ("id", "document", "capsule", "setting", "scope", "person", "locale", "revision", "body"),
+    }
+    # Only these columns are Option, and their stored values already have the host's wire shape.
+    OPTIONAL = {("setting_value", "person"), ("setting_value", "locale")}
+
     def rows(self, table):
         if table == "document":
             return self.documents
@@ -70,28 +82,49 @@ class RefreshHost(support.FakeHost):
             return list(self.text.values())
         if table == "setting_value":
             return self.settings
-        if table == "stored_person_state":
-            return self.states
-        if table in ("world", "world_revision"):
-            return [dict(singleton=0, revision=self.revision, world_revision=self.revision,
-                         image_revision=[0, self.revision], ready=True)]
+        if table == "world":
+            return [dict(singleton=0, revision=self.revision, next_document=len(self.documents), ready=True,
+                         catalogues="[]", documents=len(self.documents), checkpoint_pending=False,
+                         image_pending=False, trials=[], load_next=0, load_total=0)]
         raise AssertionError(f"Unexpected store table {table}")
 
+    @staticmethod
+    def sat_type(value):
+        """The scalar SATS-JSON type name the host prints for this value."""
+        if isinstance(value, bool):
+            return "bool"
+        if isinstance(value, int):
+            return "u64"
+        if isinstance(value, str):
+            return "string"
+        return dict(array="u64")
+
+    def element(self, table, column, rows):
+        if (table, column) in self.OPTIONAL:
+            inner = dict(name={"some": "some"}, algebraic_type="string")
+            none = dict(name={"some": "none"}, algebraic_type=dict(product=dict(elements=[])))
+            return dict(name={"some": column}, algebraic_type=dict(sum=dict(variants=[inner, none])))
+        values = [row[column] for row in rows if row[column] is not None]
+        return dict(name={"some": column}, algebraic_type=self.sat_type(values[0] if values else "string"))
+
     def sql(self, query):
-        # Owner SQL response: schema names plus positional rows. Reject writes and, as the real Fork host does,
-        # more than one statement per request (its /sql endpoint answers 400 for a joined query).
+        # The real host answers in SATS-JSON: {"schema", "rows", "total_duration_micros", "stats"}, each column named
+        # {"some": name} with its algebraic type, positional values and an Option as [0, value] or [1, []]. It also
+        # refuses more than one statement per request (400), so the fake does too.
         statements = [statement for statement in query.strip().rstrip(";").split(";") if statement.strip()]
         if len(statements) != 1:
             return 400, "Multiple SQL statements are not supported", {}
         match = re.fullmatch(r'\s*SELECT\s+(.+?)\s+FROM\s+"?(\w+)"?\s*', statements[0], re.I)
         if not match:
             raise AssertionError(f"Unexpected SQL (only table reads are allowed): {statements[0]}")
-        rows = self.rows(match[2])
-        columns = list(rows[0]) if match[1] == "*" and rows else []
-        if match[1] != "*":
-            columns = [c.strip().strip('"') for c in match[1].split(",")]
-        return 200, json.dumps([dict(schema=dict(elements=[dict(name=c) for c in columns]),
-                                     rows=[[row[c] for c in columns] for row in rows])]), {}
+        table = match[2]
+        rows = self.rows(table)
+        columns = self.OWNER_COLUMNS[table] if match[1] == "*" else tuple(
+            c.strip().strip('"') for c in match[1].split(","))
+        return 200, json.dumps([dict(schema=dict(elements=[self.element(table, c, rows) for c in columns]),
+                                     rows=[[row[c] for c in columns] for row in rows],
+                                     total_duration_micros=12,
+                                     stats=dict(rows_inserted=0, rows_deleted=0, rows_updated=0))]), {}
 
     def image(self):
         image = json.loads((support.ROOT / "app/cas-image.json").read_text(encoding="utf-8"))
@@ -279,6 +312,49 @@ class CasRefreshTests(unittest.TestCase):
         status, body, _ = self.host.sql('SELECT * FROM "world"; SELECT * FROM "document"')
         self.assertEqual(status, 400)
         self.assertIn("Multiple SQL statements are not supported", body)
+
+    def test_2244_owner_rows_decode_the_real_hosts_positional_sats_json(self):
+        # Read from the real Fork host on 2026-11-02: column names are {"some": name}, rows are positional, and an
+        # option is [0, value] or [1, []]. Column types arrive as the host prints them; only Option matters here.
+        world = dict(schema=dict(elements=[dict(name={"some": "singleton"}, algebraic_type="u8"),
+                                           dict(name={"some": "revision"}, algebraic_type="u64"),
+                                           dict(name={"some": "ready"}, algebraic_type="bool")]),
+                     rows=[[0, 1, True]], total_duration_micros=31, stats={})
+        self.assertEqual(dev_store.owner_rows(world), [dict(singleton=0, revision=1, ready=True)])
+        option = dict(sum=dict(variants=[dict(name={"some": "some"}, algebraic_type="string"),
+                                        dict(name={"some": "none"},
+                                             algebraic_type=dict(product=dict(elements=[])))]))
+        values = dict(schema=dict(elements=[dict(name={"some": "capsule"}, algebraic_type="string"),
+                                            dict(name={"some": "person"}, algebraic_type=option),
+                                            dict(name={"some": "revision"}, algebraic_type="u64")]),
+                      rows=[[NAV, [0, "ann"], 3], [NAV, [1, []], 3]], total_duration_micros=9, stats={})
+        self.assertEqual(dev_store.owner_rows(values), [dict(capsule=NAV, person="ann", revision=3),
+                                                        dict(capsule=NAV, person=None, revision=3)])
+        tagged = copy.deepcopy(values)
+        for element in tagged["schema"]["elements"]:
+            element["algebraic_type"] = [4, []]  # a type encoding this reader doesn't know: decode by value shape
+        self.assertEqual(dev_store.owner_rows(tagged), dev_store.owner_rows(values))
+
+    def test_2244_owner_rows_refuse_a_reply_without_the_hosts_shape(self):
+        # Plain string column names are the old fake's shape; misreading them silently is what hid the live fault.
+        with self.assertRaises(ValueError):
+            dev_store.owner_rows(dict(schema=dict(elements=[dict(name="revision")]), rows=[[1]]))
+        with self.assertRaises(ValueError):
+            dev_store.owner_rows(dict(schema=dict(elements=[dict(name={"some": "revision"})]), rows=[[1, 2]]))
+
+    def test_2244_fake_owner_sql_answers_like_the_real_host(self):
+        self.loaded()
+        self.seed_saved_rows()
+        status, body, _ = self.host.sql('SELECT * FROM "setting_value"')
+        self.assertEqual(status, 200)
+        result = json.loads(body)[0]
+        self.assertEqual(set(result), {"schema", "rows", "total_duration_micros", "stats"})
+        names = [element["name"] for element in result["schema"]["elements"]]
+        self.assertEqual(names[:7], [{"some": column} for column in
+                                     ("id", "document", "capsule", "setting", "scope", "person", "locale")])
+        person = names.index({"some": "person"})
+        self.assertEqual([row[person] for row in result["rows"]], [[1, []], [0, "owner"], [0, "ann"]],
+                         "Option values must keep the host's [0, value] / [1, []] shape")
 
     def test_2244_changed_capsule_is_put_at_its_new_package_revision(self):
         self.loaded()
