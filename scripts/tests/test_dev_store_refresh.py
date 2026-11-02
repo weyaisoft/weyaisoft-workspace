@@ -78,19 +78,20 @@ class RefreshHost(support.FakeHost):
         raise AssertionError(f"Unexpected store table {table}")
 
     def sql(self, query):
-        # Owner SQL response: schema names plus positional rows. Reject writes.
-        results = []
-        for statement in query.strip().rstrip(";").split(";"):
-            match = re.fullmatch(r'\s*SELECT\s+(.+?)\s+FROM\s+"?(\w+)"?\s*', statement, re.I)
-            if not match:
-                raise AssertionError(f"Unexpected SQL (only table reads are allowed): {statement}")
-            rows = self.rows(match[2])
-            columns = list(rows[0]) if match[1] == "*" and rows else []
-            if match[1] != "*":
-                columns = [c.strip().strip('"') for c in match[1].split(",")]
-            results.append(dict(schema=dict(elements=[dict(name=c) for c in columns]),
-                                rows=[[row[c] for c in columns] for row in rows]))
-        return 200, json.dumps(results), {}
+        # Owner SQL response: schema names plus positional rows. Reject writes and, as the real Fork host does,
+        # more than one statement per request (its /sql endpoint answers 400 for a joined query).
+        statements = [statement for statement in query.strip().rstrip(";").split(";") if statement.strip()]
+        if len(statements) != 1:
+            return 400, "Multiple SQL statements are not supported", {}
+        match = re.fullmatch(r'\s*SELECT\s+(.+?)\s+FROM\s+"?(\w+)"?\s*', statements[0], re.I)
+        if not match:
+            raise AssertionError(f"Unexpected SQL (only table reads are allowed): {statements[0]}")
+        rows = self.rows(match[2])
+        columns = list(rows[0]) if match[1] == "*" and rows else []
+        if match[1] != "*":
+            columns = [c.strip().strip('"') for c in match[1].split(",")]
+        return 200, json.dumps([dict(schema=dict(elements=[dict(name=c) for c in columns]),
+                                     rows=[[row[c] for c in columns] for row in rows])]), {}
 
     def image(self):
         image = json.loads((support.ROOT / "app/cas-image.json").read_text(encoding="utf-8"))
@@ -263,6 +264,21 @@ class CasRefreshTests(unittest.TestCase):
         self.assertEqual(self.host.snapshot(), before)
         self.assert_counts(output, "capsule", 0, 0, count)
         self.assert_counts(output, "text", 0, 0, text_count)
+
+    def test_2244_owner_tables_are_read_one_statement_per_request(self):
+        self.loaded()
+        self.host.requests.clear()
+        self.restart()
+        queries = [args for _, route, args in self.host.requests if route.endswith("/sql")]
+        self.assertEqual(queries, [f'SELECT * FROM "{table}"' for table in
+                                   ("world", "document", "capsule", "text_entry", "setting_value")],
+                         "Each owner table must be read in its own single-statement request")
+        self.assertFalse(any(";" in query for query in queries), "The real host refuses joined SQL")
+
+    def test_2244_multi_statement_owner_sql_is_refused_as_the_real_host_does(self):
+        status, body, _ = self.host.sql('SELECT * FROM "world"; SELECT * FROM "document"')
+        self.assertEqual(status, 400)
+        self.assertIn("Multiple SQL statements are not supported", body)
 
     def test_2244_changed_capsule_is_put_at_its_new_package_revision(self):
         self.loaded()

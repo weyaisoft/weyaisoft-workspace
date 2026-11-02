@@ -100,18 +100,23 @@ def refresh_cas(args, data, server):
         raise Refused(f"CAS refresh needs the owner login in {config}; no store writes attempted") from None
     route = f"/v1/database/{quote(args.db, safe='')}"
     # Revision comes first: if another writer commits during these reads, the store rejects our stale set.
+    # The real Fork host refuses more than one statement per request, so read each table on its own.
     tables = ("world", "document", "capsule", "text_entry", "setting_value")
-    status, body, _ = request(server, route + "/sql", ";".join(f'SELECT * FROM "{t}"' for t in tables), token=token)
-    if status != 200:
-        raise Refused(f"CAS refresh owner read failed (HTTP {status}); no store writes attempted")
-    try:
-        results = json.loads(body)
-        if not isinstance(results, list) or len(results) != len(tables):
-            raise ValueError("missing tables")
-        rows = {}
-        for table, result in zip(tables, results):
+    rows = {}
+    for table in tables:
+        status, body, _ = request(server, route + "/sql", f'SELECT * FROM "{table}"', token=token)
+        if status != 200:
+            raise Refused(f"CAS refresh owner read of {table} failed (HTTP {status}); no store writes attempted")
+        try:
+            results = json.loads(body)
+            if not isinstance(results, list) or len(results) != 1:
+                raise ValueError("missing table")
+            result = results[0]
             columns = [column["name"] for column in result["schema"]["elements"]]
             rows[table] = [dict(zip(columns, row, strict=True)) for row in result["rows"]]
+        except (ValueError, KeyError, TypeError, IndexError, AttributeError):
+            raise Refused(f"CAS refresh owner read of {table} was malformed; no store writes attempted") from None
+    try:
         revision = rows["world"][0]["revision"]
         if type(revision) is not int or not 0 <= revision < 2 ** 64:
             raise ValueError("invalid world revision")
