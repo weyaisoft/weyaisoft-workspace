@@ -9,6 +9,7 @@ mod checkpoint;
 pub use checkpoint::{check_document_names, StateBinding};
 // trace: ARC-0011 IMP-0009 REQ-0023
 // trace: IMP-0008 REQ-0025 REQ-0026
+// trace: IMP-0022 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051
 mod resolve;
 mod schema;
 mod canonical;
@@ -480,6 +481,12 @@ impl Session {
             return Err(report);
         }
         resolve::matrix(&mut self.checks_cache, &self.schemas, sources).map_err(|errors| stop(errors, report.documents))
+    }
+    /// A renderer's props against an input contract (one of schemas/renderer-contracts.json's, or a table in its
+    /// format), by the check every capsule's content.props takes: each refusal's message is `renderer: unknown prop
+    /// name`, `renderer: missing required prop name` or `renderer.name: why the value doesn't fit`.
+    pub fn renderer_props(&self, renderer: &str, contract: &Value, props: &Value) -> Vec<Diagnostic> {
+        resolve::renderer_props(&self.schemas, renderer, contract, props)
     }
     /// As new, from documents instead of a schemas root, for a host without a file system (the compiler in
     /// WebAssembly): the schema set as (file name, JSON text), schemas/index.json's text, and the baseline documents as
