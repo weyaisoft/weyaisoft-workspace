@@ -9921,7 +9921,7 @@ files:
     review_note: Ticket 2335 - audited every clause of revision 5; the keyboard pass, Escape layering, Back, arrows and
       focus return hold, the long press is missing and a floating pointer drag's Escape is unverified, so the status
       stays accepted.
-  reviewed_sha256: 0fe8222c352ff42820394f0c49f51b936e67464497e320f423f0e72574bfc068
+  reviewed_sha256: 5c0328bbe85f5a62c7621cd0828b6f4963d1b2aacd08a3d1891e0df509b87ab4
 - path: PRD/research/imp-0020-audit.md
   role: support
   mode: inline
