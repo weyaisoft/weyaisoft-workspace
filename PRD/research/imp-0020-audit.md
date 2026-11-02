@@ -263,3 +263,75 @@ Most important first; each line is one gap and the planning ID it belongs to.
 13. Package effect actions are still refused at run time (`crates/capsule-runtime/src/lib.rs:64`) (TST-0026).
 14. No command checks that every CAS-image script has a passing test capsule (TST-0026).
 15. No release-build run of every linked acceptance test and no recorded user acceptance (TST-0021).
+
+## Re-audit of IMP-0020 and TST-0018, 2026-11-02
+
+Main commit: `0f61cebaf45997c74f7232c3ce5498ebda4b5b2e` (ticket 2464, run on linux-host). Only IMP-0020 and TST-0018 are
+re-checked here; the sections above, including TST-0013, TST-0019, TST-0021 and TST-0026, are left as they were.
+Clauses are the item descriptions in `PRD/implementation.yaml` (IMP-0020 at lines 1118-1119, TST-0018 at lines
+1904-1906), split at "and", commas and full stops. Since the last re-audit, tickets 2095 (About from the brand), 2141 (the
+brand's accessible name), 2287 (every menu action by keyboard) and 2335 (menus audit) drew menus with Help and added About.
+
+Commands, all run for this re-audit. App commands run in `app/` after `cargo build -p capsule-runtime-wasm --target
+wasm32-unknown-unknown --release --offline` (passed) and `npm ci --offline --ignore-scripts --cache vendor/npm` (passed,
+0 vulnerabilities):
+
+- **Unit:** `npx vitest run --configLoader runner --bail 0 src/help.test.tsx src/about.test.tsx src/menu.test.tsx` printed
+  `Test Files  3 passed (3)`, `Tests  61 passed (61)` (help 6, about 23, menu 32).
+- **Browser:** `npx vitest run --configLoader runner --bail 0 help-browser.test.mjs about-browser.test.mjs
+  keyboard-reach-browser.test.mjs menu-browser.test.mjs` printed `Test Files  4 passed (4)`,
+  `Tests  98 passed | 1 skipped (99)` (keyboard-reach 12, help 9 with the opt-in capture skipped, about 11, menu 67).
+- **Screen:** `node screen-check.mjs --faults cas-image.json demo-image.json` exited 0: `cas.pages.home`,
+  `cas.pages.settings` and `cas.pages.support` and the demo passed at 1440 and 375 px, every injected fault was caught
+  (including `caught bare-text injection` at both widths for both images), and the responsiveness gate printed 301 frames.
+- **Manual:** `cargo test -p capsule-compiler --offline --test manual` printed `test result: ok. 3 passed; 0 failed`
+  (`manual_covers_catalogue_capsules_and_family_and_checks_bytes`, `committed_manual_is_current`,
+  `unknown_title_is_refused_without_writing_output`). `grep -rln manual crates/capsule-compiler/tests/*.rs` printed only
+  `crates/capsule-compiler/tests/manual.rs`.
+- **Census:** a scratch script (not committed) read `app/cas-image.json`, resolved each capsule's `interaction.menu` and
+  its menu's `content.menu.items` as `app/src/image.ts:87` does (an entry the image leaves out takes the catalogue default,
+  `menus.default`; `capsuleer-schemas/catalogue/settings.json:1595`), and printed: image `capsules 458 bars 6 without help
+  0 ... without a menu offering Help 0 ... menus ['menus.default', 'menus.tables']`; frame `capsules 27 bars 4 without help
+  0 ... without a menu offering Help 0`; `all capsules 464 without help []` (menus and keymaps included); `manual core type
+  headings 25 of 25`; `manual frame capsule headings 27 of 27`; `package types without manual headings ['acme.heatmap',
+  'reviewchecks.script_type', 'statusline.panel', 'typed.rule']`. "Help" means a nonblank en-GB `help_key` entry, or a
+  nonblank intent when no key is declared (`app/src/help.tsx:25-30`).
+- **Probes:** `grep -n -E ">(Reset|Reset all|Make default)[ <(]|label: '(Help|Intent)'|\?\? '(Help|Close)'"
+  app/src/setting-field.tsx app/src/help.tsx` printed `app/src/setting-field.tsx:319` (`>Reset</button>`), `:325`
+  (`>Reset all ({own})</button>`), `:329` (`>Make default</button>`), and `app/src/help.tsx:10`, `:27`, `:28`, `:30`, `:31`
+  (the `'Help' | 'Intent'` labels), `:73` and `:74` (the `'Help'` and `'Close'` fallbacks).
+  `grep -n -E "text key|textKey|data-text-key|literal" app/screen-check.mjs` printed nothing; its only text rule is
+  `visible text outside a capsule` (`app/screen-check.mjs:348`). `grep -n -E "types|for .* in" crates/capsule-compiler/src/manual.rs`
+  shows the type headings come from `core["types"]` only (`crates/capsule-compiler/src/manual.rs:40`).
+
+### IMP-0020: Build text, Help, About and the manual
+
+| Clause | File and command result | Verdict |
+| --- | --- | --- |
+| Add Help capsules for every capsule | Each capsule's Help is its `help_key` text or intent, shown in the shared Help panel (`app/src/help.tsx:11`, `:62`). The census: all 464 capsules have Help content, and all 458 drawable ones resolve a menu offering Help. The browser command passed `keyboard-reach-browser.test.mjs` "the keyboard opens every capsule kind's menu on Home, Settings and Help" (every default entry, Help included, at 1440 and 375 px) and "Fold, Help, Rename and Settings work from the capsule menu" (Help opens its panel; Escape returns focus), and `menu-browser.test.mjs` "the keyboard opens the menu, moves through it, and Fold and Help work"; `help-browser.test.mjs` passed F1 on a dock tab at 1440, 375 and 320 px. | Holds |
+| and bar | The census: all 6 bars in the image (4 in the frame) have Help and a menu offering it; the Help-from-menu case above is run on `cas.navigation`, a bar. | Holds |
+| About from the brand | `app/src/about.test.tsx` passed 23 (a click on the brand opens one About panel; only the header with the brand gets one; the panel's facts; Escape and Close give focus back); `about-browser.test.mjs` passed "click / Enter / Space on the brand opens About, which fits, and Escape gives focus back" at 1440, 375 and 320 px. | Holds |
+| the manual generated from the catalogue | `crates/capsule-compiler/src/manual.rs:40` lists `core.json`'s types; the manual command passed `manual_covers_catalogue_capsules_and_family_and_checks_bytes` (every core type has a heading) and `committed_manual_is_current`; the census found all 25 core type headings. Package types aren't in the catalogue, so they belong to TST-0018's "every capsule type", below. | Holds |
+| and the capsules' intent | `crates/capsule-compiler/src/manual.rs:54-56` reads each capsule's own or family intent and description; the manual test passed with inherited family prose; the census found all 27 frame capsule headings. | Holds |
+| and description | As the row above. | Holds |
+
+Every clause of IMP-0020 holds: it is set to `implemented` (revision 6) with evidence. No clause is handed to another item.
+
+### TST-0018: All text comes from keys and every capsule has help
+
+| Clause | File and command result | Verdict |
+| --- | --- | --- |
+| The screen check finds no text outside a text key on any CAS screen | The screen check passed every CAS page at both widths, but it only refuses `visible text outside a capsule` (`app/screen-check.mjs:348`; the bare-text injection was caught); nothing checks where text inside a capsule comes from (the grep above printed nothing). Literal words are drawn inside capsules on CAS screens: every setting field on the Settings page draws `Reset`, `Reset all (n)` and `Make default` (`app/src/setting-field.tsx:319`, `:325`, `:329`), and the Help panel's `Help`/`Intent` labels and `Help`/`Close` fallbacks are literals (`app/src/help.tsx:10`, `:27-31`, `:73-74`). | Missing |
+| every capsule has Help | The census: all 464 capsules have Help content and all 458 drawable ones resolve a menu offering Help; the keyboard-reach, menu and help browser tests above passed. | Holds |
+| About opens from the brand by pointer | `about-browser.test.mjs` "click on the brand opens About" passed at 1440, 375 and 320 px; `app/src/about.test.tsx` "a click on the brand opens one About panel" passed. | Holds |
+| and by keyboard | `about-browser.test.mjs` "Enter / Space on the brand opens About" passed at 1440, 375 and 320 px; the brand is a focus stop of its own (`app/src/about.test.tsx` "2141 D3 ... is a focus stop"). | Holds |
+| the manual lists every capsule type | All 25 core types have headings, but 4 package types used in the compiled CAS image have none: `acme.heatmap`, `reviewchecks.script_type`, `statusline.panel` and `typed.rule` (census). The generator lists core types only (`crates/capsule-compiler/src/manual.rs:40`). | Missing |
+| and changes when the catalogue does | The manual is generated from the catalogue on every run and `committed_manual_is_current` checks the committed bytes, but no test changes the catalogue and checks the regenerated manual (only `crates/capsule-compiler/tests/manual.rs` mentions the manual; its three tests don't). | Missing |
+
+TST-0018 stays `accepted`: three clauses are missing.
+
+### Still missing
+
+- Text keys inside capsules (TST-0018 "no text outside a text key"): a ticket would move the setting field's `Reset`, `Reset all (n)` and `Make default` words and the Help panel's `Help`/`Intent` labels and fallbacks to text keys (with CAS entries), and add a check that fails when a CAS screen draws text inside a capsule that no text key produced, for example a screen-check rule that compares each capsule's visible strings with its image's text table and resolved values.
+- Package types in the manual (TST-0018 "the manual lists every capsule type"): a ticket would have `capc manual` list the type of every capsule it is given, package types included (`acme.heatmap`, `reviewchecks.script_type`, `statusline.panel`, `typed.rule` today), or the lead would narrow the clause to the core catalogue's types.
+- The manual follows a catalogue change (TST-0018 "changes when the catalogue does"): a ticket would add a compiler test that generates the manual, changes a catalogue type's description in a temporary copy of the catalogue, regenerates, and checks the new text appears and `--check` refuses the old manual.
