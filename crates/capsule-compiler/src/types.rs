@@ -2,6 +2,7 @@
 //! Stored values and catalogue-derived port signatures. Execution, access and wires stay in logic.
 // trace: ARC-0014 IMP-0010 BRN-0023 BRN-0039
 // trace: IMP-0008 REQ-0025 REQ-0026
+// trace: IMP-0015 IMP-0022 REQ-0027 REQ-0029 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 TST-0013
 use super::{nearest, World, EVENT_WAITS, LIST_CALLS};
 use crate::{
     entries, integer, list, s,
@@ -898,6 +899,32 @@ fn ports(
     let id = s(&c["id"]);
     let declarations = declared(w, c);
     let o = w.op(c);
+    // Only a capsule's own interface gives status its status-line meaning, not an op's signature.
+    let own_interface = w.get("op", s(&o["name"]))
+        .map_or(true, |e| e["ports_from"]["source"] == "interface");
+    let ty = w.table("type").get(s(&c["type"]["id"]));
+    let inherited = ty.map(|t| list(&t.value["ports"]).len()).unwrap_or(0);
+    let has_part = ty.is_some_and(|t| list(&t.value["parts"]).iter().any(|p| p["name"] == "status_line"));
+    let mut status_seen = false;
+    for (i, p) in declarations.iter().enumerate().filter(|(_, p)| own_interface && p["name"] == "status") {
+        let problem = if status_seen {
+            Some(("declare at most one status output per capsule", "Remove the duplicate status port from the type or capsule."))
+        } else if p["direction"] != "out" {
+            Some(("status must be an output port", "Set the status port's direction to out."))
+        } else if p["value_type"]["kind"] != "text" {
+            Some(("status output must have value type text", "Give the status output a text value type."))
+        } else if !has_part {
+            Some(("status output requires a status_line part on its type", "Declare a status_line part on the type or remove the status port."))
+        } else { None };
+        status_seen = true;
+        if let Some((message, fix)) = problem {
+            let at = if i < inherited {
+                format!("{}.ports[{i}]", ty.unwrap().path)
+            } else { format!("{path}.ports[{}]", i - inherited) };
+            issue(errors, "T_STATUS_PORT", id, &at, message);
+            errors.last_mut().unwrap().fix = fix.into();
+        }
+    }
     if !c["logic"].is_object()
         && [
             "variable",

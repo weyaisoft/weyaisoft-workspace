@@ -1,0 +1,13 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "statusline.bad_duplicate",
+  "type": { "id": "panel", "version": 1 },
+  "revision": 1,
+  "owner": { "kind": "system", "id": "capsuleer" },
+  "origin": { "made_by": { "kind": "system", "id": "capsuleer" }, "created_ms": 1793059200000 },
+  "text": { "title_key": "type.panel", "intent": "Refuse two declarations of the status output.", "description": "Two otherwise valid text outputs have the reserved name status on one capsule." },
+  "ports": [
+    { "name": "status", "direction": "out", "value_type": { "kind": "text", "max_bytes": 128, "format": "plain" } },
+    { "name": "status", "direction": "out", "value_type": { "kind": "text", "max_bytes": 128, "format": "plain" } }
+  ]
+}
