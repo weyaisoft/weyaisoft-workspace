@@ -20509,7 +20509,8 @@ files:
   mode: inline
   reason: Ticket 1158 - session fold state from resolved behaviour.foldable and behaviour.folded_default,
     the raised fold action and the heading's fold control. Ticket 1741 - reconcile acknowledged fold revisions
-    with newer live reads without counting a write twice.
+    with newer live reads without counting a write twice. Ticket 2408 hears the fold action from a layout effect, so it
+    works from the commit that draws the app root.
   references:
   - id: REQ-0029
     reviewed_revision: 2
@@ -20641,7 +20642,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - FoldStore gains the stored values with their revisions; folds are unchanged.
-  reviewed_sha256: 29d1f70d1838b43098ee15ca3c41386fab6d4b3c41f7fb9ac4b34c3cbe2bef7c
+  reviewed_sha256: 3028e5ef92a423d48a8c821e8894b1375044ab884c698da3b33871dabfcc67e4
 - path: app/src/forms-browser.test.mjs
   role: test
   mode: inline
@@ -23591,7 +23592,9 @@ files:
     current view''s connected capsule elements and disables Move with the setting-field reason for a read-only target.
     Ticket 2058 lists Earlier and Later first in Place-in, and opens Move when either a step or a place is left.
     Ticket 2083 ends Place-in with a Swap with submenu of partners when one exists, and runs the chosen swap.
-    Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none. Ticket 2287 draws a Back entry first in every submenu, labelled cas.menu.back, which leaves it for the entry that opened it.'
+    Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none. Ticket 2287 draws a Back entry first in every submenu, labelled cas.menu.back, which leaves it for the entry that opened it.
+    Ticket 2408 puts the right-click and open_menu listeners on the root in a layout effect, so a right-click in the
+    commit that first draws the app opens the menu.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23729,7 +23732,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none.
-  reviewed_sha256: ec11d0788a14783395b3d0550e3049278fca02daa327a98ade3e30fb5087edf4
+  reviewed_sha256: 9875b48a74f39fba9ecd8dd962895ece22fbc99a1714f158bb20bba6c0cbf360
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -119927,6 +119930,9 @@ files:
   role: test
   mode: inline
   reason: Ticket 2248 spec - Hide grips, refuse every move entry point, cancel live gestures without saves, restore controls and preserve other actions.
+    Ticket 2408 opens the menu with the world-revision read held, and right-clicks or raises Fold in the commit that first
+    draws the capsule, which needs the menu's and the fold's listeners on the root before any passive effect. Its
+    spec control waits for the live connection instead of a fixed 50 ms.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -120024,7 +120030,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
-  reviewed_sha256: 0596d88a4fb3c1b81589e0c1e2c73e19f8aa023fdb9750cdf0cefd26aa1ad8da
+  reviewed_sha256: b55bf3da06dc3bdec167c787d03a039c3ef6c02017a6137bd22865c5ba5b5bc3
 - path: app/src/layout-spacing.test.tsx
   role: test
   mode: inline
