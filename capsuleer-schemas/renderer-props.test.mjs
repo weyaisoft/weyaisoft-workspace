@@ -163,7 +163,7 @@ for (const name of validProps) {
   assert.deepEqual(result.errs, [], `${name} passes`)
   assert.deepEqual(result.resolved, spec.resolved, `${name} resolves to its inputs and defaults`)
 }
-const refusedProps = jsonIn(join(EXAMPLES, 'invalid'))
+const refusedProps = jsonIn(join(EXAMPLES, 'invalid')).filter(f => f !== 'expect.json') // expect.json pins the checkers' reasons (validate.mjs)
 for (const name of refusedProps) {
   const spec = read(join(EXAMPLES, 'invalid', name)), { errs } = checkProps(spec.renderer, contractFor(spec), spec.props)
   assert(errs.some(e => e.includes(spec.expect)), `${name} is refused with "${spec.expect}"; got ${JSON.stringify(errs)}`)

@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // trace: REQ-0030 ARC-0015 IMP-0017 TST-0014
+// trace: REQ-0032 IMP-0018 TST-0016
 // @vitest-environment node
 // Ticket 1901 spec, in the built app with CAS's floating fixture (packages/cas/frame/floating.json, cas.floating).
 // Dragging the move grip moves the capsule live and keeps it in the viewport; at 375 px a drag down and away leaves
@@ -228,3 +229,33 @@ test('Gesture: an arrow key with the pointer held still is saved once on release
     expect(fake.changeSets()).toHaveLength(1)
   } finally { await page.close() }
 })
+
+// Ticket 2445 (TST-0016, "Escape cancels a drag, returning the capsule"): with a real mouse, Escape pressed while the grip
+// is held puts the floating capsule back at its starting box; the release then saves nothing, and focus stays where it was.
+for (const width of [1440, 375]) {
+  test(`Escape during a pointer drag of cas.floating puts it back, saves nothing and keeps focus, at ${width}px`, async () => {
+    const fake = fakeStore({ image: cas, values: [] })
+    const { page, errors } = await open(width, { fake })
+    try {
+      const handle = await grip(page), before = await box(capsule(page))
+      const dx = width === 375 ? -40 : 300, dy = 120
+      await drag(page, handle, dx, dy, false)
+      const held = await box(capsule(page))
+      expect(held.x - before.x, 'the capsule follows the pointer while it is held').toBeCloseTo(dx, 0)
+      const focus = () => page.evaluate(() => { const e = document.activeElement
+        return [e?.tagName, e?.getAttribute('aria-label') ?? e?.textContent?.slice(0, 40) ?? '', e?.closest('[data-capsule-id]')?.getAttribute('data-capsule-id') ?? ''] })
+      const focused = await focus()
+      await page.keyboard.press('Escape')
+      await expect.poll(() => box(capsule(page))).toEqual(before)
+      await page.mouse.move(held.x + 20, held.y + 20, { steps: 3 })
+      expect(await box(capsule(page)), 'a cancelled drag no longer follows the pointer').toEqual(before)
+      await page.mouse.up()
+      await page.waitForTimeout(900)
+      expect(await box(capsule(page))).toEqual(before)
+      expect(fake.changeSets(), 'releasing after Escape saves nothing').toEqual([])
+      expect(await focus(), 'focus stays where it was').toEqual(focused)
+      expect(await page.locator('[role="alert"]').count()).toBe(0)
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
+}
