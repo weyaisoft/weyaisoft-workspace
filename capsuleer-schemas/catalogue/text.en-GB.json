@@ -2,6 +2,8 @@
  "schema": "capsuleer/text@1",
  "locale": "en-GB",
  "entries": {
+  "setting.layout.collapse_order.label": "Collapse order",
+  "setting.layout.collapse_order.help": "Which capsules in a one-row host give way to their icons first when the row runs out of room, from 0 to 99. Default 50. The lowest order goes first; capsules with the same order give way later id first.",
   "setting.layout.weight.label": "Layout weight",
   "setting.layout.weight.help": "Share of the free space in a row or bar body, from 0 to 100. Default 1. Zero keeps the content size; minimum and maximum sizes still apply.",
   "capsule.machines.bar_show.title": "Bar visibility machine",

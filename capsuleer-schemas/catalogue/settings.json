@@ -745,6 +745,16 @@
    "help_key": "setting.layout.weight.help"
   },
   {
+   "id": "layout.collapse_order",
+   "group": "layout",
+   "value_type": { "kind": "int", "min": 0, "max": 99 },
+   "default": 50,
+   "scopes": [ "shared", "personal" ],
+   "label_key": "setting.layout.collapse_order.label",
+   "since": 1,
+   "help_key": "setting.layout.collapse_order.help"
+  },
+  {
    "id": "layout.child_gap",
    "group": "layout",
    "value_type": {
