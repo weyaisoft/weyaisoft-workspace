@@ -13915,6 +13915,10 @@ files:
     3 checks own and stored opacity, Design states, animations and retained geometry for menu levels,
     including known-owner error views and their keyboard exit at both widths. Ticket 2104 checks the no-store
     setting reason for Rename while retaining every disabled-action assertion.
+    Ticket 2246 repeats the complete 375 px right-click case twenty times on fresh pages with DejaVu Sans
+    and sixfold renderer CPU throttling, refusing a missing font instead of silently accepting a fallback,
+    and retaining exact frame, placement and focus assertions and deadlines. A deferred scheduler case exposes
+    premature measurements without changing capsule data or geometry assertions.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14036,7 +14040,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: cd26e4897b9405cdea4c0a1f53981b5604622b14d3538c4cf0bd6fedaed62894
+  reviewed_sha256: 8f8df5b2fe5337adf1ac81d402a94fc647d0bcaf1f5f45aac066ea95f0d9cd39
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -16003,7 +16007,9 @@ files:
   mode: inline
   reason: 'Ticket 1985: preserve the screen checks during concurrent runs; verify private build and
     preview output, each report hash, unchanged flags, and cleanup after success and setup or close failures.
-    Ticket 2003 round 5 shares screen process patience without changing assertions or product budgets.'
+    Ticket 2003 round 5 shares screen process patience without changing assertions or product budgets.
+    Ticket 2246 records real width-page and responsiveness-sample phases across both CLI children and refuses
+    competing screen-test work during sampling, retaining both concurrent launches and the 200-frame gate.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -16143,7 +16149,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
-  reviewed_sha256: 930906e019edc084cc32452344d360dcf8b5fbe9cc6361357062d3eff0a202be
+  reviewed_sha256: b83efa81dd939ad18962359ea97cf033e6a0f8cf87431fb18cb4d44552773972
 - path: app/screen-timing.test.mjs
   role: test
   mode: inline
@@ -28285,7 +28291,10 @@ files:
   reason: 'Ticket 1657 regressions: ancestor setting and Design opacity, animation, nested and zero opacity,
     pixel composition, menu focus, equal-priority peers, resize and removal at desktop and phone widths.
     Round 3 covers both DOM orders of equal on_top and layer priorities through ancestor opacity.
-    Ticket 2123 keeps the exact composition and priority checks while scrolling each tested overlap into view.'
+    Ticket 2123 keeps the exact composition and priority checks while scrolling each tested overlap into view.
+    Ticket 2246 repeats the layer-99/1440 px resize and removal case twenty times on fresh pages with DejaVu Sans
+    and sixfold renderer CPU throttling, refusing font fallback and retaining priority, subpixel geometry,
+    focus and cleanup assertions. A deferred scheduler case probes late rendering after viewport changes.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -28483,7 +28492,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - explicit off-screen overlap regression; exact pixel, priority and focus assertions retained.
-  reviewed_sha256: ef55052f9e26551ffa374b8b80a724b294cee5a52450c579104081c1b8e218a8
+  reviewed_sha256: 0ae57ac673b216e85160ae2ff7d429b75b32905b3b32bf48d094218c88f9c479
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline

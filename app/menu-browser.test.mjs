@@ -49,8 +49,42 @@ function withMenu(values) {
   return fixture
 }
 
-async function open(width, fixture = cas, values) {
+async function open(width, fixture = cas, values, runnerLike = false) {
   const page = await browser.newPage({ viewport: { width, height: heights[width] }, deviceScaleFactor: 1 })
+  if (runnerLike) {
+    // A CSS family name alone silently falls back when the machine lacks this font.
+    await page.evaluate(() => new FontFace('ticket2246-font-check', 'local("DejaVu Sans")').load().then(() => true))
+    // Ticket 2246: slow the renderer rather than extending any test/action/poll deadline. Install the runner's
+    // font before the first render, so changing the font is not itself the layout shift under test.
+    const cpu = await page.context().newCDPSession(page)
+    await cpu.send('Emulation.setCPUThrottlingRate', { rate: 6 })
+    await page.addInitScript(() => {
+      const observer = new MutationObserver(() => {
+        if (!document.head) return
+        const style = document.createElement('style')
+        style.textContent = '* { font-family: "DejaVu Sans" !important; }'
+        document.head.append(style)
+        observer.disconnect()
+      })
+      observer.observe(document, { childList: true, subtree: true })
+    })
+    if (runnerLike === 'deferred') await page.addInitScript(() => {
+      // Fault injection: deliver scheduler messages after two rendering opportunities, as on a busy renderer.
+      // Neither capsule data nor the geometry oracle changes. Readiness must follow the frame's condition.
+      const Native = window.MessageChannel, descriptor = Object.getOwnPropertyDescriptor(MessagePort.prototype, 'onmessage')
+      window.MessageChannel = class extends Native {
+        constructor() {
+          super()
+          const port = this.port1
+          Object.defineProperty(port, 'onmessage', {
+            get() { return descriptor.get.call(port) },
+            set(callback) { descriptor.set.call(port, typeof callback !== 'function' ? callback : event => requestAnimationFrame(() =>
+              requestAnimationFrame(() => callback.call(port, event)))) },
+          })
+        }
+      }
+    })
+  }
   // keys.ts forgets the focused capsule when the window loses focus.
   await page.bringToFront()
   const errors = []
@@ -174,8 +208,16 @@ async function fits(page, menu, width) {
   return shown
 }
 
-for (const width of [1440, 375]) test(`at ${width} px a right-click on CAS's navigation opens the default menu at the pointer`, async () => {
-  const { page, errors, heading, focused, menus } = await open(width)
+// Keep the original cases and run the complete failing scenario twenty times with runner-like rendering pressure.
+// Fresh pages exercise initial rendering too: a settled page reused twenty times would miss the reported failure.
+// Expected failure if the reported race recurs: the exact frame comparison catches the header title's 12 px growth
+// and the following capsule's movement. Opening/closing the menu must retain the same baseline, without tolerance.
+for (const { width, run } of [
+  ...[1440, 375].map(width => ({ width })),
+  ...Array.from({ length: 20 }, (_, index) => ({ width: 375, run: index + 1 })),
+  { width: 375, run: 'deferred' },
+]) test(`at ${width} px a right-click on CAS's navigation opens the default menu at the pointer${run === 'deferred' ? ' [2246 deferred scheduler]' : run ? ` [2246 DejaVu CPU x6 run ${run}/20]` : ''}`, async () => {
+  const { page, errors, heading, focused, menus } = await open(width, cas, undefined, run)
   try {
     const before = await frame(page)
     const head = await box(heading), pointer = { x: head.left + head.width / 2, y: head.top + head.height / 2 }
@@ -223,6 +265,7 @@ for (const width of [1440, 375]) test(`at ${width} px a right-click on CAS's nav
     expect(await focused()).toBe('cas.navigation')
     expect(await frame(page)).toEqual(before)
     expect(errors).toEqual([])
+    if (run) expect(await heading.evaluate(element => getComputedStyle(element).fontFamily)).toContain('DejaVu Sans')
   } finally { await page.close() }
 })
 

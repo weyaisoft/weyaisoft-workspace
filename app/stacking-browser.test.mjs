@@ -154,11 +154,46 @@ test(`equal ${priority} priorities retain ${childLast ? 'later' : 'earlier'} des
   } finally {await page.close()}
 })
 
-for(const width of [1440,375])for(const peerLayer of [1,99])test(`peer layer ${peerLayer}, resize and removal retain priority and geometry at ${width}px`,async()=>{
+// Ticket 2246: keep every original assertion and repeat the reported layer-99/1440 scenario on fresh pages.
+// Priority before/after resize, anchor geometry within 1 px, exact focus and removal all remain independent oracles;
+// a recurrence must fail its original assertion, rather than being hidden by a longer wait or a weaker comparison.
+for(const {width,peerLayer,run} of [
+ ...[1440,375].flatMap(width=>[1,99].map(peerLayer=>({width,peerLayer}))),
+ ...Array.from({length:20},(_,index)=>({width:1440,peerLayer:99,run:index+1})),
+ {width:1440,peerLayer:99,run:'deferred'},
+])test(`peer layer ${peerLayer}, resize and removal retain priority and geometry at ${width}px${run==='deferred'?' [2246 deferred scheduler]':run?` [2246 DejaVu CPU x6 run ${run}/20]`:''}`,async()=>{
  const image=fixture('setting'),higher='cas.header',page=await browser.newPage({viewport:{width,height:900}})
  for(const [key,value] of Object.entries({'layout.edge':'bottom','layout.edge_order':2,'behaviour.push':'float','layout.thickness':96,'placement.phone':'keep','layout.on_top':true,'layout.layer':peerLayer}))setFixed(image.capsules[higher],key,value)
  setFixed(image.capsules[BAR],'layout.edge_order',1)
  try{
+  if(run){
+   await page.evaluate(()=>new FontFace('ticket2246-font-check','local("DejaVu Sans")').load().then(()=>true))
+   const cpu=await page.context().newCDPSession(page)
+   await cpu.send('Emulation.setCPUThrottlingRate',{rate:6})
+   await page.addInitScript(()=>{
+    const observer=new MutationObserver(()=>{
+     if(!document.head)return
+     const style=document.createElement('style')
+     style.textContent='* { font-family: "DejaVu Sans" !important; }'
+     document.head.append(style);observer.disconnect()
+    })
+    observer.observe(document,{childList:true,subtree:true})
+   })
+   if(run==='deferred')await page.addInitScript(()=>{
+    // Delay scheduler task delivery, without changing capsule values, focus or geometry measurements.
+    const Native=window.MessageChannel,descriptor=Object.getOwnPropertyDescriptor(MessagePort.prototype,'onmessage')
+    window.MessageChannel=class extends Native{
+     constructor(){
+      super()
+      const port=this.port1
+      Object.defineProperty(port,'onmessage',{
+       get(){return descriptor.get.call(port)},
+       set(callback){descriptor.set.call(port,typeof callback!=='function'?callback:event=>requestAnimationFrame(()=>requestAnimationFrame(()=>callback.call(port,event))))},
+      })
+     }
+    }
+   })
+  }
   await page.route(`${origin}/fixture.json`,r=>r.fulfill({json:image}));await page.goto(`${origin}/?image=/fixture.json`);await page.waitForFunction(()=>!!window.capsuleBoxes)
   await expect.poll(()=>winner(page)).toBe(PANEL)
   const panel=page.locator(`[data-capsule-id="${PANEL}"]`)
@@ -170,6 +205,7 @@ for(const width of [1440,375])for(const peerLayer of [1,99])test(`peer layer ${p
   const geometry=()=>panel.evaluate(e=>{const a=e.closest('[data-stack-anchor]').getBoundingClientRect(),b=e.getBoundingClientRect();return [Math.abs(a.left-b.left),Math.abs(a.top-b.top),Math.abs(a.width-b.width),Math.abs(a.height-b.height)]})
   await expect.poll(async()=>(await geometry()).every(distance=>distance<1)).toBe(true)
   expect(await panel.evaluate(e=>e===document.activeElement)).toBe(true)
+  if(run)expect(await panel.evaluate(e=>getComputedStyle(e).fontFamily)).toContain('DejaVu Sans')
   // Switching page unmounts an elevated descendant without leaving a popover or an error behind.
   await page.locator('[data-capsule-id="cas.header.settings"]').evaluate(e=>e.dispatchEvent(new MouseEvent('click',{bubbles:true})))
   await expect.poll(()=>panel.count()).toBe(0)
