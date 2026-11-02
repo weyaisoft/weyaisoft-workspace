@@ -72,7 +72,10 @@ only when their geometry has visible fill or stroke paint.
 From the repository root, run `temp/traceability-venv/Scripts/python.exe -B scripts/cas.py`.
 It starts the local Fork store and Vite on 127.0.0.1, hidden, then prints the address to open. Both keep
 running after the command returns. Run the same command again to reuse them and keep the database's saved
-values. Add `--stop` to stop the recorded app and store processes; it checks each PID's creation time
+values. Each start compares the stored CAS declarations and text with `packages/cas/frame/` and applies
+differences in one checked change set, keeping saved settings and every profile's person state. It reports
+capsule and text counts; an unchanged package causes no writes. A refused refresh prints the store's reason
+and opens CAS against the existing world. Add `--stop` to stop the recorded app and store processes; it checks each PID's creation time
 before stopping it. No browser opens. Logs and process records live in `temp/cas/` (`--data-dir` changes it).
 Use `--app-port` to change Vite's default 5173, or `--port`, `--db` and `--profile` for the store connection.
 An occupied port without a matching process record is refused before either server starts.

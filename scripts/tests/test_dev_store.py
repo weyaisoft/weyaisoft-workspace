@@ -115,7 +115,7 @@ class FakeHost:
         self.prompt_at = None
         self.prompt_message = "A new CLI confirmation is required. [y/N]\nError: Aborted.\n"
 
-    def request(self, server, route, args=None):
+    def request(self, server, route, args=None, *, token=None):
         self.requests.append((server, route, args))
         if not self.up or server.rstrip("/") != SERVER:
             raise URLError(ConnectionRefusedError(111, "Connection refused"))
