@@ -11179,7 +11179,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: a5169a600a4c58555dd1c198829bfdca64251ce06a93fa8e9a0c3de782d8924c
+  reviewed_sha256: f35b67a6cfd404e3522237cfd2eb5b605f1d38863984af3c400984bea9fc9ae4
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11850,7 +11850,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 6625e2c13c85f337a8d8fd7ac7f16ea5d7ce2a978cc2ce58a7e39d87f016f588
+  reviewed_sha256: 229653ddcdcee18ec36a5614dace7a6306f975e41e62f4e2cae6ba86467bf6f1
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -12123,7 +12123,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: fd31510d20ecbdd1f7ca2a8094b5793ef91b66076473f2419e4f2c6c021e46aa
+  reviewed_sha256: e4b4bea51ca913735b514d7ec8cac6413faa85d2091e0c0d2163c6b447644235
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -17403,7 +17403,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 3ccf2a2c4acb68a29ec5f7649833082dfdbb0f4b430138599f1875394c8fde9c
+  reviewed_sha256: 43b48b7a70ebc160b654c07d93d2bc9c63eb36ea26577528720fd8a77d7dc2fe
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -30268,7 +30268,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 200094e94b7aac0f8f477002020e02253a8d92be32ddc66c627f349407575897
+  reviewed_sha256: 9ec657b16a1d657e8075775799dc0459249b506c159b719c5329a2a85d1c07c6
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -30608,7 +30608,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  reviewed_sha256: d283fe9860090e6ac0a7a899c0007e636272cd378edda3fcf57feaa56ebce858
+  reviewed_sha256: e90a527dbd8f7645a91aa9e8c56319a9af02b99fde5d53d25b366e5e3f4d5dc6
 - path: capsuleer-schemas/catalogue/settings.json
   role: support
   mode: manifest
@@ -30746,7 +30746,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  reviewed_sha256: a2a3c2f15ce1d34d936abd800d93a07377bf5e6c27838f43545215932549947d
+  reviewed_sha256: 160b99a90c257f1f45a831f4f461a632b4aeb9316b2c1719becffb79cf059d65
 - path: capsuleer-schemas/catalogue/text.en-GB.json
   role: support
   mode: manifest
@@ -30914,7 +30914,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  reviewed_sha256: 404e5e91594571f7613ce3855eccf67f07dde5467c5ea775dd22dbd74e1d6040
+  reviewed_sha256: 74f34546f5bf6f116764792fb901ae496d23a15c9f7c615e797e0892d460f64a
 - path: capsuleer-schemas/examples/app-image/invalid/missing-residual-pin.json
   role: support
   mode: manifest
@@ -42517,7 +42517,10 @@ files:
     reviewed_revision: 5
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here. the
       record in line with this file; no change needed here.
-  reviewed_sha256: db265bbd0c002f52b1bbe20d0ddac7ad606e6db13f58c49dbefa34d9be3a84aa
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2250 adds type and range reasons for the layout.weight acceptance fixtures.
+  reviewed_sha256: bfc7a8f5cfdc383b275e8d69c32ecb0bc5866ebcc9ec5efdd9ea08d0342076a8
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -84254,7 +84257,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 5ee25f4623576019c7fe4d0554753b538f99ca0975dd9c666b13b71bf8152aa9
+  reviewed_sha256: 082feb949224571f7faaf44bbfabd5f8519db466c99ef34d9bd4fc7fb07addba
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -84487,7 +84490,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 81319814b4e41191b38b8e3b8271b22f7e4e028a4f3ef5b0770896157f23da82
+  reviewed_sha256: aabd3711913b2d853a3376433028f72906f3d1bd5c8bd349a9cf463e3eda9c97
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -90405,7 +90408,15 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: fed6629879328e8e036a59ab9acd4d3b596fea7928473032085bb91693ab4553
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2250 - a stored setting value's refusal names its setting, so layout.weight refusals match
+      validate.mjs.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2250 - a stored setting value's refusal names its setting, so layout.weight refusals match
+      validate.mjs.
+  reviewed_sha256: a9695cc116b8bb4853d1f28ff8a0e03b7694dcef9b451de3aa1405069b6a05a6
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -118342,7 +118353,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
-  reviewed_sha256: 5222b78de22b72d0fc88cabeb488705c8efcd0d42be94c160818e89a000edd36
+  reviewed_sha256: d849b54a72d226c7a32064913dce4962f6eb3afbf744136eeee4c6ada1898a56
 
 - path: app/src/layout-lock.test.tsx
   role: test
@@ -118955,3 +118966,894 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2299 - the status line is the capsule's own text output named status, with the setting on and a non-empty value.
   reviewed_sha256: 3eee4426de95d756918f5eeb97f521d6a27db1aff8d36fb06303702f7727cb56
+- path: app/layout-weight-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Browser acceptance measures main-axis weighted sizes, bounds, gaps, stored and live values, and preserves CAS at three viewport widths.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  reviewed_sha256: 04834d05b22a3ff95152e1294b1ec7a22d18c17095490d0d92f1f7f56948ed3d
+- path: app/src/layout-weight.test.tsx
+  role: test
+  mode: inline
+  reason: Unit acceptance covers weighted free-space arithmetic, immutable measurements, bounds, layer refusals and snapshot redraw.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  reviewed_sha256: 9c95f5c58ffe2720a6d12b706b5a6289e7a536c4daa09008057606802eee2814
+- path: capsuleer-schemas/layout-weight.test.mjs
+  role: test
+  mode: inline
+  reason: Checker acceptance covers the weight catalogue, ledger, English words, endpoints, integer spellings and isolated value refusals.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  reviewed_sha256: f5254e8adf314f6a85790e62ac697ac17fa13ff236cd627790f2aec6facdbb01
+- path: crates/capsule-compiler/tests/layout_weight.rs
+  role: test
+  mode: inline
+  reason: Compiler acceptance runs the valid and refused weight fixtures and both stored scopes through real capc sessions.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  reviewed_sha256: c32915b2f6570575466f702e9f006bf51e07deb733b928f1aa57cf3436980945
+- path: capsuleer-schemas/examples/valid/layout-weight.json
+  role: test
+  mode: manifest
+  reason: JSON test fixture cannot hold comments; ticket 2250 isolates a valid weight or one type/range refusal.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  reviewed_sha256: 28e318067987f13e90a6856b8decd08f327ab8efccda278a426ac32d7b90c111
+- path: capsuleer-schemas/examples/invalid/layout-weight-high.json
+  role: test
+  mode: manifest
+  reason: JSON test fixture cannot hold comments; ticket 2250 isolates a valid weight or one type/range refusal.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  reviewed_sha256: ec42a8e28fe845ddfef9ef6f3a13be6aeba1abcf16574410d29ff94541eec5ad
+- path: capsuleer-schemas/examples/invalid/layout-weight-low.json
+  role: test
+  mode: manifest
+  reason: JSON test fixture cannot hold comments; ticket 2250 isolates a valid weight or one type/range refusal.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  reviewed_sha256: c5b5cb9536d23f64a54ab7f6a2421f762240fb0cbf9c63002ce88a9497fe3579
+- path: capsuleer-schemas/examples/invalid/layout-weight-fraction.json
+  role: test
+  mode: manifest
+  reason: JSON test fixture cannot hold comments; ticket 2250 isolates a valid weight or one type/range refusal.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  reviewed_sha256: 58917a1ab5671db9e0362bf693634090827b183715bc8626f66426eee4cd9902
+- path: capsuleer-schemas/examples/invalid/layout-weight-string.json
+  role: test
+  mode: manifest
+  reason: JSON test fixture cannot hold comments; ticket 2250 isolates a valid weight or one type/range refusal.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the placement and sizing origins required by IMP-0017 and TST-0014.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+  reviewed_sha256: 0c1aa3c1969fc1bf6d1b20cfd81458383f6db3cd6280458ce46f514a1d94eb92

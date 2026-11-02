@@ -129,7 +129,10 @@ for (const width of [1440, 375]) test(`Done 1, 2 and 4 at ${width}px: child_gap,
 test('Kind filters: a gap-induced wrap settles and follows host resizing', async () => {
   current = await fixture(capsules => {
     capsules.dest.renderer = 'table'; capsules.dest.declaration.type.id = 'table'
-    for (const id of ['one', 'two']) { capsules[id].home.host = 'filters'; setFixed(capsules[id], PADDING, 40) }
+    // The host is narrowed to the children's own drawn widths, so they have to stay content-sized for the 40 px side
+    // to force the wrap: since ticket 2250 the default weight 1 stretches them to fill a host with room left, which
+    // would hide the wrap this test is about.
+    for (const id of ['one', 'two']) { capsules[id].home.host = 'filters'; setFixed(capsules[id], PADDING, 40); setFixed(capsules[id], 'layout.weight', 0) }
     setFixed(capsules.three, 'placement.shown', false)
     setFixed(capsules.dest, CHILD_GAP, 24); setFixed(capsules.two, GAP_BEFORE, 40)
   })
