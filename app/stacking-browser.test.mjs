@@ -4,21 +4,31 @@
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { build, preview } from 'vite'
 import { chromium } from 'playwright-core'
 import { setFixed } from './src/fixtures/compiled'
 const PAGE = 'cas.pages.home', PANEL = 'cas.navigation', BAR = 'cas.bar.bottom'
 let browser, server, origin, cas, stackingModule
+// Ticket 2246: the runner renders in DejaVu Sans, so these runs force that face. The face is loaded from the
+// committed test-fonts/DejaVuSans.ttf bytes into the page's own font set, not from the host's fonts: the Ubuntu
+// runner, a seat's container (whose Chromium has its own font set) and Windows (no fontconfig, no DejaVu installed)
+// all get the same face. The app's entry script waits for it, so the first frame already uses DejaVu and a font swap
+// cannot masquerade as the layout shift under test.
+const fontsDir = join(dirname(fileURLToPath(import.meta.url)), 'test-fonts')
+let fontData
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json','utf8'))
+  fontData = (await readFile(join(fontsDir,'DejaVuSans.ttf'))).toString('base64')
   const outDir = join(tmpdir(), `capsuleer-stacking-${process.pid}`)
   const result = await build({ configLoader:'runner', logLevel:'silent', build:{ outDir, emptyOutDir:true,
     rollupOptions:{input:{main:'index.html',stacking:'src/stacking.tsx'},preserveEntrySignatures:'strict'} } })
   stackingModule = result.output.find(chunk => chunk.type === 'chunk' && chunk.name === 'stacking' && chunk.isEntry).fileName
   server = await preview({ configLoader:'runner', logLevel:'silent', build:{outDir}, preview:{host:'127.0.0.1',port:0} })
   origin = `http://127.0.0.1:${server.httpServer.address().port}`
-  browser = await chromium.launch({headless:true,...(process.platform==='win32'||process.env.CAPSULEER_CHROME==='1'?{channel:'chrome'}:{})})
+  browser = await chromium.launch({headless:true,
+  ...(process.platform==='win32'||process.env.CAPSULEER_CHROME==='1'?{channel:'chrome'}:{})})
 },120000)
 afterAll(async()=>{await browser?.close();if(server)await new Promise(r=>server.httpServer.close(r))},60000)
 function fixture(kind) {
@@ -35,12 +45,47 @@ function fixture(kind) {
   setFixed(image.capsules[PANEL],'appearance.opacity',50)
   return image
 }
+// Resolves only when the browser has the font; rejects (NetworkError) when it lacks it. This is the gate's negative
+// half: it must refuse a family the browser does not have.
+function installed(page, family) {
+ return page.evaluate(family=>new FontFace('ticket2246-font-check',`local("${family}")`).load().then(()=>true),family)
+}
+// The gate's positive half: the committed face really parses and loads from its bytes in this browser.
+function loadDejaVu(page) {
+ return page.evaluate(async b64=>{const face=new FontFace('DejaVu Sans',Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));await face.load();return face.status},fontData)
+}
+// Adds the committed face to the page before the first render and forces the family. window.ticket2246Font resolves
+// when the face is loaded, so the run below can hold the app's entry script until the first frame can use it.
+function useDejaVu(page) {
+ return page.addInitScript(b64=>{
+  const face=new FontFace('DejaVu Sans',Uint8Array.from(atob(b64),c=>c.charCodeAt(0)))
+  document.fonts.add(face)
+  window.ticket2246Font=face.load().then(()=>face.status)
+  const style=document.createElement('style')
+  style.textContent='* { font-family: "DejaVu Sans" !important; }'
+  // An init script runs before the document has a head, so attach the style at the first mutation that gives it one.
+  const attach=()=>{const root=document.head??document.documentElement;if(!root)return false;root.append(style);return true}
+  if(!attach()){const observer=new MutationObserver(()=>{if(attach())observer.disconnect()});observer.observe(document,{childList:true,subtree:true})}
+ },fontData)
+}
 async function winner(page, peer = BAR) {
- return page.evaluate(({PANEL,BAR})=>{
+ return page.evaluate(async ({PANEL,BAR})=>{
   const a=document.querySelector(`[data-capsule-id="${PANEL}"]`),b=document.querySelector(`[data-capsule-id="${BAR}"]`)
   const x=a.getBoundingClientRect(),y=b.getBoundingClientRect(),left=Math.max(x.left,y.left),right=Math.min(x.right,y.right),top=Math.max(x.top,y.top),bottom=Math.min(x.bottom,y.bottom)
   if(right-left<10||bottom-top<10)throw Error('fixture needs overlap')
   const yDocument=scrollY+(top+bottom)/2;scrollTo(0,yDocument-innerHeight/2)
+  // Scroll snapshots for CSS anchors and keepStacking's top-layer ordering are taken during rendering. Wait for
+  // every open top-layer surface to follow its anchor before hit-testing, rather than for a fixed delay.
+  await new Promise(resolve=>{
+   const check=()=>{
+    const aligned=[...document.querySelectorAll('[data-stack-surface]')].filter(surface=>surface.matches(':popover-open'))
+     .every(surface=>{const anchor=surface.parentElement;if(!anchor)return true
+      const a=anchor.getBoundingClientRect(),b=surface.getBoundingClientRect()
+      return Math.abs(a.left-b.left)<1&&Math.abs(a.top-b.top)<1})
+    if(aligned)resolve();else requestAnimationFrame(check)
+   }
+   requestAnimationFrame(check)
+  })
   const hit=document.elementFromPoint((left+right)/2,yDocument-scrollY)
   return a.contains(hit)?PANEL:b.contains(hit)?BAR:hit?.closest('[data-capsule-id]')?.dataset.capsuleId
  },{PANEL,BAR:peer})
@@ -154,12 +199,50 @@ test(`equal ${priority} priorities retain ${childLast ? 'later' : 'earlier'} des
   } finally {await page.close()}
 })
 
-for(const width of [1440,375])for(const peerLayer of [1,99])test(`peer layer ${peerLayer}, resize and removal retain priority and geometry at ${width}px`,async()=>{
+// The DejaVu runs below are only evidence if their gate refuses a family the browser does not have.
+test('[2246] the DejaVu Sans gate refuses a family this browser lacks',async()=>{
+ const page=await browser.newPage()
+ try{
+  await expect(installed(page,'Ticket 2246 No Such Family')).rejects.toThrow()
+  await expect(loadDejaVu(page)).resolves.toBe('loaded')
+ }finally{await page.close()}
+})
+// Ticket 2246: keep every original assertion and repeat the reported layer-99/1440 scenario on fresh pages.
+// Priority before/after resize, anchor geometry within 1 px, exact focus and removal all remain independent oracles;
+// a recurrence must fail its original assertion, rather than being hidden by a longer wait or a weaker comparison.
+for(const {width,peerLayer,run} of [
+ ...[1440,375].flatMap(width=>[1,99].map(peerLayer=>({width,peerLayer}))),
+ ...Array.from({length:20},(_,index)=>({width:1440,peerLayer:99,run:index+1})),
+ {width:1440,peerLayer:99,run:'deferred'},
+])test(`peer layer ${peerLayer}, resize and removal retain priority and geometry at ${width}px${run==='deferred'?' [2246 deferred scheduler]':run?` [2246 DejaVu CPU x6 run ${run}/20]`:''}`,async()=>{
  const image=fixture('setting'),higher='cas.header',page=await browser.newPage({viewport:{width,height:900}})
  for(const [key,value] of Object.entries({'layout.edge':'bottom','layout.edge_order':2,'behaviour.push':'float','layout.thickness':96,'placement.phone':'keep','layout.on_top':true,'layout.layer':peerLayer}))setFixed(image.capsules[higher],key,value)
  setFixed(image.capsules[BAR],'layout.edge_order',1)
  try{
-  await page.route(`${origin}/fixture.json`,r=>r.fulfill({json:image}));await page.goto(`${origin}/?image=/fixture.json`);await page.waitForFunction(()=>!!window.capsuleBoxes)
+  if(run){
+   await useDejaVu(page)
+   const cpu=await page.context().newCDPSession(page)
+   await cpu.send('Emulation.setCPUThrottlingRate',{rate:6})
+   if(run==='deferred')await page.addInitScript(()=>{
+    // Delay scheduler task delivery, without changing capsule values, focus or geometry measurements.
+    const Native=window.MessageChannel,descriptor=Object.getOwnPropertyDescriptor(MessagePort.prototype,'onmessage')
+    window.MessageChannel=class extends Native{
+     constructor(){
+      super()
+      const port=this.port1
+      Object.defineProperty(port,'onmessage',{
+       get(){return descriptor.get.call(port)},
+       set(callback){descriptor.set.call(port,typeof callback!=='function'?callback:event=>requestAnimationFrame(()=>requestAnimationFrame(()=>callback.call(port,event))))},
+      })
+     }
+    }
+   })
+  }
+  await page.route(`${origin}/fixture.json`,r=>r.fulfill({json:image}))
+  // Runner-like runs hold the app's entry script until the committed face has loaded, so the first frame renders in
+  // DejaVu rather than swapping into it after geometry was published.
+  if(run)await page.route('**/*.js',async route=>{await page.evaluate(()=>window.ticket2246Font??document.fonts.ready);await route.continue()})
+  await page.goto(`${origin}/?image=/fixture.json`);await page.waitForFunction(()=>!!window.capsuleBoxes)
   await expect.poll(()=>winner(page)).toBe(PANEL)
   const panel=page.locator(`[data-capsule-id="${PANEL}"]`)
   // The higher peer can overlap the panel below the viewport after winner(page) scrolls the other bar into view.
@@ -170,6 +253,7 @@ for(const width of [1440,375])for(const peerLayer of [1,99])test(`peer layer ${p
   const geometry=()=>panel.evaluate(e=>{const a=e.closest('[data-stack-anchor]').getBoundingClientRect(),b=e.getBoundingClientRect();return [Math.abs(a.left-b.left),Math.abs(a.top-b.top),Math.abs(a.width-b.width),Math.abs(a.height-b.height)]})
   await expect.poll(async()=>(await geometry()).every(distance=>distance<1)).toBe(true)
   expect(await panel.evaluate(e=>e===document.activeElement)).toBe(true)
+  if(run)expect(await panel.evaluate(e=>getComputedStyle(e).fontFamily)).toContain('DejaVu Sans')
   // Switching page unmounts an elevated descendant without leaving a popover or an error behind.
   await page.locator('[data-capsule-id="cas.header.settings"]').evaluate(e=>e.dispatchEvent(new MouseEvent('click',{bubbles:true})))
   await expect.poll(()=>panel.count()).toBe(0)

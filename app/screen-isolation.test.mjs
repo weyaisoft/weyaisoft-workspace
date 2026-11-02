@@ -19,9 +19,10 @@ beforeAll(async () => {
   loader = join(directory, 'dependencies.mjs')
   await writeFile(loader, `
     export async function resolve(specifier, context, next) {
-      if (specifier === 'vite' || (specifier === 'playwright-core' && process.env.CAPSULEER_SCREEN_TEST_REAL !== '1')) return {
-        url: new URL(process.env.CAPSULEER_SCREEN_TEST_REAL === '1' && specifier === 'vite'
-          ? './observe-vite.mjs' : './fake-dependencies.mjs', import.meta.url).href,
+      if (specifier === 'vite' || specifier === 'playwright-core') return {
+        url: new URL(process.env.CAPSULEER_SCREEN_TEST_REAL === '1'
+          ? specifier === 'vite' ? './observe-vite.mjs' : './observe-playwright.mjs'
+          : './fake-dependencies.mjs', import.meta.url).href,
         shortCircuit: true,
       }
       return next(specifier, context)
@@ -83,6 +84,62 @@ beforeAll(async () => {
       await record({ kind: 'preview', outDir: output(options) })
       return server
     }
+  `)
+  const playwright = pathToFileURL(createRequire(join(appSource, 'package.json')).resolve('playwright-core')).href
+  // Ticket 2246: builds and width checks remain concurrent. Isolate the measured workload from its sibling's
+  // checks, just as a standalone screen-check invocation isolates its own fixture from its width pages.
+  // The append-only trace below independently verifies that coordination, including both real samples.
+  await writeFile(join(directory, 'observe-playwright.mjs'), `
+    import playwright from ${JSON.stringify(playwright)}
+    import { appendFileSync, existsSync, watch, writeFileSync } from 'node:fs'
+    import { dirname, join } from 'node:path'
+    const originalChromium = playwright.chromium
+    const run = process.env.CAPSULEER_SCREEN_TEST_RUN
+    const flag = name => join(dirname(process.env.CAPSULEER_SCREEN_TEST_TIMING), name)
+    const until = predicate => new Promise(resolve => {
+      const watcher = watch(dirname(process.env.CAPSULEER_SCREEN_TEST_TIMING), () => check())
+      const check = () => { if (predicate()) { watcher.close(); resolve() } }
+      check()
+    })
+    const record = (kind, page) => appendFileSync(process.env.CAPSULEER_SCREEN_TEST_TIMING,
+      JSON.stringify({kind, page, run:process.env.CAPSULEER_SCREEN_TEST_RUN}) + '\\n')
+    export const chromium = { launch: async options => {
+      const browser = await originalChromium.launch(options), newPage = browser.newPage.bind(browser)
+      let next = 0, widthsClosed = 0
+      browser.newPage = async (...args) => {
+        const page = await newPage(...args), id = ++next
+        const goto = page.goto.bind(page), evaluate = page.evaluate.bind(page), close = page.close.bind(page)
+        let role
+        page.goto = async (url, ...rest) => {
+          const next = new URL(url).pathname === '/screen-harness.html' ? 'fixture' : 'width'
+          if (next === 'fixture') {
+            await until(() => ['first', 'second'].every(name => existsSync(flag(name + '-widths-done'))))
+            if (run === 'second') await until(() => existsSync(flag('first-fixture-done')))
+          }
+          if (role !== next) {
+            if (role) record(role + '-end', id)
+            role = next; record(role + '-start', id)
+          }
+          return goto(url, ...rest)
+        }
+        page.evaluate = async (fn, ...rest) => {
+          const sample = typeof fn === 'function' && fn.name === 'measureFrames'
+          if (sample) record('sample-start', id)
+          try { return await evaluate(fn, ...rest) }
+          finally { if (sample) record('sample-end', id) }
+        }
+        page.close = async (...args) => {
+          try { return await close(...args) }
+          finally {
+            if (role) record(role + '-end', id)
+            if (role === 'width' && ++widthsClosed === 2) writeFileSync(flag(run + '-widths-done'), '')
+            if (role === 'fixture') writeFileSync(flag(run + '-fixture-done'), '')
+          }
+        }
+        return page
+      }
+      return browser
+    } }
   `)
 })
 afterAll(async () => { if (directory) await rm(directory, { recursive: true, force: true }) })
@@ -157,9 +214,10 @@ test('D2 D3 two real screen checks on one checkout pass with independent builds,
   const image = join(root, 'explicit image.json')
   await cp(join(app, 'demo-image.json'), image)
   const traces = ['first', 'second'].map(name => join(root, `${name}.jsonl`))
+  const timing = join(root, 'timing.jsonl')
   // Start both promises before awaiting either; both processes build and serve this exact same app directory.
-  const first = launch(app, [], traces[0], { CAPSULEER_SCREEN_TEST_REAL: '1', CAPSULEER_SCREEN_TEST_RUN: 'first' })
-  const second = launch(app, ['--faults', image], traces[1], { CAPSULEER_SCREEN_TEST_REAL: '1', CAPSULEER_SCREEN_TEST_RUN: 'second' })
+  const first = launch(app, [], traces[0], { CAPSULEER_SCREEN_TEST_REAL: '1', CAPSULEER_SCREEN_TEST_RUN: 'first', CAPSULEER_SCREEN_TEST_TIMING: timing })
+  const second = launch(app, ['--faults', image], traces[1], { CAPSULEER_SCREEN_TEST_REAL: '1', CAPSULEER_SCREEN_TEST_RUN: 'second', CAPSULEER_SCREEN_TEST_TIMING: timing })
   const results = await Promise.all([first, second]), outputs = []
   for (const result of results) expect(result.code, result.stdout + result.stderr).toBe(0)
   for (const [index, result] of results.entries()) {
@@ -187,4 +245,21 @@ test('D2 D3 two real screen checks on one checkout pass with independent builds,
   }
   expect(await readFile(sentinel, 'utf8')).toBe('existing caller-owned build')
   expect(await exists(join(dist, 'screen-harness.html'))).toBe(false)
+  // Expected red on 2220's base: the quicker child samples frames while its sibling still exercises width pages.
+  // Keep both CLIs running together, but measure the responsiveness fixture without competing screen-test work.
+  const phases = await events(timing), active = new Map(), overlaps = []
+  expect(phases.filter(event => event.kind === 'sample-start').map(event => event.run).sort()).toEqual(['first', 'second'])
+  for (const event of phases) {
+    const key = `${event.run}/${event.page}/${event.kind.split('-')[0]}`
+    const competing = [...active.values()].filter(value =>
+      !(value.kind === 'fixture-start' && value.run === event.run && value.page === event.page))
+    if (event.kind === 'sample-start' && competing.length) overlaps.push({ sample: key, competing })
+    // Work starting during an existing sample is just as noisy as work already active when it starts.
+    if (['width-start', 'fixture-start'].includes(event.kind) && [...active.values()].some(value => value.kind === 'sample-start'))
+      overlaps.push({ work: key, competing: [...active.values()] })
+    if (event.kind.endsWith('-start')) active.set(key, event)
+    else active.delete(key)
+  }
+  expect(active.size).toBe(0)
+  expect(overlaps, '2246: responsiveness samples must not include competing screen-test work').toEqual([])
 })

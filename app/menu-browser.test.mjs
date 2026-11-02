@@ -11,7 +11,8 @@
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
@@ -20,13 +21,23 @@ import { PROFILE, STORE, fakeStore, stored } from './src/fixtures/store'
 const outDir = join(tmpdir(), `capsuleer-menu-browser-${process.pid}`)
 let server, browser, origin, cas
 
+// Ticket 2246: the runner renders in DejaVu Sans, so these runs force that face. The face is loaded from the
+// committed test-fonts/DejaVuSans.ttf bytes into the page's own font set, not from the host's fonts: the Ubuntu
+// runner, a seat's container (whose Chromium has its own font set) and Windows (no fontconfig, no DejaVu installed)
+// all get the same face. The app's entry script waits for it, so the first frame already uses DejaVu and a font swap
+// cannot masquerade as the layout shift under test.
+const fontsDir = join(dirname(fileURLToPath(import.meta.url)), 'test-fonts')
+let fontData
+
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  fontData = (await readFile(join(fontsDir, 'DejaVuSans.ttf'))).toString('base64')
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
   origin = `http://127.0.0.1:${server.httpServer.address().port}`
-  browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+  browser = await chromium.launch({ headless: true,
+    ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
 }, 120000)
 afterAll(async () => {
   await browser?.close()
@@ -50,8 +61,81 @@ function withMenu(values) {
   return fixture
 }
 
-async function open(width, fixture = cas, values) {
+// Resolves only when the browser has the font; rejects (NetworkError) when it lacks it. This is the gate's negative
+// half: it must refuse a family the browser does not have.
+function installed(page, family) {
+  return page.evaluate(family => new FontFace('ticket2246-font-check', `local("${family}")`).load().then(() => true), family)
+}
+
+// The gate's positive half: the committed face really parses and loads from its bytes in this browser.
+function loadDejaVu(page) {
+  return page.evaluate(async b64 => {
+    const face = new FontFace('DejaVu Sans', Uint8Array.from(atob(b64), c => c.charCodeAt(0)))
+    await face.load()
+    return face.status
+  }, fontData)
+}
+
+// Adds the committed face to the page before the first render and forces the family. window.ticket2246Font resolves
+// when the face is loaded, so the route below can hold the app's entry script until the first frame can use it.
+function useDejaVu(page) {
+  return page.addInitScript(b64 => {
+    const face = new FontFace('DejaVu Sans', Uint8Array.from(atob(b64), c => c.charCodeAt(0)))
+    document.fonts.add(face)
+    window.ticket2246Font = face.load().then(() => face.status)
+    const style = document.createElement('style')
+    style.textContent = '* { font-family: "DejaVu Sans" !important; }'
+    // An init script runs before the document has a head, so attach the style at the first mutation that gives it one.
+    const attach = () => {
+      const root = document.head ?? document.documentElement
+      if (!root) return false
+      root.append(style)
+      return true
+    }
+    if (!attach()) {
+      const observer = new MutationObserver(() => { if (attach()) observer.disconnect() })
+      observer.observe(document, { childList: true, subtree: true })
+    }
+  }, fontData)
+}
+
+async function open(width, fixture = cas, values, runnerLike = false) {
   const page = await browser.newPage({ viewport: { width, height: heights[width] }, deviceScaleFactor: 1 })
+  if (runnerLike) {
+    // The committed face is in the page's font set before the first render, so the forced family never falls back.
+    await useDejaVu(page)
+    // Ticket 2246: slow the renderer rather than extending any test/action/poll deadline.
+    const cpu = await page.context().newCDPSession(page)
+    await cpu.send('Emulation.setCPUThrottlingRate', { rate: 6 })
+    if (runnerLike === 'deferred') await page.addInitScript(() => {
+      // Capture readiness synchronously: another protocol round-trip could let the pending grip render finish
+      // and hide the race. The geometry oracle must not expose the pre-grip header as a ready frame.
+      let boxes
+      Object.defineProperty(window, 'capsuleBoxes', { configurable: true,
+        get: () => boxes,
+        set(value) {
+          boxes = value
+          const title = document.querySelector('[data-capsule-id="cas.header.title"]')
+          if (title && !window.ticket2246Ready) window.ticket2246Ready = {
+            width: title.getBoundingClientRect().width, grip: !!title.querySelector('[data-docked-grip]') }
+        },
+      })
+      // Fault injection: deliver scheduler messages after two rendering opportunities, as on a busy renderer.
+      // Neither capsule data nor the geometry oracle changes. Readiness must follow the frame's condition.
+      const Native = window.MessageChannel, descriptor = Object.getOwnPropertyDescriptor(MessagePort.prototype, 'onmessage')
+      window.MessageChannel = class extends Native {
+        constructor() {
+          super()
+          const port = this.port1
+          Object.defineProperty(port, 'onmessage', {
+            get() { return descriptor.get.call(port) },
+            set(callback) { descriptor.set.call(port, typeof callback !== 'function' ? callback : event => requestAnimationFrame(() =>
+              requestAnimationFrame(() => callback.call(port, event)))) },
+          })
+        }
+      }
+    })
+  }
   // keys.ts forgets the focused capsule when the window loses focus.
   await page.bringToFront()
   const errors = []
@@ -60,7 +144,17 @@ async function open(width, fixture = cas, values) {
   // that handshake; the app shows its reconnect note instead. Every other console error still fails the test.
   const socket = new RegExp(`^WebSocket connection to '${origin.replace(/^http/, 'ws').replace(/[.]/g, '\\.')}/v1/database/capsules/subscribe\\b`)
   page.on('console', message => { if (message.type() === 'error' && !socket.test(message.text())) errors.push(message.text()) })
-  await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+  // Runner-like runs hold the app's entry script until the committed face has loaded, so the first frame renders in
+  // DejaVu rather than swapping into it after geometry was published.
+  let heldFont = !runnerLike
+  await page.route('**/*', async route => {
+    if (!route.request().url().startsWith(`${origin}/`)) return route.abort()
+    if (!heldFont && /\.js(\?|$)/.test(route.request().url())) {
+      heldFont = true
+      await page.evaluate(() => window.ticket2246Font ?? document.fonts.ready)
+    }
+    return route.continue()
+  })
   await page.route(`${origin}/__menu__.json`, route => route.fulfill({ json: fixture }))
   const store = values ? fakeStore({ image: fixture, values }) : undefined
   if (store) {
@@ -175,9 +269,32 @@ async function fits(page, menu, width) {
   return shown
 }
 
-for (const width of [1440, 375]) test(`at ${width} px a right-click on CAS's navigation opens the default menu at the pointer`, async () => {
-  const { page, errors, heading, focused, menus } = await open(width)
+// The runner-like runs below are only evidence if the gate refuses a family the browser does not have.
+test('[2246] the DejaVu Sans gate refuses a family this browser lacks', async () => {
+  const page = await browser.newPage()
   try {
+    await expect(installed(page, 'Ticket 2246 No Such Family')).rejects.toThrow()
+    await expect(loadDejaVu(page)).resolves.toBe('loaded')
+  } finally { await page.close() }
+})
+
+// Keep the original cases and run the complete failing scenario twenty times with runner-like rendering pressure.
+// Fresh pages exercise initial rendering too: a settled page reused twenty times would miss the reported failure.
+// Expected failure if the reported race recurs: the exact frame comparison catches the header title's 12 px growth
+// and the following capsule's movement. Opening/closing the menu must retain the same baseline, without tolerance.
+for (const { width, run } of [
+  ...[1440, 375].map(width => ({ width })),
+  ...Array.from({ length: 20 }, (_, index) => ({ width: 375, run: index + 1 })),
+  { width: 375, run: 'deferred' },
+]) test(`at ${width} px a right-click on CAS's navigation opens the default menu at the pointer${run === 'deferred' ? ' [2246 deferred scheduler]' : run ? ` [2246 DejaVu CPU x6 run ${run}/20]` : ''}`, async () => {
+  const { page, errors, heading, focused, menus } = await open(width, cas, undefined, run)
+  try {
+    if (run === 'deferred') {
+      await page.waitForFunction(() => !!window.ticket2246Ready)
+      const painted = await page.evaluate(() => window.ticket2246Ready)
+      expect(painted.grip, 'movable header reserves its grip space before publishing geometry').toBe(true)
+      expect((await box(page.locator('[data-capsule-id="cas.header.title"]'))).width).toBe(painted.width)
+    }
     const before = await frame(page)
     const head = await box(heading), pointer = { x: head.left + head.width / 2, y: head.top + head.height / 2 }
     await page.mouse.click(pointer.x, pointer.y, { button: 'right' })
@@ -224,6 +341,7 @@ for (const width of [1440, 375]) test(`at ${width} px a right-click on CAS's nav
     expect(await focused()).toBe('cas.navigation')
     expect(await frame(page)).toEqual(before)
     expect(errors).toEqual([])
+    if (run) expect(await heading.evaluate(element => getComputedStyle(element).fontFamily)).toContain('DejaVu Sans')
   } finally { await page.close() }
 })
 
