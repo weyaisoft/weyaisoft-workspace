@@ -13,6 +13,13 @@ import { settingDefinition } from './store'
 import { capsuleLabel } from './rename'
 
 export interface Place { target: string; label: string }
+// Only the app selected by ImageView controls the whole layout, never a child or another loaded app.
+export const layoutLocked = (image: AppImage, root: string) =>
+  !!image.capsules[root] && setting(image.capsules[root], 'layout.locked') === true
+
+export function layoutLockReason(image: AppImage, locale: string): string {
+  try { return text(image, locale, 'cas.layout.locked') } catch { return 'The layout is locked' }
+}
 interface HostType { name: string; accepts?: string[]; max_children?: number; label_key?: string }
 const TARGET = /^[^/]+\/[^/]+$/
 

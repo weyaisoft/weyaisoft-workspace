@@ -212,6 +212,10 @@ test.each(['docked', 'float', 'resize', 'bar', 'float keys', 'resize keys'] as c
     fake.writeValue(stored(ROOT, LOCK, 'personal', true))
     act(() => live.publish(BigInt(fake.world.revision), BigInt(fake.world.revision)))
     await tick(0)
+    // The HTTP refresh may finish on a later task even with the debounce flushed.
+    // Advance in 1 ms steps so the 600 ms keyboard deadline still detects a save
+    // before cancellation, while waiting for delivery rather than one event turn.
+    await vi.waitFor(async () => { await tick(0); expect(handles()).toEqual([]) }, { interval: 1 })
     // Cancellation must detach listeners and timers immediately, even before the pointer is released.
     expect(handles(), 'live lock hides every handle').toEqual([])
     expect(document.querySelector('[data-drop-target]')).toBeNull()
@@ -222,6 +226,7 @@ test.each(['docked', 'float', 'resize', 'bar', 'float keys', 'resize keys'] as c
     fake.writeValue(stored(ROOT, LOCK, 'personal', false, { revision: 2 }))
     act(() => live.publish(BigInt(fake.world.revision), BigInt(fake.world.revision)))
     await tick(0)
+    await vi.waitFor(async () => { await tick(0); expect(document.querySelector(selector)).not.toBeNull() }, { interval: 1 })
     expect(document.querySelector(selector)).not.toBeNull()
     pointer('pointermove', window, 180, 160); pointer('pointerup', window, 180, 160)
     fireEvent.mouseMove(window, { clientX: 180 }); fireEvent.mouseUp(window)
@@ -266,4 +271,36 @@ test('D2: an already open Move submenu loses every enabled destination, reorder 
       expect(item).toHaveAttribute('aria-disabled', 'true')
       expect(item).toHaveTextContent('The layout is locked')
     }
+})
+
+test('D2 edge: locking restores the position before a second gesture, keeping an earlier completed session move', async () => {
+  vi.useFakeTimers()
+  const image = fixture(), elements = new Map<string, HTMLElement>()
+  const view = renderHook(({ image }) => useFloatMoves(image, ROOT, elements), { initialProps: { image } })
+  act(() => view.result.current.moves.step(FLOAT, 10, 0))
+  await tick(600)
+  const before = view.result.current.moves.at(FLOAT)
+  expect(before).toBeDefined()
+  act(() => view.result.current.moves.step(FLOAT, 20, 0))
+  expect(view.result.current.moves.at(FLOAT)).not.toEqual(before)
+  view.rerender({ image: fixture(true) })
+  expect(view.result.current.moves.at(FLOAT)).toEqual(before)
+  view.rerender({ image: fixture() })
+  await tick(1000)
+  expect(view.result.current.moves.at(FLOAT)).toEqual(before)
+})
+
+test('D2 edge: callbacks retained before locking consult the current app lock', () => {
+  const elements = new Map<string, HTMLElement>()
+  const view = renderHook(({ image }) => useFloatMoves(image, ROOT, elements), { initialProps: { image: fixture() } })
+  const old = view.result.current.moves
+  view.rerender({ image: fixture(true) })
+  act(() => {
+    old.step(FLOAT, 10, 0)
+    old.place(DOCK, 'float')
+    old.reorder(DOCK, [{ capsule: DOCK, value: 8 }])
+    old.swap(DOCK, [{ capsule: DOCK, target: 'lock.host/children', order: 1 }])
+  })
+  expect(view.result.current.moves.at(FLOAT)).toBeUndefined()
+  expect([...view.result.current.targets]).toEqual([])
 })

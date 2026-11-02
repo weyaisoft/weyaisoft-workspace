@@ -80,7 +80,9 @@ for (const width of [1440, 375]) test(`D2/D3/D4: CAS personal lock, live updates
     const move = page.getByRole('menuitem', { name: /^Move/ })
     expect(await move.getAttribute('aria-disabled')).toBe('true')
     expect(await move.textContent()).toContain('The layout is locked')
-    await move.click()
+    // Deliver a click to the disabled item to check its refusal; Playwright's
+    // ordinary click waits for aria-disabled to become false.
+    await move.click({ force: true })
     expect(await page.getByRole('menu').count()).toBe(1)
     await page.keyboard.press('Escape')
   }
@@ -97,7 +99,7 @@ for (const width of [1440, 375]) test(`D2/D3/D4: CAS personal lock, live updates
       value: expect.objectContaining({ capsule: ROOT, setting: LOCK, scope: 'personal', person: PERSON, value: true }) })])
     await expect.poll(() => grips().count()).toBe(0)
     await moveDisabled()
-    if (width === 1440) await page.screenshot({ path: join(outDir, 'cas-locked-1440.png'), fullPage: true })
+    if (width === 1440) await page.screenshot({ path: '../temp/2248-cas-locked-1440.png', fullPage: true })
     // Settings remains usable while locked, and the app's cog lists this same compiled field.
     await capsule(ROOT).focus()
     await page.keyboard.press('Shift+F10')
@@ -113,7 +115,7 @@ for (const width of [1440, 375]) test(`D2/D3/D4: CAS personal lock, live updates
     expect(fake.changeSets()[1].set).toEqual([expect.objectContaining({ replaces_revision: 1,
       value: expect.objectContaining({ capsule: ROOT, setting: LOCK, scope: 'personal', person: PERSON, value: false }) })])
     await expect.poll(() => grips().count()).toBe(count)
-    if (width === 1440) await page.screenshot({ path: join(outDir, 'cas-unlocked-1440.png'), fullPage: true })
+    if (width === 1440) await page.screenshot({ path: '../temp/2248-cas-unlocked-1440.png', fullPage: true })
     // Another writer turns it on and off: no reload, no new writes from this page.
     for (const [value, revision] of [[true, 3], [false, 4]]) {
       fake.writeValue(stored(ROOT, LOCK, 'personal', value, { person: PERSON, changed_by: PERSON, revision }))
