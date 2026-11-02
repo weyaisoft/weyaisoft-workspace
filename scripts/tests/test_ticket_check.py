@@ -179,6 +179,31 @@ class SizeTests(unittest.TestCase):
         self.assertEqual(self.size("Records: check two items", "BRN-0025, REQ-0024, REQ-0007, ARC-0011, IMP-0009, TST-0007"), [])
         self.assertEqual(self.size("Store: a change", "IMP-0007, IMP-0008, TST-0007"), [])
 
+    def scoped(self, scope, done="1. It works."):
+        return found(checker().check(draft(scope=scope, done=done), impact=no_links, git=no_git), "size")
+
+    def test_a_scope_spanning_the_schema_set_and_the_app_is_too_big(self):
+        # Tickets 2248, 2250 and 2259 bundled a catalogue setting with the app behaviour that reads it, and kept
+        # running past a seat's hour.
+        for schema in ("capsuleer-schemas/catalogue/settings.json", "capsuleer-schemas/schemas/capsule.schema.json",
+                       "capsuleer-schemas/validate.mjs", "crates/capsule-compiler/src/types.rs"):
+            with self.subTest(schema=schema):
+                self.assertTrue(self.scoped(f"{schema}, app/src/App.tsx, PRD/traceability.yaml"))
+
+    def test_one_layer_or_a_rebuilt_image_is_not_too_big(self):
+        # The app's images are rebuilt outputs, not app behaviour; a schema change may rebuild them.
+        self.assertEqual(self.scoped("capsuleer-schemas/catalogue/settings.json, app/cas-image.json, PRD/traceability.yaml"), [])
+        self.assertEqual(self.scoped("app/src/App.tsx, app/src/style.css, PRD/traceability.yaml"), [])
+        # Another open ticket's files, named so the seat leaves them alone, are not this ticket's layer.
+        self.assertEqual(self.scoped("capsuleer-schemas/validate.mjs, PRD/traceability.yaml. Tickets 2220 (app tests)"
+                                     " and 2224 (the cog, app/src/menu.tsx) are open; don't edit their files."), [])
+
+    def test_more_than_five_done_lines_is_too_big(self):
+        six = "\n".join(f"{n}. Part {n} works." for n in range(1, 7))
+        five = "\n".join(f"{n}. Part {n} works." for n in range(1, 6))
+        self.assertTrue(self.scoped("app/src/App.tsx", done=six))
+        self.assertEqual(self.scoped("app/src/App.tsx", done=five), [])
+
 
 class LinkedTests(unittest.TestCase):
     def linked(self, planning, done, links):

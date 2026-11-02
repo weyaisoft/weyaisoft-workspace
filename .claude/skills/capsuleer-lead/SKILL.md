@@ -65,7 +65,9 @@ Three checks before it goes out. Each one cost a whole round on 2026-10-29 when 
   tool that didn't exist because "keeps adding" came from two data points.
 - **One turn's work.** A seat turn is about an hour, and restarts cut long ones. An audit covers at most two planning
   items, and an implement stage covers one behaviour. Split anything bigger before sending it. Ticket 1059's
-  six-item audit ran out of time.
+  six-item audit ran out of time, and 2248, 2250 and 2259, each a catalogue setting plus the app behaviour that reads
+  it, ran past the hour several times. A new setting is two tickets: the schema set first, then the app.
+  `ticket_check.py` reports a Scope spanning the schema set and `app/src/`, and more than five done lines.
 
 Run `D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B scripts/ticket_check.py temp/ticket-draft.md` on every draft saved under the ignored `temp/` directory and fix its findings before `ticket add`.
 
