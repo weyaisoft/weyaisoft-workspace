@@ -2,7 +2,6 @@
 // @vitest-environment node
 // trace: ARC-0015 TST-0014
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -12,25 +11,16 @@ import { chromium } from 'playwright-core'
 import { setFixed } from './src/fixtures/compiled'
 const PAGE = 'cas.pages.home', PANEL = 'cas.navigation', BAR = 'cas.bar.bottom'
 let browser, server, origin, cas, stackingModule
-// Ticket 2246: GitHub's Ubuntu runner renders in DejaVu Sans, and the browser's font set need not match the host's
-// (a seat's Chromium can come from a container with its own fonts, where local("DejaVu Sans") rejects). This
-// fontconfig adds the committed test-fonts/DejaVuSans.ttf to the browser's font set, so local("DejaVu Sans") really
-// resolves and a family the browser lacks still rejects. It is generated under the browser's own tmpdir, which
-// Chromium can read.
+// Ticket 2246: the runner renders in DejaVu Sans, so these runs force that face. The face is loaded from the
+// committed test-fonts/DejaVuSans.ttf bytes into the page's own font set, not from the host's fonts: the Ubuntu
+// runner, a seat's container (whose Chromium has its own font set) and Windows (no fontconfig, no DejaVu installed)
+// all get the same face. The app's entry script waits for it, so the first frame already uses DejaVu and a font swap
+// cannot masquerade as the layout shift under test.
 const fontsDir = join(dirname(fileURLToPath(import.meta.url)), 'test-fonts')
-
-function fontConfig() {
-  const dir = join(tmpdir(), `capsuleer-fonts-${process.pid}`)
-  mkdirSync(dir, { recursive: true })
-  const file = join(dir, 'fonts.conf')
-  writeFileSync(file, '<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n' +
-    (existsSync('/etc/fonts/fonts.conf') ? '  <include>/etc/fonts/fonts.conf</include>\n' : '') +
-    `  <dir>${fontsDir}</dir>\n` +
-    `  <cachedir>${join(dir, 'cache')}</cachedir>\n</fontconfig>\n`)
-  return file
-}
+let fontData
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json','utf8'))
+  fontData = (await readFile(join(fontsDir,'DejaVuSans.ttf'))).toString('base64')
   const outDir = join(tmpdir(), `capsuleer-stacking-${process.pid}`)
   const result = await build({ configLoader:'runner', logLevel:'silent', build:{ outDir, emptyOutDir:true,
     rollupOptions:{input:{main:'index.html',stacking:'src/stacking.tsx'},preserveEntrySignatures:'strict'} } })
@@ -38,7 +28,6 @@ beforeAll(async () => {
   server = await preview({ configLoader:'runner', logLevel:'silent', build:{outDir}, preview:{host:'127.0.0.1',port:0} })
   origin = `http://127.0.0.1:${server.httpServer.address().port}`
   browser = await chromium.launch({headless:true,
-  ...(process.platform==='win32'?{}:{env:{...process.env,FONTCONFIG_FILE:fontConfig()}}),
   ...(process.platform==='win32'||process.env.CAPSULEER_CHROME==='1'?{channel:'chrome'}:{})})
 },120000)
 afterAll(async()=>{await browser?.close();if(server)await new Promise(r=>server.httpServer.close(r))},60000)
@@ -56,11 +45,28 @@ function fixture(kind) {
   setFixed(image.capsules[PANEL],'appearance.opacity',50)
   return image
 }
-// Resolves only when the browser has the font; rejects (NetworkError) when it lacks it. The browser is launched with
-// a fontconfig that adds the committed test-fonts/DejaVuSans.ttf (see fontConfig above), so this is a real presence
-// check on every machine rather than one that depends on the host's font set.
+// Resolves only when the browser has the font; rejects (NetworkError) when it lacks it. This is the gate's negative
+// half: it must refuse a family the browser does not have.
 function installed(page, family) {
  return page.evaluate(family=>new FontFace('ticket2246-font-check',`local("${family}")`).load().then(()=>true),family)
+}
+// The gate's positive half: the committed face really parses and loads from its bytes in this browser.
+function loadDejaVu(page) {
+ return page.evaluate(async b64=>{const face=new FontFace('DejaVu Sans',Uint8Array.from(atob(b64),c=>c.charCodeAt(0)));await face.load();return face.status},fontData)
+}
+// Adds the committed face to the page before the first render and forces the family. window.ticket2246Font resolves
+// when the face is loaded, so the run below can hold the app's entry script until the first frame can use it.
+function useDejaVu(page) {
+ return page.addInitScript(b64=>{
+  const face=new FontFace('DejaVu Sans',Uint8Array.from(atob(b64),c=>c.charCodeAt(0)))
+  document.fonts.add(face)
+  window.ticket2246Font=face.load().then(()=>face.status)
+  const style=document.createElement('style')
+  style.textContent='* { font-family: "DejaVu Sans" !important; }'
+  // An init script runs before the document has a head, so attach the style at the first mutation that gives it one.
+  const attach=()=>{const root=document.head??document.documentElement;if(!root)return false;root.append(style);return true}
+  if(!attach()){const observer=new MutationObserver(()=>{if(attach())observer.disconnect()});observer.observe(document,{childList:true,subtree:true})}
+ },fontData)
 }
 async function winner(page, peer = BAR) {
  return page.evaluate(async ({PANEL,BAR})=>{
@@ -198,7 +204,7 @@ test('[2246] the DejaVu Sans gate refuses a family this browser lacks',async()=>
  const page=await browser.newPage()
  try{
   await expect(installed(page,'Ticket 2246 No Such Family')).rejects.toThrow()
-  await expect(installed(page,'DejaVu Sans')).resolves.toBe(true)
+  await expect(loadDejaVu(page)).resolves.toBe('loaded')
  }finally{await page.close()}
 })
 // Ticket 2246: keep every original assertion and repeat the reported layer-99/1440 scenario on fresh pages.
@@ -214,18 +220,9 @@ for(const {width,peerLayer,run} of [
  setFixed(image.capsules[BAR],'layout.edge_order',1)
  try{
   if(run){
-   await installed(page,'DejaVu Sans')
+   await useDejaVu(page)
    const cpu=await page.context().newCDPSession(page)
    await cpu.send('Emulation.setCPUThrottlingRate',{rate:6})
-   await page.addInitScript(()=>{
-    const observer=new MutationObserver(()=>{
-     if(!document.head)return
-     const style=document.createElement('style')
-     style.textContent='* { font-family: "DejaVu Sans" !important; }'
-     document.head.append(style);observer.disconnect()
-    })
-    observer.observe(document,{childList:true,subtree:true})
-   })
    if(run==='deferred')await page.addInitScript(()=>{
     // Delay scheduler task delivery, without changing capsule values, focus or geometry measurements.
     const Native=window.MessageChannel,descriptor=Object.getOwnPropertyDescriptor(MessagePort.prototype,'onmessage')
@@ -241,7 +238,11 @@ for(const {width,peerLayer,run} of [
     }
    })
   }
-  await page.route(`${origin}/fixture.json`,r=>r.fulfill({json:image}));await page.goto(`${origin}/?image=/fixture.json`);await page.waitForFunction(()=>!!window.capsuleBoxes)
+  await page.route(`${origin}/fixture.json`,r=>r.fulfill({json:image}))
+  // Runner-like runs hold the app's entry script until the committed face has loaded, so the first frame renders in
+  // DejaVu rather than swapping into it after geometry was published.
+  if(run)await page.route('**/*.js',async route=>{await page.evaluate(()=>window.ticket2246Font??document.fonts.ready);await route.continue()})
+  await page.goto(`${origin}/?image=/fixture.json`);await page.waitForFunction(()=>!!window.capsuleBoxes)
   await expect.poll(()=>winner(page)).toBe(PANEL)
   const panel=page.locator(`[data-capsule-id="${PANEL}"]`)
   // The higher peer can overlap the panel below the viewport after winner(page) scrolls the other bar into view.

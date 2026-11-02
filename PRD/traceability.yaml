@@ -11179,7 +11179,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: 2352d60c0a353e3e0a497628b9b45a16d6830f8b099fa57a2edacc83fb7aef25
+  reviewed_sha256: d0dc8c8022960b07114239fb4772eacc358bfeb2ab89446d184cf61abd6a98b4
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -14118,7 +14118,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 enables Settings for the compiled field without weakening disabled-action assertions.
-  reviewed_sha256: d4dbe93b07024313f9f2afe60d2983a461b42b61541a891a35fdf90e0cc42e89
+  reviewed_sha256: 70f458874da298211b96091db65b4707b53cd27ccdf17224765f852e29882e81
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -28714,7 +28714,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - explicit off-screen overlap regression; exact pixel, priority and focus assertions retained.
-  reviewed_sha256: 0e4222d368507e43df17348862edd7f1beebb7b19484d8d8ff3d30f31a6f8b2c
+  reviewed_sha256: 240974af94af7764b45765ba860deac88b9f36bc26849119cac1ba0d04d5a208
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline
@@ -101652,7 +101652,7 @@ files:
   - id: REQ-0032
     reviewed_revision: 2
     review_note: Ticket 1517 spec - every menu action is reached by right-click and by keyboard, with Escape and focus return.
-  reviewed_sha256: 44f6f46d10b883eaf90306f156d31962fa1fb4770e0986e8d663ecb122bcd2b4
+  reviewed_sha256: b9249733dd76777d087126e4c1bc8080600d6fba66766d46ba0d8a4d3a3ca406
 - path: app/vendor/npm
   role: support
   mode: vendored

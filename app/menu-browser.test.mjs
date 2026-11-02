@@ -9,7 +9,6 @@
 // so each test fails at its first menu query. The labels and the disabled reason use the text keys src/menu.test.tsx
 // names: action.<action>.label for an action without its own label_key, and action.unavailable.
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -22,32 +21,22 @@ import { PROFILE, STORE, fakeStore, stored } from './src/fixtures/store'
 const outDir = join(tmpdir(), `capsuleer-menu-browser-${process.pid}`)
 let server, browser, origin, cas
 
-// Ticket 2246: GitHub's Ubuntu runner renders in DejaVu Sans, and the browser's font set need not match the host's
-// (a seat's Chromium can come from a container with its own fonts, where local("DejaVu Sans") rejects). This
-// fontconfig adds the committed test-fonts/DejaVuSans.ttf to the browser's font set, so local("DejaVu Sans") really
-// resolves and a family the browser lacks still rejects. It is generated under the browser's own tmpdir, which
-// Chromium can read.
+// Ticket 2246: the runner renders in DejaVu Sans, so these runs force that face. The face is loaded from the
+// committed test-fonts/DejaVuSans.ttf bytes into the page's own font set, not from the host's fonts: the Ubuntu
+// runner, a seat's container (whose Chromium has its own font set) and Windows (no fontconfig, no DejaVu installed)
+// all get the same face. The app's entry script waits for it, so the first frame already uses DejaVu and a font swap
+// cannot masquerade as the layout shift under test.
 const fontsDir = join(dirname(fileURLToPath(import.meta.url)), 'test-fonts')
-
-function fontConfig() {
-  const dir = join(tmpdir(), `capsuleer-fonts-${process.pid}`)
-  mkdirSync(dir, { recursive: true })
-  const file = join(dir, 'fonts.conf')
-  writeFileSync(file, '<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n' +
-    (existsSync('/etc/fonts/fonts.conf') ? '  <include>/etc/fonts/fonts.conf</include>\n' : '') +
-    `  <dir>${fontsDir}</dir>\n` +
-    `  <cachedir>${join(dir, 'cache')}</cachedir>\n</fontconfig>\n`)
-  return file
-}
+let fontData
 
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
+  fontData = (await readFile(join(fontsDir, 'DejaVuSans.ttf'))).toString('base64')
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
   origin = `http://127.0.0.1:${server.httpServer.address().port}`
   browser = await chromium.launch({ headless: true,
-    ...(process.platform === 'win32' ? {} : { env: { ...process.env, FONTCONFIG_FILE: fontConfig() } }),
     ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
 }, 120000)
 afterAll(async () => {
@@ -72,33 +61,52 @@ function withMenu(values) {
   return fixture
 }
 
-// Resolves only when the browser has the font; rejects (NetworkError) when it lacks it. The browser is launched
-// with a fontconfig that adds the committed test-fonts/DejaVuSans.ttf (see fontConfig below), so this is a real
-// presence check on every machine rather than one that depends on the host's font set.
+// Resolves only when the browser has the font; rejects (NetworkError) when it lacks it. This is the gate's negative
+// half: it must refuse a family the browser does not have.
 function installed(page, family) {
   return page.evaluate(family => new FontFace('ticket2246-font-check', `local("${family}")`).load().then(() => true), family)
+}
+
+// The gate's positive half: the committed face really parses and loads from its bytes in this browser.
+function loadDejaVu(page) {
+  return page.evaluate(async b64 => {
+    const face = new FontFace('DejaVu Sans', Uint8Array.from(atob(b64), c => c.charCodeAt(0)))
+    await face.load()
+    return face.status
+  }, fontData)
+}
+
+// Adds the committed face to the page before the first render and forces the family. window.ticket2246Font resolves
+// when the face is loaded, so the route below can hold the app's entry script until the first frame can use it.
+function useDejaVu(page) {
+  return page.addInitScript(b64 => {
+    const face = new FontFace('DejaVu Sans', Uint8Array.from(atob(b64), c => c.charCodeAt(0)))
+    document.fonts.add(face)
+    window.ticket2246Font = face.load().then(() => face.status)
+    const style = document.createElement('style')
+    style.textContent = '* { font-family: "DejaVu Sans" !important; }'
+    // An init script runs before the document has a head, so attach the style at the first mutation that gives it one.
+    const attach = () => {
+      const root = document.head ?? document.documentElement
+      if (!root) return false
+      root.append(style)
+      return true
+    }
+    if (!attach()) {
+      const observer = new MutationObserver(() => { if (attach()) observer.disconnect() })
+      observer.observe(document, { childList: true, subtree: true })
+    }
+  }, fontData)
 }
 
 async function open(width, fixture = cas, values, runnerLike = false) {
   const page = await browser.newPage({ viewport: { width, height: heights[width] }, deviceScaleFactor: 1 })
   if (runnerLike) {
-    // A CSS family name alone silently falls back when the browser lacks this font; the beforeAll launch makes the
-    // committed face a real local font, so this rejects rather than passing vacuously.
-    await installed(page, 'DejaVu Sans')
-    // Ticket 2246: slow the renderer rather than extending any test/action/poll deadline. Install the runner's
-    // font before the first render, so changing the font is not itself the layout shift under test.
+    // The committed face is in the page's font set before the first render, so the forced family never falls back.
+    await useDejaVu(page)
+    // Ticket 2246: slow the renderer rather than extending any test/action/poll deadline.
     const cpu = await page.context().newCDPSession(page)
     await cpu.send('Emulation.setCPUThrottlingRate', { rate: 6 })
-    await page.addInitScript(() => {
-      const observer = new MutationObserver(() => {
-        if (!document.head) return
-        const style = document.createElement('style')
-        style.textContent = '* { font-family: "DejaVu Sans" !important; }'
-        document.head.append(style)
-        observer.disconnect()
-      })
-      observer.observe(document, { childList: true, subtree: true })
-    })
     if (runnerLike === 'deferred') await page.addInitScript(() => {
       // Capture readiness synchronously: another protocol round-trip could let the pending grip render finish
       // and hide the race. The geometry oracle must not expose the pre-grip header as a ready frame.
@@ -136,7 +144,17 @@ async function open(width, fixture = cas, values, runnerLike = false) {
   // that handshake; the app shows its reconnect note instead. Every other console error still fails the test.
   const socket = new RegExp(`^WebSocket connection to '${origin.replace(/^http/, 'ws').replace(/[.]/g, '\\.')}/v1/database/capsules/subscribe\\b`)
   page.on('console', message => { if (message.type() === 'error' && !socket.test(message.text())) errors.push(message.text()) })
-  await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+  // Runner-like runs hold the app's entry script until the committed face has loaded, so the first frame renders in
+  // DejaVu rather than swapping into it after geometry was published.
+  let heldFont = !runnerLike
+  await page.route('**/*', async route => {
+    if (!route.request().url().startsWith(`${origin}/`)) return route.abort()
+    if (!heldFont && /\.js(\?|$)/.test(route.request().url())) {
+      heldFont = true
+      await page.evaluate(() => window.ticket2246Font ?? document.fonts.ready)
+    }
+    return route.continue()
+  })
   await page.route(`${origin}/__menu__.json`, route => route.fulfill({ json: fixture }))
   const store = values ? fakeStore({ image: fixture, values }) : undefined
   if (store) {
@@ -256,7 +274,7 @@ test('[2246] the DejaVu Sans gate refuses a family this browser lacks', async ()
   const page = await browser.newPage()
   try {
     await expect(installed(page, 'Ticket 2246 No Such Family')).rejects.toThrow()
-    await expect(installed(page, 'DejaVu Sans')).resolves.toBe(true)
+    await expect(loadDejaVu(page)).resolves.toBe('loaded')
   } finally { await page.close() }
 })
 
