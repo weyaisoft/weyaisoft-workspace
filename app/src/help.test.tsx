@@ -14,6 +14,12 @@ const image = {
   text: { 'en-GB': {
     'a.helped.title': { text: 'Notes' }, 'a.helped.help': { text: 'Notes keeps workspace notes within reach.' },
     'a.intent.title': { text: 'Activity' }, 'a.missing.title': { text: 'Reference' }, 'keys.close': { text: 'Close' },
+    // Ticket 2497: the panel's own words are text keys, as CAS's packages/cas/frame/text.en-GB.json gives them.
+    'cas.help.label': { text: 'Help' }, 'cas.help.intent_label': { text: 'Intent' }, 'cas.help.title': { text: 'Help' },
+    'cas.help.title_missing': { text: 'Its title is missing from the text table.' },
+    'cas.help.close_missing': { text: 'The close control\'s name is missing from the text table.' },
+    'cas.help.text_missing': { text: 'Its help text is missing from the text table.' },
+    'cas.help.none': { text: 'It has no help text or intent.' },
   } },
 } as unknown as AppImage
 

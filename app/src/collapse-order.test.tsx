@@ -152,7 +152,10 @@ function fixture(change?: (capsules: Record<string, Capsule>) => void, options: 
       ['action.help.label', { text: 'Help' }],
       // Ticket 2427: the words a setting field's label and every menu read (setting-field.tsx, menu.tsx), which the
       // fixture otherwise lacks, so they would show as "Missing text" alerts unrelated to collapsing.
-      ['setting.layout.child_gap.label', { text: 'Child gap' }], ['action.unavailable', { text: 'Not available here.' }]]) } }
+      ['setting.layout.child_gap.label', { text: 'Child gap' }], ['action.unavailable', { text: 'Not available here.' }],
+      // Ticket 2497: a setting field's button words are text keys too.
+      ['cas.setting.reset', { text: 'Reset' }], ['cas.setting.reset_all', { text: 'Reset all ({count})' }],
+      ['cas.setting.make_default', { text: 'Make default' }]]) } }
 }
 const at = (container: HTMLElement, id: string) => container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)!
 // The children a one-row host drew, and which of them gave way to their icon.

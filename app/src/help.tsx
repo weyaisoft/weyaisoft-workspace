@@ -7,28 +7,49 @@ import './help.css'
 // What the Help panel shows for a capsule: its title and its help text, both through their keys in the image's text
 // table, or its intent when it has no help key. A key the table lacks is the capsule's own error; no key or id is shown.
 // close names the close control: the catalogue's keys.close, the label of the keymap's close action.
-export interface HelpText { title?: string; close?: string; label: 'Help' | 'Intent'; text?: string; errors: string[] }
+// Ticket 2497: the panel's own words (its label, the title it shows when the capsule's is missing, the close name it falls
+// back to and its error lines) are cas.help.* and cas.about.close text keys, read from the locale's table and then the base
+// en-GB table as keys.close is. A word missing from both is "Missing text in <locale>.", never an English stand-in.
+export interface HelpText { title?: string; close?: string; label?: string; text?: string; errors: string[] }
+// One of the panel's own words: the locale's table, then the base en-GB table; undefined when neither has it.
+export function helpWord(image: AppImage, locale: string, key: string): string | undefined {
+  for (const language of [locale, 'en-GB']) { try { return text(image, language, key) } catch { /* the next table */ } }
+  return undefined
+}
 export function helpText(image: AppImage, locale: string, id: string): HelpText {
   const fields = image.capsules[id]?.text as { title_key?: unknown; help_key?: unknown; intent?: unknown } | undefined
   const word = (key: unknown) => {
     const entry = typeof key === 'string' && Object.hasOwn(image.text[locale] ?? {}, key) ? image.text[locale][key] : undefined
     return typeof entry?.text === 'string' ? entry.text : undefined
   }
+  const missing = `Missing text in ${locale}.`, errors: string[] = []
+  const say = (key: string) => { errors.push(helpWord(image, locale, key) ?? missing) }
   const closeWord = (language: string) => {
     try { const value = text(image, language, 'keys.close'); return value.trim() ? value : undefined }
     catch { return undefined }
   }
   const title = word(fields?.title_key), closeName = closeWord(locale)
-  const close = closeName ?? closeWord('en-GB') ?? Object.keys(image.text).map(closeWord).find(value => value !== undefined), errors = [
-    ...title === undefined ? ['Its title is missing from the text table.'] : [],
-    ...closeName === undefined ? ['The close control\'s name is missing from the text table.'] : []]
+  const close = closeName ?? closeWord('en-GB') ?? Object.keys(image.text).map(closeWord).find(value => value !== undefined) ??
+    helpWord(image, locale, 'cas.about.close')
+  if (title === undefined) {
+    say('cas.help.title_missing')
+    if (helpWord(image, locale, 'cas.help.title') === undefined) errors.push(missing)
+  }
+  if (closeName === undefined) say('cas.help.close_missing')
+  // The label is drawn only above a text, so only then is a missing label word an error.
+  const result = (key: string, text?: string) => {
+    const label = helpWord(image, locale, key)
+    if (text !== undefined && label === undefined) errors.push(missing)
+    return { title, close, label, ...text !== undefined ? { text } : {}, errors: [...new Set(errors)] }
+  }
   if (fields?.help_key !== undefined) {
     const text = word(fields.help_key)
-    return text === undefined ? { title, close, label: 'Help', errors: [...errors, 'Its help text is missing from the text table.'] }
-      : { title, close, label: 'Help', text, errors }
+    if (text === undefined) say('cas.help.text_missing')
+    return result('cas.help.label', text)
   }
-  if (typeof fields?.intent === 'string' && fields.intent) return { title, close, label: 'Intent', text: fields.intent, errors }
-  return { title, close, label: 'Help', errors: [...errors, 'It has no help text or intent.'] }
+  if (typeof fields?.intent === 'string' && fields.intent) return result('cas.help.intent_label', fields.intent)
+  say('cas.help.none')
+  return result('cas.help.label')
 }
 
 // The capsule whose Help panel is open. The keymap's help action (keys.ts raises capsule-dispatch on its target: the
@@ -70,13 +91,13 @@ export function HelpPanel({ image, locale, capsule, style, close }: {
   return <dialog ref={dialog} className="help-panel" style={style} data-over-frame="" aria-labelledby="capsule-help-title"
     onCancel={event => { event.preventDefault(); shut() }}>
     <header className="help-head">
-      <h2 id="capsule-help-title">{help.title ?? 'Help'}</h2>
-      <button type="button" className="help-close" autoFocus aria-label={help.close ?? 'Close'} onClick={shut}>
+      <h2 id="capsule-help-title">{help.title ?? helpWord(image, locale, 'cas.help.title')}</h2>
+      <button type="button" className="help-close" autoFocus aria-label={help.close} onClick={shut}>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
       </button>
     </header>
     <div className="help-body">
-      {help.text !== undefined && <><h3>{help.label}</h3><p>{help.text}</p></>}
+      {help.text !== undefined && <>{help.label !== undefined && <h3>{help.label}</h3>}<p>{help.text}</p></>}
       {help.errors.map(error => <p key={error} role="alert" className="capsule-error">{error}</p>)}
     </div>
   </dialog>
