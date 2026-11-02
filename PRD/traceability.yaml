@@ -84899,6 +84899,103 @@ files:
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
   reviewed_sha256: 622e63b2c4fa0fa4774eb34824ad344cf0d187429e56fec8bfb05e42a921ce63
+- path: capsuleer-schemas/example-coverage.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2504 spec - a refused change-set example writes a setting at scope override and is pinned in expect.json, and
+    every catalogue value type and op keeps a valid and a refused example (known gaps listed, a new entry without both fails).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2504 - example coverage guards.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2504 - a refused override write and examples for every type and op.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Ticket 2504 - every type and op keeps a valid and a refused example.
+  reviewed_sha256: 48c6e465c411551d190a9c3b0e93f9f06524c219a237d9f86e1104344bea0ab3
 - path: capsuleer-schemas/layout-lock.test.mjs
   role: test
   mode: inline
