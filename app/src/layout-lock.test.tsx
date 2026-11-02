@@ -5,6 +5,7 @@
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { useLayoutEffect } from 'react'
 import { App, ImageView } from './App'
 import { useFloatMoves } from './stacking'
 import { useDockMoves } from './drag-move'
@@ -181,6 +182,83 @@ test.each(['Fold', 'Help', 'Rename'] as const)('D2 control: %s still works with 
       })])
     }
   }
+})
+
+// Ticket 2408 spec. The Fold case above failed twice on GitHub's runner: the menu had no Fold item when it read it at once
+// after lock.partner drew. App draws nothing until the store's image, stored values and person state have all arrived, so
+// those reads cannot be held back past the first draw (a held read leaves the page undrawn). What can still be late at the
+// first draw is the world-revision read behind the live connection; these open the menu at the earliest moment the host is
+// drawn with it held, and once it lands. Both pass on the base commit: they are controls, and no deterministic red case for
+// the flake was found in the spec stage (see the spec result).
+async function earliestMenu(hold: ('read_world_revision')[]) {
+  const image = fixture(true), host = image.capsules['lock.host']
+  host.settings['behaviour.foldable'] = { policy: 'on', layers: { own: { value: true } } }
+  setFixed(host, 'state.fold_kept', 'session')
+  const fake = fakeStore({ image, values: [] })
+  let release!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  history.replaceState(null, '', storeQuery())
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (hold.some(name => String(input).endsWith(`/call/${name}`))) await gate
+    return fake.fetch(input, init)
+  }))
+  render(<App />)
+  await waitFor(() => expect(at('lock.partner')).not.toBeNull())
+  return { fake, release }
+}
+test('D2 control: Fold is offered the moment lock.host draws, with the world-revision read still pending, and works', async () => {
+    const { release } = await earliestMenu(['read_world_revision'])
+    try {
+      fireEvent.contextMenu(at('lock.host'))
+      const item = await screen.findByRole('menuitem', { name: /^Fold/ }, { timeout: 100 })
+      expect(item).not.toHaveAttribute('aria-disabled', 'true')
+      fireEvent.click(item)
+      expect(at('lock.partner'), 'folding hides the host\'s body').toBeNull()
+    } finally { release() }
+})
+
+test('D2 control: the menu opened at the earliest moment still offers Fold once the reads land', async () => {
+  const { release } = await earliestMenu(['read_world_revision'])
+  fireEvent.contextMenu(at('lock.host'))
+  // Implement (ticket 2408): the app asks for the world revision only on a live event, so nothing is held here and the
+  // fixed 50 ms waited for nothing in particular (and is a real-time wait the unit project's scheduling guard refuses).
+  // What can still change the drawing after the first draw is the live connection coming up: wait for that state.
+  act(() => release())
+  await waitFor(() => expect(live.connections.some(c => c.isActive)).toBe(true))
+  expect(screen.getByRole('menuitem', { name: /^Fold/ })).not.toHaveAttribute('aria-disabled', 'true')
+})
+
+// Ticket 2408 implement: the cause. useMenu (menu.tsx) and useFolds (fold.tsx) put their listeners on the app root in passive
+// effects. When the store's answers draw the page in a commit whose passive effects React runs in a later task, a
+// right-click in between reaches no listener: no menu opens and "Fold" isn't found (the CI error); the slower the machine,
+// the wider that gap. Whether a given draw leaves the gap varies, so these act at the one moment that always precedes
+// passive effects: a layout effect of the commit that draws the capsule (a parent's runs after ImageView's own).
+const foldableHost = () => {
+  const image = fixture(true), host = image.capsules['lock.host']
+  host.settings['behaviour.foldable'] = { policy: 'on', layers: { own: { value: true } } }
+  setFixed(host, 'state.fold_kept', 'session')
+  return image
+}
+function InFirstCommit({ image, then }: { image: AppImage; then: () => void }) {
+  useLayoutEffect(then, [])
+  return <ImageView image={image} appId={ROOT} />
+}
+test('D2 2408: a right-click in the commit that first draws the capsule opens its menu, and its Fold folds', () => {
+  render(<InFirstCommit image={foldableHost()} then={() => {
+    at('lock.host').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }))
+  }} />)
+  const item = screen.getByRole('menuitem', { name: /^Fold/ })
+  expect(item).not.toHaveAttribute('aria-disabled', 'true')
+  fireEvent.click(item)
+  expect(at('lock.partner'), 'folding hides the host\'s body').toBeNull()
+})
+// The Fold item raises the fold action on the capsule (menu.tsx's run), which fold.tsx hears on the root.
+test('D2 2408: the fold action raised in the commit that first draws the capsule folds it', () => {
+  render(<InFirstCommit image={foldableHost()} then={() => {
+    at('lock.host').dispatchEvent(new CustomEvent('capsule-dispatch', { bubbles: true,
+      detail: { capsule: 'lock.host', target: { kind: 'action', action: 'fold', capsule: 'lock.host' } } }))
+  }} />)
+  expect(at('lock.partner'), 'folding hides the host\'s body').toBeNull()
 })
 
 test.each(['docked', 'float', 'resize', 'bar', 'float keys', 'resize keys'] as const)(

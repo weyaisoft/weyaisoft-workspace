@@ -319,7 +319,8 @@ caps, dock tabs) are still checked, but have no element to style.
 `src/forms.tsx` draws each capsule in the form its resolved `placement.display` chooses (REQ-0029): the fixed
 layers, type default then the capsule's own value, as for every setting. Nothing about a capsule's id or key enters
 into it. Where the frame decides a form (a dock's unchosen tab is compact or an icon, a rail's children are compact,
-a closed bar is a rail, strip or nothing), the frame's form comes first. Otherwise the capsule takes its own.
+a closed bar is a rail, strip or nothing), the frame's form comes first. Otherwise the capsule takes its own, unless
+its row has run out of room and it gave way to its icon (`layout.collapse_order`, below).
 `data-form` on its outer element names the form it is drawn in. Every form keeps the capsule's id tag, its error
 boundary, its focus stop and the theme's tokens.
 
@@ -387,6 +388,16 @@ In toolbar and filters rows and bar bodies, `layout.weight` shares any unused ma
 and gaps. The whole-number weight is 0–100, default 1; zero keeps the content size. Each share stays within
 the child's width or height limits. All-zero weights leave the space empty, and content-sized hosts have no
 space to share. Shared and personal weights, including live updates and refusal fallback, use the same setting layers.
+
+When such a row (a toolbar or filters row, or a top or bottom bar's body) is narrower than its children, they give way to
+their icon form one at a time (ticket 2427, REQ-0030): the lowest resolved `layout.collapse_order` first (0–99, default
+50), ties broken by the later capsule id first, until the row fits or every child whose type has an icon form has; a
+capsule already drawn as an icon, or whose type has none, stays as it is. As the row widens they come back in the
+reverse order. The decision is taken from the children's own widths, before `layout.weight` shares out the free space,
+and one width always settles on the same row: the last child to give way comes back only when the full width it had
+fits again. A child that gave way keeps its icon's size and the capsule's id tag, focus stop, name, menu and Help; it
+stays an icon even while it shows an error, which is drawn and announced inside it. Columns and side bars never
+collapse, and no CAS row has a child that can give way, so CAS draws as before.
 
 `src/frame.tsx` draws the frame from capsule settings (REQ-0028, IMP-0014). The choices made while the app runs
 (the shown page, bars without a runtime binding, dock choices) live in the view and redraw in place, so focus
