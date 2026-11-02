@@ -1736,7 +1736,7 @@ pub mod capsule {
         /// Content. Inputs for its type's renderer. Data only: plain JSON values, checked by the renderer's own contract.
         #[serde(rename = "content", default, deserialize_with = "crate::present")]
         pub content: Option<CapsuleContent>,
-        /// Data. Its typed inputs and outputs, beyond those its type gives it. A logic capsule's ports are exactly its op's signature in the catalogue (core.json ops): each one declared here must be one of them, in its direction and type, and those left out are filled in from the signature. A program or script declares its own interface here.
+        /// Data. Its typed inputs and outputs, beyond those its type gives it. A logic capsule's ports are exactly its op's signature in the catalogue (core.json ops): each one declared here must be one of them, in its direction and type, and those left out are filled in from the signature. A program or script declares its own interface here. The interface output named status is the capsule's status line text: direction out, value type text, at most one per capsule including type-inherited ports, and only on a type declaring a status_line part. Both checkers enforce this resolved-interface rule.
         #[serde(rename = "ports", default, deserialize_with = "crate::present")]
         pub ports: Option<Vec<Port>>,
         /// Data. Where an input port's value comes from.

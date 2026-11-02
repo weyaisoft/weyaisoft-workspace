@@ -1,0 +1,49 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "statusline",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": { "schema_versions": {}, "renderers": ["frame", "logic_node"] },
+  "types": [{
+    "schema": "capsuleer/capsule-type@1",
+    "id": "statusline.panel",
+    "version": 1,
+    "label_key": "type.panel",
+    "purpose": "A panel whose own program publishes its status text.",
+    "renderer": "frame",
+    "forms": ["full", "compact"],
+    "policy": { "*": "on" },
+    "parts": [{ "name": "frame", "label_key": "part.frame" }, { "name": "status_line", "label_key": "part.status_line" }],
+    "hosts": [{ "name": "children", "label_key": "host.children", "accepts": ["*"], "max_children": 32 }],
+    "logic": { "op": "program" }
+  }],
+  "capsules": [{
+    "schema": "capsuleer/capsule@1",
+    "id": "statusline.panel.main",
+    "type": { "id": "statusline.panel", "version": 1 },
+    "revision": 1,
+    "owner": { "kind": "package", "id": "statusline" },
+    "origin": { "made_by": { "kind": "package", "id": "statusline" }, "created_ms": 1793059200000 },
+    "text": { "title_key": "type.panel", "intent": "Publish this panel's status from its own text rule.", "description": "A panel with a declared status output wired from a constant text rule inside it." },
+    "ports": [{ "name": "status", "direction": "out", "value_type": { "kind": "text", "max_bytes": 128, "format": "plain" } }],
+    "wires": [{ "from": { "capsule": "statusline.panel.main.message", "port": "out" }, "to": { "capsule": "statusline.panel.main", "port": "status" } }]
+  }, {
+    "schema": "capsuleer/capsule@1",
+    "id": "statusline.panel.main.message",
+    "type": { "id": "rule", "version": 1 },
+    "revision": 1,
+    "owner": { "kind": "package", "id": "statusline" },
+    "origin": { "made_by": { "kind": "package", "id": "statusline" }, "created_ms": 1793059200000 },
+    "text": { "title_key": "type.rule", "intent": "Supply the panel with a short status message.", "description": "A text constant wired to the enclosing panel's status output port." },
+    "home": { "capsule": "statusline.panel.main", "host": "children" },
+    "logic": { "op": { "name": "const", "value_type": { "kind": "text", "max_bytes": 128, "format": "plain" }, "value": "Ready" } }
+  }, {
+    "schema": "capsuleer/capsule@1",
+    "id": "statusline.no_status",
+    "type": { "id": "panel", "version": 1 },
+    "revision": 1,
+    "owner": { "kind": "package", "id": "statusline" },
+    "origin": { "made_by": { "kind": "package", "id": "statusline" }, "created_ms": 1793059200000 },
+    "text": { "title_key": "type.panel", "intent": "Keep a panel with no status output valid.", "description": "An ordinary panel without any ports; the status interface stays optional." }
+  }]
+}

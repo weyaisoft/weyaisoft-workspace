@@ -1221,7 +1221,7 @@ export namespace capsule {
      */
     content?: CapsuleContent;
     /**
-     * Data. Its typed inputs and outputs, beyond those its type gives it. A logic capsule's ports are exactly its op's signature in the catalogue (core.json ops): each one declared here must be one of them, in its direction and type, and those left out are filled in from the signature. A program or script declares its own interface here.
+     * Data. Its typed inputs and outputs, beyond those its type gives it. A logic capsule's ports are exactly its op's signature in the catalogue (core.json ops): each one declared here must be one of them, in its direction and type, and those left out are filled in from the signature. A program or script declares its own interface here. The interface output named status is the capsule's status line text: direction out, value type text, at most one per capsule including type-inherited ports, and only on a type declaring a status_line part. Both checkers enforce this resolved-interface rule.
      */
     ports?: Array<Port>;
     /**
