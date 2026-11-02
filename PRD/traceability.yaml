@@ -8867,9 +8867,8 @@ files:
     review_note: Reviewed TST-0011 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
       needed here. Revision 5 records status and evidence; the mapped coverage is unchanged.
   - id: TST-0012
-    reviewed_revision: 5
-    review_note: Reviewed TST-0012 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 6
+    review_note: Reviewed TST-0012 revision 6 - verified with evidence in the 2026-11-02 re-audit (ticket 2390).
   - id: TST-0013
     reviewed_revision: 5
     review_note: Reviewed TST-0013 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -9195,8 +9194,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 32
-    review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
+    reviewed_revision: 33
+    review_note: Reviewed TST-0012's verified status and evidence (ticket 2390); this file mapping is unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -9259,7 +9258,7 @@ files:
   - id: TST-0037
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
-  reviewed_sha256: bdfc1c1e521f602c2d4e56cef6ea2c4f5460fd0782fb4e897989cf11311abf14
+  reviewed_sha256: 47b2c51961f26c333cd4861bc6323b11484651a5174efe43636299d4af82ffc8
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -10390,12 +10389,12 @@ files:
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
   - id: TST-0012
-    reviewed_revision: 5
-    review_note: Mapped when the file was added; reviewed against revision 5.
+    reviewed_revision: 6
+    review_note: Reviewed TST-0012 revision 6 for the 2026-11-02 re-audit section (ticket 2390).
   - id: TST-0013
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 6a1a6c230448211e31ba50744cbc554993ed9c3633e64100469cc9d8b9addca6
+  reviewed_sha256: 92e81f3a3c3cabf5539aa7c60700e9aa4f92811b9748193dc665836f8e1d933f
 - path: PRD/research/imp-0022-audit.md
   role: support
   mode: inline
@@ -11461,7 +11460,7 @@ files:
     review_note: Documents the placed capsule screen check and fault injections. Revision 5 records status and evidence; the
       mapped coverage is unchanged.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0013
     reviewed_revision: 5
@@ -12020,7 +12019,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0013
     reviewed_revision: 5
@@ -13458,7 +13457,7 @@ files:
       second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
       app.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 643 round 3 - Verify in a headless browser at 1440 px that a hover bar ordered
       second on each edge opens where its zone, rail or strip is and closes when the pointer leaves the
       app.
@@ -16161,7 +16160,7 @@ files:
       or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
       present.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 643 round 2 - Expect bars as the renderer first draws them; a bar closed to nothing,
       or hidden by placement.phone below 700 px, is expected absent, while rails and strips are expected
       present.
@@ -16535,7 +16534,7 @@ files:
     reviewed_revision: 5
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
   - id: TST-0014
     reviewed_revision: 6
@@ -16854,7 +16853,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: REQ-0023
     reviewed_revision: 2
@@ -16986,7 +16985,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: REQ-0023
     reviewed_revision: 2
@@ -17452,7 +17451,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 643 - Give the dock fixture the dock type default capc emits (behaviour.tabs on).
   - id: REQ-0033
     reviewed_revision: 3
@@ -17647,7 +17646,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: REQ-0033
     reviewed_revision: 3
@@ -18567,7 +18566,7 @@ files:
     review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
       navigation tabs, three pages, a bar on each edge and a dock.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 643 - A small fixture image in the shape of the CAS frame capsules - header and
       navigation tabs, three pages, a bar on each edge and a dock.
   - id: REQ-0033
@@ -21013,7 +21012,7 @@ files:
     review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
       and phone value, dock switching and page switching on the fixture image.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 643 - Verify every bar edge, order, thickness, resize, show, opens, closed, push
       and phone value, dock switching and page switching on the fixture image.
   - id: REQ-0033
@@ -103711,7 +103710,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: b5d84f583bfb6b047f192495461f888eb0eea08cf96a3e04c48e070df18db41f
 - path: packages/cas/failures.yaml
@@ -103904,7 +103903,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: REQ-0031
     reviewed_revision: 3
@@ -104012,7 +104011,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 877b04af2f85d8c8bb504a575063ec061b6890410c7d75ca99274a473ba8bb91
 - path: packages/cas/frame/bar.right.json
@@ -104114,7 +104113,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 2d7d3da8c4ed042030a32f98fe3a0e89d94d194be627857790c214180ff8dbee
 - path: packages/cas/frame/dock.activity.json
@@ -104216,7 +104215,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 190d77c530b2478a3a32e0126c1040058952f3170e3d7c873f1c08e3aec9092a
 - path: packages/cas/frame/dock.json
@@ -104318,7 +104317,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 2cb9b6f29f2b7798092c18a9075102299f6666dbcf82764b8dd8fb360223c86c
 - path: packages/cas/frame/dock.notes.json
@@ -104420,7 +104419,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 6b0a4525a3480c73650e3f4d1e28c487b8f5109f3ab522694665923321a22c26
 - path: packages/cas/frame/dock.reference.json
@@ -104522,7 +104521,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 9250e5eb4e533f009ab99bb2244d5290f9322b4d877161ceec6c634ff0f4b641
 - path: packages/cas/frame/floating.json
@@ -104728,7 +104727,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: f92730190d85722edc98e33fa4b32e7fbaf4fc7987ed9678604000266541f8c5
 - path: packages/cas/frame/header.home.json
@@ -104830,7 +104829,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 911216c4f7e8ba77f91f5fae6206e6d87cc57f958186a49cb149da15ac8db4a2
 - path: packages/cas/frame/header.json
@@ -104932,7 +104931,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 0882e3c49663c692a1c5efeca7f538d7da13db1f50aff01f20b1164c6c9af56e
 - path: packages/cas/frame/header.settings.json
@@ -105034,7 +105033,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 1de260e2c6ca103a155915e5b80f302c76effa7edee52118aee09f6d2e470af1
 - path: packages/cas/frame/header.title.json
@@ -105136,7 +105135,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 8f725f1a5bc8602ab0c899bc6111a7176a70ff6e03cbf990eeeba6e5597ac8f0
 - path: packages/cas/frame/navigation.help.json
@@ -105238,7 +105237,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 78054dbe980f6902592d9795e1feb78c62cac717f647c05d3a6fa49fe454771c
 - path: packages/cas/frame/navigation.home.json
@@ -105340,7 +105339,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: c8b483b006c1842e333cfb6937c8b23e5712f07bd81a36005d403b9aaae0a481
 - path: packages/cas/frame/navigation.json
@@ -105442,7 +105441,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: f83645fee9c23bdabc615dc339ec8a248c2214dcf36798081674d2dc1d47c119
 - path: packages/cas/frame/navigation.settings.json
@@ -105544,7 +105543,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: b42f2b9e9f0049dac59ea31f9c74398d5c57f4e9d98671b81a908916658ae935
 - path: packages/cas/frame/pages.settings.layout-lock.json
@@ -105745,7 +105744,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 2015a9986e14593efc4dd6f4c5214300c77cbc014cf8ca91113ce68c9e08d6b7
 - path: packages/cas/frame/pages.support.text.json
@@ -105847,7 +105846,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: bd17c521e8cdbbbf080547ae8f130246765f51197928dd65cfbddf9cf8cbcbfe
 - path: packages/cas/frame/pages.home.json
@@ -105949,7 +105948,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: d335653d44dc726639fc460b5a29a4808ce38be00638a6fa447f9e72e0765683
 - path: packages/cas/frame/pages.home.text.json
@@ -106051,7 +106050,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 02a28a1e66d0eb4f85f6cb58a362d303ac635b7dffc6aa951c739ad43faeb59c
 - path: packages/cas/frame/pages.settings.json
@@ -106153,7 +106152,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: c31951312701682d7dc49c774b079bd152b3d2fde9a95a717a7a96a67da5b783
 - path: packages/cas/frame/pages.settings.navigation-thickness.json
@@ -106555,7 +106554,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 40dbb936f22f8061de1934b5a5855fd31676acdf4e9cd3ff8b9d3d5d6c2ef919
 - path: packages/cas/frame/text.en-GB.json
@@ -106661,7 +106660,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: TST-0012
-    reviewed_revision: 5
+    reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: REQ-0031
     reviewed_revision: 3
