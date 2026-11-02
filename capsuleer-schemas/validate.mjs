@@ -4,6 +4,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0033 ARC-0015 IMP-0019 TST-0017
 // trace: BRN-0007 REQ-0007 BRN-0008 REQ-0008 BRN-0009 REQ-0009 BRN-0010 REQ-0010 BRN-0011 REQ-0011 BRN-0015 BRN-0016 REQ-0012 BRN-0019 REQ-0014 BRN-0020 REQ-0015
 // Capsuleer schema validator. No dependencies (Node 18+).
+// trace: IMP-0015 IMP-0022 REQ-0027 REQ-0029 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051 TST-0013
 // trace: ARC-0023 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 IMP-0028 REQ-0050 TST-0035
 //
 //   node validate.mjs                 check the schemas, the catalogue, core types, every example in examples/valid
@@ -1056,6 +1057,16 @@ function meaning(world, resolvedPorts) {
   // and each type variable is bound to one value type per capsule. Ports left out are filled in from the signature.
   const matchPorts = (c, L) => {
     const declarations = declaredPorts(c)
+    const type = world.types.get(c.type.id)
+    let statusSeen = false
+    for (const [i, p] of declarations.entries()) if (p.name === 'status') {
+      const problem = statusSeen ? 'declare at most one status output per capsule'
+        : p.direction !== 'out' ? 'status must be an output port'
+        : p.value_type.kind !== 'text' ? 'status output must have value type text'
+        : !type?.parts?.some(part => part.name === 'status_line') ? 'status output requires a status_line part on its type' : null
+      statusSeen = true
+      if (problem) E(`${L} ports[${i}]`, `T_STATUS_PORT: ${problem}`)
+    }
     const o = op(c), e = o && world.ops.get(o.name)
     if (o && !c.logic && ['variable', 'timer', 'trigger', 'state_get', 'state_set', 'debounce', 'throttle', 'timer_start', 'timer_cancel', 'secret'].includes(o.name)) {
       const schema = schemas.get('urn:capsuleer:capsule:1')

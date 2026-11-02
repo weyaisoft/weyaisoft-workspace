@@ -11699,6 +11699,30 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2141 - the rebuilt CAS text includes the named About brand template.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
   generated_from:
   - packages/cas/emit.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -11750,6 +11774,7 @@ files:
   - capsuleer-schemas/examples/valid/setting-field-width.json
   - capsuleer-schemas/examples/valid/state-and-time.json
   - capsuleer-schemas/examples/valid/state-machines.json
+  - capsuleer-schemas/examples/valid/status-line.json
   - capsuleer-schemas/examples/valid/tab-family.json
   - capsuleer-schemas/examples/valid/tab-lounge.json
   - capsuleer-schemas/examples/valid/table-rooms.json
@@ -11813,7 +11838,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 2c9e4fc51094eedb3871e7fe0069d70f43b92dfc4f781d61df30cb88aeeec0aa
+  reviewed_sha256: c14874c339179e4e44450dad9fc3f273b50422331a2819ed7e6bc7dc678837b6
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -11969,6 +11994,51 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
   generated_from:
   - app/emit-demo.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -12020,6 +12090,7 @@ files:
   - capsuleer-schemas/examples/valid/setting-field-width.json
   - capsuleer-schemas/examples/valid/state-and-time.json
   - capsuleer-schemas/examples/valid/state-machines.json
+  - capsuleer-schemas/examples/valid/status-line.json
   - capsuleer-schemas/examples/valid/tab-family.json
   - capsuleer-schemas/examples/valid/tab-lounge.json
   - capsuleer-schemas/examples/valid/table-rooms.json
@@ -12056,7 +12127,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 65c41d13adea6ad90a7ececf67286684a0721dee442434702d2f3ba0a59d889e
+  reviewed_sha256: 95730e20295eda62185b8e81f997bcb369c54e2c961aa5611ddd78e5432efaf5
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -29948,7 +30019,19 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: ffb98af6ba0c4c8965411ae2459a754c1fa9b167bc93a3a286a6783d3d498114
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: 915b8e47327c10c9d32c36ebf18fbeb090bb052b7ac46df960f14abc9be7f543
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -74604,7 +74687,8 @@ files:
 - path: capsuleer-schemas/examples/invalid/status-port-no-part.json
   role: test
   mode: manifest
-  reason: JSON refusal fixture for the no-part status-port constraint.
+  reason: JSON refusal fixture for the no-part status-port constraint. Ticket 2229 corrects the witness to control;
+    core's group type declares status_line and cannot witness its absence. Acceptance assertions are unchanged.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -74729,7 +74813,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  reviewed_sha256: adbed5fa6aeb26e4ceb35b35dec35a034e28268b7c829291a1e647eba541df48
+  reviewed_sha256: 832dbd9f9c0e1b68a58b40c199a36f47b4c6f4ffaa65b0ed3c28a18cc9b946c6
 - path: capsuleer-schemas/examples/invalid/status-port-type.json
   role: test
   mode: manifest
@@ -82846,6 +82930,7 @@ files:
   - capsuleer-schemas/examples/valid/setting-field-width.json
   - capsuleer-schemas/examples/valid/state-and-time.json
   - capsuleer-schemas/examples/valid/state-machines.json
+  - capsuleer-schemas/examples/valid/status-line.json
   - capsuleer-schemas/examples/valid/tab-family.json
   - capsuleer-schemas/examples/valid/tab-lounge.json
   - capsuleer-schemas/examples/valid/table-rooms.json
@@ -83021,7 +83106,19 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 36705a6507899ce814adc1f482dbea5673825c01072fc48dcf93d5889b97a732
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: 55652b9ccaf32ab37781255c8956b23d42476460d8c0114ac0416779f787ae78
 - path: capsuleer-schemas/matrix/drives.json
   role: support
   mode: generated
@@ -83069,6 +83166,7 @@ files:
   - capsuleer-schemas/examples/valid/setting-field-width.json
   - capsuleer-schemas/examples/valid/state-and-time.json
   - capsuleer-schemas/examples/valid/state-machines.json
+  - capsuleer-schemas/examples/valid/status-line.json
   - capsuleer-schemas/examples/valid/tab-family.json
   - capsuleer-schemas/examples/valid/tab-lounge.json
   - capsuleer-schemas/examples/valid/table-rooms.json
@@ -83244,7 +83342,19 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 171c321c56d8ea5cb063a465afb6524d6135ab8526b945dbb5f2860fa45461e0
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: c144acab0e9541596248ab43fd8df9b72db350d91a3b91e555de82355e0baf75
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -83294,6 +83404,7 @@ files:
   - capsuleer-schemas/examples/valid/setting-field-width.json
   - capsuleer-schemas/examples/valid/state-and-time.json
   - capsuleer-schemas/examples/valid/state-machines.json
+  - capsuleer-schemas/examples/valid/status-line.json
   - capsuleer-schemas/examples/valid/tab-family.json
   - capsuleer-schemas/examples/valid/tab-lounge.json
   - capsuleer-schemas/examples/valid/table-rooms.json
@@ -83484,7 +83595,19 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - keep the passing WCAG boundary fixture in the matrix generator's source
       inventory.
-  reviewed_sha256: b6c17cab53113364521d2f62b378a5deaaa694d07a972e44077bb3cc4681804e
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: 6aa1a856b60118abd805b9bc6ae8cedb1e730eb3d78c5c59b4aaa62aafe8ed81
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -83532,6 +83655,7 @@ files:
   - capsuleer-schemas/examples/valid/setting-field-width.json
   - capsuleer-schemas/examples/valid/state-and-time.json
   - capsuleer-schemas/examples/valid/state-machines.json
+  - capsuleer-schemas/examples/valid/status-line.json
   - capsuleer-schemas/examples/valid/tab-family.json
   - capsuleer-schemas/examples/valid/tab-lounge.json
   - capsuleer-schemas/examples/valid/table-rooms.json
@@ -83707,7 +83831,19 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 98c63aa18190ebba9b40534130667bd0d97888f484a00ac494015ea00574d1f1
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: 5bcc4a9033796d8657b2f65a795c78c954369238eafd83cb5622fb7a0e121e9e
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -84071,7 +84207,19 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: a5f790c17b575e6819e955cd42b0ca20225c309d45483a3fcabd0e9d7020d448
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: b94ffc59e10b8bc1986217118a9b1afbabe5276df1fd20680949cbc8b4745ccb
 - path: capsuleer-schemas/schemas/change-set.schema.json
   role: implementation
   mode: manifest
@@ -86046,7 +86194,19 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 716cdc3962b99cd0bf12ae7c8af340e0f79bc24024a7284820dfb83cddde2208
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: fdede8b020992f5c9645b40353639a8383e6555475954c335724a1650abf55e0
 - path: changelog.yaml
   role: support
   mode: inline
@@ -89568,7 +89728,40 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 6f5c4bf8378446470932b14d63d705f2ffa21ae58cae036d23c609d3c7b835de
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: 57988be68123646779ea925801b194faf04ecf03f3e6b7121fa92b7fcaa8ce4a
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -90099,7 +90292,34 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 12e2b4ae978e39db372d93506366f9d886de5346c33441d0a5987aaa6fb47a9a
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: e35b0d4bb79f68a442f33275c074bb39b273f75a436da45edbc11cb76e181224
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -97438,7 +97658,52 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: b48e3f3a1152677f1be2391e8864bd7abc99d6118bb197ae9dc79fbb71d9ab61
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: 84fbc799874b779d87256350d098e33b27383237351494ae38310b6bb53bcc29
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -97779,7 +98044,52 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: e3f886a645a53eb272a397bdc00d669accb7d53de0ae52319abcf494c6e5f6f2
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: fe80d6be647f196359c0b49382629d451006a1a6fc7dffd2e2d4d5235743c03c
 - path: decisions.yaml
   role: support
   mode: inline

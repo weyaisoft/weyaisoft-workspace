@@ -9,6 +9,7 @@
 <!-- trace: BRN-0013 BRN-0021 BRN-0025 -->
 <!-- trace: BRN-0022 BRN-0023 BRN-0024 BRN-0028 ARC-0012 TST-0025 TST-0026 -->
 <!-- trace: TST-0008 BRN-0026 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 REQ-0051 BRN-0039 -->
+<!-- trace: IMP-0015 REQ-0027 REQ-0029 TST-0013 -->
 
 The foundation for Capsuleer: what a capsule is, every setting it can have, how capsule types work, how capsules are
 styled, wired and shipped. Written 26 October 2026; the history behind it is recorded in `PRD/`.
@@ -194,6 +195,17 @@ A part style sets, per state:
 Values are literal or `{"token": name}`. The validator checks that a token exists in a theme and is the right kind,
 so a colour token can't be used as a font size. Part names are stable targets, never CSS classes, so renaming a class
 can't break anyone's styling.
+
+## Status line
+
+A capsule's interface output named `status` supplies its status line text. It must be an output (`direction: out`)
+with value type `text`, declared at most once per capsule across its type and its own ports. Its type must declare
+a `status_line` part. Both checkers refuse a broken declaration with `T_STATUS_PORT`.
+
+The line shows the output's text when it has a value, the value is not empty and `appearance.show_status_line` is
+on. Otherwise it is not drawn. The output is optional; an empty or not-yet-valued output is valid. This defines the
+schema contract; the app will draw the line in a later ticket. See `examples/valid/status-line.json` for a panel
+whose status output is wired from a text rule, and a panel without a status output.
 
 ## Right-click menus
 
