@@ -128,6 +128,12 @@ static image doesn't change. The client bindings in `src/module_bindings` are ge
 edit them. Regenerate them after a store change with
 `spacetimedb-cli generate --lang typescript --out-dir app/src/module_bindings --bin-path <capsule_store.wasm>`.
 
+`useKeepFocus` returns keyboard focus to the same capsule or part after its focused element is removed and drawn
+again, including a child redraw committed after the live view changed. It watches DOM replacements while focus
+belongs to a capsule, and leaves focus alone while its element remains in place. A missing capsule or part waits
+until it is drawn again. Moving to another capsule, a menu, a dialog or an outside control cancels the old target;
+typing there is left alone. The observer and focus listener are removed when the keeper unmounts.
+
 The components draw static labels and host contents, plus declared ports for logic nodes and explicitly labelled
 menu items. Table/chart data sources and control kinds are undecided in the current contracts; this stage does
 not fabricate rows, series, values or actions. Focus and keys, the theme and right-click menus are below; other logic,
@@ -358,6 +364,9 @@ When an app's contents include a bar, the app lays them out as a frame: bars on 
 `layout.thickness` (width on the left and right, height on the top and bottom). With `layout.resizable` an open
 bar has a grip on its inner edge; dragging it changes the thickness between `layout.min_thickness` and
 `layout.max_thickness`.
+In icon form a bar uses the icon's 40×40 px dimensions at every viewport width, and its edge slot reserves 40 px.
+Its saved and dragged thicknesses remain available when it changes back to another form.
+On the left or right edge, an icon bar forced into full form by an error uses that saved or dragged width.
 
 Each bar sits in a slot (the parent's markup) at its ordered place on its edge. The slot holds the bar, or, for a
 bar closed to nothing, its 8 px edge zone, so the zone is exactly where the bar opens.
@@ -703,7 +712,10 @@ Do not hand-edit the generated image.
 Run `npm run build` first to build the runtime module. From `app/`, run `node screen-check.mjs` for the demo,
 or pass image JSON paths as arguments. The script builds
 and serves the app locally, then uses a hidden headless browser at 1440 and 375 px. It checks the selected app's
-placed subtree, capsule tags, box geometry, console errors and phone-width horizontal overflow. Add `--faults`
+placed subtree, capsule tags, box geometry, console errors and phone-width horizontal overflow.
+If a declared higher layer covers a capsule's centre, the check requires an exposed corner: it samples both 1 px
+inside the box and inside each corner's border radius. Fully covered capsules and undeclared overlays still fail.
+Add `--faults`
 to exercise the injected outside element, hidden capsule, overflow and keyboard fault cases. It selects every page
 with its keyboard tab and checks forward and reverse focus order, control reachability and focus indicators at each
 width. It also runs a five-second frame

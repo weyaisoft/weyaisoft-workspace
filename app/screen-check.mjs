@@ -273,7 +273,22 @@ try {
           }
           const left = Math.max(0,visibleRect.left) + 1, right = Math.min(innerWidth,visibleRect.right) - 1
           const top = Math.max(0,visibleRect.top) + 1, bottom = Math.min(innerHeight,visibleRect.bottom) - 1
-          const exposed = above && right > left && bottom > top && [[left,top],[right,top],[left,bottom],[right,bottom]].some(([x,y]) => {
+          const style = getComputedStyle(element)
+          const radii = ['TopLeft', 'TopRight', 'BottomLeft', 'BottomRight'].map(corner => {
+            const values = style[`border${corner}Radius`].split(/\s+/)
+            const pixels = (value, size) => parseFloat(value) * (value.endsWith('%') ? size / 100 : 1)
+            return [pixels(values[0], visibleRect.width), pixels(values[1] ?? values[0], visibleRect.height)]
+          })
+          // CSS scales overlapping corner radii together. Resolve percentages on each axis before applying it.
+          const scale = Math.min(1, visibleRect.width / (radii[0][0] + radii[1][0]),
+            visibleRect.width / (radii[2][0] + radii[3][0]), visibleRect.height / (radii[0][1] + radii[2][1]),
+            visibleRect.height / (radii[1][1] + radii[3][1]))
+          const corners = [[left,top],[right,top],[left,bottom],[right,bottom]]
+          const inset = radii.map(([rx,ry], corner) => [
+            corner % 2 ? Math.min(right,visibleRect.right - rx * scale - 1) : Math.max(left,visibleRect.left + rx * scale + 1),
+            corner < 2 ? Math.max(top,visibleRect.top + ry * scale + 1) : Math.min(bottom,visibleRect.bottom - ry * scale - 1),
+          ])
+          const exposed = above && right > left && bottom > top && [...corners,...inset].some(([x,y]) => {
             const hit = document.elementFromPoint(x,y)
             return hit && element.contains(hit) && !clippedAway(element,{left:x,right:x+1,top:y,bottom:y+1,width:1,height:1})
           })

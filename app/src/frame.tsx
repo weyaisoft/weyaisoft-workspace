@@ -190,6 +190,7 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
   if (capsule.renderer !== 'bar') return {}
   const bar = barSettings(capsule, frame.phone), open = isOpen(id, bar, frame)
   const across = bar.edge === 'left' || bar.edge === 'right'
+  // CSS overrides this thickness only for the final icon form.
   const px = form === 'rail' ? bar.min : form === 'strip' ? stripPx : bar.fitted ? undefined : frame.thickness[id] ?? bar.thickness
   const style: CSSProperties = px === undefined ? {} : across ? { width: px } : { height: px }
   const props: HTMLAttributes<HTMLElement> & Record<`data-${string}`, string> = { style, 'data-edge': bar.edge,

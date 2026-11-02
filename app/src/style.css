@@ -159,6 +159,8 @@ body { margin: 0; }
 [data-form="strip"] > .capsule-heading { display: none; }
 /* The display forms (src/forms.tsx). full and compact keep the frame above; compact draws only the heading. */
 [data-form="icon"] { display: grid; place-items: center; width: 40px; height: 40px; padding: 8px; overflow: hidden; }
+/* Only the final icon form overrides the inline edge thickness, including after error fallback. */
+[data-renderer="bar"][data-edge][data-form="icon"] { width: 40px !important; height: 40px !important; }
 .capsule-icon { display: grid; }
 .capsule-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 [data-form="plain"], [data-form="inline"] { padding: 0; border: 0; border-radius: 0; background: none; }

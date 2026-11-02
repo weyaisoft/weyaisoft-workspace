@@ -10977,7 +10977,9 @@ files:
     separate foreground window startup and bounded startup evidence collection for the setting-field edit check.
     Ticket 2159 documents host child gaps, facing side overrides, explicit padding and live spacing values.
     Round 2 clarifies spacing within and between responsive grid rows. Round 4 documents that an inline run''s
-    first and last capsule''s outer sides space the run from its host neighbours rather than its inside.'
+    first and last capsule''s outer sides space the run from its host neighbours rather than its inside.
+    Ticket 2188 documents focus restoration after any DOM replacement, delayed part reappearance and deliberate focus changes.
+    Ticket 2197 documents icon-sized bars with retained thickness and radius-inset screen-check corner samples.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11169,7 +11171,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 8f13e3925c1ac2c341ed2b56b2a34e6d88c00246d25830021676e04c4296a3f6
+  reviewed_sha256: 436d9b42ef2e4a3d220dadb0ae72114a9ba63f7a5cfdc1230d2b43a08678b660
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -15149,6 +15151,102 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
   reviewed_sha256: 1382d19d3fa81ea92ba0ad70a25db6b62fc603c704978f64d6df1aaa3080b50b
+- path: app/rounded-corners-screen.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 2197 spec - the real screen-check CLI accepts each separately exposed rounded corner with unequal radii at both widths; square corners still pass, full coverage and undeclared overlays still fail.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: IMP-0013
+    reviewed_revision: 5
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  - id: TST-0011
+    reviewed_revision: 5
+    review_note: 'Ticket 2197 - radius-inset corner visibility with existing refusal controls.'
+  reviewed_sha256: 044a28f7457bfc800e6eebd69124f90ae4c30e5a26020600d83cfdc8bc43c83d
 - path: app/runtime-browser.test.mjs
   role: test
   mode: inline
@@ -15528,7 +15626,8 @@ files:
     clipping, transparency and declared-zero checks. Round 2 requires painted SVG geometry, waits for
     scroll snapshots and permits exposed portions of deliberately overlapped capsules while retaining
     overlay and transparency faults. Ticket 1985 isolates each build, preview and report hash in a
-    temporary folder and removes it on success and failure without changing these checks.'
+    temporary folder and removes it on success and failure without changing these checks. Ticket 2197 samples
+    each rounded corner inside its radius as well as 1 px inside the box, retaining covered-centre refusals.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15699,7 +15798,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: 2545d768af70ce8ece8e76ef08266e4b9dcfc9c04c78abf5fcd94c21899b4c6b
+  reviewed_sha256: eab7eda369ddb6d1ff171f19fc3828612f12783e18ab51f16c96e3746cebcd10
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -20495,7 +20594,9 @@ files:
     settings say, docks with one child in full, and page tabs that switch the shown page. Ticket 1657
     round 2 keeps bar close and focus-return handlers addressing the capsule through its optional stacking
     surface. Ticket 1741 - forget a removed page selection and fall back to a surviving page during live
-    refresh. Merge round 5 retains the floating placement links and the live page-selection change.
+    refresh. Merge round 5 retains the floating placement links and the live page-selection change. Ticket 2197
+    lets the final icon form use its CSS dimensions without overwriting the compiled or session bar thickness;
+    full-form side-bar error fallbacks retain their width.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -20668,7 +20769,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1693 - floating leaves no reserved bar slot or inline row.
-  reviewed_sha256: f3feecf01fbd21b26315f4f925e6f4268e01fbf2dd6a6864dcb59d6ff166017f
+  reviewed_sha256: d42dfa71f4d10b0cf49fa576f235b41b9fe6aeeafaeba32c5cbf0f6afbbedda3
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline
@@ -21588,6 +21689,232 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - provenance follows the same six-layer order setting() resolves in.
   reviewed_sha256: 42d00d94b9b3021c77c23f0192dfd92210140a329aac8818b6ddecb5e6d7ed31
+- path: app/src/keep-focus-edges.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2188 - delayed part reappearance, connected blur, nested overlays, reused DOM nodes and child autofocus
+    exercise the shared focus keeper beyond the placement acceptance snapshots.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  reviewed_sha256: 7cbc45dca1c2cf06f1bc73c4362116368ef30dc74f64a434067ca817d181bc28
+- path: app/src/keep-focus.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2188 spec - deterministic later-commit focus restoration through the shared hook and real ImageView
+    for reorder, Swap with, Place-in and drag-drop placement snapshots. Separate controls cover stable part identity,
+    delayed reappearance, deliberate focus changes, typing, absent targets, no redundant focus calls and cleanup.
+    Existing gesture and focus acceptance assertions remain unchanged.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  reviewed_sha256: 312f531c584e038f5235a82fe6eee6bb995e582e7900f4069a1c8298fab37f6b
 - path: app/src/keys.test.tsx
   role: test
   mode: inline
@@ -22317,7 +22644,8 @@ files:
   mode: inline
   reason: Ticket 1741 - live updates from a local store - subscribe to world_revision only, re-read the
     image or the profile's values and person state when it rises, coalesce, keep the last good view, reconnect
-    with backoff.
+    with backoff. Ticket 2188 restores focus by capsule or part identity after DOM replacement in any commit,
+    preserving deliberate focus changes, waiting for absent targets and cleaning up the shared observer.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22423,7 +22751,8 @@ files:
   - id: ARC-0012
     reviewed_revision: 3
     review_note: Ticket 1741 - the renderer engine takes a new image or new stored layers in place, keeping
-      page, menus, focus and unsaved folds.
+      page, menus, focus and unsaved folds. Ticket 2188 observes DOM replacement across child commits to restore
+      capsule or part focus without overriding deliberate focus changes.
   - id: ARC-0014
     reviewed_revision: 4
     review_note: Ticket 1741 - the app subscribes to the capsule store's public world_revision table.
@@ -22443,7 +22772,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - live re-reads bring a saved floating position to every window.
-  reviewed_sha256: b05755a7c95b93b8019c55570f7d9a612559ee42aa1946f900cf130dfc1304c6
+  reviewed_sha256: ec6798a92022d00998f94c5a4402c3ec6144a0402cb308eef0b42b9b2a983be7
 - path: app/src/menu.test.tsx
   role: test
   mode: inline
@@ -27155,7 +27484,8 @@ files:
     and its narrow rule, and lets intrinsic horizontal columns draw reduced gaps without shrinking their capsules.
     Round 2 also removes the percentage cap for children of multi-column grids so negative gap margins can fill
     their existing grid area without changing the columns. Round 3 wraps inline runs in a flex host while the
-    stacking anchors keep each capsule inline and as wide as its words; internal rows share the host gap.'
+    stacking anchors keep each capsule inline and as wide as its words; internal rows share the host gap.
+    Ticket 2197 sizes icon bars from the final data-form, preserving side-bar width on full-form error fallbacks.'
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -27309,7 +27639,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: c5cd5cf3444856095573cb0899d540a17308066bda4c8d3464a65ab9eaac3260
+  reviewed_sha256: d173b064eda547f7eeb7f1b041a43bd093defaa67d9dd6f92c365d4e125820a2
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -28558,6 +28888,102 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: 106cd2034e8b7cd83183f700b53d7bef46d88bd63787544ba7d7c3dcc9022fc2
+- path: app/bar-icon-browser.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 2197 spec - all four icon bar edges at 1440 and 375 px; 40x40 drawn box and edge reservation, session thickness restored after live form changes, compiled thickness retained on reload. Round 2 covers renderer, stored-value and runtime errors on both side edges at both widths, retaining saved and session thickness and recovering to icon form.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: IMP-0013
+    reviewed_revision: 5
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  - id: TST-0011
+    reviewed_revision: 5
+    review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
+  reviewed_sha256: a87771e7b94a910f400f6fa7f54574a5b23b24b8b362af439b5652e6ff4d7765
 - path: app/browser-test-setup.mjs
   role: support
   mode: inline
@@ -29106,6 +29532,7 @@ files:
     reset-all unit to the real-timer project.
     Round 5 installs browser-only Playwright defaults (also preloaded by screen children) and raises machine-only polling patience.
     Round 9 gives unit and timers one shared 60 s test timeout above their 10 s async assertion patience.
+    Ticket 2188 includes its delayed-redraw focus regression in timers because it waits on real time.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -29238,7 +29665,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: 8d5aec80de2bc170105a5a0a3d4896685630ba319c9fa0daa85babdf32d9aabd
+  reviewed_sha256: 4af72c335af1fec73c3e929e25cc15f227836f756420c9cb8ac10820836d2983
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline
