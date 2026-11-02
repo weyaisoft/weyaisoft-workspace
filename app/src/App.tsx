@@ -18,7 +18,7 @@ import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
 import { outerPart, renderers, type Renderer } from './renderers'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle, useReducedMotion } from './theme'
-import { drawnForm, flowed } from './forms'
+import { collapseSequence, drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
 import { HelpPanel, useHelp } from './help'
@@ -217,10 +217,19 @@ export function distributeWeight(available: number | undefined,
   return children.map(child => Math.min(child.max, base(child) + (total ? room * (child.weight ?? 1) / total : 0)))
 }
 
-function SpacingHost({ owner, host, gap, structure, image, framed = false, children }: { owner: string; host: string; gap: number; structure: string; image: AppImage; framed?: boolean;
-  children: (rows: HostRows, flows: Map<string, CSSProperties>) => ReactNode }) {
+// Ticket 2427: a one-row host (a toolbar or filters row, a top or bottom bar's body) whose children don't fit its width
+// has them give way to their icon form, in sequence (collapseSequence, src/forms.tsx), until the row fits or every one
+// that can has; as it widens they come back in the reverse order. The host keeps how many have given way, so they are
+// always the sequence's first ones. Each measurement takes one step from the children's own widths, never the shares
+// the weight gives them: another gives way while the row is wider than the host, and the last one comes back when its
+// full width, remembered from before it gave way, fits again. So one width always settles on the same row.
+function SpacingHost({ owner, host, gap, structure, image, sequence, framed = false, children }: { owner: string; host: string; gap: number; structure: string; image: AppImage;
+  sequence: readonly string[]; framed?: boolean;
+  children: (rows: HostRows, flows: Map<string, CSSProperties>, gave: ReadonlySet<string>) => ReactNode }) {
   const element = useRef<HTMLDivElement>(null), [layout, setLayout] = useState(columnRows)
   const measured = useRef(''), filled = useRef(new Map<HTMLElement, { margin: string; reserved: string }>())
+  const [given, setGiven] = useState(0), full = useRef(new Map<string, number>())
+  const count = Math.min(given, sequence.length), gave = new Set(sequence.slice(0, count))
   const flows = new Map<string, CSSProperties>()
   const locate = () => {
     // FrameHost must remain directly inside the app capsule. Locate its main area without adding a wrapper or
@@ -261,6 +270,20 @@ function SpacingHost({ owner, host, gap, structure, image, framed = false, child
         : box.height - numeric(style.paddingTop) - numeric(style.paddingBottom) - numeric(style.borderTopWidth) - numeric(style.borderBottomWidth)
       const elements = [...container.querySelectorAll<HTMLElement>('[data-capsule-id]')].filter(element =>
         element.closest('.capsule-host') === outer && element.dataset.floating !== 'true' && element.getClientRects().length)
+      if (horizontal) {
+        const widths = new Map(elements.map(element => [element.dataset.capsuleId!, element.getBoundingClientRect().width]))
+        for (const [id, width] of widths) if (!gave.has(id)) full.current.set(id, width)
+        const needed = [...widths.values()].reduce((sum, width) => sum + width, 0) + elements.reduce((sum, element) => {
+          const css = getComputedStyle(element)
+          return sum + numeric(css.marginLeft) + numeric(css.marginRight)
+        }, Math.max(0, elements.length - 1) * numeric(style.columnGap))
+        const next = sequence[count], back = sequence[count - 1]
+        if (needed > extent + 0.5) { if (next !== undefined && widths.has(next)) setGiven(count + 1) }
+        else if (back !== undefined) {
+          const wide = full.current.get(back), narrow = widths.get(back)
+          if (wide !== undefined && narrow !== undefined && needed - narrow + wide <= extent + 0.5) setGiven(count - 1)
+        }
+      }
       const rows: HTMLElement[][] = []
       for (const element of elements) {
         const previous = rows.at(-1), rect = element.getBoundingClientRect()
@@ -279,10 +302,12 @@ function SpacingHost({ owner, host, gap, structure, image, framed = false, child
           const css = getComputedStyle(element)
           return sum + (horizontal ? numeric(css.marginLeft) + numeric(css.marginRight) : numeric(css.marginTop) + numeric(css.marginBottom))
         }, Math.max(0, row.length - 1) * numeric(horizontal ? style.columnGap : style.rowGap))
+        // A child that gave way keeps its icon's size: the room it left goes to the others.
         const inputs = row.map(element => {
-          const id = element.dataset.capsuleId!, capsule = image.capsules[id]
-          return { id, size: element.getBoundingClientRect()[axis], weight: Number(setting(capsule, 'layout.weight') ?? 1),
-            min: Number(setting(capsule, `layout.min_${axis}`) ?? 0), max: Number(setting(capsule, `layout.max_${axis}`) ?? Infinity) }
+          const id = element.dataset.capsuleId!, capsule = image.capsules[id], size = element.getBoundingClientRect()[axis]
+          return gave.has(id) ? { id, size, weight: 0, min: 0, max: size }
+            : { id, size, weight: Number(setting(capsule, 'layout.weight') ?? 1),
+              min: Number(setting(capsule, `layout.min_${axis}`) ?? 0), max: Number(setting(capsule, `layout.max_${axis}`) ?? Infinity) }
         })
         const sizes = distributeWeight(extent - spaces, inputs)
         row.forEach((element, index) => {
@@ -371,9 +396,9 @@ function SpacingHost({ owner, host, gap, structure, image, framed = false, child
       observer?.disconnect(); window.removeEventListener('resize', measure)
       for (const [element, style] of changed) { element.style.width = style.width; element.style.height = style.height }
     }
-  }, [owner, host, gap, structure, image, framed, children])
-  return framed ? children(layout, flows) : <div ref={element} className={`capsule-host host-${host}`} data-host={host}
-    data-spacing-columns={layout.columns > 1 ? layout.columns : undefined} style={{ gap }}>{children(layout, flows)}</div>
+  }, [owner, host, gap, structure, image, framed, children, sequence, count])
+  return framed ? children(layout, flows, gave) : <div ref={element} className={`capsule-host host-${host}`} data-host={host}
+    data-spacing-columns={layout.columns > 1 ? layout.columns : undefined} style={{ gap }}>{children(layout, flows, gave)}</div>
 }
 
 function drawing(image: AppImage, layout: Scene, locale: string, registry: Record<string, Renderer>,
@@ -410,7 +435,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       const inline = (child: typeof entries[number] | undefined) => {
         try { return child !== undefined && drawnForm(image.capsules[child.id], child.form) === 'inline' } catch { return false }
       }
-      const drawHost = (rows: HostRows, flowSpaces: Map<string, CSSProperties>, framed = false) => {
+      const drawHost = (rows: HostRows, flowSpaces: Map<string, CSSProperties>, gave: ReadonlySet<string>, framed = false) => {
         const spaces = new Map<string, CSSProperties>()
         const margins = (before: number, after: number, previousAfter: number, nextBefore: number, hasPrevious: boolean, hasNext: boolean) => ({
           start: before < 0 ? undefined : hasPrevious && previousAfter >= 0 ? 0 : before - (hasPrevious ? gap : 0),
@@ -473,7 +498,9 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
             showError={!!frame.machines?.errorFor(child) || stored.errors.some(error => error.capsule === child)}
             label={capsuleTitle(image, locale, child)}>
             <Draw id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} /></BarSlot>
-          : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} style={spaces.get(child)} />
+          : gave.has(child) && childForm === 'full'
+            ? <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form="icon" gaveWay style={spaces.get(child)} />
+            : <Draw key={child} id={child} ancestors={[...ancestors, id]} parent={id} form={childForm} style={spaces.get(child)} />
         // An app host with bars stays a frame while they float or dock (FrameHost draws a floating bar in its main
         // area), so floating or docking the last bar doesn't remount the page and lose its state and focus.
         return framed
@@ -486,8 +513,11 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         setting(image.capsules[child.id], 'layout.padding'), setting(image.capsules[child.id], 'placement.display'),
         image.capsules[child.id].declaration.content, setting(image.capsules[child.id], 'text.name'),
         image.text[locale]?.[image.capsules[child.id].text?.title_key ?? '']?.text])])
-      hosts[host] = <SpacingHost owner={id} host={host} gap={gap} structure={structure} image={image} framed={framed}>
-        {(rows, flows) => drawHost(rows, flows, framed)}</SpacingHost>
+      // The placed children that can give way in a one-row host, in the order they do (ticket 2427).
+      const sequence = collapseSequence(image.capsules, placed.filter(child => child.form === 'full' &&
+        image.capsules[child.id].renderer !== 'bar').map(child => child.id))
+      hosts[host] = <SpacingHost owner={id} host={host} gap={gap} structure={structure} image={image} sequence={sequence} framed={framed}>
+        {(rows, flows, gave) => drawHost(rows, flows, gave, framed)}</SpacingHost>
     }
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme,
       { part: outerPart(capsule.renderer, form), opacity: capsuleOpacity(capsule) })
@@ -501,7 +531,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         part={name => ({ 'data-part': name, 'data-part-of': id })}
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>
   }
-  function Draw({ id, ancestors, parent, form = 'full', style }: { id: string; ancestors: string[]; parent?: string; form?: Form; style?: CSSProperties }) {
+  function Draw({ id, ancestors, parent, form = 'full', gaveWay = false, style }: { id: string; ancestors: string[]; parent?: string; form?: Form;
+    gaveWay?: boolean; style?: CSSProperties }) {
     const frame = useFrame(), context = useContext(StoredContext), { mark } = context
     const capsule = image.capsules[id]
     const [failed, setFailed] = useState(false)
@@ -525,7 +556,9 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     try { shape = drawnForm(capsule, form) } catch (error) { problem = (error as Error).message }
     let title: string | undefined
     try { title = capsuleTitle(image, locale, id) } catch { /* Content reports a missing title inside its boundary. */ }
-    if (alerted) shape = 'full'
+    // A capsule that gave way to its row's lack of room (ticket 2427) stays its icon: in full it would not fit, so its
+    // alerts are still drawn and announced inside the icon.
+    if (alerted && !gaveWay) shape = 'full'
     const opacity = capsuleOpacity(capsule)
     const opacityRule = opacitySheet(id, opacity)
     // Neutral priorities (off, or layer 1 without on_top) preserve the existing order without a stacking

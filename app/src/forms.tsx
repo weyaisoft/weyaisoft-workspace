@@ -20,16 +20,34 @@ function chosen(capsule: Capsule): boolean {
   return ['type_default', 'own'].some(layer => layers?.[layer] && Object.hasOwn(layers[layer], 'value'))
 }
 
+// The forms the capsule's type allows. A package type's forms are not in the image; its renderer's forms bound them.
+const formsOf = (capsule: Capsule): string[] => core.types.find(t => t.id === capsule.declaration.type.id)?.forms ??
+  core.renderers.find(r => r.id === capsule.renderer)?.forms ?? []
+
 // The capsule's resolved placement.display. Nothing about its id or key enters into it.
 export function displayForm(capsule: Capsule): Display {
   const value = setting(capsule, 'placement.display')
   if (value === undefined) return 'full'
   if (!displays.includes(value as Display)) throw Error(`placement.display must be one of ${displays.join(', ')}.`)
-  // A package type's forms are not in the image; its renderer's forms bound them.
   const type = capsule.declaration.type.id
-  const forms: string[] = core.types.find(t => t.id === type)?.forms ?? core.renderers.find(r => r.id === capsule.renderer)?.forms ?? []
-  if (chosen(capsule) && !forms.includes(value as string)) throw Error(`A ${type} capsule can't be drawn ${value as string}.`)
+  if (chosen(capsule) && !formsOf(capsule).includes(value as string)) throw Error(`A ${type} capsule can't be drawn ${value as string}.`)
   return value as Display
+}
+
+// Ticket 2427: when a one-row host runs out of room, its children give way to their icon form. Only a capsule whose
+// type has an icon form, and that isn't already drawn as one, can give way.
+export function givesWay(capsule: Capsule): boolean {
+  if (!formsOf(capsule).includes('icon')) return false
+  try { return displayForm(capsule) !== 'icon' } catch { return false }
+}
+// The order the children that can give way do so: the lowest resolved layout.collapse_order first (the catalogue's 50
+// when nothing sets it), ties broken by the later capsule id first. They come back in the reverse order.
+export function collapseSequence(capsules: Record<string, Capsule>, ids: readonly string[]): string[] {
+  const order = (id: string) => {
+    const value = setting(capsules[id], 'layout.collapse_order')
+    return typeof value === 'number' && Number.isInteger(value) ? value : 50
+  }
+  return ids.filter(id => givesWay(capsules[id])).sort((a, b) => order(a) - order(b) || (a < b ? 1 : a > b ? -1 : 0))
 }
 
 // The form a capsule is drawn in: the frame's where it decides one (a dock's tab, a rail's children, a closed bar),
