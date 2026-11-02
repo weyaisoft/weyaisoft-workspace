@@ -8,10 +8,8 @@
 // with the Back entry; it activates Fold, Help, Rename, Settings and each Move entry with Enter and checks each effect;
 // it checks Escape closes only the topmost layer (submenu, then menu, then a dialog) with focus back where it was; and
 // it checks a keyboard move cancelled with Escape puts the capsule back exactly and saves nothing.
-// Expected red on the base commit: no Back entry exists in any submenu (REQ-0032 says submenus have Back), so the Back
-// test stops at "CAS names the Back entry"; and the floating capsule's move grip has no Escape handling, so a cancelled
-// keyboard move stays moved and its drop saves a change set. The other tests are the coverage the ticket adds: they
-// pass on the base commit and stay green as the two gaps are fixed.
+// Every test here passes: the Back entry exists in each CAS submenu and the floating capsule's move grip cancels a
+// keyboard move on Escape, restoring its place and saving nothing.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
