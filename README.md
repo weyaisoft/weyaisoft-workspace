@@ -8,6 +8,7 @@ Start CAS and its local store hidden with `temp/traceability-venv/Scripts/python
 
 ## Where things are
 
+- [`docs/manual/`](docs/manual/README.md): the Capsuleer manual - what it is, what works, how it is built and what is planned, with screenshots.
 - `AGENTS.md`: working rules for every agent; `CLAUDE.md` loads it for Claude Code.
 - `PRD/`: brainstorm, requirements, architecture and implementation records with permanent IDs, plus
   `traceability.yaml`, which maps every tracked file to the items it serves.
