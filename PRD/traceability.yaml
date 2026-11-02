@@ -97561,7 +97561,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 725 documents the catalogue and capsule manual.
-  reviewed_sha256: e9a9ed9ce0fe3ea215226cc563bf56b5af09e8ab72851132b0089f02e50c1c3e
+  reviewed_sha256: 0c8cf22c70682060cc0747a79990ef4d7df6718e074dd4edec68d6227c2bb4fb
 - path: crates/capsule-compiler/tests/matrix.rs
   role: test
   mode: inline
