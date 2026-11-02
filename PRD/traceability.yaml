@@ -10914,7 +10914,7 @@ files:
   - id: IMP-0010
     reviewed_revision: 4
     review_note: Ticket 1884 - documents the hidden CAS and store launcher, reuse and ownership-checked stop.
-  reviewed_sha256: c88970b246ecac0d1941018a78cfd3a06eccc44a66bc4df120aa56f138f61b2d
+  reviewed_sha256: 9970ff81c62d57c1af9a36a4286b795a99ddb5f72f25f5867f9400edb7f8b06f
 - path: agents.json
   role: support
   mode: manifest
@@ -96981,6 +96981,150 @@ files:
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
   reviewed_sha256: 2ffd5f8691291eff45613f279330c7cee2927d22cec4f0071bbe8667057140ef
+- path: docs/manual/README.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0023 REQ-0034).
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 050c7b963fe07c7e903513d79208b0411e8581f195cb8c1ec506fcd3f87326e0
+- path: docs/manual/img/cas-about-1440.png
+  role: support
+  mode: manifest
+  reason: Screenshot_of_CAS_for_the_manual
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: c48cc0dec16dc114d750cddf44e22967e023ab84fba994a54a18fc2e9d20f1ac
+- path: docs/manual/img/cas-folded-nav-1440.png
+  role: support
+  mode: manifest
+  reason: Screenshot_of_CAS_for_the_manual
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: da6e9c89960aa6d907472f887a9bdd7d5d2eb3ee3b64e2d9546d4de45666e1b9
+- path: docs/manual/img/cas-help-panel-1440.png
+  role: support
+  mode: manifest
+  reason: Screenshot_of_CAS_for_the_manual
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 50a9386792d28eb4a30945af440f2d3f519aadfbc093d8abecec034cbebd2f89
+- path: docs/manual/img/cas-home-1440.png
+  role: support
+  mode: manifest
+  reason: Screenshot_of_CAS_for_the_manual
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 7920670cd55c0cf92e27a41316dd823dcbc1d94263a36da8f3b891d53f050dc3
+- path: docs/manual/img/cas-home-375.png
+  role: support
+  mode: manifest
+  reason: Screenshot_of_CAS_for_the_manual
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: f9c90749ffa05bd9d1b285f1c6a4490aace97449d12354ec0d1eb31c7b2b9c1b
+- path: docs/manual/img/cas-move-submenu-1440.png
+  role: support
+  mode: manifest
+  reason: Screenshot_of_CAS_for_the_manual
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 453ab985708e4163979f9eb1acba054a30be471a7d281492abea8f3f8ddeb244
+- path: docs/manual/img/cas-rename-store-1440.png
+  role: support
+  mode: manifest
+  reason: Screenshot_of_CAS_for_the_manual
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 43eb3379eb7da66b286cc7ecaef1330ebf1e69f09421b57e28711a171d231a24
+- path: docs/manual/img/cas-settings-static-1440.png
+  role: support
+  mode: manifest
+  reason: Screenshot_of_CAS_for_the_manual
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 08660189431ce8034d85a2842923087cf7546fb736b4d31fdfc05e266af88edc
+- path: docs/manual/img/cas-settings-store-1440.png
+  role: support
+  mode: manifest
+  reason: Screenshot_of_CAS_for_the_manual
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: b0c69fd04c64a315937d2eacb24bd4921b51f5a9397ce8bf818355128143ce87
+- path: docs/manual/img/cas-workspace-bar-1440.png
+  role: support
+  mode: manifest
+  reason: Screenshot_of_CAS_for_the_manual
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 6629edb41b14751fe16478c8f4b4f6448f0a17bddf4215fe5999b93cd1483cd9
+- path: docs/manual/img/demo-climate-1440.png
+  role: support
+  mode: manifest
+  reason: Screenshot_of_CAS_for_the_manual
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: c95108f6937062c30391045e564ad75fe733a7c60ae80b0a168dc0b8464d01f0
 - path: fork/.cargo/config.toml
   role: implementation
   mode: inline
