@@ -258,7 +258,12 @@ function SpacingHost({ owner, host, gap, structure, image, framed = false, child
       const rows: HTMLElement[][] = []
       for (const element of elements) {
         const previous = rows.at(-1), rect = element.getBoundingClientRect()
-        if (vertical || previous && Math.abs(previous[0].getBoundingClientRect().top - rect.top) < 0.5) {
+        // Gap overrides can still be on the previous axis during the first spacing pass. Remove that offset,
+        // just as the row measurement below does, before deciding which children share a row.
+        const top = rect.top - numeric(getComputedStyle(element).marginBlockStart)
+        const before = previous?.[0], prior = before?.getBoundingClientRect()
+        const priorTop = before && prior ? prior.top - numeric(getComputedStyle(before).marginBlockStart) : 0
+        if (vertical || prior && top < priorTop + prior.height - 0.5 && priorTop < top + rect.height - 0.5) {
           if (previous) previous.push(element); else rows.push([element])
         } else rows.push([element])
       }
