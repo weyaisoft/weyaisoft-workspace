@@ -23304,7 +23304,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
       UI state, atomic failure and reconnect recovery.
-  reviewed_sha256: 799b420d57826282154002c1c6050e3ee6c6fd3ec6b4795a63f59bd9c57e81b0
+  reviewed_sha256: 06cef396a632cb9b1412832fce5978c0f68db0001b68233b4d7e8ec95040a25b
 - path: app/src/live-store.ts
   role: implementation
   mode: inline
