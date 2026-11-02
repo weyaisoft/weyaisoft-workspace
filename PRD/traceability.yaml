@@ -12980,7 +12980,16 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1901 - move rules enforced on drop and by keyboard, at 1440 and 375 px, for floats.
-  reviewed_sha256: 1baaa4a5f4f5a5e5f5515353ec37568051f4c6c4f672b3a5c4bac86b89465577
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2445 - Escape cancels a drag.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2445 - Escape handling for a floating capsule's pointer drag.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2445 - Escape cancels a floating capsule's pointer drag in a real browser, at 1440 and 375 px.
+  reviewed_sha256: ccddd459b62fbcff5c84a1876cea7a2abecfa00e75a035e3feaa97334b1347fe
 - path: app/float-resize-browser.test.mjs
   role: test
   mode: inline
@@ -120443,7 +120452,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
-  reviewed_sha256: fea5ac9949cf88537d3b7ec3e5a1897b580e595f231da81c99c6526a86fb4551
+  reviewed_sha256: a6e647922603c94a4b9f01da4a3b803767587cfc690d6038819f45742b5d669f
 - path: app/status-line-browser.test.mjs
   role: test
   mode: inline
