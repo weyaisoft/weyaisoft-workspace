@@ -11285,7 +11285,8 @@ files:
     Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
     Ticket 2244 documents startup refreshing CAS through checked change sets while keeping saved values and person state.
     Ticket 2246 documents that the runner-like browser runs take DejaVu Sans from the committed test font through a
-    generated fontconfig rather than from the host''s font set. Ticket 2317 documents state.reduced_motion and its layers.'
+    generated fontconfig rather than from the host''s font set. Ticket 2317 documents state.reduced_motion and its layers.
+    Ticket 2373 documents Make default beside Reset all, its one change set and when it is enabled.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11480,7 +11481,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: 7c1bce111e57302dfaf080506037a2d0ab7f36c1128dcab74844e20e97472253
+  reviewed_sha256: f3094146ae6f6f8a674c64007e205a7963501e2d4970fce4e2eb5db45e8370f3
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -12151,7 +12152,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 229653ddcdcee18ec36a5614dace7a6306f975e41e62f4e2cae6ba86467bf6f1
+  reviewed_sha256: 3b1f4beabadc25cc7e0c18b0eead7b36648b34e1f63a6d3b493cf130ca18e11c
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -12424,7 +12425,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: e4b4bea51ca913735b514d7ec8cac6413faa85d2091e0c0d2163c6b447644235
+  reviewed_sha256: 87eec9cb88cb0eb7f458c964ace69e9e2210c8f234e1a6c8b94ecab5cb372c82
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -26386,6 +26387,217 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2003 round 8 - a starved machine cannot complete the gated write before the pending-save assertion.
   reviewed_sha256: c3e891baa8704b2132b935479b572c21effe14dab80340b818bf7ce9196a2bf7
+- path: app/make-default-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2373 spec - in the built app at 1440 and 375 px against the fake store, a person saves a thickness, reaches
+    Make default by keyboard, and sees one change set (a shared put and a personal reset), the shared tag, Reset and Make
+    default disabled, and the value kept after a reload. Implement waits for the button with the shared Playwright default
+    rather than a shorter timeout, as ticket 2003's scheduling guard requires.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 2373 spec - each field offers make default.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2373 spec - one change set with a shared put and a personal reset.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 2373 spec - Make default beside Reset and Reset all.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 2373 spec - browser test of Make default at both widths.
+  reviewed_sha256: 53a0ab9f6ee8bebd1771a1ec21da80a8022d10175b9b948d9d9ffa56dda835d0
+- path: app/src/make-default.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2373 spec - Make default beside Reset; enabled only with the person's own value on an open shared layer, not
+    locked, no save pending, with a store; the one change set (shared put over the stored shared revision, personal reset at
+    its revision); the field then shows the shared tag; a second window following; a refused, failed or stale write
+    changing nothing. Implement counts the image read after the write (the store re-emits its image after every change
+    set), which is the live path, not a reload.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2373 spec - Make default turns the person's own value into the shared value.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 2373 spec - each field offers make default.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2373 spec - one change set with a shared put and a personal reset.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 2373 spec - Make default beside Reset and Reset all.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 2373 spec - unit tests for the states, change-set shape, refusal and live follow.
+  reviewed_sha256: 9407e5574b05b8f5d1ad1fc3340f6220d8bcc81c189d3d2c75a5a27f5492d3cd
 - path: app/src/reorder.test.tsx
   role: test
   mode: inline
@@ -27233,6 +27445,8 @@ files:
     Ticket 2029 adds Reset all beside Reset - it counts the person's own values on the bound capsule (saves in flight
     too) and resets them all in one change set; it isn't the reset_link part, so a live update can't move focus to Reset.
     Round 2 has the redrawn Reset all take the keyboard back after a live update when it had it.
+    Ticket 2373 adds Make default beside Reset all - enabled with the person's own value on an open, unlocked shared layer
+    and no save pending, otherwise disabled with its reason as its description; it writes through makeDefault.
     Ticket 2064 names each layer on the provenance tag in plain words (Yours, Set by this capsule and the rest) from
     cas.setting.layer.* text keys, with that English when the table lacks a key.
   references:
@@ -27330,7 +27544,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: 9a4fa888c296db1729a0a12f8ae99ce84760703ca7e4ec0e6d4c409766d3cd3d
+  reviewed_sha256: fe37424b1f5d9e36485277e520d57f30053ca788ed1a6b21a3ec4335f6def07d
 - path: app/src/settings-dialog.tsx
   role: implementation
   mode: inline
@@ -27938,6 +28152,7 @@ files:
     and loadWorldRevision (WorldRevision) decode positionally too. Ticket 1877 exports the setting-definition lookup for setting
     fields. Ticket 1972 adds resetSetting (one personal reset entry) and exports the value check setting fields refuse with.
     Ticket 2029 makes resetSetting take a list, one personal reset entry per value, for Reset all.
+    Ticket 2373 adds makeDefault - one change set putting the person's value as the shared value and resetting theirs.
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -28069,7 +28284,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - the save beside saveState, through apply_change_set.
-  reviewed_sha256: 818488ec9f2508212ac8db5b29090b931fb57c622c62043915a0abd909bf437b
+  reviewed_sha256: 8893e1168091a7add25e9325b73b8870d651c4ad42e18575724b70ff1713928e
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -30491,6 +30706,7 @@ files:
     Round 5 installs browser-only Playwright defaults (also preloaded by screen children) and raises machine-only polling patience.
     Round 9 gives unit and timers one shared 60 s test timeout above their 10 s async assertion patience.
     Ticket 2188 includes its delayed-redraw focus regression in timers because it waits on real time.
+    Ticket 2373 includes its Make default unit in timers because it waits on real time.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -30623,7 +30839,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: 4af72c335af1fec73c3e929e25cc15f227836f756420c9cb8ac10820836d2983
+  reviewed_sha256: 667e361f64783e84783e00db77f7078c1157afb6900dddfaada4e6213850ffb5
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline
@@ -30918,7 +31134,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 9ec657b16a1d657e8075775799dc0459249b506c159b719c5329a2a85d1c07c6
+  reviewed_sha256: 43d519260bcb68835634ee3654ac6b0166f8de883291212fa1a851ea7ea21844
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -31258,7 +31474,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  reviewed_sha256: e90a527dbd8f7645a91aa9e8c56319a9af02b99fde5d53d25b366e5e3f4d5dc6
+  reviewed_sha256: 82cea11e09bb550f1227fecb82d0b7f40b9a11d4a8fbca1f5c9125cde1bc569c
 - path: capsuleer-schemas/catalogue/settings.json
   role: support
   mode: manifest
@@ -31396,7 +31612,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  reviewed_sha256: 160b99a90c257f1f45a831f4f461a632b4aeb9316b2c1719becffb79cf059d65
+  reviewed_sha256: faa44c934d1d8a97df9dfe576e0cbdd1b0c8f2d72cf5ee02f482b443e79a5c13
 - path: capsuleer-schemas/catalogue/text.en-GB.json
   role: support
   mode: manifest
@@ -31564,7 +31780,109 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  reviewed_sha256: 74f34546f5bf6f116764792fb901ae496d23a15c9f7c615e797e0892d460f64a
+  reviewed_sha256: 5794bcfc50f716f59dbb08e0865115a6e1ca446249c6559d1499caf8f4a744e9
+- path: capsuleer-schemas/collapse-order.test.mjs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030
+    IMP-0017 TST-0014).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  reviewed_sha256: 00c82703511cd0ac76ff19a466fb521227fa7d6840b24f103b490c2716325762
 - path: capsuleer-schemas/examples/app-image/invalid/missing-residual-pin.json
   role: support
   mode: manifest
@@ -33637,6 +33955,404 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0008; reviewed
       against revision 1.
   reviewed_sha256: a533839d9835826c754c24a441940966100c3c6c29daf472e050ed26ab7b628a
+- path: capsuleer-schemas/examples/invalid/collapse-order-above.json
+  role: test
+  mode: manifest
+  reason: JSON test fixture cannot hold comments; ticket 2358 isolates a collapse order of 100, above
+    its range.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  reviewed_sha256: d3ae2f7c0615d30e5494cf06d2eca764090515f911b8c5171ad1075df7871ed9
+- path: capsuleer-schemas/examples/invalid/collapse-order-below.json
+  role: test
+  mode: manifest
+  reason: JSON test fixture cannot hold comments; ticket 2358 isolates a collapse order of -1, below its
+    range.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  reviewed_sha256: 0a0fa3a500dbfb412bacb29eda5766035c1baed307d7f455150d045c71b9a213
+- path: capsuleer-schemas/examples/invalid/collapse-order-fraction.json
+  role: test
+  mode: manifest
+  reason: JSON test fixture cannot hold comments; ticket 2358 isolates a collapse order that is not whole.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  reviewed_sha256: 20ea036111bf6331013702b4f4f988071c73d180eae7537c3682cd1d23c75d78
+- path: capsuleer-schemas/examples/invalid/collapse-order-text.json
+  role: test
+  mode: manifest
+  reason: JSON test fixture cannot hold comments; ticket 2358 isolates a collapse order given as text.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  reviewed_sha256: 9a3379ab70a2aefeab607fdbb431215872aacb69fc3ee2f5693b1affd92a1312
 - path: capsuleer-schemas/examples/invalid/compare-type-mismatch.json
   role: test
   mode: manifest
@@ -43170,7 +43886,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2250 adds type and range reasons for the layout.weight acceptance fixtures.
-  reviewed_sha256: bfc7a8f5cfdc383b275e8d69c32ecb0bc5866ebcc9ec5efdd9ea08d0342076a8
+  reviewed_sha256: 4774941ff832d4464927f3093d6ef0699a1ecde55c4011c5590c952b04d65ca2
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -79397,6 +80113,106 @@ files:
     review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
       their snapshot; reviewed against revision 5.
   reviewed_sha256: bd4fbb8aeba01833c70564dd2c4133d8e492876abd51531eb8c16fb76e7d6ace
+- path: capsuleer-schemas/examples/valid/collapse-order.json
+  role: test
+  mode: manifest
+  reason: JSON test fixture cannot hold comments; ticket 2358 holds a collapse order at the top of its
+    range.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  reviewed_sha256: 362898a0a23c5f61746bf42c5433bdde23c2eb9587b0fce2c39fa54f6ddbc446
 - path: capsuleer-schemas/examples/valid/contrast-edges.json
   role: test
   mode: manifest
@@ -84907,7 +85723,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 082feb949224571f7faaf44bbfabd5f8519db466c99ef34d9bd4fc7fb07addba
+  reviewed_sha256: 12b209f1dab13d1e96d2cbe880a00be47aebc4d2a816453397c1019028352bba
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -85140,7 +85956,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: aabd3711913b2d853a3376433028f72906f3d1bd5c8bd349a9cf463e3eda9c97
+  reviewed_sha256: c4e0a4881a5fdbb1b9466dc21b6f83a75ee8d7a3c50c42c69ef870979873d5a3
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -91246,6 +92062,108 @@ files:
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   reviewed_sha256: 56725dda091897de8a52db885623108de820952d2cfee5ae06392fb706031962
+- path: crates/capsule-compiler/tests/collapse_order.rs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030
+    IMP-0017 TST-0014).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  reviewed_sha256: 018caed5806452cacecd5b28c025c2194b7623718f119cb033a1187c318ed1eb
 - path: crates/capsule-compiler/tests/contrast.rs
   role: test
   mode: inline
@@ -119714,7 +120632,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
-  reviewed_sha256: 04834d05b22a3ff95152e1294b1ec7a22d18c17095490d0d92f1f7f56948ed3d
+  reviewed_sha256: a4ab0f7a376c497691543bf104bb7af10ee99b07c93ab3fdb7b85629539ef885
 - path: app/src/layout-weight.test.tsx
   role: test
   mode: inline
