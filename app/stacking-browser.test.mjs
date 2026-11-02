@@ -2,14 +2,33 @@
 // @vitest-environment node
 // trace: ARC-0015 TST-0014
 import { afterAll, beforeAll, expect, test } from 'vitest'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { build, preview } from 'vite'
 import { chromium } from 'playwright-core'
 import { setFixed } from './src/fixtures/compiled'
 const PAGE = 'cas.pages.home', PANEL = 'cas.navigation', BAR = 'cas.bar.bottom'
 let browser, server, origin, cas, stackingModule
+// Ticket 2246: GitHub's Ubuntu runner renders in DejaVu Sans, and the browser's font set need not match the host's
+// (a seat's Chromium can come from a container with its own fonts, where local("DejaVu Sans") rejects). This
+// fontconfig adds the committed test-fonts/DejaVuSans.ttf to the browser's font set, so local("DejaVu Sans") really
+// resolves and a family the browser lacks still rejects. It is generated under the browser's own tmpdir, which
+// Chromium can read.
+const fontsDir = join(dirname(fileURLToPath(import.meta.url)), 'test-fonts')
+
+function fontConfig() {
+  const dir = join(tmpdir(), `capsuleer-fonts-${process.pid}`)
+  mkdirSync(dir, { recursive: true })
+  const file = join(dir, 'fonts.conf')
+  writeFileSync(file, '<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n' +
+    (existsSync('/etc/fonts/fonts.conf') ? '  <include>/etc/fonts/fonts.conf</include>\n' : '') +
+    `  <dir>${fontsDir}</dir>\n` +
+    `  <cachedir>${join(dir, 'cache')}</cachedir>\n</fontconfig>\n`)
+  return file
+}
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json','utf8'))
   const outDir = join(tmpdir(), `capsuleer-stacking-${process.pid}`)
@@ -18,7 +37,9 @@ beforeAll(async () => {
   stackingModule = result.output.find(chunk => chunk.type === 'chunk' && chunk.name === 'stacking' && chunk.isEntry).fileName
   server = await preview({ configLoader:'runner', logLevel:'silent', build:{outDir}, preview:{host:'127.0.0.1',port:0} })
   origin = `http://127.0.0.1:${server.httpServer.address().port}`
-  browser = await chromium.launch({headless:true,...(process.platform==='win32'||process.env.CAPSULEER_CHROME==='1'?{channel:'chrome'}:{})})
+  browser = await chromium.launch({headless:true,
+  ...(process.platform==='win32'?{}:{env:{...process.env,FONTCONFIG_FILE:fontConfig()}}),
+  ...(process.platform==='win32'||process.env.CAPSULEER_CHROME==='1'?{channel:'chrome'}:{})})
 },120000)
 afterAll(async()=>{await browser?.close();if(server)await new Promise(r=>server.httpServer.close(r))},60000)
 function fixture(kind) {
@@ -35,7 +56,9 @@ function fixture(kind) {
   setFixed(image.capsules[PANEL],'appearance.opacity',50)
   return image
 }
-// Resolves only when the machine has the font installed; rejects (NetworkError) when it lacks it.
+// Resolves only when the browser has the font; rejects (NetworkError) when it lacks it. The browser is launched with
+// a fontconfig that adds the committed test-fonts/DejaVuSans.ttf (see fontConfig above), so this is a real presence
+// check on every machine rather than one that depends on the host's font set.
 function installed(page, family) {
  return page.evaluate(family=>new FontFace('ticket2246-font-check',`local("${family}")`).load().then(()=>true),family)
 }
@@ -170,15 +193,14 @@ test(`equal ${priority} priorities retain ${childLast ? 'later' : 'earlier'} des
   } finally {await page.close()}
 })
 
-// The DejaVu runs below are only evidence if their gate refuses a machine without the font.
-test('[2246] the DejaVu Sans gate refuses a family this machine lacks',async()=>{
+// The DejaVu runs below are only evidence if their gate refuses a family the browser does not have.
+test('[2246] the DejaVu Sans gate refuses a family this browser lacks',async()=>{
  const page=await browser.newPage()
  try{
   await expect(installed(page,'Ticket 2246 No Such Family')).rejects.toThrow()
   await expect(installed(page,'DejaVu Sans')).resolves.toBe(true)
  }finally{await page.close()}
 })
-
 // Ticket 2246: keep every original assertion and repeat the reported layer-99/1440 scenario on fresh pages.
 // Priority before/after resize, anchor geometry within 1 px, exact focus and removal all remain independent oracles;
 // a recurrence must fail its original assertion, rather than being hidden by a longer wait or a weaker comparison.

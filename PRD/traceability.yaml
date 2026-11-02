@@ -10982,7 +10982,9 @@ files:
     Ticket 2197 documents icon-sized bars with retained thickness and radius-inset screen-check corner samples.
     Ticket 2220 documents D6 selecting a shipped float-bearing image and preserving the separate full workflow check.
     Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-    Ticket 2244 documents startup refreshing CAS through checked change sets while keeping saved values and person state.'
+    Ticket 2244 documents startup refreshing CAS through checked change sets while keeping saved values and person state.
+    Ticket 2246 documents that the runner-like browser runs take DejaVu Sans from the committed test font through a
+    generated fontconfig rather than from the host''s font set.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11177,7 +11179,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: 9934a2005b5c6211a8ffdfa8e002f549cb80ee493ff5a2e6b1031c1871cb2333
+  reviewed_sha256: 2352d60c0a353e3e0a497628b9b45a16d6830f8b099fa57a2edacc83fb7aef25
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -13983,7 +13985,8 @@ files:
     and sixfold renderer CPU throttling, refusing a missing font instead of silently accepting a fallback,
     and retaining exact frame, placement and focus assertions and deadlines. A deferred scheduler case exposes
     premature measurements without changing capsule data or geometry assertions. A regression shows the
-    font gate refuses a family the machine lacks.
+    font gate refuses a family the browser lacks and resolves DejaVu Sans from the committed
+    app/test-fonts/DejaVuSans.ttf, which a generated fontconfig adds to the browser's own font set.
     Ticket 2224 updates the navigation-menu expectation because its compiled field enables Settings; disabled-action assertions remain.
   references:
   - id: BRN-0007
@@ -14115,7 +14118,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 enables Settings for the compiled field without weakening disabled-action assertions.
-  reviewed_sha256: 047ebfcf142fb20f940629b523ceebc6a348b5f45409191f832619a3f865839b
+  reviewed_sha256: d4dbe93b07024313f9f2afe60d2983a461b42b61541a891a35fdf90e0cc42e89
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -28512,7 +28515,8 @@ files:
     Ticket 2246 repeats the layer-99/1440 px resize and removal case twenty times on fresh pages with DejaVu Sans
     and sixfold renderer CPU throttling, refusing font fallback and retaining priority, subpixel geometry,
     focus and cleanup assertions. A deferred scheduler case probes late rendering after viewport changes.
-    A regression shows the font gate refuses a family the machine lacks.'
+    A regression shows the font gate refuses a family the browser lacks and resolves DejaVu Sans from the
+    committed app/test-fonts/DejaVuSans.ttf, which a generated fontconfig adds to the browser''s own font set.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -28710,7 +28714,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - explicit off-screen overlap regression; exact pixel, priority and focus assertions retained.
-  reviewed_sha256: 0d0938f705de799dbf50cdffa6365a204505cf1a7060756a9ed0633f8bac295c
+  reviewed_sha256: 0e4222d368507e43df17348862edd7f1beebb7b19484d8d8ff3d30f31a6f8b2c
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline
@@ -101606,6 +101610,49 @@ files:
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
   reviewed_sha256: 0212c4e1992eaa883bfeb27e1f2164cbadf78d90393565b7379673ffceb5659f
+- path: app/test-fonts/DejaVuSans.ttf
+  role: support
+  mode: manifest
+  reason: 'Ticket 2246 - unmodified DejaVu Sans Book 2.37 (fontversion 155320) from Debian''s fonts-dejavu-core,
+    the face GitHub''s Ubuntu runner renders in. The browser tests add it to the browser''s own font set through a
+    generated fontconfig, so the twenty DejaVu Sans geometry runs per test use the runner''s metrics even where the
+    browser ships no DejaVu. A binary cannot carry a trace comment; redistributed under the Bitstream Vera licence
+    recorded in app/test-fonts/DejaVuSans.LICENCE.txt.'
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1517 spec - required origin of REQ-0032, the menu the runner-like browser runs exercise.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - every menu action is reached by right-click and by keyboard, with Escape and focus return.
+  reviewed_sha256: b4c632e3cdf9acc7f28758fb5a323c8524d7fc6660d46904d9b6cbe2809c419c
+- path: app/test-fonts/DejaVuSans.LICENCE.txt
+  role: support
+  mode: manifest
+  reason: 'Ticket 2246 - Debian fonts-dejavu-core copyright file for app/test-fonts/DejaVuSans.ttf: the Bitstream
+    Vera licence that permits redistribution, plus the DejaVu public-domain note. Plain text, so it cannot carry a
+    trace comment.'
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1517 spec - required origin of REQ-0032, the menu the runner-like browser runs exercise.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - every menu action is reached by right-click and by keyboard, with Escape and focus return.
+  reviewed_sha256: 63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9
+- path: app/test-fonts/README.md
+  role: support
+  mode: inline
+  reason: 'Ticket 2246 - says which DejaVu Sans face is committed, why the browser cannot be trusted to have it,
+    how the two browser tests make it a local font through a generated fontconfig, and where its licence is.'
+  references:
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 1517 spec - required origin of REQ-0032, the menu the runner-like browser runs exercise.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 1517 spec - every menu action is reached by right-click and by keyboard, with Escape and focus return.
+  reviewed_sha256: 44f6f46d10b883eaf90306f156d31962fa1fb4770e0986e8d663ecb122bcd2b4
 - path: app/vendor/npm
   role: support
   mode: vendored

@@ -9,9 +9,11 @@
 // so each test fails at its first menu query. The labels and the disabled reason use the text keys src/menu.test.tsx
 // names: action.<action>.label for an action without its own label_key, and action.unavailable.
 import { afterAll, beforeAll, expect, test } from 'vitest'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { setFixed } from './src/fixtures/compiled'
@@ -20,13 +22,33 @@ import { PROFILE, STORE, fakeStore, stored } from './src/fixtures/store'
 const outDir = join(tmpdir(), `capsuleer-menu-browser-${process.pid}`)
 let server, browser, origin, cas
 
+// Ticket 2246: GitHub's Ubuntu runner renders in DejaVu Sans, and the browser's font set need not match the host's
+// (a seat's Chromium can come from a container with its own fonts, where local("DejaVu Sans") rejects). This
+// fontconfig adds the committed test-fonts/DejaVuSans.ttf to the browser's font set, so local("DejaVu Sans") really
+// resolves and a family the browser lacks still rejects. It is generated under the browser's own tmpdir, which
+// Chromium can read.
+const fontsDir = join(dirname(fileURLToPath(import.meta.url)), 'test-fonts')
+
+function fontConfig() {
+  const dir = join(tmpdir(), `capsuleer-fonts-${process.pid}`)
+  mkdirSync(dir, { recursive: true })
+  const file = join(dir, 'fonts.conf')
+  writeFileSync(file, '<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">\n<fontconfig>\n' +
+    (existsSync('/etc/fonts/fonts.conf') ? '  <include>/etc/fonts/fonts.conf</include>\n' : '') +
+    `  <dir>${fontsDir}</dir>\n` +
+    `  <cachedir>${join(dir, 'cache')}</cachedir>\n</fontconfig>\n`)
+  return file
+}
+
 beforeAll(async () => {
   cas = JSON.parse(await readFile('cas-image.json', 'utf8'))
   await build({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir, emptyOutDir: true } })
   server = await preview({ configFile: 'vite.config.ts', configLoader: 'runner', logLevel: 'silent', build: { outDir },
     preview: { host: '127.0.0.1', port: 0 } })
   origin = `http://127.0.0.1:${server.httpServer.address().port}`
-  browser = await chromium.launch({ headless: true, ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
+  browser = await chromium.launch({ headless: true,
+    ...(process.platform === 'win32' ? {} : { env: { ...process.env, FONTCONFIG_FILE: fontConfig() } }),
+    ...(process.platform === 'win32' || process.env.CAPSULEER_CHROME === '1' ? { channel: 'chrome' } : {}) })
 }, 120000)
 afterAll(async () => {
   await browser?.close()
@@ -50,7 +72,9 @@ function withMenu(values) {
   return fixture
 }
 
-// Resolves only when the machine has the font installed; rejects (NetworkError) when it lacks it.
+// Resolves only when the browser has the font; rejects (NetworkError) when it lacks it. The browser is launched
+// with a fontconfig that adds the committed test-fonts/DejaVuSans.ttf (see fontConfig below), so this is a real
+// presence check on every machine rather than one that depends on the host's font set.
 function installed(page, family) {
   return page.evaluate(family => new FontFace('ticket2246-font-check', `local("${family}")`).load().then(() => true), family)
 }
@@ -58,7 +82,8 @@ function installed(page, family) {
 async function open(width, fixture = cas, values, runnerLike = false) {
   const page = await browser.newPage({ viewport: { width, height: heights[width] }, deviceScaleFactor: 1 })
   if (runnerLike) {
-    // A CSS family name alone silently falls back when the machine lacks this font.
+    // A CSS family name alone silently falls back when the browser lacks this font; the beforeAll launch makes the
+    // committed face a real local font, so this rejects rather than passing vacuously.
     await installed(page, 'DejaVu Sans')
     // Ticket 2246: slow the renderer rather than extending any test/action/poll deadline. Install the runner's
     // font before the first render, so changing the font is not itself the layout shift under test.
@@ -226,8 +251,8 @@ async function fits(page, menu, width) {
   return shown
 }
 
-// The runner-like runs below are only evidence if the gate in open() refuses a machine without the font.
-test('[2246] the DejaVu Sans gate refuses a family this machine lacks', async () => {
+// The runner-like runs below are only evidence if the gate refuses a family the browser does not have.
+test('[2246] the DejaVu Sans gate refuses a family this browser lacks', async () => {
   const page = await browser.newPage()
   try {
     await expect(installed(page, 'Ticket 2246 No Such Family')).rejects.toThrow()

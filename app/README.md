@@ -795,6 +795,10 @@ and a pointer taking over a pending keyboard drop. Bar-machine keyboard checks w
 the app's focused capsule and the machine's expected state before sending Enter or Space.
 The pointer is clear of the bar slots during keyboard checks, so a changing slot cannot close a bar by pointerleave.
 The pending-save Reset all check holds its request until the assertion completes, instead of racing a transport delay.
+Ticket 2246's runner-like runs force DejaVu Sans from the committed `test-fonts/DejaVuSans.ttf` (see its README):
+the browser is launched with a fontconfig that adds that folder and a run refuses to start unless
+`local("DejaVu Sans")` loads, so the runner's metrics are used even where the browser's own font set differs from
+the host's.
 Product sleeps and deadlines (including the 600 ms drop and screen responsiveness budgets) are unchanged. To select a file,
 use the usual `npm test -- <file>`; `--project unit`, `--project timers` or `--project browser` selects a whole project.
 
