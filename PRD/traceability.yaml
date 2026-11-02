@@ -106013,6 +106013,78 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: bbeab0261d57009662b7bc4364affff526e08df187a17e3df63ca54c53100915
+- path: scripts/tests/test_dev_store_refresh.py
+  role: test
+  mode: inline
+  reason: Ticket 2244 spec - drive real startup twice against temporary CAS documents and a fake
+    table-backed host. Check package capsule puts and deletions, locale text changes, no-op counts,
+    saved rows for two profiles, orphan diagnostics, revision checks, atomic refusal and CAS startup,
+    refusal retry, store drift, CRLF and non-package ownership. Existing acceptance assertions are unchanged.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the compiler-backed store write path exercised by refresh refusals.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed all-or-nothing writes and dependency-aware refusals.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for saved-state preservation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for saved-state preservation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for saved-state preservation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Refresh tests require normal change sets, current revisions and atomic refusal.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Refresh uses declared package capsules and store rows without guessed capsule ownership.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: The fake host permits refresh writes only through apply_change_set and retains saved rows.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Tests isolate startup at the existing Fork transport and process boundaries.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Added refused mixed-refresh, saved-row preservation and retry acceptance cases for ticket 2244.
+  reviewed_sha256: e1c71517c4df2a8c22623560bd8cf4c01fb363545af62f9e576ed89f96e73525
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline
