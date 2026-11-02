@@ -3,6 +3,7 @@
 // trace: TST-0014
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
   type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { capsuleOpacity } from './theme'
 import { setting, type AppImage, type Capsule } from './image'
 import type { FoldStore } from './fold'
@@ -93,8 +94,14 @@ export function useFloatingGeometry(enabled: boolean, capsule: Capsule, root: st
         next[key as keyof typeof next] === old[key as keyof typeof old]) ? old : next)
     }
     update()
+    // Ticket 2366: the update above ran before the content host's ref was set, so it measured from origin 0 and the
+    // capsule would stay there until a ResizeObserver callback in a later frame (a slow renderer shows the old place,
+    // and capsuleBoxes reports it). A microtask runs after this commit's refs are all set and before the browser
+    // renders, so the first frame the page can show already has the capsule in its place.
+    let gone = false
+    queueMicrotask(() => { if (!gone) flushSync(update) })
     window.addEventListener('resize',update); window.addEventListener('scroll',update,true)
-    return () => { observer?.disconnect(); window.removeEventListener('resize',update); window.removeEventListener('scroll',update,true) }
+    return () => { gone = true; observer?.disconnect(); window.removeEventListener('resize',update); window.removeEventListener('scroll',update,true) }
   }, [enabled, capsule, root, elements, id, moved, resized])
   return enabled ? { position: 'fixed', ...box, maxWidth: 'none', margin: 0, overflow: 'auto' } : undefined
 }

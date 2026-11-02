@@ -390,5 +390,9 @@
  "test-signal-input-value.json": "signal tick takes {\"signal\": true}, an occurrence, not a stored value",
  "trace-branch-outcome-secret.json": "trace must redact a secret or derived outcome",
  "trace-old-unresolved-secret.json": "trace records vault.report.post.token with provenance that no longer resolves, at a step a secret can reach: rewrite or drop the trace",
- "trace-step-after-redacted-outcome.json": "trace must not record observability.branch_script.yes, reached through a redacted outcome"
+ "trace-step-after-redacted-outcome.json": "trace must not record observability.branch_script.yes, reached through a redacted outcome",
+ "collapse-order-above.json": "100 is outside 0..99",
+ "collapse-order-below.json": "-1 is outside 0..99",
+ "collapse-order-fraction.json": "expected a whole number",
+ "collapse-order-text.json": "expected a whole number"
 }

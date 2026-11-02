@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0033 REQ-0036 ARC-0012 IMP-0012 IMP-0019
 // trace: TST-0017
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ImageView } from './App'
 import { catalogueRenderers, readImage } from './image'
@@ -142,4 +142,33 @@ test('body text, secondary text, the accent and errors meet WCAG AA (4.5:1) on t
     ['accent', 'surface_2'], ['loss', 'surface']])
     expect(contrast(colour(text), colour(surface)), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5)
   expect(contrast('#ffffff', '#000000')).toBeCloseTo(21)
+})
+
+// A stand-in for the device's prefers-reduced-motion answer, which jsdom has no matchMedia for.
+function fakeDevice(matches: boolean) {
+  const listeners = new Set<(event: MediaQueryListEvent) => void>()
+  const query = { matches, addEventListener: (_: 'change', listener: (event: MediaQueryListEvent) => void) => listeners.add(listener),
+    removeEventListener: (_: 'change', listener: (event: MediaQueryListEvent) => void) => listeners.delete(listener) }
+  vi.stubGlobal('matchMedia', () => query)
+  return (next: boolean) => { query.matches = next; act(() => { for (const listener of listeners) listener({ matches: next } as MediaQueryListEvent) }) }
+}
+
+test('the drawn app capsule publishes its state.reduced_motion answer on the document root, for style.css to read', () => {
+  const ask = fakeDevice(false)
+  const view = render(<ImageView image={frameImage()} />)
+  // follow_device is the catalogue default: the device's own answer, live as the media rule always was.
+  expect(document.documentElement.dataset.reducedMotion).toBe('off')
+  ask(true)
+  expect(document.documentElement.dataset.reducedMotion).toBe('on')
+  // on wins over a device that doesn't ask, off wins over one that does.
+  view.rerender(<ImageView image={frameImage({ 'cas.app': { 'state.reduced_motion': 'on' } })} />)
+  expect(document.documentElement.dataset.reducedMotion).toBe('on')
+  view.rerender(<ImageView image={frameImage({ 'cas.app': { 'state.reduced_motion': 'off' } })} />)
+  expect(document.documentElement.dataset.reducedMotion).toBe('off')
+  // A redraw with a new image (a stored value arriving live) republishes the answer; unmounting removes it, so the
+  // device's own media rule decides again.
+  view.rerender(<ImageView image={frameImage({ 'cas.app': { 'state.reduced_motion': 'on' } })} />)
+  expect(document.documentElement.dataset.reducedMotion).toBe('on')
+  view.unmount()
+  expect(document.documentElement.dataset.reducedMotion).toBeUndefined()
 })
