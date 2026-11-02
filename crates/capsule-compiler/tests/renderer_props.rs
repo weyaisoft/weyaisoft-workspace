@@ -9,7 +9,8 @@ use support::*;
 
 const FORMAT: &str = "urn:capsuleer:renderer-props:1";
 fn examples(dir: &str) -> Vec<(String, Value)> {
-    json_in(format!("examples/renderer-props/{dir}")).into_iter().map(|n| { let v = read(format!("examples/renderer-props/{dir}/{n}")); (n, v) }).collect()
+    // expect.json pins the checkers' reasons (renderer_props_checkers.rs); it isn't an example.
+    json_in(format!("examples/renderer-props/{dir}")).into_iter().filter(|n| n != "expect.json").map(|n| { let v = read(format!("examples/renderer-props/{dir}/{n}")); (n, v) }).collect()
 }
 fn obj(v: &Value) -> &Map<String, Value> {
     v.as_object().unwrap()

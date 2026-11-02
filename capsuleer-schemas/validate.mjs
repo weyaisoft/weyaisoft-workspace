@@ -453,6 +453,17 @@ function checkSettingValue(world, setting, type, value, path, errs) {
   if (!(error && typeof value === 'string' && !world.capsules.has(value))) checkValue(world, type, value, path, errs)
   if (error) errs.push(`${path}: ${error}`)
 }
+// Ticket 2507: props against a renderer's input contract (schemas/renderer-contracts.json, or a table in its format):
+// no prop the contract doesn't name, every required input given, each value fitting its input's value type.
+const rendererContracts = () => schemas.get('urn:capsuleer:renderer-contracts:1').const.renderers
+function checkProps(world, renderer, contract, props, label, errs) {
+  const at = label ? `${label}: ` : '', value = label ? `${label} ` : ''
+  for (const name of Object.keys(props)) if (!Object.hasOwn(contract.props, name)) errs.push(`${at}${renderer}: unknown prop ${name}`)
+  for (const [name, input] of Object.entries(contract.props)) {
+    if (Object.hasOwn(props, name)) checkValue(world, input.value_type, props[name], `${value}${renderer}.${name}`, errs)
+    else if (input.required) errs.push(`${at}${renderer}: missing required prop ${name}`)
+  }
+}
 function checkValue(world, vt, v, path, errs) {
   const t = typeOf(v)
   const bad = msg => errs.push(`${path}: ${msg}`)
@@ -1466,6 +1477,9 @@ function meaning(world, resolvedPorts) {
         else if (o.revision > comp.revision) E(L, `use pins ${o.component} at revision ${o.revision}, but it is only at ${comp.revision}`)
       }
     }
+    // content.props against the contract the type's renderer declares; a renderer with no contract is unchecked.
+    const contract = rendererContracts()[t.renderer]
+    if (contract) checkProps(world, t.renderer, contract, c.content?.props ?? {}, L, errs)
     for (const [k, v] of Object.entries(c.values ?? {})) {
       const d = world.settings.get(k)
       if (!d) { E(L, `value for unknown setting ${k}`); continue }
@@ -3281,6 +3295,25 @@ if (args.length) {
     if (failed) process.exit(1)
   }
   for (const k of Object.keys(expect)) if (!invalid.some(f => basename(f) === k)) { console.log(`FAIL expect.json names missing file ${k}`); failed = true }
+  // Ticket 2507: renderer props examples against the catalogue's contracts or the synthetic table they name. Valid ones
+  // pass; each refused one gives the reason pinned in examples/renderer-props/invalid/expect.json, as capc does.
+  const PROPS = join(ROOT, 'examples/renderer-props')
+  const contractFor = spec => (spec.table ? read(join(PROPS, spec.table)).renderers : rendererContracts())[spec.renderer]
+  for (const f of jsonFiles(join(PROPS, 'valid'))) {
+    const spec = read(f), e = []
+    checkProps(world, spec.renderer, contractFor(spec), spec.props, '', e)
+    if (e.length) { console.log(`FAIL renderer props ${basename(f)}: ${e.join(' | ')}`); failed = true }
+  }
+  const propsExpect = read(join(PROPS, 'invalid/expect.json'))
+  const propsInvalid = jsonFiles(join(PROPS, 'invalid')).filter(f => basename(f) !== 'expect.json')
+  for (const f of propsInvalid) {
+    const spec = read(f), e = [], want = propsExpect[basename(f)]
+    checkProps(world, spec.renderer, contractFor(spec), spec.props, '', e)
+    if (!want) { console.log(`FAIL renderer props ${basename(f)}: no expected reason in expect.json`); failed = true }
+    else if (!e.some(x => x.includes(want))) { console.log(`FAIL renderer props ${basename(f)}: expected a refusal containing "${want}", got ${e.length ? e.join(' | ') : 'no refusal'}`); failed = true }
+    else console.log(`PASS refused renderer props ${basename(f)}: ${e.find(x => x.includes(want))}`)
+  }
+  for (const k of Object.keys(propsExpect)) if (!propsInvalid.some(f => basename(f) === k)) { console.log(`FAIL renderer props expect.json names missing file ${k}`); failed = true }
 }
 process.exit(failed ? 1 : 0)
 }
