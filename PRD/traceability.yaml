@@ -15021,6 +15021,111 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2123 - wait for the desktop edge after resizing before comparing bar widths; grip rendering must not turn the reference into a transient phone width.
   reviewed_sha256: 1eb449627717ed49d7a1e89f4224a93646b186702ded5f8db23daf080d57d4f1
+- path: app/reduced-motion-browser.test.mjs
+  role: test
+  mode: inline
+  reason: 'Ticket 2317 spec: real CAS at 1440 and 375 px with the device''s prefers-reduced-motion emulated as reduce
+    and no-preference, for state.reduced_motion follow_device, on and off. Measures the sliding bar''s computed
+    transition and a themed pulse animation''s computed name and duration, and that nothing is running; expected
+    red for on and off until the app reads the setting.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Reduced motion suppresses renderer animation and transitions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Exercise the renderer's theme and frame motion.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Check reduced motion with theme keyframes and a sliding bar.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Check both motion preferences in a real browser at both widths.
+  reviewed_sha256: b78867fb78c060479859944cc78a4a155a5708afe91f1ac41d473290dea9e403
 - path: app/rename-browser.test.mjs
   role: test
   mode: inline
@@ -25302,6 +25407,110 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2141 - shared capsule labels cut at a word boundary within 40 Unicode characters; full titles remain available.
   reviewed_sha256: 880b8c53cf9a9a6f2fd33d8bbb492fd5e11a63306a45990b61250a0e29e62943
+- path: app/src/reduced-motion.test.tsx
+  role: test
+  mode: inline
+  reason: 'Ticket 2317 spec: theme.ts''s reducedMotion(image, root, device) for on, off and follow_device against both
+    device answers, the catalogue default when the entry was left out, the drawn app capsule alone, a stored shared
+    and personal value on the next redraw, and a refused value''s error and next layer. Expected red: no export.'
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Origin of the reduced-motion acceptance test.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Reduced motion suppresses renderer animation and transitions.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Exercise the renderer's theme and frame motion.
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Check reduced motion with theme keyframes and a sliding bar.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Check both motion preferences in a real browser at both widths.
+  reviewed_sha256: e485acd0700cd051e7d5f46e97d8e5ffe37174c8bdb6bebdef8fbc79694278f5
 - path: app/src/rename.test.tsx
   role: test
   mode: inline
