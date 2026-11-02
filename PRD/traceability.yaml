@@ -7505,8 +7505,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 725 generates and checks the catalogue and capsule manual.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 725 generates and checks the catalogue and capsule manual.
@@ -7516,7 +7516,7 @@ files:
   - id: TST-0010
     reviewed_revision: 5
     review_note: Ticket 986 makes a stale demo image fail the CI check.
-  reviewed_sha256: 435233f7c7d414779cae0ce815bff43f681491b2e289459c2e1ff22288ea8376
+  reviewed_sha256: 0dac9f56de7c906d892ba5f21f0da16f198a240acd5a691c2939324fed4ff990
 - path: .gitignore
   role: support
   mode: inline
@@ -8839,9 +8839,8 @@ files:
     review_note: Reviewed IMP-0019 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0020 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: IMP-0021
     reviewed_revision: 5
     review_note: Reviewed IMP-0021 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -9194,8 +9193,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 33
-    review_note: Reviewed TST-0012's verified status and evidence (ticket 2390); this file mapping is unchanged.
+    reviewed_revision: 34
+    review_note: Reviewed IMP-0020's implemented status and evidence (ticket 2464); this file mapping is unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -9258,7 +9257,7 @@ files:
   - id: TST-0037
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
-  reviewed_sha256: 47b2c51961f26c333cd4861bc6323b11484651a5174efe43636299d4af82ffc8
+  reviewed_sha256: 7e834eafb134d95ec5ef1cbb131dd2909e483e606c6444f20cdbba1e416c5c8b
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -10123,7 +10122,8 @@ files:
 - path: PRD/research/imp-0020-audit.md
   role: support
   mode: inline
-  reason: Clause audit of text, Help, About, the manual and all acceptance items in its impact result.
+  reason: Clause audit of text, Help, About, the manual and all acceptance items in its impact result. Ticket 2464
+    re-checks IMP-0020 (implemented) and TST-0018 (three clauses still missing) at 0f61ceba.
   references:
   - id: ARC-0015
     reviewed_revision: 6
@@ -10242,9 +10242,8 @@ files:
     review_note: Origin of the audited delivery or acceptance item; this audit preserves its intended
       behaviour.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Audited every delivery clause, counted Help coverage, and retained accepted status because
-      gaps remain.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: REQ-0022
     reviewed_revision: 9
     review_note: Local screen checks pass; the audit does not claim complete release or user acceptance.
@@ -10283,7 +10282,7 @@ files:
     reviewed_revision: 5
     review_note: Audited each acceptance clause against source and observed checks; gaps keep the item
       accepted.
-  reviewed_sha256: 1007c289a5a7316f05ee39d54b2f6458c19c22f6058bb82300e5267a5d0018ec
+  reviewed_sha256: 6521fb8193e34da07d774e91aba978719a7242a637c7918ea6957a0287a3ef70
 - path: PRD/research/imp-0014-audit.md
   role: support
   mode: inline
@@ -10529,7 +10528,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 6b460b7fa6ad312b3fa2560fa7b8c4d0a9ca533e3159efe606a35ba3acfb9aee
+  reviewed_sha256: 4c93ea853a4773473f578527d5baed6684ef2048700e1518f5425379e9891132
 - path: PRD/research/tst-0025-0026-audit.md
   role: support
   mode: inline
@@ -11414,8 +11413,8 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - apply the image theme as token custom properties and resolve Design values per part.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: REQ-0023
     reviewed_revision: 2
     review_note: Ticket 555 round 3 - Document compatible dependency closures for package settings and default corpus emission.
@@ -12053,8 +12052,8 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2104 - personal Rename and one shared title helper.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
@@ -14114,8 +14113,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
@@ -14159,9 +14158,8 @@ files:
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
@@ -16513,8 +16511,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 2095 - the brand is a distinct Tab stop, checked for reachability and a visible focus indicator.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 2095 - include the About brand in the existing keyboard walker without changing its checks or budgets.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
@@ -17376,9 +17374,8 @@ files:
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
@@ -17798,7 +17795,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1981 - the bad-placement isolation test uses a malformed target.
-  reviewed_sha256: 4312a294029ba8097253726d926e4223fac84c62c67441d333da07b4e334cdca
+  reviewed_sha256: f640fe2546d23f9eaad47f6708c9fbd3ac6af57c008d3199b5c570717f1625ee
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -17983,9 +17980,8 @@ files:
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: REQ-0040
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
@@ -18035,7 +18031,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 78e52bda1fc4f4eb678296aa3e2ef804c4ee9ebc668f1f5edc8568224dc2240a
+  reviewed_sha256: 9fe89e9cf9622cc4781f53f933974786ea168323254c2bdfa367013a79e55389
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -21962,9 +21958,8 @@ files:
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: REQ-0040
     reviewed_revision: 3
     review_note: Ticket 1519 - load the WASM runtime and derive the CAS bar state from its machine; retain
@@ -22168,9 +22163,8 @@ files:
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: BRN-0008
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
@@ -22349,8 +22343,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
@@ -22461,8 +22455,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - reviewed the About acceptance contract and its planning origins.
@@ -22506,9 +22500,8 @@ files:
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
@@ -22625,9 +22618,8 @@ files:
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: BRN-0008
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
@@ -23280,9 +23272,8 @@ files:
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
       moving the frame.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
-      moving the frame.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without
@@ -23847,7 +23838,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1741 - acceptance tests cover profile-safe revision reads, coalescing, preserved
       UI state, atomic failure and reconnect recovery.
-  reviewed_sha256: 799b420d57826282154002c1c6050e3ee6c6fd3ec6b4795a63f59bd9c57e81b0
+  reviewed_sha256: 06cef396a632cb9b1412832fce5978c0f68db0001b68233b4d7e8ec95040a25b
 - path: app/src/live-store.ts
   role: implementation
   mode: inline
@@ -26805,8 +26796,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
@@ -90030,8 +90021,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 725 generates and checks the catalogue and capsule manual.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: BRN-0008
     reviewed_revision: 1
     review_note: Ticket 725 documents the catalogue and capsule manual.
@@ -91092,8 +91083,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 725 generates and checks the catalogue and capsule manual.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: BRN-0008
     reviewed_revision: 1
     review_note: Ticket 725 documents the catalogue and capsule manual.
@@ -91248,8 +91239,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 725 generates and checks the catalogue and capsule manual.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: BRN-0008
     reviewed_revision: 1
     review_note: Ticket 725 documents the catalogue and capsule manual.
@@ -91331,7 +91322,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 725 documents the catalogue and capsule manual.
-  reviewed_sha256: db77778fe9c3d55d80029c7a02f317d570660954b7a316a32414e647bec46d07
+  reviewed_sha256: 7ac55635e0efcf355a92c6433c1b84c7b64fc11c6e987f8c214976d01e18c422
 - path: crates/capsule-compiler/src/matrix.rs
   role: implementation
   mode: inline
@@ -97818,8 +97809,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 725 generates and checks the catalogue and capsule manual.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 725 generates and checks the catalogue and capsule manual.
@@ -97904,7 +97895,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 725 documents the catalogue and capsule manual.
-  reviewed_sha256: e9a9ed9ce0fe3ea215226cc563bf56b5af09e8ab72851132b0089f02e50c1c3e
+  reviewed_sha256: 0c8cf22c70682060cc0747a79990ef4d7df6718e074dd4edec68d6227c2bb4fb
 - path: crates/capsule-compiler/tests/matrix.rs
   role: test
   mode: inline
@@ -105294,8 +105285,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 725 pins the generated manual to LF for byte-exact checks.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   reviewed_sha256: 0e59012494f83c18f229ed30c2e6c9047f133d13b07d693d80dd188768759dd9
 - path: packages/cas/README.md
   role: support
@@ -105312,8 +105303,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 725 generates and checks the catalogue and capsule manual.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 725 generates and checks the catalogue and capsule manual.
@@ -108472,8 +108463,8 @@ files:
     reviewed_revision: 2
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
@@ -108502,8 +108493,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 725 generates and checks the catalogue and capsule manual.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Ticket 725 generates and checks the catalogue and capsule manual.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 725 generates and checks the catalogue and capsule manual.
@@ -108635,7 +108626,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: bdee52f6d45e64b2a3a090cb7f4ddd4ada4dabb8736e358852e787b3a902e82d
+  reviewed_sha256: cef7c36150f618ff396436a57b588fefe33952ae21d08a61bcbb538376969b84
 - path: patterns.yaml
   role: support
   mode: inline
@@ -110617,8 +110608,8 @@ files:
     reviewed_revision: 6
     review_note: Checks the frame capsules in the CAS package.
   - id: IMP-0020
-    reviewed_revision: 5
-    review_note: Checks Help keys and their localised entries.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
   - id: TST-0018
     reviewed_revision: 5
     review_note: Covers Help availability for the CAS frame.

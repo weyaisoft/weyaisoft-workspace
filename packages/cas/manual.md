@@ -2,6 +2,12 @@
 
 ## Capsule types
 
+### acme.heatmap
+
+- Version: 1
+- Label: Heatmap
+- Purpose: A heatmap of light levels across rooms.
+
 ### app
 
 - Version: 1
@@ -74,6 +80,12 @@
 - Label: Program
 - Purpose: A program: a wired set of logic and data capsules with a boolean verdict.
 
+### reviewchecks.script_type
+
+- Version: 1
+- Label: Script
+- Purpose: A script that explicitly hosts a nested program for effect-volume regression coverage.
+
 ### rule
 
 - Version: 1
@@ -103,6 +115,12 @@
 - Version: 1
 - Label: State machine
 - Purpose: An event-driven machine with declared states, guarded priority transitions and bounded ordered actions.
+
+### statusline.panel
+
+- Version: 1
+- Label: Panel
+- Purpose: A panel whose own program publishes its status text.
 
 ### step
 
@@ -139,6 +157,12 @@
 - Version: 1
 - Label: Run trace
 - Purpose: A stored run trace with typed values, decisions and redacted secret use.
+
+### typed.rule
+
+- Version: 1
+- Label: Package comparison
+- Purpose: Compares two supplied percentages.
 
 ### use
 
