@@ -139,7 +139,8 @@ test('2141 D1/D2 Move/Place-in destinations and Swap partners shorten each capsu
   expect.soft(destination.querySelector('.menu-label')).toHaveTextContent(`${SHORT_TITLE}: Members`)
   expect.soft(destination).toHaveAccessibleName(`${SHORT_TITLE}: Members`)
   fireEvent.click(within(places).getByRole('menuitem', { name: 'Swap with' }))
-  const partner = within(screen.getAllByRole('menu').at(-1)!).getAllByRole('menuitem')[0]
+  // Ticket 2287 draws Back first in every submenu, so the partner is the first entry that isn't Back.
+  const partner = within(screen.getAllByRole('menu').at(-1)!).getAllByRole('menuitem').find(item => item.dataset.index !== '-1')!
   expect.soft(partner.querySelector('.menu-label')).toHaveTextContent(`${SHORT_TITLE} (${SHORT_TITLE}: Members)`)
   expect(partner).toHaveAccessibleName(`${SHORT_TITLE} (${SHORT_TITLE}: Members)`)
 })

@@ -53,7 +53,8 @@ for (const width of [1440, 375]) test(`D4 at ${width}px: keyboard Swap with exch
     expect(await move.evaluate(item => document.activeElement === item)).toBe(true)
     await page.keyboard.press('Enter')
     const places = page.getByRole('menu').last(), labels = (await places.getByRole('menuitem').allTextContents()).map(s => s.trim())
-    expect(labels.slice(0, 2)).toEqual(['Earlier', 'Later'])
+    // Ticket 2287's Back is the submenu's first entry, so the reorder actions follow it.
+    expect(labels.slice(1, 3)).toEqual(['Earlier', 'Later'])
     expect(labels).toContain('Float')
     expect(labels.at(-1), 'Swap with follows reorder actions and destinations').toBe('Swap with')
     await page.keyboard.press('End')
@@ -61,7 +62,9 @@ for (const width of [1440, 375]) test(`D4 at ${width}px: keyboard Swap with exch
     expect(await swap.evaluate(item => document.activeElement === item), 'End reaches Swap with').toBe(true)
     await page.keyboard.press('Enter')
     const partners = page.getByRole('menu').last(), partner = partners.getByRole('menuitem', { name: /Blue parcel/ })
-    expect(await partners.getByRole('menuitem').count()).toBe(1)
+    // The partner list is a submenu too: Back, then the one partner.
+    expect(await partners.getByRole('menuitem').count()).toBe(2)
+    await page.keyboard.press('ArrowDown')
     expect(await partner.textContent()).toContain('Members')
     expect(await partner.evaluate(item => document.activeElement === item)).toBe(true)
     for (const menu of await page.getByRole('menu').all()) {
@@ -74,7 +77,8 @@ for (const width of [1440, 375]) test(`D4 at ${width}px: keyboard Swap with exch
     await page.keyboard.press('ArrowLeft')
     expect(await swap.evaluate(item => document.activeElement === item)).toBe(true)
     expect(fake.changeSets()).toHaveLength(0)
-    await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter')
+    // Reopening the partner list focuses Back, so step past it to the partner and choose that.
+    await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter')
     await expect.poll(() => fake.changeSets().length).toBe(1)
     await expect.poll(() => sequence('left')).toEqual(['before', 'beta', 'after'])
     await expect.poll(() => sequence('right')).toEqual(['alpha', 'spare'])

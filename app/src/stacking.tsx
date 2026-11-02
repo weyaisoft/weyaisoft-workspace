@@ -1,5 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0030 REQ-0032 REQ-0036 ARC-0012 IMP-0012 IMP-0017
-// trace: REQ-0029 ARC-0015
+// trace: REQ-0029 ARC-0015 IMP-0018 TST-0016
 // trace: TST-0014
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
   type CSSProperties, type PointerEvent, type ReactNode } from 'react'
@@ -119,6 +119,9 @@ export interface FloatMoves {
   reorder: (id: string, writes: { capsule: string; value: number }[]) => void
   // Ticket 2083: exchanges the capsule's place with a partner's, writing both capsules' target and order.
   swap: (id: string, writes: { capsule: string; target: string; order: number }[]) => void
+  // Ticket 2287: Escape cancels a move in progress - this capsule's, or every capsule's when no id is given - putting
+  // it back where the gesture started and saving nothing. It says whether there was a gesture to cancel.
+  cancel?: (id?: string) => boolean
 }
 interface Gesture {
   before?: Point
@@ -388,7 +391,11 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
         session: { target: w.target, order: w.order } })), `Swap ${writes.map(w => w.capsule).join(' and ')}`,
         'The swap was not saved, so both capsules stay where they were.'),
       end: () => { for (const id of [...gestures.current.keys()]) finish(id) },
-      cancel: () => { for (const id of [...gestures.current.keys()]) cancel(id) },
+      cancel: (id?: string) => {
+        const ids = id === undefined ? [...gestures.current.keys()] : gestures.current.has(id) ? [id] : []
+        for (const one of ids) cancel(one)
+        return ids.length > 0
+      },
     }
   }, [elements, set, resized.resize])
   useLayoutEffect(() => { if (locked) moves.cancel() }, [locked, moves])
@@ -454,6 +461,9 @@ export function MoveGrip({ id, label, docked = false }: { id: string; label: str
     }}
     onKeyDown={event => {
       if (docked) return
+      // Escape cancels the move in progress: the capsule goes back to where it started and the waiting drop saves
+      // nothing. With no move to cancel the key falls through to the app's own Escape.
+      if (event.key === 'Escape' && moves.cancel?.(id)) { event.preventDefault(); event.stopPropagation(); return }
       const step = STEPS[event.key]
       if (!step || event.ctrlKey || event.altKey || event.metaKey) return
       event.preventDefault()

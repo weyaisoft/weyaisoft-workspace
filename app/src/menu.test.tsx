@@ -199,7 +199,11 @@ test('separator-only menus retain keyboard focus and return it on Escape or Left
   for (const closeKey of ['ArrowLeft', 'Escape']) {
     press('ArrowRight')
     expect(menus()).toHaveLength(2)
+    // A submenu with no entries of its own keeps focus on the list, as before ticket 2287's Back entry; Back is still
+    // reachable with the arrow keys, which the next test checks.
     expect(document.activeElement).toBe(menus()[1])
+    press('ArrowDown')
+    expect(document.activeElement, 'Back is one ArrowDown away').toBe(items(menus()[1])[0])
     press(closeKey)
     expect(menus()).toHaveLength(1)
     expect(document.activeElement).toBe(parent)
@@ -360,7 +364,7 @@ test('Right, Enter and Space open a submenu beside it; Left and Escape close onl
     expect(menus()).toHaveLength(2)
     expect(look.getAttribute('aria-expanded')).toBe('true')
     const sub = menus().find(m => m !== top)!
-    expect(items(sub)).toEqual(labelled(sub, ['Pin', 'Head']))
+    expect(items(sub)).toEqual(labelled(sub, ['Back', 'Pin', 'Head']))
     expect(document.activeElement).toBe(items(sub)[0])
     press('ArrowDown')
     expect(document.activeElement).toBe(items(sub)[1])
@@ -386,10 +390,36 @@ test('a linked menu capsule opens as a submenu with its own items, named by its 
   press('ArrowRight')
   const sub = menus().find(m => m !== top)!
   expect(sub).toBeDefined()
-  expect(items(sub)).toEqual(labelled(sub, ['Move']))
+  expect(items(sub)).toEqual(labelled(sub, ['Back', 'Move']))
   // Ticket 2019: Move works inside the linked menu too, opening the capsule's Place-in list (src/place-in.test.tsx).
   expect(item(sub, 'Move').getAttribute('aria-disabled')).toBeNull()
   expect(item(sub, 'Move').getAttribute('aria-haspopup')).toBe('menu')
+})
+
+// Ticket 2287: every submenu draws Back first, labelled by cas.menu.back; Enter or Space leaves it for the entry that
+// opened it, exactly as ArrowLeft does (REQ-0032). The demo image has no cas.menu.back entry, so this also proves the
+// fallback an image built before the key keeps.
+test('every submenu draws Back first, and Enter, Space or a click leaves it for the entry that opened it', () => {
+  const { at } = draw()
+  rightClick(at('panel'))
+  const top = only(), look = item(top, 'Look')
+  for (const activate of [() => press('Enter'), () => press(' ')]) {
+    act(() => look.focus())
+    press('ArrowRight')
+    expect(menus()).toHaveLength(2)
+    const sub = menus().find(m => m !== top)!
+    const back = items(sub)[0]
+    expect(back.textContent).toBe('Back')
+    expect(back.getAttribute('data-index'), 'Back is not one of the submenu\'s entries').toBe('-1')
+    expect(document.activeElement).toBe(back)
+    activate()
+    expect(menus()).toEqual([top])
+    expect(document.activeElement).toBe(look)
+  }
+  press('ArrowRight')
+  fireEvent.click(items(menus().find(m => m !== top)!)[0])
+  expect(menus()).toEqual([top])
+  expect(document.activeElement).toBe(look)
 })
 
 // Done line 4: fold and help work; everything else is disabled with a reason and does nothing.
