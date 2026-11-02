@@ -10980,6 +10980,7 @@ files:
     first and last capsule''s outer sides space the run from its host neighbours rather than its inside.
     Ticket 2188 documents focus restoration after any DOM replacement, delayed part reappearance and deliberate focus changes.
     Ticket 2197 documents icon-sized bars with retained thickness and radius-inset screen-check corner samples.
+    Ticket 2220 documents D6 selecting a shipped float-bearing image and preserving the separate full workflow check.
     Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.'
   references:
   - id: ARC-0012
@@ -11175,7 +11176,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: fff010ccfe137417c51c5ed2f398b0909baa5e621be04cb587d1a58a08d2dba8
+  reviewed_sha256: 31793ff5d379d382f36eae4a5f8f47014d9fc98df3fc13f7e0ac9247835712f7
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11821,7 +11822,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: b0f04634a4c834061e15696a91196452baf420e8de20584edc0b63ee448a73fb
+  reviewed_sha256: b8de6338f09dfd5843b9b05ab2f32dc1f46039276a70ccddd8dcc75a4e8b9339
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -12628,6 +12629,10 @@ files:
   reason: Ticket 1693 spec and regressions - floating placement, content-host coordinates at both widths,
     and stable page identity across the last bar floating and docking.
     Ticket 2003 round 5 shares the screen child process timeout without changing screen budgets.
+    Ticket 2220 spec ties both-width fault evidence to a shipped float image and caps D6 elapsed time
+    at half the process limit (at most 120 seconds), including the loaded acceptance run.
+    Implementation checks the first shipped float-bearing image, retaining every spec assertion;
+    the workflow's full two-image check is unchanged.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12759,7 +12764,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: bd25c4b8430320adeb9b83f7359aa5671a469874f5cd320372383a969927f2ad
+  reviewed_sha256: 76b74c24490429d4d5b664394af95729ad9c76674850fb31a0f3f5df96ce2069
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -15645,7 +15650,11 @@ files:
     scroll snapshots and permits exposed portions of deliberately overlapped capsules while retaining
     overlay and transparency faults. Ticket 1985 isolates each build, preview and report hash in a
     temporary folder and removes it on success and failure without changing these checks. Ticket 2197 samples
-    each rounded corner inside its radius as well as 1 px inside the box, retaining covered-centre refusals.'
+    each rounded corner inside its radius as well as 1 px inside the box, retaining covered-centre refusals. Ticket 2220
+    transfers the immutable expected image through a local JSON route instead of recursive browser-protocol
+    argument encoding, preserving every visibility, keyboard, fault and responsiveness check.
+    Both widths run concurrently in independent pages with reports and failures kept in viewport order;
+    the responsiveness gate runs afterward without overlapping either page.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15816,7 +15825,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: eab7eda369ddb6d1ff171f19fc3828612f12783e18ab51f16c96e3746cebcd10
+  reviewed_sha256: cdef7653d7883512a22fc89c8396ebf7eab86aeee4d08d2c0de82997a3ddd1b5
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -85564,7 +85573,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 7b0097497646831cebb9a8ed7804adc71d525219b7962f13ed50f82f61aa02f1
+  reviewed_sha256: 4424d422ee87ed7d5ad4cc4d6c7702589c62f0a0722e364fc21f157f1f3d65c6
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -101212,7 +101221,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: fe2e1e48270373cf0553da4110b8c3faad3f35bf9c5912d966185a4711c17a32
+  reviewed_sha256: 76ff166ea16a9b9592b6339f4869d84d638d9069031865f39b7d9cef93f1b185
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -102736,7 +102745,7 @@ files:
   - id: TST-0012
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: a56bbfbc48b42a97475411302befd5515276a40e0871de478831db9418656d0d
+  reviewed_sha256: 0882e3c49663c692a1c5efeca7f538d7da13db1f50aff01f20b1164c6c9af56e
 - path: packages/cas/frame/header.settings.json
   role: implementation
   mode: manifest
@@ -104562,7 +104571,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 8c0e9f7401f88a25110ac022ed9056806a89a35d8b0689a2ee03ef0573c798ca
+  reviewed_sha256: f3222be1ff3f185d379a4b410705569ba139587f1f8a4e439ba6acbb318ed9e8
 - path: scripts/README.md
   role: support
   mode: inline
