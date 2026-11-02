@@ -4,7 +4,7 @@
 // #1972 D5/D6. The built CAS edits through the real store client, reloads and receives a revision in another window.
 // Only the HTTP store and generated live connection are replaced. Expected red: the control is disabled.
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -269,7 +269,10 @@ for (const width of [1440, 375]) test(`2224 D1 D2 CAS navigation cog saves thick
     const field = dialog.locator(`[data-capsule-id="${id}"]`), control = field.getByRole('spinbutton', { name: 'Thickness' })
     expect(await field.getAttribute('data-renderer')).toBe('setting_field')
     expect(await control.isEnabled()).toBe(true)
-    const screenshot = join(outDir, `settings-dialog-${width}.png`)
+    // Keep ticket evidence in the checkout; a hosted command's temporary directory disappears when it exits.
+    const evidence = fileURLToPath(new URL('../temp/ticket-2224/', import.meta.url))
+    await mkdir(evidence, { recursive: true })
+    const screenshot = join(evidence, `settings-dialog-${width}.png`)
     await page.screenshot({ path: screenshot, fullPage: true })
     console.info(`2224 open dialog screenshot: ${screenshot}`)
     await control.click(); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('320')

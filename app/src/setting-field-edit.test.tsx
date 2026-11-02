@@ -464,6 +464,54 @@ describe('2224 cog opens compiled setting fields', () => {
     expect([...dialog.querySelectorAll('[data-renderer="setting_field"]')].map(e => e.getAttribute('data-capsule-id')))
       .toEqual(['spec.early', 'spec.a', FIELD, 'spec.z'])
     expect(within(dialog).getAllByRole('spinbutton')).toHaveLength(4)
+    const controls = within(dialog).getAllByRole('spinbutton')
+    expect(new Set(controls.map(control => control.id)).size).toBe(4)
+    for (const control of controls) expect(control).toHaveAccessibleName('Thickness')
+  })
+  test.each(['missing target', 'another app', 'cycle'] as const)('Edge: a field placed at %s follows app membership', how => {
+    const image = cogImage(), field = image.capsules[FIELD]
+    if (how === 'missing target') setFixed(field, 'placement.target', 'missing/main')
+    if (how === 'another app') {
+      image.capsules['spec.other'] = { ...structuredClone(image.capsules['cas.app']),
+        declaration: { ...image.capsules['cas.app'].declaration, id: 'spec.other' } }
+      setFixed(field, 'placement.target', 'spec.other/contents')
+    }
+    if (how === 'cycle') {
+      for (const [id, parent] of [['spec.first', 'spec.second'], ['spec.second', 'spec.first']]) {
+        image.capsules[id] = { ...structuredClone(field), renderer: 'frame', family: undefined,
+          declaration: { ...field.declaration, id, type: { id: 'frame', version: 1 } },
+          home: { capsule: parent, host: 'children', revision: 1 } }
+      }
+      setFixed(field, 'placement.target', 'spec.first/children')
+    }
+    const view = drawCog(image)
+    if (how === 'missing target') expect(editor(panel(view.container))).toHaveValue(224)
+    else expect(settings(view.container)).toHaveAttribute('aria-disabled', 'true')
+  })
+  test.each(['control', 'inline'] as const)('Edge: the compiled %s form and explicit padding reach the dialog', form => {
+    const image = cogImage()
+    setFixed(image.capsules[FIELD], 'placement.display', form)
+    setFixed(image.capsules[FIELD], 'layout.padding', 17)
+    const field = inPanel(panel(drawCog(image).container))
+    expect(field).toHaveAttribute('data-form', form)
+    expect(field).toHaveStyle({ padding: '17px' })
+    expect(within(field).getByRole('spinbutton', { name: 'Thickness' })).toHaveValue(224)
+  })
+  test('Edge: removing the last field closes the modal and returns focus to its owner', async () => {
+    const image = cogImage(), view = drawCog(image)
+    panel(view.container)
+    const next = structuredClone(image); delete next.capsules[FIELD]
+    view.rerender(<ImageView image={next} appId="cas.app" pageId="cas.pages.home" />)
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(document.activeElement).toBe(view.container.querySelector(`[data-capsule-id="${NAV}"]`))
+  })
+  test('Edge: an ignored stored value has the same refusal and next-layer control in the dialog', async () => {
+    const view = await open({ image: cogImage(), values: [stored(NAV, THICKNESS, 'personal', 7)] })
+    const pageMessage = view.field().querySelector('[data-part="refusal"]')?.textContent
+    expect(pageMessage).toMatch(/ignored/)
+    const dialog = panel(view.container)
+    expect(editor(dialog)).toHaveValue(224)
+    expect(inPanel(dialog).querySelector('[data-part="refusal"]')?.textContent).toBe(pageMessage)
   })
   test('D1 the title uses the resolved personal name instead of the capsule title', async () => {
     const view = await open({ image: cogImage(), values: [stored(NAV, 'text.name', 'personal', 'My navigation')] })
@@ -507,6 +555,8 @@ describe('2224 cog opens compiled setting fields', () => {
     if (draft) fireEvent.change(editor(dialog), { target: { value: '420' } })
     view.fake.writeValue(stored(NAV, THICKNESS, 'personal', 400, { revision: 9 }))
     await act(async () => live.publish(BigInt(view.fake.world.revision), BigInt(view.fake.world.revision)))
+    // A draft already equals 420 before the async live read. Observe the kept value arriving before committing it.
+    await waitFor(() => expect(view.container.querySelector(`[data-capsule-id="${NAV}"]`)).toHaveStyle({ width: '400px' }))
     await waitFor(() => expect(editor(screen.getByRole('dialog'))).toHaveValue(draft ? 420 : 400))
     expect(document.activeElement).toBe(editor(screen.getByRole('dialog')))
     expect(view.fake.changeSets()).toEqual([])
