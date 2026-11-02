@@ -38,7 +38,9 @@ export interface Opening { capsule: string; at: { x: number; y: number } | null;
 export function useMenu(image: AppImage, root: string, elements: ReadonlyMap<string, HTMLElement>) {
   const [open, setOpen] = useState<Opening>()
   const serial = useRef(0)
-  useEffect(() => {
+  // A layout effect, so the listeners are on the root in the same commit that draws it: a passive effect runs in a later
+  // task, and a right-click in between opened no menu (ticket 2408).
+  useLayoutEffect(() => {
     const element = elements.get(root)
     if (!element) return
     const show = (capsule: string, at: Opening['at']) => setOpen({ capsule, at, serial: ++serial.current })
