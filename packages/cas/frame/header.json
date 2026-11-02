@@ -23,7 +23,8 @@
   "values": {
     "layout.edge": "top",
     "layout.thickness": 72,
-    "behaviour.closed": "strip"
+    "behaviour.closed": "strip",
+    "layout.child_gap": 8
   },
   "state_fields": {
     "folded": {
