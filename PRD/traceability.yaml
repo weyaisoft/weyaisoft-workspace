@@ -10975,6 +10975,7 @@ files:
     parallel units, serial timers and browser files (by name or a Playwright import) with shared test, hook and poll
     patience and shared Playwright defaults, preserving discovery, isolation and product deadlines. Round 7 documents
     separate foreground window startup and bounded startup evidence collection for the setting-field edit check.
+    Ticket 2188 documents focus restoration after any DOM replacement, delayed part reappearance and deliberate focus changes.
     Ticket 2197 documents icon-sized bars with retained thickness and radius-inset screen-check corner samples.'
   references:
   - id: ARC-0012
@@ -11167,7 +11168,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: f1bb139d1744fef296c684a49ba07a010e673b2b995e4b9a0ff1c6ded87edcb5
+  reviewed_sha256: 21366ec2d5bd03b56a0fa9a77d79bba2155759091512bf171ef3d15d2627404a
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -21670,6 +21671,232 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - provenance follows the same six-layer order setting() resolves in.
   reviewed_sha256: 42d00d94b9b3021c77c23f0192dfd92210140a329aac8818b6ddecb5e6d7ed31
+- path: app/src/keep-focus-edges.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2188 - delayed part reappearance, connected blur, nested overlays, reused DOM nodes and child autofocus
+    exercise the shared focus keeper beyond the placement acceptance snapshots.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  reviewed_sha256: 7cbc45dca1c2cf06f1bc73c4362116368ef30dc74f64a434067ca817d181bc28
+- path: app/src/keep-focus.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2188 spec - deterministic later-commit focus restoration through the shared hook and real ImageView
+    for reorder, Swap with, Place-in and drag-drop placement snapshots. Separate controls cover stable part identity,
+    delayed reappearance, deliberate focus changes, typing, absent targets, no redundant focus calls and cleanup.
+    Existing gesture and focus acceptance assertions remain unchanged.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+  reviewed_sha256: 312f531c584e038f5235a82fe6eee6bb995e582e7900f4069a1c8298fab37f6b
 - path: app/src/keys.test.tsx
   role: test
   mode: inline
@@ -22399,7 +22626,8 @@ files:
   mode: inline
   reason: Ticket 1741 - live updates from a local store - subscribe to world_revision only, re-read the
     image or the profile's values and person state when it rises, coalesce, keep the last good view, reconnect
-    with backoff.
+    with backoff. Ticket 2188 restores focus by capsule or part identity after DOM replacement in any commit,
+    preserving deliberate focus changes, waiting for absent targets and cleaning up the shared observer.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -22505,7 +22733,8 @@ files:
   - id: ARC-0012
     reviewed_revision: 3
     review_note: Ticket 1741 - the renderer engine takes a new image or new stored layers in place, keeping
-      page, menus, focus and unsaved folds.
+      page, menus, focus and unsaved folds. Ticket 2188 observes DOM replacement across child commits to restore
+      capsule or part focus without overriding deliberate focus changes.
   - id: ARC-0014
     reviewed_revision: 4
     review_note: Ticket 1741 - the app subscribes to the capsule store's public world_revision table.
@@ -22525,7 +22754,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - live re-reads bring a saved floating position to every window.
-  reviewed_sha256: b05755a7c95b93b8019c55570f7d9a612559ee42aa1946f900cf130dfc1304c6
+  reviewed_sha256: ec6798a92022d00998f94c5a4402c3ec6144a0402cb308eef0b42b9b2a983be7
 - path: app/src/menu.test.tsx
   role: test
   mode: inline
@@ -29280,6 +29509,7 @@ files:
     reset-all unit to the real-timer project.
     Round 5 installs browser-only Playwright defaults (also preloaded by screen children) and raises machine-only polling patience.
     Round 9 gives unit and timers one shared 60 s test timeout above their 10 s async assertion patience.
+    Ticket 2188 includes its delayed-redraw focus regression in timers because it waits on real time.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -29412,7 +29642,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: 8d5aec80de2bc170105a5a0a3d4896685630ba319c9fa0daa85babdf32d9aabd
+  reviewed_sha256: 4af72c335af1fec73c3e929e25cc15f227836f756420c9cb8ac10820836d2983
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline
