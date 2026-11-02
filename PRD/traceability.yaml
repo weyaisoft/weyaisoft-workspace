@@ -17693,7 +17693,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1981 - the bad-placement isolation test uses a malformed target.
-  reviewed_sha256: 4312a294029ba8097253726d926e4223fac84c62c67441d333da07b4e334cdca
+  reviewed_sha256: f640fe2546d23f9eaad47f6708c9fbd3ac6af57c008d3199b5c570717f1625ee
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -17930,7 +17930,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: b43470ef4bdd5b4c5a08141d670f053cecee266b168a045d10384e7c21cbd720
+  reviewed_sha256: 110847fb9b20bb413f6b1e7b28d54b8efa87ca9e5b6cc1648206ed59f8443d83
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline

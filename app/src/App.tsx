@@ -43,8 +43,11 @@ export interface CapsuleBox {
 }
 declare global { interface Window { capsuleBoxes?: () => CapsuleBox[] } }
 
+// In document order, so the same drawing always lists the same way, however its elements registered (ticket 2451): a
+// capsule that remounts re-registers at the map's end, which used to move it in the list.
 export function measureCapsules(elements: ReadonlyMap<string, HTMLElement>): CapsuleBox[] {
-  return [...elements].filter(([, element]) => element.isConnected).map(([id, element]) => {
+  return [...elements].filter(([, element]) => element.isConnected).sort(([, a], [, b]) =>
+    a === b ? 0 : a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1).map(([id, element]) => {
     const rect = element.getBoundingClientRect()
     const x = rect.left + window.scrollX, y = rect.top + window.scrollY
     const right = x + rect.width, bottom = y + rect.height
