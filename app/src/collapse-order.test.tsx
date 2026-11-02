@@ -149,7 +149,10 @@ function fixture(change?: (capsules: Record<string, Capsule>) => void, options: 
   return { schema: 'capsuleer/app-image@1', format_version: 1,
     built_against: demo.built_against as AppImage['built_against'], theme: demo.theme as AppImage['theme'], capsules,
     text: { 'en-GB': Object.fromEntries([...titles, ['capsule.menus.default.help', { text: 'The actions a capsule offers.' }],
-      ['action.help.label', { text: 'Help' }]]) } }
+      ['action.help.label', { text: 'Help' }],
+      // Ticket 2427: the words a setting field's label and every menu read (setting-field.tsx, menu.tsx), which the
+      // fixture otherwise lacks, so they would show as "Missing text" alerts unrelated to collapsing.
+      ['setting.layout.child_gap.label', { text: 'Child gap' }], ['action.unavailable', { text: 'Not available here.' }]]) } }
 }
 const at = (container: HTMLElement, id: string) => container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)!
 // The children a one-row host drew, and which of them gave way to their icon.
@@ -325,7 +328,8 @@ test('D2 an icon keeps its id tag, focus stop, accessible name, menu, Help and i
   expect(window.capsuleBoxes?.().find(entry => entry.id === 'alpha')?.box).toEqual({ x: 0, y: 0, width: ICON, height: ICON })
   // The right-click menu still opens on the icon, offering the capsule's Help.
   fireEvent.contextMenu(alpha, { button: 2, clientX: 10, clientY: 10 })
-  const menu = await screen.findByRole('menu', { name: 'Alpha' })
+  // Ticket 2427: a menu is named by its menu capsule's title (menu.tsx, ticket 1517), here menus.default's.
+  const menu = await screen.findByRole('menu', { name: 'Capsule menu' })
   expect(within(menu).getByRole('menuitem', { name: /^Help/ })).toBeTruthy()
   act(() => { menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })) })
   // Help still opens for the icon, named by its title.
