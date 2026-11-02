@@ -142,8 +142,9 @@ later work.
 
 ## Setting fields
 <!-- trace: REQ-0031 ARC-0015 IMP-0016 -->
+<!-- trace: TST-0015 -->
 
-A `setting_field` capsule shows one setting of another capsule, read-only (`src/setting-field.tsx`, ticket 1877). Its
+A `setting_field` capsule shows one setting of another capsule (`src/setting-field.tsx`, ticket 1877). Its
 family binding names the setting as `<capsule id>/<setting id>`. The field draws its type's parts: the `label` (the
 setting's label from its definition), the `value` as the control its value type calls for (a switch for on/off, a number
 with its bounds and unit for a whole number, a list for a choice, a text box otherwise), the `provenance_tag` naming the
@@ -180,6 +181,11 @@ and the floating note's `appearance.opacity` (`packages/cas/frame/pages.settings
 set those two settings to their catalogue defaults as their own values, so the compiled image carries their store layers
 and a stored value for them applies. `src/setting-field.test.tsx` checks the controls, provenance from each layer, a
 refused value and bad bindings; `setting-field-browser.test.mjs` checks the three CAS fields at 1440 and 375 px.
+
+The capsule's Settings action opens these same compiled fields in a dialog, ordered by `placement.order`, then id.
+Fields on inactive pages remain reachable; hidden fields, hidden ancestors and fields outside the drawn app are excluded.
+The dialog shares the page's editing context, so saves, resets, refusals and live drafts stay in sync. Adding more
+fields means adding compiled capsules to the package; the dialog generates none.
 
 ## Runtime and capsule machines
 <!-- trace: REQ-0040 ARC-0013 -->
@@ -633,6 +639,11 @@ open a submenu, and Left or Escape close it; Enter, Space or a click activate an
 closes the menu, and focus goes back to the capsule. An item's label is its own `label_key`, else
 `action.<name>.label`, `setting.<id>.label`, `part.<name>` or the linked menu's title, from the text table.
 
+Settings opens a modal named for the capsule's resolved shown name, listing its bound setting-field capsules
+(`src/settings-dialog.tsx`). Without a valid shown field in this app, the item is disabled with `cas.setting.none`
+("No settings for this capsule"). The fields scroll within the viewport while Close stays visible. Close or Escape
+returns focus to the current capsule, and the frame and open bars keep their positions.
+
 Rename opens a modal with the capsule's current shown title. Dialog labels use the image's Rename words, with
 English fallbacks for missing or blank labels. Save trims the name and writes one personal
 `text.name` value through the store; names over 40 UTF-8 bytes are refused before saving. Reset removes just the
@@ -711,18 +722,23 @@ Do not hand-edit the generated image.
 
 Run `npm run build` first to build the runtime module. From `app/`, run `node screen-check.mjs` for the demo,
 or pass image JSON paths as arguments. The script builds
-and serves the app locally, then uses a hidden headless browser at 1440 and 375 px. It checks the selected app's
+and serves the app locally, then uses separate hidden headless browser pages concurrently at 1440 and 375 px. It checks the selected app's
 placed subtree, capsule tags, box geometry, console errors and phone-width horizontal overflow.
 If a declared higher layer covers a capsule's centre, the check requires an exposed corner: it samples both 1 px
 inside the box and inside each corner's border radius. Fully covered capsules and undeclared overlays still fail.
 Add `--faults`
 to exercise the injected outside element, hidden capsule, overflow and keyboard fault cases. It selects every page
 with its keyboard tab and checks forward and reverse focus order, control reachability and focus indicators at each
-width. It also runs a five-second frame
+width. Visibility checks read their immutable expected image through a local JSON route, avoiding repeated browser-protocol
+encoding of the whole image. After both pages close, it runs a five-second frame
 gate on a 50-capsule fixture. The fixture injects React value updates at 10 Hz; it does not use live subscriptions.
 The result prints the host, browser version, build identifier, frame count and duration. The sample counts frames in the five seconds from the first callback, with a 15-second
 host deadline for a stalled page.
 Run `npm test -- screen-timing.test.mjs` for the timing regressions. Each screen check builds and serves its own temporary folder, removes it on exit, and leaves `app/dist/` untouched.
+
+Floating-browser D6 runs the full check with `--faults` on the first shipped image that resolves a float placement,
+at both widths. It must finish within 120 seconds, including under the loaded acceptance run. The workflow's separate
+screen-check step still checks both CAS and demo with all fault injections, keyboard checks and responsiveness budgets.
 
 On 2026-10-28, `--faults` passed on windows-host (win32 x64), Chrome 156.0.8078.49: 600 frames in the
 257.9–5257.9 ms window,

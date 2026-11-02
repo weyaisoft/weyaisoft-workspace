@@ -3,6 +3,7 @@
   "locale": "en-GB",
   "entries": {
     "cas.about.close": "Close",
+    "cas.setting.none": "No settings for this capsule",
     "cas.app.title": "CAS",
     "cas.about.open": "About this app",
     "cas.about.open_named": "About {name}",

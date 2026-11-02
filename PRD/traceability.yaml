@@ -10979,7 +10979,9 @@ files:
     Round 2 clarifies spacing within and between responsive grid rows. Round 4 documents that an inline run''s
     first and last capsule''s outer sides space the run from its host neighbours rather than its inside.
     Ticket 2188 documents focus restoration after any DOM replacement, delayed part reappearance and deliberate focus changes.
-    Ticket 2197 documents icon-sized bars with retained thickness and radius-inset screen-check corner samples.'
+    Ticket 2197 documents icon-sized bars with retained thickness and radius-inset screen-check corner samples.
+    Ticket 2220 documents D6 selecting a shipped float-bearing image and preserving the separate full workflow check.
+    Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11171,7 +11173,10 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 436d9b42ef2e4a3d220dadb0ae72114a9ba63f7a5cfdc1230d2b43a08678b660
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
+  reviewed_sha256: 31793ff5d379d382f36eae4a5f8f47014d9fc98df3fc13f7e0ac9247835712f7
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11511,6 +11516,7 @@ files:
     Place-in Home and Float words. Ticket 1972 adds the setting fields' read-only reasons to its text. Ticket 2058 adds
     the Earlier and Later words. Ticket 2064 adds the provenance tag's six cas.setting.layer.* words to its text.
     Ticket 2083 adds Swap with; ticket 2095 adds the About labels; ticket 2104 adds the Rename labels.
+    Ticket 2224 rebuilds CAS with cas.setting.none; capsule values and the compiled field set are unchanged.
   references:
   - id: REQ-0024
     reviewed_revision: 3
@@ -11723,6 +11729,9 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 2224 rebuilds CAS with cas.setting.none; capsule values and the compiled field set are unchanged.
   generated_from:
   - packages/cas/emit.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -11838,7 +11847,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: c14874c339179e4e44450dad9fc3f273b50422331a2819ed7e6bc7dc678837b6
+  reviewed_sha256: eee9926f72f08d359c3b8eb9a5918fce0422d11cd2adb838b3f0e52a07db15e9
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -12691,6 +12700,10 @@ files:
   reason: Ticket 1693 spec and regressions - floating placement, content-host coordinates at both widths,
     and stable page identity across the last bar floating and docking.
     Ticket 2003 round 5 shares the screen child process timeout without changing screen budgets.
+    Ticket 2220 spec ties both-width fault evidence to a shipped float image and caps D6 elapsed time
+    at half the process limit (at most 120 seconds), including the loaded acceptance run.
+    Implementation checks the first shipped float-bearing image, retaining every spec assertion;
+    the workflow's full two-image check is unchanged.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12822,7 +12835,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: bd25c4b8430320adeb9b83f7359aa5671a469874f5cd320372383a969927f2ad
+  reviewed_sha256: 76b74c24490429d4d5b664394af95729ad9c76674850fb31a0f3f5df96ce2069
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -13981,6 +13994,7 @@ files:
     3 checks own and stored opacity, Design states, animations and retained geometry for menu levels,
     including known-owner error views and their keyboard exit at both widths. Ticket 2104 checks the no-store
     setting reason for Rename while retaining every disabled-action assertion.
+    Ticket 2224 updates the existing navigation-menu expectation because its compiled field now enables Settings; disabled-action assertions remain.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -14102,7 +14116,16 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1517 spec - each menu opening route, arrow keys through items and submenus, Escape
       steps out, focus returns.
-  reviewed_sha256: cd26e4897b9405cdea4c0a1f53981b5604622b14d3538c4cf0bd6fedaed62894
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 2224 updates the existing navigation-menu expectation because its compiled field now enables Settings; disabled-action assertions remain.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 2224 updates the existing navigation-menu expectation because its compiled field now enables Settings; disabled-action assertions remain.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 2224 updates the existing navigation-menu expectation because its compiled field now enables Settings; disabled-action assertions remain.
+  reviewed_sha256: 853e9b38ea07e43592d722da6724bbafba53ef3e54428d5594a7aa14a42dee21
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -15698,7 +15721,11 @@ files:
     scroll snapshots and permits exposed portions of deliberately overlapped capsules while retaining
     overlay and transparency faults. Ticket 1985 isolates each build, preview and report hash in a
     temporary folder and removes it on success and failure without changing these checks. Ticket 2197 samples
-    each rounded corner inside its radius as well as 1 px inside the box, retaining covered-centre refusals.'
+    each rounded corner inside its radius as well as 1 px inside the box, retaining covered-centre refusals. Ticket 2220
+    transfers the immutable expected image through a local JSON route instead of recursive browser-protocol
+    argument encoding, preserving every visibility, keyboard, fault and responsiveness check.
+    Both widths run concurrently in independent pages with reports and failures kept in viewport order;
+    the responsiveness gate runs afterward without overlapping either page.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15869,7 +15896,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: eab7eda369ddb6d1ff171f19fc3828612f12783e18ab51f16c96e3746cebcd10
+  reviewed_sha256: cdef7653d7883512a22fc89c8396ebf7eab86aeee4d08d2c0de82997a3ddd1b5
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -22996,7 +23023,8 @@ files:
     the places the move rule allows, and choosing one puts the capsule there. Round 3 restricts destinations to the
     current view''s connected capsule elements and disables Move with the setting-field reason for a read-only target.
     Ticket 2058 lists Earlier and Later first in Place-in, and opens Move when either a step or a place is left.
-    Ticket 2083 ends Place-in with a Swap with submenu of partners when one exists, and runs the chosen swap.'
+    Ticket 2083 ends Place-in with a Swap with submenu of partners when one exists, and runs the chosen swap.
+    Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23125,7 +23153,16 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2141 - menu titles and linked menu names use the shared short capsule label.
-  reviewed_sha256: ad9d9d60cc2a0d52759a3a4ab29c292e941f4280d93c52541ecf91118007a456
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none.
+  reviewed_sha256: 052e3b066d1e30eba483d3fd86cdcce11ba289032440e9dd9bb746243d51f879
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -26167,6 +26204,10 @@ files:
     Round 3 adds the focus regressions. A mouse press leaves the keyboard in the editor or Reset, and Tab from
     the field reaches the editor. Ticket 2029's spec finds Reset by its exact name, as Reset all sits beside it.
     Ticket 2064 changes only the personal provenance assertion to Yours.
+    Ticket 2224 spec covers cog field eligibility, exact bindings and app membership, ordering and shown names,
+    the no-fields text key, dialog focus return, store saves and resets, refusals, read-only reasons and live drafts.
+    Ticket 2224 implementation adds placement, form, removal and stored-refusal edges. The live-draft spec now
+    waits for the rendered live thickness before committing, proving the update arrived; all original assertions remain.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -26264,7 +26305,16 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers saves per control kind, reset, refusals and rollback, disabled states and live redraw.
-  reviewed_sha256: 76ffc318d33c397a8c9d9c9fd8bff385512702dcbbab5f6f0337370b76465744
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2224 - Settings is reached through pointer and both menu keys; closing restores owner focus.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2224 - existing capsule menu routes open an accessible Settings dialog.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2224 - exercise both menu keys and focus entry and return for Close and native Escape cancellation.
+  reviewed_sha256: 9f08b1b601a6d6dac11dbb1500e60b740383fa30aed953258f9c51104864a6b7
 - path: app/src/setting-field-words.test.tsx
   role: test
   mode: inline
@@ -26584,6 +26634,114 @@ files:
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
   reviewed_sha256: 9a4fa888c296db1729a0a12f8ae99ce84760703ca7e4ec0e6d4c409766d3cd3d
+- path: app/src/settings-dialog.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 2224 draws compiled bound setting fields through their existing renderer and editing context, with app membership, live values, drafts and modal focus.
+  reviewed_sha256: 3f0e0ef385e986ab048851931eace74506a18f3c8c5dfd3c333c8ec8b0ae3c48
 - path: app/src/stacking.tsx
   role: implementation
   mode: inline
@@ -27556,7 +27714,8 @@ files:
     Round 2 also removes the percentage cap for children of multi-column grids so negative gap margins can fill
     their existing grid area without changing the columns. Round 3 wraps inline runs in a flex host while the
     stacking anchors keep each capsule inline and as wide as its words; internal rows share the host gap.
-    Ticket 2197 sizes icon bars from the final data-form, preserving side-bar width on full-form error fallbacks.'
+    Ticket 2197 sizes icon bars from the final data-form, preserving side-bar width on full-form error fallbacks.
+    Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths.'
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -27710,7 +27869,10 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: d173b064eda547f7eeb7f1b041a43bd093defaa67d9dd6f92c365d4e125820a2
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths.
+  reviewed_sha256: dc88dc9b847b12921ad0ac5f1f736a2832ad66c7ff15d08fafd235ecda6a6375
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -28134,6 +28296,10 @@ files:
     each window in a separate foreground context, finishes its first render before opening the next, and saves console
     and request timings before bounded renderer diagnostics. A stalled-renderer probe checks evidence survives an
     evaluate call that never answers; product assertions and startup patience are unchanged.
+    Ticket 2224 spec opens CAS navigation Settings and saves thickness at 1440 and 375 px, checks the no-fields
+    explanation, and exercises modal fit, scrolling, keyboard containment and focus return at 1440, 375 and 320 px.
+    Ticket 2224 retains every spec assertion and writes dialog screenshots into ignored temp/ticket-2224
+    so hosted evidence survives the command.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -28237,7 +28403,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 - Regression proves startup evidence survives an unresponsive renderer; retain all save, live update, reload and reset assertions at both widths.
-  reviewed_sha256: a23f4a5e96fc8c1e908f85b34f0c61ae840287cefb6300bf02b5064a5dfa19db
+  reviewed_sha256: 3e66f43597f42762c2647cdc76813de534dfb9b618cc2930b9434dffb7a89993
 - path: app/setting-field-browser.test.mjs
   role: test
   mode: inline
@@ -105336,6 +105502,7 @@ files:
     titles and help. Ticket 1972 adds the cas.setting.* read-only reasons. Ticket 2019 adds cas.place.home and cas.place.float for the Place-in list.
     Ticket 2058 adds cas.place.earlier and cas.place.later. Ticket 2064 adds the six cas.setting.layer.* provenance words.
     Ticket 2083 adds cas.place.swap; ticket 2095 adds cas.about.*; ticket 2104 adds cas.rename.*.
+    Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -105463,7 +105630,10 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2141 - About {name} supplies the accessible name containing the visible brand.
-  reviewed_sha256: c0e7cf31d572843cbe3f7f6d84ef44c7f04ae35070d628b8e5de3ed965ae0781
+  - id: TST-0015
+    reviewed_revision: 5
+    review_note: Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
+  reviewed_sha256: a6c1383fa1c19e5c0fdb4b14402ae1ee1bd11d587b29f92e5589e0da50392b67
 - path: packages/cas/manual.md
   role: support
   mode: generated
