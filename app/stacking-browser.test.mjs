@@ -118,7 +118,10 @@ for(const width of [1440,375])for(const kind of ['setting','design','animation',
   await expect.poll(opacity).toBeCloseTo(kind==='zero'?0:kind==='nested'?0.125:kind==='animation'?0.3:0.25)
   const box=await panel.boundingBox();expect(box.width).toBeGreaterThan(0);expect(box.height).toBeGreaterThan(0)
   if(kind==='setting') {
-    await expect.poll(()=>overlapPixel(page)).toEqual([64,0,191,255]) // 50% own opacity times 50% parent, painted over the blue bar.
+    // 50% own opacity times 50% parent, painted over the blue bar. Rasterisers round the composite differently (GitHub's
+    // Linux runner paints 63,0,192), so each channel may sit one step off; a wrong composite is off by far more.
+    const want=[64,0,191,255]
+    await expect.poll(()=>overlapPixel(page).then(p=>p.map((v,i)=>Math.abs(v-want[i])<=1?want[i]:v))).toEqual(want)
   }
   await panel.focus();await page.keyboard.press('Shift+F10');expect(await page.getByRole('menu').isVisible()).toBe(true)
   // Menus must paint above an elevated capsule, and Escape returns focus to it.

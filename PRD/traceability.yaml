@@ -16203,7 +16203,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: afa882454eea4c276693351beedd0593a6162f4c614edbc223dba807f16ea9ef
+  reviewed_sha256: 260ba2d919ed1e2388dce1379f371765bfb7aed071fada977937000cb5aa2857
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -29099,7 +29099,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - explicit off-screen overlap regression; exact pixel, priority and focus assertions retained.
-  reviewed_sha256: 240974af94af7764b45765ba860deac88b9f36bc26849119cac1ba0d04d5a208
+  reviewed_sha256: d5112ad8fad3a26096f72f9257fac07abe862ae6675ee92572b5952b25fd07da
 - path: app/store-redirect.test.mjs
   role: test
   mode: inline
