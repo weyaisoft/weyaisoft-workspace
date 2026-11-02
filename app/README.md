@@ -692,15 +692,20 @@ Do not hand-edit the generated image.
 
 Run `npm run build` first to build the runtime module. From `app/`, run `node screen-check.mjs` for the demo,
 or pass image JSON paths as arguments. The script builds
-and serves the app locally, then uses a hidden headless browser at 1440 and 375 px. It checks the selected app's
+and serves the app locally, then uses separate hidden headless browser pages concurrently at 1440 and 375 px. It checks the selected app's
 placed subtree, capsule tags, box geometry, console errors and phone-width horizontal overflow. Add `--faults`
 to exercise the injected outside element, hidden capsule, overflow and keyboard fault cases. It selects every page
 with its keyboard tab and checks forward and reverse focus order, control reachability and focus indicators at each
-width. It also runs a five-second frame
+width. Visibility checks read their immutable expected image through a local JSON route, avoiding repeated browser-protocol
+encoding of the whole image. After both pages close, it runs a five-second frame
 gate on a 50-capsule fixture. The fixture injects React value updates at 10 Hz; it does not use live subscriptions.
 The result prints the host, browser version, build identifier, frame count and duration. The sample counts frames in the five seconds from the first callback, with a 15-second
 host deadline for a stalled page.
 Run `npm test -- screen-timing.test.mjs` for the timing regressions. Each screen check builds and serves its own temporary folder, removes it on exit, and leaves `app/dist/` untouched.
+
+Floating-browser D6 runs the full check with `--faults` on the first shipped image that resolves a float placement,
+at both widths. It must finish within 120 seconds, including under the loaded acceptance run. The workflow's separate
+screen-check step still checks both CAS and demo with all fault injections, keyboard checks and responsiveness budgets.
 
 On 2026-10-28, `--faults` passed on windows-host (win32 x64), Chrome 156.0.8078.49: 600 frames in the
 257.9–5257.9 ms window,

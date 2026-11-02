@@ -70,7 +70,9 @@ try {
     return { page, errors }
   }
   async function inspect(page, image, width, errors, selectedPage) {
-    const problem = await page.evaluate(async ({ image, width, defaults, core, selectedPage, zeroOpacity }) => {
+    const problem = await page.evaluate(async ({ width, selectedPage, zeroOpacity }) => {
+      // Transfer JSON as an HTTP body, avoiding Playwright's recursive argument encoding of the full image per check.
+      const { image, defaults, core } = await (await fetch('/__screen_expected__.json')).json()
       // Anchored top-layer surfaces take the browser's next scroll snapshot, just as sticky/composited content does.
       const paintedFrame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       const setting = (capsule, id) => {
@@ -313,7 +315,7 @@ try {
         if (![b.x, b.y, b.width, b.height].every(Number.isFinite) || Math.abs(b.x - rect.left - scrollX) > 0.1 || Math.abs(b.y - rect.top - scrollY) > 0.1 || Math.abs(b.width - rect.width) > 0.1 || Math.abs(b.height - rect.height) > 0.1) return `${id}: incorrect geometry`
       }
       return null
-    }, { image, width, defaults, core, selectedPage, zeroOpacity: declaredZero(image) })
+    }, { width, selectedPage, zeroOpacity: declaredZero(image) })
     if (errors.length) throw Error(`${width}px: console error: ${errors[0]}`)
     if (problem) throw Error(`${width}px: ${problem}`)
   }
@@ -401,14 +403,18 @@ try {
   }
   for (const file of images) {
     const image = JSON.parse(await readFile(file, 'utf8'))
-    for (const [width, height] of [[1440, 900], [375, 812]]) {
+    const expected = JSON.stringify({ image, defaults, core })
+    // Each width owns its page/context, routes and fault mutations. Preserve width order for reports and failures.
+    const reports = [[1440, 900], [375, 812]].map(async ([width, height]) => {
+      const report = []
       const { page, errors } = await open(width, height)
       let servedImage = image
       await page.route(`${origin}/__screen_image__.json`, route => route.fulfill({ json: servedImage }))
+      await page.route(`${origin}/__screen_expected__.json`, route => route.fulfill({ contentType: 'application/json', body: expected }))
       await page.goto(`${origin}/?image=/__screen_image__.json`)
       await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
       await inspect(page, image, width, errors)
-      console.log(`${file}: ${width}px passed`)
+      report.push(`${file}: ${width}px passed`)
       const forward = await keyboard(page, image, width, `${file} initial page`)
       const roots = Object.entries(image.capsules).filter(([, capsule]) => capsule.renderer === 'app' && !capsule.home).map(([id]) => id).sort()
       const root = roots[0]
@@ -425,13 +431,13 @@ try {
         if (!reached || !await page.locator(`[data-capsule-id="${id}"]`).count()) throw Error(`${width}px: page ${id} tab cannot be reached or activated`)
         await inspect(page, image, width, errors, id)
         await keyboard(page, image, width, `page ${id}`)
-        console.log(`${file}: ${width}px page ${id} passed`)
+        report.push(`${file}: ${width}px page ${id} passed`)
         if (faults && id === 'cas.pages.settings') {
           const target = await page.locator(`[data-capsule-id="${id}"] [data-capsule-id]`).first().evaluate(element => { element.inert = true; return element.dataset.capsuleId })
           let reason = ''
           try { await keyboard(page, image, width, `page ${id}`) } catch (error) { reason = error.message }
           if (!reason.includes(`page ${id}: ${width}px: control ${target} is unreachable by keyboard`)) throw Error(`${width}px: page ${id}: failed to catch unreachable control ${target}: ${reason || 'no error'}`)
-          console.log(`${width}px: page ${id}: caught unreachable control ${target}: ${reason}`)
+          report.push(`${width}px: page ${id}: caught unreachable control ${target}: ${reason}`)
         }
       }
       await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
@@ -443,7 +449,7 @@ try {
           let reason = ''
           try { await keyboard(page, image, width, `${file} floating bar`) } catch (error) { reason = error.message }
           if (!reason.includes(`${floatBar} has no focus indicator`)) throw Error(`${width}px: failed to catch floating-bar focus fault ${floatBar}: ${reason || 'no error'}`)
-          console.log(`${width}px: caught floating-bar focus fault ${floatBar}: ${reason}`)
+          report.push(`${width}px: caught floating-bar focus fault ${floatBar}: ${reason}`)
           await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
         }
         let dockTab = forward.order.find(id => image.capsules[id]?.home && image.capsules[image.capsules[id].home.capsule]?.renderer === 'dock')
@@ -467,7 +473,7 @@ try {
           let reason = ''
           try { reachable(await walk(page, width, false, image), width) } catch (error) { reason = error.message }
           if (!reason.includes(`control ${dockTab} is unreachable by keyboard`)) throw Error(`${width}px: failed to catch unreachable dock tab ${dockTab}: ${reason || 'no error'}`)
-          console.log(`${width}px: caught unreachable dock tab ${dockTab}: ${reason}`)
+          report.push(`${width}px: caught unreachable dock tab ${dockTab}: ${reason}`)
           servedImage = image
           await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
         }
@@ -484,7 +490,7 @@ try {
           try { reachable(await walk(page, width, false, image), width) } catch (error) { reason = error.message }
           const expected = { 'unreachable-tab': `control ${target} is unreachable by keyboard`, 'no-focus-indicator': `${target} has no focus indicator`, 'focus-trap': `keyboard focus trap at ${target}` }[fault]
           if (!reason.includes(expected)) throw Error(`${width}px: failed to catch ${fault} injection: ${reason || 'no error'}`)
-          console.log(`${width}px: caught ${fault} injection at ${target}: ${reason}`)
+          report.push(`${width}px: caught ${fault} injection at ${target}: ${reason}`)
           await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
         }
         for (const fault of ['outside', 'zero-height', 'bare-text', 'hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', ...(width === 375 ? ['overflow'] : [])]) {
@@ -505,11 +511,17 @@ try {
           try { await inspect(page, image, width, errors) } catch (error) { reason = error.message }
           const expected = { outside: 'visible element outside a capsule', 'zero-height': 'visible element outside a capsule', 'bare-text': 'visible text outside a capsule', hidden: 'not visible', 'invisible-ancestor': 'not visible', transparent: 'not visible', 'transparent-ancestor': 'not visible', 'off-screen': 'not visible', clipped: 'not visible', overlay: 'not visible', overflow: 'horizontal overflow' }[fault]
           if (!reason.includes(expected)) throw Error(`${width}px: failed to catch ${fault} injection: ${reason || 'no error'}`)
-          console.log(`${width}px: caught ${fault} injection`)
+          report.push(`${width}px: caught ${fault} injection`)
           await page.reload(); await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
         }
       }
       await page.close()
+      return report
+    }).map(pending => pending.then(report => ({ report }), error => ({ error })))
+    for (const pending of reports) {
+      const result = await pending
+      if ('error' in result) throw result.error
+      for (const line of result.report) console.log(line)
     }
   }
   const { page, errors } = await open(1440, 900)

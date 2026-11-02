@@ -10975,7 +10975,8 @@ files:
     parallel units, serial timers and browser files (by name or a Playwright import) with shared test, hook and poll
     patience and shared Playwright defaults, preserving discovery, isolation and product deadlines. Round 7 documents
     separate foreground window startup and bounded startup evidence collection for the setting-field edit check.
-    Ticket 2188 documents focus restoration after any DOM replacement, delayed part reappearance and deliberate focus changes.'
+    Ticket 2188 documents focus restoration after any DOM replacement, delayed part reappearance and deliberate focus changes.
+    Ticket 2220 documents D6 selecting a shipped float-bearing image and preserving the separate full workflow check.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11167,7 +11168,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 5b07473722f205ee80d0d0552430053811f34bae788a3e8b1cdfe45ea60fd73b
+  reviewed_sha256: 754ef3528f628ebef3e2c390534bac766070230bb7db63719cf4bc5b7e06bf78
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -12618,6 +12619,8 @@ files:
     Ticket 2003 round 5 shares the screen child process timeout without changing screen budgets.
     Ticket 2220 spec ties both-width fault evidence to a shipped float image and caps D6 elapsed time
     at half the process limit (at most 120 seconds), including the loaded acceptance run.
+    Implementation checks the first shipped float-bearing image, retaining every spec assertion;
+    the workflow's full two-image check is unchanged.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -12749,7 +12752,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: e7cdccf307c03286a3eca3a8560e173df678306321df238bab96781f27edc91b
+  reviewed_sha256: 76b74c24490429d4d5b664394af95729ad9c76674850fb31a0f3f5df96ce2069
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -15528,7 +15531,11 @@ files:
     clipping, transparency and declared-zero checks. Round 2 requires painted SVG geometry, waits for
     scroll snapshots and permits exposed portions of deliberately overlapped capsules while retaining
     overlay and transparency faults. Ticket 1985 isolates each build, preview and report hash in a
-    temporary folder and removes it on success and failure without changing these checks.'
+    temporary folder and removes it on success and failure without changing these checks. Ticket 2220
+    transfers the immutable expected image through a local JSON route instead of recursive browser-protocol
+    argument encoding, preserving every visibility, keyboard, fault and responsiveness check.
+    Both widths run concurrently in independent pages with reports and failures kept in viewport order;
+    the responsiveness gate runs afterward without overlapping either page.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -15699,7 +15706,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: 2545d768af70ce8ece8e76ef08266e4b9dcfc9c04c78abf5fcd94c21899b4c6b
+  reviewed_sha256: e73c3dd3f2f9e0ec69a41bc22f46234aba9d5beeabb6c6cb8f01eb524ef68803
 - path: app/screen-harness.html
   role: test
   mode: inline
