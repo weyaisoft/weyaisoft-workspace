@@ -10982,7 +10982,7 @@ files:
     Ticket 2197 documents icon-sized bars with retained thickness and radius-inset screen-check corner samples.
     Ticket 2220 documents D6 selecting a shipped float-bearing image and preserving the separate full workflow check.
     Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-    Ticket 2244 documents startup refreshing CAS through checked change sets while keeping saved values and person state.'
+    Ticket 2244 documents startup refreshing CAS through checked change sets while keeping saved values and person state. Ticket 2317 documents state.reduced_motion and its layers.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11177,7 +11177,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: fee1d90a58d95a030c3b9d74a2f025544647ef51021a61d7d15abad4f504748d
+  reviewed_sha256: 04e4946f81ba3e42e8a1f6d15a9c0dc66973ce5589c50e41727c15e1f619cb1b
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -17290,7 +17290,7 @@ files:
     neighbours in the neighbour''s direction instead of indenting or padding the run, and releasing a wrap
     reservation leaves a newer margin standing (task-2202-finding-1). Round 5 stores reservations in CSSOM''s
     serialized form so fractional coordinates release stale wrap space without overwriting newer margins
-    when children shrink (task-2211-finding-1).'
+    when children shrink (task-2211-finding-1). Ticket 2317 publishes the drawn app capsule''s motion answer for the stylesheet.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -17496,7 +17496,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: f5a60f7037a9916f020cc901957a9023a4d6fc1c4756e54999afaf1c8710aa9d
+  reviewed_sha256: 04619f48c6cc133e1272ddf0fabff472b0e82009f7df87a83115872c494e64d9
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -27915,7 +27915,7 @@ files:
     their existing grid area without changing the columns. Round 3 wraps inline runs in a flex host while the
     stacking anchors keep each capsule inline and as wide as its words; internal rows share the host gap.
     Ticket 2197 sizes icon bars from the final data-form, preserving side-bar width on full-form error fallbacks.
-    Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths.'
+    Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths. Ticket 2317 turns every animation and transition off, or keeps them on whatever the device asks, from state.reduced_motion on the document root, keeping the device''s media rule for follow_device.'
   references:
   - id: REQ-0040
     reviewed_revision: 3
@@ -28072,7 +28072,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths.
-  reviewed_sha256: dc88dc9b847b12921ad0ac5f1f736a2832ad66c7ff15d08fafd235ecda6a6375
+  reviewed_sha256: ed7d11fd4a93b6560344ec44780a9b9096a9e94fe0122e94b0705c4f747031b4
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -28187,7 +28187,7 @@ files:
   mode: inline
   reason: Ticket 707 - theme tokens per kind, the app root theme, theme refusals, Design value resolution,
     a missing token as the capsule's own error, and WCAG AA contrast from the dark tokens. Ticket 1652
-    round 2 checks opacity composition on full, rail and strip bar parts.
+    round 2 checks opacity composition on full, rail and strip bar parts. Ticket 2317 checks the published answer for on, off, follow_device, a live image redraw and a live device change.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -28329,7 +28329,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 - the contrast check computes WCAG AA ratios from the dark theme's tokens;
       switching themes, theme rules and reduced motion are later IMP-0019 work.
-  reviewed_sha256: b8cec4f3594b7fe59deed2d24a08db341367293d32dd67b16d4f834ba7393e5b
+  reviewed_sha256: 3775b5017eddd4d267dd80cfd98b39b7f48223c07fda50cf8392c8255e4004a5
 - path: app/src/theme.ts
   role: implementation
   mode: inline
@@ -28338,7 +28338,7 @@ files:
     multiplies the outer Design part''s opacity in every state without changing inner-part values. Round
     3 shares the resolved reader and supports menu outer parts as an alternative to placed capsule tags.
     Ticket 1657: share resolved frameless outer styles between placed capsules and opened menus, preserving
-    all Design validation and opacity composition.'
+    all Design validation and opacity composition. Ticket 2317 resolves the drawn app capsule''s state.reduced_motion against the device''s answer and publishes it on the document root for the motion rules.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -28484,7 +28484,7 @@ files:
     reviewed_revision: 6
     review_note: 'Ticket 1657: share resolved frameless outer styles between placed capsules and opened
       menus, preserving all Design validation and opacity composition.'
-  reviewed_sha256: 243dc9aed034a4ad6d34d421b7930b829840c136ee9b593e78b76e6c1fab89e9
+  reviewed_sha256: f38edd9a568aae1a657f10f07af3185f79716a5ee98d658f87148a6de65d6b07
 - path: app/setting-field-edit-browser.test.mjs
   role: test
   mode: inline

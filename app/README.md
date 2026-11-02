@@ -57,6 +57,12 @@ Both settings use the same resolved shared and personal layers as opacity. A tit
 name and keyboard focus. Focus it and use the keymap's Fold action or open its menu with Shift+F10 (or the context-menu
 key) and choose Fold. F1 and the menu's Help action still open Help. The hidden heading's fold button is not a Tab stop.
 
+`state.reduced_motion` decides whether the app animates, from the drawn app capsule's resolved value. `on` turns every
+animation and transition off and `off` keeps them on, whatever the device's `prefers-reduced-motion` says;
+`follow_device`, the default, is the device's own answer, as the stylesheet's media rule always was. A stored shared
+or personal value applies on the next redraw, and a refused stored value shows as that setting's error while the next
+layer decides. The setting changes motion only: layout, sizes and appearance stay the same.
+
 Where existing placement overlaps capsules, such as a floating bar over a page, `layout.on_top` puts a capsule above
 ordinary capsules; within either group, a higher `layout.layer` (1–99) draws above a lower one. Equal priorities retain
 the frame's existing order. A frameless capsule

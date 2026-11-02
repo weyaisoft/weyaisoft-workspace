@@ -196,8 +196,16 @@ body { margin: 0; }
 @keyframes capsule-shimmer { 50% { filter: brightness(1.3); } }
 @keyframes capsule-fade-in { from { opacity: 0; } }
 @keyframes capsule-slide-in { from { opacity: 0; transform: translateY(8px); } }
+/* The app's motion answer, published on the document root by src/theme.ts (state.reduced_motion, ticket 2317): on
+   turns every animation and transition off, off keeps them on whatever the device asks, and follow_device leaves the
+   device's own answer to the media rule, as it always has. */
+:root[data-reduced-motion="on"], :root[data-reduced-motion="on"] *, :root[data-reduced-motion="on"] *::before,
+:root[data-reduced-motion="on"] *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  :root:not([data-reduced-motion="off"]), :root:not([data-reduced-motion="off"]) *,
+  :root:not([data-reduced-motion="off"]) *::before, :root:not([data-reduced-motion="off"]) *::after {
+    animation: none !important; transition: none !important;
+  }
 }
 /* Frameless suppresses only the outer surface, including its Design states and shadow animations.
    Keep padding, geometry and the focus outline; descendants still draw their own surfaces. */

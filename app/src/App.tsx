@@ -17,7 +17,7 @@ import { withTargets } from './place-in'
 import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
 import { outerPart, renderers, type Renderer } from './renderers'
-import { capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle } from './theme'
+import { capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle, useReducedMotion } from './theme'
 import { drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
@@ -166,6 +166,8 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   // The theme's tokens are custom properties on the app root, which every capsule's style reads.
   const theme = useMemo(() => { try { return { style: themeStyle(image.theme) } } catch (error) { return { error: (error as Error).message } } },
     [image.theme])
+  // The drawn app capsule's state.reduced_motion, published on the document root for style.css's motion rules (ticket 2317).
+  useReducedMotion(image, root)
   const help = useHelp(image, root, elements.current)
   const menu = useMenu(image, root, elements.current)
   if (!root || !roots.includes(root)) return <p role="alert">The image has no matching app capsule.</p>
