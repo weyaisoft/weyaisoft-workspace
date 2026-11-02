@@ -26096,6 +26096,8 @@ files:
     Round 3 adds the focus regressions. A mouse press leaves the keyboard in the editor or Reset, and Tab from
     the field reaches the editor. Ticket 2029's spec finds Reset by its exact name, as Reset all sits beside it.
     Ticket 2064 changes only the personal provenance assertion to Yours.
+    Ticket 2224 spec covers cog field eligibility, exact bindings and app membership, ordering and shown names,
+    the no-fields text key, dialog focus return, store saves and resets, refusals, read-only reasons and live drafts.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -26193,7 +26195,16 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Covers saves per control kind, reset, refusals and rollback, disabled states and live redraw.
-  reviewed_sha256: 76ffc318d33c397a8c9d9c9fd8bff385512702dcbbab5f6f0337370b76465744
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2224 - Settings is reached through pointer and both menu keys; closing restores owner focus.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2224 - existing capsule menu routes open an accessible Settings dialog.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2224 - exercise both menu keys and focus entry and return for Close and native Escape cancellation.
+  reviewed_sha256: e5f308931678eb341a55f0ae99cb8363a04ca0a5b2280d0ac677e1c14751b7fe
 - path: app/src/setting-field-words.test.tsx
   role: test
   mode: inline
@@ -28063,6 +28074,8 @@ files:
     each window in a separate foreground context, finishes its first render before opening the next, and saves console
     and request timings before bounded renderer diagnostics. A stalled-renderer probe checks evidence survives an
     evaluate call that never answers; product assertions and startup patience are unchanged.
+    Ticket 2224 spec opens CAS navigation Settings and saves thickness at 1440 and 375 px, checks the no-fields
+    explanation, and exercises modal fit, scrolling, keyboard containment and focus return at 1440, 375 and 320 px.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -28166,7 +28179,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 - Regression proves startup evidence survives an unresponsive renderer; retain all save, live update, reload and reset assertions at both widths.
-  reviewed_sha256: a23f4a5e96fc8c1e908f85b34f0c61ae840287cefb6300bf02b5064a5dfa19db
+  reviewed_sha256: ee553908fb2a49c55572030d4615e3441db3d497f8ec3ff447b32bc4075a29e2
 - path: app/setting-field-browser.test.mjs
   role: test
   mode: inline
