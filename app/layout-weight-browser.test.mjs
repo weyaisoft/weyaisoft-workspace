@@ -84,7 +84,7 @@ function hostCss(kind, width) {
   if (kind === 'column') return ''
   return `[data-capsule-id="dest"] > .capsule-host { ${['left', 'right'].includes(kind)
     ? 'height: 480px; align-content: start;'
-    : `width: ${width === 1440 ? 600 : 260}px;`} }`
+    : `width: ${width === 1440 ? 600 : 300}px;`} }` // 300 at 375 px: Linux fonts leave under 20 px of room at 260
 }
 async function open(width, image, css = '', store) {
   const page = await browser.newPage({ viewport: { width, height: width === 1440 ? 900 : 812 } })
@@ -238,7 +238,7 @@ test('Edge host resize recomputes shares in place, including after a viewport ch
     shares(await measure(basis.page), await measure(weighted.page), [1, 3, 0])
     for (const { page } of [basis, weighted]) {
       await page.setViewportSize({ width: 375, height: 812 })
-      await page.locator('[data-capsule-id="dest"] > .capsule-host').evaluate(e => { e.style.width = '260px' })
+      await page.locator('[data-capsule-id="dest"] > .capsule-host').evaluate(e => { e.style.width = '300px' })
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     }
     shares(await measure(basis.page), await measure(weighted.page), [1, 3, 0])

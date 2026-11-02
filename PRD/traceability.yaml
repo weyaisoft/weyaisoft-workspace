@@ -119600,7 +119600,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
-  reviewed_sha256: 04834d05b22a3ff95152e1294b1ec7a22d18c17095490d0d92f1f7f56948ed3d
+  reviewed_sha256: a4ab0f7a376c497691543bf104bb7af10ee99b07c93ab3fdb7b85629539ef885
 - path: app/src/layout-weight.test.tsx
   role: test
   mode: inline
