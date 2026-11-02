@@ -2,6 +2,7 @@
 //! Stored values and catalogue-derived port signatures. Execution, access and wires stay in logic.
 // trace: ARC-0014 IMP-0010 BRN-0023 BRN-0039
 // trace: IMP-0008 REQ-0025 REQ-0026
+// trace: REQ-0030 IMP-0017
 use super::{nearest, World, EVENT_WAITS, LIST_CALLS};
 use crate::{
     entries, integer, list, s,
@@ -1625,6 +1626,8 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
     }
     for e in &w.values {
         if let Some(d) = w.get("setting", s(&e.value["setting"])) {
+            // A stored value's refusal names its setting, as validate.mjs does.
+            let before = errors.len();
             value(
                 w,
                 schemas,
@@ -1635,6 +1638,9 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                 errors,
                 &mut values,
             );
+            for d in &mut errors[before..] {
+                d.message = format!("{}: {}", s(&e.value["setting"]), d.message);
+            }
         }
     }
     for (id, e) in w.capsules() {

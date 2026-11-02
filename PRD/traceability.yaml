@@ -89086,7 +89086,15 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 6f5c4bf8378446470932b14d63d705f2ffa21ae58cae036d23c609d3c7b835de
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2250 - a stored setting value's refusal names its setting, so layout.weight refusals match
+      validate.mjs.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2250 - a stored setting value's refusal names its setting, so layout.weight refusals match
+      validate.mjs.
+  reviewed_sha256: null
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
