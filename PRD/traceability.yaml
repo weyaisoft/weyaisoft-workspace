@@ -10981,7 +10981,8 @@ files:
     Ticket 2188 documents focus restoration after any DOM replacement, delayed part reappearance and deliberate focus changes.
     Ticket 2197 documents icon-sized bars with retained thickness and radius-inset screen-check corner samples.
     Ticket 2220 documents D6 selecting a shipped float-bearing image and preserving the separate full workflow check.
-    Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.'
+    Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
+    Ticket 2244 documents startup refreshing CAS through checked change sets while keeping saved values and person state.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11176,7 +11177,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: 31793ff5d379d382f36eae4a5f8f47014d9fc98df3fc13f7e0ac9247835712f7
+  reviewed_sha256: 8378a514463e193cee0fd559e966e6fe65e134c9d3e795f13f53200f809a3487
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -97529,6 +97530,8 @@ files:
   reason: Store load/write/read paths, deferred images and failures; ticket 1685 documents the revision-only
     public subscription table and private payload boundary. Ticket 1678 documents the local dev-store
     command and stopping only a recorded PID with the same creation time.
+    Ticket 2244 documents owner reads, atomic CAS differences, revision adjustments, saved-row diagnostics,
+    no-op counts, retained text without a deletion operation, refusals and waiting for the refreshed image.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -97653,7 +97656,7 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: 39a7f6f2949a2288f1b1907c312b853222115ce0da7427d91903635b22182011
+  reviewed_sha256: e5e4372667ba0cdf396e5ac41f46ecf0c9250f035c0645a93cb84f8b655c5507
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -104680,6 +104683,7 @@ files:
   reason: Ticket 1884 - starts the local store through dev_store and Vite directly through Node hidden;
     preflights builds and port ownership, reuses both, records PID and creation time, and stops only matching processes.
     Round 2 treats an unreadable identity (Windows' exited or protected PID) as not ours and forgets it on stop.
+    Ticket 2244 forwards CAS refresh summaries and revision adjustments while retaining startup logs.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -104744,7 +104748,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1884 - builds the store module for wasm32, publishes it with a disposable CLI
       config and loads it with run-fork.py's chunked request planning.
-  reviewed_sha256: 0c52344be7bd4b29f207108239dcebe80d9c410ad44e6a6fb7fece3bbb4e03d7
+  reviewed_sha256: 138cb465dcaa6e6cce8ddec1f6926a1fe6177d59a4aea121868248ee1f6c9cc0
 - path: scripts/cas_pipeline.py
   role: implementation
   mode: inline
@@ -105005,6 +105009,8 @@ files:
     Ticket 1884 exposes its validated argument parser and app-address formatter to the CAS launcher.
     Ticket 1959 confirms destructive publishes only after ownership validation and reports the failing
     CLI call's diagnostic output without replaying earlier log contents; every CLI call retains DEVNULL stdin.
+    Ticket 2244 compares actual owner tables against direct CAS package files, applies one atomic change set,
+    protects other sources and saved rows, reports revisions and counts, and waits for the accepted image revision.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -105056,8 +105062,8 @@ files:
     review_note: Ticket 1678 - an origin of TST-0008, cited for the local store command.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 1678 - the store it sets up keeps what a person saves, and a second run leaves
-      it alone.
+    review_note: Ticket 2244 - reused stores refresh only package declarations and text through apply_change_set;
+      saved settings and every profile's state are retained and a refused refresh leaves the store unchanged.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 1678 - it loads the store's embedded baseline with CAS, so the store can look
@@ -105069,7 +105075,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1678 - builds the store module for wasm32, publishes it with a disposable CLI
       config and loads it with run-fork.py's chunked request planning.
-  reviewed_sha256: 998fc60ffb4aa24b424ade92d7ea869c07cc28599f51eb37b7ca917f226c8a0b
+  reviewed_sha256: 2d0e86b54012ececb62f10232a8fb16bd9de7947751f9443faa0a2480960bdb6
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -106121,6 +106127,7 @@ files:
     malformed replies and saved-state preservation after a failed image check.
     Ticket 1959 covers reset and incomplete-load retry confirmation, DEVNULL on each CLI call, prompt
     errors from login and publish, and current-call diagnostics with UTF-8 and invalid bytes.
+    Ticket 2244 extends the fake transport signature to accept the isolated owner token without changing assertions.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -106185,7 +106192,81 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: bbeab0261d57009662b7bc4364affff526e08df187a17e3df63ca54c53100915
+  reviewed_sha256: 35edd15e23b34cdbcffb327849474b6a821beab658ce6bdbdf9609475f1f1be0
+- path: scripts/tests/test_dev_store_refresh.py
+  role: test
+  mode: inline
+  reason: Ticket 2244 spec - drive real startup twice against temporary CAS documents and a fake
+    table-backed host. Check package capsule puts and deletions, locale text changes, no-op counts,
+    saved rows for two profiles, orphan diagnostics, revision checks, atomic refusal and CAS startup,
+    refusal retry, store drift, CRLF and non-package ownership. Existing acceptance assertions are unchanged.
+    Ticket 2244 implementation extends only the transport adapter for authenticated calls and faithful text-source
+    retention. Adds lifecycle, source collision, malformed package, boolean/number, image revision and HTTP wire tests.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the compiler-backed store write path exercised by refresh refusals.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed all-or-nothing writes and dependency-aware refusals.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for saved-state preservation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for saved-state preservation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for saved-state preservation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Refresh tests require normal change sets, current revisions and atomic refusal.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Refresh uses declared package capsules and store rows without guessed capsule ownership.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: The fake host permits refresh writes only through apply_change_set and retains saved rows.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Tests isolate startup at the existing Fork transport and process boundaries.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Added refused mixed-refresh, saved-row preservation and retry acceptance cases for ticket 2244.
+  reviewed_sha256: 02d1fd73ba3b1fee8b724365b6711ce609d30a799e94a90143d329b07ec20700
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline
