@@ -101,12 +101,16 @@ class RefreshHost(support.FakeHost):
             image["text"].setdefault(locale, {})[key] = dict(text=row["value"])
         return json.dumps([0, [0, self.revision, json.dumps(image)]])
 
-    def request(self, server, route, args=None):
+    def request(self, server, route, args=None, *, token=None):
         if route == "/v1/database/capsuleer-dev/sql":
+            if token != support.TOKEN:
+                raise AssertionError("Private tables require this server's isolated owner login")
             self.requests.append((server, route, args))
             return self.sql(args)
         call = route.rsplit("/call/", 1)[-1] if "/call/" in route else None
         if call in ("apply_change_set", "read_world_revision", "setting_values", "person_state"):
+            if call == "apply_change_set" and token != support.TOKEN:
+                raise AssertionError("Refresh writes must use the isolated owner login too")
             self.requests.append((server, route, args))
             if call == "read_world_revision":
                 return 200, json.dumps([0, [0, self.revision, [0, self.revision]]]), {}
@@ -140,7 +144,12 @@ class RefreshHost(support.FakeHost):
                     del self.sources[entry["id"]]
                 for locale, entries in change["text"].items():
                     for key, value in entries.items():
-                        self.text[locale, key] = dict(id=json.dumps([locale, key]), document=0,
+                        old = self.text.get((locale, key))
+                        ordinal = old["document"] if old else len(self.documents)
+                        if not old:
+                            self.documents.append(dict(ordinal=ordinal, name=f"{args[0]}@{self.revision}.text.{locale}",
+                                                       template="null", active=True))
+                        self.text[locale, key] = dict(id=json.dumps([locale, key]), document=ordinal,
                                                      locale=locale, key=key, value=value)
                 # Saved-row operations must never be smuggled into a refresh.
                 for field in ("set", "reset", "state", "state_reset"):
@@ -455,6 +464,121 @@ class CasRefreshTests(unittest.TestCase):
         self.assertNotIn(support.APP, out + err)
         self.assertEqual(self.host.changes, [])
         self.assertFalse(any("/call/" in route or route.endswith("/sql") for _, route, _ in self.host.requests))
+
+    def test_added_capsule_remains_owned_on_noop_then_removal(self):
+        name = FRAME + "pages.settings.navigation-thickness.json"
+        body = json.loads((self.package / name).read_text(encoding="utf-8"))
+        (self.package / name).unlink()
+        self.loaded()
+        self.write(name, body)
+        self.restart()
+        self.assertEqual(self.host.capsules.get(body["id"]), body)
+        self.fresh()
+        self.host.changes.clear()
+        self.restart()
+        self.assertEqual(self.host.changes, [])
+        (self.package / name).unlink()
+        self.restart()
+        self.assertNotIn(body["id"], self.host.capsules)
+
+    def test_text_refresh_is_noop_on_next_start_including_new_locale(self):
+        self.loaded()
+        self.write(FRAME + "text.fr-FR.json", dict(schema="capsuleer/text@1", locale="fr-FR",
+                                                  entries={"cas.navigation.title": "Parcourir"}))
+        self.restart()
+        self.assertEqual(self.host.text["fr-FR", "cas.navigation.title"]["value"], "Parcourir")
+        self.fresh()
+        self.host.changes.clear()
+        self.restart()
+        self.assertEqual(self.host.changes, [])
+
+    def test_package_id_collision_with_another_source_refuses_entire_refresh(self):
+        self.loaded()
+        self.edit_navigation()
+        source = self.host.sources[NAV]
+        self.host.documents[source]["name"] = "user/navigation.json"
+        before = self.host.snapshot()
+        output = self.restart()
+        self.assertEqual(self.host.changes, [])
+        self.assertEqual(self.host.snapshot(), before)
+        self.assertIn("another source", output)
+
+    def test_package_text_collision_with_another_source_refuses_entire_refresh(self):
+        self.loaded()
+        self.edit_navigation()
+        address = "en-GB", "cas.navigation.title"
+        ordinal = len(self.host.documents)
+        self.host.documents.append(dict(ordinal=ordinal, name="user/text.json", template="null", active=True))
+        self.host.text[address]["document"] = ordinal
+        before = self.host.snapshot()
+        output = self.restart()
+        self.assertEqual(self.host.changes, [])
+        self.assertEqual(self.host.snapshot(), before)
+        self.assertIn("another source", output)
+
+    def test_unreadable_package_refuses_without_deleting_anything(self):
+        self.loaded()
+        before = self.host.snapshot()
+        (self.package / (FRAME + "navigation.json")).write_text("{invalid JSON", encoding="utf-8")
+        output = self.restart()
+        self.assertEqual(self.host.snapshot(), before)
+        self.assertEqual(self.host.changes, [])
+        self.assertIn("no store writes attempted", output)
+
+    def test_boolean_numeric_difference_reaches_the_store_check(self):
+        self.loaded()
+        self.host.capsules[NAV]["values"]["layout.thickness"] = 1
+        body = copy.deepcopy(self.host.capsules[NAV])
+        body["values"]["layout.thickness"] = True
+        self.write(FRAME + "navigation.json", body)
+        self.host.refusal = "R_TEST_VALUE: thickness must be numeric"
+        before = self.host.snapshot()
+        self.assertIn(self.host.refusal, self.restart())
+        self.assertTrue(self.host.changes)
+        self.assertEqual(self.host.snapshot(), before)
+
+    def test_start_waits_for_the_accepted_refresh_image_revision(self):
+        self.loaded()
+        self.edit_navigation()
+        original = self.host.request
+        old_image = self.host.image()
+        replies = []
+
+        def delayed(server, route, args=None, **kwargs):
+            if route.endswith("/call/app_image"):
+                replies.append(route)
+                if len(replies) == 1:
+                    return 200, old_image, {}
+            return original(server, route, args, **kwargs)
+
+        self.host.request = delayed
+        self.restart()
+        self.assertEqual(len(replies), 2, "Do not start the app with the image from before refresh")
+
+
+class RefreshTransportTests(unittest.TestCase):
+    def test_owner_sql_posts_raw_utf8_with_authorization_not_a_json_string(self):
+        response = mock.MagicMock(status=200)
+        response.__enter__.return_value = response
+        response.read.return_value = b"[]"
+        query = 'SELECT * FROM "capsule"'
+        with mock.patch.object(dev_store, "urlopen", return_value=response) as send:
+            result = dev_store.request(support.SERVER, "/v1/database/capsuleer-dev/sql", query, token=support.TOKEN)
+        request = send.call_args.args[0]
+        self.assertEqual(request.data, query.encode("utf-8"))
+        self.assertEqual(request.get_header("Authorization"), "Bearer " + support.TOKEN)
+        self.assertEqual(request.get_method(), "POST")
+        self.assertEqual(result, (200, "[]", {}))
+
+    def test_owner_write_preserves_the_normal_argument_encoding_and_store_reason(self):
+        reason = b"R_TEST_STALE: base world revision changed"
+        refused = dev_store.HTTPError(support.SERVER, 530, "refused", {}, io.BytesIO(reason))
+        args = [dev_store.REFRESH_NAME, json.dumps({"text": {"en-GB": {"title": "caf\u00e9"}}})]
+        with mock.patch.object(dev_store, "urlopen", side_effect=refused) as send:
+            result = dev_store.request(support.SERVER, "/v1/database/capsuleer-dev/call/apply_change_set",
+                                       args, token=support.TOKEN)
+        self.assertEqual(json.loads(send.call_args.args[0].data), args)
+        self.assertEqual(result, (530, reason.decode(), {}))
 
 
 if __name__ == "__main__":
