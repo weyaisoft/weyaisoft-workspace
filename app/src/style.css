@@ -69,7 +69,7 @@ body { margin: 0; }
 }
 .drop-outline { position: fixed; pointer-events: none; z-index: 2147483647; outline: 3px dashed Highlight; outline-offset: -3px; }
 .drop-outline[data-drop-over] { outline-style: solid; }
-.capsule-host { display: grid; gap: var(--theme-pad); margin-top: 8px; min-width: 0; }
+.capsule-host { display: grid; gap: var(--child-gap, 16px); margin-top: 8px; min-width: 0; }
 .host-nodes, .host-steps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); align-items: start; }
 .host-tabs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
 .host-toolbar, .host-filters { display: flex; flex-wrap: wrap; }
@@ -95,7 +95,7 @@ body { margin: 0; }
 /* Reset isn't available yet (it comes with saving), so it doesn't look like a link it can't follow. */
 .reset-link:disabled { text-decoration: none; opacity: 0.6; }
 .setting-refusal { flex-basis: 100%; margin: 0; color: var(--theme-loss); }
-@media (max-width: 699px) { .capsule-host { gap: calc(var(--theme-pad) * 2 / 3); } [data-capsule-id] { padding: calc(var(--theme-pad) * 2 / 3); } }
+@media (max-width: 699px) { [data-capsule-id] { padding: calc(var(--theme-pad) * 2 / 3); } }
 /* The frame: bars on their edges around the main area; floating bars lie over it. It fills the app's height. */
 [data-renderer="app"]:has(> .frame:not(.frame-undocked)) { display: flex; flex-direction: column; }
 [data-renderer="app"] > .frame { flex: 1; }
@@ -105,11 +105,11 @@ body { margin: 0; }
 .edge-bottom { grid-area: bottom; flex-direction: column-reverse; }
 .edge-left { grid-area: left; }
 .edge-right { grid-area: right; flex-direction: row-reverse; }
-.frame-main { grid-area: main; position: relative; display: grid; gap: 12px; align-content: start; min-width: 0; padding: var(--theme-pad); }
+.frame-main { grid-area: main; position: relative; display: grid; gap: var(--child-gap, 16px); align-content: start; min-width: 0; padding: var(--theme-pad); }
 .frame-float { position: absolute; display: flex; }
 /* With every bar floating (src/frame.tsx), the frame keeps its subtree, so nothing remounts, but lays out as a plain
    host: no edges, and the main area's children are the host's own grid items. */
-.frame.frame-undocked { display: grid; grid-template: none; gap: var(--theme-pad); }
+.frame.frame-undocked { display: grid; grid-template: none; gap: var(--child-gap, 16px); }
 .frame-undocked > .frame-edge { display: none; }
 .frame-undocked > .frame-main { display: contents; }
 .float-top { top: 0; left: 0; right: 0; flex-direction: column; }
@@ -126,6 +126,10 @@ body { margin: 0; }
 [data-renderer="bar"][data-show="slide"] { transition: width 200ms ease, height 200ms ease; }
 [data-edge="top"][data-form="full"], [data-edge="bottom"][data-form="full"] { display: flex; align-items: center; gap: var(--theme-pad); padding: 4px var(--theme-pad); }
 [data-edge="top"] > .host-body, [data-edge="bottom"] > .host-body { grid-auto-flow: column; grid-auto-columns: max-content; margin-top: 0; }
+/* Intrinsic column widths already bound these children. A percentage max-width would shrink the visible box again
+   when a smaller explicit gap contributes a negative margin to the column's intrinsic width. */
+:is([data-edge="top"], [data-edge="bottom"]) > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:not([data-floating]) { max-width: none; }
+[data-spacing-columns] > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:not([data-floating]) { max-width: none; }
 /* A top or bottom bar's name stays on one line: it never shrinks to break a word, and only a name wider than the bar
    ends in an ellipsis. On a phone its children wrap to a row of compact controls below the name when they don't fit
    beside it, so the bar keeps its thickness and nothing spills past its sides. */
@@ -160,9 +164,11 @@ body { margin: 0; }
 .capsule-icon { display: grid; }
 .capsule-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 [data-form="plain"], [data-form="inline"] { padding: 0; border: 0; border-radius: 0; background: none; }
-/* A run of inline children is one block of text in its host (flowed in src/forms.tsx); each capsule is a span of it. */
-.capsule-flow { min-width: 0; line-height: 1.5; }
-.capsule-flow > * + * { margin-left: 0.35em; }
+/* An inline run occupies one host cell; its capsules wrap within it and share the host's gap. */
+.capsule-flow { min-width: 0; line-height: 1.5; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--child-gap, 16px); }
+/* The stacking anchor is the flex item, keeping the capsule itself inline and as wide as its words. */
+.capsule-flow > [data-stack-anchor]:has(> [data-stack-surface] > [data-form="inline"]:not([data-floating])) { display: block; line-height: 0; }
+.capsule-flow [data-form="inline"] { display: inline-block; vertical-align: top; line-height: 1.5; }
 [data-form="inline"] { display: inline; }
 [data-form="inline"] > .capsule-heading { display: inline; font-weight: inherit; font-size: inherit; }
 [data-form="control"] { display: inline-flex; align-items: center; justify-self: start; padding: 4px var(--theme-pad); cursor: pointer; }

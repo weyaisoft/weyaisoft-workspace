@@ -339,6 +339,22 @@ that `design.parts.icon` colours the glyph. With `CAPSULEER_CAPTURE=1` it saves
 
 ## Frame: bars, docks and pages
 
+A host spaces its children by its resolved `layout.child_gap` (default 16 px), at every width.
+`layout.gap_before` and `layout.gap_after` replace that gap on the capsule's respective sides; when two
+facing sides are set, the larger request wins. A side moves the distance to its neighbour the way the host
+drew that neighbour: across a row (a toolbar, a top or bottom bar, an auto-fit grid's columns), down a column
+(a plain host, a left or right bar), or within an inline run. Inline capsules share one host cell and wrap
+within it; their gaps follow those internal rows too. A run's first and last capsule's outer sides space the
+whole run from the host's neighbouring cells, in that neighbour's direction, rather than indenting or padding
+the run's inside. A row's first and last sides space it from
+the rows above and below. `src/App.tsx` reads the rows from the drawn layout, so a host that wraps to one child
+per row at a narrow width carries the sides down with it, and the spacing follows the host's width and its
+children as they change.
+`layout.padding` sets the capsule's inner padding. A value of `-1` leaves a side at its host's gap, or padding
+at the existing form and theme rules, including the narrow-width padding rule. Shared and personal values,
+including live updates, redraw immediately; invalid stored values show their reason and leave the next layer drawn.
+Floating capsules do not reserve gaps in their former host, and bar slots keep their existing edge spacing.
+
 `src/frame.tsx` draws the frame from capsule settings (REQ-0028, IMP-0014). The choices made while the app runs
 (the shown page, bars without a runtime binding, dock choices, dragged thicknesses) live in the view and redraw in place, so focus
 stays where it was. They are not saved yet.
