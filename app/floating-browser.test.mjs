@@ -28,6 +28,19 @@ test('D8 schema README Placement row explains float', async () => {
   expect(/position|screen|overlay|viewport/i.test(row ?? '')).toBe(true)
 })
 
+// Ticket 2337 spec. Expected red: browser-test-setup.mjs has no shared helper yet, so D6 cannot ask whether to enforce its budget.
+test('D6 unit: the time budget is enforced everywhere except GitHub Actions, and only when GITHUB_ACTIONS is exactly "true"', async () => {
+  const setup = await import('./browser-test-setup.mjs')
+  expect(setup.enforcesTimingBudget, 'one shared helper decides whether D6 asserts its budget').toBeTypeOf('function')
+  expect(setup.enforcesTimingBudget({})).toBe(true)
+  expect(setup.enforcesTimingBudget({ GITHUB_ACTIONS: '' })).toBe(true)
+  expect(setup.enforcesTimingBudget({ GITHUB_ACTIONS: 'false' })).toBe(true)
+  expect(setup.enforcesTimingBudget({ GITHUB_ACTIONS: '1' })).toBe(true)
+  expect(setup.enforcesTimingBudget({ GITHUB_ACTIONS: 'TRUE' })).toBe(true)
+  expect(setup.enforcesTimingBudget({ GITHUB_ACTIONS: 'true' }), 'GitHub runs report D6 and do not assert its budget').toBe(false)
+  expect(setup.SCREEN_SAMPLE_LOCK, 'screen checks of one test run share a sample lock path').toBeTypeOf('string')
+})
+
 test('D6 a shipped float passes the screen check with faults within half the process limit', async () => {
   // Ticket 2220: run this same assertion unloaded and with ticket 2003's 32 BelowNormal Node burners.
   const started = performance.now()

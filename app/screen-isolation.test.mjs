@@ -262,4 +262,35 @@ test('D2 D3 two real screen checks on one checkout pass with independent builds,
   }
   expect(active.size).toBe(0)
   expect(overlaps, '2246: responsiveness samples must not include competing screen-test work').toEqual([])
+  // Control (2337): the two checks stay concurrent; each has width pages open while the other does too.
+  const open = new Map(), count = run => open.get(run) ?? 0
+  let together = false
+  for (const event of phases) {
+    if (event.kind === 'width-start') open.set(event.run, count(event.run) + 1)
+    if (event.kind === 'width-end') open.set(event.run, count(event.run) - 1)
+    if (count('first') > 0 && count('second') > 0) together = true
+  }
+  expect(together, '2337: both checks run their width pages at the same time').toBe(true)
+})
+
+// Ticket 2337 spec. Expected red: screen-check.mjs does not read a shared sample lock, so its responsiveness sample starts
+// while another screen check holds the lock. Sibling runs' flags are pre-written so this one-child run is not gated.
+test('D2 D3 a responsiveness sample waits while another screen check holds the sample lock', async () => {
+  // Until browser-test-setup.mjs exports the shared path (checked by D6's unit test), this run uses the same default.
+  const lock = (await import('./browser-test-setup.mjs')).SCREEN_SAMPLE_LOCK ?? join(tmpdir(), 'capsuleer-screen-sample.lock')
+  const dir = join(directory, 'sample-lock'), timing = join(dir, 'timing.jsonl'), trace = join(dir, 'trace.jsonl')
+  await mkdir(dir)
+  for (const name of ['first-widths-done', 'second-widths-done']) await writeFile(join(dir, name), '')
+  await writeFile(lock, 'a sibling screen check is sampling')
+  const child = launch(appSource, ['demo-image.json'], trace, { CAPSULEER_SCREEN_TEST_REAL: '1', CAPSULEER_SCREEN_TEST_RUN: 'locked',
+    CAPSULEER_SCREEN_TEST_TIMING: timing, CAPSULEER_SCREEN_SAMPLE_LOCK: lock })
+  const kinds = async () => (await readFile(timing, 'utf8').catch(() => '')).split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line).kind)
+  try {
+    // Give the child up to 15 s after its fixture page to start sampling; a sample that starts now breaks the lock.
+    for (let i = 0; i < 300 && !(await kinds()).includes('sample-start'); i++) await new Promise(resolve => setTimeout(resolve, 50))
+    expect(await kinds(), '2337: no responsiveness sample starts while another check holds the lock').not.toContain('sample-start')
+  } finally { await rm(lock, { force: true }) }
+  const result = await child
+  expect(result.code, result.stderr).toBe(0)
+  expect(await kinds(), '2337: the sample runs once the lock is released').toContain('sample-start')
 })

@@ -12822,7 +12822,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: 76b74c24490429d4d5b664394af95729ad9c76674850fb31a0f3f5df96ce2069
+  reviewed_sha256: c0ea0e7297a7301f3cf69b6ddc5141fda4a22917bdc4aacb0c90bb4309712678
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -16229,7 +16229,7 @@ files:
   - id: TST-0020
     reviewed_revision: 4
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
-  reviewed_sha256: a9749a510b78e4d1a8e3d45727fd82d5982f9ab95fb0bdd5478014eb3716e472
+  reviewed_sha256: ba19b4c0d4ac591963b624dc4f66c7829005fbe7433ee70a766a766e3dda8bed
 - path: app/screen-timing.test.mjs
   role: test
   mode: inline
