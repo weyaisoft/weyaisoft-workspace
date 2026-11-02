@@ -1,4 +1,4 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0013 IMP-0014 IMP-0015 IMP-0017 TST-0011 TST-0012 TST-0016 TST-0020
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0027 REQ-0028 REQ-0029 REQ-0030 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0013 IMP-0014 IMP-0015 IMP-0017 TST-0011 TST-0012 TST-0014 TST-0016 TST-0020
 // @vitest-environment node
 // Ticket 1985. Expected red: the CLI leaves partial builds behind and both real runs use app/dist.
 // Fault injection changes only dependency boundaries; the CLI source is copied byte-for-byte.
@@ -215,9 +215,13 @@ test('D2 D3 two real screen checks on one checkout pass with independent builds,
   await cp(join(app, 'demo-image.json'), image)
   const traces = ['first', 'second'].map(name => join(root, `${name}.jsonl`))
   const timing = join(root, 'timing.jsonl')
+  // Ticket 2337: one shared sample lock, so the two children take turns sampling the responsiveness fixture.
+  const sampleLock = join(root, 'sample.lock')
   // Start both promises before awaiting either; both processes build and serve this exact same app directory.
-  const first = launch(app, [], traces[0], { CAPSULEER_SCREEN_TEST_REAL: '1', CAPSULEER_SCREEN_TEST_RUN: 'first', CAPSULEER_SCREEN_TEST_TIMING: timing })
-  const second = launch(app, ['--faults', image], traces[1], { CAPSULEER_SCREEN_TEST_REAL: '1', CAPSULEER_SCREEN_TEST_RUN: 'second', CAPSULEER_SCREEN_TEST_TIMING: timing })
+  const first = launch(app, [], traces[0], { CAPSULEER_SCREEN_TEST_REAL: '1', CAPSULEER_SCREEN_TEST_RUN: 'first',
+    CAPSULEER_SCREEN_TEST_TIMING: timing, CAPSULEER_SCREEN_SAMPLE_LOCK: sampleLock })
+  const second = launch(app, ['--faults', image], traces[1], { CAPSULEER_SCREEN_TEST_REAL: '1', CAPSULEER_SCREEN_TEST_RUN: 'second',
+    CAPSULEER_SCREEN_TEST_TIMING: timing, CAPSULEER_SCREEN_SAMPLE_LOCK: sampleLock })
   const results = await Promise.all([first, second]), outputs = []
   for (const result of results) expect(result.code, result.stdout + result.stderr).toBe(0)
   for (const [index, result] of results.entries()) {
