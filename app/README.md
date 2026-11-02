@@ -662,7 +662,11 @@ accessible name uses `cas.about.open_named` ("About {name}", also the English fa
 
 Two actions work, through the same `capsule-dispatch` the keymap raises: Fold (where the capsule's heading has a
 fold control's place, `data-folds`) and Help. Move works too (ticket 2019): it opens a Place-in submenu of the places
-the capsule's `placement.moves` allows (`src/place-in.ts`). With `anywhere` that is Home (its compiled home), Float and
+the capsule's `placement.moves` allows (`src/place-in.ts`). When the drawn app's resolved `layout.locked` is true,
+Move is disabled with “The layout is locked”, and all move, resize and bar-thickness grips disappear. A live lock
+cancels unfinished gestures without saving and restores their starting geometry. Unlocking restores the controls
+without a reload. CAS Settings and the app's Settings dialog expose the personal lock field; other actions keep working.
+With `anywhere` that is Home (its compiled home), Float and
 every host of a capsule drawn under the current app root whose type's host accepts the capsule's type (or `*`), has room under its
 `max_children` and isn't the capsule or inside it; with `only`, the `placement.move_to` entries that name such a place,
 in their order, leaving out the rest with no error. The place it is in now isn't listed. A host is named with its

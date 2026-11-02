@@ -294,6 +294,13 @@
 - Intent: Configure the capsule workspace.
 - Description: Settings is the page for workspace preferences.
 
+### cas.pages.settings.layout-lock
+
+- Type: setting_field
+- Title: Layout locked
+- Intent: Configure the capsule workspace.
+- Description: Settings is the page for workspace preferences.
+
 ### cas.pages.settings.navigation-thickness
 
 - Type: setting_field
