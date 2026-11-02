@@ -81943,6 +81943,108 @@ files:
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
   reviewed_sha256: 622e63b2c4fa0fa4774eb34824ad344cf0d187429e56fec8bfb05e42a921ce63
+- path: capsuleer-schemas/layout-lock.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2248 spec - Catalogue and ledger contract, localized text, boolean scopes and refused non-booleans, plus shipped example coverage.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  reviewed_sha256: 9b19e00d6c507853035e05ec5690560c5043106e9bd0fd77900a02bb8b30fecf
 - path: capsuleer-schemas/matrix.test.mjs
   role: test
   mode: inline
@@ -89558,6 +89660,108 @@ files:
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
   reviewed_sha256: ea80b72736cd6c396e875d90797c5b8761418e7233238810198005d49379c934
+- path: crates/capsule-compiler/tests/layout_lock.rs
+  role: test
+  mode: inline
+  reason: Ticket 2248 spec - Compiler parity for boolean lock values in both scopes and actionable non-boolean refusals.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  reviewed_sha256: a808abc166556bced4cb925c604ca30cdb104bc8780240826cff34a1af78f862
 - path: crates/capsule-compiler/tests/machine_settings.rs
   role: test
   mode: inline
@@ -115923,6 +116127,108 @@ files:
     review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
       zero opacity, preserving the parent''s own declared-zero exception.'
   reviewed_sha256: 90a2f820473f8b199389efbb0005d968775755274e0f4e022e4ed4268004f4c9
+- path: app/layout-lock-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2248 spec - CAS field and cog, personal saves and live lock transitions at both widths; screenshot capture at 1440 px.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  reviewed_sha256: 55587cb39cb5178e14ba7f1493a9b60893d1af6c9f42e210e8db44f53d8b1073
 - path: app/layout-spacing-browser.test.mjs
   role: test
   mode: inline
@@ -116045,6 +116351,108 @@ files:
     review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
   reviewed_sha256: 5222b78de22b72d0fc88cabeb488705c8efcd0d42be94c160818e89a000edd36
 
+- path: app/src/layout-lock.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2248 spec - Hide grips, refuse every move entry point, cancel live gestures without saves, restore controls and preserve other actions.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  reviewed_sha256: 5f2803ec83b24fb035be147af524ced3ef74b776ba5f328476d910db77ad3c53
 - path: app/src/layout-spacing.test.tsx
   role: test
   mode: inline
