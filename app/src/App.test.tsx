@@ -6,7 +6,7 @@
 // trace: REQ-0030 ARC-0015 IMP-0017 TST-0014
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { App, ImageView } from './App'
+import { App, ImageView, measureCapsules } from './App'
 import { readImage, rendererContracts, resolveProps, type AppImage, type Capsule } from './image'
 import { renderers, type RendererView } from './renderers'
 import demo from '../demo-image.json'
@@ -248,4 +248,22 @@ test('the loader accepts a compiled image supplied at load time', async () => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => demo }))
   render(<App />)
   await waitFor(() => expect(screen.getByText(demo.text['en-GB']['capsule.climate.app.title'].text)).not.toBeNull())
+})
+
+test('the box map lists capsules in document order, however they registered (ticket 2451)', () => {
+  const host = document.createElement('div')
+  const [first, second] = ['first', 'second'].map((id) => {
+    const element = document.createElement('div')
+    element.dataset.capsule = id
+    host.append(element)
+    return element
+  })
+  document.body.append(host)
+  const elements = new Map<string, HTMLElement>([['second', second], ['first', first]])
+  expect(measureCapsules(elements).map((box) => box.id)).toEqual(['first', 'second'])
+  // A remount deletes and re-adds the entry, so it moves to the map's end; the list keeps document order.
+  elements.delete('first')
+  elements.set('first', first)
+  expect(measureCapsules(elements).map((box) => box.id)).toEqual(['first', 'second'])
+  host.remove()
 })

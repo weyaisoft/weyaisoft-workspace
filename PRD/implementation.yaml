@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 33
+revision: 34
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -1112,12 +1112,12 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0020
-  revision: 5
+  revision: 6
   kind: product_delivery
   title: Build text, Help, About and the manual
   description: Add Help capsules for every capsule and bar, About from the brand, and the manual generated from the
     catalogue and the capsules' intent and description.
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -1171,7 +1171,24 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Implemented - every clause holds in the 2026-11-02 re-audit (PRD/research/imp-0020-audit.md, ticket 2464).
+  evidence:
+  - path: app/keyboard-reach-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 help-browser.test.mjs about-browser.test.mjs
+      keyboard-reach-browser.test.mjs menu-browser.test.mjs (4 files, 98 passed, 1 skipped)
+    result: pass
+  - path: app/about-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 help-browser.test.mjs about-browser.test.mjs
+      keyboard-reach-browser.test.mjs menu-browser.test.mjs (4 files, 98 passed, 1 skipped)
+    result: pass
+  - path: app/src/help.test.tsx
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/help.test.tsx src/about.test.tsx src/menu.test.tsx
+      (3 files, 61 passed)
+    result: pass
+  - path: crates/capsule-compiler/tests/manual.rs
+    check: cargo test -p capsule-compiler --offline --test manual (3 passed)
+    result: pass
 - id: IMP-0021
   revision: 5
   kind: product_delivery
@@ -1220,8 +1237,8 @@ items:
     review_note: Reviewed ARC-0016 revision 3 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0020
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0020 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6; status and evidence confirm the existing dependency without changing its contract.
   history:
   - revision: 1
     summary: Plan the app map.
@@ -1941,8 +1958,8 @@ items:
     review_note: Reviewed REQ-0034 revision 2 - its acceptance changes only its status.
   - id: IMP-0020
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0020 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6; status and evidence confirm the existing dependency without changing its contract.
   history:
   - revision: 1
     summary: Plan the text and help test.
