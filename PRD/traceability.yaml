@@ -11513,25 +11513,27 @@ files:
   role: support
   mode: generated
   reason: Ticket 1051 - unedited capc output with package setting defaults. Regeneration also includes the baseline contrast.edges
-    fixture absent from the prior CAS snapshot. Ticket 1877 adds the three Settings fields. Ticket 2019 adds the
-    Place-in Home and Float words. Ticket 1972 adds the setting fields' read-only reasons to its text. Ticket 2058 adds
-    the Earlier and Later words. Ticket 2064 adds the provenance tag's six cas.setting.layer.* words to its text.
-    Ticket 2083 adds Swap with; ticket 2095 adds the About labels; ticket 2104 adds the Rename labels.
-    Ticket 2224 rebuilds CAS with cas.setting.none; capsule values and the compiled field set are unchanged.
+    fixture absent from the prior CAS snapshot. Ticket 1877 adds the three Settings fields. Ticket 2019 adds the Place-in
+    Home and Float words. Ticket 1972 adds the setting fields' read-only reasons to its text. Ticket 2058 adds the Earlier
+    and Later words. Ticket 2064 adds the provenance tag's six cas.setting.layer.* words to its text. Ticket 2083 adds Swap
+    with; ticket 2095 adds the About labels; ticket 2104 adds the Rename labels. Ticket 2224 rebuilds CAS with cas.setting.none;
+    capsule values and the compiled field set are unchanged.
   references:
-  - id: REQ-0024
-    reviewed_revision: 3
-    review_note: Ticket 689 - embed the checked theme and preserve named Design tokens in the app image.
   - id: ARC-0009
     reviewed_revision: 3
     review_note: Ticket 689 - embed the checked theme and preserve named Design tokens in the app image.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   - id: ARC-0012
     reviewed_revision: 3
     review_note: Ticket 689 - embed the checked theme and preserve named Design tokens in the app image.
-  - id: IMP-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - emission status and evidence changed; the image contract and capability-list
-      handover remain unchanged.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
@@ -11616,18 +11618,37 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  - id: REQ-0028
-    reviewed_revision: 2
-    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  - id: ARC-0015
-    reviewed_revision: 6
-    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: IMP-0009
+    reviewed_revision: 5
+    review_note: Ticket 823 reviewed revision 5 - emission status and evidence changed; the image contract and capability-list
+      handover remain unchanged.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
   - id: IMP-0014
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  - id: TST-0012
+  - id: IMP-0015
     reviewed_revision: 5
-    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0016
+    reviewed_revision: 5
+    review_note: Ticket 1877 - capc output for the setting-field capsules and their bound settings' own values.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 1901 - re-emitted after adding the move grip's text key; no other capsule changed.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2104 - personal Rename and one shared title helper.
+  - id: IMP-0020
+    reviewed_revision: 5
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
   - id: REQ-0008
     reviewed_revision: 1
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -11640,6 +11661,42 @@ files:
   - id: REQ-0015
     reviewed_revision: 1
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 689 - embed the checked theme and preserve named Design tokens in the app image.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 1901 - the emitted CAS text carries cas.app.move, the floating move grip's name.
+  - id: REQ-0031
+    reviewed_revision: 3
+    review_note: Ticket 1877 - the emitted CAS Settings page carries three read-only setting fields.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2104 - publish the Rename dialog words in CAS.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -11655,60 +11712,27 @@ files:
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  - id: ARC-0013
-    reviewed_revision: 4
-    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  - id: IMP-0011
-    reviewed_revision: 4
-    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  - id: TST-0022
-    reviewed_revision: 4
-    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  - id: ARC-0011
-    reviewed_revision: 3
-    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
-  - id: REQ-0034
-    reviewed_revision: 2
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
-  - id: REQ-0036
-    reviewed_revision: 2
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
-  - id: IMP-0012
-    reviewed_revision: 4
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
-  - id: IMP-0020
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0012
     reviewed_revision: 5
-    review_note: Ticket 821 - Help resolves capsule text, handles keymap actions and uses a modal without moving the frame.
-  - id: REQ-0031
-    reviewed_revision: 3
-    review_note: Ticket 1877 - the emitted CAS Settings page carries three read-only setting fields.
-  - id: IMP-0016
+    review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
+  - id: TST-0013
     reviewed_revision: 5
-    review_note: Ticket 1877 - capc output for the setting-field capsules and their bound settings' own values.
-  - id: REQ-0030
-    reviewed_revision: 3
-    review_note: Ticket 1901 - the emitted CAS text carries cas.app.move, the floating move grip's name.
-  - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 1901 - re-emitted after adding the move grip's text key; no other capsule changed.
-  - id: REQ-0032
-    reviewed_revision: 2
-    review_note: Ticket 2104 - publish the Rename dialog words in CAS.
-  - id: IMP-0018
-    reviewed_revision: 5
-    review_note: Ticket 2104 - personal Rename and one shared title helper.
-  - id: TST-0018
-    reviewed_revision: 5
-    review_note: Ticket 2095 - emitted About words are checked with the brand and modal acceptance tests.
-  - id: TST-0016
-    reviewed_revision: 5
-    review_note: Ticket 2141 - the rebuilt CAS text includes the named About brand template.
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 rebuilds CAS with cas.setting.none; capsule values and the compiled field set are unchanged.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2141 - the rebuilt CAS text includes the named About brand template.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 2095 - emitted About words are checked with the brand and modal acceptance tests.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   generated_from:
   - packages/cas/emit.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -11760,6 +11784,7 @@ files:
   - capsuleer-schemas/examples/valid/setting-field-width.json
   - capsuleer-schemas/examples/valid/state-and-time.json
   - capsuleer-schemas/examples/valid/state-machines.json
+  - capsuleer-schemas/examples/valid/status-line.json
   - capsuleer-schemas/examples/valid/tab-family.json
   - capsuleer-schemas/examples/valid/tab-lounge.json
   - capsuleer-schemas/examples/valid/table-rooms.json
@@ -11823,125 +11848,131 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  - capsuleer-schemas/examples/valid/layout-lock.json
-  - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: 78ba9510a511e31b242eda2a26907cc5e6e33fd04701fdfe48b65cea05d152a9
+  reviewed_sha256: 6625e2c13c85f337a8d8fd7ac7f16ea5d7ce2a978cc2ce58a7e39d87f016f588
 - path: app/demo-image.json
   role: support
   mode: generated
-  reason: Ticket 1051 - unedited default capc output retains package setting defaults and scopes; existing
-    image fields and declarations are unchanged.
+  reason: Ticket 1051 - unedited default capc output retains package setting defaults and scopes; existing image fields and
+    declarations are unchanged.
   references:
-  - id: REQ-0024
-    reviewed_revision: 3
-    review_note: Ticket 689 - embed the checked theme and preserve named Design tokens in the app image.
   - id: ARC-0009
     reviewed_revision: 3
     review_note: Ticket 689 - embed the checked theme and preserve named Design tokens in the app image.
-  - id: IMP-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - emission status and evidence changed; the image contract
-      and capability-list handover remain unchanged.
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: REQ-0023
-    reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
-  - id: REQ-0036
-    reviewed_revision: 2
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
+  - id: ARC-0011
+    reviewed_revision: 3
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: IMP-0009
+    reviewed_revision: 5
+    review_note: Ticket 823 reviewed revision 5 - emission status and evidence changed; the image contract and capability-list
+      handover remain unchanged.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   - id: IMP-0012
     reviewed_revision: 4
-    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the
-      core climate app.
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
   - id: REQ-0008
     reviewed_revision: 1
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -11954,6 +11985,30 @@ files:
   - id: REQ-0015
     reviewed_revision: 1
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 689 - embed the checked theme and preserve named Design tokens in the app image.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 555 round 3 - Unedited default capc output including package settings and the core climate app.
   - id: REQ-0037
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
@@ -11969,48 +12024,15 @@ files:
   - id: REQ-0041
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  - id: ARC-0013
-    reviewed_revision: 4
-    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  - id: IMP-0011
-    reviewed_revision: 4
-    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  - id: ARC-0011
-    reviewed_revision: 3
-    review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  - id: REQ-0030
-    reviewed_revision: 3
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  - id: ARC-0015
-    reviewed_revision: 6
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
   generated_from:
   - app/emit-demo.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -12062,6 +12084,7 @@ files:
   - capsuleer-schemas/examples/valid/setting-field-width.json
   - capsuleer-schemas/examples/valid/state-and-time.json
   - capsuleer-schemas/examples/valid/state-machines.json
+  - capsuleer-schemas/examples/valid/status-line.json
   - capsuleer-schemas/examples/valid/tab-family.json
   - capsuleer-schemas/examples/valid/tab-lounge.json
   - capsuleer-schemas/examples/valid/table-rooms.json
@@ -12098,8 +12121,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  - capsuleer-schemas/examples/valid/layout-lock.json
-  reviewed_sha256: 2994d09cae653b4b641eedeb8d15d6ff3d08593df4d986eb291f654019dd4eea
+  reviewed_sha256: fd31510d20ecbdd1f7ca2a8094b5793ef91b66076473f2419e4f2c6c021e46aa
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -30154,7 +30176,19 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 5e529135b2bb2b72cd7ccc11dcb736b56b5b4623d8fa5e5d0a2dd9fef70171a4
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: 200094e94b7aac0f8f477002020e02253a8d92be32ddc66c627f349407575897
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -42183,261 +42217,227 @@ files:
 - path: capsuleer-schemas/examples/invalid/expect.json
   role: support
   mode: manifest
-  reason: JSON cannot hold comments; ticket 292 adds the two signed number-overflow parse refusals. Ticket
-    852 adds expected T_CONTRAST refusals for normal text, large text, borders, hover and alpha backgrounds.
-    Ticket 1278 adds the five test-recording refusals beside main's merged entries. Ticket 1527 adds the
-    use.max_items and loop.max_iterations ceiling refusals.
+  reason: JSON cannot hold comments; ticket 292 adds the two signed number-overflow parse refusals. Ticket 852 adds expected
+    T_CONTRAST refusals for normal text, large text, borders, hover and alpha backgrounds. Ticket 1278 adds the five test-recording
+    refusals beside main's merged entries. Ticket 1527 adds the use.max_items and loop.max_iterations ceiling refusals.
   references:
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0007
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0014
-    reviewed_revision: 1
-    review_note: Reviewed against the mandatory identity and catalogue history requirement.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0015
-    reviewed_revision: 1
-    review_note: Reviewed against the cache op requirement.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011. Ticket 1211 adds stored setting values and resets to change sets, checked by
-      both checkers.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: ARC-0018
-    reviewed_revision: 4
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011. Ticket 1211 adds stored setting values and resets to change
-      sets, checked by both checkers.
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011. Ticket 1211 adds stored setting values and resets to change
-      sets, checked by both checkers.
-  - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
-  - id: TST-0024
-    reviewed_revision: 4
-    review_note: Reviewed current planning revisions and merged origins; ticket 73 covers static op contracts
-      and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
-      delivery.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: TST-0025
-    reviewed_revision: 5
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
-  - id: TST-0026
-    reviewed_revision: 5
-    review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. the record in line with this file; no change needed here.
-  - id: ARC-0012
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0012 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: TST-0008
-    reviewed_revision: 4
-    review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. the record in line with this file; no change needed here. worlds; saving is outside
-      this slice. Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 2.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: TST-0022
-    reviewed_revision: 4
-    review_note: Reviewed TST-0022 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0023
-    reviewed_revision: 5
-    review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
-      revision 1.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed
-      against revision 1.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed
-      against revision 1.
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of IMP-0022; reviewed
-      against revision 1.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
-      against revision 1.
-  - id: REQ-0024
-    reviewed_revision: 3
-    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
-      regressions (ticket 114 round 2).
   - id: ARC-0009
     reviewed_revision: 3
-    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
-      regressions (ticket 114 round 2).
-  - id: IMP-0007
-    reviewed_revision: 4
-    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
-      regressions (ticket 114 round 2).
-  - id: TST-0007
-    reviewed_revision: 4
-    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
-      regressions (ticket 114 round 2).
-  - id: REQ-0010
-    reviewed_revision: 2
-    review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round
-      2).
-  - id: REQ-0011
-    reviewed_revision: 1
-    review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round
-      2).
-  - id: REQ-0012
-    reviewed_revision: 1
-    review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round
-      2).
-  - id: REQ-0033
+    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential regressions (ticket
+      114 round 2).
+  - id: ARC-0012
     reviewed_revision: 3
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
+    review_note: Reviewed ARC-0012 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings the record in line
+      with this file; no change needed here.
   - id: ARC-0015
     reviewed_revision: 6
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: IMP-0019
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold regressions.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts; retention
+      and execution remain IMP-0011. Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts; retention
+      and execution remain IMP-0011.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed against revision
+      1.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential regressions (ticket
+      114 round 2).
+  - id: IMP-0015
     reviewed_revision: 5
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: TST-0017
-    reviewed_revision: 5
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: REQ-0030
-    reviewed_revision: 3
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+    review_note: Ticket 2229 adds the shared stable status-port refusal expectations.
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  reviewed_sha256: 2e30747b5929724148fc557058c6eed1db5f4e60766f9dd2824d10dfb91c8962
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold regressions.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts; retention
+      and execution remain IMP-0011. Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings the record in line
+      with this file; no change needed here.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round 2).
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round 2).
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round 2).
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Reviewed against the mandatory identity and catalogue history requirement.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Reviewed against the cache op requirement.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential regressions (ticket
+      114 round 2).
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+      Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 adds the shared stable status-port refusal expectations.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 adds the shared stable status-port refusal expectations.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold regressions.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts; retention
+      and execution remain IMP-0011.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of IMP-0022; reviewed against revision 1.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential regressions (ticket
+      114 round 2).
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here. the
+      record in line with this file; no change needed here. worlds; saving is outside this slice. Ticket 1211 adds stored
+      setting values and resets to change sets, checked by both checkers.
+  - id: TST-0009
+    reviewed_revision: 5
+    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the artifact's contract
+      is unchanged.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 adds the shared stable status-port refusal expectations.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold regressions.
+  - id: TST-0022
+    reviewed_revision: 4
+    review_note: Reviewed TST-0022 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+  - id: TST-0023
+    reviewed_revision: 5
+    review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Reviewed current planning revisions and merged origins; ticket 73 covers static op contracts and round 2
+      loop-body dominance and complete interfaces. Secret types and execution remain later delivery.
+  - id: TST-0025
+    reviewed_revision: 5
+    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts; retention
+      and execution remain IMP-0011.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here. the
+      record in line with this file; no change needed here.
+  reviewed_sha256: db265bbd0c002f52b1bbe20d0ddac7ad606e6db13f58c49dbefa34d9be3a84aa
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -74795,6 +74795,523 @@ files:
     review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
       retention and execution remain IMP-0011.
   reviewed_sha256: aab1682282bc3f94d764369bd814d40b9beb4b7da8e5a9ba9dd18b3d07a20e65
+- path: capsuleer-schemas/examples/invalid/status-port-duplicate.json
+  role: test
+  mode: manifest
+  reason: JSON refusal fixture for the duplicate status-port constraint.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  reviewed_sha256: c896f3c6d967dae19440576ffd65b710cc9ae06bbf678c4136878284e9ebdf29
+- path: capsuleer-schemas/examples/invalid/status-port-input.json
+  role: test
+  mode: manifest
+  reason: JSON refusal fixture for the input status-port constraint.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  reviewed_sha256: da3a6f9fc8e0afb97d161a7ccbe78d5d0b97d6b118450535f557a636ac8919da
+- path: capsuleer-schemas/examples/invalid/status-port-no-part.json
+  role: test
+  mode: manifest
+  reason: JSON refusal fixture for the no-part status-port constraint. Ticket 2229 corrects the witness to control;
+    core's group type declares status_line and cannot witness its absence. Acceptance assertions are unchanged.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  reviewed_sha256: 832dbd9f9c0e1b68a58b40c199a36f47b4c6f4ffaa65b0ed3c28a18cc9b946c6
+- path: capsuleer-schemas/examples/invalid/status-port-type.json
+  role: test
+  mode: manifest
+  reason: JSON refusal fixture for the type status-port constraint.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  reviewed_sha256: ad5eb07830cfd19697a267504a3e60972fde53c41a833b9e043f084ec0836852
 - path: capsuleer-schemas/examples/invalid/step-outside-script.json
   role: support
   mode: manifest
@@ -81332,6 +81849,135 @@ files:
     review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
       contracts.
   reviewed_sha256: c745411773d0683ce33e51536e747bf8695de92893ba74475bc81e024e134750
+- path: capsuleer-schemas/examples/valid/status-line.json
+  role: test
+  mode: manifest
+  reason: JSON acceptance fixture for a wired text status output and a capsule without status.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  reviewed_sha256: 249b13b728125f8b0d463e20a270e3df508626fbfd57adbca7af21e3186194a0
 - path: capsuleer-schemas/examples/valid/tab-family.json
   role: support
   mode: manifest
@@ -82857,6 +83503,7 @@ files:
   - capsuleer-schemas/examples/valid/setting-field-width.json
   - capsuleer-schemas/examples/valid/state-and-time.json
   - capsuleer-schemas/examples/valid/state-machines.json
+  - capsuleer-schemas/examples/valid/status-line.json
   - capsuleer-schemas/examples/valid/tab-family.json
   - capsuleer-schemas/examples/valid/tab-lounge.json
   - capsuleer-schemas/examples/valid/table-rooms.json
@@ -83032,7 +83679,19 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 36705a6507899ce814adc1f482dbea5673825c01072fc48dcf93d5889b97a732
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: 55652b9ccaf32ab37781255c8956b23d42476460d8c0114ac0416779f787ae78
 - path: capsuleer-schemas/matrix/drives.json
   role: support
   mode: generated
@@ -83080,6 +83739,7 @@ files:
   - capsuleer-schemas/examples/valid/setting-field-width.json
   - capsuleer-schemas/examples/valid/state-and-time.json
   - capsuleer-schemas/examples/valid/state-machines.json
+  - capsuleer-schemas/examples/valid/status-line.json
   - capsuleer-schemas/examples/valid/tab-family.json
   - capsuleer-schemas/examples/valid/tab-lounge.json
   - capsuleer-schemas/examples/valid/table-rooms.json
@@ -83255,12 +83915,24 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 171c321c56d8ea5cb063a465afb6524d6135ab8526b945dbb5f2860fa45461e0
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: c144acab0e9541596248ab43fd8df9b72db350d91a3b91e555de82355e0baf75
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
-  reason: Canonical capability matrix generated by matrix.mjs from checked schema declarations and examples.
-    Ticket 852 regenerates the source inventory after adding the valid WCAG contrast-edge fixture.
+  reason: Canonical capability matrix generated by matrix.mjs from checked schema declarations and examples. Ticket 852 regenerates
+    the source inventory after adding the valid WCAG contrast-edge fixture.
   generated_from:
   - capsuleer-schemas/matrix.mjs
   - capsuleer-schemas/validate.mjs
@@ -83305,6 +83977,7 @@ files:
   - capsuleer-schemas/examples/valid/setting-field-width.json
   - capsuleer-schemas/examples/valid/state-and-time.json
   - capsuleer-schemas/examples/valid/state-machines.json
+  - capsuleer-schemas/examples/valid/status-line.json
   - capsuleer-schemas/examples/valid/tab-family.json
   - capsuleer-schemas/examples/valid/tab-lounge.json
   - capsuleer-schemas/examples/valid/table-rooms.json
@@ -83338,8 +84011,14 @@ files:
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
   - capsuleer-schemas/themes/dark.json
-  - capsuleer-schemas/examples/valid/layout-lock.json
   references:
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 852 - retain the checked example in the generated source inventory without changing pairings.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+      Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
   - id: ARC-0023
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -83427,82 +84106,75 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: IMP-0028
-    reviewed_revision: 4
-    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
-      this artifact.
-  - id: REQ-0050
-    reviewed_revision: 2
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: TST-0035
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: ARC-0018
-    reviewed_revision: 4
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests. Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests. Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests. Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: TST-0026
+  - id: IMP-0015
     reviewed_revision: 5
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0033
-    reviewed_revision: 3
-    review_note: Ticket 852 - regenerated report includes the valid normal and large text contrast-edge
-      example.
-  - id: ARC-0015
-    reviewed_revision: 6
-    review_note: Ticket 852 - retain the checked example in the generated source inventory without changing
-      pairings.
-  - id: IMP-0019
-    reviewed_revision: 5
-    review_note: Ticket 852 - regenerate the report after adding the contrast acceptance fixture.
-  - id: TST-0017
-    reviewed_revision: 5
-    review_note: Ticket 852 - keep the passing WCAG boundary fixture in the matrix generator's source
-      inventory.
-  - id: REQ-0030
-    reviewed_revision: 3
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  reviewed_sha256: 66c3ed30916a003e2061b4bc53ae5f6f020c50a1fb817c150bf0bda03778458f
+  - id: IMP-0019
+    reviewed_revision: 5
+    review_note: Ticket 852 - regenerate the report after adding the contrast acceptance fixture.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+      Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
+  - id: IMP-0028
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to this artifact.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+      Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Ticket 852 - regenerated report includes the valid normal and large text contrast-edge example.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0017
+    reviewed_revision: 5
+    review_note: Ticket 852 - keep the passing WCAG boundary fixture in the matrix generator's source inventory.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  reviewed_sha256: 5ee25f4623576019c7fe4d0554753b538f99ca0975dd9c666b13b71bf8152aa9
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -83550,6 +84222,7 @@ files:
   - capsuleer-schemas/examples/valid/setting-field-width.json
   - capsuleer-schemas/examples/valid/state-and-time.json
   - capsuleer-schemas/examples/valid/state-machines.json
+  - capsuleer-schemas/examples/valid/status-line.json
   - capsuleer-schemas/examples/valid/tab-family.json
   - capsuleer-schemas/examples/valid/tab-lounge.json
   - capsuleer-schemas/examples/valid/table-rooms.json
@@ -83583,8 +84256,13 @@ files:
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
   - capsuleer-schemas/themes/dark.json
-  - capsuleer-schemas/examples/valid/layout-lock.json
   references:
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
   - id: ARC-0023
     reviewed_revision: 2
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
@@ -83672,70 +84350,64 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: IMP-0028
-    reviewed_revision: 4
-    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to
-      this artifact.
-  - id: REQ-0050
-    reviewed_revision: 2
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: TST-0035
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: ARC-0018
-    reviewed_revision: 4
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: TST-0026
+  - id: IMP-0015
     reviewed_revision: 5
-    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
-      timer tests.
-  - id: REQ-0030
-    reviewed_revision: 3
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  - id: ARC-0015
-    reviewed_revision: 6
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  reviewed_sha256: 155bc71de1090eb833154be1b4319923fd13c3eecf8a1a90502e0e717c1ce2e0
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: IMP-0028
+    reviewed_revision: 4
+    review_note: Reviewed revision 4; matrix delivery is implemented with evidence, with no change to this artifact.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: REQ-0050
+    reviewed_revision: 2
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0026
+    reviewed_revision: 5
+    review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
+  - id: TST-0035
+    reviewed_revision: 3
+    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
+  reviewed_sha256: 81319814b4e41191b38b8e3b8271b22f7e4e028a4f3ef5b0770896157f23da82
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -84099,7 +84771,19 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: a5f790c17b575e6819e955cd42b0ca20225c309d45483a3fcabd0e9d7020d448
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: b94ffc59e10b8bc1986217118a9b1afbabe5276df1fd20680949cbc8b4745ccb
 - path: capsuleer-schemas/schemas/change-set.schema.json
   role: implementation
   mode: manifest
@@ -86074,7 +86758,19 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 716cdc3962b99cd0bf12ae7c8af340e0f79bc24024a7284820dfb83cddde2208
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: 2dd451a9e6f057fd61fc09d3473c09a98381186f3373a46c3afa9c9bedd8d586
 - path: changelog.yaml
   role: support
   mode: inline
@@ -89596,7 +90292,40 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
       regressions.
-  reviewed_sha256: 6f5c4bf8378446470932b14d63d705f2ffa21ae58cae036d23c609d3c7b835de
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: fed6629879328e8e036a59ab9acd4d3b596fea7928473032085bb91693ab4553
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -90127,7 +90856,34 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 12e2b4ae978e39db372d93506366f9d886de5346c33441d0a5987aaa6fb47a9a
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: e35b0d4bb79f68a442f33275c074bb39b273f75a436da45edbc11cb76e181224
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -92183,6 +92939,135 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
   reviewed_sha256: 2bf9aae4861bd6d92f6682c463398e002fb11b919f4a6d94140601173e27b2d0
+- path: crates/capsule-compiler/tests/status_ports.rs
+  role: test
+  mode: inline
+  reason: Status output compiler diagnostics and full versus incremental checking regressions.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  reviewed_sha256: 7ce21aeffd15a6a4fd4a3973f5f1e042ac4941e2a9d80fb0abf493fedf333dea
 - path: crates/capsule-compiler/tests/test_recordings.rs
   role: test
   mode: inline
@@ -92592,6 +93477,135 @@ files:
     review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
       and checked-session persistence.
   reviewed_sha256: ea13732ad45f6faaf1697f6b254ab24f154178cfc41edb9a8b7ea9c3ddb1cf7d
+- path: capsuleer-schemas/status-ports.test.mjs
+  role: test
+  mode: inline
+  reason: Status output schema and reference-checker acceptance tests.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 tests the status output contract before its checker implementation.
+  reviewed_sha256: b86e2390ea7808a1b3e10c8fcfbba9c0035240293c01b3bf3d8d5288076283bb
 - path: capsuleer-schemas/test-recordings.test.mjs
   role: test
   mode: inline
@@ -97310,7 +98324,52 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: b48e3f3a1152677f1be2391e8864bd7abc99d6118bb197ae9dc79fbb71d9ab61
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: 84fbc799874b779d87256350d098e33b27383237351494ae38310b6bb53bcc29
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -97651,7 +98710,52 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: e3f886a645a53eb272a397bdc00d669accb7d53de0ae52319abcf494c6e5f6f2
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0027
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
+  reviewed_sha256: fe80d6be647f196359c0b49382629d451006a1a6fc7dffd2e2d4d5235743c03c
 - path: decisions.yaml
   role: support
   mode: inline
@@ -107450,7 +108554,9 @@ files:
 - path: scripts/tests/test_machine_schema_description.py
   role: test
   mode: inline
-  reason: Acceptance tests for ticket 1725's machine description and generated documentation.
+  reason: Acceptance tests for ticket 1725's machine description and generated documentation. Ticket 2229
+    refreshes only the pinned whole-schema hash for its ports description (REQ-0029, REQ-0027, IMP-0015,
+    IMP-0022, TST-0013), as authorised by the lead; all assertions and trace annotations stay unchanged.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -107547,7 +108653,7 @@ files:
     reviewed_revision: 5
     review_note: Adds documentation regressions, generated-copy checks and a description-only schema guard
       for ticket 1725.
-  reviewed_sha256: 2d46e53fda6dec3124fbfd636b12ec5cdc18605c69128982bbbbfe0ee1a6dcbc
+  reviewed_sha256: 29bc24c51b3927c8029002bbb4051765de4b9f439baf5d6029230fdef6928c7b
 - path: scripts/tests/test_map_new_files.py
   role: test
   mode: inline
