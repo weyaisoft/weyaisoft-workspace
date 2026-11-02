@@ -3,7 +3,7 @@
 // Docked drops use Place-in's eligibility and save operation. The gesture belongs to ImageView, so replacing the
 // drawing tree for a live image does not end it. Outlines are disposable viewport boxes, including for empty hosts.
 import { createContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { placesFor } from './place-in'
+import { layoutLocked, placesFor } from './place-in'
 import type { AppImage } from './image'
 import type { FloatMoves } from './stacking'
 
@@ -24,6 +24,7 @@ export function useDockMoves(image: AppImage, locale: string, root: string,
   const controller = useMemo(() => {
     const places = (id: string) => {
       const { image, locale, root } = current.current, app = elements.get(root)
+      if (layoutLocked(image, root)) return []
       const drawn = new Set([...elements].filter(([, e]) => e.isConnected && app?.contains(e)).map(([id]) => id))
       if (!drawn.has(id)) return []
       try { return (placesFor(image, id, locale, drawn) ?? []).map(p => p.target).filter(target => target.includes('/')) }
@@ -131,7 +132,10 @@ export function useDockMoves(image: AppImage, locale: string, root: string,
         paint()
       } }
   }, [elements, moves])
-  useLayoutEffect(() => { controller.paint() }, [controller, image, locale, root, drawn])
+  useLayoutEffect(() => {
+    if (layoutLocked(image, root)) controller.cancel()
+    else controller.paint()
+  }, [controller, image, locale, root, drawn])
   useEffect(() => {
     // Own the grip before the document's keymap and tab handlers: a drag must not become a long press or select
     // the tab on release. The browser's following click is consumed even if the saved capsule has just remounted.

@@ -174,8 +174,14 @@ def run(args):
     app_owned, store_up = preflight(args, record)
     args.data_dir.mkdir(parents=True, exist_ok=True)
     # dev_store prints its own app URL. Keep that progress in a log so we print only the actual app address.
-    with (args.data_dir / "store-start.log").open("a", encoding="utf-8") as log, contextlib.redirect_stdout(log):
-        code = dev_store.main(store_args(args))
+    with (args.data_dir / "store-start.log").open("a+", encoding="utf-8") as log:
+        start = log.tell()
+        with contextlib.redirect_stdout(log):
+            code = dev_store.main(store_args(args))
+        log.seek(start)
+        for line in log:
+            if line.startswith("CAS refresh"):
+                print(line, end="")
     if code:
         if not store_up:
             dev_store.main(store_args(args) + ["--stop"])

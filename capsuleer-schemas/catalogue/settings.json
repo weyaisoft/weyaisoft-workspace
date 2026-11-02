@@ -623,6 +623,16 @@
    "help_key": "setting.layout.max_height.help"
   },
   {
+   "id": "layout.locked",
+   "group": "layout",
+   "value_type": { "kind": "bool" },
+   "default": false,
+   "scopes": ["shared", "personal"],
+   "label_key": "setting.layout.locked.label",
+   "since": 1,
+   "help_key": "setting.layout.locked.help"
+  },
+  {
    "id": "layout.resizable",
    "group": "layout",
    "value_type": {

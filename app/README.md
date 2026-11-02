@@ -72,7 +72,10 @@ only when their geometry has visible fill or stroke paint.
 From the repository root, run `temp/traceability-venv/Scripts/python.exe -B scripts/cas.py`.
 It starts the local Fork store and Vite on 127.0.0.1, hidden, then prints the address to open. Both keep
 running after the command returns. Run the same command again to reuse them and keep the database's saved
-values. Add `--stop` to stop the recorded app and store processes; it checks each PID's creation time
+values. Each start compares the stored CAS declarations and text with `packages/cas/frame/` and applies
+differences in one checked change set, keeping saved settings and every profile's person state. It reports
+capsule and text counts; an unchanged package causes no writes. A refused refresh prints the store's reason
+and opens CAS against the existing world. Add `--stop` to stop the recorded app and store processes; it checks each PID's creation time
 before stopping it. No browser opens. Logs and process records live in `temp/cas/` (`--data-dir` changes it).
 Use `--app-port` to change Vite's default 5173, or `--port`, `--db` and `--profile` for the store connection.
 An occupied port without a matching process record is refused before either server starts.
@@ -664,7 +667,11 @@ accessible name uses `cas.about.open_named` ("About {name}", also the English fa
 
 Two actions work, through the same `capsule-dispatch` the keymap raises: Fold (where the capsule's heading has a
 fold control's place, `data-folds`) and Help. Move works too (ticket 2019): it opens a Place-in submenu of the places
-the capsule's `placement.moves` allows (`src/place-in.ts`). With `anywhere` that is Home (its compiled home), Float and
+the capsule's `placement.moves` allows (`src/place-in.ts`). When the drawn app's resolved `layout.locked` is true,
+Move is disabled with “The layout is locked”, and all move, resize and bar-thickness grips disappear. A live lock
+cancels unfinished gestures without saving and restores their starting geometry. Unlocking restores the controls
+without a reload. CAS Settings and the app's Settings dialog expose the personal lock field; other actions keep working.
+With `anywhere` that is Home (its compiled home), Float and
 every host of a capsule drawn under the current app root whose type's host accepts the capsule's type (or `*`), has room under its
 `max_children` and isn't the capsule or inside it; with `only`, the `placement.move_to` entries that name such a place,
 in their order, leaving out the rest with no error. The place it is in now isn't listed. A host is named with its

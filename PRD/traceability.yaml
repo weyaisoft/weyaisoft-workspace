@@ -10981,7 +10981,8 @@ files:
     Ticket 2188 documents focus restoration after any DOM replacement, delayed part reappearance and deliberate focus changes.
     Ticket 2197 documents icon-sized bars with retained thickness and radius-inset screen-check corner samples.
     Ticket 2220 documents D6 selecting a shipped float-bearing image and preserving the separate full workflow check.
-    Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.'
+    Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
+    Ticket 2244 documents startup refreshing CAS through checked change sets while keeping saved values and person state.'
   references:
   - id: ARC-0012
     reviewed_revision: 3
@@ -11176,7 +11177,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: 31793ff5d379d382f36eae4a5f8f47014d9fc98df3fc13f7e0ac9247835712f7
+  reviewed_sha256: 9127c2d8888e230365b426c4238ea141762ea2d3129ed1e0fbf89cea9ef8a643
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11822,7 +11823,9 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: b8de6338f09dfd5843b9b05ab2f32dc1f46039276a70ccddd8dcc75a4e8b9339
+  - capsuleer-schemas/examples/valid/layout-lock.json
+  - packages/cas/frame/pages.settings.layout-lock.json
+  reviewed_sha256: 8b923ea8dd18c68815c09fc8813cbb111b0c84dea6cfa4487699c8260dffa816
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -11978,6 +11981,36 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
   generated_from:
   - app/emit-demo.mjs
   - crates/capsule-compiler/src/emit.rs
@@ -12065,7 +12098,8 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 65c41d13adea6ad90a7ececf67286684a0721dee442434702d2f3ba0a59d889e
+  - capsuleer-schemas/examples/valid/layout-lock.json
+  reviewed_sha256: bb9dfbb1b0a2016c7b69ca151c31e25dd6b5460f373d664b5a26a41c7221ab2c
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -17335,7 +17369,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: f5a60f7037a9916f020cc901957a9023a4d6fc1c4756e54999afaf1c8710aa9d
+  reviewed_sha256: de7042bba3e0353047dbcf16073a5792ee1f4604b85f5dd5ef241f822cb81786
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -18910,7 +18944,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
-  reviewed_sha256: 1a8595e777b15417173a99af0e045900367ff0a08496918c0617d35b5374b8c8
+  reviewed_sha256: 50badbb6974acc6706dfda7fca54415f9f7c83d3c37c421f0028c3106d344c0d
 - path: app/src/float-drop-deadline.test.tsx
   role: test
   mode: inline
@@ -19440,7 +19474,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2154 - sizing and personal persistence through the existing settings save path.
-  reviewed_sha256: 61aaf359774353fa263c50a11217463e0cb3559d53ed34d8f5c3b8aa7cb38942
+  reviewed_sha256: 060a9d8c552e89c7813898ce7b56b280ebace0573110b5e3a4cc33889e8faeb0
 - path: app/src/floating.test.tsx
   role: test
   mode: inline
@@ -20796,7 +20830,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1693 - floating leaves no reserved bar slot or inline row.
-  reviewed_sha256: d42dfa71f4d10b0cf49fa576f235b41b9fe6aeeafaeba32c5cbf0f6afbbedda3
+  reviewed_sha256: 928d38600a99bc9ac57f5c1472016b5f0ecd767c964bd92ceefe6eaed1ffabf6
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline
@@ -23091,7 +23125,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none.
-  reviewed_sha256: 052e3b066d1e30eba483d3fd86cdcce11ba289032440e9dd9bb746243d51f879
+  reviewed_sha256: 2443f4eb9600ab569c9618db554b0e98254734da906f9f377240ac9ad111b8ce
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -24812,7 +24846,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2141 - Place-in and Swap labels shorten capsule titles while retaining the host words.
-  reviewed_sha256: 9ddf38da8f9fb2ffa1b2650e025f127105c1fb904bc2c44496bca47fd39df621
+  reviewed_sha256: 08e9670568fd222b4b723eba66e8a236649d9e61d404e5b7df85e4ef6256bf24
 - path: app/src/placement-home.test.tsx
   role: test
   mode: inline
@@ -26832,7 +26866,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 3a4c1aba2ade648592b535604032c4820be4ec2ac9a49b18bb76da463b07b1e1
+  reviewed_sha256: 8c09ea1214d8bebf49e860cd8497169fbb7055875cdd939f4782015a4a6377bf
 - path: app/src/store-encoding.test.tsx
   role: test
   mode: inline
@@ -30114,7 +30148,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: ffb98af6ba0c4c8965411ae2459a754c1fa9b167bc93a3a286a6783d3d498114
+  reviewed_sha256: ece6421d49d03be555e3ca81407dbb3a5591c610c797d1deffef9372818e58e3
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -30385,7 +30419,76 @@ files:
     reviewed_revision: 1
     review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of IMP-0022; reviewed
       against revision 1.
-  reviewed_sha256: 6ec8968d24df4785965b033bf66c2ee5d8b39d569a9263efce38551ee338b061
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  reviewed_sha256: e90a527dbd8f7645a91aa9e8c56319a9af02b99fde5d53d25b366e5e3f4d5dc6
 - path: capsuleer-schemas/catalogue/settings.json
   role: support
   mode: manifest
@@ -30451,7 +30554,79 @@ files:
     reviewed_revision: 1
     review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of IMP-0022; reviewed
       against revision 1.
-  reviewed_sha256: 30544ce7901e5ba25a01cc6510b191a274e5a8860405cd94c9ea4e538d90cbc5
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  reviewed_sha256: 160b99a90c257f1f45a831f4f461a632b4aeb9316b2c1719becffb79cf059d65
 - path: capsuleer-schemas/catalogue/text.en-GB.json
   role: support
   mode: manifest
@@ -30610,7 +30785,16 @@ files:
   - id: TST-0025
     reviewed_revision: 5
     review_note: Retained merged state-machine acceptance checks.
-  reviewed_sha256: cb3b543642f4d55f9d45de6d6d52d7abe7f2acc0b8ce825a02b0c65f528d986f
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  reviewed_sha256: 74f34546f5bf6f116764792fb901ae496d23a15c9f7c615e797e0892d460f64a
 - path: capsuleer-schemas/examples/app-image/invalid/missing-residual-pin.json
   role: support
   mode: manifest
@@ -42243,14 +42427,14 @@ files:
       regressions.
   - id: REQ-0030
     reviewed_revision: 3
-    review_note: Ticket 2250 adds type and range reasons for the layout.weight acceptance fixtures.
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field. Ticket 2250 adds type and range reasons for the layout.weight acceptance fixtures.
   - id: IMP-0017
     reviewed_revision: 6
-    review_note: Ticket 2250 adds type and range reasons for the layout.weight acceptance fixtures.
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field. Ticket 2250 adds type and range reasons for the layout.weight acceptance fixtures.
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2250 adds type and range reasons for the layout.weight acceptance fixtures.
-  reviewed_sha256: c36c872a3c41725789c55e3376365c1630188b7b6f367e2cb7ae03e45a741290
+  reviewed_sha256: c19e66f481c4a9331ecbc2a2ed91631d6f51788e82be445e9dd0888d1e8108a3
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -42514,6 +42698,108 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 13e24db1b74c5efaad44e190963d6a759b49551bc9151556fde419a8b5ec413e
+- path: capsuleer-schemas/examples/invalid/layout-lock-non-bool.json
+  role: test
+  mode: manifest
+  reason: Ticket 2248 - Refused example for a non-boolean layout lock. JSON cannot hold comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  reviewed_sha256: 7eabb0350e3622af791ebfd76c58df22599eebac95f01e886211003b96b628bf
 - path: capsuleer-schemas/examples/invalid/locked-setting-value.json
   role: support
   mode: manifest
@@ -78246,6 +78532,108 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 52c55c776caedb4a55ae787ebd39ca70f2347b10024e8d9b5cb716a9ff630a6d
+- path: capsuleer-schemas/examples/valid/layout-lock.json
+  role: test
+  mode: manifest
+  reason: Ticket 2248 - Valid personal boolean layout lock example. JSON cannot hold comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  reviewed_sha256: 58d7a4068baadc6c0a2fde72227f164ad841109243a9b25d35e79818e861809b
 - path: capsuleer-schemas/examples/valid/logic-cache.json
   role: support
   mode: manifest
@@ -82109,6 +82497,108 @@ files:
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
   reviewed_sha256: 622e63b2c4fa0fa4774eb34824ad344cf0d187429e56fec8bfb05e42a921ce63
+- path: capsuleer-schemas/layout-lock.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2248 spec - Catalogue and ledger contract, localized text, boolean scopes and refused non-booleans, plus shipped example coverage.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  reviewed_sha256: 9b19e00d6c507853035e05ec5690560c5043106e9bd0fd77900a02bb8b30fecf
 - path: capsuleer-schemas/matrix.test.mjs
   role: test
   mode: inline
@@ -82845,6 +83335,7 @@ files:
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
   - capsuleer-schemas/themes/dark.json
+  - capsuleer-schemas/examples/valid/layout-lock.json
   references:
   - id: ARC-0023
     reviewed_revision: 2
@@ -83002,7 +83493,13 @@ files:
     reviewed_revision: 5
     review_note: Ticket 852 - keep the passing WCAG boundary fixture in the matrix generator's source
       inventory.
-  reviewed_sha256: b6c17cab53113364521d2f62b378a5deaaa694d07a972e44077bb3cc4681804e
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  reviewed_sha256: 125c2ed49745ca7b2a3c4f6727abd57e3f19c7f83cd41f6a88626c25326025a9
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -83083,6 +83580,7 @@ files:
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
   - capsuleer-schemas/themes/dark.json
+  - capsuleer-schemas/examples/valid/layout-lock.json
   references:
   - id: ARC-0023
     reviewed_revision: 2
@@ -83225,7 +83723,16 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 98c63aa18190ebba9b40534130667bd0d97888f484a00ac494015ea00574d1f1
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  reviewed_sha256: 28345fad58042e400b9846eddfee9cb23ae7ce307770b725ad1f9486296a97f3
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -89094,7 +89601,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2250 - a stored setting value's refusal names its setting, so layout.weight refusals match
       validate.mjs.
-  reviewed_sha256: null
+  reviewed_sha256: 632945b8ecaa15e5b1450c8b76e3efc759b7eeccf569c87b92cadea8157049c1
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -89732,6 +90239,108 @@ files:
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
   reviewed_sha256: ea80b72736cd6c396e875d90797c5b8761418e7233238810198005d49379c934
+- path: crates/capsule-compiler/tests/layout_lock.rs
+  role: test
+  mode: inline
+  reason: Ticket 2248 spec - Compiler parity for boolean lock values in both scopes and actionable non-boolean refusals.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  reviewed_sha256: a808abc166556bced4cb925c604ca30cdb104bc8780240826cff34a1af78f862
 - path: crates/capsule-compiler/tests/machine_settings.rs
   role: test
   mode: inline
@@ -97534,6 +98143,8 @@ files:
   reason: Store load/write/read paths, deferred images and failures; ticket 1685 documents the revision-only
     public subscription table and private payload boundary. Ticket 1678 documents the local dev-store
     command and stopping only a recorded PID with the same creation time.
+    Ticket 2244 documents owner reads, atomic CAS differences, revision adjustments, saved-row diagnostics,
+    no-op counts, retained text without a deletion operation, refusals and waiting for the refreshed image.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -97658,7 +98269,7 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: 39a7f6f2949a2288f1b1907c312b853222115ce0da7427d91903635b22182011
+  reviewed_sha256: e5e4372667ba0cdf396e5ac41f46ecf0c9250f035c0645a93cb84f8b655c5507
 - path: fork/capsule-store/build.rs
   role: implementation
   mode: inline
@@ -103375,6 +103986,105 @@ files:
     reviewed_revision: 5
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: b42f2b9e9f0049dac59ea31f9c74398d5c57f4e9d98671b81a908916658ae935
+- path: packages/cas/frame/pages.settings.layout-lock.json
+  role: implementation
+  mode: manifest
+  reason: Ticket 2248 - CAS Settings field bound to cas.app/layout.locked, also listed by the existing cog dialog. JSON cannot hold comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+  reviewed_sha256: 533027d6ceb2fcc0e51c8e1f90211c5ae3112d5fc3de5088548fef49b9fed968
 - path: packages/cas/frame/pages.support.json
   role: implementation
   mode: manifest
@@ -104425,7 +105135,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
-  reviewed_sha256: a6c1383fa1c19e5c0fdb4b14402ae1ee1bd11d587b29f92e5589e0da50392b67
+  reviewed_sha256: 116e7ca03c2e28003b25838d45bd076d3e1cbf5586477c0402b2e87ac1aead00
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -104536,6 +105246,12 @@ files:
   - id: IMP-0016
     reviewed_revision: 5
     review_note: Ticket 1877 - regenerated with the setting-field capsules CAS ships.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
   generated_from:
   - crates/capsule-compiler/src/manual.rs
   - crates/capsule-compiler/src/bin/capc.rs
@@ -104570,7 +105286,8 @@ files:
   - packages/cas/frame/pages.support.json
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: e541b2ebe90ec4f9191898790c3422a0b6e88144959084a4a82fabeee2c03c40
+  - packages/cas/frame/pages.settings.layout-lock.json
+  reviewed_sha256: bdee52f6d45e64b2a3a090cb7f4ddd4ada4dabb8736e358852e787b3a902e82d
 - path: patterns.yaml
   role: support
   mode: inline
@@ -104685,6 +105402,7 @@ files:
   reason: Ticket 1884 - starts the local store through dev_store and Vite directly through Node hidden;
     preflights builds and port ownership, reuses both, records PID and creation time, and stops only matching processes.
     Round 2 treats an unreadable identity (Windows' exited or protected PID) as not ours and forgets it on stop.
+    Ticket 2244 forwards CAS refresh summaries and revision adjustments while retaining startup logs.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -104749,7 +105467,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1884 - builds the store module for wasm32, publishes it with a disposable CLI
       config and loads it with run-fork.py's chunked request planning.
-  reviewed_sha256: 0c52344be7bd4b29f207108239dcebe80d9c410ad44e6a6fb7fece3bbb4e03d7
+  reviewed_sha256: 138cb465dcaa6e6cce8ddec1f6926a1fe6177d59a4aea121868248ee1f6c9cc0
 - path: scripts/cas_pipeline.py
   role: implementation
   mode: inline
@@ -105010,6 +105728,8 @@ files:
     Ticket 1884 exposes its validated argument parser and app-address formatter to the CAS launcher.
     Ticket 1959 confirms destructive publishes only after ownership validation and reports the failing
     CLI call's diagnostic output without replaying earlier log contents; every CLI call retains DEVNULL stdin.
+    Ticket 2244 compares actual owner tables against direct CAS package files, applies one atomic change set,
+    protects other sources and saved rows, reports revisions and counts, and waits for the accepted image revision.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -105061,8 +105781,8 @@ files:
     review_note: Ticket 1678 - an origin of TST-0008, cited for the local store command.
   - id: REQ-0025
     reviewed_revision: 3
-    review_note: Ticket 1678 - the store it sets up keeps what a person saves, and a second run leaves
-      it alone.
+    review_note: Ticket 2244 - reused stores refresh only package declarations and text through apply_change_set;
+      saved settings and every profile's state are retained and a refused refresh leaves the store unchanged.
   - id: REQ-0026
     reviewed_revision: 2
     review_note: Ticket 1678 - it loads the store's embedded baseline with CAS, so the store can look
@@ -105074,7 +105794,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1678 - builds the store module for wasm32, publishes it with a disposable CLI
       config and loads it with run-fork.py's chunked request planning.
-  reviewed_sha256: 998fc60ffb4aa24b424ade92d7ea869c07cc28599f51eb37b7ca917f226c8a0b
+  reviewed_sha256: 2d0e86b54012ececb62f10232a8fb16bd9de7947751f9443faa0a2480960bdb6
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -106126,6 +106846,7 @@ files:
     malformed replies and saved-state preservation after a failed image check.
     Ticket 1959 covers reset and incomplete-load retry confirmation, DEVNULL on each CLI call, prompt
     errors from login and publish, and current-call diagnostics with UTF-8 and invalid bytes.
+    Ticket 2244 extends the fake transport signature to accept the isolated owner token without changing assertions.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -106190,7 +106911,81 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: bbeab0261d57009662b7bc4364affff526e08df187a17e3df63ca54c53100915
+  reviewed_sha256: 35edd15e23b34cdbcffb327849474b6a821beab658ce6bdbdf9609475f1f1be0
+- path: scripts/tests/test_dev_store_refresh.py
+  role: test
+  mode: inline
+  reason: Ticket 2244 spec - drive real startup twice against temporary CAS documents and a fake
+    table-backed host. Check package capsule puts and deletions, locale text changes, no-op counts,
+    saved rows for two profiles, orphan diagnostics, revision checks, atomic refusal and CAS startup,
+    refusal retry, store drift, CRLF and non-package ownership. Existing acceptance assertions are unchanged.
+    Ticket 2244 implementation extends only the transport adapter for authenticated calls and faithful text-source
+    retention. Adds lifecycle, source collision, malformed package, boolean/number, image revision and HTTP wire tests.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for the CAS refresh acceptance tests.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Reviewed the compiler-backed store write path exercised by refresh refusals.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Reviewed all-or-nothing writes and dependency-aware refusals.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for saved-state preservation.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for saved-state preservation.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Reviewed the store delivery origins for saved-state preservation.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Refresh tests require normal change sets, current revisions and atomic refusal.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Refresh uses declared package capsules and store rows without guessed capsule ownership.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: The fake host permits refresh writes only through apply_change_set and retains saved rows.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Tests isolate startup at the existing Fork transport and process boundaries.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Added refused mixed-refresh, saved-row preservation and retry acceptance cases for ticket 2244.
+  reviewed_sha256: 02d1fd73ba3b1fee8b724365b6711ce609d30a799e94a90143d329b07ec20700
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline
@@ -116101,6 +116896,108 @@ files:
     review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
       zero opacity, preserving the parent''s own declared-zero exception.'
   reviewed_sha256: 90a2f820473f8b199389efbb0005d968775755274e0f4e022e4ed4268004f4c9
+- path: app/layout-lock-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2248 spec - CAS field and cog, personal saves and live lock transitions at both widths; screenshot capture at 1440 px.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  reviewed_sha256: 90a802ad40562b32106cca69cfd4384533041f5688a63233dfb0b249d2def00b
 - path: app/layout-spacing-browser.test.mjs
   role: test
   mode: inline
@@ -116223,6 +117120,108 @@ files:
     review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
   reviewed_sha256: 5222b78de22b72d0fc88cabeb488705c8efcd0d42be94c160818e89a000edd36
 
+- path: app/src/layout-lock.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2248 spec - Hide grips, refuse every move entry point, cancel live gestures without saves, restore controls and preserve other actions.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+  reviewed_sha256: ebc6c84379e635ce8434ae5d4b7c5c25121961b70867aaf87e579b7cec3ea676
 - path: app/src/layout-spacing.test.tsx
   role: test
   mode: inline

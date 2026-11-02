@@ -17,8 +17,9 @@ In order, it:
    file in packages/cas/frame/, sorted, through load_world_batch, planned by run-fork.py's ordered_load_requests;
 4. waits for the scheduled image emit, checks app_image returns an image, and prints the app address.
 
-A database it published and loaded is left alone on the next run, saved state included: the run just prints the
-address. `--reset` publishes over its own database with its data cleared and loads it again; a new `--db` name
+A database it published and loaded is refreshed on the next run through one checked change set containing only
+CAS package differences. Saved values and person state are never reset. `--reset` publishes over its own database
+with its data cleared and loads it again; a new `--db` name
 starts a new one. It refuses to publish over, or reset, a database it didn't create (one it has no record of, or
 whose identity differs from the one it recorded). `--stop` checks the recorded PID and creation time, independent
 of the port. A missing or mismatched process is forgotten without a signal. On Windows the identity check and
@@ -40,8 +41,10 @@ import signal
 import subprocess
 import sys
 import time
-from urllib.error import URLError
+import tomllib
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT / "fork" / "capsule-store"
@@ -61,7 +64,199 @@ _spec = importlib.util.spec_from_file_location("s4_fork", STORE / "run-fork.py")
 run_fork = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(run_fork)
 # The one HTTP call: run-fork.py's (status, body, headers); it raises URLError when nothing answers.
-request = run_fork.request
+def request(server, route, args=None, *, token=None):
+    if token is None:
+        return run_fork.request(server, route, args)
+    # SQL reads private tables as the database owner. The CLI's isolated login belongs to this server.
+    payload = args.encode("utf-8") if route.endswith("/sql") else run_fork.request_body(args)
+    req = Request(server + route, data=payload, headers={"Content-Type": "application/json",
+                                                       "Authorization": f"Bearer {token}"})
+    try:
+        response = urlopen(req, timeout=180)
+    except HTTPError as error:
+        response = error
+    with response:
+        return response.status, response.read().decode("utf-8"), {}
+
+
+FRAME = "packages/cas/frame/"
+REFRESH_NAME = FRAME + "refresh"
+
+
+def package_source(name):
+    """Original direct frame files, or sources created by our own normal change sets."""
+    return bool(re.fullmatch(r"packages/cas/frame/[^/]+\.json", name)
+                or re.fullmatch(r"packages/cas/frame/refresh@[0-9]+\.(?:put\[[0-9]+\]\.capsule|text\.[^/]+)", name))
+
+
+def owner_name(name):
+    """A column name from the host's SATS-JSON schema: an Option name is {"some": "world"}."""
+    if isinstance(name, dict) and set(name) == {"some"} and isinstance(name["some"], str):
+        return name["some"]
+    raise ValueError("column name")
+
+
+def owner_variant_name(name):
+    """A sum variant's name, or None when the host didn't name it."""
+    try:
+        return owner_name(name)
+    except ValueError:
+        return None
+
+
+def owner_option(algebraic_type):
+    """Whether the host's SATS-JSON column type is Option: {"Sum": {"variants": [some, none]}}."""
+    if not isinstance(algebraic_type, dict) or len(algebraic_type) != 1:
+        raise ValueError("column type")
+    (kind, body), = algebraic_type.items()
+    if kind != "Sum":
+        return False
+    if not isinstance(body, dict) or not isinstance(body.get("variants"), list):
+        raise ValueError("column type")
+    names = [owner_variant_name(variant.get("name")) for variant in body["variants"] if isinstance(variant, dict)]
+    return names == ["some", "none"]
+
+
+def owner_option_value(value):
+    """Some(v) is [0, v] and None is [1, []] in the host's positional SATS-JSON."""
+    if isinstance(value, list) and len(value) == 2 and type(value[0]) is int:
+        tag, payload = value
+        if tag == 0:
+            return payload
+        if tag == 1 and payload == []:
+            return None
+    raise ValueError("option value")
+
+
+def owner_rows(result):
+    """Decode one /sql result's positional SATS-JSON rows into dicts, by its schema's names and Option types."""
+    columns = [(owner_name(element["name"]), owner_option(element["algebraic_type"]))
+               for element in result["schema"]["elements"]]
+    if not columns:
+        raise ValueError("missing columns")
+    rows = []
+    for row in result["rows"]:
+        if not isinstance(row, list) or len(row) != len(columns):
+            raise ValueError("row width")
+        rows.append({name: owner_option_value(value) if optional else value
+                     for (name, optional), value in zip(columns, row, strict=True)})
+    return rows
+
+
+def refresh_cas(args, data, server):
+    """Diff actual owner tables, then let apply_change_set decide atomically. Never write saved rows."""
+    config = data / f"cli-{args.port}.toml"
+    try:
+        token = tomllib.loads(config.read_text(encoding="utf-8"))["spacetimedb_token"]
+        if not isinstance(token, str) or not token or "\n" in token or "\r" in token:
+            raise ValueError("invalid owner login")
+    except (OSError, ValueError, KeyError):
+        raise Refused(f"CAS refresh needs the owner login in {config}; no store writes attempted") from None
+    route = f"/v1/database/{quote(args.db, safe='')}"
+    # Revision comes first: if another writer commits during these reads, the store rejects our stale set.
+    # The real Fork host refuses more than one statement per request, so read each table on its own.
+    tables = ("world", "document", "capsule", "text_entry", "setting_value")
+    rows = {}
+    for table in tables:
+        status, body, _ = request(server, route + "/sql", f'SELECT * FROM "{table}"', token=token)
+        if status != 200:
+            raise Refused(f"CAS refresh owner read of {table} failed (HTTP {status}); no store writes attempted")
+        try:
+            results = json.loads(body)
+            if not isinstance(results, list) or len(results) != 1:
+                raise ValueError("missing table")
+            rows[table] = owner_rows(results[0])
+        except (ValueError, KeyError, TypeError, IndexError, AttributeError):
+            raise Refused(f"CAS refresh owner read of {table} was malformed; no store writes attempted") from None
+    try:
+        revision = rows["world"][0]["revision"]
+        if type(revision) is not int or not 0 <= revision < 2 ** 64:
+            raise ValueError("invalid world revision")
+        documents = {row["ordinal"]: row for row in rows["document"]}
+        stored = {row["id"]: json.loads(row["body"]) for row in rows["capsule"]}
+        owned = {row["id"] for row in rows["capsule"] if package_source(documents[row["document"]]["name"])}
+        stored_text = {(row["locale"], row["key"]): row for row in rows["text_entry"]}
+        owned_text = {key for key, row in stored_text.items() if package_source(documents[row["document"]]["name"])}
+        desired, text = {}, {}
+        folder = ROOT / FRAME
+        # Missing/unreadable packages must not look like a request to delete the installed world.
+        for path in sorted(folder.iterdir()):
+            if not path.is_file() or path.suffix != ".json":
+                continue
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            if doc.get("schema") == "capsuleer/capsule@1":
+                if not isinstance(doc["id"], str) or type(doc["revision"]) is not int or doc["revision"] < 1:
+                    raise ValueError("invalid capsule identity or revision")
+                if doc["id"] in desired:
+                    raise Refused(f"CAS refresh has duplicate capsule {doc['id']}")
+                desired[doc["id"]] = doc
+            elif doc.get("schema") == "capsuleer/text@1":
+                for key, value in doc["entries"].items():
+                    address = doc["locale"], key
+                    if address in text:
+                        raise Refused(f"CAS refresh has duplicate text {address}")
+                    text[address] = value
+            else:
+                raise Refused(f"CAS refresh cannot load {path.name}: expected a capsule or text document")
+        if not desired:
+            raise Refused("CAS refresh found no package capsules; no store writes attempted")
+    except (ValueError, KeyError, TypeError, IndexError, AttributeError, OSError):
+        raise Refused("CAS refresh could not read the package or owner tables; no store writes attempted") from None
+
+    put, delete, changed_text = [], [], {}
+    for key, capsule in desired.items():
+        old = stored.get(key)
+        if old is not None and key not in owned:
+            raise Refused(f"CAS refresh capsule {key} belongs to another source; no store writes attempted")
+        # A store-assigned revision and JSON formatting are not package content changes.
+        if old is not None and capsule_content(old) == capsule_content(capsule):
+            continue
+        before = old["revision"] if old else None
+        next_revision = (before or 0) + 1
+        if capsule["revision"] != next_revision:
+            print(f"CAS refresh {key}: package revision {capsule['revision']}; supplying revision {next_revision}.")
+        put.append({"capsule": dict(capsule, revision=next_revision), "replaces_revision": before})
+    for key in sorted(owned - desired.keys()):
+        delete.append({"id": key, "revision": stored[key]["revision"]})
+    for address, value in text.items():
+        old = stored_text.get(address)
+        if old is not None and address not in owned_text:
+            raise Refused(f"CAS refresh text {address} belongs to another source; no store writes attempted")
+        if old is None or old["value"] != value:
+            changed_text.setdefault(address[0], {})[address[1]] = value
+
+    affected = {entry["capsule"]["id"] for entry in put} | {entry["id"] for entry in delete}
+    # Report addresses only, never values. The store decides whether an affected setting remains valid;
+    # reproducing its type/policy checker here would risk silently dropping an orphan.
+    settings = set()
+    for row in rows["document"]:
+        if row["active"]:
+            doc = json.loads(row["template"])
+            if isinstance(doc, dict) and doc.get("schema") == "capsuleer/setting-catalogue@1":
+                settings.update(setting["id"] for setting in doc["settings"])
+    for row in rows["setting_value"]:
+        if row["capsule"] in affected or row["capsule"] not in stored or row["setting"] not in settings:
+            print(f"CAS refresh retained saved value: {row['capsule']} {row['setting']} scope {row['scope']}; store checks it.")
+    text_put = sum(len(entries) for entries in changed_text.values())
+    summary = (f"capsules: put {len(put)}, deleted {len(delete)}, unchanged {len(desired) - len(put)}; "
+               f"text: put {text_put}, deleted 0, unchanged {len(text.keys() | owned_text) - text_put}")
+    if not (put or delete or changed_text):
+        print(f"CAS refresh unchanged; {summary}.")
+        return
+    change = dict(schema="capsuleer/change-set@1", id="cas.refresh", made_by={"kind": "agent", "id": "dev-store"},
+                  intent="Refresh packages/cas/frame without resetting saved values or person state",
+                  base_world_revision=revision, check_only=False, put=put, delete=delete, text=changed_text)
+    status, body, _ = request(server, route + "/call/apply_change_set",
+                              [REFRESH_NAME, json.dumps(change, ensure_ascii=False)], token=token)
+    if status != 200:
+        raise Refused(f"CAS refresh refused (HTTP {status}); proposed {summary}; store reason: {body}")
+    print(f"CAS refresh applied; {summary}.")
+    return revision + 1
+
+
+def capsule_content(capsule):
+    # JSON distinguishes true from 1; Python dictionary equality does not.
+    return json.dumps({key: value for key, value in capsule.items() if key != "revision"}, sort_keys=True)
 
 
 def world_documents(root=ROOT):
@@ -314,7 +509,7 @@ def identity(server, db):
     return body.strip()
 
 
-def wait_for_image(server, db):
+def wait_for_image(server, db, *, min_revision=0):
     route = f"/v1/database/{quote(db, safe='')}/call/app_image"
     deadline = time.monotonic() + IMAGE_SECONDS
     while True:
@@ -329,7 +524,13 @@ def wait_for_image(server, db):
             row = reply[1] if option and reply[0] == 0 else None
             if (isinstance(row, list) and len(row) == 3 and type(row[0]) is int and row[0] == 0
                     and type(row[1]) is int and 0 <= row[1] < 2 ** 64 and isinstance(row[2], str)):
-                return
+                if row[1] >= min_revision:
+                    return
+                # An accepted refresh schedules an emit; do not hand the app the previous image.
+                if time.monotonic() > deadline:
+                    raise Refused(f"{db} emitted no app image at revision {min_revision} within {IMAGE_SECONDS} s")
+                time.sleep(1)
+                continue
             if not (option and reply[0] == 1 and reply[1] == []):
                 raise Refused(f"{db}'s app_image returned malformed positional SATS-JSON")
         elif status != 404:
@@ -380,15 +581,19 @@ def run(args):
     state = read_state(data)
     ensure_standalone(args, data, server, state)
     found, mine = identity(server, args.db), state["databases"].get(args.db)
+    image_revision = 0
     if found is not None and (not mine or mine.get("identity") != found):
         raise Refused(f"{args.db} on {server} wasn't created by this script (no matching record in {data}); "
                       "refusing to publish over it. Choose another --db.")
     if found is not None and mine.get("loaded") and not args.reset:
-        print(f"{args.db} is already loaded; leaving it and its saved state alone.")
+        try:
+            image_revision = refresh_cas(args, data, server) or 0
+        except (Refused, URLError, OSError) as error:
+            print(f"CAS refresh unavailable; continuing against the existing store. {error}", file=sys.stderr)
     else:
         publish_and_load(args, data, server, state, clear=found is not None)
     print("Waiting for the store's app image.")
-    wait_for_image(server, args.db)
+    wait_for_image(server, args.db, min_revision=image_revision)
     print("Open CAS against the store (run `npm run dev` in app/ first):")
     print(app_address(args.port, args.db, args.profile))
     return 0
