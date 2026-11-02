@@ -1,0 +1,66 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "tx",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "tx.page",
+   "type": {
+    "id": "page",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "tx"
+   },
+   "text": {
+    "title_key": "capsule.tx.page.title",
+    "intent": "Example: a page capsule in the tx example set.",
+    "description": "Part of the tx example set in capsuleer-schemas: a page capsule."
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "tx.note",
+   "type": {
+    "id": "text",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "tx"
+   },
+   "text": {
+    "title_key": "capsule.tx.note.title",
+    "intent": "Example: a text capsule in the tx example set.",
+    "description": "Part of the tx example set in capsuleer-schemas: a text capsule."
+   },
+   "home": {
+    "capsule": "tx.page",
+    "host": "main"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}

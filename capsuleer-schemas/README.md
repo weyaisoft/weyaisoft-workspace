@@ -254,6 +254,19 @@ machine per capsule that uses it. A missing capsule, a non-machine, or a machine
 | [pop-out-machine-not-machine.json](examples/invalid/pop-out-machine-not-machine.json) | Pop-out reference is not a machine |
 | [pop-out-machine-wrong-states.json](examples/invalid/pop-out-machine-wrong-states.json) | Wrong pop-out states |
 
+## Frame types
+
+Each type the CAS frame uses has a valid example and a refused one, refused for a rule of its own type.
+
+| Example | What it checks |
+|---|---|
+| [dock-tabs.json](examples/valid/dock-tabs.json) | A dock on a page with two children in its tabs host |
+| [text-note.json](examples/valid/text-note.json) | A text capsule on a page |
+| [dock-wrong-host.json](examples/invalid/dock-wrong-host.json) | A dock's only host is tabs |
+| [text-as-host.json](examples/invalid/text-as-host.json) | A text capsule has no host to hold children |
+| [page-setting-off.json](examples/invalid/page-setting-off.json) | A setting a page's type turns off |
+| [setting-field-binds-record.json](examples/invalid/setting-field-binds-record.json) | A setting field bound to a record, not a setting |
+
 ## Hotkeys
 
 A keymap is a capsule of type `keymap`. Its bindings are the setting `content.keymap.bindings`, and its cheat-sheet
