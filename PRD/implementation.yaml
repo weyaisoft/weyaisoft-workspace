@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 32
+revision: 33
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -1521,13 +1521,13 @@ items:
     check: 'cd app; npm test -- --bail 1 src/registry.test.ts (3 tests passed)'
     result: pass
 - id: TST-0012
-  revision: 5
+  revision: 6
   kind: acceptance_test
   title: The frame is built from capsules alone
   description: A shell with a header, navigation, three pages, a bar on each edge and a dock compiles and passes
     the screen check, and every bar show, open, close, push and phone setting changes the screen as stated; a
     dock shows exactly one child at a time, and choosing another shows that one instead.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -1577,7 +1577,23 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Verified - every clause holds in the 2026-11-02 re-audit (PRD/research/imp-0014-audit.md, ticket 2390).
+  evidence:
+  - path: app/src/frame.test.tsx
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/frame.test.tsx src/registry.test.ts src/floating.test.tsx
+      capsule-machines.test.mjs capsule-machine-edges.test.mjs frame-browser.test.mjs floating-browser.test.mjs
+      capsule-machines-browser.test.mjs bar-icon-browser.test.mjs (9 files, 162 passed, 1 skipped)
+    result: pass
+  - path: app/frame-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/frame.test.tsx src/registry.test.ts src/floating.test.tsx
+      capsule-machines.test.mjs capsule-machine-edges.test.mjs frame-browser.test.mjs floating-browser.test.mjs
+      capsule-machines-browser.test.mjs bar-icon-browser.test.mjs (9 files, 162 passed, 1 skipped)
+    result: pass
+  - path: app/screen-check.mjs
+    check: cd app && node screen-check.mjs --faults cas-image.json demo-image.json (exit 0; CAS and demo passed at 1440
+      and 375 px, every injected fault caught)
+    result: pass
 - id: TST-0013
   revision: 5
   kind: acceptance_test
@@ -2119,8 +2135,8 @@ items:
     review_note: Reviewed TST-0011 revision 5; status and evidence confirm the existing dependency without changing its contract.
   - id: TST-0012
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed TST-0012 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed TST-0012 revision 6; status and evidence confirm the existing dependency without changing its contract.
   - id: TST-0013
     relation: depends_on
     reviewed_revision: 5
