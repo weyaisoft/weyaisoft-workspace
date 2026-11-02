@@ -35,12 +35,13 @@ interface Gesture {
 
 // Gesture state belongs to ImageView, not its drawing tree: live redraws neither drop nor cancel a held resize.
 // Saves join the placement controller's queue; only sides changed during this gesture enter its change set.
-export function useFloatResizes(image: AppImage, elements: ReadonlyMap<string, HTMLElement>, store: FoldStore | undefined, save: Save) {
+export function useFloatResizes(image: AppImage, elements: ReadonlyMap<string, HTMLElement>, store: FoldStore | undefined,
+  save: Save, locked = false) {
   const sizes = useRef(new Map<string, FloatSize>()), listeners = useRef(new Set<() => void>())
   const gestures = useRef(new Map<string, Gesture>()), pending = useRef(new Map<string, number>())
   const generations = useRef(new Map<string, number>())
   const saves = useRef(Promise.resolve())
-  const current = useRef({ image, store }); current.current = { image, store }
+  const current = useRef({ image, store, locked }); current.current = { image, store, locked }
   const seen = useRef(store)
   const [errors, setErrors] = useState<StoredValueError[]>([])
   const resize = useMemo(() => {
@@ -49,6 +50,7 @@ export function useFloatResizes(image: AppImage, elements: ReadonlyMap<string, H
       for (const listener of listeners.current) listener()
     }
     const box = (id: string) => {
+      if (current.current.locked) return
       const capsule = current.current.image.capsules[id], element = elements.get(id)
       if (!capsule || element?.dataset.floating !== 'true') return
       const rect = element.getBoundingClientRect(), at = sizes.current.get(id)
@@ -79,6 +81,7 @@ export function useFloatResizes(image: AppImage, elements: ReadonlyMap<string, H
     }
     const finish = (id: string) => {
       const g = detach(id), at = sizes.current.get(id)
+      if (current.current.locked) { if (g) put(id, g.before); return }
       if (!g || !at) return
       const values: FloatSize = {}
       for (const side of ['width', 'height'] as const) if (at[side] !== undefined && at[side] !== g.start[side]) values[side] = at[side]
@@ -87,7 +90,7 @@ export function useFloatResizes(image: AppImage, elements: ReadonlyMap<string, H
       const generation = generations.current.get(id) ?? 0
       pending.current.set(id, (pending.current.get(id) ?? 0) + 1)
       saves.current = saves.current.then(async () => {
-        if ((generations.current.get(id) ?? 0) !== generation) return
+        if (current.current.locked || (generations.current.get(id) ?? 0) !== generation) return
         try {
           await save(id, values)
           setErrors(previous => previous.filter(e => e.capsule !== id))
@@ -132,15 +135,17 @@ export function useFloatResizes(image: AppImage, elements: ReadonlyMap<string, H
       },
       held: (id: string) => gestures.current.get(id)?.pointer?.id,
       cancel: (id: string) => { const g = detach(id); if (g) put(id, g.before) },
+      cancelAll: () => { for (const id of [...gestures.current.keys()]) { const g = detach(id); if (g) put(id, g.before) } },
       end: () => { for (const id of [...gestures.current.keys()]) finish(id) },
       reread: () => { for (const id of [...sizes.current.keys()])
         if (!current.current.image.capsules[id] || (!gestures.current.has(id) && !pending.current.get(id))) put(id) },
     }
   }, [elements, save])
   useLayoutEffect(() => {
+    if (locked) resize.cancelAll()
     if (store && store !== seen.current) resize.reread()
     seen.current = store
-  }, [image, store, resize])
+  }, [image, store, resize, locked])
   useEffect(() => () => resize.end(), [resize])
   return { resize, errors }
 }

@@ -301,6 +301,8 @@
   "setting.layout.padding.label": "Padding",
   "setting.layout.resizable.help": "Resizable (layout): on or off. It can be set for everyone or just for you.",
   "setting.layout.resizable.label": "Resizable",
+  "setting.layout.locked.label": "Layout locked",
+  "setting.layout.locked.help": "Lock the app's layout to hide move and resize handles and prevent moving capsules. Turn it off to edit the layout again.",
   "setting.layout.resize_x.help": "Resize x (layout): on or off. It can be set for everyone or just for you.",
   "setting.layout.resize_x.label": "Resize x",
   "setting.layout.space_above.help": "Space above (layout): a whole number from 0 to 400, in px. It can be set for everyone or just for you.",

@@ -7,7 +7,7 @@ import { capsuleOpacity } from './theme'
 import { setting, type AppImage, type Capsule } from './image'
 import type { FoldStore } from './fold'
 import { saveSettings, type StoredValueError } from './store'
-import type { Session } from './place-in'
+import { layoutLocked, type Session } from './place-in'
 import { DockMoveContext } from './drag-move'
 import { fixedSize, noResizes, resizeAxes, useFloatResizes, type FloatSize, type FloatResizes } from './float-resize'
 
@@ -103,6 +103,7 @@ export function useFloatingGeometry(enabled: boolean, capsule: Capsule, root: st
 // A floating capsule moves where its resolved placement.moves isn't "nowhere".
 export const movable = (capsule: Capsule) => setting(capsule, 'placement.moves') !== 'nowhere'
 export interface FloatMoves {
+  locked?: boolean
   resize?: FloatResizes
   at: (id: string) => Point | undefined
   subscribe: (listener: () => void) => () => void
@@ -120,6 +121,7 @@ export interface FloatMoves {
   swap: (id: string, writes: { capsule: string; target: string; order: number }[]) => void
 }
 interface Gesture {
+  before?: Point
   moved: boolean
   timer?: ReturnType<typeof setTimeout>
   pointer?: { id: number; rebase: () => void; detach: () => void }
@@ -161,18 +163,22 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
   const gestures = useRef(new Map<string, Gesture>())
   const current = useRef({ image, root, store })
   current.current = { image, root, store }
+  const locked = layoutLocked(image, root)
+  const isLocked = () => layoutLocked(current.current.image, current.current.root)
   // Resize writes share the placement queue and its newest snapshot; no concurrent gesture saves at a stale revision.
   const saveSize = useCallback((id: string, values: FloatSize) => {
     const store = current.current.store
     if (!store) return Promise.resolve()
     const task = queue.current.then(async () => {
       try {
+        if (isLocked()) return
         if (stale.current && latest.current?.refresh) {
           const read = await latest.current.refresh()
           if (!read) throw Error('The store could not be read before saving.')
           latest.current = read
         }
         const snapshot = latest.current ?? store
+        if (isLocked()) return
         await saveSettings(store.address, snapshot.revision, Object.entries(values).map(([side, value]) => {
           const setting = `layout.${side}`
           const revision = snapshot.values?.find(v => v.capsule === id && v.setting === setting &&
@@ -184,7 +190,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
     queue.current = task.catch(() => {})
     return task
   }, [])
-  const resized = useFloatResizes(image, elements, store, saveSize)
+  const resized = useFloatResizes(image, elements, store, saveSize, locked)
   const [errors, setErrors] = useState<StoredValueError[]>([])
   const [targets, setTargets] = useState<ReadonlyMap<string, Session>>(new Map())
   const placing = useRef(new Map<string, number>()), refocus = useRef<string>()
@@ -207,7 +213,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
     refocus.current = undefined
     if (id && (!document.activeElement || document.activeElement === document.body)) elements.get(id)?.focus()
   }, [targets, elements])
-  const moves = useMemo<FloatMoves & { end: () => void }>(() => {
+  const moves = useMemo<FloatMoves & { end: () => void; cancel: () => void }>(() => {
     // Place-in's, reordering's and swapping's shared save path: the session values of one or more capsules for capsule
     // id's action. Without a store they are kept for the session. With one, each session value (target, order or both)
     // is saved as its setting's personal value in one change set at the newest snapshot, queued with the float saves,
@@ -215,6 +221,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
     // A refusal or failure shows on capsule id only, under setting.
     const personal = (id: string, setting: 'placement.target' | 'placement.order',
       changes: { capsule: string; session: Session }[], intent: string, failure: string) => {
+      if (isLocked()) return
       const store = current.current.store
       const apply = () => setTargets(previous => {
         const next = new Map(previous)
@@ -227,6 +234,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
       const others = (list: StoredValueError[]) => list.filter(error => !(error.capsule === id && error.setting === setting))
       queue.current = queue.current.then(async () => {
         try {
+          if (isLocked()) return
           if (stale.current && latest.current?.refresh) {
             stale.current = false
             const read = await latest.current.refresh()
@@ -234,6 +242,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
             latest.current = read
           }
           const snapshot = latest.current ?? store
+          if (isLocked()) return
           const revision = (capsule: string, at: string) => snapshot.values?.find(v => v.capsule === capsule && v.setting === at &&
             v.scope === 'personal' && v.person === store.address.profile)?.revision ?? null
           await saveSettings(store.address, snapshot.revision, changes.flatMap(({ capsule, session }) =>
@@ -251,6 +260,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
       })
     }
     const box = (id: string) => {
+      if (isLocked()) return
       const capsule = current.current.image.capsules[id]
       return capsule && floatBox(capsule, current.current.root, elements, positions.current.get(id), resized.resize.at(id))
     }
@@ -262,7 +272,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
     }
     const gesture = (id: string) => {
       let g = gestures.current.get(id)
-      if (!g) { g = { moved: false }; gestures.current.set(id, g); moving.current.add(id) }
+      if (!g) { g = { moved: false, before: positions.current.get(id) }; gestures.current.set(id, g); moving.current.add(id) }
       return g
     }
     // Every change of position goes through here and marks its gesture as moved.
@@ -274,6 +284,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
     }
     // The gesture's end: its listeners and timer go, and a gesture that moved is saved, once.
     const finish = (id: string) => {
+      if (isLocked()) { cancel(id); return }
       const g = gestures.current.get(id)
       if (!g) return
       gestures.current.delete(id)
@@ -281,6 +292,14 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
       g.pointer?.detach()
       if (g.moved) drop(id)
       else moving.current.delete(id)
+    }
+    const cancel = (id: string) => {
+      const g = gestures.current.get(id)
+      if (!g) return
+      gestures.current.delete(id); clearTimeout(g.timer); g.pointer?.detach(); moving.current.delete(id)
+      const next = new Map(positions.current)
+      if (g.before) next.set(id, g.before); else next.delete(id)
+      set(next)
     }
     const drop = (id: string) => {
       moving.current.delete(id)
@@ -292,6 +311,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
       queue.current = queue.current.then(async () => {
         if ((dropped.current.get(id) ?? 0) !== turn) return settled()
         try {
+          if (isLocked()) return
           if (stale.current && latest.current?.refresh) {
             stale.current = false
             const read = await latest.current.refresh()
@@ -299,6 +319,7 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
             latest.current = read
           }
           const snapshot = latest.current ?? store
+          if (isLocked()) return
           const revision = (setting: string) => snapshot.values?.find(v => v.capsule === id && v.setting === setting &&
             v.scope === 'personal' && v.person === store.address.profile)?.revision ?? null
           await saveSettings(store.address, snapshot.revision, SETTINGS.map((setting, i) =>
@@ -367,23 +388,26 @@ export function useFloatMoves(image: AppImage, root: string, elements: ReadonlyM
         session: { target: w.target, order: w.order } })), `Swap ${writes.map(w => w.capsule).join(' and ')}`,
         'The swap was not saved, so both capsules stay where they were.'),
       end: () => { for (const id of [...gestures.current.keys()]) finish(id) },
+      cancel: () => { for (const id of [...gestures.current.keys()]) cancel(id) },
     }
   }, [elements, set, resized.resize])
+  useLayoutEffect(() => { if (locked) moves.cancel() }, [locked, moves])
   // An app that stops drawing (a new view) still saves each move where it ended.
   useEffect(() => () => moves.end(), [moves])
-  return { moves, errors: [...errors, ...resized.errors], targets }
+  const controls = useMemo(() => ({ ...moves, locked }), [moves, locked])
+  return { moves: controls, errors: [...errors, ...resized.errors], targets }
 }
 
 const STEPS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 const DROP_MS = 600
 export function ResizeGrip({ id, capsule, label }: { id: string; capsule: Capsule; label: string }) {
-  const resize = useContext(MoveContext).resize ?? noResizes
+  const moves = useContext(MoveContext), resize = moves.resize ?? noResizes
   const take = useCallback((element: HTMLButtonElement | null) => {
     const pointer = resize.held(id)
     if (element && pointer !== undefined) try { element.setPointerCapture?.(pointer) } catch { /* Already released. */ }
   }, [resize, id])
   const axes = resizeAxes(capsule)
-  if (!axes.width && !axes.height) return null
+  if (moves.locked || (!axes.width && !axes.height)) return null
   return <button type="button" className="resize-grip" aria-label={label} title={label} ref={take}
     data-part="resize_grip" data-part-of={id}
     onPointerDown={event => {
@@ -416,7 +440,7 @@ export function MoveGrip({ id, label, docked = false }: { id: string; label: str
     const pointer = element ? (docked ? dock : moves).held(id) : undefined
     if (pointer !== undefined) try { element!.setPointerCapture?.(pointer) } catch { /* The pointer was released already. */ }
   }, [moves, dock, docked, id])
-  if (docked && !dock.places(id).length) return null
+  if (moves.locked || (docked && !dock.places(id).length)) return null
   return <button type="button" className="move-grip" aria-label={label} title={label} ref={take}
     tabIndex={docked ? -1 : undefined} data-docked-grip={docked ? '' : undefined}
     data-part="move_grip" data-part-of={id}

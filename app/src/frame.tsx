@@ -4,10 +4,11 @@
 // trace: REQ-0034 IMP-0020
 // trace: REQ-0040
 // trace: REQ-0030 ARC-0015 IMP-0017
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from 'react'
 import { setting, type AppImage, type Capsule } from './image'
 import { drawsBody, flowed, type Display } from './forms'
 import type { BarRuntime } from './bar-runtime'
+import { MoveContext } from './stacking'
 
 // How a drawn capsule appears: one of the display forms (src/forms.tsx), or a closed bar's rail, strip or hidden
 // (hidden draws only the bar's edge zone). The frame chooses compact for a dock's unchosen tab and a rail's children,
@@ -290,20 +291,32 @@ export function BarSlot({ image, id, form, label, children, showError }: { image
 // The drag handle on an open, resizable bar's inner edge. It is the bar's own markup, so it stays inside the capsule.
 export function BarGrip({ id, capsule }: { id: string; capsule: Capsule }) {
   const frame = useFrame()
+  const locked = useContext(MoveContext).locked
+  const currentLock = useRef(locked); currentLock.current = locked
+  const cancel = useRef<() => void>()
   const dragged = useRef(false)
   const bar = barSettings(capsule, frame.phone)
-  if (!bar.resizable || !isOpen(id, bar, frame)) return null
+  useLayoutEffect(() => { if (locked) cancel.current?.() }, [locked])
+  useEffect(() => () => cancel.current?.(), [])
+  if (locked || !bar.resizable || !isOpen(id, bar, frame)) return null
   const start = unconsumed((event: ReactMouseEvent) => {
+    if (currentLock.current) return
+    cancel.current?.()
     event.preventDefault()
     dragged.current = false
     const from = bar.edge === 'left' || bar.edge === 'right' ? event.clientX : event.clientY
     const base = frame.thickness[id] ?? bar.thickness, sign = bar.edge === 'left' || bar.edge === 'top' ? 1 : -1
     const move = (next: MouseEvent) => {
+      if (currentLock.current) { cancel.current?.(); return }
       const at = bar.edge === 'left' || bar.edge === 'right' ? next.clientX : next.clientY
       if (at !== from) dragged.current = true
       frame.resize(id, Math.min(bar.max, Math.max(bar.min, base + sign * (at - from))))
     }
-    const stop = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', stop) }
+    const stop = () => {
+      window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', stop)
+      cancel.current = undefined
+    }
+    cancel.current = () => { stop(); frame.resize(id, base) }
     window.addEventListener('mousemove', move)
     window.addEventListener('mouseup', stop)
   })

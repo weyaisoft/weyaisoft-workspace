@@ -4,7 +4,7 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0018
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { object, setting, text, type AppImage } from './image'
-import { moveReason, placesFor, stepsFor, swapsFor, type Place, type Step, type Swap } from './place-in'
+import { layoutLockReason, moveReason, placesFor, stepsFor, swapsFor, type Place, type Step, type Swap } from './place-in'
 import { MoveContext } from './stacking'
 import { capsuleLabel, renameReason, RenamePanel } from './rename'
 import { SettingEditContext } from './setting-field'
@@ -85,7 +85,7 @@ const items = (value: unknown): Item[] => object(value) && Array.isArray(value.i
 interface Acts {
   run: (action: string) => void; folds: boolean; places?: Place[]; moveReason?: string; place: (target: string) => void
   steps: Step[]; reorder: (step: Step) => void; swaps: Swap[]; swap: (swap: Swap) => void
-  renameReason?: string
+  renameReason?: string; layoutReason?: string
   settingsReason?: string
 }
 function level(image: AppImage, locale: string, owner: string, title: string, list: Item[], act: Acts, path: string[]): Level {
@@ -102,6 +102,7 @@ function level(image: AppImage, locale: string, owner: string, title: string, li
         if (action === 'settings') return act.settingsReason ? { label, reason: act.settingsReason }
           : { label, run: () => act.run(action) }
         if (action === 'move') {
+          if (act.layoutReason) return { label, reason: act.layoutReason }
           // Earlier and Later (ticket 2058) come first, then the places, then Swap with (ticket 2083) when a partner exists.
           const swapLabel = (() => { try { return word('cas.place.swap') } catch { return 'Swap with' } })()
           const entries: Entry[] = [...act.steps.map(s => ({ label: s.label, run: () => act.reorder(s) })),
@@ -202,7 +203,8 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
       const folds = foldable(capsule) && !!elements.get(open.capsule)?.querySelector(':scope > .capsule-heading[data-folds]')
       return { opens, owner, top: level(image, locale, id as string, capsuleLabel(image, locale, id as string),
         items(setting(menu, 'content.menu.items')), { run, folds, places, moveReason: blocked, place, steps, reorder,
-          swaps, swap, renameReason: renameReason(image, locale, open.capsule, store),
+          swaps, swap, layoutReason: moves.locked ? layoutLockReason(image, locale) : undefined,
+          renameReason: renameReason(image, locale, open.capsule, store),
           settingsReason: fields.length ? undefined : noSettingsReason(image, locale) }, [id as string]) }
     } catch (error) { return { owner, error: (error as Error).message } }
   }, [image, locale, open.capsule, run, elements, moves, place, reorder, swap, drawnKey, store, fields])

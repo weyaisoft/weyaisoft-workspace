@@ -3,6 +3,7 @@
  "status-port-type.json": "T_STATUS_PORT:",
  "status-port-duplicate.json": "T_STATUS_PORT:",
  "status-port-no-part.json": "T_STATUS_PORT:",
+ "layout-lock-non-bool.json": "expected true/false",
  "nearest-event.json": "debounce names unknown event lifetimes.inpt (nearest: lifetimes.input",
  "nearest-effect.json": "effect names unknown action open_capsul (nearest: open_capsule",
  "nearest-type.json": "type panl does not exist (nearest: panel",
