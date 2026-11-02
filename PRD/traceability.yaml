@@ -118426,3 +118426,201 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
   reviewed_sha256: b606d0a102610540bdf751305359716596ebb8313704070d3cf5113a31d14f43
+- path: app/status-line-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2299 spec - a real browser at 1440 and 375 px draws the status output's text in full, compact and line, follows a live value and a personal setting, and leaves CAS unchanged at three widths.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  reviewed_sha256: 7f77889d26ba185c3f9add179c37a9f564b8f19318c8a9a5bd5adba509d057e4
+- path: app/src/status-line.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2299 spec - the status line part in each display form, from the capsule's own logic, with a live value, a live setting, a refusal, and no part without a port, a value or the setting.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: IMP-0015
+    reviewed_revision: 5
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  - id: TST-0013
+    reviewed_revision: 5
+    review_note: Ticket 2299 - status line acceptance against the status output, the display forms, the setting layers and assistive technology.
+  reviewed_sha256: 4dd1cc1e47a697a27957317f09c99619daeffe9289dfb25d265521890d31ff71
