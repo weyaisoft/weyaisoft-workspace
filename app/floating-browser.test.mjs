@@ -28,15 +28,40 @@ test('D8 schema README Placement row explains float', async () => {
   expect(/position|screen|overlay|viewport/i.test(row ?? '')).toBe(true)
 })
 
-test('D6 CAS or demo ships a float fixture and both screen checks pass with faults', async () => {
-  const images = await Promise.all(['cas-image.json', 'demo-image.json'].map(async path => JSON.parse(await readFile(path, 'utf8'))))
-  expect(images.some(image => Object.values(image.capsules).some(capsule => setting(capsule, 'placement.target') === 'float'))).toBe(true)
+test('D6 a shipped float passes the screen check with faults within half the process limit', async () => {
+  // Ticket 2220: run this same assertion unloaded and with ticket 2003's 32 BelowNormal Node burners.
+  const started = performance.now()
+  const paths = ['cas-image.json', 'demo-image.json']
+  const images = await Promise.all(paths.map(async path => JSON.parse(await readFile(path, 'utf8'))))
+  const floatPaths = paths.filter((_, index) => Object.values(images[index].capsules)
+    .some(capsule => setting(capsule, 'placement.target') === 'float'))
+  expect(floatPaths.length, 'CAS or demo must ship a resolved float placement').toBeGreaterThan(0)
   // Run only after the fixture assertion: otherwise a green screen check never exercises target float.
+  // One shipped float-bearing image proves D6; the workflow separately checks both complete images.
   const { stdout, stderr } = await promisify(execFile)(process.execPath,
-    ['screen-check.mjs', '--faults', 'cas-image.json', 'demo-image.json'], { windowsHide: true, timeout: SCREEN_PROCESS_TIMEOUT, maxBuffer: 4 * 1024 * 1024 })
+    ['screen-check.mjs', '--faults', floatPaths[0]], { windowsHide: true, timeout: SCREEN_PROCESS_TIMEOUT, maxBuffer: 4 * 1024 * 1024 })
+    .finally(() => {
+      const elapsed = performance.now() - started
+      console.info(`D6 elapsed: ${elapsed.toFixed(0)} ms; half-limit budget: ${Math.min(120000, SCREEN_PROCESS_TIMEOUT / 2)} ms`)
+      // Also report the budget failure if the slower child reaches its existing process timeout.
+      // Raising SCREEN_PROCESS_TIMEOUT alone cannot relax the original 120 s acceptance budget.
+      expect(elapsed, 'D6 must leave at least half its process limit free, including under CPU load')
+        .toBeLessThanOrEqual(Math.min(120000, SCREEN_PROCESS_TIMEOUT / 2))
+    })
   expect(stderr).not.toMatch(/screen-check:|failed to catch/)
-  expect(stdout).toContain('375px: caught')
-  expect(stdout).toContain('1440px: caught')
+  // Fault evidence must belong to the float-bearing image, even if an implementation checks only one image.
+  const runs = stdout.split(/(?=^[^\r\n]+\.json: (?:1440|375)px passed\r?$)/m)
+  const checkedFloat = floatPaths.find(path => [1440, 375].every(width =>
+    runs.some(run => run.startsWith(`${path}: ${width}px passed`))))
+  expect(checkedFloat, 'a float-bearing image must pass at both widths').toBeDefined()
+  for (const width of [1440, 375]) {
+    const run = runs.find(run => run.startsWith(`${checkedFloat}: ${width}px passed`))
+    for (const fault of ['outside', 'zero-height', 'bare-text', 'hidden', 'invisible-ancestor',
+      'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay',
+      'unreachable-tab', 'no-focus-indicator', 'focus-trap', ...(width === 375 ? ['overflow'] : [])])
+      expect(run, `${checkedFloat} at ${width}px must catch ${fault}`).toContain(`${width}px: caught ${fault} injection`)
+  }
+  expect(stdout).toContain('50 capsules, injected React value updates at 10 Hz')
 })
 
 describe('floating placement in the browser', () => {
