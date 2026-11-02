@@ -36,11 +36,23 @@ function fixture(kind) {
   return image
 }
 async function winner(page, peer = BAR) {
- return page.evaluate(({PANEL,BAR})=>{
+ return page.evaluate(async ({PANEL,BAR})=>{
   const a=document.querySelector(`[data-capsule-id="${PANEL}"]`),b=document.querySelector(`[data-capsule-id="${BAR}"]`)
   const x=a.getBoundingClientRect(),y=b.getBoundingClientRect(),left=Math.max(x.left,y.left),right=Math.min(x.right,y.right),top=Math.max(x.top,y.top),bottom=Math.min(x.bottom,y.bottom)
   if(right-left<10||bottom-top<10)throw Error('fixture needs overlap')
   const yDocument=scrollY+(top+bottom)/2;scrollTo(0,yDocument-innerHeight/2)
+  // Scroll snapshots for CSS anchors and keepStacking's top-layer ordering are taken during rendering. Wait for
+  // every open top-layer surface to follow its anchor before hit-testing, rather than for a fixed delay.
+  await new Promise(resolve=>{
+   const check=()=>{
+    const aligned=[...document.querySelectorAll('[data-stack-surface]')].filter(surface=>surface.matches(':popover-open'))
+     .every(surface=>{const anchor=surface.parentElement;if(!anchor)return true
+      const a=anchor.getBoundingClientRect(),b=surface.getBoundingClientRect()
+      return Math.abs(a.left-b.left)<1&&Math.abs(a.top-b.top)<1})
+    if(aligned)resolve();else requestAnimationFrame(check)
+   }
+   requestAnimationFrame(check)
+  })
   const hit=document.elementFromPoint((left+right)/2,yDocument-scrollY)
   return a.contains(hit)?PANEL:b.contains(hit)?BAR:hit?.closest('[data-capsule-id]')?.dataset.capsuleId
  },{PANEL,BAR:peer})
@@ -167,7 +179,9 @@ for(const {width,peerLayer,run} of [
  setFixed(image.capsules[BAR],'layout.edge_order',1)
  try{
   if(run){
-   await page.evaluate(()=>new FontFace('ticket2246-font-check','local("DejaVu Sans")').load().then(()=>true))
+   // Chromium 156 refuses FontFace.load() for a local() face, so gate on the font set, which reports false while a
+   // matching face is still loading or failed to load. The family is forced for every element before the first render.
+   expect(await page.evaluate(()=>document.fonts.check('16px "DejaVu Sans"')),'the font set has DejaVu Sans usable').toBe(true)
    const cpu=await page.context().newCDPSession(page)
    await cpu.send('Emulation.setCPUThrottlingRate',{rate:6})
    await page.addInitScript(()=>{

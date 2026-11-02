@@ -4,13 +4,14 @@
 // #1972 D5/D6. The built CAS edits through the real store client, reloads and receives a revision in another window.
 // Only the HTTP store and generated live connection are replaced. Expected red: the control is disabled.
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { build, preview } from 'vite'
 import { fakeStore } from './src/fixtures/store'
+import { setFixed } from './src/fixtures/compiled'
 
 const NAV = 'cas.navigation', SETTING = 'layout.thickness', PAGE = 'cas.pages.settings', PERSON = 'ann'
 const outDir = join(tmpdir(), `capsuleer-setting-edit-${process.pid}`)
@@ -212,4 +213,147 @@ for (const width of [1440, 375]) test(`D5/D6 save, live second window, reload an
     expect(errors).toEqual([])
     await page.screenshot({ path: join(outDir, `settings-edit-${width}.png`), fullPage: true })
   } finally { await Promise.all(contexts.map(context => context.close())) }
+})
+
+// Ticket 2224 spec. Expected red: Settings is disabled, so no dialog can be opened yet.
+// The built app, compiled CAS fields, editor, store client and modal focus behaviour are all real.
+async function cogWindow(width, changeImage = () => {}) {
+  const height = width === 320 ? 568 : width === 375 ? 812 : 900
+  const source = { image: structuredClone(cas), values: [], at: origin }
+  changeImage(source.image)
+  const fake = fakeStore(source), page = await browser.newPage({ viewport: { width, height } }), errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  try {
+    await page.bringToFront()
+    await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
+    await page.route(`${origin}/v1/database/**`, async route => {
+      const request = route.request(), response = await fake.fetch(request.url(), { method: request.method(),
+        headers: request.headers(), body: request.postData() })
+      await route.fulfill({ status: response.status, body: await response.text(), contentType: 'application/json' })
+    })
+    await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PERSON}`)
+    await page.locator(`[data-capsule-id="${NAV}"]`).waitFor()
+    return { page, source, fake, errors, height }
+  } catch (error) { await page.close(); throw error }
+}
+async function cogItem(page, target = NAV) {
+  await page.locator(`[data-capsule-id="${target}"]`).focus()
+  await page.keyboard.press('Shift+F10')
+  const item = page.getByRole('menu').first().getByRole('menuitem', { name: /^Settings\b/ })
+  await item.waitFor()
+  return item
+}
+async function openCog(page) {
+  const item = await cogItem(page)
+  expect(await item.getAttribute('aria-disabled'), 'a compiled navigation field enables Settings').not.toBe('true')
+  await item.click()
+  const dialog = page.getByRole('dialog')
+  await dialog.waitFor()
+  return dialog
+}
+const frameBoxes = page => page.evaluate(() => ['cas.app', 'cas.header', 'cas.navigation', 'cas.bar.right'].map(id => {
+  const element = document.querySelector(`[data-capsule-id="${id}"]`)
+  if (!element) return { id }
+  const { x, y, width, height } = element.getBoundingClientRect()
+  return { id, x, y, width, height, state: element.getAttribute('data-state') }
+}))
+
+for (const width of [1440, 375]) test(`2224 D1 D2 CAS navigation cog saves thickness and the Settings page shares it at ${width}px`, async () => {
+  const { page, source, fake, errors } = await cogWindow(width)
+  try {
+    const id = Object.values(source.image.capsules).find(c => c.renderer === 'setting_field' &&
+      c.family?.binding?.key === `${NAV}/${SETTING}`).declaration.id
+    const before = await frameBoxes(page), dialog = await openCog(page)
+    expect(await frameBoxes(page), 'opening the cog does not rearrange the frame or bars').toEqual(before)
+    expect(await dialog.getByRole('heading', { name: /Navigation/ }).count()).toBeGreaterThan(0)
+    const field = dialog.locator(`[data-capsule-id="${id}"]`), control = field.getByRole('spinbutton', { name: 'Thickness' })
+    expect(await field.getAttribute('data-renderer')).toBe('setting_field')
+    expect(await control.isEnabled()).toBe(true)
+    // Keep ticket evidence in the checkout; a hosted command's temporary directory disappears when it exits.
+    const evidence = fileURLToPath(new URL('../temp/ticket-2224/', import.meta.url))
+    await mkdir(evidence, { recursive: true })
+    const screenshot = join(evidence, `settings-dialog-${width}.png`)
+    await page.screenshot({ path: screenshot, fullPage: true })
+    console.info(`2224 open dialog screenshot: ${screenshot}`)
+    await control.click(); await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type('320')
+    await page.keyboard.press('Enter')
+    await expect.poll(() => fake.changeSets().length).toBe(1)
+    expect(fake.changeSets()[0].set).toHaveLength(1)
+    expect(fake.changeSets()[0].set[0]).toMatchObject({ replaces_revision: null,
+      value: { capsule: NAV, setting: SETTING, scope: 'personal', person: PERSON, value: 320 } })
+    await expect.poll(() => field.locator('[data-part="provenance_tag"]').textContent()).toBe('Yours')
+    // As ticket 1972's browser acceptance does: the phone bar fits contents; its saved side-bar width is drawn
+    // after returning to desktop. Changing this established phone rule is outside the cog ticket.
+    if (width === 375) await page.setViewportSize({ width: 1440, height: 900 })
+    await expect.poll(async () => Math.round((await page.locator(`[data-capsule-id="${NAV}"]`).boundingBox()).width)).toBe(320)
+    await page.getByRole('dialog').getByRole('button', { name: /^Close$/ }).click()
+    if (width === 375) await page.setViewportSize({ width, height: 812 })
+    // Navigate without reloading: page fields must read the same locally accepted value.
+    // CAS tabs bind their page as a record; do not depend on a package-specific tab id.
+    const settingsTab = Object.values(source.image.capsules).find(c => c.renderer === 'tab' &&
+      c.family?.binding?.kind === 'record' && c.family.binding.key === PAGE && c.home?.capsule === 'cas.header')
+    const settingsId = settingsTab?.declaration.id
+    expect(settingsId, 'CAS has a Settings tab').toBeDefined()
+    await page.locator(`[data-capsule-id="${settingsId}"]`).click()
+    await expect.poll(() => page.locator(`[data-capsule-id="${id}"]`).getByRole('spinbutton', { name: 'Thickness' }).inputValue()).toBe('320')
+    expect(fake.changeSets()).toHaveLength(1)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
+})
+
+for (const width of [1440, 375]) test(`2224 D3 a CAS capsule without fields explains why Settings is unavailable at ${width}px`, async () => {
+  const { page } = await cogWindow(width)
+  try {
+    const item = await cogItem(page, 'cas.pages.home.text')
+    expect(await item.getAttribute('aria-disabled')).toBe('true')
+    const said = await item.evaluate(element => [element.textContent ?? '', ...(element.getAttribute('aria-describedby') ?? '')
+      .split(/\s+/).filter(Boolean).map(id => document.getElementById(id)?.textContent ?? '')].join(' '))
+    expect(said).toContain('No settings for this capsule')
+    expect(said).not.toContain('Not available yet')
+    await item.focus(); await page.keyboard.press('Enter')
+    expect(await page.getByRole('dialog').count()).toBe(0)
+  } finally { await page.close() }
+})
+
+for (const width of [1440, 375, 320]) test(`2224 D4 modal fits, scrolls fields, traps focus and restores its owner at ${width}px`, async () => {
+  const { page, height, errors } = await cogWindow(width, image => {
+    const sample = Object.values(image.capsules).find(c => c.renderer === 'setting_field' && c.family?.binding?.key === `${NAV}/${SETTING}`)
+    // Fixture-only copies force scrolling; the shipped CAS and its field set are unchanged.
+    for (let i = 0; i < 20; i++) {
+      const field = structuredClone(sample), id = `spec.cog.field${i}`
+      field.declaration.id = id; setFixed(field, 'placement.order', i); image.capsules[id] = field
+    }
+  })
+  try {
+    const before = await frameBoxes(page), dialog = await openCog(page), close = dialog.getByRole('button', { name: /^Close$/ })
+    const box = await dialog.boundingBox()
+    expect(box.x).toBeGreaterThanOrEqual(0); expect(box.y).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(width + 1)
+    expect(box.y + box.height).toBeLessThanOrEqual(height + 1)
+    const focusInside = () => dialog.evaluate(element => element.contains(document.activeElement))
+    expect(await focusInside()).toBe(true)
+    const stops = await dialog.locator('input,select,button,a[href],[tabindex="0"]').count()
+    for (const key of ['Tab', 'Shift+Tab']) for (let i = 0; i < stops + 2; i++) {
+      await page.keyboard.press(key); expect(await focusInside()).toBe(true)
+    }
+    const fields = dialog.locator('[data-renderer="setting_field"]')
+    expect(await fields.count()).toBe(21)
+    await fields.last().scrollIntoViewIfNeeded()
+    expect(await dialog.evaluate(element => [element, ...element.querySelectorAll('*')].some(e =>
+      e.scrollHeight > e.clientHeight && ['auto', 'scroll'].includes(getComputedStyle(e).overflowY)))).toBe(true)
+    const closeBox = await close.boundingBox()
+    expect(closeBox.y).toBeGreaterThanOrEqual(0); expect(closeBox.y + closeBox.height).toBeLessThanOrEqual(height + 1)
+    expect(await close.evaluate(button => {
+      const box = button.getBoundingClientRect()
+      return button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+    })).toBe(true)
+    expect(await frameBoxes(page)).toEqual(before)
+    await page.keyboard.press('Escape')
+    expect(await page.getByRole('dialog').count()).toBe(0)
+    expect(await page.locator(`[data-capsule-id="${NAV}"]`).evaluate(e => e === document.activeElement)).toBe(true)
+    await (await openCog(page)).getByRole('button', { name: /^Close$/ }).click()
+    expect(await page.getByRole('dialog').count()).toBe(0)
+    expect(await page.locator(`[data-capsule-id="${NAV}"]`).evaluate(e => e === document.activeElement)).toBe(true)
+    expect(errors).toEqual([])
+  } finally { await page.close() }
 })

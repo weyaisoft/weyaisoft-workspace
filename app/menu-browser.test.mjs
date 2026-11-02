@@ -1,5 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0032 REQ-0036 ARC-0012 ARC-0015 IMP-0012 IMP-0018 TST-0016
 // @vitest-environment node
+// trace: REQ-0031 IMP-0016 TST-0015
 // Ticket 1517 real-browser acceptance tests: CAS's default menu (menus.default, the catalogue default of every capsule's
 // interaction.menu) opens on CAS's navigation bar by right-click, the context-menu key and Shift+F10, at 1440 and
 // 375 px. It sits at the pointer or anchored to the capsule as content.menu.opens says, stays inside the viewport,
@@ -36,7 +37,7 @@ const heights = { 1440: 900, 375: 812 }
 const word = key => cas.text['en-GB'][key]?.text
 // The catalogue default of content.menu.items, which menus.default takes (capsuleer-schemas/catalogue/settings.json).
 const actions = ['settings', 'move', 'fold', 'rename', 'help', 'hide']
-const working = ['fold', 'help']
+const working = ['settings', 'fold', 'help']
 function labels() {
   for (const key of [...actions.map(name => `action.${name}.label`), 'action.unavailable'])
     expect(word(key), `CAS's text table names ${key}`).toBeTypeOf('string')
@@ -52,8 +53,11 @@ function withMenu(values) {
 async function open(width, fixture = cas, values, runnerLike = false) {
   const page = await browser.newPage({ viewport: { width, height: heights[width] }, deviceScaleFactor: 1 })
   if (runnerLike) {
-    // A CSS family name alone silently falls back when the machine lacks this font.
-    await page.evaluate(() => new FontFace('ticket2246-font-check', 'local("DejaVu Sans")').load().then(() => true))
+    // A CSS family name alone silently falls back when the machine lacks this font. Chromium 156 refuses
+    // FontFace.load() for a local() face (NetworkError on about:blank and on a data: URL), so gate on the font set,
+    // which reports false while a matching face is still loading or failed to load. The family is forced for every element
+    // below, before the first render, so changing the font is not itself the layout shift under test.
+    expect(await page.evaluate(() => document.fonts.check('16px "DejaVu Sans"')), 'the font set has DejaVu Sans usable').toBe(true)
     // Ticket 2246: slow the renderer rather than extending any test/action/poll deadline. Install the runner's
     // font before the first render, so changing the font is not itself the layout shift under test.
     const cpu = await page.context().newCDPSession(page)
@@ -69,6 +73,18 @@ async function open(width, fixture = cas, values, runnerLike = false) {
       observer.observe(document, { childList: true, subtree: true })
     })
     if (runnerLike === 'deferred') await page.addInitScript(() => {
+      // Capture readiness synchronously: another protocol round-trip could let the pending grip render finish
+      // and hide the race. The geometry oracle must not expose the pre-grip header as a ready frame.
+      let boxes
+      Object.defineProperty(window, 'capsuleBoxes', { configurable: true,
+        get: () => boxes,
+        set(value) {
+          boxes = value
+          const title = document.querySelector('[data-capsule-id="cas.header.title"]')
+          if (title && !window.ticket2246Ready) window.ticket2246Ready = {
+            width: title.getBoundingClientRect().width, grip: !!title.querySelector('[data-docked-grip]') }
+        },
+      })
       // Fault injection: deliver scheduler messages after two rendering opportunities, as on a busy renderer.
       // Neither capsule data nor the geometry oracle changes. Readiness must follow the frame's condition.
       const Native = window.MessageChannel, descriptor = Object.getOwnPropertyDescriptor(MessagePort.prototype, 'onmessage')
@@ -219,6 +235,12 @@ for (const { width, run } of [
 ]) test(`at ${width} px a right-click on CAS's navigation opens the default menu at the pointer${run === 'deferred' ? ' [2246 deferred scheduler]' : run ? ` [2246 DejaVu CPU x6 run ${run}/20]` : ''}`, async () => {
   const { page, errors, heading, focused, menus } = await open(width, cas, undefined, run)
   try {
+    if (run === 'deferred') {
+      await page.waitForFunction(() => !!window.ticket2246Ready)
+      const painted = await page.evaluate(() => window.ticket2246Ready)
+      expect(painted.grip, 'movable header reserves its grip space before publishing geometry').toBe(true)
+      expect((await box(page.locator('[data-capsule-id="cas.header.title"]'))).width).toBe(painted.width)
+    }
     const before = await frame(page)
     const head = await box(heading), pointer = { x: head.left + head.width / 2, y: head.top + head.height / 2 }
     await page.mouse.click(pointer.x, pointer.y, { button: 'right' })
@@ -231,7 +253,7 @@ for (const { width, run } of [
     expect(await items.count()).toBe(names.length)
     for (const [index, name] of names.entries()) expect((await items.nth(index).innerText()).startsWith(name)).toBe(true)
     expect(await menu.getByRole('separator').count()).toBe(1)
-    // Fold and Help work on this foldable bar; the store's actions are disabled, each with the reason.
+    // Its compiled field enables Settings; Fold and Help work too. Remaining actions explain why they are disabled.
     for (const [index, action] of actions.entries()) {
       const entry = items.nth(index)
       const said = await entry.evaluate(element => [element.textContent, ...(element.getAttribute('aria-describedby') ?? '')

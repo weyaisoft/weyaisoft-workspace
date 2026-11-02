@@ -4,7 +4,7 @@
 // drawing tree for a live image does not end it. Outlines are disposable viewport boxes, including for empty hosts.
 import { createContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { placesFor } from './place-in'
-import type { AppImage } from './image'
+import { placement, setting, type AppImage } from './image'
 import type { FloatMoves } from './stacking'
 
 interface DockMoves {
@@ -24,7 +24,18 @@ export function useDockMoves(image: AppImage, locale: string, root: string,
   const controller = useMemo(() => {
     const places = (id: string) => {
       const { image, locale, root } = current.current, app = elements.get(root)
-      const drawn = new Set([...elements].filter(([, e]) => e.isConnected && app?.contains(e)).map(([id]) => id))
+      const connected = [...elements].filter(([, e]) => e.isConnected && app?.contains(e))
+      // The first render runs before refs fill the map, so a grip would appear only on the next render and shift
+      // the header after its geometry was published. Use the image's placed capsules for that render; the map
+      // replaces it as soon as the committed elements exist.
+      const drawn = new Set(connected.map(([id]) => id))
+      if (!connected.length) {
+        drawn.add(root)
+        for (const [id, capsule] of Object.entries(image.capsules)) {
+          if (id === root || setting(capsule, 'placement.shown') === false) continue
+          try { if (placement(capsule)) drawn.add(id) } catch { /* The capsule's boundary reports a bad placement. */ }
+        }
+      }
       if (!drawn.has(id)) return []
       try { return (placesFor(image, id, locale, drawn) ?? []).map(p => p.target).filter(target => target.includes('/')) }
       catch { return [] } // The capsule's existing content boundary reports malformed compiled fields.

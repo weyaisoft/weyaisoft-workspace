@@ -86,23 +86,36 @@ beforeAll(async () => {
     }
   `)
   const playwright = pathToFileURL(createRequire(join(appSource, 'package.json')).resolve('playwright-core')).href
-  // Ticket 2246: observe real calls without changing rendering, frames, budgets or either child's lifetime.
-  // A shared append-only trace establishes phase overlap across the two CLI processes, not just within one.
+  // Ticket 2246: builds and width checks remain concurrent. Isolate the measured workload from its sibling's
+  // checks, just as a standalone screen-check invocation isolates its own fixture from its width pages.
+  // The append-only trace below independently verifies that coordination, including both real samples.
   await writeFile(join(directory, 'observe-playwright.mjs'), `
     import playwright from ${JSON.stringify(playwright)}
-    import { appendFileSync } from 'node:fs'
+    import { appendFileSync, existsSync, watch, writeFileSync } from 'node:fs'
+    import { dirname, join } from 'node:path'
     const originalChromium = playwright.chromium
+    const run = process.env.CAPSULEER_SCREEN_TEST_RUN
+    const flag = name => join(dirname(process.env.CAPSULEER_SCREEN_TEST_TIMING), name)
+    const until = predicate => new Promise(resolve => {
+      const watcher = watch(dirname(process.env.CAPSULEER_SCREEN_TEST_TIMING), () => check())
+      const check = () => { if (predicate()) { watcher.close(); resolve() } }
+      check()
+    })
     const record = (kind, page) => appendFileSync(process.env.CAPSULEER_SCREEN_TEST_TIMING,
       JSON.stringify({kind, page, run:process.env.CAPSULEER_SCREEN_TEST_RUN}) + '\\n')
     export const chromium = { launch: async options => {
       const browser = await originalChromium.launch(options), newPage = browser.newPage.bind(browser)
-      let next = 0
+      let next = 0, widthsClosed = 0
       browser.newPage = async (...args) => {
         const page = await newPage(...args), id = ++next
         const goto = page.goto.bind(page), evaluate = page.evaluate.bind(page), close = page.close.bind(page)
         let role
         page.goto = async (url, ...rest) => {
           const next = new URL(url).pathname === '/screen-harness.html' ? 'fixture' : 'width'
+          if (next === 'fixture') {
+            await until(() => ['first', 'second'].every(name => existsSync(flag(name + '-widths-done'))))
+            if (run === 'second') await until(() => existsSync(flag('first-fixture-done')))
+          }
           if (role !== next) {
             if (role) record(role + '-end', id)
             role = next; record(role + '-start', id)
@@ -117,7 +130,11 @@ beforeAll(async () => {
         }
         page.close = async (...args) => {
           try { return await close(...args) }
-          finally { if (role) record(role + '-end', id) }
+          finally {
+            if (role) record(role + '-end', id)
+            if (role === 'width' && ++widthsClosed === 2) writeFileSync(flag(run + '-widths-done'), '')
+            if (role === 'fixture') writeFileSync(flag(run + '-fixture-done'), '')
+          }
         }
         return page
       }
