@@ -1,13 +1,21 @@
-// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 BRN-0039 REQ-0023 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0029 REQ-0036 REQ-0040 ARC-0012 ARC-0013 IMP-0012 IMP-0015
 export type RuntimeInputs = Record<string, Record<string, unknown>>
 export interface MachineRun {
   machine: string; event: string | null; state: string; transitions: [string, string][]
   actions: string[]; effects: unknown[]; emits: unknown[]; failure: unknown; variables: Record<string, unknown>
 }
+// One interface port's value, as the ABI's Runtime::to_json reports it: known with a value, or unknown/error with a reason.
+export interface RuntimeValue { state: string; value?: unknown; reason?: string }
+// One program's evaluation (the ABI's Evaluation::to_json), including its interface outputs.
+export interface Evaluation {
+  program: string; values: Record<string, RuntimeValue>; outputs: Record<string, RuntimeValue>
+  verdict: RuntimeValue | null; emits: unknown[]; failure: unknown; nodes: number; wires: number
+}
 export type RuntimeSnapshot = Record<string, { state?: string; instances?: Record<string, { state: string }> }>
 export interface RuntimeSession {
   start(machine: string, inputs?: RuntimeInputs, instance?: string): MachineRun
   event(machine: string, event: string, inputs?: RuntimeInputs, instance?: string): MachineRun
+  evaluate(program: string, inputs?: RuntimeInputs): Evaluation
   state(machine: string, instance?: string): string | undefined
   states(instance?: string): Record<string, string>
   snapshot(): RuntimeSnapshot
@@ -71,6 +79,7 @@ export async function loadRuntime(source: BufferSource | Response): Promise<Runt
     return {
       start: (machine, inputs, instance) => request<MachineRun>('start_machine', { machine, instance, inputs: recorded(inputs) }),
       event: (machine, event, inputs, instance) => request<MachineRun>('machine_event', { machine, event, instance, inputs: recorded(inputs) }),
+      evaluate: (program, inputs) => request<Evaluation>('evaluate', { program, inputs: recorded(inputs) }),
       snapshot, states, state: (machine, instance) => states(instance)[machine],
       close() { if (!closed) { request('close'); closed = true } },
     }
