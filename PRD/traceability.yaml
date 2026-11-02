@@ -117320,3 +117320,106 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
   reviewed_sha256: b606d0a102610540bdf751305359716596ebb8313704070d3cf5113a31d14f43
+- path: app/keyboard-reach-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Real-browser keyboard-only pass on CAS at 1440 and 375 px - every capsule kind's menu opens with
+    the context-menu key and Shift+F10 on Home, Settings and Help, arrows wrap, the Move submenu opens with
+    ArrowRight and Enter and leaves with ArrowLeft and its Back entry, Fold, Help, Rename, Settings and each
+    Move entry activate with Enter, Escape closes the submenu, then the menu, then a dialog with focus
+    returned, and a keyboard move cancelled with Escape goes back without a change set. Ticket 2287 spec.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2287 spec - a keyboard-only pass reaches every menu action on every CAS screen, submenus have Back, Escape closes the topmost layer and focus returns.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2287 spec - exercises the menu opening routes, submenus, Escape handling and focus return the implementation delivers.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
+  reviewed_sha256: 48c74a4bfd4552df28973ffcc07112851efebd08a0651e2596eec9509bb5b1c4
