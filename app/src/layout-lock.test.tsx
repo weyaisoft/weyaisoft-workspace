@@ -11,7 +11,8 @@ import { useDockMoves } from './drag-move'
 import { withStoredValues } from './store'
 import { setting, type AppImage } from './image'
 import { setFixed } from './fixtures/compiled'
-import { fakeStore, stored, PROFILE, storeQuery } from './fixtures/store'
+import { DB, STORE, fakeStore, stored, PROFILE, storeQuery, type ValueDocument } from './fixtures/store'
+import type { FoldStore } from './fold'
 import { live } from './fixtures/live-connection'
 import cas from '../cas-image.json'
 
@@ -303,4 +304,117 @@ test('D2 edge: callbacks retained before locking consult the current app lock', 
   })
   expect(view.result.current.moves.at(FLOAT)).toBeUndefined()
   expect([...view.result.current.targets]).toEqual([])
+})
+
+// #2328 spec. Expected red: a finished drop whose save is still queued when the lock lands is skipped by the queued
+// save's isLocked() check, so the store never gets the position the capsule is drawn at. The controls below pass now:
+// a drag the lock cancels saves nothing, and each path out of a queued save settles its pending count, which a reread
+// checks (a position still pending survives a reread; a settled one is dropped, so the store's value is drawn).
+const refused = () => new Response(JSON.stringify({ refusals: [{ phase: 'resolve', code: 'R_TEST', capsule: '', path: 'test',
+  message: 'refused for the test', fix: '', nearest: [] }], skipped: [], documents: 0 }), { status: 530, headers: { 'Content-Type': 'application/json' } })
+// The store's first save waits until the test releases it, so later drops queue behind it. `refuse` counts the next
+// saves the store refuses; `readable` false makes the store's read before a save fail.
+function queuedDrops(hold = true) {
+  const values: ValueDocument[] = [], fake = fakeStore({ image: fixture(), values })
+  const control = { held: hold, refuse: 0, readable: true, release: () => {} }
+  const gate = new Promise<void>(resolve => { control.release = resolve })
+  vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (String(input).endsWith('/call/apply_change_set')) {
+      if (control.held) { control.held = false; await gate }
+      if (control.refuse > 0) { control.refuse--; return refused() }
+    }
+    return fake.fetch(input, init)
+  })
+  const store: FoldStore = { address: { store: STORE, db: DB, profile: PROFILE }, revision: 3, rows: [], values,
+    refresh: async () => control.readable ? { ...store, revision: 3 + fake.changeSets().length, values: [...values] } : undefined }
+  const elements = new Map<string, HTMLElement>()
+  const view = renderHook(({ image, store }) => useFloatMoves(image, ROOT, elements, store), { initialProps: { image: fixture(), store } })
+  const props = (locked = false) => ({ image: fixture(locked), store })
+  // A fresh store object is a live update: the hook reads it again, as after a store snapshot.
+  const reread = (locked = false) => view.rerender({ image: fixture(locked), store: { ...store } })
+  return { fake, store, control, view, props, reread }
+}
+async function dropStep(h: ReturnType<typeof queuedDrops>, dx: number) {
+  act(() => h.view.result.current.moves.step(FLOAT, dx, 0))
+  await tick(600)
+}
+
+test('2328: a finished drop whose save is still queued when the lock lands is saved where it was dropped', async () => {
+  vi.useFakeTimers()
+  const h = queuedDrops()
+  await dropStep(h, 10)
+  await dropStep(h, 20)
+  const dropped = h.view.result.current.moves.at(FLOAT)
+  expect(dropped).toBeDefined()
+  h.view.rerender(h.props(true))
+  expect(h.view.result.current.moves.at(FLOAT), 'the lock does not undo a drop that finished before it').toEqual(dropped)
+  h.control.release()
+  await vi.waitFor(async () => { await tick(0); expect(h.fake.changeSets(), 'the finished drop is saved').toHaveLength(2) }, { interval: 1 })
+  expect(h.fake.changeSets()[1].set).toEqual([
+    expect.objectContaining({ value: expect.objectContaining({ capsule: FLOAT, setting: 'placement.float_x', value: dropped!.x }) }),
+    expect.objectContaining({ value: expect.objectContaining({ capsule: FLOAT, setting: 'placement.float_y', value: dropped!.y }) }),
+  ])
+  expect(h.view.result.current.errors, 'a save the lock lands on is not an error').toEqual([])
+  h.reread(true)
+  expect(h.view.result.current.moves.at(FLOAT), 'settled: a reread draws the stored position, not a pending one').toBeUndefined()
+})
+
+test('2328 control: a drag still in progress when the lock lands is cancelled and saves nothing', async () => {
+  vi.useFakeTimers()
+  const h = queuedDrops(false)
+  act(() => h.view.result.current.moves.step(FLOAT, 10, 0))
+  expect(h.view.result.current.moves.at(FLOAT)).toBeDefined()
+  h.view.rerender(h.props(true))
+  expect(h.view.result.current.moves.at(FLOAT), 'the unfinished move is rolled back').toBeUndefined()
+  await tick(1000)
+  expect(h.fake.changeSets()).toEqual([])
+})
+
+test('2328 control: a saved drop settles its pending count, so a reread draws the stored position', async () => {
+  vi.useFakeTimers()
+  const h = queuedDrops(false)
+  await dropStep(h, 10)
+  await vi.waitFor(async () => { await tick(0); expect(h.fake.changeSets()).toHaveLength(1) }, { interval: 1 })
+  h.reread()
+  expect(h.view.result.current.moves.at(FLOAT)).toBeUndefined()
+})
+
+test('2328 control: a refused drop settles its pending count, shows the reason and draws the store again', async () => {
+  vi.useFakeTimers()
+  const h = queuedDrops(false)
+  h.control.refuse = 1
+  await dropStep(h, 10)
+  await vi.waitFor(async () => { await tick(0); expect(h.view.result.current.errors).toHaveLength(1) }, { interval: 1 })
+  expect(h.view.result.current.errors[0]).toMatchObject({ capsule: FLOAT })
+  expect(h.view.result.current.moves.at(FLOAT), 'the refused move is put back').toBeUndefined()
+  h.reread()
+  expect(h.view.result.current.moves.at(FLOAT)).toBeUndefined()
+})
+
+test('2328 control: a queued drop whose store cannot be read before the save settles its pending count', async () => {
+  vi.useFakeTimers()
+  const h = queuedDrops(false)
+  await dropStep(h, 10)
+  await vi.waitFor(async () => { await tick(0); expect(h.fake.changeSets()).toHaveLength(1) }, { interval: 1 })
+  h.control.readable = false
+  await dropStep(h, 20)
+  await vi.waitFor(async () => { await tick(0); expect(h.view.result.current.errors).toHaveLength(1) }, { interval: 1 })
+  expect(h.fake.changeSets(), 'an unreadable store saves nothing').toHaveLength(1)
+  h.reread()
+  expect(h.view.result.current.moves.at(FLOAT)).toBeUndefined()
+})
+
+test('2328 control: a queued drop superseded by an earlier refused drop is not saved and settles its pending count', async () => {
+  vi.useFakeTimers()
+  const h = queuedDrops()
+  h.control.refuse = 1
+  await dropStep(h, 10)
+  await dropStep(h, 20)
+  h.control.release()
+  await vi.waitFor(async () => { await tick(0); expect(h.view.result.current.errors).toHaveLength(1) }, { interval: 1 })
+  expect(h.fake.changeSets(), 'the superseded drop is not sent').toEqual([])
+  await dropStep(h, 30)
+  await vi.waitFor(async () => { await tick(0); expect(h.fake.changeSets()).toHaveLength(1) }, { interval: 1 })
+  h.reread()
+  expect(h.view.result.current.moves.at(FLOAT), 'no pending drop is left behind').toBeUndefined()
 })
