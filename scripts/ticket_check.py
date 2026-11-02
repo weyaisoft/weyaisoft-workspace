@@ -38,6 +38,11 @@ OUTSIDE = re.compile(r"\b(see|per|in) (the )?(mail|thread|lobby)\b|\bmessage #?\
 HOST = re.compile(r"linux-host|booked|booking|Fork host|live probe", re.I)
 MEASUREMENT = re.compile(r"measure|median|best of two|peak", re.I)
 IMAGE_CONSUMERS = ("crates/capsule-runtime/", "app/src/")
+# A schema change and the app behaviour that reads it are two seat turns (2248, 2250 and 2259 bundled both).
+SCHEMA_LAYER = ("capsuleer-schemas/catalogue/", "capsuleer-schemas/schemas/", "capsuleer-schemas/validate.mjs",
+                "crates/capsule-compiler/")
+APP_LAYER = ("app/src/",)
+MAX_DONE_LINES = 5
 IMAGE_PRODUCER = ("crates/capsule-compiler/src/emit.rs", "capsuleer-schemas/schemas/app-image.schema.json")
 # Every ticket maps its files here, so sharing it says nothing about overlapping work.
 SHARED = {"PRD/traceability.yaml"}
@@ -92,6 +97,13 @@ def check(text, impact=None, git=None):
         findings.append({"kind": "size", "message": "Records audit has more than two IMP/TST items; split it for one turn"})
     if sum(bool(MEASUREMENT.search(line)) for line in values["done when"].splitlines()) > 1:
         findings.append({"kind": "size", "message": "more than one measurement in one ticket; split it"})
+    # Other open tickets' files, named in Scope so the seat leaves them alone, aren't this ticket's work.
+    own = PATH.findall(re.sub(r"\bTickets? \d[^.]*\.", "", scope))
+    if any(p.startswith(SCHEMA_LAYER) for p in own) and any(p.startswith(APP_LAYER) for p in own):
+        findings.append({"kind": "size", "message": "Scope spans the schema set and the app; split it for one turn:"
+                         " the schema change first, then an app ticket that builds on it"})
+    if len(re.findall(r"(?m)^\s*\d+\.\s", values["done when"])) > MAX_DONE_LINES:
+        findings.append({"kind": "size", "message": f"more than {MAX_DONE_LINES} done lines; split it for one turn"})
     impact = impact or validator_impact
     linked = set()
     for item in targets:

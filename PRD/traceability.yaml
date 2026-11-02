@@ -3261,7 +3261,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 663811016c784d851ae94a744e64b8a47a2ffc2c60a7c4d877cb28549f80c974
+  reviewed_sha256: d2d8b5dfa94faf25fafd91d9f861a3635bf29b49e16f0f94097df9b5c27210a5
 - path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
@@ -11177,7 +11177,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: f263a36507162176ecde86ff0f93fba2212d014495520505afe76e0afb3794b0
+  reviewed_sha256: 673cf0d36004cbf32887586a3d03c8195c0b694cf3dcbe41e8383780c2106675
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11848,7 +11848,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 1cd643d72038adc00655dd4501fe975fbeafe0e5cac9608f442dcfe25a87ffe8
+  reviewed_sha256: 6625e2c13c85f337a8d8fd7ac7f16ea5d7ce2a978cc2ce58a7e39d87f016f588
 - path: app/demo-image.json
   role: support
   mode: generated
@@ -15229,7 +15229,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
-  reviewed_sha256: 1382d19d3fa81ea92ba0ad70a25db6b62fc603c704978f64d6df1aaa3080b50b
+  reviewed_sha256: fa54b3ebfeb42974c2f1659d7146581b4fa41a62b01329874af1dadacfb5db04
 - path: app/rounded-corners-screen.test.mjs
   role: test
   mode: inline
@@ -19224,7 +19224,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 round 8 - control the 600 ms clock in all early-save checks, including live redraws and pointer takeover; preserve every assertion.
-  reviewed_sha256: f8ebf8966b6a26719479c124308691b2d35163c1d8027b84065169558aeb3d7a
+  reviewed_sha256: 2696f31e32fbf740ca53f805f4b47e9aed6bcb8d5b2267b9e736c2f704e2d564
 - path: app/src/float-resize-edges.test.tsx
   role: test
   mode: inline
@@ -23027,7 +23027,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2019 - the linked menu test expects Move enabled, as Place-in makes it.
-  reviewed_sha256: 812b231e21c39c3b708f5b2c10e9923fe97c3729e95ef641f1ecc65b9be06361
+  reviewed_sha256: 86fbf18914bd61fd70c60728f0e2eca7a4bb364f7a22d9e19c67ef359c20d481
 - path: app/src/menu.tsx
   role: implementation
   mode: inline
@@ -23042,7 +23042,7 @@ files:
     current view''s connected capsule elements and disables Move with the setting-field reason for a read-only target.
     Ticket 2058 lists Earlier and Later first in Place-in, and opens Move when either a step or a place is left.
     Ticket 2083 ends Place-in with a Swap with submenu of partners when one exists, and runs the chosen swap.
-    Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none.'
+    Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none. Ticket 2287 draws a Back entry first in every submenu, labelled cas.menu.back, which leaves it for the entry that opened it.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -23180,7 +23180,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none.
-  reviewed_sha256: 2443f4eb9600ab569c9618db554b0e98254734da906f9f377240ac9ad111b8ce
+  reviewed_sha256: ec11d0788a14783395b3d0550e3049278fca02daa327a98ade3e30fb5087edf4
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -24783,7 +24783,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 - Wait for capsule focus after session placement redraws, keeping the asserted focus target.
-  reviewed_sha256: d77e48f1dd3ce99d655a54a0b44b6ac236dd73263cc13f2c9a0df4118574587f
+  reviewed_sha256: 0a0befd89111f87acf942496a7f486b1f2c45f2d6ba15d1e3c80ff89244e53dc
 - path: app/src/place-in.ts
   role: implementation
   mode: inline
@@ -25441,7 +25441,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
-  reviewed_sha256: cb569e4390e2bf1022d7ca6f5d44d1c8bd35afcb798314ea2bb8c03a119fbecc
+  reviewed_sha256: 4edce899d2b23433112d1ffec4564184e6edf34e0997065ebc16062ab54c8da1
 - path: app/src/renderers.tsx
   role: implementation
   mode: inline
@@ -25839,7 +25839,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
-  reviewed_sha256: 9f4b97982ec02b50090ce377dbba1cb57fa7b4d243c2ccb683122c326d7b415f
+  reviewed_sha256: fa4dc95eb4f7912e73c4e43491948e27ed5cf087d471a6822b5b3e7d6dfa109b
 - path: app/src/runtime.ts
   role: implementation
   mode: inline
@@ -26797,7 +26797,7 @@ files:
     adds place() to the float save path: a personal placement.target in one change set, its session target and
     its refusal on the capsule. Ticket 2058 shares that save path with reordering - one change set of the changed
     siblings personal placement.order values, kept for the session without a store. Ticket 2083 adds swap() -
-    the save path writes each change''s target and order, so one change set holds both capsules'' four personal values.'
+    the save path writes each change''s target and order, so one change set holds both capsules'' four personal values. Ticket 2287 exposes cancel() to the move grip, so Escape during an arrow-key move puts the capsule back and saves nothing.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -26948,7 +26948,13 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 8c09ea1214d8bebf49e860cd8497169fbb7055875cdd939f4782015a4a6377bf
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2287 - the floating capsule move grip cancels an arrow-key move with Escape, restoring the position and saving nothing.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2287 - a keyboard move cancelled with Escape goes back exactly and saves no change set.
+  reviewed_sha256: e6f4f355c71ee74f916152b27ad24870b37cf83205a121b9caa9befa3ed4380c
 - path: app/src/store-encoding.test.tsx
   role: test
   mode: inline
@@ -28026,7 +28032,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 - Runtime guard verifies unit async patience; wait for focus after stored and session swaps without changing the focus assertion.
-  reviewed_sha256: cb722bef5c637d55f246396353a25f47b724e07b083a31839cb56c2c1aae8c24
+  reviewed_sha256: 25bfc289050cf54a56d058b8b837d0ff1432ec97816e53df3d1bdfac3952945b
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
@@ -28979,7 +28985,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: 1254619b57e1950c318d1d659849ea3fc7a5571c3edb9d490d2afb6cd3b18e16
+  reviewed_sha256: 52e2834c0e2e3a64ed376abb97c1e286a57cce9e55bbf1e7790095717c6ae2ad
 - path: app/tsconfig.json
   role: support
   mode: manifest
@@ -106157,7 +106163,7 @@ files:
     titles and help. Ticket 1972 adds the cas.setting.* read-only reasons. Ticket 2019 adds cas.place.home and cas.place.float for the Place-in list.
     Ticket 2058 adds cas.place.earlier and cas.place.later. Ticket 2064 adds the six cas.setting.layer.* provenance words.
     Ticket 2083 adds cas.place.swap; ticket 2095 adds cas.about.*; ticket 2104 adds cas.rename.*.
-    Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
+    Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason. Ticket 2287 adds cas.menu.back, the word every submenu's first entry uses to leave it.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -106288,7 +106294,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
-  reviewed_sha256: 116e7ca03c2e28003b25838d45bd076d3e1cbf5586477c0402b2e87ac1aead00
+  reviewed_sha256: d7583da2d27c35e2a51277c1d2f2a2d701522a11a72fcb6bbd2ac18c9191bad7
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -108807,7 +108813,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Implements the lead's draft ticket check.
-  reviewed_sha256: 78d9775a1fb4e4d9b0a028e2a8ca40db4442570cca68bfe8bc1d75b4031b3014
+  reviewed_sha256: 9baea95bf9009d270e855363231c5449c28b70a139c6ecb6bb8288c2a9baee7a
 - path: scripts/tests/test_ticket_check.py
   role: test
   mode: inline
@@ -108834,7 +108840,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1070 - the test artifact for the lead's checker sits under the lead skill's test
       item.
-  reviewed_sha256: c39b02ad329e35ba43aed51ed57cfc544490d8f896dc3d8107e650c60dbf5537
+  reviewed_sha256: 3a54cbd9e8c3041ed45016788afa7d91ee40bfd677a871f12349910e5d3fa3b1
 - path: scripts/tests/test_trace_review_notes.py
   role: test
   mode: inline
@@ -118486,6 +118492,109 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
   reviewed_sha256: b606d0a102610540bdf751305359716596ebb8313704070d3cf5113a31d14f43
+- path: app/keyboard-reach-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Real-browser keyboard-only pass on CAS at 1440 and 375 px - every capsule kind's menu opens with
+    the context-menu key and Shift+F10 on Home, Settings and Help, arrows wrap, the Move submenu opens with
+    ArrowRight and Enter and leaves with ArrowLeft and its Back entry, Fold, Help, Rename, Settings and each
+    Move entry activate with Enter, Escape closes the submenu, then the menu, then a dialog with focus
+    returned, and a keyboard move cancelled with Escape goes back without a change set. Ticket 2287 spec.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2287 spec - required origin of the menu items, opening routes, submenus and keys the keyboard-only pass drives.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Ticket 2287 spec - a keyboard-only pass reaches every menu action on every CAS screen, submenus have Back, Escape closes the topmost layer and focus returns.
+  - id: IMP-0018
+    reviewed_revision: 5
+    review_note: Ticket 2287 spec - exercises the menu opening routes, submenus, Escape handling and focus return the implementation delivers.
+  - id: TST-0016
+    reviewed_revision: 5
+    review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
+  reviewed_sha256: fea5ac9949cf88537d3b7ec3e5a1897b580e595f231da81c99c6526a86fb4551
 - path: app/status-line-browser.test.mjs
   role: test
   mode: inline

@@ -270,7 +270,12 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
     if (placed.current?.open === open && placed.current.stack === stack) return
     placed.current = { open, stack }
     const wanted = lists.current[focus.current.level]
-    ;(entryOf(wanted, focus.current.entry) ?? wanted)?.focus()
+    const first = entryOf(wanted, focus.current.entry)
+    // Ticket 2287: a submenu with no entries of its own (only separators) keeps focus on the list itself, as it always
+    // has, because Back is a way out rather than content; Back is still one ArrowDown away and Left or Escape work.
+    const onlyBack = focus.current.entry === undefined && focus.current.level > 0 && first?.dataset.index === '-1' &&
+      !wanted?.querySelector('[role="menuitem"]:not([data-index="-1"])')
+    ;(onlyBack ? wanted : first ?? wanted)?.focus()
   }, [stack, open])
 
   // A press outside every open menu closes them all and gives focus back to the capsule, before the press can move it.
@@ -288,6 +293,8 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
   const enter = (n: number, entry: number) => { focus.current = { level: n + 1 }; setStack([...stack.slice(0, n), entry]) }
   const leave = (n: number) => { focus.current = { level: n - 1, entry: stack[n - 1] }; setStack(stack.slice(0, n - 1)) }
   const activate = (n: number, index: number) => {
+    // Back (data-index -1) is drawn first in every submenu; it leaves that submenu for the entry that opened it.
+    if (index < 0) { leave(n); return }
     const entry = levels[n].entries[index]
     if (entry === 'separator') return
     if (entry.submenu) enter(n, index)
@@ -320,6 +327,10 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
 
   if (renaming) return <RenamePanel image={image} locale={locale} capsule={open.capsule} style={style} close={close} />
   if (settings) return <SettingsPanel image={image} locale={locale} capsule={open.capsule} fields={fields} style={style} close={close} />
+  // Ticket 2287: every submenu's first entry is Back, so a keyboard-only person can leave it without remembering
+  // ArrowLeft. The word comes from the image's text table; an image built before the key existed keeps the fallback.
+  let backWord = 'Back'
+  try { backWord = text(image, locale, 'cas.menu.back') } catch { /* The image predates the key. */ }
   return <div ref={layer} className="menu-layer" style={style} data-over-frame="" onContextMenu={event => event.preventDefault()}>
     {sheets && <style>{sheets}</style>}
     {model.error !== undefined
@@ -332,6 +343,10 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
         style={{ ...framelessStyle(image.capsules[l.owner]), '--capsule-opacity': opacity.get(l.owner) } as CSSProperties}
         data-frameless={setting(image.capsules[l.owner], 'appearance.frameless') === true ? 'true' : undefined}
         aria-label={l.title} aria-orientation="vertical" data-part="menu" data-part-of={l.owner} onKeyDown={key(n)}>
+        {n > 0 && <div role="menuitem" tabIndex={-1} className="menu-item" data-index={-1} data-part="item" data-part-of={l.owner}
+          onClick={() => leave(n)}>
+          <span className="menu-label" data-part="label" data-part-of={l.owner}>{backWord}</span>
+        </div>}
         {l.entries.map((entry, index) => entry === 'separator'
           ? <div key={index} role="separator" className="menu-separator" data-part="separator" data-part-of={l.owner} />
           : <div key={index} role="menuitem" tabIndex={-1} className="menu-item" data-index={index} data-part="item" data-part-of={l.owner}
