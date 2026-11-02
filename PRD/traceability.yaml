@@ -26750,7 +26750,9 @@ files:
     adds place() to the float save path: a personal placement.target in one change set, its session target and
     its refusal on the capsule. Ticket 2058 shares that save path with reordering - one change set of the changed
     siblings personal placement.order values, kept for the session without a store. Ticket 2083 adds swap() -
-    the save path writes each change''s target and order, so one change set holds both capsules'' four personal values. Ticket 2287 exposes cancel() to the move grip, so Escape during an arrow-key move puts the capsule back and saves nothing.'
+    the save path writes each change''s target and order, so one change set holds both capsules'' four personal values. Ticket 2287 exposes cancel() to the move grip, so Escape during an arrow-key move puts the capsule back and saves nothing.
+    Ticket 2328 keeps a drop that finished before layout.locked landed: the queued save is sent as usual, while the lock
+    still cancels a gesture in progress and refuses new ones, and every path out of the save settles its pending count.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -26907,7 +26909,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 - a keyboard move cancelled with Escape goes back exactly and saves no change set.
-  reviewed_sha256: e6f4f355c71ee74f916152b27ad24870b37cf83205a121b9caa9befa3ed4380c
+  reviewed_sha256: bd4c7b86e479bc8f371fec79d424b5b78b91a514cc83ea3d4580aaadbcd99f90
 - path: app/src/store-encoding.test.tsx
   role: test
   mode: inline
