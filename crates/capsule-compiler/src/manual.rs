@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0034 ARC-0015 IMP-0020
 //! Generate the catalogue and supplied capsules' manual after checking the world.
-use crate::{emit, list, read_json, s, stop, Diagnostic, Options, Phase, Report};
+use crate::{list, read_json, s, stop, Diagnostic, Options, Phase, Report, Session};
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -31,18 +31,27 @@ pub fn generate(options: &Options) -> Result<String, Report> {
         world_revision: options.world_revision, corpus_entry: options.corpus_entry.clone() };
     let extra: BTreeSet<_> = tables.keys().cloned().collect();
     checked.inputs.extend(extra);
-    let image = emit(&checked)?;
+    let mut session = Session::new(&checked);
+    // Ticket 2484: every capsule type the checked world declares, core and package alike, sorted by id. A package's types
+    // come from its package document; the check below refuses one that clashes with a core type or another package's.
+    let mut types: BTreeMap<String, (&Value, bool)> = list(&core["types"]).iter().map(|ty| (s(&ty["id"]).to_owned(), (ty, true))).collect();
+    let packages: Vec<Value> = session.documents.iter().filter(|(_, doc)| doc["schema"] == "capsuleer/package@1")
+        .flat_map(|(_, doc)| list(&doc["types"]).iter().cloned()).collect();
+    for ty in &packages { types.entry(s(&ty["id"]).to_owned()).or_insert((ty, false)); }
+    let image = session.emit(&checked.inputs, checked.world_revision)?;
     let image: Value = serde_json::from_slice(&image).map_err(|e| refusal("", "image", e.to_string()))?;
     let lookup = |table: Option<&Value>, key: &str, id: &str| -> Result<String, Report> {
         table.and_then(|t| t["entries"][key].as_str()).or_else(|| catalogue["entries"][key].as_str())
             .map(str::to_owned).ok_or_else(|| refusal(id, "text.title_key", format!("unresolved en-GB text key: {key}")))
     };
-    let mut types: Vec<_> = list(&core["types"]).iter().collect();
-    types.sort_by(|a,b| s(&a["id"]).cmp(s(&b["id"])));
     let mut out = String::from("# Capsule manual\n\n## Capsule types\n\n");
-    for ty in types {
-        let id = s(&ty["id"]);
-        let label = lookup(None, s(&ty["label_key"]), id)?;
+    for (id, (ty, core)) in &types {
+        let key = s(&ty["label_key"]);
+        // A package type's label may be its package's own text, which the image's table carries; a core type's is the catalogue's.
+        let label = if *core { lookup(None, key, id)? } else {
+            image["text"]["en-GB"][key]["text"].as_str().or_else(|| catalogue["entries"][key].as_str()).map(str::to_owned)
+                .ok_or_else(|| refusal(id, "label_key", format!("unresolved en-GB text key: {key}")))?
+        };
         out.push_str(&format!("### {id}\n\n- Version: {}\n- Label: {label}\n- Purpose: {}\n\n", ty["version"], s(&ty["purpose"])));
     }
     inputs.sort_by(|a,b| s(&a.1["id"]).cmp(s(&b.1["id"])));

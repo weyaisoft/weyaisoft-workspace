@@ -91085,7 +91085,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 725 documents the catalogue and capsule manual.
-  reviewed_sha256: db77778fe9c3d55d80029c7a02f317d570660954b7a316a32414e647bec46d07
+  reviewed_sha256: 7ac55635e0efcf355a92c6433c1b84c7b64fc11c6e987f8c214976d01e18c422
 - path: crates/capsule-compiler/src/matrix.rs
   role: implementation
   mode: inline
@@ -97658,7 +97658,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 725 documents the catalogue and capsule manual.
-  reviewed_sha256: e9a9ed9ce0fe3ea215226cc563bf56b5af09e8ab72851132b0089f02e50c1c3e
+  reviewed_sha256: 0c8cf22c70682060cc0747a79990ef4d7df6718e074dd4edec68d6227c2bb4fb
 - path: crates/capsule-compiler/tests/matrix.rs
   role: test
   mode: inline
@@ -108389,7 +108389,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: bdee52f6d45e64b2a3a090cb7f4ddd4ada4dabb8736e358852e787b3a902e82d
+  reviewed_sha256: cef7c36150f618ff396436a57b588fefe33952ae21d08a61bcbb538376969b84
 - path: patterns.yaml
   role: support
   mode: inline
