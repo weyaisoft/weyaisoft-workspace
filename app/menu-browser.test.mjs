@@ -99,8 +99,10 @@ function useDejaVu(page) {
   }, fontData)
 }
 
-async function open(width, fixture = cas, values, runnerLike = false) {
+async function open(width, fixture = cas, values, runnerLike = false, prepare) {
   const page = await browser.newPage({ viewport: { width, height: heights[width] }, deviceScaleFactor: 1 })
+  // Ticket 2366: a test may add its own init script before the page loads.
+  await prepare?.(page)
   if (runnerLike) {
     // The committed face is in the page's font set before the first render, so the forced family never falls back.
     await useDejaVu(page)
@@ -342,6 +344,34 @@ for (const { width, run } of [
     expect(await frame(page)).toEqual(before)
     expect(errors).toEqual([])
     if (run) expect(await heading.evaluate(element => getComputedStyle(element).fontFamily)).toContain('DejaVu Sans')
+  } finally { await page.close() }
+})
+
+// Ticket 2366: the right-click test above reads the frame as soon as window.capsuleBoxes answers and expects it not to
+// move. CAS's floating note is placed from the content host's top, which its first measure does not have yet (it came out
+// 140 px higher until a later frame corrected it), so under a slowed renderer that read could land in the gap. The
+// frame the app reports from its first answer on must already have the note where it settles. Every run records the note's
+// top from the page's start, in animation frames, and nothing may change once capsuleBoxes exists.
+for (const run of Array.from({ length: 5 }, (_, index) => index + 1)) test(`[2366] at 375 px cas.floating is in its place from the first frame capsuleBoxes answers [DejaVu CPU x6 run ${run}/5]`, async () => {
+  const { page, errors } = await open(375, cas, undefined, run, page => page.addInitScript(() => {
+    window.ticket2366 = { answered: null, tops: [] }
+    const tick = () => {
+      const note = document.querySelector('[data-capsule-id="cas.floating"]')
+      if (typeof window.capsuleBoxes === 'function' && window.ticket2366.answered === null) window.ticket2366.answered = window.ticket2366.tops.length
+      if (note) window.ticket2366.tops.push(Math.round(note.getBoundingClientRect().top))
+      requestAnimationFrame(tick)
+    }
+    tick()
+  }))
+  try {
+    await page.waitForTimeout(1500) // several slowed frames after the app is up
+    const seen = await page.evaluate(() => window.ticket2366)
+    expect(seen.answered, 'capsuleBoxes answered').not.toBeNull()
+    const after = seen.tops.slice(seen.answered)
+    expect(after.length, 'the note was sampled once capsuleBoxes answered').toBeGreaterThan(1)
+    expect(new Set(after).size, `the note's top never changes once capsuleBoxes answers: ${after.join(', ')}`).toBe(1)
+    expect(after[0], 'not the origin-0 place the first measure gives').not.toBe(260)
+    expect(errors).toEqual([])
   } finally { await page.close() }
 })
 
