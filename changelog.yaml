@@ -1650,3 +1650,24 @@ entries:
       - "2154 (resize floating capsules, grips clear of the focus ring) and 2159 (gaps as settings) in progress."
       - "Next tickets: the cog (decision cog_lists_compiled_fields), the status line's schema addition then its drawing (decision status_line_from_status_port), the layout lock after 2154, layout weight and collapse order."
       - "InterChat #3724 (a steer or stop on a hosted turn hangs until SIGTERM), shared board 20482 (resource board card), #3421 (merge row)."
+  - date: "2026-11-02"
+    task_id: night_2026_11_01
+    summary: Six tickets and eight lead PRs merged; the Capsuleer manual written; two Linux-font header failures on main fixed
+    status: verified
+    changes:
+      - "Merged tickets: 2003 (10ffb7f8, test scheduling for a loaded Windows PC), 2154 (db2bb753, floating capsules resize), 2188 (5b6791c3, focus returns after any redraw), 2197 (f04876bf, icon bars take the icon's size; the screen check samples inside rounded corners), 2159 (4eb57a5b, gaps and padding as settings)."
+      - "Lead PRs: 307 (70a5cd4f), 308 (66eca81b) and 309 (4c1f4953) fit CAS's header at 320 and 375 px with Linux fonts; 312 (89f565e2) and 313 (c33486e6) make the drag-move and bar-key tests wait for focus and the machine; 316 (ae018665) adds the Capsuleer manual (docs/manual/README.md, 11 screenshots); 317 (9db70021) gives CAS's header its own 8 px child gap, since 2159's 16 px default overflowed 320 px on the Ubuntu runner."
+      - "Opened: 2220 (floating D6 inside its time limit), 2224 (the settings cog, decision cog_lists_compiled_fields), 2229 (the status line in the schemas, decision status_line_from_status_port)."
+      - "patterns.yaml: Linux fonts for width-sensitive UI (ci_is_linux_python_311), three load-run lessons (load_runs_on_windows), spec_seats_set_at_claim."
+    verification:
+      - "Each merge commit above is on origin/main (git merge-base --is-ancestor, checked 2026-11-02 01:3x GMT)."
+      - "Lead sign-offs on owner's Windows PC: 2188 - QA full suite 75 files (1503 passed), the six new focus regressions fail on main and pass, two loaded runs passed (one with D6 excluded); 2197 - full suite 75 files, frameless-edges 12 of 12 with DejaVu Sans forced; 2159 - full suite 75 files (1558 passed), CAS screenshots at 1440 and 375 px judged, and the overlapping tests passed on its merge with main."
+      - "PR 317: the 320 px header test failed on main with the runner's exact 326.515625 under forced DejaVu Sans and passes with the fix; full suite 79 files passed; screen-check --faults passed."
+      - validate_traceability.py --base origin/main passes on this change.
+    evidence:
+      - patterns.yaml
+      - docs/manual/README.md
+    remaining_work:
+      - "Floating D6's screen check runs close to its 240 s limit under load and on the runner (ticket 2220 in implement); main's runs on 5b6791c3 and f04876bf also failed one-off browser tests (stacking layer 99 at 1440 px; the menu frame boxes at 375 px) that pass on Windows and with DejaVu forced - watch whether they recur."
+      - "The local store keeps the world it first loaded (memory.yaml store_reload_new_capsules)."
+      - "Next tickets: the status line drawn in the app after 2229, the layout lock, layout weight and collapse order."
