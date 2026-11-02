@@ -105063,7 +105063,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1678 - builds the store module for wasm32, publishes it with a disposable CLI
       config and loads it with run-fork.py's chunked request planning.
-  reviewed_sha256: 84aabe8b75b4fed0740cebef62859c891f7981b0eb0e84e2aabae95fdd66c044
+  reviewed_sha256: 2d0e86b54012ececb62f10232a8fb16bd9de7947751f9443faa0a2480960bdb6
 - path: scripts/docs_dashboard.py
   role: implementation
   mode: inline
@@ -106254,7 +106254,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Added refused mixed-refresh, saved-row preservation and retry acceptance cases for ticket 2244.
-  reviewed_sha256: 30d69f9892e692c593eb37897997d1080955d1515aa37c57bc7c552eed93340c
+  reviewed_sha256: 02d1fd73ba3b1fee8b724365b6711ce609d30a799e94a90143d329b07ec20700
 - path: scripts/tests/test_docs_dashboard.py
   role: test
   mode: inline

@@ -90,22 +90,22 @@ class RefreshHost(support.FakeHost):
 
     @staticmethod
     def sat_type(value):
-        """The scalar SATS-JSON type name the host prints for this value."""
+        """The column type the live host prints for this value."""
         if isinstance(value, bool):
-            return "bool"
+            return {"Bool": []}
         if isinstance(value, int):
-            return "u64"
+            return {"U64": []}
         if isinstance(value, str):
-            return "string"
-        return dict(array="u64")
+            return {"String": []}
+        return {"Array": "U64"}
 
     def element(self, table, column, rows):
         if (table, column) in self.OPTIONAL:
-            inner = dict(name={"some": "some"}, algebraic_type="string")
-            none = dict(name={"some": "none"}, algebraic_type=dict(product=dict(elements=[])))
-            return dict(name={"some": column}, algebraic_type=dict(sum=dict(variants=[inner, none])))
+            inner = dict(name={"some": "some"}, algebraic_type={"String": []})
+            none = dict(name={"some": "none"}, algebraic_type={"Product": {"elements": []}})
+            return dict(name={"some": column}, algebraic_type={"Sum": {"variants": [inner, none]}})
         values = [row[column] for row in rows if row[column] is not None]
-        return dict(name={"some": column}, algebraic_type=self.sat_type(values[0] if values else "string"))
+        return dict(name={"some": column}, algebraic_type=self.sat_type(values[0] if values else ""))
 
     def sql(self, query):
         # The real host answers in SATS-JSON: {"schema", "rows", "total_duration_micros", "stats"}, each column named
@@ -313,34 +313,43 @@ class CasRefreshTests(unittest.TestCase):
         self.assertEqual(status, 400)
         self.assertIn("Multiple SQL statements are not supported", body)
 
+    # Captured from the live Fork host (2026-11-02) in SELECT * FROM "setting_value": names are {"some": name},
+    # rows are positional, an option value is [0, value] or [1, []], and a type is capitalised SATS-JSON.
+    CAPTURED = dict(name={"some": "person"}, algebraic_type={"Sum": {"variants": [
+        dict(name={"some": "some"}, algebraic_type={"String": []}),
+        dict(name={"some": "none"}, algebraic_type={"Product": {"elements": []}})]}})
+
     def test_2244_owner_rows_decode_the_real_hosts_positional_sats_json(self):
-        # Read from the real Fork host on 2026-11-02: column names are {"some": name}, rows are positional, and an
-        # option is [0, value] or [1, []]. Column types arrive as the host prints them; only Option matters here.
-        world = dict(schema=dict(elements=[dict(name={"some": "singleton"}, algebraic_type="u8"),
-                                           dict(name={"some": "revision"}, algebraic_type="u64"),
-                                           dict(name={"some": "ready"}, algebraic_type="bool")]),
+        world = dict(schema=dict(elements=[dict(name={"some": "singleton"}, algebraic_type={"U8": []}),
+                                           dict(name={"some": "revision"}, algebraic_type={"U64": []}),
+                                           dict(name={"some": "ready"}, algebraic_type={"Bool": []})]),
                      rows=[[0, 1, True]], total_duration_micros=31, stats={})
         self.assertEqual(dev_store.owner_rows(world), [dict(singleton=0, revision=1, ready=True)])
-        option = dict(sum=dict(variants=[dict(name={"some": "some"}, algebraic_type="string"),
-                                        dict(name={"some": "none"},
-                                             algebraic_type=dict(product=dict(elements=[])))]))
-        values = dict(schema=dict(elements=[dict(name={"some": "capsule"}, algebraic_type="string"),
-                                            dict(name={"some": "person"}, algebraic_type=option),
-                                            dict(name={"some": "revision"}, algebraic_type="u64")]),
-                      rows=[[NAV, [0, "ann"], 3], [NAV, [1, []], 3]], total_duration_micros=9, stats={})
-        self.assertEqual(dev_store.owner_rows(values), [dict(capsule=NAV, person="ann", revision=3),
-                                                        dict(capsule=NAV, person=None, revision=3)])
-        tagged = copy.deepcopy(values)
-        for element in tagged["schema"]["elements"]:
-            element["algebraic_type"] = [4, []]  # a type encoding this reader doesn't know: decode by value shape
-        self.assertEqual(dev_store.owner_rows(tagged), dev_store.owner_rows(values))
+
+    def test_2244_setting_value_person_and_locale_decode_from_the_captured_element(self):
+        locale = copy.deepcopy(self.CAPTURED)
+        locale["name"] = {"some": "locale"}
+        result = dict(schema=dict(elements=[dict(name={"some": "capsule"}, algebraic_type={"String": []}),
+                                            self.CAPTURED, locale,
+                                            dict(name={"some": "scope"}, algebraic_type={"String": []})]),
+                      rows=[[NAV, [1, []], [1, []], "shared"], [NAV, [0, "owner"], [1, []], "personal"]],
+                      total_duration_micros=9, stats={})
+        self.assertEqual(dev_store.owner_rows(result), [
+            dict(capsule=NAV, person=None, locale=None, scope="shared"),
+            dict(capsule=NAV, person="owner", locale=None, scope="personal")],
+            "An Option column must decode to None or its value, never to [1, []] or [0, value]")
 
     def test_2244_owner_rows_refuse_a_reply_without_the_hosts_shape(self):
-        # Plain string column names are the old fake's shape; misreading them silently is what hid the live fault.
+        # Plain string column names and an unknown type encoding are shapes the host never sends; misreading them
+        # silently is what hid the live faults, so they are refused instead.
         with self.assertRaises(ValueError):
             dev_store.owner_rows(dict(schema=dict(elements=[dict(name="revision")]), rows=[[1]]))
         with self.assertRaises(ValueError):
-            dev_store.owner_rows(dict(schema=dict(elements=[dict(name={"some": "revision"})]), rows=[[1, 2]]))
+            dev_store.owner_rows(dict(schema=dict(elements=[dict(name={"some": "revision"},
+                                                                 algebraic_type={"U64": []})]), rows=[[1, 2]]))
+        with self.assertRaises(ValueError):
+            dev_store.owner_rows(dict(schema=dict(elements=[dict(name={"some": "person"}, algebraic_type=[4, []])]),
+                                      rows=[[[1, []]]]))
 
     def test_2244_fake_owner_sql_answers_like_the_real_host(self):
         self.loaded()
@@ -355,6 +364,8 @@ class CasRefreshTests(unittest.TestCase):
         person = names.index({"some": "person"})
         self.assertEqual([row[person] for row in result["rows"]], [[1, []], [0, "owner"], [0, "ann"]],
                          "Option values must keep the host's [0, value] / [1, []] shape")
+        self.assertIn(self.CAPTURED, result["schema"]["elements"],
+                      "An Option column must carry the host's capitalised Sum type")
 
     def test_2244_changed_capsule_is_put_at_its_new_package_revision(self):
         self.loaded()

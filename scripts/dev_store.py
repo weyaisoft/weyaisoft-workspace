@@ -96,37 +96,29 @@ def owner_name(name):
     raise ValueError("column name")
 
 
-def owner_option(algebraic_type):
-    """Whether a column's SATS-JSON type is Option, or None when the host's type encoding isn't readable."""
-    if isinstance(algebraic_type, dict):
-        if set(algebraic_type) == {"option"}:
-            return True
-        variants = algebraic_type.get("sum")
-        if isinstance(variants, dict) and isinstance(variants.get("variants"), list):
-            names = [owner_name_or_string(variant.get("name")) for variant in variants["variants"]
-                     if isinstance(variant, dict)]
-            return names == ["some", "none"]
-        return False
-    return None
-
-
-def owner_name_or_string(name):
-    """A variant name in the host's schema, or None when it isn't one."""
-    if isinstance(name, str):
-        return name
+def owner_variant_name(name):
+    """A sum variant's name, or None when the host didn't name it."""
     try:
         return owner_name(name)
     except ValueError:
         return None
 
 
+def owner_option(algebraic_type):
+    """Whether the host's SATS-JSON column type is Option: {"Sum": {"variants": [some, none]}}."""
+    if not isinstance(algebraic_type, dict) or len(algebraic_type) != 1:
+        raise ValueError("column type")
+    (kind, body), = algebraic_type.items()
+    if kind != "Sum":
+        return False
+    if not isinstance(body, dict) or not isinstance(body.get("variants"), list):
+        raise ValueError("column type")
+    names = [owner_variant_name(variant.get("name")) for variant in body["variants"] if isinstance(variant, dict)]
+    return names == ["some", "none"]
+
+
 def owner_option_value(value):
-    """Some(v) is [0, v] and None is [1, []] in positional SATS-JSON; {"some": v} and {"none": []} name them."""
-    if isinstance(value, dict) and len(value) == 1:
-        if "some" in value:
-            return value["some"]
-        if value.get("none") == []:
-            return None
+    """Some(v) is [0, v] and None is [1, []] in the host's positional SATS-JSON."""
     if isinstance(value, list) and len(value) == 2 and type(value[0]) is int:
         tag, payload = value
         if tag == 0:
@@ -138,25 +130,16 @@ def owner_option_value(value):
 
 def owner_rows(result):
     """Decode one /sql result's positional SATS-JSON rows into dicts, by its schema's names and Option types."""
-    columns = []
-    for element in result["schema"]["elements"]:
-        columns.append((owner_name(element["name"]), owner_option(element.get("algebraic_type"))))
+    columns = [(owner_name(element["name"]), owner_option(element["algebraic_type"]))
+               for element in result["schema"]["elements"]]
     if not columns:
         raise ValueError("missing columns")
     rows = []
     for row in result["rows"]:
         if not isinstance(row, list) or len(row) != len(columns):
             raise ValueError("row width")
-        decoded = {}
-        for (name, optional), value in zip(columns, row, strict=True):
-            # An unreadable type is only trusted when the value has the host's exact Option shape.
-            try:
-                decoded[name] = value if optional is False else owner_option_value(value)
-            except ValueError:
-                if optional:
-                    raise
-                decoded[name] = value
-        rows.append(decoded)
+        rows.append({name: owner_option_value(value) if optional else value
+                     for (name, optional), value in zip(columns, row, strict=True)})
     return rows
 
 
