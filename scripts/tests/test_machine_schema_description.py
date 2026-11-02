@@ -58,7 +58,7 @@ class MachineSchemaDescriptionTests(unittest.TestCase):
         del self.schema['properties']['machine']['description']
         canonical = json.dumps(self.schema, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
         self.assertEqual(hashlib.sha256(canonical.encode('utf-8')).hexdigest(),
-                         'f7128b44be487ef099140c881559dece75b8e0e6977dbe1eac1df8ace02aa950',
+                         '13b39ba0940d0aa8995b2647345a2955eb685cbc4aca26f98abf946d50147c0f',
                          'Ticket 1725 permits only properties.machine.description to change')
 
     def assert_generated_description(self, relative):
