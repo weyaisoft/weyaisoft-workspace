@@ -1,4 +1,5 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 IMP-0022 TST-0024
+// trace: REQ-0025 REQ-0026 REQ-0037 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051
 // Ticket 2504 spec. Two guards over capsuleer-schemas/examples, which the 2026-11-02 re-audit (PRD/research/imp-0022-audit.md)
 // found true only by a one-off probe:
 // - a refused change-set example writes a setting at scope override (IMP-0022). No file names its path: any file in

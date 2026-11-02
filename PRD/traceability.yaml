@@ -33584,6 +33584,112 @@ files:
     review_note: Ticket 1211 example of a change set's stored setting values or resets, checked by both
       checkers.
   reviewed_sha256: 5eb09ff5870579ea5935d629e3030fa87569b7a4cd2863469e13c96a36d65c48
+- path: capsuleer-schemas/examples/invalid/change-set-setting-override-locked.json
+  role: test
+  mode: manifest
+  reason: JSON artifact for change-set checks of stored setting values (ticket 2504); a global override of a setting
+    the capsule's type locks is refused by both checkers.
+  references:
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2504 - an origin of TST-0024, whose example coverage this file is part of.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2504 - an origin of TST-0024, whose example coverage this file is part of.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2504 - an origin of TST-0024, whose example coverage this file is part of.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2504 - an origin of TST-0024, whose example coverage this file is part of.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2504 - an origin of TST-0024, whose example coverage this file is part of.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2504 - the refused change-set example at scope override the 2478 re-audit found missing.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 2504 refused override write, checked by both checkers.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Ticket 2504 - pinned in expect.json and found by example-coverage.test.mjs's override guard.
+  reviewed_sha256: 1aed95925e80bde12e3110b57b3347fbc33dab22013ecea8fa55fa35d0f4eb0a
 - path: capsuleer-schemas/examples/invalid/change-set-setting-stale.json
   role: test
   mode: manifest
@@ -44090,7 +44196,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2250 adds type and range reasons for the layout.weight acceptance fixtures.
-  reviewed_sha256: 4774941ff832d4464927f3093d6ef0699a1ecde55c4011c5590c952b04d65ca2
+  reviewed_sha256: 01c7e528f526315cd92c884ed834b98a11ae3516b9a8bb4be7486c4c82a62f0a
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -84995,7 +85101,31 @@ files:
   - id: TST-0024
     reviewed_revision: 4
     review_note: Ticket 2504 - every type and op keeps a valid and a refused example.
-  reviewed_sha256: 48c6e465c411551d190a9c3b0e93f9f06524c219a237d9f86e1104344bea0ab3
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2504 - a requirement IMP-0022 implements; the override example is a change-set write.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2504 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2504 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2504 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2504 - the data types and ops TST-0024 verifies; the guard keeps their examples.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2504 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2504 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2504 - a requirement IMP-0022 implements, cited with it.
+  reviewed_sha256: fb4dba9a9042b4553c8afb3b8d3b71b999edf32c0b53d07d6843d04b13461f2b
 - path: capsuleer-schemas/layout-lock.test.mjs
   role: test
   mode: inline
