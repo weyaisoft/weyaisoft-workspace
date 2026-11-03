@@ -78,7 +78,7 @@ run before any example is checked.
 
 | File | What it defines |
 |---|---|
-| `schemas/change-set.schema.json` | Capsule puts, revisioned deletions and locale text checked together against a base world revision |
+| `schemas/change-set.schema.json` | Capsule puts, type revisions, revisioned deletions and locale text checked together against a base world revision |
 | `schemas/value-types.schema.json` | The building blocks: bool, int (range, unit), exact decimal, text (byte limit, format), choice, colour, length, duration, timestamp, reference, list, map, record, signal, style; unit declarations (id, dimension, scale); runtime values known / unknown / error |
 | `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
 | `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`) |
@@ -665,6 +665,32 @@ hook. Ownership comes from the installing app, never from the package.
 entries and text entries keyed by locale. New capsules use `replaces_revision: null`; edits and deletions must
 name the current capsule revision. A replacement's own `revision` must equal the stored revision plus one;
 keeping, lowering or skipping revisions is refused. A capsule may appear only once across puts and deletes.
+
+Types change through the same set. Each `types` entry carries a whole `capsuleer/capsule-type@1` document and
+`replaces_version`. A new type has `replaces_version: null` and version 1; a held one names its held version and gives
+exactly that version plus one, so a stale, missing or skipped version is refused. The world holds one version per type
+id. Every capsule that survives the set pinned to the replaced version must be re-put in it, pinned to the new one, or
+the set is refused naming each ("capsule X still pins type T version N"), and a put pinned to a version no `types`
+entry provides is refused as before. A core type changes only with a release, never by a change set. A package's type
+can be revised only in a set made by that package or the system; anyone may add or revise a standalone type. A type
+id may appear only once in `types`. Puts in the set are checked against the new version, and the whole trial is then
+checked as usual, so a change to a type's parts, hosts, forms, policy or renderer passes only if every surviving
+capsule and stored value still does. Its text keys must resolve like a capsule's. The checked session checks a set
+with `types` in full rather than through its incremental shortcut. Saving one is refused until the store writes types.
+
+| Example | What it checks |
+|---|---|
+| [change-set-type-revision.json](examples/valid/change-set-type-revision.json) | A package's type gains a part and its one capsule is re-pinned |
+| [change-set-type-new.json](examples/valid/change-set-type-new.json) | A new standalone type and a capsule of it |
+| [change-set-type-unpinned.json](examples/invalid/change-set-type-unpinned.json) | A capsule left on the replaced version |
+| [change-set-type-stale.json](examples/invalid/change-set-type-stale.json) | A stale replaces_version |
+| [change-set-type-replaces-null.json](examples/invalid/change-set-type-replaces-null.json) | A held type given as new |
+| [change-set-type-version-skip.json](examples/invalid/change-set-type-version-skip.json) | A skipped version |
+| [change-set-type-core.json](examples/invalid/change-set-type-core.json) | A core type |
+| [change-set-type-owner.json](examples/invalid/change-set-type-owner.json) | A package's type revised by a person |
+| [change-set-type-twice.json](examples/invalid/change-set-type-twice.json) | One type twice |
+| [change-set-type-put-unrevised.json](examples/invalid/change-set-type-put-unrevised.json) | A put pinned to a version no entry provides |
+| [change-set-type-host-removed.json](examples/invalid/change-set-type-host-removed.json) | A removed host a surviving capsule lives in |
 
 Stored setting values change through the same set. Each `set` entry carries a whole `capsuleer/setting-value@1`
 document and the `replaces_revision` of the value stored at its address (capsule, setting, scope, and person or

@@ -493,6 +493,9 @@ impl crate::Session {
     pub fn advance(&mut self, change: crate::AcceptedChange) -> Result<u64, String> {
         if !Arc::ptr_eq(&change.owner, &self.owner) { return Err("accepted change belongs to another session generation".into()); }
         if self.checks_cache.revision() != Some(change.trial.base_revision()) { return Err("accepted change belongs to another world revision".into()); }
+        // Ticket 2583: both checkers check a change set's types; saving them is the store's next ticket, so a saving set
+        // that carries any is refused here rather than holding a type the store's rows don't.
+        if !crate::list(&change.document.1["types"]).is_empty() { return Err("saving a change set's types isn't supported yet; check it with check_only".into()); }
         let (name, change_set) = change.document;
         let name = format!("{name}@{}", change.trial.base_revision() + 1);
         let mut delta = Advance { loading: false, edits: BTreeMap::new(), capsules: vec![], capsule_sources: BTreeMap::new(),

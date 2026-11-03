@@ -34,8 +34,10 @@ fn ids(rows: &Value, key: &str) -> Vec<String> {
     out
 }
 fn declared(docs: &[(String, Value)], field: &str, key: &str) -> Vec<String> {
+    // A change set's types (ticket 2583) are a revision it would write, not a declaration in the world.
     let mut out: Vec<String> = docs
         .iter()
+        .filter(|(_, d)| d["schema"] != "capsuleer/change-set@1")
         .flat_map(|(_, d)| list(&d[field]).iter().chain(if field == "types" && d["schema"] == "capsuleer/capsule-type@1" { Some(d) } else { None }))
         .map(|t| t[key].as_str().unwrap().to_string())
         .collect();

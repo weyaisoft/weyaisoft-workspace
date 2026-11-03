@@ -224,6 +224,10 @@ impl State {
     /// text entries replace the trial's.
     pub(super) fn apply(&mut self, doc: &Value, puts: &[(usize, &Value)], path: &str, touched: &BTreeSet<&str>) {
         for id in touched { self.keys.remove(id, false); }
+        // A type a change set adds or revises names its keys too (ticket 2583).
+        for (i, entry) in crate::list(&doc["types"]).iter().enumerate() {
+            self.collect(&entry["type"], &format!("{path}.types[{i}].type"), "");
+        }
         for &(i, entry) in puts {
             self.collect(&entry["capsule"], &format!("{path}.put[{i}].capsule"), "");
         }
