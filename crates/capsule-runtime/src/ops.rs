@@ -401,14 +401,29 @@ fn pure(name: &str, node: &Node, ins: &Ins, cx: &Ctx, fx: &mut Effects) -> Resul
         },
         "time_at" => match (get(ins, "date")?, get(ins, "time")?, get(ins, "zone")?) {
             (Value::Date(d), Value::TimeOfDay(ms), Value::Zone(z)) => {
-                let offset = zone_offset(z)?;
-                known("out", Value::Timestamp(d.0.checked_mul(DAY_MS).and_then(|x| x.checked_add(*ms)).and_then(|x| x.checked_sub(offset)).ok_or_else(overflow)?))
+                let local = d.0.checked_mul(DAY_MS).and_then(|x| x.checked_add(*ms)).ok_or_else(overflow)?;
+                let at = match (fixed_offset(z), cx.image.zones.get(z.as_str())) {
+                    (Some(offset), _) => local.checked_sub(offset).ok_or_else(overflow)?,
+                    // A local time the clocks skip or repeat names no one instant, so it is refused rather than guessed.
+                    (None, Some(rules)) => match rules.instants(local)[..] {
+                        [at] => at,
+                        [] => return Err(refused(format!("{d} {} doesn't happen in {z}: the clocks skip it", clock(*ms)))),
+                        _ => return Err(refused(format!("{d} {} happens twice in {z}: the clocks repeat it", clock(*ms)))),
+                    },
+                    (None, None) => return Err(unpinned(z)),
+                };
+                known("out", Value::Timestamp(at))
             }
             _ => Err(refused("time_at needs a date, a time of day and a zone")),
         },
         "time_parts" => match (get(ins, "at")?, get(ins, "zone")?) {
             (Value::Timestamp(t), Value::Zone(z)) => {
-                let local = t.checked_add(zone_offset(z)?).ok_or_else(overflow)?;
+                let offset = match (fixed_offset(z), cx.image.zones.get(z.as_str())) {
+                    (Some(offset), _) => offset,
+                    (None, Some(rules)) => rules.offset_at(*t),
+                    (None, None) => return Err(unpinned(z)),
+                };
+                let local = t.checked_add(offset).ok_or_else(overflow)?;
                 let date = Date::checked(local.div_euclid(DAY_MS)).ok_or_else(overflow)?;
                 Ok(BTreeMap::from([("date".into(), Runtime::Known(Value::Date(date))), ("time".into(), Runtime::Known(Value::TimeOfDay(local.rem_euclid(DAY_MS))))]))
             }
@@ -445,8 +460,17 @@ fn overflow() -> Runtime {
     Runtime::error(OVERFLOW, "the exact result is outside the supported range")
 }
 
-fn zone_offset(zone: &str) -> Result<i64, Runtime> {
-    fixed_offset(zone).ok_or_else(|| refused(format!("the image pins no rules for zone {zone}; only UTC and fixed Etc/GMT offsets are known")))
+fn unpinned(zone: &str) -> Runtime {
+    refused(format!("the image pins no rules for zone {zone}; only UTC and fixed Etc/GMT offsets are known"))
+}
+/// A time of day in ms as hh:mm:ss, with the ms when there are any.
+fn clock(ms: i64) -> String {
+    let hms = format!("{:02}:{:02}:{:02}", ms / 3_600_000, ms / 60_000 % 60, ms / 1000 % 60);
+    if ms % 1000 == 0 {
+        hms
+    } else {
+        format!("{hms}.{:03}", ms % 1000)
+    }
 }
 
 /// x / y rounded half to even, None for a zero divisor or a quotient past i64 (i64::MIN / -1).

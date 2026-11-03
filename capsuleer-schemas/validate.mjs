@@ -69,6 +69,8 @@ function parseJson(text) {
   catch (error) { error.code = 'P_JSON'; throw error }
 }
 const read = file => parseJson(readFileSync(file, 'utf8'))
+// The zone rule table scripts/tzdata_table.py writes from the vendored tzdata release; capc compiles in the same file.
+const TZDATA = JSON.parse(readFileSync(join(ROOT, 'tzdata/zones.json'), 'utf8'))
 // A key from a document or schema names an own field only, never one Object.prototype supplies (toString, __proto__).
 const ownField = (object, key) => object != null && Object.hasOwn(object, key) ? object[key] : undefined
 const jsonFiles = dir => existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => join(dir, f)) : []
@@ -525,6 +527,8 @@ function checkValue(world, vt, v, path, errs) {
       break
     case 'zone':
       if (typeof v !== 'string' || !/^[A-Za-z][A-Za-z0-9_+-]*(\/[A-Za-z][A-Za-z0-9_+-]*)*$/.test(v)) bad('expected an IANA-shaped zone name')
+      // Ticket 2559: a zone the pinned tzdata release doesn't have has no rules to pin.
+      else if (!Object.hasOwn(TZDATA.zones, v) && !Object.hasOwn(TZDATA.links, v)) bad(`zone ${v} is not in tzdata ${TZDATA.version}`)
       break
     case 'text':
       if (t !== 'string') { bad(`expected text, got ${JSON.stringify(v)}`); break }

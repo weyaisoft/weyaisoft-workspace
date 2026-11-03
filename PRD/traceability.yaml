@@ -7267,7 +7267,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Ticket 500 - maps the trace map to merge=tracemap (revision 2).
-  reviewed_sha256: fabaa4f64e0a680641e68ee002ed23009bb4b7fb62cf4fba2110daa3c611002e
+  reviewed_sha256: fddfb4d2453d5f1116f222d037a751372c6602a4831851cb1a85284239b381f1
 - path: .githooks/pre-commit
   role: implementation
   mode: inline
@@ -12199,6 +12199,8 @@ files:
   - packages/cas/emit.mjs
   - crates/capsule-compiler/src/emit.rs
   - crates/capsule-compiler/src/lib.rs
+  - crates/capsule-compiler/src/tzdata.rs
+  - capsuleer-schemas/tzdata/zones.json
   - capsuleer-schemas/catalogue/core.json
   - capsuleer-schemas/catalogue/setting-ledger.json
   - capsuleer-schemas/catalogue/settings.json
@@ -12310,7 +12312,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: c64a4d8fa452cd0c9b17668fd253376398aa8fe7212aec1af275baa552dcf07a
+  reviewed_sha256: b01d6b722cca9e39cd2ea90876bd7efdb8fa2a856fa6adab4cc6d06da61b2c30
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -12604,6 +12606,8 @@ files:
   - app/emit-demo.mjs
   - crates/capsule-compiler/src/emit.rs
   - crates/capsule-compiler/src/lib.rs
+  - crates/capsule-compiler/src/tzdata.rs
+  - capsuleer-schemas/tzdata/zones.json
   - capsuleer-schemas/catalogue/core.json
   - capsuleer-schemas/catalogue/setting-ledger.json
   - capsuleer-schemas/catalogue/settings.json
@@ -12688,7 +12692,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 6e9ec9ed98d4080e20cbae043159d1dd33954cecd8f1a8d87c36ac1396736154
+  reviewed_sha256: 151b8d40a7bbdb8186aa74d8639ca3e605bf41e46aefc80a3387dcc1bee3a3d0
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -32281,7 +32285,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: a6e92706794d7cf5b6f0a3b423e020216fefbdb4a379139de43511fce67514a5
+  reviewed_sha256: d4839d17e8b528c9338f565ae81e19d49b602bfb1963c5ff206294d4491fb67a
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -40729,6 +40733,105 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
       against revision 1.
   reviewed_sha256: 1430f9548af043a93570d3513060259c06767781642dd3ac28c08f20c7838d53
+- path: capsuleer-schemas/examples/invalid/data-zone-unknown.json
+  role: test
+  mode: manifest
+  reason: Ticket 2559 - a zone the pinned tzdata release doesn't have is refused by validate.mjs and capc alike.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  reviewed_sha256: cfcf67d87a4eb4889fb88707ef7ad827332e2a019ff319a5f1c680fffd57d39b
 - path: capsuleer-schemas/examples/invalid/design-unknown-part.json
   role: support
   mode: manifest
@@ -45731,7 +45834,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2250 adds type and range reasons for the layout.weight acceptance fixtures.
-  reviewed_sha256: 5635a920d48aae69baff3d1adc6795c9508db1b15402de06ef9f3cc6a6d62e25
+  reviewed_sha256: 1d7151d85d05e559a5e6ef5f867dda9452164cc06a300b4ef172805cc4bd7c77
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -91569,6 +91672,122 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 8ae52c0a70ac02c8f3110e54480c84fec045792ab9227c362f0e9acbd0fe73c9
+- path: capsuleer-schemas/tzdata/zones.json
+  role: support
+  mode: generated
+  reason: Ticket 2559 - the zone rule table scripts/tzdata_table.py writes, offline, from the vendored IANA release in vendor/tzdata (tzdata2026f.tar.gz); never edited by hand (--check says whether it is current). Its sources are vendor/tzdata and the script; generated_from lists the script only, because a vendored directory is not a file the validator accepts as a source.
+  generated_from:
+  - scripts/tzdata_table.py
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  reviewed_sha256: f45538ec16f511e2876bf6fe1b984cbdd514b3e00083feb0012327a0b56bd42a
 - path: capsuleer-schemas/validate.mjs
   role: support
   mode: inline
@@ -91872,7 +92091,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 1c29f5ec858b7a9403f9e14b09fef24fe7851445ab4126f14ddc87637d403517
+  reviewed_sha256: 75460c4eee6cd9e14f62cba54be7b54289b71f32f6843c1db54c13b6b175541b
 - path: changelog.yaml
   role: support
   mode: inline
@@ -93724,7 +93943,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 0f7435976ba107508a491621494dcc291324af088fd5fa8b1cc1ace29a9176f5
+  reviewed_sha256: fdfeb06453ed78062deec8b6bbdd14fbd89c570989f8f52ffc16ca64d9e2bc6b
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -94133,7 +94352,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: d273c2c0925eb36af73081b4b05799f475864539d2e969432a7034b8f5c80c9d
+  reviewed_sha256: 2236fd56718e5be6b38c5ed7443fef4fc9186ce7b8557c65377e107028638500
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -95474,7 +95693,58 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2250 - a stored setting value's refusal names its setting, so layout.weight refusals match
       validate.mjs.
-  reviewed_sha256: 0a1c1b4c95745f116ae320f22a105c95dc2a9acbd8af6a1faad5e1a280113799
+  reviewed_sha256: 9239617e2f3d8e33290ae9969f77bbaae0da9c445f1cb232b931569818fb3898
+- path: crates/capsule-compiler/src/tzdata.rs
+  role: implementation
+  mode: inline
+  reason: Ticket 2559 - compiles in the tzdata table so capc refuses an unknown zone and pins the rules of each zone an image names.
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  reviewed_sha256: 1a71f4f58799298d9b7edbaa99e346fb69a8bdebd10e361a8ac9271966388b62
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -96134,7 +96404,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 782de76ec3df7a22d1f59fb0b04fcb8e03494c0af532b815ef1fc4a11fe6936c
+  reviewed_sha256: 29d0da3fe400f76d837d240f46799c65c63ac1796fab280c23c76935999ebb04
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -100721,7 +100991,7 @@ files:
   - id: TST-0009
     reviewed_revision: 5
     review_note: Ticket 1051 - regression checks package setting lookup paths and named source entries.
-  reviewed_sha256: 0115d1dc48390eabfc80195c1352f44283c231177debb18a33c0d1b8203d5bc3
+  reviewed_sha256: ddb729e53c720a403e0fd507a60433d2af1bc66c8b8c66b9bbba51d17af57bf7
 - path: crates/capsule-compiler/tests/incremental.rs
   role: test
   mode: inline
@@ -101703,7 +101973,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: fb48193f01107d1ef8f35aa429ce72e47e2ba44e83b3920dac36a905f77c07a7
+  reviewed_sha256: 2441f85118d5ae1eee245a6495f3faa4ea96e7978f1d25185d5b96f4452dcbe2
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -101808,7 +102078,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - each program op's results, with unknown and error carried through.
-  reviewed_sha256: 4879b3c9a8a0b4a75a0a5ef4f77f515cc113e254f6a59742a81a8a3018359df0
+  reviewed_sha256: 6881cc27272cde53f8160986c4b29211b0560a9c12b5c5bedbbe012ca75ef6fd
 - path: crates/capsule-runtime/src/test.rs
   role: implementation
   mode: inline
@@ -102087,7 +102357,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
-  reviewed_sha256: b69c105c63d431e8b373ef694695c6c472dee683d3a2a2e87d44761bb1e5e327
+  reviewed_sha256: f8694983e062bacf333480f15e45b112852634e80f64d79a3d80eb84478a09ab
 - path: crates/capsule-runtime/src/value.rs
   role: implementation
   mode: inline
@@ -102965,7 +103235,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: f6357fed3d9e31f950ddfd2810bc6c35625447f97bf3d1a5f3f168d1ecc7bdd3
+  reviewed_sha256: 066d296e1b40d46a91d14623280fa1e16e05850607a9cdc0ff096a338889f219
 - path: crates/capsule-runtime/tests/list_uniqueness.rs
   role: test
   mode: inline
@@ -103620,7 +103890,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: dad656b600b04718aa518d1ce7950d29b91ff2cc92262f25e7d9fb16de8743ec
+  reviewed_sha256: 61dcdc276da8b4f318dd14cd5394a20bf8cac665b23d8a253b503ed2a9f15cce
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -104006,7 +104276,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: f33024181f186003d67b31e69869cd754bd808ca14bd25cb0656d53677f3f004
+  reviewed_sha256: 887eb09f39aa6982dc5f42490d986a7c70e1a5fc1eb2868d17633d59803bbd99
 - path: decisions.yaml
   role: support
   mode: inline
@@ -114028,6 +114298,81 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   reviewed_sha256: cb22d07d4bdd223ab73eef7091ccce09fe700a67ad994a731245b301d943be98
+- path: scripts/tests/test_tzdata_table.py
+  role: test
+  mode: inline
+  reason: Ticket 2559 - the committed tzdata table is current, a rerun writes the same bytes, and the table reads tzdata as zic does.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  reviewed_sha256: fafd71c294867a29932554706b14c7934ea6c6db02d6ab717e97b1c4981efcc4
 - path: scripts/ticket_check.py
   role: implementation
   mode: inline
@@ -114156,6 +114501,57 @@ files:
     review_note: Ticket 1850 - byte-identical in-place refresh, CRLF, out-of-order and null entries, unchanged
       CLI output.
   reviewed_sha256: baecc1fef178091eeb84cc6c51b20d770ea59e19f27743cb3a2d286d69146cd8
+- path: scripts/tzdata_table.py
+  role: implementation
+  mode: inline
+  reason: Ticket 2559 - writes the zone rule table from the vendored tzdata release, offline and byte-for-byte repeatable.
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
+  reviewed_sha256: bc721eeb34872ba152274631d7671243484200f6e69a828f7c0c641042167e04
 - path: scripts/update_trace_hashes.py
   role: implementation
   mode: inline
@@ -118257,7 +118653,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: b2c66e6573fa46309738114b6425f525e272387d861fe48f73ef41c50909d98d
+  reviewed_sha256: 6d33d86c385a348fd0b97a4f10d0622dc0618af73850264fafe01333c284c05f
 - path: tools/worldgen/README.md
   role: support
   mode: inline

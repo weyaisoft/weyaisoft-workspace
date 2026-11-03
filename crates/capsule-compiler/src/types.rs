@@ -641,6 +641,9 @@ fn value_inner(
             if !v.is_string() || !matches("^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z][A-Za-z0-9_+-]*)*$", s(v))?
             {
                 bad(errors, "expected an IANA-shaped zone name".into());
+            } else if !crate::tzdata::known(s(v)) {
+                // Ticket 2559: a zone the pinned tzdata release doesn't have has no rules to pin.
+                bad(errors, format!("zone {} is not in tzdata {}", s(v), crate::tzdata::version()));
             }
         }
         "text" => {
