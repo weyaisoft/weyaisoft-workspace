@@ -28,6 +28,8 @@
     "cas.place.swap": "Swap with",
     "cas.place.float":"Float over the page",
     "cas.menu.back": "Back",
+    "cas.menu.pop_out": "Pop out",
+    "cas.menu.dock": "Dock",
     "cas.floating.title": "Floating note",
     "cas.floating.help": "This capsule floats above Home. Its position, width and layer come from placement settings and stay inside the viewport.",
     "cas.header.title": "Capsuleer",

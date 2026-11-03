@@ -37,7 +37,7 @@ vi.mock('./runtime', async original => {
         runtime.events.push(`${machine} ${event}`)
         const current = states[machine].instances[instance]
         current.state = ['docked', 'floating'].includes(current.state)
-          ? event === 'gesture.long_press' ? 'floating' : 'docked'
+          ? event === 'menu.pop_out' ? 'floating' : event === 'menu.dock' ? 'docked' : current.state
           : current.state === 'hidden' ? 'visible' : 'hidden'
         return run(machine, current.state)
       },
@@ -77,7 +77,8 @@ test('with stored values, the bar runtime opens the store\'s compiled image and 
   expect(bar.dataset.state).toBe('closed')
   await waitFor(() => expect(window.capsuleMachines?.()[BOTTOM]?.pop_out).toBe('docked'))
   fireEvent.click(bar)
-  expect(runtime.events).toEqual(['machines.pop_out gesture.press', 'machines.bar_show gesture.press'])
+  // Ticket 2529: a press no longer reaches the pop-out machine (its menu's Pop out and Dock do); the show machine still takes it.
+  expect(runtime.events).toEqual(['machines.bar_show gesture.press'])
   await waitFor(() => expect(section(container, BOTTOM)!.dataset.state).toBe('open'))
   // The drawn bar has the stored thickness.
   expect(section(container, BOTTOM)!.style.height).toBe('60px')

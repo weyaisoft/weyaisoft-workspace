@@ -26,12 +26,12 @@ vi.mock('./module_bindings', async original => {
 const floated = vi.hoisted(() => ({ ids: [] as string[] }))
 vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
   has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
-  popOut: () => undefined, floating: (id: string) => floated.ids.includes(id), hasPopOut: () => false, press() {}, longPress() {} }) }))
+  popOut: () => undefined, floating: (id: string) => floated.ids.includes(id), hasPopOut: () => false, menuEntry() {} }) }))
 
 // The runtime a direct ImageView draws with: a machine-driven float for the ids given, as useBarRuntime reports it.
 const floats = (...ids: string[]): BarRuntime => ({ ready: true, hasBindings: false, has: () => false, draw: () => {},
   isOpen: () => false, setOpen: () => {}, errorFor: () => undefined, popOut: id => ids.includes(id) ? 'floating' : undefined,
-  floating: id => ids.includes(id), hasPopOut: () => false, press: () => {}, longPress: () => {} })
+  floating: id => ids.includes(id), hasPopOut: () => false, menuEntry: () => {} })
 
 const ORDER = 'placement.order', IDS = ['alpha', 'beta', 'gamma']
 function fixture(): AppImage {
