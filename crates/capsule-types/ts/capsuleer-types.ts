@@ -1736,6 +1736,10 @@ export namespace capsule {
     name: OpLoopName;
     kind: OpLoopKind;
     max_iterations: number;
+    /**
+     * One approval for the whole batch (decision scripting_choices). A money-moving effect step its body reaches, directly, through a nested loop or through a use of a script that can move money, is refused unless this loop or an enclosing one sets it, on every path to the step; an effect whose compensation moves money counts as one. Set, one approval request asked before the first pass states the list of money-moving actions every pass up to max_iterations would take and covers them all; it is still owner's, and still expires and fails closed. Default false.
+     */
+    batch_approval?: boolean;
   }
 
   export type OpLoopName = "loop";

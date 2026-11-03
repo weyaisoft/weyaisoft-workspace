@@ -1,0 +1,365 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "batchuse",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchuse.helper",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchuse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchuse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchuse.helper.title",
+        "intent": "Pays once when called.",
+        "description": "A helper script whose one step moves money."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 1
+        }
+      },
+      "flow": [
+        {
+          "from": "batchuse.helper.go",
+          "exit": "next",
+          "to": "batchuse.helper.pay"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchuse.helper.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchuse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchuse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchuse.helper.go.title",
+        "intent": "Starts the script when it is called.",
+        "description": "A call trigger that supplies no payload."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "batchuse.helper",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchuse.helper.pay",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchuse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchuse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchuse.helper.pay.title",
+        "intent": "Sends one payment for this pass, after owner approves it.",
+        "description": "An effect step that moves money and so must be approved."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": true,
+          "needs_approval": true
+        }
+      },
+      "home": {
+        "capsule": "batchuse.helper",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchuse.script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchuse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchuse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchuse.script.title",
+        "intent": "Refused: calls a paying helper once per loop pass.",
+        "description": "A loop that uses a script that can move money, without batch_approval."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 8
+        }
+      },
+      "flow": [
+        {
+          "from": "batchuse.script.go",
+          "exit": "next",
+          "to": "batchuse.script.each"
+        },
+        {
+          "from": "batchuse.script.each",
+          "exit": "body",
+          "to": "batchuse.script.call"
+        },
+        {
+          "from": "batchuse.script.each",
+          "exit": "done",
+          "to": "batchuse.script.tell"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchuse.script.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchuse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchuse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchuse.script.go.title",
+        "intent": "Starts the script when it is called.",
+        "description": "A call trigger that supplies no payload."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "batchuse.script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchuse.script.each",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchuse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchuse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchuse.script.each.title",
+        "intent": "Calls the helper once per pass.",
+        "description": "A repeat_until loop of at most three passes; the caller supplies the stop condition."
+      },
+      "logic": {
+        "op": {
+          "name": "loop",
+          "kind": "repeat_until",
+          "max_iterations": 3
+        }
+      },
+      "home": {
+        "capsule": "batchuse.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "until",
+          "source": {
+            "kind": "context",
+            "ref": "notice.stop"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchuse.script.call",
+      "type": {
+        "id": "use",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchuse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchuse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchuse.script.call.title",
+        "intent": "Calls the paying helper for this pass.",
+        "description": "A use step that runs the helper script."
+      },
+      "logic": {
+        "op": {
+          "name": "use",
+          "component": "batchuse.helper",
+          "revision": 1
+        }
+      },
+      "home": {
+        "capsule": "batchuse.script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchuse.script.tell",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchuse"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchuse"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchuse.script.tell.title",
+        "intent": "Shows a notice when the loop finishes.",
+        "description": "A notice step that moves no money."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "home": {
+        "capsule": "batchuse.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "capsule.batchuse.helper.title": "helper",
+    "capsule.batchuse.helper.go.title": "helper go",
+    "capsule.batchuse.helper.pay.title": "helper pay",
+    "capsule.batchuse.script.title": "script",
+    "capsule.batchuse.script.go.title": "script go",
+    "capsule.batchuse.script.each.title": "script each",
+    "capsule.batchuse.script.call.title": "script call",
+    "capsule.batchuse.script.tell.title": "script tell"
+  }
+}
