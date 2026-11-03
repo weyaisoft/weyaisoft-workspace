@@ -10730,6 +10730,60 @@ files:
     reviewed_revision: 3
     review_note: Audited the acceptance clauses against commands and source.
   reviewed_sha256: afd583c96ad24166ecb9063625dce3abd848206b08564c6a330082983feedaf3
+- path: PRD/research/revision-writes.md
+  role: support
+  mode: inline
+  reason: Research and build design for type, catalogue and schema revision writes in a change set (ticket 2571).
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: An origin of ARC-0018 and IMP-0022, cited as their origin; not otherwise used by this research.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: An origin of ARC-0018 and IMP-0022, cited as their origin; not otherwise used by this research.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: The brainstorm origin of saving several changes as one unit; the design keeps revisions in the same all-or-nothing set.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The brainstorm origin of REQ-0025's change set; read for what a revision write must carry.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: An origin of ARC-0018 and IMP-0022, cited as their origin; not otherwise used by this research.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: An origin of ARC-0018 and IMP-0022, cited as their origin; not otherwise used by this research.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Its clause on new revisions of types, catalogues and schemas is what this research designs.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: A requirement IMP-0022 implements, cited because IMP-0022 is; the design leaves it unchanged.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: A requirement IMP-0022 implements, cited because IMP-0022 is; the design leaves it unchanged.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: A requirement IMP-0022 implements, cited because IMP-0022 is; the design leaves it unchanged.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: A requirement IMP-0022 implements, cited because IMP-0022 is; the design leaves it unchanged.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: A requirement IMP-0022 implements, cited because IMP-0022 is; the design leaves it unchanged.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: A requirement IMP-0022 implements, cited because IMP-0022 is; the design leaves it unchanged.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: A requirement IMP-0022 implements, cited because IMP-0022 is; the design leaves it unchanged.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Lists type, catalogue and schema revisions in the change set's write vocabulary; the proposed fields follow it.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Its audit (imp-0022-audit.md) found these writes missing; the build tickets here close that clause.
+  reviewed_sha256: eab447a2617ed03eca3b92e74eec05e63f84cb8a8bd4b015d4638c6b22b69f00
 - path: PRD/research/runtime-renderer-audit.md
   role: support
   mode: inline
