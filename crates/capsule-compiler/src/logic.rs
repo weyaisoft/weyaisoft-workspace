@@ -262,6 +262,22 @@ impl<'a> Logic<'a> {
         };
         times * self.budget(component)
     }
+    /// Whether a step can move money: a money-moving effect (its own declaration or its catalogue action's), or a use of
+    /// a script one of whose steps can (ticket 2564).
+    fn moves_money(&self, id: &str, seen: &mut BTreeSet<String>) -> bool {
+        if !seen.insert(id.to_string()) {
+            return false;
+        }
+        let o = self.op(id);
+        if self.kind(id) == "effect" {
+            return o["moves_money"] == true || self.w.get("effect", s(&o["action"])).is_some_and(|a| a["moves_money"] == true);
+        }
+        if !self.call(id) {
+            return false;
+        }
+        let callee: Vec<String> = self.children_of(s(&o["component"])).cloned().collect();
+        callee.iter().any(|child| self.moves_money(child, seen))
+    }
     fn program_effects(&self, id: &str) -> f64 {
         match self.kind(id) {
             "emit" => 1.0,
@@ -1236,6 +1252,36 @@ impl<'a> Logic<'a> {
                     self.budget(id)
                 ),
             );
+        }
+        // Ticket 2564 (decision scripting_choices): a money-moving effect runs in a loop only under one approval of the
+        // whole batch, as validate.mjs checks. A step a loop's body reaches runs once per pass; a money-moving effect
+        // there, or a use of a script that can move money, needs that loop or an enclosing one to set batch_approval.
+        let loops: Vec<(&String, bool, BTreeSet<String>)> = steps
+            .iter()
+            .filter(|step| self.kind(step) == "loop")
+            .map(|step| {
+                let body = list(&c["flow"])
+                    .iter()
+                    .find(|f| f["from"] == step.as_str() && f["exit"] == "body")
+                    .map(|f| s(&f["to"]).to_string());
+                (step, self.op(step)["batch_approval"] == true, reachable(&graph, body))
+            })
+            .collect();
+        for step in &steps {
+            let around: Vec<_> = loops.iter().filter(|(_, _, body)| body.contains(step)).collect();
+            if around.is_empty() || around.iter().any(|(_, batch, _)| *batch) || !self.moves_money(step, &mut BTreeSet::new()) {
+                continue;
+            }
+            let inner = around.iter().min_by_key(|(_, _, body)| body.len()).map(|(id, ..)| id.as_str()).unwrap_or_default();
+            let message = if self.kind(step) == "effect" {
+                format!("money-moving effect {step} runs in loop {inner}, and no loop around it sets batch_approval")
+            } else {
+                format!(
+                    "{step} uses {}, which can move money, in loop {inner}, and no loop around it sets batch_approval",
+                    s(&self.op(step)["component"])
+                )
+            };
+            issue(errors, "L_LOOP_MONEY", id, &format!("{path}.flow"), message);
         }
     }
     fn machine(&self, id: &str, c: &Value, path: &str, errors: &mut Vec<Diagnostic>) {

@@ -2724,6 +2724,9 @@ pub mod capsule {
         pub kind: OpLoopKind,
         #[serde(rename = "max_iterations")]
         pub max_iterations: crate::Integer,
+        /// One approval for the whole batch (decision scripting_choices). A money-moving effect step its body reaches, directly, through a nested loop or through a use of a script that can move money, is refused unless this loop or an enclosing one sets it. Set, one approval request asked before the first pass states the list of money-moving actions every pass up to max_iterations would take and covers them all; it is still owner's, and still expires and fails closed. Default false.
+        #[serde(rename = "batch_approval", default, deserialize_with = "crate::present")]
+        pub batch_approval: Option<bool>,
     }
 
     json_const!(

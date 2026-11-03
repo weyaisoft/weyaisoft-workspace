@@ -376,6 +376,22 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   pass of every loop it sits in, a call counts the called script's own maximum, and both ways out of a branch
   count. Executions through a loop's body and done exits add when they reach the same step: a three-pass loop
   reaching one notify step through both exits needs `max_effects` of at least four.
+  No money-moving effect runs in a loop unless the whole batch is approved at once (decision `scripting_choices`;
+  scripts have no parallel branches, so loops are the only batch). Every step a loop's `body` exit reaches runs
+  once per pass. A money-moving effect step there, directly, through a nested loop or through a `use` of a script
+  that can move money, is refused unless that loop or an enclosing one sets `batch_approval: true`. A loop that
+  sets it asks one approval request before its first pass. The request states the list of money-moving actions
+  every pass up to `max_iterations` would take and covers them all. The approval itself is unchanged: owner
+  gives it, and it expires and fails closed. A money-moving effect outside any loop asks as before. Both checkers
+  apply this rule.
+
+  | Example | What it checks |
+  |---|---|
+  | [loop-batch-approval.json](examples/valid/loop-batch-approval.json) | A loop with `batch_approval` around a money-moving effect |
+  | [loop-money-unbatched.json](examples/invalid/loop-money-unbatched.json) | A money-moving effect directly in a loop body without `batch_approval` |
+  | [loop-money-nested-unbatched.json](examples/invalid/loop-money-nested-unbatched.json) | One in a nested loop, where neither loop sets it |
+  | [loop-money-use-unbatched.json](examples/invalid/loop-money-use-unbatched.json) | A loop body that uses a script that can move money, without it |
+
   Operation lookup uses a capsule's own `logic.op`, falling back to its type's `logic.op`. A program or
   script can therefore be used by reference without repeating the operation in its instance record.
   A script recognised through its type with no instance `logic` field takes its type's `logic.max_effects`,
@@ -596,7 +612,7 @@ The existing control ops have these additional forms:
 |---|---|
 | `branch(kind: union, value_type, cases: [{case, exit}])` | Input `value: V`; each named case exit plus required `default` |
 | `branch(kind: ranges, value_type, ranges: [{interval, exit}])` | Input `value: V`; first matching interval exit plus required `default` |
-| `loop(kind, max_iterations)` | Existing items/item or until ports, plus `index: int` in count, from 0 through 99999; body/done exits |
+| `loop(kind, max_iterations, batch_approval)` | Existing items/item or until ports, plus `index: int` in count, from 0 through 99999; body/done exits; `batch_approval` (optional) approves every money-moving action of all passes at once |
 | `return()` | Inputs are the containing script's outputs; ends the current run immediately, including from a branch or loop body |
 | `use(component, revision, each: true, max_items)` | Each interface port becomes a list of its original type, bounded by max_items; script calls retain next/catch/finally |
 

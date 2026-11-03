@@ -1,0 +1,346 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "batchpay",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchpay.script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchpay"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchpay"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchpay.script.title",
+        "intent": "Pays up to three times in one run under one approval of the whole batch.",
+        "description": "A loop that sets batch_approval around a money-moving effect: one request, asked before the first pass, lists every payment the passes would make."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 8
+        }
+      },
+      "flow": [
+        {
+          "from": "batchpay.script.go",
+          "exit": "next",
+          "to": "batchpay.script.each"
+        },
+        {
+          "from": "batchpay.script.each",
+          "exit": "body",
+          "to": "batchpay.script.pay"
+        },
+        {
+          "from": "batchpay.script.each",
+          "exit": "done",
+          "to": "batchpay.script.tell"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchpay.script.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchpay"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchpay"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchpay.script.go.title",
+        "intent": "Starts the script when it is called.",
+        "description": "A call trigger that supplies no payload."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "batchpay.script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchpay.script.each",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchpay"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchpay"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchpay.script.each.title",
+        "intent": "Pays once per pass, all passes approved together before the first one.",
+        "description": "A repeat_until loop of at most three passes; the caller supplies the stop condition."
+      },
+      "logic": {
+        "op": {
+          "name": "loop",
+          "kind": "repeat_until",
+          "max_iterations": 3,
+          "batch_approval": true
+        }
+      },
+      "home": {
+        "capsule": "batchpay.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "until",
+          "source": {
+            "kind": "context",
+            "ref": "notice.stop"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchpay.script.pay",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchpay"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchpay"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchpay.script.pay.title",
+        "intent": "Sends one payment for this pass, after owner approves it.",
+        "description": "An effect step that moves money and so must be approved."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": true,
+          "needs_approval": true
+        }
+      },
+      "home": {
+        "capsule": "batchpay.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchpay.script.tell",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchpay"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchpay"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchpay.script.tell.title",
+        "intent": "Shows a notice when the loop finishes.",
+        "description": "A notice step that moves no money."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "home": {
+        "capsule": "batchpay.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchpay.test",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchpay"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchpay"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchpay.test.title",
+        "intent": "Pins a test snapshot for batchpay.script.",
+        "description": "Declares fixed bindings, a trigger and an expected exit with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "batchpay.script",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [
+          {
+            "capsule": "batchpay.script.pay",
+            "port": "to",
+            "value": "x"
+          },
+          {
+            "capsule": "batchpay.script.pay",
+            "port": "message",
+            "value": "type.trace"
+          },
+          {
+            "capsule": "batchpay.script.tell",
+            "port": "to",
+            "value": "x"
+          },
+          {
+            "capsule": "batchpay.script.tell",
+            "port": "message",
+            "value": "type.trace"
+          },
+          {
+            "capsule": "batchpay.script.each",
+            "port": "until",
+            "value": false
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "batchpay.script.go",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "batchpay.script.go",
+              "exit": "next"
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": [
+            {
+              "capsule": "batchpay.script.pay",
+              "outputs": {},
+              "exit": "next",
+              "error_code": null
+            },
+            {
+              "capsule": "batchpay.script.tell",
+              "outputs": {},
+              "exit": "next",
+              "error_code": null
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "text": {
+    "capsule.batchpay.script.title": "script",
+    "capsule.batchpay.script.go.title": "script go",
+    "capsule.batchpay.script.each.title": "script each",
+    "capsule.batchpay.script.pay.title": "script pay",
+    "capsule.batchpay.script.tell.title": "script tell",
+    "capsule.batchpay.test.title": "test"
+  }
+}

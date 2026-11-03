@@ -1668,6 +1668,26 @@ function meaning(world, resolvedPorts) {
           if (!consumers.size || [...consumers].some(id => !body.has(id) || done.has(id) || bypass.has(id))) E(L, `loop index ${s.id} is only readable inside its body`)
         }
       }
+      // Ticket 2564 (decision scripting_choices): a money-moving effect runs in a loop only under one approval of the whole
+      // batch. A step a loop's body reaches runs once per pass; a money-moving effect there, or a use of a script that can
+      // move money, needs that loop or an enclosing one (whose body reaches it too) to set batch_approval.
+      const movesMoney = (x, seen = new Set()) => {
+        if (!x || seen.has(x.id)) return false
+        seen.add(x.id)
+        if (op(x)?.name === 'effect') return op(x).moves_money === true || world.effects.get(op(x).action)?.moves_money === true
+        if (!calls(x)) return false
+        const callee = world.capsules.get(op(x).component)
+        return [...world.capsules.values()].some(y => container(y.id)?.id === callee.id && movesMoney(y, seen))
+      }
+      const loops = steps.filter(s => op(s)?.name === 'loop')
+        .map(s => ({ id: s.id, batch: op(s).batch_approval === true, body: reachableFrom(c.flow?.find(f => f.from === s.id && f.exit === 'body')?.to) }))
+      for (const x of steps) {
+        const around = loops.filter(l => l.body.has(x.id))
+        if (!around.length || around.some(l => l.batch) || !movesMoney(x)) continue
+        const inner = around.reduce((a, b) => b.body.size < a.body.size ? b : a).id
+        if (op(x).name === 'effect') E(L, `money-moving effect ${x.id} runs in loop ${inner}, and no loop around it sets batch_approval`)
+        else E(L, `${x.id} uses ${op(x).component}, which can move money, in loop ${inner}, and no loop around it sets batch_approval`)
+      }
       for (const s of steps) if (op(s)?.name === 'branch' && op(s).kind)
         for (const exit of exitsOf(s).filter(e => !['catch', 'finally'].includes(e)))
           if (!used.has(`${s.id}.${exit}`)) E(L, `multi-way branch ${s.id} needs its ${exit} exit`)
