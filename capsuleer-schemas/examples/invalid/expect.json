@@ -406,5 +406,7 @@
  "named-layout-duplicate.json": "layout entry 1 repeats bar.left placement.order",
  "loop-money-unbatched.json": "money-moving effect batchdirect.script.pay runs in loop batchdirect.script.each, and no loop around it sets batch_approval",
  "loop-money-nested-unbatched.json": "money-moving effect batchnested.script.pay runs in loop batchnested.script.inner, and no loop around it sets batch_approval",
- "loop-money-use-unbatched.json": "batchuse.script.call uses batchuse.helper, which can move money, in loop batchuse.script.each, and no loop around it sets batch_approval"
+ "loop-money-use-unbatched.json": "batchuse.script.call uses batchuse.helper, which can move money, in loop batchuse.script.each, and no loop around it sets batch_approval",
+ "loop-money-sibling-batched.json": "money-moving effect batchsibling.script.pay runs in loop batchsibling.script.first, and no loop around it sets batch_approval",
+ "loop-money-compensation-unbatched.json": "effect batchundo.script.pay is undone by money-moving batchundo.script.refund, in loop batchundo.script.each, and no loop around it sets batch_approval"
 }

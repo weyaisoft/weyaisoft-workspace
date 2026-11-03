@@ -382,12 +382,18 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   that can move money, is refused unless that loop or an enclosing one sets `batch_approval: true`. A loop that
   sets it asks one approval request before its first pass. The request states the list of money-moving actions
   every pass up to `max_iterations` would take and covers them all. The approval itself is unchanged: owner
-  gives it, and it expires and fails closed. A money-moving effect outside any loop asks as before. Both checkers
-  apply this rule.
+  gives it, and it expires and fails closed. A money-moving effect outside any loop asks as before. Every path
+  counts: the step is refused when any path from a trigger enters an unbatched loop's body and reaches it without
+  entering a batched loop's body, so a batched loop covers only the passes that run inside it, not a sibling loop
+  that shares the step. An effect that moves no money but whose `compensate` chain does counts as money-moving,
+  since a failed run undoes it once per completed pass. Both checkers apply this rule.
 
   | Example | What it checks |
   |---|---|
   | [loop-batch-approval.json](examples/valid/loop-batch-approval.json) | A loop with `batch_approval` around a money-moving effect |
+  | [loop-batch-inner.json](examples/valid/loop-batch-inner.json) | An unbatched outer loop around an inner loop that sets it |
+  | [loop-money-sibling-batched.json](examples/invalid/loop-money-sibling-batched.json) | Two loops share the money-moving step and only one sets it |
+  | [loop-money-compensation-unbatched.json](examples/invalid/loop-money-compensation-unbatched.json) | A loop repeats an effect whose compensation moves money, without it |
   | [loop-money-unbatched.json](examples/invalid/loop-money-unbatched.json) | A money-moving effect directly in a loop body without `batch_approval` |
   | [loop-money-nested-unbatched.json](examples/invalid/loop-money-nested-unbatched.json) | One in a nested loop, where neither loop sets it |
   | [loop-money-use-unbatched.json](examples/invalid/loop-money-use-unbatched.json) | A loop body that uses a script that can move money, without it |
