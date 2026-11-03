@@ -1058,7 +1058,7 @@ export namespace app_image {
 export namespace change_set {
 
   /**
-   * Checks capsule puts, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
+   * Checks capsule puts, type revisions, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
    */
   export interface ChangeSet {
     schema: ChangeSetSchema;
@@ -1071,6 +1071,10 @@ export namespace change_set {
      */
     check_only: boolean;
     put: Array<ChangeSetPutItem>;
+    /**
+     * Types to add or save at their next version. The world holds one version per type id: every capsule that survives the set pinned to the replaced version must be re-put in it, pinned to the new one. A core type changes only with a release; a package's type only in a set made by that package or the system. Each type id may occur only once.
+     */
+    types?: Array<ChangeSetTypesItem>;
     delete: Array<ChangeSetDeleteItem>;
     /**
      * Stored setting values to add or replace. A global override is a value with scope override; enabled false switches it off and keeps its value.
@@ -1102,6 +1106,14 @@ export namespace change_set {
      * Null for a new capsule; otherwise the current stored revision this put replaces.
      */
     replaces_revision: number | null;
+  }
+
+  export interface ChangeSetTypesItem {
+    type: capsule_type.CapsuleType;
+    /**
+     * Null for a new type, whose version is then 1; otherwise the held version, and the type's own version is exactly one more.
+     */
+    replaces_version: number | null;
   }
 
   export interface ChangeSetDeleteItem {

@@ -318,6 +318,8 @@ struct Packages(Arc<Vec<Entry>>);
 checkpoint_tuple!(Packages);
 impl Packages {
     fn push(&mut self, entry: Entry) { Arc::make_mut(&mut self.0).push(entry); }
+    /// The package whose name this is, for a trial that revises one of its types (ticket 2583).
+    fn named_mut(&mut self, name: &str) -> Option<&mut Entry> { Arc::make_mut(&mut self.0).iter_mut().find(|p| s(&p.value["name"]) == name) }
 }
 impl Deref for Packages { type Target = Vec<Entry>; fn deref(&self) -> &Self::Target { &self.0 } }
 #[cfg(test)]
@@ -2076,15 +2078,17 @@ pub fn check(
             }
             trial.tables.get_mut("capsule").unwrap().remove(id);
         }
+        types_revised(d, path, &w, &mut trial, &mut errors);
         settings(d, path, &sound, &w, &mut trial, &mut errors);
         person_state(d, path, &sound, &w, &mut trial, schemas,
             cache.capture_trial || !w.person_state.is_empty(), &mut errors, &mut type_errors);
         trial.prepare_components();
         if !loading { trial.text.apply(d, &sound, path, &touched); }
         let mut resolve_profile = Some(crate::Profile::new("trial.resolve"));
-        // Setting entries change stored values, which the incremental shortcut never re-reads: check those in full.
+        // Setting entries change stored values, which the incremental shortcut never re-reads: check those in full. So
+        // does a type revision, which changes the checks of every capsule of that type (ticket 2583).
         let mut incremental = ready && !cache.full && sound.len() == list(&d["put"]).len()
-            && list(&d["set"]).is_empty() && list(&d["reset"]).is_empty()
+            && list(&d["set"]).is_empty() && list(&d["reset"]).is_empty() && list(&d["types"]).is_empty()
             && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty());
         let mut same_semantics = !loading && incremental && list(&d["delete"]).is_empty() && sound.iter().all(|(_, entry)| {
             let c = &entry["capsule"];
@@ -2220,6 +2224,75 @@ pub fn check(
         else { confidentiality_errors }
     } else {
         errors
+    }
+}
+/// Ticket 2583: a change set's types add a type or save its next version (validate.mjs's checkChangeSet). The world
+/// holds one version per type id: a new type has replaces_version null and version 1, a held one names its held version
+/// and gives exactly one more, and every capsule that survives the set pinned to the replaced version must be re-put in
+/// it. A core type changes only with a release; a package's type only in a set made by that package or the system. The
+/// trial's phases check the rest, so a change to parts, hosts, forms, policy or renderer passes only if every surviving
+/// capsule and stored value still does.
+fn types_revised(d: &Value, path: &str, w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {
+    // A core catalogue's types sit beside its renderers: "<document>.types[i]" for a "<document>.renderers[j]".
+    let core: Vec<String> = w.table("renderer").values()
+        .filter_map(|r| r.path.rsplit_once(".renderers[").map(|(document, _)| format!("{document}.types[")))
+        .collect();
+    let (kind, by) = (s(&d["made_by"]["kind"]), s(&d["made_by"]["id"]));
+    let mut revised = BTreeSet::new();
+    for (i, entry) in list(&d["types"]).iter().enumerate() {
+        let t = &entry["type"];
+        let id = s(&t["id"]);
+        let p = format!("{path}.types[{i}]");
+        if !revised.insert(id) {
+            issue(errors, "R_DUPLICATE_TYPE", "", &p, format!("type {id} occurs more than once in types"),
+                "Revise a type once per change set.");
+            continue;
+        }
+        let held = w.table("type").get(id);
+        if held.is_some_and(|e| core.iter().any(|prefix| e.path.starts_with(prefix.as_str()))) {
+            issue(errors, "R_TYPE_CORE", "", &p, format!("type {id} is a core type; core types change only with a release"),
+                "Leave core types to a release; revise a package or standalone type instead.");
+            continue;
+        }
+        let owner = w.packages.iter()
+            .find(|pack| list(&pack.value["types"]).iter().any(|x| s(&x["id"]) == id))
+            .map(|pack| s(&pack.value["name"]).to_string());
+        if let Some(owner) = &owner {
+            if kind != "system" && !(kind == "package" && by == owner) {
+                issue(errors, "R_TYPE_OWNER", "", &p,
+                    format!("type {id} belongs to package {owner}; only that package or the system may revise it"),
+                    "Make the change set as the owning package or the system.");
+            }
+        }
+        let current = held.map(|e| e.value["version"].clone()).unwrap_or(Value::Null);
+        if !revision_equal(&entry["replaces_version"], &current) {
+            issue(errors, "R_TYPE_REPLACES_VERSION", "", &format!("{p}.replaces_version"),
+                format!("type {id} replaces version {}, held version {current}", entry["replaces_version"]),
+                "Use the held type version, or null for a new type.");
+        }
+        let next = integer(&entry["replaces_version"]).unwrap_or(0.0) + 1.0;
+        if integer(&t["version"]) != Some(next) {
+            issue(errors, "R_TYPE_NEXT_VERSION", "", &format!("{p}.type.version"),
+                format!("type {id} has version {}, expected {next}", t["version"]),
+                "Give a new type version 1 and a revised one its held version plus one.");
+        }
+        trial.tables.get_mut("type").unwrap().insert(id.into(), Entry { value: t.clone(), path: format!("{p}.type") });
+        if let Some(pack) = owner.as_deref().and_then(|owner| trial.packages.named_mut(owner)) {
+            for x in pack.value["types"].as_array_mut().into_iter().flatten() {
+                let same = s(&x["id"]) == id;
+                if same { *x = t.clone(); }
+            }
+        }
+        if let (Some(old), Some(new)) = (integer(&current), integer(&t["version"])) {
+            if old != new {
+                for (cid, c) in trial.table("capsule") {
+                    if s(&c.value["type"]["id"]) == id && integer(&c.value["type"]["version"]) == Some(old) {
+                        issue(errors, "R_TYPE_STILL_PINNED", cid, &p, format!("capsule {cid} still pins type {id} version {current}"),
+                            "Re-put every capsule of the type, pinned to its new version, in the same change set.");
+                    }
+                }
+            }
+        }
     }
 }
 /// A change set's stored setting values follow put's revision rule: replaces_revision names the stored revision (null
