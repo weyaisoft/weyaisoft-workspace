@@ -86,13 +86,16 @@ export function HelpPanel({ image, locale, capsule, style, close }: {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => { if (dialog.current && !dialog.current.open) dialog.current.showModal() }, [])
   const help = helpText(image, locale, capsule)
+  // Ticket 2539: the close button always has a name: the close name, else the text table's line saying it's missing, else
+  // the panel's own error line (a missing close name always adds one), never nothing.
+  const closeName = help.close ?? helpWord(image, locale, 'cas.help.close_missing') ?? help.errors[0] ?? `Missing text in ${locale}.`
   // Closed at once, not on the dialog's queued close event, so a help key pressed straight after opens it again.
   const shut = () => { dialog.current?.close(); close() }
   return <dialog ref={dialog} className="help-panel" style={style} data-over-frame="" aria-labelledby="capsule-help-title"
     onCancel={event => { event.preventDefault(); shut() }}>
     <header className="help-head">
       <h2 id="capsule-help-title">{help.title ?? helpWord(image, locale, 'cas.help.title')}</h2>
-      <button type="button" className="help-close" autoFocus aria-label={help.close} onClick={shut}>
+      <button type="button" className="help-close" autoFocus aria-label={closeName} onClick={shut}>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
       </button>
     </header>
