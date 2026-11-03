@@ -1669,6 +1669,38 @@ function meaning(world, resolvedPorts) {
           if (!consumers.size || [...consumers].some(id => !body.has(id) || done.has(id) || bypass.has(id))) E(L, `loop index ${s.id} is only readable inside its body`)
         }
       }
+      // Ticket 2564 (decision scripting_choices): a money-moving effect runs in a loop only under one approval of the whole
+      // batch. A step a loop's body reaches runs once per pass; a money-moving effect there, or a use of a script that can
+      // move money, needs that loop or an enclosing one (whose body reaches it too) to set batch_approval. Every path counts
+      // (review round 2, task-2587-finding-1): a step is refused when some path from a trigger enters an unbatched loop's
+      // body and reaches it without entering a batched loop's body, so a batched sibling sharing the step covers only its
+      // own passes. An effect undone by a money-moving compensation moves money too (task-2587-finding-3).
+      const ownMoney = x => op(x)?.name === 'effect' && (op(x).moves_money === true || world.effects.get(op(x).action)?.moves_money === true)
+      const movesMoney = (x, seen = new Set()) => {
+        if (!x || seen.has(x.id)) return false
+        seen.add(x.id)
+        if (op(x)?.name === 'effect') return [x, ...compensationChain(x)].some(ownMoney)
+        if (!calls(x)) return false
+        const callee = world.capsules.get(op(x).component)
+        return [...world.capsules.values()].some(y => container(y.id)?.id === callee.id && movesMoney(y, seen))
+      }
+      const loops = steps.filter(s => op(s)?.name === 'loop')
+        .map(s => ({ id: s.id, batch: op(s).batch_approval === true, start: c.flow?.find(f => f.from === s.id && f.exit === 'body')?.to }))
+      const batched = new Set(loops.filter(l => l.batch).map(l => l.id)), unbatchedPass = f => batched.has(f.from) && f.exit === 'body'
+      const free = new Set(triggers.flatMap(t => [...reachableFrom(t.id, unbatchedPass)]))
+      for (const l of loops) {
+        l.body = reachableFrom(l.start)
+        l.unapproved = l.batch || !free.has(l.id) ? new Set() : reachableFrom(l.start, unbatchedPass)
+      }
+      for (const x of steps) {
+        const around = loops.filter(l => l.unapproved.has(x.id))
+        if (!around.length || !movesMoney(x)) continue
+        const inner = around.reduce((a, b) => b.body.size < a.body.size ? b : a).id
+        const undo = op(x).name === 'effect' && !ownMoney(x) && compensationChain(x).find(ownMoney)
+        if (undo) E(L, `effect ${x.id} is undone by money-moving ${undo.id}, in loop ${inner}, and no loop around it sets batch_approval`)
+        else if (op(x).name === 'effect') E(L, `money-moving effect ${x.id} runs in loop ${inner}, and no loop around it sets batch_approval`)
+        else E(L, `${x.id} uses ${op(x).component}, which can move money, in loop ${inner}, and no loop around it sets batch_approval`)
+      }
       for (const s of steps) if (op(s)?.name === 'branch' && op(s).kind)
         for (const exit of exitsOf(s).filter(e => !['catch', 'finally'].includes(e)))
           if (!used.has(`${s.id}.${exit}`)) E(L, `multi-way branch ${s.id} needs its ${exit} exit`)

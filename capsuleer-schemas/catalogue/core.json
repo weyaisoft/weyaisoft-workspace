@@ -3948,7 +3948,8 @@
    "purpose": "Runs its body exit once per item of items (for_each, offering it on item) or until until is a known true (repeat_until), never more than max_iterations times, then leaves by done. index is the zero-based pass number, readable only in its body.",
    "params": {
     "kind": "for_each or repeat_until.",
-    "max_iterations": "The most passes it makes."
+    "max_iterations": "The most passes it makes.",
+    "batch_approval": "Optional; true asks one approval, before the first pass, for every money-moving action the passes would take. A money-moving effect in its body needs it here or on an enclosing loop."
    },
    "type_vars": {
     "T": {}

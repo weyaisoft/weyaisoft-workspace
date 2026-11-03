@@ -200,6 +200,8 @@ function isLogic(error, world) {
     /^effect .*moves money|^effect .*needs approval|^effect .*can move money|^compensation .*must be|^compensation chain is recursive/,
     /^moves money, so|^request handler always|^emit names .*which only|^emit cannot lower|^emit must declare/,
     /^use each and max_items|^type .*has logic switched off/,
+    // Ticket 2564: a money-moving effect, or a use of a script that can move money, in a loop without batch_approval.
+    /^money-moving effect \S+ runs in loop |^\S+ uses \S+, which can move money, in loop |^effect \S+ is undone by money-moving \S+, in loop /,
   ].some(pattern => pattern.test(message))
 }
 function isText(error) {

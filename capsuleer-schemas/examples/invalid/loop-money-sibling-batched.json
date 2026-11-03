@@ -1,0 +1,310 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "batchsibling",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchsibling.script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchsibling"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchsibling"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchsibling.script.title",
+        "intent": "Refused: two loops share the pay step and only the second asks for one approval of its batch.",
+        "description": "The first loop still pays once per pass with no whole-batch approval."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 16
+        }
+      },
+      "flow": [
+        {
+          "from": "batchsibling.script.go",
+          "exit": "next",
+          "to": "batchsibling.script.first"
+        },
+        {
+          "from": "batchsibling.script.first",
+          "exit": "body",
+          "to": "batchsibling.script.pay"
+        },
+        {
+          "from": "batchsibling.script.first",
+          "exit": "done",
+          "to": "batchsibling.script.each"
+        },
+        {
+          "from": "batchsibling.script.each",
+          "exit": "body",
+          "to": "batchsibling.script.pay"
+        },
+        {
+          "from": "batchsibling.script.each",
+          "exit": "done",
+          "to": "batchsibling.script.tell"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchsibling.script.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchsibling"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchsibling"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchsibling.script.go.title",
+        "intent": "Starts the script when it is called.",
+        "description": "A call trigger that supplies no payload."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "batchsibling.script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchsibling.script.each",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchsibling"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchsibling"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchsibling.script.each.title",
+        "intent": "Pays once per pass.",
+        "description": "A repeat_until loop of at most three passes; the caller supplies the stop condition."
+      },
+      "logic": {
+        "op": {
+          "name": "loop",
+          "kind": "repeat_until",
+          "max_iterations": 3,
+          "batch_approval": true
+        }
+      },
+      "home": {
+        "capsule": "batchsibling.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "until",
+          "source": {
+            "kind": "context",
+            "ref": "notice.stop"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchsibling.script.pay",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchsibling"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchsibling"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchsibling.script.pay.title",
+        "intent": "Sends one payment for this pass, after owner approves it.",
+        "description": "An effect step that moves money and so must be approved."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": true,
+          "needs_approval": true
+        }
+      },
+      "home": {
+        "capsule": "batchsibling.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchsibling.script.tell",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchsibling"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchsibling"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchsibling.script.tell.title",
+        "intent": "Shows a notice when the loop finishes.",
+        "description": "A notice step that moves no money."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "home": {
+        "capsule": "batchsibling.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchsibling.script.first",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchsibling"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchsibling"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchsibling.script.first.title",
+        "intent": "Pays once per pass, unbatched.",
+        "description": "A repeat_until loop of at most three passes; the caller supplies the stop condition."
+      },
+      "logic": {
+        "op": {
+          "name": "loop",
+          "kind": "repeat_until",
+          "max_iterations": 3
+        }
+      },
+      "home": {
+        "capsule": "batchsibling.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "until",
+          "source": {
+            "kind": "context",
+            "ref": "notice.stop"
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "capsule.batchsibling.script.title": "script",
+    "capsule.batchsibling.script.go.title": "script go",
+    "capsule.batchsibling.script.each.title": "script each",
+    "capsule.batchsibling.script.pay.title": "script pay",
+    "capsule.batchsibling.script.tell.title": "script tell",
+    "capsule.batchsibling.script.first.title": "script first"
+  }
+}
