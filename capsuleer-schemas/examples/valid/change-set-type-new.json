@@ -1,0 +1,36 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "noticeboard.add",
+  "made_by": { "kind": "person", "id": "ann" },
+  "intent": "Add a notice board type and one board of it.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "types": [{
+    "replaces_version": null,
+    "type": {
+      "schema": "capsuleer/capsule-type@1",
+      "id": "noticeboard",
+      "version": 1,
+      "label_key": "type.panel",
+      "purpose": "A board that holds short notices.",
+      "renderer": "frame",
+      "forms": ["full"],
+      "policy": { "*": "on" },
+      "parts": [{ "name": "frame", "label_key": "part.frame" }]
+    }
+  }],
+  "put": [{
+    "replaces_revision": null,
+    "capsule": {
+      "schema": "capsuleer/capsule@1",
+      "id": "noticeboard.main",
+      "type": { "id": "noticeboard", "version": 1 },
+      "revision": 1,
+      "owner": { "kind": "person", "id": "ann" },
+      "origin": { "made_by": { "kind": "person", "id": "ann" }, "created_ms": 1793059200000 },
+      "text": { "title_key": "type.panel", "intent": "Hold the team's short notices.", "description": "A notice board of the type this change set adds." }
+    }
+  }],
+  "delete": [],
+  "text": {}
+}

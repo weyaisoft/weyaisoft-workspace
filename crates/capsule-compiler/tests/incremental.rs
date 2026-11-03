@@ -981,3 +981,37 @@ fn held_baseline_phase_timings() {
         }
     }
 }
+
+// Ticket 2583: a change set's types change every capsule of the type, so the session checks such a set in full. Each
+// type-revision example gives the incremental session's report the full check gives, an accepted one takes the full
+// path, and saving one is refused until the store writes types.
+#[test]
+fn type_revisions_fall_back_to_the_full_check() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas/examples");
+    let mut session = Session::with_world(&Options::default());
+    assert!(session.check_documents(&[], 0).accepted());
+    let examples: Vec<PathBuf> = ["valid", "invalid"].iter().flat_map(|kind| json_paths(&root.join(kind)))
+        .filter(|p| p.file_name().unwrap().to_string_lossy().starts_with("change-set-type-")).collect();
+    assert_eq!(examples.len(), 11, "{examples:?}");
+    for path in &examples {
+        let text = fs::read_to_string(path).unwrap();
+        let before = session.shortcuts();
+        let incremental = report(session.check_documents(&[("types-trial", &text)], 0));
+        let after = session.shortcuts();
+        let full = report(session.check_full_documents(&[("types-trial", &text)], 0));
+        assert_eq!(incremental, full, "{}", path.display());
+        let valid = path.parent().unwrap().ends_with("valid");
+        assert_eq!(full["accepted"], valid, "{}: {full}", path.display());
+        if valid {
+            let taken: Vec<&str> = after.iter().filter(|(k, n)| before.get(*k) != Some(n)).map(|(k, _)| k.as_str()).collect();
+            assert_eq!(taken, ["full"], "{}", path.display());
+        }
+    }
+    let mut saving: Value = serde_json::from_str(&fs::read_to_string(root.join("valid/change-set-type-revision.json")).unwrap()).unwrap();
+    saving["check_only"] = json!(false);
+    let (checked, token) = session.check_change_set("types-save", &saving.to_string(), 0);
+    assert!(checked.accepted(), "{}", report(checked));
+    let refused = session.advance(token.unwrap()).unwrap_err();
+    assert!(refused.contains("saving a change set's types isn't supported yet"), "{refused}");
+    assert!(session.check_documents(&[], 0).accepted(), "a refused save leaves the held world as it was");
+}

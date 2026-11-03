@@ -110,6 +110,7 @@ function isResolve(error, world) {
     /renames to unknown setting|retypes to unknown type/,
     /expected world revision .*current revision|capsule \S+ (?:occurs more than once in put\/delete|replaces revision .*current revision|deletes revision .*current revision|has stored revision .*expected|is still used by)/,
     /setting value \S+ (?:occurs more than once in set\/reset|replaces revision .*current revision|has revision .*expected|has no stored value to reset|resets revision .*current revision)/,
+    /type \S+ (?:occurs more than once in types|is a core type; |belongs to package |replaces version .*held version|has version .*expected)|capsule \S+ still pins type /,
     /state \S+(?:: (?:unknown capsule|undeclared state field|only person-lifetime state can be stored)| occurs more than once in state\/state_reset)/,
     /a (?:personal|locale) reset needs its |unchecked: the put of capsule \S+ was refused/,
   ].some(pattern => pattern.exec(message)?.index === 0)) return true

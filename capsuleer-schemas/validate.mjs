@@ -230,7 +230,7 @@ function newWorld(revision = 0, heldState = null) {
     if (!personState.has(row.capsule)) personState.set(row.capsule, new Map())
     personState.get(row.capsule).set(stateAddress(row), structuredClone(row))
   }
-  return { revision, personState, personStateKnown: heldState !== null, changeSets: [], traces: [], logLevels: new Set(), settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), capsules: new Map(), themes: new Map(), ops: new Map(), triggerKinds: new Map(), events: new Map(), effects: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null }
+  return { revision, personState, personStateKnown: heldState !== null, changeSets: [], traces: [], logLevels: new Set(), settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), coreTypes: new Set(), capsules: new Map(), themes: new Map(), ops: new Map(), triggerKinds: new Map(), events: new Map(), effects: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null }
 }
 const BASE_LOCALE = 'en-GB'
 // Only declared document references are locale keys. Typed payloads are ordinary data.
@@ -284,7 +284,8 @@ function add(world, doc, errs, label) {
     }
     for (const r of doc.renderers) world.renderers.set(r.id, r)
     for (const u of doc.units) addUnit(world, u, errs, label)
-    for (const t of doc.types) addType(world, t, errs, label)
+    // Core types change only with a release, never by a change set's types (ticket 2583).
+    for (const t of doc.types) { addType(world, t, errs, label); world.coreTypes.add(t.id) }
     for (const o of doc.ops) world.ops.has(o.name) ? errs.push(`${label}: op ${o.name} has two signatures`) : world.ops.set(o.name, o)
     for (const k of doc.trigger_kinds) world.triggerKinds.has(k.name) ? errs.push(`${label}: trigger kind ${k.name} is declared twice`) : world.triggerKinds.set(k.name, k)
     for (const e of doc.events) addEvent(world, e, errs, label)
@@ -2185,6 +2186,29 @@ function checkChangeSet(world, doc, label) {
     if (entry.revision !== current)
       errs.push(`${path}: capsule ${entry.id} deletes revision ${entry.revision}, current revision ${current}`)
     trial.capsules.delete(entry.id)
+  }
+  // Ticket 2583: types add a type or save its next version. The world holds one version per type id: a new type has
+  // replaces_version null and version 1, a held one names its held version and gives exactly one more, and every
+  // capsule that survives the set pinned to the replaced version must be re-put in it. A core type changes only with a
+  // release; a package's type only in a set made by that package or the system. The trial checks the rest.
+  const revised = new Set()
+  for (const [i, entry] of (doc.types ?? []).entries()) {
+    const path = `${label}.types[${i}]`, t = entry.type, held = world.types.get(t.id)?.version ?? null
+    if (revised.has(t.id)) { errs.push(`${path}: type ${t.id} occurs more than once in types`); continue }
+    revised.add(t.id)
+    if (world.coreTypes.has(t.id)) { errs.push(`${path}: type ${t.id} is a core type; core types change only with a release`); continue }
+    const owner = world.packages.find(p => (p.doc.types ?? []).some(x => x.id === t.id))?.doc.name
+    if (owner && doc.made_by.kind !== 'system' && !(doc.made_by.kind === 'package' && doc.made_by.id === owner))
+      errs.push(`${path}: type ${t.id} belongs to package ${owner}; only that package or the system may revise it`)
+    if (entry.replaces_version !== held) errs.push(`${path}: type ${t.id} replaces version ${entry.replaces_version}, held version ${held}`)
+    const next = (entry.replaces_version ?? 0) + 1
+    if (t.version !== next) errs.push(`${path}.type.version: type ${t.id} has version ${t.version}, expected ${next}`)
+    trial.types.set(t.id, { ...t, label: `${path}.type` })
+    const pack = owner && trial.packages.find(p => p.doc.name === owner)
+    if (pack) pack.doc.types = pack.doc.types.map(x => x.id === t.id ? t : x)
+    collectKeys(trial, t, `${path}.type`)
+    if (held !== null && held !== t.version) for (const c of trial.capsules.values())
+      if (c.type.id === t.id && c.type.version === held) errs.push(`${path}: capsule ${c.id} still pins type ${t.id} version ${held}`)
   }
   // Stored setting values follow put's revision rule: replaces_revision names the stored revision (null for none) and the
   // value's own revision is one more. The trial's value checks then name each set entry by its path. An entry for a

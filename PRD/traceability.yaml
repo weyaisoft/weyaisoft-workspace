@@ -31957,7 +31957,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 779909f2987821dccc43eea9996cfb4069ad66d9f717f043b0b7ca45e13488ab
+  reviewed_sha256: a6e92706794d7cf5b6f0a3b423e020216fefbdb4a379139de43511fce67514a5
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -34884,6 +34884,501 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0008; reviewed
       against revision 1.
   reviewed_sha256: a533839d9835826c754c24a441940966100c3c6c29daf472e050ed26ab7b628a
+- path: capsuleer-schemas/examples/invalid/change-set-type-core.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2583, type revision examples
+    for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2583 - a change set writes a new type or its next version, checked as one unit with its puts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2583 - the type revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2583 - type revision writes in both checkers.
+  reviewed_sha256: c54d15590fe30db9e8632dcd773d8a0b586d0fd67cf19252f1c2a0f5d7c142cf
+- path: capsuleer-schemas/examples/invalid/change-set-type-host-removed.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2583, type revision examples
+    for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2583 - a change set writes a new type or its next version, checked as one unit with its puts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2583 - the type revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2583 - type revision writes in both checkers.
+  reviewed_sha256: d9e4c721681dc10c1523119d59244b5468ffef730824726f944f1cf301cefb59
+- path: capsuleer-schemas/examples/invalid/change-set-type-owner.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2583, type revision examples
+    for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2583 - a change set writes a new type or its next version, checked as one unit with its puts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2583 - the type revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2583 - type revision writes in both checkers.
+  reviewed_sha256: 600bcff9a0ff3423888201bcbb1b21d770f92f81dc8210285c29866bdb45c5a3
+- path: capsuleer-schemas/examples/invalid/change-set-type-put-unrevised.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2583, type revision examples
+    for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2583 - a change set writes a new type or its next version, checked as one unit with its puts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2583 - the type revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2583 - type revision writes in both checkers.
+  reviewed_sha256: 9fe7dfc3b26c734504785980afbd7760b47efbbfb6f3bd6aaaa3d763bc5efdc4
+- path: capsuleer-schemas/examples/invalid/change-set-type-replaces-null.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2583, type revision examples
+    for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2583 - a change set writes a new type or its next version, checked as one unit with its puts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2583 - the type revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2583 - type revision writes in both checkers.
+  reviewed_sha256: da575b9d91af9ba2ada090cfc382909ff11cc05cd265e9a2db2afb32c4cc28f4
+- path: capsuleer-schemas/examples/invalid/change-set-type-stale.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2583, type revision examples
+    for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2583 - a change set writes a new type or its next version, checked as one unit with its puts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2583 - the type revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2583 - type revision writes in both checkers.
+  reviewed_sha256: a74d527c90671f400bf8a598b674a6e093028cd57df255d48403feafc409e43e
+- path: capsuleer-schemas/examples/invalid/change-set-type-twice.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2583, type revision examples
+    for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2583 - a change set writes a new type or its next version, checked as one unit with its puts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2583 - the type revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2583 - type revision writes in both checkers.
+  reviewed_sha256: c64091829e1e942187ffdd372ca922fde33b9fec5832508e083f5b3b09471465
+- path: capsuleer-schemas/examples/invalid/change-set-type-unpinned.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2583, type revision examples
+    for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2583 - a change set writes a new type or its next version, checked as one unit with its puts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2583 - the type revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2583 - type revision writes in both checkers.
+  reviewed_sha256: 3ebe1bf88c93eeccb2ab1cb2c8b95db4fa16b26586e809fd2edf0ff2b2212538
+- path: capsuleer-schemas/examples/invalid/change-set-type-version-skip.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2583, type revision examples
+    for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2583 - a change set writes a new type or its next version, checked as one unit with its puts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2583 - the type revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2583 - type revision writes in both checkers.
+  reviewed_sha256: d8e8d3f7aae85fdfa9f74f537c21bad656a866ea10071ccc9180cea14df1a693
 - path: capsuleer-schemas/examples/invalid/collapse-order-above.json
   role: test
   mode: manifest
@@ -44912,7 +45407,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2250 adds type and range reasons for the layout.weight acceptance fixtures.
-  reviewed_sha256: d1641169f1d5e42fcb05020d7483668f0aac28fd190f95e0b448105b129576b2
+  reviewed_sha256: 5635a920d48aae69baff3d1adc6795c9508db1b15402de06ef9f3cc6a6d62e25
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -82110,6 +82605,116 @@ files:
     review_note: Ticket 188 - a change set that raises a traced program revision while stored traces keep
       their snapshot; reviewed against revision 5.
   reviewed_sha256: bd4fbb8aeba01833c70564dd2c4133d8e492876abd51531eb8c16fb76e7d6ace
+- path: capsuleer-schemas/examples/valid/change-set-type-new.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2583, type revision examples
+    for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2583 - a change set writes a new type or its next version, checked as one unit with its puts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2583 - the type revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2583 - type revision writes in both checkers.
+  reviewed_sha256: 7375f89a7604b6d9cd4bf111869154ec62e29d788c9f88e6fcf073d178124842
+- path: capsuleer-schemas/examples/valid/change-set-type-revision.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2583, type revision examples
+    for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2583 - a change set writes a new type or its next version, checked as one unit with its puts.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2583 - an origin or requirement of IMP-0022, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2583 - the type revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2583 - type revision writes in both checkers.
+  reviewed_sha256: b73ae8e0f16f6abe31c6a406603071e906405e4f71c63334bb5593695642e5ee
 - path: capsuleer-schemas/examples/valid/collapse-order.json
   role: test
   mode: manifest
@@ -88347,7 +88952,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: a32524019f8ec5eb26af6ee346f1041d7431424803755811939fe92d7195584e
+  reviewed_sha256: 6b13195a1ccecc3c4a883693935813d5988d5ec89c231eba0e5babeecfa0addf
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -89134,7 +89739,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: cfe5f3f1079646a0e1ce8d934fe72b5e41bc74e11acc7575dacf772e0604fdf8
+  reviewed_sha256: 2a892eeb2830ca0186059392aa18f6dc8d0d5dce83aeb63525de9173b2df1d03
 - path: capsuleer-schemas/schemas/core.schema.json
   role: implementation
   mode: manifest
@@ -90943,7 +91548,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 3654a81f4032cbaa96f354f3c82b3f3693ec334f8147907e086b7947faa4bf82
+  reviewed_sha256: 1c29f5ec858b7a9403f9e14b09fef24fe7851445ab4126f14ddc87637d403517
 - path: changelog.yaml
   role: support
   mode: inline
@@ -92379,7 +92984,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: be1c6007bc2fd331bd15fd4098d0ac09157f6a3b861c47f52229003d3b2869d7
+  reviewed_sha256: cb276c8b6df2910be79bd7479e21b170deea26e2ab1fd4231cc2c3974dcc7e66
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -93982,7 +94587,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 1b46fa540800382ecd468e142c37992dbf781e8493258397267d373a80ea90e3
+  reviewed_sha256: d0e73cdb676e3062899e43e9815a757ab1be96919eb402684ec4aaba262e9773
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -94183,7 +94788,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: f5eb5c089e934558ecc21023d6575931a21952d6f08f445debfc7f59ab270019
+  reviewed_sha256: 99d4fd70a395b85de83a069d3f1c0ce35950d06cb4a8f050d9a85bd46ef5b0fe
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -94318,7 +94923,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 5803b7ea7ba032aa4aaab893456d97de0fee21a0c061b3d64a71fbf332ac410e
+  reviewed_sha256: fc56e7eb24d955307629ca4925134f9b37517a98c5391de4fa106c00981c6f1d
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
@@ -95205,7 +95810,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: c712c86ee3a6a2d9c352a4354feb4c72fef8f258d65250939b6cc99e846dfa24
+  reviewed_sha256: 782de76ec3df7a22d1f59fb0b04fcb8e03494c0af532b815ef1fc4a11fe6936c
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -95669,7 +96274,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: db7b6bd4a1344ea0b84b04436a65adf34b29eabcc6021b3f3e8c4cf5b6d3e66a
+  reviewed_sha256: 09fdc4dd78369045a235e4db60a71d2a7f694c6bf2af3ddefa2e028f83f2750d
 - path: crates/capsule-compiler/tests/renderer_props.rs
   role: test
   mode: inline
@@ -99918,7 +100523,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 9ba9c3f1835b239d5af13615856a86e792c85ae6347834fe6d0c0c363f96c515
+  reviewed_sha256: fb0ad5f23e38b4c6c9c5a730f425550e1a7d11756cabbc77a2d2896b7d7e68c4
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -102691,7 +103296,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 61db4e6d6e2cd51121a999d7da19f6e86a84ed7e51755eefdedd403396baf57f
+  reviewed_sha256: dad656b600b04718aa518d1ce7950d29b91ff2cc92262f25e7d9fb16de8743ec
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -103077,7 +103682,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 5883e7a521bc06087e54d319e21ddcb646edee3169d4c00453a748301bb19103
+  reviewed_sha256: f33024181f186003d67b31e69869cd754bd808ca14bd25cb0656d53677f3f004
 - path: decisions.yaml
   role: support
   mode: inline
