@@ -1281,7 +1281,7 @@ pub mod app_image {
 /// Types from change-set.schema.json (urn:capsuleer:change-set:1).
 pub mod change_set {
 
-    /// Checks capsule puts, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
+    /// Checks capsule puts, type revisions, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct ChangeSet {
@@ -1300,6 +1300,9 @@ pub mod change_set {
         pub check_only: bool,
         #[serde(rename = "put")]
         pub put: Vec<ChangeSetPutItem>,
+        /// Types to add or save at their next version. The world holds one version per type id: every capsule that survives the set pinned to the replaced version must be re-put in it, pinned to the new one. A core type changes only with a release; a package's type only in a set made by that package or the system. Each type id may occur only once.
+        #[serde(rename = "types", default, deserialize_with = "crate::present")]
+        pub types: Option<Vec<ChangeSetTypesItem>>,
         #[serde(rename = "delete")]
         pub delete: Vec<ChangeSetDeleteItem>,
         /// Stored setting values to add or replace. A global override is a value with scope override; enabled false switches it off and keeps its value.
@@ -1331,6 +1334,16 @@ pub mod change_set {
         /// Null for a new capsule; otherwise the current stored revision this put replaces.
         #[serde(rename = "replaces_revision", deserialize_with = "crate::nullable")]
         pub replaces_revision: Option<crate::Integer>,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ChangeSetTypesItem {
+        #[serde(rename = "type")]
+        pub type_: super::capsule_type::CapsuleType,
+        /// Null for a new type, whose version is then 1; otherwise the held version, and the type's own version is exactly one more.
+        #[serde(rename = "replaces_version", deserialize_with = "crate::nullable")]
+        pub replaces_version: Option<crate::Integer>,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
@@ -2724,6 +2737,9 @@ pub mod capsule {
         pub kind: OpLoopKind,
         #[serde(rename = "max_iterations")]
         pub max_iterations: crate::Integer,
+        /// One approval for the whole batch (decision scripting_choices). A money-moving effect step its body reaches, directly, through a nested loop or through a use of a script that can move money, is refused unless this loop or an enclosing one sets it, on every path to the step; an effect whose compensation moves money counts as one. Set, one approval request asked before the first pass states the list of money-moving actions every pass up to max_iterations would take and covers them all; it is still owner's, and still expires and fails closed. Default false.
+        #[serde(rename = "batch_approval", default, deserialize_with = "crate::present")]
+        pub batch_approval: Option<bool>,
     }
 
     json_const!(

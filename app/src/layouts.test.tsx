@@ -129,16 +129,44 @@ test('D2 Save layout writes one change set: one put of a layout capsule the pers
   expect(sent).toHaveLength(1)
   const change = JSON.parse(sent[0])
   expect(change).toMatchObject({ schema: 'capsuleer/change-set@1', made_by: { kind: 'person', id: ANN }, base_world_revision: 0,
-    check_only: false, delete: [], state: [], text: { 'en-GB': { 'capsule.layouts.ann.desk.title': 'Desk' } } })
+    check_only: false, delete: [], state: [], text: { 'en-GB': { 'capsule.layouts.desk.title': 'Desk' } } })
   expect(change.set ?? [], 'nothing else is written').toEqual([])
   expect(change.reset ?? []).toEqual([])
   expect(change.put).toEqual([{ replaces_revision: null, capsule: {
-    schema: 'capsuleer/capsule@1', id: 'layouts.ann.desk', type: { id: 'layout', version: 1 }, revision: 1,
+    schema: 'capsuleer/capsule@1', id: 'layouts.desk', type: { id: 'layout', version: 1 }, revision: 1,
     owner: { kind: 'person', id: ANN }, origin: { made_by: { kind: 'person', id: ANN }, created_ms: 1793059200000 },
-    text: { title_key: 'capsule.layouts.ann.desk.title', intent: 'Keeps the layout Desk so it can be applied again in one step.',
+    text: { title_key: 'capsule.layouts.desk.title', intent: 'Keeps the layout Desk so it can be applied again in one step.',
       description: 'A named layout: the placement and layout values its owner held when they saved it, applied together as their own.' },
     layout: { name: 'Desk', entries: [{ capsule: BAR, setting: T, value: 300 }, { capsule: TAB, setting: ORDER, value: 3 }] } } }])
   // The reference checker, over the CAS world the entries name.
+  const world = await casWorld()
+  expect(checkChangeSet(world, change, 'save-layout')).toEqual([])
+  // A layout naming a setting it doesn't record is refused by the same checker, so the check above has teeth.
+  const outside = structuredClone(change)
+  outside.put[0].capsule.layout.entries.push({ capsule: BAR, setting: OPACITY, value: 50 })
+  expect(checkChangeSet(world, outside, 'save-layout').join()).toContain('is not a placement or layout setting')
+})
+
+// Review round 2 (task-2604-finding-1): a profile is any string a person id allows, and the layout's id once held it,
+// so a profile with capitals, spaces or dots made a capsule id the checkers refuse and Save layout always failed. The
+// id is layouts.<uuid> now, whoever saves it.
+test('D2 a layout saved by any profile a person id allows has a capsule id both checkers accept', async () => {
+  const world = await casWorld(), shown = image()
+  for (const profile of ['Ann', 'Ann Smith', 'ann.o\'neil', 'Zoë', 'x'.repeat(128)]) {
+    const own = values.map(v => v.person === ANN ? { ...v, person: profile } : v)
+    const { capsule, text } = layoutCapsule(shown, 'en-GB', profile, 'Desk', layoutEntries(shown, own, profile))
+    expect(String(capsule.id)).toMatch(/^layouts\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/)
+    expect(capsule.owner).toEqual({ kind: 'person', id: profile })
+    expect((capsule.layout as Fields).entries, profile).toHaveLength(2)
+    const change = { schema: 'capsuleer/change-set@1', id: 'layouts.probe', made_by: { kind: 'person', id: profile },
+      intent: 'Save layout Desk', base_world_revision: 0, check_only: true, put: [{ capsule, replaces_revision: null }],
+      delete: [], text, state: [] }
+    expect(checkChangeSet(world, change, 'save-layout'), profile).toEqual([])
+  }
+})
+
+// validate.mjs's world: the catalogues and the CAS frame, which the layouts' entries name.
+async function casWorld() {
   const { readdirSync } = await vi.importActual<{ readdirSync: (path: string) => string[] }>('node:fs')
   const { cwd } = await vi.importActual<{ cwd: () => string }>('node:process')
   // Tests run from app/.
@@ -146,12 +174,8 @@ test('D2 Save layout writes one change set: one put of a layout capsule the pers
   const world = newWorld(), errors: string[] = []
   load([...BASE, ...readdirSync(frame).filter((f: string) => f.endsWith('.json')).sort().map((f: string) => frame + f)], world, errors)
   expect(errors).toEqual([])
-  expect(checkChangeSet(world, change, 'save-layout')).toEqual([])
-  // A layout naming a setting it doesn't record is refused by the same checker, so the check above has teeth.
-  const outside = structuredClone(change)
-  outside.put[0].capsule.layout.entries.push({ capsule: BAR, setting: OPACITY, value: 50 })
-  expect(checkChangeSet(world, outside, 'save-layout').join()).toContain('is not a placement or layout setting')
-})
+  return world
+}
 
 test('D4 applying sets each entry as the person\'s own at the revision it replaces and resets their other layout values', () => {
   const layout: NamedLayout = { id: MORNING, name: 'Morning', entries: [{ capsule: BAR, setting: T, value: 400 },
@@ -266,7 +290,7 @@ test('D2 saving puts one layout of the person\'s own layout values and the menu 
   expect(change.state).toEqual([])
   expect(change.put[0].capsule).toMatchObject({ type: { id: 'layout', version: 1 }, owner: { kind: 'person', id: ANN },
     layout: { name: 'Desk', entries: [{ capsule: BAR, setting: T, value: 300 }, { capsule: TAB, setting: ORDER, value: 3 }] } })
-  expect(String(change.put[0].capsule.id)).toMatch(/^layouts\.ann\.[0-9a-f-]{36}$/)
+  expect(String(change.put[0].capsule.id)).toMatch(/^layouts\.[0-9a-f-]{36}$/)
   await waitFor(() => expect(names(layoutsMenu(view.container))).toEqual(['Back', 'Save layout', 'Desk', 'Evening']))
   expect(view.fake.changeSets()).toHaveLength(1)
 })

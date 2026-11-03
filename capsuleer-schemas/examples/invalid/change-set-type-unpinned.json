@@ -1,0 +1,61 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "statusline.badge-part-unpinned",
+  "made_by": {
+    "kind": "package",
+    "id": "statusline"
+  },
+  "intent": "Revise the panel type but leave its capsule on the old version.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "types": [
+    {
+      "replaces_version": 1,
+      "type": {
+        "schema": "capsuleer/capsule-type@1",
+        "id": "statusline.panel",
+        "version": 2,
+        "label_key": "type.panel",
+        "purpose": "A panel whose own program publishes its status text.",
+        "renderer": "frame",
+        "forms": [
+          "full",
+          "compact"
+        ],
+        "policy": {
+          "*": "on"
+        },
+        "parts": [
+          {
+            "name": "frame",
+            "label_key": "part.frame"
+          },
+          {
+            "name": "status_line",
+            "label_key": "part.status_line"
+          },
+          {
+            "name": "badge",
+            "label_key": "part.frame"
+          }
+        ],
+        "hosts": [
+          {
+            "name": "children",
+            "label_key": "host.children",
+            "accepts": [
+              "*"
+            ],
+            "max_children": 32
+          }
+        ],
+        "logic": {
+          "op": "program"
+        }
+      }
+    }
+  ],
+  "put": [],
+  "delete": [],
+  "text": {}
+}

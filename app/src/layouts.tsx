@@ -78,10 +78,11 @@ export function layoutEntries(image: AppImage, values: readonly StoredValue[] | 
 }
 
 // The layout capsule Save layout puts, owned by the person, and its title text: the name, in the base locale (which
-// every title key needs) and the app's.
+// every title key needs) and the app's. Its id is layouts.<uuid>: a profile is any string a person id allows, which a
+// capsule id (lower-case letters, digits, _ and -) often can't hold, and the owner already says whose it is.
 export function layoutCapsule(image: AppImage, locale: string, profile: string, name: string, entries: LayoutEntry[],
-  now = Date.now(), suffix: string = crypto.randomUUID()): { capsule: Fields; text: Record<string, Record<string, string>> } {
-  const id = `layouts.${profile}.${suffix}`, titleKey = `capsule.${id}.title`, person = { kind: 'person', id: profile }
+  now = Date.now(), key: string = crypto.randomUUID()): { capsule: Fields; text: Record<string, Record<string, string>> } {
+  const id = `layouts.${key}`, titleKey = `capsule.${id}.title`, person = { kind: 'person', id: profile }
   const capsule = { schema: 'capsuleer/capsule@1', id, type: { id: 'layout', version: 1 }, revision: 1, owner: person,
     origin: { made_by: person, created_ms: now },
     text: { title_key: titleKey, intent: layoutWord(image, locale, 'intent', name), description: layoutWord(image, locale, 'description', name) },

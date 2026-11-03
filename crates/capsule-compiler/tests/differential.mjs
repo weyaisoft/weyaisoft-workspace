@@ -110,6 +110,7 @@ function isResolve(error, world) {
     /renames to unknown setting|retypes to unknown type/,
     /expected world revision .*current revision|capsule \S+ (?:occurs more than once in put\/delete|replaces revision .*current revision|deletes revision .*current revision|has stored revision .*expected|is still used by)/,
     /setting value \S+ (?:occurs more than once in set\/reset|replaces revision .*current revision|has revision .*expected|has no stored value to reset|resets revision .*current revision)/,
+    /type \S+ (?:occurs more than once in types|is a core type; |belongs to package |replaces version .*held version|has version .*expected)|capsule \S+ still pins type /,
     /state \S+(?:: (?:unknown capsule|undeclared state field|only person-lifetime state can be stored)| occurs more than once in state\/state_reset)/,
     /a (?:personal|locale) reset needs its |unchecked: the put of capsule \S+ was refused/,
   ].some(pattern => pattern.exec(message)?.index === 0)) return true
@@ -199,6 +200,8 @@ function isLogic(error, world) {
     /^effect .*moves money|^effect .*needs approval|^effect .*can move money|^compensation .*must be|^compensation chain is recursive/,
     /^moves money, so|^request handler always|^emit names .*which only|^emit cannot lower|^emit must declare/,
     /^use each and max_items|^type .*has logic switched off/,
+    // Ticket 2564: a money-moving effect, or a use of a script that can move money, in a loop without batch_approval.
+    /^money-moving effect \S+ runs in loop |^\S+ uses \S+, which can move money, in loop |^effect \S+ is undone by money-moving \S+, in loop /,
   ].some(pattern => pattern.test(message))
 }
 function isText(error) {

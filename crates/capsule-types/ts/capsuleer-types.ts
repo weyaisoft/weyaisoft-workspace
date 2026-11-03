@@ -974,7 +974,7 @@ export namespace app_image {
 export namespace change_set {
 
   /**
-   * Checks capsule puts, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
+   * Checks capsule puts, type revisions, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
    */
   export interface ChangeSet {
     schema: ChangeSetSchema;
@@ -987,6 +987,10 @@ export namespace change_set {
      */
     check_only: boolean;
     put: Array<ChangeSetPutItem>;
+    /**
+     * Types to add or save at their next version. The world holds one version per type id: every capsule that survives the set pinned to the replaced version must be re-put in it, pinned to the new one. A core type changes only with a release; a package's type only in a set made by that package or the system. Each type id may occur only once.
+     */
+    types?: Array<ChangeSetTypesItem>;
     delete: Array<ChangeSetDeleteItem>;
     /**
      * Stored setting values to add or replace. A global override is a value with scope override; enabled false switches it off and keeps its value.
@@ -1018,6 +1022,14 @@ export namespace change_set {
      * Null for a new capsule; otherwise the current stored revision this put replaces.
      */
     replaces_revision: number | null;
+  }
+
+  export interface ChangeSetTypesItem {
+    type: capsule_type.CapsuleType;
+    /**
+     * Null for a new type, whose version is then 1; otherwise the held version, and the type's own version is exactly one more.
+     */
+    replaces_version: number | null;
   }
 
   export interface ChangeSetDeleteItem {
@@ -1736,6 +1748,10 @@ export namespace capsule {
     name: OpLoopName;
     kind: OpLoopKind;
     max_iterations: number;
+    /**
+     * One approval for the whole batch (decision scripting_choices). A money-moving effect step its body reaches, directly, through a nested loop or through a use of a script that can move money, is refused unless this loop or an enclosing one sets it, on every path to the step; an effect whose compensation moves money counts as one. Set, one approval request asked before the first pass states the list of money-moving actions every pass up to max_iterations would take and covers them all; it is still owner's, and still expires and fails closed. Default false.
+     */
+    batch_approval?: boolean;
   }
 
   export type OpLoopName = "loop";

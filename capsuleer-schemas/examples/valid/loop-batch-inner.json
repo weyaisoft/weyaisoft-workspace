@@ -1,0 +1,402 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "batchinner",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchinner.script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchinner"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchinner"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchinner.script.title",
+        "intent": "Pays in batches: each outer pass asks once for its inner loop's whole batch.",
+        "description": "An outer loop without batch_approval around an inner loop that sets it."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 16
+        }
+      },
+      "flow": [
+        {
+          "from": "batchinner.script.go",
+          "exit": "next",
+          "to": "batchinner.script.each"
+        },
+        {
+          "from": "batchinner.script.each",
+          "exit": "body",
+          "to": "batchinner.script.inner"
+        },
+        {
+          "from": "batchinner.script.inner",
+          "exit": "body",
+          "to": "batchinner.script.pay"
+        },
+        {
+          "from": "batchinner.script.each",
+          "exit": "done",
+          "to": "batchinner.script.tell"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchinner.script.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchinner"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchinner"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchinner.script.go.title",
+        "intent": "Starts the script when it is called.",
+        "description": "A call trigger that supplies no payload."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "batchinner.script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchinner.script.each",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchinner"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchinner"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchinner.script.each.title",
+        "intent": "Runs one inner batch per pass.",
+        "description": "A repeat_until loop of at most three passes; the caller supplies the stop condition."
+      },
+      "logic": {
+        "op": {
+          "name": "loop",
+          "kind": "repeat_until",
+          "max_iterations": 3
+        }
+      },
+      "home": {
+        "capsule": "batchinner.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "until",
+          "source": {
+            "kind": "context",
+            "ref": "notice.stop"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchinner.script.pay",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchinner"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchinner"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchinner.script.pay.title",
+        "intent": "Sends one payment for this pass, after owner approves it.",
+        "description": "An effect step that moves money and so must be approved."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": true,
+          "needs_approval": true
+        }
+      },
+      "home": {
+        "capsule": "batchinner.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchinner.script.tell",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchinner"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchinner"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchinner.script.tell.title",
+        "intent": "Shows a notice when the loop finishes.",
+        "description": "A notice step that moves no money."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "home": {
+        "capsule": "batchinner.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchinner.script.inner",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchinner"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchinner"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchinner.script.inner.title",
+        "intent": "Pays its whole batch under one approval.",
+        "description": "A repeat_until loop of at most three passes; the caller supplies the stop condition."
+      },
+      "logic": {
+        "op": {
+          "name": "loop",
+          "kind": "repeat_until",
+          "max_iterations": 3,
+          "batch_approval": true
+        }
+      },
+      "home": {
+        "capsule": "batchinner.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "until",
+          "source": {
+            "kind": "context",
+            "ref": "notice.stop"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchinner.test",
+      "type": {
+        "id": "test",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchinner"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchinner"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchinner.test.title",
+        "intent": "Pins a test snapshot for batchinner.script.",
+        "description": "Declares fixed bindings, a trigger and an expected exit with every reachable effect stubbed. The schema checker does not execute this test."
+      },
+      "test": {
+        "target": {
+          "capsule": "batchinner.script",
+          "revision": 1
+        },
+        "mode": "isolated",
+        "inputs": {},
+        "bindings": [
+          {
+            "capsule": "batchinner.script.pay",
+            "port": "to",
+            "value": "x"
+          },
+          {
+            "capsule": "batchinner.script.pay",
+            "port": "message",
+            "value": "type.trace"
+          },
+          {
+            "capsule": "batchinner.script.tell",
+            "port": "to",
+            "value": "x"
+          },
+          {
+            "capsule": "batchinner.script.tell",
+            "port": "message",
+            "value": "type.trace"
+          },
+          {
+            "capsule": "batchinner.script.each",
+            "port": "until",
+            "value": false
+          },
+          {
+            "capsule": "batchinner.script.inner",
+            "port": "until",
+            "value": false
+          }
+        ],
+        "triggers": [
+          {
+            "capsule": "batchinner.script.go",
+            "payload": {}
+          }
+        ],
+        "expect": {
+          "exits": [
+            {
+              "capsule": "batchinner.script.go",
+              "exit": "next"
+            }
+          ]
+        },
+        "effects": {
+          "mode": "stub",
+          "responses": [
+            {
+              "capsule": "batchinner.script.pay",
+              "outputs": {},
+              "exit": "next",
+              "error_code": null
+            },
+            {
+              "capsule": "batchinner.script.tell",
+              "outputs": {},
+              "exit": "next",
+              "error_code": null
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "text": {
+    "capsule.batchinner.script.title": "script",
+    "capsule.batchinner.script.go.title": "script go",
+    "capsule.batchinner.script.each.title": "script each",
+    "capsule.batchinner.script.pay.title": "script pay",
+    "capsule.batchinner.script.tell.title": "script tell",
+    "capsule.batchinner.script.inner.title": "script inner",
+    "capsule.batchinner.test.title": "test"
+  }
+}

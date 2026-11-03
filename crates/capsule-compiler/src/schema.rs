@@ -1128,6 +1128,7 @@ mod tests {
             (serde_json::json!({"schema": "capsuleer/package@1", "types": [{"logic": {"op": "compar"}}]}), "doc.types[0].logic.op", near),
             (serde_json::json!({"schema": "capsuleer/package@1", "capsules": [{}, capsule]}), "doc.capsules[1].logic.op", near),
             (serde_json::json!({"schema": "capsuleer/change-set@1", "put": [{"capsule": capsule}]}), "doc.put[0].capsule.logic.op", near),
+            (serde_json::json!({"schema": "capsuleer/change-set@1", "types": [{"type": {"logic": {"op": "compar"}}}]}), "doc.types[0].type.logic.op", near),
             (serde_json::json!({"schema": "capsuleer/trace@1", "steps": [{"op": "compar"}]}), "doc.steps[0].op", near),
             // A capsule's trace field holds a recorded run, wherever the capsule sits.
             (serde_json::json!({"schema": "capsuleer/capsule@1", "trace": traced["trace"]}), "doc.trace.steps[0].op", near),
@@ -1190,7 +1191,7 @@ mod tests {
             BTreeSet::from([
                 "capsuleer/capsule@1.logic.op", "capsuleer/capsule@1.trace.steps[].op", "capsuleer/capsule-type@1.logic.op",
                 "capsuleer/change-set@1.put[].capsule.logic.op", "capsuleer/change-set@1.put[].capsule.trace.steps[].op",
-                "capsuleer/core@1.capsules[].logic.op", "capsuleer/core@1.capsules[].trace.steps[].op",
+                "capsuleer/change-set@1.types[].type.logic.op", "capsuleer/core@1.capsules[].logic.op", "capsuleer/core@1.capsules[].trace.steps[].op",
                 "capsuleer/core@1.ops[].name", "capsuleer/core@1.types[].logic.op",
                 "capsuleer/package@1.capsules[].logic.op", "capsuleer/package@1.capsules[].trace.steps[].op",
                 "capsuleer/package@1.types[].logic.op", "capsuleer/trace@1.steps[].op",

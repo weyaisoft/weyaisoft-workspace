@@ -78,7 +78,7 @@ run before any example is checked.
 
 | File | What it defines |
 |---|---|
-| `schemas/change-set.schema.json` | Capsule puts, revisioned deletions and locale text checked together against a base world revision |
+| `schemas/change-set.schema.json` | Capsule puts, type revisions, revisioned deletions and locale text checked together against a base world revision |
 | `schemas/value-types.schema.json` | The building blocks: bool, int (range, unit), exact decimal, text (byte limit, format), choice, colour, length, duration, timestamp, reference, list, map, record, signal, style; unit declarations (id, dimension, scale); runtime values known / unknown / error |
 | `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
 | `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`) |
@@ -376,6 +376,28 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   pass of every loop it sits in, a call counts the called script's own maximum, and both ways out of a branch
   count. Executions through a loop's body and done exits add when they reach the same step: a three-pass loop
   reaching one notify step through both exits needs `max_effects` of at least four.
+  No money-moving effect runs in a loop unless the whole batch is approved at once (decision `scripting_choices`;
+  scripts have no parallel branches, so loops are the only batch). Every step a loop's `body` exit reaches runs
+  once per pass. A money-moving effect step there, directly, through a nested loop or through a `use` of a script
+  that can move money, is refused unless that loop or an enclosing one sets `batch_approval: true`. A loop that
+  sets it asks one approval request before its first pass. The request states the list of money-moving actions
+  every pass up to `max_iterations` would take and covers them all. The approval itself is unchanged: owner
+  gives it, and it expires and fails closed. A money-moving effect outside any loop asks as before. Every path
+  counts: the step is refused when any path from a trigger enters an unbatched loop's body and reaches it without
+  entering a batched loop's body, so a batched loop covers only the passes that run inside it, not a sibling loop
+  that shares the step. An effect that moves no money but whose `compensate` chain does counts as money-moving,
+  since a failed run undoes it once per completed pass. Both checkers apply this rule.
+
+  | Example | What it checks |
+  |---|---|
+  | [loop-batch-approval.json](examples/valid/loop-batch-approval.json) | A loop with `batch_approval` around a money-moving effect |
+  | [loop-batch-inner.json](examples/valid/loop-batch-inner.json) | An unbatched outer loop around an inner loop that sets it |
+  | [loop-money-sibling-batched.json](examples/invalid/loop-money-sibling-batched.json) | Two loops share the money-moving step and only one sets it |
+  | [loop-money-compensation-unbatched.json](examples/invalid/loop-money-compensation-unbatched.json) | A loop repeats an effect whose compensation moves money, without it |
+  | [loop-money-unbatched.json](examples/invalid/loop-money-unbatched.json) | A money-moving effect directly in a loop body without `batch_approval` |
+  | [loop-money-nested-unbatched.json](examples/invalid/loop-money-nested-unbatched.json) | One in a nested loop, where neither loop sets it |
+  | [loop-money-use-unbatched.json](examples/invalid/loop-money-use-unbatched.json) | A loop body that uses a script that can move money, without it |
+
   Operation lookup uses a capsule's own `logic.op`, falling back to its type's `logic.op`. A program or
   script can therefore be used by reference without repeating the operation in its instance record.
   A script recognised through its type with no instance `logic` field takes its type's `logic.max_effects`,
@@ -596,7 +618,7 @@ The existing control ops have these additional forms:
 |---|---|
 | `branch(kind: union, value_type, cases: [{case, exit}])` | Input `value: V`; each named case exit plus required `default` |
 | `branch(kind: ranges, value_type, ranges: [{interval, exit}])` | Input `value: V`; first matching interval exit plus required `default` |
-| `loop(kind, max_iterations)` | Existing items/item or until ports, plus `index: int` in count, from 0 through 99999; body/done exits |
+| `loop(kind, max_iterations, batch_approval)` | Existing items/item or until ports, plus `index: int` in count, from 0 through 99999; body/done exits; `batch_approval` (optional) approves every money-moving action of all passes at once |
 | `return()` | Inputs are the containing script's outputs; ends the current run immediately, including from a branch or loop body |
 | `use(component, revision, each: true, max_items)` | Each interface port becomes a list of its original type, bounded by max_items; script calls retain next/catch/finally |
 
@@ -665,6 +687,32 @@ hook. Ownership comes from the installing app, never from the package.
 entries and text entries keyed by locale. New capsules use `replaces_revision: null`; edits and deletions must
 name the current capsule revision. A replacement's own `revision` must equal the stored revision plus one;
 keeping, lowering or skipping revisions is refused. A capsule may appear only once across puts and deletes.
+
+Types change through the same set. Each `types` entry carries a whole `capsuleer/capsule-type@1` document and
+`replaces_version`. A new type has `replaces_version: null` and version 1; a held one names its held version and gives
+exactly that version plus one, so a stale, missing or skipped version is refused. The world holds one version per type
+id. Every capsule that survives the set pinned to the replaced version must be re-put in it, pinned to the new one, or
+the set is refused naming each ("capsule X still pins type T version N"), and a put pinned to a version no `types`
+entry provides is refused as before. A core type changes only with a release, never by a change set. A package's type
+can be revised only in a set made by that package or the system; anyone may add or revise a standalone type. A type
+id may appear only once in `types`. Puts in the set are checked against the new version, and the whole trial is then
+checked as usual, so a change to a type's parts, hosts, forms, policy or renderer passes only if every surviving
+capsule and stored value still does. Its text keys must resolve like a capsule's. The checked session checks a set
+with `types` in full rather than through its incremental shortcut. Saving one is refused until the store writes types.
+
+| Example | What it checks |
+|---|---|
+| [change-set-type-revision.json](examples/valid/change-set-type-revision.json) | A package's type gains a part and its one capsule is re-pinned |
+| [change-set-type-new.json](examples/valid/change-set-type-new.json) | A new standalone type and a capsule of it |
+| [change-set-type-unpinned.json](examples/invalid/change-set-type-unpinned.json) | A capsule left on the replaced version |
+| [change-set-type-stale.json](examples/invalid/change-set-type-stale.json) | A stale replaces_version |
+| [change-set-type-replaces-null.json](examples/invalid/change-set-type-replaces-null.json) | A held type given as new |
+| [change-set-type-version-skip.json](examples/invalid/change-set-type-version-skip.json) | A skipped version |
+| [change-set-type-core.json](examples/invalid/change-set-type-core.json) | A core type |
+| [change-set-type-owner.json](examples/invalid/change-set-type-owner.json) | A package's type revised by a person |
+| [change-set-type-twice.json](examples/invalid/change-set-type-twice.json) | One type twice |
+| [change-set-type-put-unrevised.json](examples/invalid/change-set-type-put-unrevised.json) | A put pinned to a version no entry provides |
+| [change-set-type-host-removed.json](examples/invalid/change-set-type-host-removed.json) | A removed host a surviving capsule lives in |
 
 Stored setting values change through the same set. Each `set` entry carries a whole `capsuleer/setting-value@1`
 document and the `replaces_revision` of the value stored at its address (capsule, setting, scope, and person or

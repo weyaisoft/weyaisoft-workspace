@@ -203,6 +203,15 @@
  "change-set-reset-stale.json": "reset[0]: setting value rooms.main/layout.width resets revision 2, current revision 1",
  "change-set-setting-unknown-capsule.json": "change-set-setting-unknown-capsule.json.set[0].value): unknown capsule",
  "change-set-setting-unknown-setting.json": "change-set-setting-unknown-setting.json.set[0].value): unknown setting",
+ "change-set-type-unpinned.json": "types[0]: capsule statusline.panel.main still pins type statusline.panel version 1",
+ "change-set-type-stale.json": "types[0]: type statusline.panel replaces version 2, held version 1",
+ "change-set-type-replaces-null.json": "types[0]: type statusline.panel replaces version null, held version 1",
+ "change-set-type-version-skip.json": "types[0].type.version: type statusline.panel has version 3, expected 2",
+ "change-set-type-core.json": "types[0]: type panel is a core type; core types change only with a release",
+ "change-set-type-owner.json": "types[0]: type statusline.panel belongs to package statusline; only that package or the system may revise it",
+ "change-set-type-twice.json": "types[1]: type statusline.panel occurs more than once in types",
+ "change-set-type-put-unrevised.json": "put[0].capsule): type statusline.panel is version 1, not 2",
+ "change-set-type-host-removed.json": "statusline.panel.main has no host \"children\"",
  "type-op-port-unknown.json": "compare has no port \"result\" (nearest: out",
  "loop-exits-over-effects.json": "may run up to 4 effects, over its max_effects of 3",
  "request-action-no-approval.json": "request handler always needs approval",
@@ -403,5 +412,10 @@
  "named-layout-setting-outside.json": "layout entry 0: appearance.opacity is not a placement or layout setting",
  "named-layout-value-type.json": "layout.entries[0].value: expected a whole number",
  "named-layout-unknown-capsule.json": "layout entry 0 names unknown capsule absent.bar",
- "named-layout-duplicate.json": "layout entry 1 repeats bar.left placement.order"
+ "named-layout-duplicate.json": "layout entry 1 repeats bar.left placement.order",
+ "loop-money-unbatched.json": "money-moving effect batchdirect.script.pay runs in loop batchdirect.script.each, and no loop around it sets batch_approval",
+ "loop-money-nested-unbatched.json": "money-moving effect batchnested.script.pay runs in loop batchnested.script.inner, and no loop around it sets batch_approval",
+ "loop-money-use-unbatched.json": "batchuse.script.call uses batchuse.helper, which can move money, in loop batchuse.script.each, and no loop around it sets batch_approval",
+ "loop-money-sibling-batched.json": "money-moving effect batchsibling.script.pay runs in loop batchsibling.script.first, and no loop around it sets batch_approval",
+ "loop-money-compensation-unbatched.json": "effect batchundo.script.pay is undone by money-moving batchundo.script.refund, in loop batchundo.script.each, and no loop around it sets batch_approval"
 }
