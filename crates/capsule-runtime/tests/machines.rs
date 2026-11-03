@@ -27,7 +27,9 @@ mod compiler_support;
 
 const AT: i64 = 1_793_059_200_000;
 const PRESS: &str = "gesture.press";
-const LONG_PRESS: &str = "gesture.long_press";
+// Ticket 2529: the pop-out machine moves on the menu's Pop out and Dock entries, not on a long press or a press.
+const POP_OUT: &str = "menu.pop_out";
+const DOCK: &str = "menu.dock";
 const DRAG: &str = "gesture.drag";
 
 /// The test-only stand-in for the runtime's result type; field names are the contract above.
@@ -96,7 +98,7 @@ macro_rules! code {
 }
 
 #[test]
-fn popout_starts_docked_opens_on_long_press_and_returns_on_a_guarded_press() {
+fn popout_starts_docked_pops_out_on_the_menu_entry_and_docks_on_a_guarded_dock() {
     let (m, value, open) = ("casmachines.popout", "casmachines.popout.value", "casmachines.popout.open");
     let mut session = Session::new(corpus(), "en-GB");
     let start = session.start_machine(m, &at()).unwrap();
@@ -108,7 +110,7 @@ fn popout_starts_docked_opens_on_long_press_and_returns_on_a_guarded_press() {
 
     // Entry actions run in order: apply sets the local mode, then open asks the host for open_capsule.
     let open_inputs = at().json(open, "capsule", json!(m));
-    let opened = session.machine_event(m, LONG_PRESS, &open_inputs).unwrap();
+    let opened = session.machine_event(m, POP_OUT, &open_inputs).unwrap();
     assert_eq!(opened.failure, None);
     assert_eq!(opened.state, "floating");
     assert_eq!(opened.transitions, pairs(&[("docked", "floating")]));
@@ -122,7 +124,7 @@ fn popout_starts_docked_opens_on_long_press_and_returns_on_a_guarded_press() {
 
     // A guard selects only on a known true: unknown and false leave state, variables and the host untouched.
     for inputs in [at(), guard(m, false)] {
-        let stay = session.machine_event(m, PRESS, &inputs).unwrap();
+        let stay = session.machine_event(m, DOCK, &inputs).unwrap();
         assert_eq!(stay.failure, None);
         assert_eq!(stay.state, "floating");
         assert!(stay.transitions.is_empty() && stay.actions.is_empty() && stay.effects.is_empty());
@@ -130,7 +132,7 @@ fn popout_starts_docked_opens_on_long_press_and_returns_on_a_guarded_press() {
     }
 
     // Exit actions run before the state changes, then the target's entry actions.
-    let back = session.machine_event(m, PRESS, &guard(m, true)).unwrap();
+    let back = session.machine_event(m, DOCK, &guard(m, true)).unwrap();
     assert_eq!(back.failure, None);
     assert_eq!(back.state, "docked");
     assert_eq!(back.transitions, pairs(&[("floating", "docked")]));
@@ -219,7 +221,7 @@ fn the_highest_priority_eligible_transition_wins() {
     let pinned = |guarded: bool| machines(|docs| {
         let mut m = machine(docs, "casmachines.popout");
         m["states"].as_array_mut().unwrap().push(json!({"name":"pinned","entry":[],"exit":[]}));
-        let mut higher = json!({"from":"docked","to":"pinned","event":LONG_PRESS,"priority":20});
+        let mut higher = json!({"from":"docked","to":"pinned","event":POP_OUT,"priority":20});
         if guarded { higher["guard"] = json!({"capsule":"casmachines.popout.allowed","port":"out"}); }
         m["transitions"].as_array_mut().unwrap().push(higher);
         set_machine(docs, "casmachines.popout", m);
@@ -231,7 +233,7 @@ fn the_highest_priority_eligible_transition_wins() {
     let image = pinned(false);
     let mut session = Session::new(&image, "en-GB");
     session.start_machine(m, &at()).unwrap();
-    let run = session.machine_event(m, LONG_PRESS, &open).unwrap();
+    let run = session.machine_event(m, POP_OUT, &open).unwrap();
     assert_eq!(run.failure, None);
     assert_eq!(run.state, "pinned");
     assert_eq!(run.transitions, pairs(&[("docked", "pinned")]));
@@ -243,7 +245,7 @@ fn the_highest_priority_eligible_transition_wins() {
         (open.clone().json("casmachines.popout.allowed", "out", json!(true)), "pinned")] {
         let mut session = Session::new(&image, "en-GB");
         session.start_machine(m, &at()).unwrap();
-        let run = session.machine_event(m, LONG_PRESS, &inputs).unwrap();
+        let run = session.machine_event(m, POP_OUT, &inputs).unwrap();
         assert_eq!(run.failure, None);
         assert_eq!(run.state, state);
     }
@@ -285,8 +287,8 @@ fn an_event_with_no_eligible_transition_changes_nothing() {
     let (m, value) = ("casmachines.popout", "casmachines.popout.value");
     let mut session = Session::new(corpus(), "en-GB");
     session.start_machine(m, &at()).unwrap();
-    // gesture.drag is catalogued but popout has no transition for it; gesture.press from docked has none either.
-    for event in [DRAG, PRESS] {
+    // gesture.drag and gesture.press are catalogued but popout has no transition for them; menu.dock from docked has none either.
+    for event in [DRAG, PRESS, DOCK] {
         let run = session.machine_event(m, event, &guard(m, true)).unwrap();
         assert_eq!(run.failure, None, "{event}");
         assert_eq!(run.state, "docked", "{event}");
@@ -301,12 +303,12 @@ fn a_failing_action_rolls_the_event_back() {
     let mut session = Session::new(corpus(), "en-GB");
     session.start_machine(m, &at()).unwrap();
     // apply sets "floating", then open fails: its required capsule parameter has no value.
-    let failed = session.machine_event(m, LONG_PRESS, &at()).unwrap();
+    let failed = session.machine_event(m, POP_OUT, &at()).unwrap();
     assert_eq!(code!(failed), "unknown_input");
     assert_eq!(failed.state, "docked");
     assert_eq!(var!(failed, value), known(json!("docked")), "the earlier entry action's write is rolled back");
     // The machine is intact: the same event with its context succeeds.
-    let ok = session.machine_event(m, LONG_PRESS, &at().json("casmachines.popout.open", "capsule", json!(m))).unwrap();
+    let ok = session.machine_event(m, POP_OUT, &at().json("casmachines.popout.open", "capsule", json!(m))).unwrap();
     assert_eq!(ok.failure, None);
     assert_eq!(ok.state, "floating");
 
@@ -329,7 +331,7 @@ fn dispatches_and_actions_count_against_the_run_step_budget() {
         let limit = |inputs: Inputs| inputs.stored("override", m, "logic.step_budget", json!(budget));
         let start = session.start_machine(m, &limit(at())).unwrap();
         assert_eq!(start.failure, None, "initial entry takes one step");
-        let run = session.machine_event(m, LONG_PRESS, &limit(at().json("casmachines.popout.open", "capsule", json!(m)))).unwrap();
+        let run = session.machine_event(m, POP_OUT, &limit(at().json("casmachines.popout.open", "capsule", json!(m)))).unwrap();
         if ok {
             assert_eq!(run.failure, None);
             assert_eq!(run.state, "floating");
@@ -389,9 +391,9 @@ fn false_guard_event_obeys_dispatch_time_budget() {
     let m = "casmachines.popout";
     let mut session = Session::new(corpus(), "en-GB");
     session.start_machine(m, &at()).unwrap();
-    session.machine_event(m, LONG_PRESS, &at().json("casmachines.popout.open", "capsule", json!(m))).unwrap();
+    session.machine_event(m, POP_OUT, &at().json("casmachines.popout.open", "capsule", json!(m))).unwrap();
     let inputs = guard(m, false).clock([AT + 2]).stored("override", m, "logic.time_budget_ms", json!(1));
-    let run = session.machine_event(m, PRESS, &inputs).unwrap();
+    let run = session.machine_event(m, DOCK, &inputs).unwrap();
     assert_eq!(code!(run), "time_budget");
     assert_eq!(run.state, "floating");
     assert_eq!(var!(run, "casmachines.popout.value"), known(json!("floating")));
@@ -411,7 +413,7 @@ fn a_rule_action_is_worked_out_and_takes_a_step() {
     for (budget, ok) in [(4, true), (3, false)] {
         let mut session = Session::new(&image, "en-GB");
         session.start_machine(m, &at()).unwrap();
-        let run = session.machine_event(m, LONG_PRESS, &open(budget)).unwrap();
+        let run = session.machine_event(m, POP_OUT, &open(budget)).unwrap();
         if ok {
             assert_eq!(run.failure, None);
             assert_eq!(run.actions, ids(&["casmachines.popout.apply", "casmachines.popout.open", "casmachines.popout.zero"]));
@@ -431,10 +433,10 @@ fn shared_writes_commit_only_when_the_run_succeeds() {
     let mut session = Session::new(&image, "en-GB");
     assert!(session.start_machine(m, &at()).unwrap().variables.is_empty(), "a shared variable isn't one of the machine's locals");
     assert_eq!(session.shared(value).map(Runtime::to_json), known(json!("docked")));
-    let failed = session.machine_event(m, LONG_PRESS, &at()).unwrap();
+    let failed = session.machine_event(m, POP_OUT, &at()).unwrap();
     assert_eq!(code!(failed), "unknown_input");
     assert_eq!(session.shared(value).map(Runtime::to_json), known(json!("docked")), "a failed event commits no shared write");
-    let ok = session.machine_event(m, LONG_PRESS, &at().json("casmachines.popout.open", "capsule", json!(m))).unwrap();
+    let ok = session.machine_event(m, POP_OUT, &at().json("casmachines.popout.open", "capsule", json!(m))).unwrap();
     assert_eq!(ok.failure, None);
     assert_eq!(session.shared(value).map(Runtime::to_json), known(json!("floating")));
 }
@@ -678,14 +680,14 @@ mod instances {
         let mut session = Session::new(corpus(), "en-GB");
         session.start_machine_instance(POPOUT, a, &at()).unwrap();
         session.start_machine_instance(POPOUT, b, &at()).unwrap();
-        let opened = session.machine_event_instance(POPOUT, a, LONG_PRESS, &open_popout()).unwrap();
+        let opened = session.machine_event_instance(POPOUT, a, POP_OUT, &open_popout()).unwrap();
         assert_eq!(opened.failure, None);
         assert_eq!(opened.state, "floating");
         assert_eq!(var!(opened, POPOUT_VALUE), known(json!("floating")));
         assert_eq!(local(&session, POPOUT, a, POPOUT_VALUE), known(json!("floating")));
         assert_eq!(local(&session, POPOUT, b, POPOUT_VALUE), known(json!("docked")), "b's local is its own");
         // b's long press without the open capsule fails at its effect and rolls back b alone.
-        let failed = session.machine_event_instance(POPOUT, b, LONG_PRESS, &at()).unwrap();
+        let failed = session.machine_event_instance(POPOUT, b, POP_OUT, &at()).unwrap();
         assert_eq!(code!(failed), "unknown_input");
         assert_eq!(state(&session, POPOUT, b).as_deref(), Some("docked"));
         assert_eq!(local(&session, POPOUT, b, POPOUT_VALUE), known(json!("docked")));
@@ -704,14 +706,14 @@ mod instances {
         let mut session = Session::new(&image, "en-GB");
         assert!(session.start_machine_instance(POPOUT, a, &at()).unwrap().variables.is_empty());
         session.start_machine_instance(POPOUT, b, &at()).unwrap();
-        session.machine_event_instance(POPOUT, a, LONG_PRESS, &open_popout()).unwrap();
+        session.machine_event_instance(POPOUT, a, POP_OUT, &open_popout()).unwrap();
         assert_eq!(session.shared(POPOUT_VALUE).map(Runtime::to_json), known(json!("floating")));
         assert_eq!(state(&session, POPOUT, b).as_deref(), Some("docked"));
         assert_eq!(local(&session, POPOUT, b, POPOUT_VALUE), None, "a shared variable isn't an instance's local");
         // b's own failed event commits no shared write; a's guarded press back writes the one shared value.
-        session.machine_event_instance(POPOUT, b, LONG_PRESS, &at()).unwrap();
+        session.machine_event_instance(POPOUT, b, POP_OUT, &at()).unwrap();
         assert_eq!(session.shared(POPOUT_VALUE).map(Runtime::to_json), known(json!("floating")));
-        session.machine_event_instance(POPOUT, a, PRESS, &guard(POPOUT, true)).unwrap();
+        session.machine_event_instance(POPOUT, a, DOCK, &guard(POPOUT, true)).unwrap();
         assert_eq!(session.shared(POPOUT_VALUE).map(Runtime::to_json), known(json!("docked")));
     }
 
@@ -751,14 +753,14 @@ mod instances {
         for instance in [RIGHT, BOTTOM] {
             session.start_machine_instance(POPOUT, instance, &at()).unwrap();
         }
-        let failed = session.machine_event_instance(POPOUT, RIGHT, LONG_PRESS,
+        let failed = session.machine_event_instance(POPOUT, RIGHT, POP_OUT,
             &open_popout().stored("override", POPOUT, "logic.step_budget", json!(2))).unwrap();
         assert_eq!(code!(failed), "step_budget");
         assert_eq!(state(&session, POPOUT, RIGHT).as_deref(), Some("docked"));
         let bad_clock = at().clock([AT - 1]);
-        assert_eq!(session.machine_event_instance(POPOUT, RIGHT, PRESS, &bad_clock).unwrap_err().code, "R_TIME");
+        assert_eq!(session.machine_event_instance(POPOUT, RIGHT, DOCK, &bad_clock).unwrap_err().code, "R_TIME");
         for instance in [BOTTOM, RIGHT] {
-            let run = session.machine_event_instance(POPOUT, instance, LONG_PRESS,
+            let run = session.machine_event_instance(POPOUT, instance, POP_OUT,
                 &open_popout().stored("override", POPOUT, "logic.step_budget", json!(3))).unwrap();
             assert_eq!(run.failure, None, "each event gets the existing full run budget");
             assert_eq!(run.state, "floating");
