@@ -81,7 +81,8 @@ export function generateMatrix(world) {
 
   const per_type = types.map(type => {
     const settings = sorted(world.settings.values(), s => s.id).filter(s => policyOf(type, s.id) !== 'off')
-    return { id: type.id, renderer: type.renderer, forms: [...type.forms].sort(compare),
+    // A type with no renderer (ticket 2536, a named layout) has no renderer or forms in its row.
+    return { id: type.id, ...type.renderer === undefined ? {} : { renderer: type.renderer }, forms: [...type.forms ?? []].sort(compare),
       setting_groups: [...new Set(settings.map(s => s.group))].sort(compare),
       settings: settings.map(s => ({ id: s.id, policy: policyOf(type, s.id) })),
       events_raised: events.filter(e => producers.get(e.id).includes(type.id)).map(e => e.id),

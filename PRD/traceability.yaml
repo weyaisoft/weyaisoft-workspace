@@ -12256,7 +12256,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: c0d14243052a50ff25cbb4bb41eee05fb795782f745170e4a5156a2f47e839cf
+  reviewed_sha256: 070969cf0479351363b6350987f6d3ff25901c6e80b2ed143abe9ce067e8a7b7
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -12634,7 +12634,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 0838b08ef2a5af665d26d5926f8c81dd5ca7b11222e78545a36f13777e7316b9
+  reviewed_sha256: f267b2d0f91d5f29b98db6977001c716e44a567cb042df982d46b5e8ee80599e
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -31903,7 +31903,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: e19890b9d910b9b4fa4f70a97e14cca6068182c6d67adcea8602573cf54d3587
+  reviewed_sha256: b0d91adc3dbfa8025ee30e1cb38a5d2a464de3f3a753e2ebd578b93db69c85f6
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -32102,7 +32102,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 2b435c981ddcfa135c54ddc4fd23f58e5f51d473d4c94f58e4cd2fc0ef99547d
+  reviewed_sha256: 49fce7113bcf288998431fb158334a9473315097be6a2b4cc7fb7f080c01a32a
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -32549,7 +32549,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  reviewed_sha256: 5794bcfc50f716f59dbb08e0865115a6e1ca446249c6559d1499caf8f4a744e9
+  reviewed_sha256: 652eda00d8d2eac41f4328a8727f7e668a9b9b0a3393806d66b797946b6ec579
 - path: capsuleer-schemas/collapse-order.test.mjs
   role: test
   mode: inline
@@ -44858,7 +44858,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2250 adds type and range reasons for the layout.weight acceptance fixtures.
-  reviewed_sha256: c0d85811b3f016f1d309987921246dd8909c1feff63e400e9eb8b5b262030c9b
+  reviewed_sha256: 2a7828f918ac4aea038db2612afc16c8b71d1d15f034567fd447bb0bc4144f43
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -49482,6 +49482,406 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: b175d9a5f5b84f7d53904a223ed5b4a6434af4f22c5a224b33d947b92f56ac93
+- path: capsuleer-schemas/examples/invalid/named-layout-duplicate.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2536, named-layout
+    examples for IMP-0017)
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2536 - a named layout saves a person's placement and layout values.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2536 - named layouts, the catalogue type and both checkers.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2536 - a named layout checked by both checkers, ahead of save, preview and apply.
+  reviewed_sha256: 0d8de53671555b8fe98dcaf716d284a9123dc100ccf48d260b4d198aeea06a58
+- path: capsuleer-schemas/examples/invalid/named-layout-setting-outside.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2536, named-layout
+    examples for IMP-0017)
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2536 - a named layout saves a person's placement and layout values.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2536 - named layouts, the catalogue type and both checkers.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2536 - a named layout checked by both checkers, ahead of save, preview and apply.
+  reviewed_sha256: 1d23769403651eccd259b761f3abe070139ec97b137d6c3abedcf98c3abd1baf
+- path: capsuleer-schemas/examples/invalid/named-layout-unknown-capsule.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2536, named-layout
+    examples for IMP-0017)
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2536 - a named layout saves a person's placement and layout values.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2536 - named layouts, the catalogue type and both checkers.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2536 - a named layout checked by both checkers, ahead of save, preview and apply.
+  reviewed_sha256: c2d820f85d20923c65278dc3f39060ad6130d7d293f217e3d98ee592e23d0b73
+- path: capsuleer-schemas/examples/invalid/named-layout-value-type.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2536, named-layout
+    examples for IMP-0017)
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2536 - a named layout saves a person's placement and layout values.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2536 - named layouts, the catalogue type and both checkers.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2536 - a named layout checked by both checkers, ahead of save, preview and apply.
+  reviewed_sha256: af8a165d1ffb92ac955068c71178472b7e2039952f384c0feb5cd5f72bfb376e
 - path: capsuleer-schemas/examples/invalid/observe-emit-approval.json
   role: test
   mode: manifest
@@ -82765,6 +83165,106 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: f97af94684bc81791ae2e15c3154710f7d30c7daef20c6d2de66903115710223
+- path: capsuleer-schemas/examples/valid/named-layout.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2536, named-layout
+    examples for IMP-0017)
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2536 - an origin of IMP-0017 and TST-0014, cited with them.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2536 - a named layout saves a person's placement and layout values.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2536 - named layouts, the catalogue type and both checkers.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2536 - a named layout checked by both checkers, ahead of save, preview and apply.
+  reviewed_sha256: fcda936bea8cde579c751dd78a9b113e487674f4250fea3d24f2624c62ae65d3
 - path: capsuleer-schemas/examples/valid/new-type-ops.json
   role: test
   mode: manifest
@@ -85204,7 +85704,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
-  reviewed_sha256: 9b5370d82199d408238e3fbb26014b27efd51c7b547772a789bd6d464cb5702c
+  reviewed_sha256: 89fdec26b08c7f67c165406989fbf94439cc1e5ec9aa58b0ae5d2ce9e1ce6eaf
 - path: capsuleer-schemas/examples/valid/trace-record.json
   role: test
   mode: manifest
@@ -86151,7 +86651,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 622e63b2c4fa0fa4774eb34824ad344cf0d187429e56fec8bfb05e42a921ce63
+  reviewed_sha256: c767085c79b16470d7e1fa2e4ed6721842746b33f5981544176a9a6a499e5ab5
 - path: capsuleer-schemas/example-coverage.test.mjs
   role: test
   mode: inline
@@ -86918,7 +87418,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 55652b9ccaf32ab37781255c8956b23d42476460d8c0114ac0416779f787ae78
+  reviewed_sha256: 03a3985599648ce9cba2610ee83a26d8b84da8d397a58ad5badb374de82289b8
 - path: capsuleer-schemas/matrix/drives.json
   role: support
   mode: generated
@@ -87401,7 +87901,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 433746e9d896c26809cc5143aa5ca9b099507d34237020ff81e2ad38a2e740f8
+  reviewed_sha256: 45cecf63d9eba96c2fa0c887129fe15d435bd442aefabead1dbc881259afef44
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -87634,7 +88134,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: c4e0a4881a5fdbb1b9466dc21b6f83a75ee8d7a3c50c42c69ef870979873d5a3
+  reviewed_sha256: 7fbc5f49aa11d3c3149c56f40e1488c959cc9ca29913ee493d40a34fc9c10214
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -87799,7 +88299,7 @@ files:
     reviewed_revision: 5
     review_note: Reviewed ticket 103 typed traces, secret redaction, isolated test snapshots and stub
       effects; execution remains IMP-0011.
-  reviewed_sha256: 47d699638854c27b8049015782be4576057a77d66430c85116caf7c41399d1dd
+  reviewed_sha256: 4582b1d8241c04b5aa1bede86303a20f0d56e33ecc7553685c243905ac8f33d2
 - path: capsuleer-schemas/schemas/capsule.schema.json
   role: implementation
   mode: manifest
@@ -88010,7 +88510,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: b94ffc59e10b8bc1986217118a9b1afbabe5276df1fd20680949cbc8b4745ccb
+  reviewed_sha256: 7057b3ef6f94905da661f172668b79ec9e420e4d0eb6b83b6a50fb1f0bdbfea8
 - path: capsuleer-schemas/schemas/change-set.schema.json
   role: implementation
   mode: manifest
@@ -89997,7 +90497,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: d8cdcccc7bb2d777dbb0d58f894106d77d68e8740fca4b21c79e943f239b5d9c
+  reviewed_sha256: 42c54300ac85dc3efc4da9423d6e325d877554c7cb0b4175994d0e682ac571c0
 - path: changelog.yaml
   role: support
   mode: inline
@@ -91849,7 +92349,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 443dff9a3104516621e931ccfb72073d8f40ff365a321221545093c60d897d88
+  reviewed_sha256: 0f7435976ba107508a491621494dcc291324af088fd5fa8b1cc1ace29a9176f5
 - path: crates/capsule-compiler/src/evolution.rs
   role: implementation
   mode: inline
@@ -91975,7 +92475,7 @@ files:
     reviewed_revision: 3
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 93e16f1ed4599d189e371f23146c155899426d04d3c9e6f904c0b2b1d79cf9b2
+  reviewed_sha256: 5bc7339bf52262adc27e7c261dd1bc4ab36939a7f91af8aa6aabb88ddcce2d72
 - path: crates/capsule-compiler/src/incremental.rs
   role: implementation
   mode: inline
@@ -92593,7 +93093,7 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix this module generates.
-  reviewed_sha256: 63a072511769c17aad46d0cf60c55e2ea4384cfa3a36e870a2723ac6e1cb5f68
+  reviewed_sha256: 8839f3d1d05fa70f95379877d0231dd3a93c3f568a8b8efa00b69c1a19330b66
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
@@ -93036,7 +93536,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 885535d586d35d88700a7dc36076d65ecac28d02edd2dc0b3eb22b4afa2117f5
+  reviewed_sha256: 1b46fa540800382ecd468e142c37992dbf781e8493258397267d373a80ea90e3
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -93599,7 +94099,7 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2250 - a stored setting value's refusal names its setting, so layout.weight refusals match
       validate.mjs.
-  reviewed_sha256: 66a48668b6a7f330cb8b31c34413cb5e42a0cb46d089ce7c7dc1f505b7c1760d
+  reviewed_sha256: 0a1c1b4c95745f116ae320f22a105c95dc2a9acbd8af6a1faad5e1a280113799
 - path: crates/capsule-compiler/tests/app_image.rs
   role: test
   mode: inline
@@ -94259,7 +94759,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 0cb42ad4e32c4ccf910dffa526e9373036ec3cebfa4223fc9d806be0e9283a00
+  reviewed_sha256: affc3ab9704936e0e03f08d7676b6a55e6cfa9e5c43265f5a201b7e7ed327d60
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -94849,7 +95349,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
       artifact's contract is unchanged.
-  reviewed_sha256: 1f9a6e4ed1696bad605db0bd512a4bb3e5655aae9681edd93f2f5d99b54d1419
+  reviewed_sha256: 191f94b229dfdbae643e17c75d54512bf8f726dccd4d67125af3246440bff3fd
 - path: crates/capsule-compiler/tests/setting-change-cases.json
   role: test
   mode: manifest
@@ -101745,7 +102245,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 84fbc799874b779d87256350d098e33b27383237351494ae38310b6bb53bcc29
+  reviewed_sha256: d5a30774deeb2ba2967d22b80a405cf865be863f87e84f368e69fa157a359ed3
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -102131,7 +102631,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: fe80d6be647f196359c0b49382629d451006a1a6fc7dffd2e2d4d5235743c03c
+  reviewed_sha256: 9068d0ceb6ed6389f759a16a23e797c33b8dfdfec840d5403b51e43639dd6594
 - path: decisions.yaml
   role: support
   mode: inline
@@ -109805,7 +110305,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: cef7c36150f618ff396436a57b588fefe33952ae21d08a61bcbb538376969b84
+  reviewed_sha256: d1619573ee5d43a958c599829eca8cd2ea1e4927e73daa7512a93fa674aae4fc
 - path: patterns.yaml
   role: support
   mode: inline
@@ -113795,7 +114295,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
       artifact's contract is unchanged.
-  reviewed_sha256: 16093d9848a66ef9a04b38b6e32202ef304d9fb057a27cc917366e376c216ad7
+  reviewed_sha256: 1922213328224fccd36f7e2eabe00409c7f2e15b4e72a471f52848f95d8ec940
 - path: capsuleer-schemas/schemas/renderer-contracts.json
   role: implementation
   mode: manifest
@@ -116270,7 +116770,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 2437148b6fe32962b30431892ac4dbf52397e0fb226d6afe16eb4c572ac9f76b
+  reviewed_sha256: b2c66e6573fa46309738114b6425f525e272387d861fe48f73ef41c50909d98d
 - path: tools/worldgen/README.md
   role: support
   mode: inline

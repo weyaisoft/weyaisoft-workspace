@@ -70,6 +70,45 @@ pub(super) fn value(
     cache.insert(key, relative);
     errors.extend(found);
 }
+/// Ticket 2536: the settings a named layout records - placement, layout except its lock, and the kept fold state.
+fn layout_setting(id: &str) -> bool {
+    id.starts_with("placement.") || (id.starts_with("layout.") && id != "layout.locked") || id == "state.fold_kept"
+}
+/// Ticket 2536: a named layout (type layout) records a person's placement and layout values, as validate.mjs checks
+/// it: only a layout capsule declares one and it must; a capsule whose type has no renderer is never drawn, so has no
+/// home; each entry names an existing capsule and a placement or layout setting, once, with a value of its type.
+#[allow(clippy::too_many_arguments)]
+fn layout(w: &World, schemas: &Schemas, t: &Value, c: &Value, id: &str, path: &str, errors: &mut Vec<Diagnostic>, cache: &mut ValueCache) {
+    let is_layout = t["id"] == "layout";
+    if c["layout"].is_object() && !is_layout {
+        issue(errors, "T_LAYOUT_FIELD", id, &format!("{path}.layout"), "only a layout capsule declares a layout");
+    }
+    if is_layout && !c["layout"].is_object() {
+        issue(errors, "T_LAYOUT_FIELD", id, path, "layout capsule requires a layout");
+    }
+    if t["renderer"].is_null() && c["home"].is_object() {
+        issue(errors, "T_LAYOUT_HOME", id, &format!("{path}.home"), "a capsule whose type has no renderer has no home");
+    }
+    let mut recorded = BTreeSet::new();
+    for (i, entry) in list(&c["layout"]["entries"]).iter().enumerate() {
+        let (capsule, setting, at) = (s(&entry["capsule"]), s(&entry["setting"]), format!("{path}.layout.entries[{i}]"));
+        if w.get("capsule", capsule).is_none() {
+            issue(errors, "T_LAYOUT_CAPSULE", id, &format!("{at}.capsule"), format!("layout entry {i} names unknown capsule {capsule}"));
+        }
+        let Some(d) = w.get("setting", setting) else {
+            issue(errors, "T_LAYOUT_SETTING", id, &format!("{at}.setting"), format!("layout entry {i} names unknown setting {setting}"));
+            continue;
+        };
+        if !layout_setting(setting) {
+            issue(errors, "T_LAYOUT_SETTING", id, &format!("{at}.setting"), format!("layout entry {i}: {setting} is not a placement or layout setting"));
+        } else {
+            value(w, schemas, &d["value_type"], &entry["value"], id, &format!("{at}.value"), errors, cache);
+        }
+        if !recorded.insert((capsule, setting)) {
+            issue(errors, "T_LAYOUT_DUPLICATE", id, &at, format!("layout entry {i} repeats {capsule} {setting}"));
+        }
+    }
+}
 /// The input contract a renderer declares in schemas/renderer-contracts.json, if it has one.
 pub(super) fn renderer_contract<'a>(schemas: &'a Schemas, renderer: &str) -> Option<&'a Value> {
     schemas.docs.get("urn:capsuleer:renderer-contracts:1")?["const"]["renderers"].get(renderer)
@@ -1322,6 +1361,14 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                 }
             }
             if kind == "type" {
+                // Ticket 2536: a type with no renderer (a named layout) is data that is never drawn: no forms and no hosts.
+                if d["renderer"].is_null() {
+                    if !list(&d["forms"]).is_empty() || !list(&d["hosts"]).is_empty() {
+                        issue(errors, "T_TYPE_RENDERER", "", &e.path, "a type with no renderer has no forms or hosts");
+                    }
+                } else if list(&d["forms"]).is_empty() {
+                    issue(errors, "T_TYPE_RENDERER", "", &format!("{}.forms", e.path), "a type with a renderer needs its forms");
+                }
                 if let Some(r) = w.get("renderer", s(&d["renderer"])) {
                     for f in list(&d["forms"]) {
                         if !list(&r["forms"]).contains(f) {
@@ -1424,6 +1471,7 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
             if let Some(contract) = renderer_contract(schemas, renderer) {
                 props(w, schemas, renderer, contract, &c["content"]["props"], id, &format!("{path}.content.props"), errors, &mut values);
             }
+            layout(w, schemas, t, c, id, path, errors, &mut values);
         }
         for (i, b) in list(&c["bindings"]).iter().enumerate() {
             let p = ps.iter().find(|p| p["name"] == b["port"]);

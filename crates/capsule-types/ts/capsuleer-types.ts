@@ -499,9 +499,9 @@ export namespace app_image {
     declaration: capsule.Capsule;
     execution: Execution;
     /**
-     * The catalogue renderer id that draws it, from its type. The renderer binds to exactly this id (REQ-0023).
+     * The catalogue renderer id that draws it, from its type. The renderer binds to exactly this id (REQ-0023). Absent for a capsule whose type has no renderer, such as a named layout, which is never drawn.
      */
-    renderer: value_types.Token;
+    renderer?: value_types.Token;
     home?: CapsuleHome;
     /**
      * A family member, expanded: the fields it takes from its family capsule are copied into it and listed in provides, each found at the same path in the family capsule.
@@ -937,6 +937,10 @@ export namespace app_image {
      */
     logic?: unknown;
     /**
+     * As declared; a named layout's entries name capsules and settings by id, applied as the person's own values, so they aren't pinned.
+     */
+    layout?: unknown;
+    /**
      * As declared; compiled to machines, with pinned actions and guards and sourced states and transitions.
      */
     machine?: unknown;
@@ -1087,13 +1091,13 @@ export namespace capsule_type {
     label_key: value_types.DottedId;
     purpose: string;
     /**
-     * The approved, built-in renderer that draws it. Packages can only name renderers the app ships (data-only capsules).
+     * The approved, built-in renderer that draws it. Packages can only name renderers the app ships (data-only capsules). A type with no renderer is data that is never drawn, such as a named layout: it has no forms or hosts, and its capsules have no home. Every type with a renderer has forms.
      */
-    renderer: value_types.Token;
+    renderer?: value_types.Token;
     /**
      * How it can be drawn. full: framed panel; compact: heading and status line; icon: an icon that opens it as a pop-out; plain: frameless content in a bar; inline: a small control in a bar; control: draws as itself everywhere (a button, switch, tab); line: its status line only; toolbar: mounted in its parent's heading row.
      */
-    forms: Array<CapsuleTypeFormsItem>;
+    forms?: Array<CapsuleTypeFormsItem>;
     /**
      * This type's default for any catalogue setting. Checked against the setting's value type.
      */
@@ -1236,6 +1240,10 @@ export namespace capsule {
      * Logic. The op a logic capsule runs, with its parameters.
      */
     logic?: CapsuleLogic;
+    /**
+     * A named layout (a capsule of type layout, owned by the person who saved it): their name for it and one entry per personal value they held for a placement or layout setting (placement.*, layout.* except layout.locked, and state.fold_kept) when they saved it. Applying it writes the entries as their own values in one change set and resets their values for those settings it doesn't list; previewing draws them without saving. Each entry names an existing capsule, a setting of those groups and a value that fits the setting's value type, at most once per capsule and setting.
+     */
+    layout?: CapsuleLayout;
     /**
      * State-machine declaration. An event takes at most one transition: the highest-priority eligible transition from the current state. It takes the source state's exit actions, changes state, then takes the target's entry actions, in array order; the same event is not re-checked from the new state. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that both checkers (validate.mjs and the compiler) apply against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
      */
@@ -1917,6 +1925,32 @@ export namespace capsule {
   }
 
   export type OpEmitName = "emit";
+
+  /**
+   * A named layout (a capsule of type layout, owned by the person who saved it): their name for it and one entry per personal value they held for a placement or layout setting (placement.*, layout.* except layout.locked, and state.fold_kept) when they saved it. Applying it writes the entries as their own values in one change set and resets their values for those settings it doesn't list; previewing draws them without saving. Each entry names an existing capsule, a setting of those groups and a value that fits the setting's value type, at most once per capsule and setting.
+   */
+  export interface CapsuleLayout {
+    /**
+     * The person's own name for the layout, shown as typed.
+     */
+    name: string;
+    entries: Array<CapsuleLayoutEntriesItem>;
+  }
+
+  export interface CapsuleLayoutEntriesItem {
+    /**
+     * The capsule the value is for.
+     */
+    capsule: string;
+    /**
+     * A placement or layout setting.
+     */
+    setting: string;
+    /**
+     * The person's value, checked against the setting's value type.
+     */
+    value: unknown;
+  }
 
   /**
    * State-machine declaration. An event takes at most one transition: the highest-priority eligible transition from the current state. It takes the source state's exit actions, changes state, then takes the target's entry actions, in array order; the same event is not re-checked from the new state. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that both checkers (validate.mjs and the compiler) apply against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.

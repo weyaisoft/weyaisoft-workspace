@@ -774,9 +774,9 @@ pub mod app_image {
         pub declaration: super::capsule::Capsule,
         #[serde(rename = "execution")]
         pub execution: Execution,
-        /// The catalogue renderer id that draws it, from its type. The renderer binds to exactly this id (REQ-0023).
-        #[serde(rename = "renderer")]
-        pub renderer: super::value_types::Token,
+        /// The catalogue renderer id that draws it, from its type. The renderer binds to exactly this id (REQ-0023). Absent for a capsule whose type has no renderer, such as a named layout, which is never drawn.
+        #[serde(rename = "renderer", default, deserialize_with = "crate::present")]
+        pub renderer: Option<super::value_types::Token>,
         #[serde(rename = "home", default, deserialize_with = "crate::present")]
         pub home: Option<CapsuleHome>,
         /// A family member, expanded: the fields it takes from its family capsule are copied into it and listed in provides, each found at the same path in the family capsule.
@@ -1254,6 +1254,9 @@ pub mod app_image {
         /// As declared; execution carries the effective op and inherited execution limits with their source. Capsule references inside the declaration are pinned in capsules.*.pins.
         #[serde(rename = "logic", default, deserialize_with = "crate::present")]
         pub logic: Option<serde_json::Value>,
+        /// As declared; a named layout's entries name capsules and settings by id, applied as the person's own values, so they aren't pinned.
+        #[serde(rename = "layout", default, deserialize_with = "crate::present")]
+        pub layout: Option<serde_json::Value>,
         /// As declared; compiled to machines, with pinned actions and guards and sourced states and transitions.
         #[serde(rename = "machine", default, deserialize_with = "crate::present")]
         pub machine: Option<serde_json::Value>,
@@ -1418,12 +1421,12 @@ pub mod capsule_type {
         pub label_key: super::value_types::DottedId,
         #[serde(rename = "purpose")]
         pub purpose: String,
-        /// The approved, built-in renderer that draws it. Packages can only name renderers the app ships (data-only capsules).
-        #[serde(rename = "renderer")]
-        pub renderer: super::value_types::Token,
+        /// The approved, built-in renderer that draws it. Packages can only name renderers the app ships (data-only capsules). A type with no renderer is data that is never drawn, such as a named layout: it has no forms or hosts, and its capsules have no home. Every type with a renderer has forms.
+        #[serde(rename = "renderer", default, deserialize_with = "crate::present")]
+        pub renderer: Option<super::value_types::Token>,
         /// How it can be drawn. full: framed panel; compact: heading and status line; icon: an icon that opens it as a pop-out; plain: frameless content in a bar; inline: a small control in a bar; control: draws as itself everywhere (a button, switch, tab); line: its status line only; toolbar: mounted in its parent's heading row.
-        #[serde(rename = "forms")]
-        pub forms: Vec<CapsuleTypeFormsItem>,
+        #[serde(rename = "forms", default, deserialize_with = "crate::present")]
+        pub forms: Option<Vec<CapsuleTypeFormsItem>>,
         /// This type's default for any catalogue setting. Checked against the setting's value type.
         #[serde(rename = "defaults", default, deserialize_with = "crate::present")]
         pub defaults: Option<std::collections::BTreeMap<String, serde_json::Value>>,
@@ -1748,6 +1751,9 @@ pub mod capsule {
         /// Logic. The op a logic capsule runs, with its parameters.
         #[serde(rename = "logic", default, deserialize_with = "crate::present")]
         pub logic: Option<CapsuleLogic>,
+        /// A named layout (a capsule of type layout, owned by the person who saved it): their name for it and one entry per personal value they held for a placement or layout setting (placement.*, layout.* except layout.locked, and state.fold_kept) when they saved it. Applying it writes the entries as their own values in one change set and resets their values for those settings it doesn't list; previewing draws them without saving. Each entry names an existing capsule, a setting of those groups and a value that fits the setting's value type, at most once per capsule and setting.
+        #[serde(rename = "layout", default, deserialize_with = "crate::present")]
+        pub layout: Option<CapsuleLayout>,
         /// State-machine declaration. An event takes at most one transition: the highest-priority eligible transition from the current state. It takes the source state's exit actions, changes state, then takes the target's entry actions, in array order; the same event is not re-checked from the new state. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that both checkers (validate.mjs and the compiler) apply against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
         #[serde(rename = "machine", default, deserialize_with = "crate::present")]
         pub machine: Option<CapsuleMachine>,
@@ -3068,6 +3074,31 @@ pub mod capsule {
     json_const!(
         OpEmitName = r#""emit""#
     );
+
+    /// A named layout (a capsule of type layout, owned by the person who saved it): their name for it and one entry per personal value they held for a placement or layout setting (placement.*, layout.* except layout.locked, and state.fold_kept) when they saved it. Applying it writes the entries as their own values in one change set and resets their values for those settings it doesn't list; previewing draws them without saving. Each entry names an existing capsule, a setting of those groups and a value that fits the setting's value type, at most once per capsule and setting.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct CapsuleLayout {
+        /// The person's own name for the layout, shown as typed.
+        #[serde(rename = "name")]
+        pub name: String,
+        #[serde(rename = "entries")]
+        pub entries: Vec<CapsuleLayoutEntriesItem>,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct CapsuleLayoutEntriesItem {
+        /// The capsule the value is for.
+        #[serde(rename = "capsule")]
+        pub capsule: String,
+        /// A placement or layout setting.
+        #[serde(rename = "setting")]
+        pub setting: String,
+        /// The person's value, checked against the setting's value type.
+        #[serde(rename = "value")]
+        pub value: serde_json::Value,
+    }
 
     /// State-machine declaration. An event takes at most one transition: the highest-priority eligible transition from the current state. It takes the source state's exit actions, changes state, then takes the target's entry actions, in array order; the same event is not re-checked from the new state. Guards read boolean output ports. Actions name owned capsules with catalogued ops; effect and set steps need no script flow. On run start the initial state's entry actions run. max_steps_per_event is a static bound that both checkers (validate.mjs and the compiler) apply against logic.step_budget: it may not exceed the catalogue's ceiling, and with the transitions' exit and entry actions it must fit the capsule's effective budget. The runtime ignores max_steps_per_event; dispatches, actions and guards share the run budgets like all other work.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]

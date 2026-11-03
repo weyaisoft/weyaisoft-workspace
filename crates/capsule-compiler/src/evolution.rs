@@ -288,7 +288,7 @@ fn package(w: &World, entry: &Entry, errors: &mut Vec<Diagnostic>) {
         }
     }
     for (i, t) in list(&p["types"]).iter().enumerate() {
-        if !list(&p["requires"]["renderers"])
+        if !t["renderer"].is_null() && !list(&p["requires"]["renderers"])
             .iter()
             .any(|r| r == &t["renderer"])
         {
