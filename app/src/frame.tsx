@@ -9,6 +9,7 @@ import { setting, type AppImage, type Capsule } from './image'
 import { drawsBody, flowed, type Display } from './forms'
 import type { BarRuntime } from './bar-runtime'
 import { MoveContext } from './stacking'
+import type { BarSizes } from './bar-size'
 
 // How a drawn capsule appears: one of the display forms (src/forms.tsx), or a closed bar's rail, strip or hidden
 // (hidden draws only the bar's edge zone). The frame chooses compact for a dock's unchosen tab and a rail's children,
@@ -32,6 +33,9 @@ export interface Frame {
   open: Record<string, boolean>; setOpen: (bar: string, open: boolean) => void
   docked: Record<string, string>; chooseDocked: (dock: string, child: string) => void
   thickness: Record<string, number>; resize: (bar: string, px: number) => void
+  // Ticket 2397: a released drag saves the bar's thickness for the person (src/bar-size.ts), which puts a refused save
+  // back at the thickness the store confirmed. Absent, the drag lasts for the session.
+  saveThickness?: (bar: string, px: number) => void
   // The bar whose opener just got focus back from a close; its next focus event must not reopen it.
   quiet: { current?: string }
   close: { current: Record<string, () => void> }
@@ -46,7 +50,7 @@ export function useFrame(): Frame {
 export const phoneWidth = 700
 const stripPx = 8
 
-export function useFrameState(root: string, pages: string[], pageId?: string, machines?: BarRuntime): Frame {
+export function useFrameState(root: string, pages: string[], pageId?: string, machines?: BarRuntime, sizes?: BarSizes): Frame {
   const [phone, setPhone] = useState(() => window.innerWidth < phoneWidth)
   const [chosen, setChosen] = useState<{ from?: string; page?: string }>()
   const [previousPages, setPreviousPages] = useState(pages)
@@ -77,7 +81,8 @@ export function useFrameState(root: string, pages: string[], pageId?: string, ma
     choosePage: next => setChosen({ from: pageId, page: next }),
     open, setOpen,
     docked, chooseDocked: (dock, child) => setDocked(previous => ({ ...previous, [dock]: child })),
-    thickness, resize: (bar, px) => setThickness(previous => ({ ...previous, [bar]: px })), quiet, close }
+    thickness: sizes?.thickness ?? thickness, resize: sizes?.resize ?? ((bar, px) => setThickness(previous => ({ ...previous, [bar]: px }))),
+    saveThickness: sizes?.save, quiet, close }
 }
 // Takes the quiet mark for this bar, if it is set: the focus event was the one a close gave back to the opener.
 const hushed = (frame: Frame, id: string) => {
@@ -306,19 +311,26 @@ export function BarGrip({ id, capsule }: { id: string; capsule: Capsule }) {
     dragged.current = false
     const from = bar.edge === 'left' || bar.edge === 'right' ? event.clientX : event.clientY
     const base = frame.thickness[id] ?? bar.thickness, sign = bar.edge === 'left' || bar.edge === 'top' ? 1 : -1
+    let last = base
     const move = (next: MouseEvent) => {
       if (currentLock.current) { cancel.current?.(); return }
       const at = bar.edge === 'left' || bar.edge === 'right' ? next.clientX : next.clientY
       if (at !== from) dragged.current = true
-      frame.resize(id, Math.min(bar.max, Math.max(bar.min, base + sign * (at - from))))
+      last = Math.min(bar.max, Math.max(bar.min, base + sign * (at - from)))
+      frame.resize(id, last)
     }
     const stop = () => {
-      window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', stop)
+      window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', release)
       cancel.current = undefined
+    }
+    // Ticket 2397: letting go of a drag that changed the thickness saves it for the person.
+    const release = () => {
+      stop()
+      if (dragged.current && last !== base && !currentLock.current) frame.saveThickness?.(id, last)
     }
     cancel.current = () => { stop(); frame.resize(id, base) }
     window.addEventListener('mousemove', move)
-    window.addEventListener('mouseup', stop)
+    window.addEventListener('mouseup', release)
   })
   // A press on the grip is still a bar press. Only a drag consumes the following click.
   return <div className={`bar-grip grip-${bar.edge}`} aria-hidden="true" onMouseDown={start}

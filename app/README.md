@@ -400,14 +400,18 @@ stays an icon even while it shows an error, which is drawn and announced inside 
 collapse, and no CAS row has a child that can give way, so CAS draws as before.
 
 `src/frame.tsx` draws the frame from capsule settings (REQ-0028, IMP-0014). The choices made while the app runs
-(the shown page, bars without a runtime binding, dock choices, dragged thicknesses) live in the view and redraw in place, so focus
-stays where it was. They are not saved yet.
+(the shown page, bars without a runtime binding, dock choices) live in the view and redraw in place, so focus
+stays where it was. They are not saved yet; a bar's dragged thickness is (below).
 
 When an app's contents include a bar, the app lays them out as a frame: bars on the edge `layout.edge` names,
 `layout.edge_order` 1 nearest the edge, with pages and other capsules in the main area. A bar's open thickness is
 `layout.thickness` (width on the left and right, height on the top and bottom). With `layout.resizable` an open
 bar has a grip on its inner edge; dragging it changes the thickness between `layout.min_thickness` and
-`layout.max_thickness`.
+`layout.max_thickness`. With a store, letting go of the drag saves the new thickness as the person's own
+`layout.thickness` in one change set (`src/bar-size.ts`), so a reload draws the bar at it; a refused or failed save puts the
+bar back at the last thickness the store confirmed (its last kept save, else its stored value) and shows the reason on the
+bar, as a refused float save does; while a later drag's save is still queued, that save decides where the bar ends. Without a store the drag
+lasts for the session and nothing is saved. While the layout lock is on no resize starts.
 In icon form a bar uses the icon's 40×40 px dimensions at every viewport width, and its edge slot reserves 40 px.
 Its saved and dragged thicknesses remain available when it changes back to another form.
 On the left or right edge, an icon bar forced into full form by an error uses that saved or dragged width.
