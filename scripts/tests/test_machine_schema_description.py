@@ -51,14 +51,15 @@ class MachineSchemaDescriptionTests(unittest.TestCase):
     def test_description_does_not_repeat_the_readmes_static_cost_formula(self):
         self.assertNotRegex(self.description, r'(?i)multiply|largest transition cost|initial.*entry action count|[×*]')
 
-    def test_only_machine_description_changes_in_capsule_schema(self):
-        # Freeze the parsed base schema except this exact description. This also
-        # protects other descriptions, keywords, required lists and schema IDs;
-        # JSON whitespace, key ordering and CRLF are immaterial.
-        del self.schema['properties']['machine']['description']
-        canonical = json.dumps(self.schema, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+    def test_only_the_description_changes_in_the_machine_property(self):
+        # Freeze the parsed machine property except this exact description: its keywords, required lists and nested
+        # descriptions. JSON whitespace, key ordering and CRLF are immaterial. Only the machine property is frozen;
+        # freezing the whole schema failed every later ticket that added a capsule field (2229, 2536).
+        machine = self.schema['properties']['machine']
+        del machine['description']
+        canonical = json.dumps(machine, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
         self.assertEqual(hashlib.sha256(canonical.encode('utf-8')).hexdigest(),
-                         '13b39ba0940d0aa8995b2647345a2955eb685cbc4aca26f98abf946d50147c0f',
+                         '76b4a96eab9a27b26eb960e17dd6f0a72dcdfd00ac699df1d98427642535e05f',
                          'Ticket 1725 permits only properties.machine.description to change')
 
     def assert_generated_description(self, relative):
