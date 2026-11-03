@@ -106,4 +106,33 @@ for (const width of [1440, 375]) {
       await expect.poll(() => thickness(page, id, edge)).toBe(before + 10)
     } finally { await page.close() }
   })
+
+  // Ticket 2549: a drag held on the grip longer than the bar's long-press time (interaction.long_press_ms, 550 ms) popped
+  // the bar out mid-drag, which unmounted the grip and dropped the drag and its save without a word. Main's push run
+  // reached it under load on the drag straight after a reload; holding the press reaches it every time.
+  test(`at ${width} px a drag held past the long-press time straight after a reload is saved and pops nothing out`, async () => {
+    const { page, fake, errors, load } = await open(width)
+    try {
+      const { id, edge, thickness: before } = await target(page)
+      await drag(page, edge, 30)
+      await expect.poll(() => fake.changeSets().length).toBe(1)
+      await load()
+      await expect.poll(() => thickness(page, id, edge)).toBe(before + 30)
+      const grip = page.locator('.bar-grip').first(), box = await grip.boundingBox()
+      const x = box.x + box.width / 2, y = box.y + box.height / 2, sign = edge === 'left' || edge === 'top' ? 1 : -1
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.waitForTimeout(1000)
+      if (edge === 'left' || edge === 'right') await page.mouse.move(x - sign * 20, y, { steps: 6 })
+      else await page.mouse.move(x, y - sign * 20, { steps: 6 })
+      await page.mouse.up()
+      await expect.poll(() => fake.changeSets().length).toBe(2)
+      expect(fake.changeSets()[1].set[0].value).toMatchObject({ capsule: id, setting: 'layout.thickness', value: before + 10 })
+      const bar = page.locator(`[data-capsule-id="${id}"]`).first()
+      expect(await bar.evaluate(b => b.dataset.floating ?? null), 'the bar stays docked').toBeNull()
+      expect(await thickness(page, id, edge)).toBe(before + 10)
+      expect(await page.locator(`[data-capsule-id="${id}"] [role="alert"]`).allTextContents()).toEqual([])
+      expect(errors).toEqual([])
+    } finally { await page.close() }
+  })
 }
