@@ -31957,7 +31957,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: b0d91adc3dbfa8025ee30e1cb38a5d2a464de3f3a753e2ebd578b93db69c85f6
+  reviewed_sha256: 6833e8acfadb9e3d428e0e4e9690fa6607c0ddea956f8ae8183572c539b96999
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -34938,7 +34938,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2583 - type revision writes in both checkers.
-  reviewed_sha256: null
+  reviewed_sha256: c54d15590fe30db9e8632dcd773d8a0b586d0fd67cf19252f1c2a0f5d7c142cf
 - path: capsuleer-schemas/examples/invalid/change-set-type-host-removed.json
   role: implementation
   mode: manifest
@@ -34993,7 +34993,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2583 - type revision writes in both checkers.
-  reviewed_sha256: null
+  reviewed_sha256: d9e4c721681dc10c1523119d59244b5468ffef730824726f944f1cf301cefb59
 - path: capsuleer-schemas/examples/invalid/change-set-type-owner.json
   role: implementation
   mode: manifest
@@ -35048,7 +35048,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2583 - type revision writes in both checkers.
-  reviewed_sha256: null
+  reviewed_sha256: 600bcff9a0ff3423888201bcbb1b21d770f92f81dc8210285c29866bdb45c5a3
 - path: capsuleer-schemas/examples/invalid/change-set-type-put-unrevised.json
   role: implementation
   mode: manifest
@@ -35103,7 +35103,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2583 - type revision writes in both checkers.
-  reviewed_sha256: null
+  reviewed_sha256: 9fe7dfc3b26c734504785980afbd7760b47efbbfb6f3bd6aaaa3d763bc5efdc4
 - path: capsuleer-schemas/examples/invalid/change-set-type-replaces-null.json
   role: implementation
   mode: manifest
@@ -35158,7 +35158,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2583 - type revision writes in both checkers.
-  reviewed_sha256: null
+  reviewed_sha256: da575b9d91af9ba2ada090cfc382909ff11cc05cd265e9a2db2afb32c4cc28f4
 - path: capsuleer-schemas/examples/invalid/change-set-type-stale.json
   role: implementation
   mode: manifest
@@ -35213,7 +35213,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2583 - type revision writes in both checkers.
-  reviewed_sha256: null
+  reviewed_sha256: a74d527c90671f400bf8a598b674a6e093028cd57df255d48403feafc409e43e
 - path: capsuleer-schemas/examples/invalid/change-set-type-twice.json
   role: implementation
   mode: manifest
@@ -35268,7 +35268,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2583 - type revision writes in both checkers.
-  reviewed_sha256: null
+  reviewed_sha256: c64091829e1e942187ffdd372ca922fde33b9fec5832508e083f5b3b09471465
 - path: capsuleer-schemas/examples/invalid/change-set-type-unpinned.json
   role: implementation
   mode: manifest
@@ -35323,7 +35323,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2583 - type revision writes in both checkers.
-  reviewed_sha256: null
+  reviewed_sha256: 3ebe1bf88c93eeccb2ab1cb2c8b95db4fa16b26586e809fd2edf0ff2b2212538
 - path: capsuleer-schemas/examples/invalid/change-set-type-version-skip.json
   role: implementation
   mode: manifest
@@ -35378,7 +35378,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2583 - type revision writes in both checkers.
-  reviewed_sha256: null
+  reviewed_sha256: d8e8d3f7aae85fdfa9f74f537c21bad656a866ea10071ccc9180cea14df1a693
 - path: capsuleer-schemas/examples/invalid/collapse-order-above.json
   role: test
   mode: manifest
@@ -45407,7 +45407,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2250 adds type and range reasons for the layout.weight acceptance fixtures.
-  reviewed_sha256: 2a7828f918ac4aea038db2612afc16c8b71d1d15f034567fd447bb0bc4144f43
+  reviewed_sha256: 95c2d46e36ed6d6232e67bac2a7bbecf3dc2006ec3783c7719440902577c286e
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -82379,7 +82379,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2583 - type revision writes in both checkers.
-  reviewed_sha256: null
+  reviewed_sha256: 7375f89a7604b6d9cd4bf111869154ec62e29d788c9f88e6fcf073d178124842
 - path: capsuleer-schemas/examples/valid/change-set-type-revision.json
   role: implementation
   mode: manifest
@@ -82434,7 +82434,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2583 - type revision writes in both checkers.
-  reviewed_sha256: null
+  reviewed_sha256: b73ae8e0f16f6abe31c6a406603071e906405e4f71c63334bb5593695642e5ee
 - path: capsuleer-schemas/examples/valid/collapse-order.json
   role: test
   mode: manifest
@@ -88560,7 +88560,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 498d2783d1d3d8dc133ea76e903975dddf146ce9f3e46e39009cee01afebecb5
+  reviewed_sha256: e175fe4c64513165d08280472ec203f846f7f0190ad25e160cf77cd21a75c27f
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -89347,7 +89347,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: cfe5f3f1079646a0e1ce8d934fe72b5e41bc74e11acc7575dacf772e0604fdf8
+  reviewed_sha256: 2a892eeb2830ca0186059392aa18f6dc8d0d5dce83aeb63525de9173b2df1d03
 - path: capsuleer-schemas/schemas/core.schema.json
   role: implementation
   mode: manifest
@@ -91156,7 +91156,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 42c54300ac85dc3efc4da9423d6e325d877554c7cb0b4175994d0e682ac571c0
+  reviewed_sha256: c93f30273a12c213ad4f0d93968ee50bdf3f2bb79847f28b467187a522f862ea
 - path: changelog.yaml
   role: support
   mode: inline
@@ -92592,7 +92592,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: be1c6007bc2fd331bd15fd4098d0ac09157f6a3b861c47f52229003d3b2869d7
+  reviewed_sha256: cb276c8b6df2910be79bd7479e21b170deea26e2ab1fd4231cc2c3974dcc7e66
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -94195,7 +94195,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 1b46fa540800382ecd468e142c37992dbf781e8493258397267d373a80ea90e3
+  reviewed_sha256: d0e73cdb676e3062899e43e9815a757ab1be96919eb402684ec4aaba262e9773
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -94396,7 +94396,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: f5eb5c089e934558ecc21023d6575931a21952d6f08f445debfc7f59ab270019
+  reviewed_sha256: 99d4fd70a395b85de83a069d3f1c0ce35950d06cb4a8f050d9a85bd46ef5b0fe
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -94531,7 +94531,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 5803b7ea7ba032aa4aaab893456d97de0fee21a0c061b3d64a71fbf332ac410e
+  reviewed_sha256: fc56e7eb24d955307629ca4925134f9b37517a98c5391de4fa106c00981c6f1d
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
@@ -95418,7 +95418,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: affc3ab9704936e0e03f08d7676b6a55e6cfa9e5c43265f5a201b7e7ed327d60
+  reviewed_sha256: b88d1d11ee4c9365cf902dd9c3e539f62d27eb941f7728eba0c79cdcd2c2035e
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -95882,7 +95882,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: db7b6bd4a1344ea0b84b04436a65adf34b29eabcc6021b3f3e8c4cf5b6d3e66a
+  reviewed_sha256: 09fdc4dd78369045a235e4db60a71d2a7f694c6bf2af3ddefa2e028f83f2750d
 - path: crates/capsule-compiler/tests/renderer_props.rs
   role: test
   mode: inline
@@ -100131,7 +100131,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 9ba9c3f1835b239d5af13615856a86e792c85ae6347834fe6d0c0c363f96c515
+  reviewed_sha256: fb0ad5f23e38b4c6c9c5a730f425550e1a7d11756cabbc77a2d2896b7d7e68c4
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -102904,7 +102904,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: d5a30774deeb2ba2967d22b80a405cf865be863f87e84f368e69fa157a359ed3
+  reviewed_sha256: acad90184c015362f5166730a364f3f350c90e6a0d2a3ddaba25c5877c74d0c4
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -103290,7 +103290,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 9068d0ceb6ed6389f759a16a23e797c33b8dfdfec840d5403b51e43639dd6594
+  reviewed_sha256: 040c2e65bec8ec1085842a6a8f49b50385daa267980998facc530f7e16d77374
 - path: decisions.yaml
   role: support
   mode: inline
