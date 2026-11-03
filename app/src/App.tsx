@@ -414,18 +414,21 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     if (ancestors.includes(id)) throw Error('Placement contains a cycle.')
     if (layout.errors.has(id)) throw Error(layout.errors.get(id))
     if (problem) throw Error(problem)
-    const RendererComponent = registry[capsule.renderer], contract = contracts[capsule.renderer]
-    if (!Object.hasOwn(registry, capsule.renderer) || !RendererComponent || !contract)
-      throw Error(`Unknown renderer: ${capsule.renderer}.`)
+    // A type with no renderer (a named layout, ticket 2536) is data the shell never draws.
+    const renderer = capsule.renderer
+    if (renderer === undefined) throw Error(`${id} has no renderer, so it is never drawn.`)
+    const RendererComponent = registry[renderer], contract = contracts[renderer]
+    if (!Object.hasOwn(registry, renderer) || !RendererComponent || !contract)
+      throw Error(`Unknown renderer: ${renderer}.`)
     if (!object(capsule.settings) || !object(capsule.declaration.type)) throw Error('The compiled capsule fields have not arrived.')
     const title = capsuleTitle(image, locale, id)
     const content = capsule.declaration.content
     if (content !== undefined && !object(content)) throw Error('Renderer content must be an object.')
-    const inputs = resolveProps(capsule.renderer, contract, content && Object.hasOwn(content, 'props') ? content.props : {})
+    const inputs = resolveProps(renderer, contract, content && Object.hasOwn(content, 'props') ? content.props : {})
     if (!Array.isArray(capsule.ports)) throw Error('The compiled ports have not arrived.')
-    if (capsule.renderer === 'bar') barSettings(capsule, frame.phone)
+    if (renderer === 'bar') barSettings(capsule, frame.phone)
     // A bad binding throws here, inside this capsule's boundary (ticket 1877).
-    const bound = capsule.renderer === 'setting_field' ? boundSetting(image, capsule, locale, stored.errors) : undefined
+    const bound = renderer === 'setting_field' ? boundSetting(image, capsule, locale, stored.errors) : undefined
     const hosts: Record<string, ReactNode> = {}
     for (const [host, ids] of layout.children.get(id) ?? []) {
       const entries = arrange(image, id, form, ids, frame)
@@ -434,7 +437,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       const floats = (child: string) => setting(image.capsules[child], 'placement.target') === 'float' || !!frame.machines?.floating(child)
       // Floats hold no place, and the app's bar slots keep their own edge spacing. Use the arranged (visible) order.
       const placed = entries.filter(child => !floats(child.id) && child.form !== 'hidden' &&
-        !(capsule.renderer === 'app' && image.capsules[child.id].renderer === 'bar'))
+        !(renderer === 'app' && image.capsules[child.id].renderer === 'bar'))
       const side = (child: string | undefined, key: string) => child === undefined ? -1 : Number(setting(image.capsules[child], key) ?? -1)
       const inline = (child: typeof entries[number] | undefined) => {
         try { return child !== undefined && drawnForm(image.capsules[child.id], child.form) === 'inline' } catch { return false }
@@ -511,7 +514,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
           ? <FrameHost image={image} host={host} ids={ids} entries={entries} draw={draw} />
           : flowed(image.capsules, entries, child => draw(child.id, child.form), floats)
       }
-      const framed = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')
+      const framed = renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')
       const structure = JSON.stringify([gap, setting(capsule, 'layout.padding'), entries.map(child => [child.id, child.form,
         floats(child.id), side(child.id, 'layout.gap_before'), side(child.id, 'layout.gap_after'),
         setting(image.capsules[child.id], 'layout.padding'), setting(image.capsules[child.id], 'placement.display'),
@@ -524,7 +527,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         {(rows, flows, gave) => drawHost(rows, flows, gave, framed)}</SpacingHost>
     }
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme,
-      { part: outerPart(capsule.renderer, form), opacity: capsuleOpacity(capsule) })
+      { part: outerPart(renderer, form), opacity: capsuleOpacity(capsule) })
     // The capsule's own status output, read from its program through the runtime (src/status-line.ts).
     const status = statusLine(image, capsule, program => frame.machines?.status?.(program))
     return <>{design && <style>{design}</style>}
@@ -572,7 +575,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     const surface = <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
       data-floating={floats ? 'true' : undefined}
       data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined}
-      data-part={outerPart(capsule.renderer, shape)} data-part-of={id} tabIndex={0}
+      data-part={outerPart(capsule.renderer ?? '', shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
       style={{ ...style, ...extra.style, ...framelessStyle(capsule),
         ...(Number(setting(capsule, 'layout.padding') ?? -1) >= 0 ? { padding: Number(setting(capsule, 'layout.padding')) } : {}),
