@@ -89,6 +89,12 @@ jobs:
           key: ${{ runner.os }}-cargo-${{ steps.rust.outputs.identity }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
           restore-keys: |
             ${{ runner.os }}-cargo-${{ steps.rust.outputs.identity }}-${{ hashFiles('Cargo.lock') }}-
+      # A restored target can come from a run that built older sources after this checkout, so its files look newer
+      # than ours and Cargo reuses them (2507's main run tested a Session without renderer_props). Make every tracked
+      # file newer than the restored artifacts, so the workspace crates rebuild from this commit; dependencies stay cached.
+      - name: Make the restored build see this commit's sources
+        if: steps.paths.outputs.compiled == 'true'
+        run: git ls-files -z | xargs -0 touch
       - name: Build the capsule compiler
         if: steps.paths.outputs.compiled == 'true'
         run: cargo build --offline
