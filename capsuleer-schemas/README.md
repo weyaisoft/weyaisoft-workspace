@@ -698,7 +698,10 @@ can be revised only in a set made by that package or the system; anyone may add 
 id may appear only once in `types`. Puts in the set are checked against the new version, and the whole trial is then
 checked as usual, so a change to a type's parts, hosts, forms, policy or renderer passes only if every surviving
 capsule and stored value still does. Its text keys must resolve like a capsule's. The checked session checks a set
-with `types` in full rather than through its incremental shortcut. Saving one is refused until the store writes types.
+with `types` in full rather than through its incremental shortcut. The store saves each type with the rest of the set:
+a standalone type replaces its document, a package's type its entry in the package's `types`, and a new type is a
+document of its own. The saved world is then checked in full, and the catalogue identity the checkpoint is bound to
+is recomputed in the same commit.
 
 | Example | What it checks |
 |---|---|

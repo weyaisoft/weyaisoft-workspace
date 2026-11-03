@@ -132,6 +132,7 @@ impl Backend for MemoryStore {
     fn person_rows(&self) -> Vec<PersonState> { self.states.values().cloned().collect() }
     fn profile_rows(&self, profile: &str) -> Vec<PersonState> { self.states.values().filter(|r| r.profile == profile).cloned().collect() }
     fn document_named(&self, name: &str) -> bool { self.documents.values().any(|d| d.active && d.name == name) }
+    fn named_document(&self, name: &str) -> Option<Document> { self.documents.values().find(|d| d.active && d.name == name).cloned() }
     fn checkpoint(&self) -> Option<CheckedState> { self.checked.clone() }
     fn image(&self) -> Option<AppImage> { self.image.clone() }
     fn notification(&self) -> Option<WorldRevision> { self.notification.clone() }

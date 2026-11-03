@@ -133,7 +133,8 @@ impl SessionCache {
 fn store_lock() -> String { include_str!("../Cargo.lock").replace("\r\n", "\n") }
 fn expected_binding(world: &World) -> StateBinding {
     // Schema and compiler identities come from this binary; catalogue identity is the trusted world record,
-    // never metadata extracted from the saved blob. Change sets cannot edit schema/catalogue documents.
+    // never metadata extracted from the saved blob. Change sets cannot edit schema documents; one with types
+    // edits catalogue documents, and its save commits their new identity in this record (ticket 2608).
     static ENVIRONMENT: std::sync::OnceLock<StateBinding> = std::sync::OnceLock::new();
     let mut binding = ENVIRONMENT.get_or_init(|| Session::from_documents(embedded::SCHEMAS, embedded::INDEX, embedded::BASELINE).state_binding(0)).clone();
     binding.world_revision = world.revision;
@@ -173,6 +174,8 @@ pub trait Backend {
     fn profile_rows(&self, profile: &str) -> Vec<PersonState>;
     /// Whether an active source document has this name.
     fn document_named(&self, name: &str) -> bool;
+    /// The active source document with this name, for a type a change set revises in place (ticket 2608).
+    fn named_document(&self, name: &str) -> Option<Document>;
     fn checkpoint(&self) -> Option<CheckedState>;
     fn image(&self) -> Option<AppImage>;
     fn notification(&self) -> Option<WorldRevision>;
@@ -413,7 +416,7 @@ fn load_ordered_batch(store: &mut impl Backend, input: Value, finish: bool) -> R
     store.put_cache(cache);
     result
 }
-fn prepare(store: &impl Backend, name: &str, change: &Value) -> Result<Patch,String> {
+fn prepare(store: &impl Backend, session: &Session, name: &str, change: &Value) -> Result<Patch,String> {
     let mut patch = Patch { world:store.world(), ..Patch::default() };
     let revision = patch.world.revision + 1;
     // Session::advance drops baseline trial documents. Retain their original evidence as inactive rows,
@@ -436,6 +439,37 @@ fn prepare(store: &impl Backend, name: &str, change: &Value) -> Result<Patch,Str
             Capsule { id:id.into(), document:ordinal, slot:0, standalone:true, body:String::new() }
         });
         row.body = c.to_string(); patch.rows.capsules.push(row);
+    }
+    // Ticket 2608: each type is one document row, written where the checked world declares it, as Session::advance
+    // writes it: a standalone type replaces its document's template, a package's type its slot in the package
+    // template's types, and a new type gets a document of its own, named as a new capsule's is.
+    let mut retyped: BTreeMap<u64, (Document, Value)> = BTreeMap::new();
+    for (index, entry) in list(&change["types"]).iter().enumerate() {
+        let t = &entry["type"];
+        let Some((source, slot)) = session.type_source(t["id"].as_str().unwrap_or("")) else {
+            let ordinal = patch.world.next_document;
+            patch.world.next_document += 1;
+            patch.rows.documents.push(Document { ordinal, name:format!("{name}@{revision}.types[{index}].type"), template:t.to_string(), active:true });
+            continue;
+        };
+        let document = store.named_document(&source).ok_or_else(|| format!("type {} has no stored source document {source:?}", t["id"]))?;
+        let (_, template) = match retyped.entry(document.ordinal) {
+            std::collections::btree_map::Entry::Occupied(at) => at.into_mut(),
+            std::collections::btree_map::Entry::Vacant(at) => {
+                let template = serde_json::from_str(&document.template).map_err(|e| e.to_string())?;
+                at.insert((document, template))
+            }
+        };
+        match slot {
+            Some(slot) => *template["types"].get_mut(slot).ok_or_else(|| format!("{source} has no types[{slot}]"))? = t.clone(),
+            None => *template = t.clone(),
+        }
+    }
+    // A rewritten template replaces its row, so the document count below counts only the new ones.
+    patch.world.documents -= retyped.len() as u64;
+    for (_, (mut document, template)) in retyped {
+        document.template = template.to_string();
+        patch.rows.documents.push(document);
     }
     for entry in change["delete"].as_array().unwrap() {
         let id = entry["id"].as_str().unwrap();
@@ -561,7 +595,7 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
     if change["schema"] != "capsuleer/change-set@1" { return Err("apply_change_set requires capsuleer/change-set@1".into()); }
     if change["check_only"] == true { return Ok(payload); }
     meter.start("write");
-    let mut patch = match prepare(store,name,&change) { Ok(patch) => patch, Err(error) => { meter.end(); return Err(error); } };
+    let mut patch = match prepare(store,&cache.0.as_ref().unwrap().1,name,&change) { Ok(patch) => patch, Err(error) => { meter.end(); return Err(error); } };
     // Restore the unchanged session on an advance refusal. Discard an advanced session if the database
     // commit fails, so the next call restores the old committed checkpoint.
     let (_, mut session) = cache.0.take().unwrap();
@@ -570,8 +604,10 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
             Ok(revision) => revision,
             Err(error) => { cache.0 = Some((world.revision, session)); return Err(error); }
         };
-        // Change sets cannot edit catalogue inputs. Their trusted identity is unchanged;
-        // checkpoint persistence recomputes it outside the foreground write.
+        // A change set's types edit catalogue inputs (ticket 2608), so their trusted identity is recomputed from the
+        // advanced session and committed with the rows; a set without types leaves it as it was. Checkpoint
+        // persistence then saves the state outside the foreground write.
+        patch.world.catalogues = session.state_binding(revision).catalogues;
         patch.world.checkpoint_pending = true;
         patch.world.image_pending = true;
         // Ordinary saves read only the small notification. A pre-notification database can
