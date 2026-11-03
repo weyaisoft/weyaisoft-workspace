@@ -12,7 +12,7 @@ import { readTheme, type Theme } from './theme'
 export type Fields = Record<string, unknown>
 export interface Capsule {
   declaration: { id: string; revision: number; type: { id: string; version: number }; content?: { props?: Fields }; logic?: { op?: Fields } }
-  renderer: string
+  renderer?: string
   text: { title_key: string }
   home?: { capsule: string; revision: number; host: string }
   family?: { binding: { kind: string; key: string } }
@@ -161,7 +161,7 @@ export function hostsFor(capsule: Capsule): string[] {
   if (type) return (type.hosts ?? []).map(h => h.name)
   // Package types share the renderer's declared host vocabulary; they cannot add renderer inputs.
   return ({ app: ['contents'], page: ['main'], bar: ['body'], frame: ['children'], group: ['members'],
-    dock: ['tabs'], table: ['toolbar', 'filters'], chart: ['toolbar'], logic_graph: ['nodes', 'steps'] } as Record<string, string[]>)[capsule.renderer] ?? []
+    dock: ['tabs'], table: ['toolbar', 'filters'], chart: ['toolbar'], logic_graph: ['nodes', 'steps'] } as Record<string, string[]>)[capsule.renderer ?? ''] ?? []
 }
 
 export function opName(capsule: Capsule): string | undefined {
