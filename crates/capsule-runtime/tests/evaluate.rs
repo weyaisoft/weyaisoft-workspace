@@ -612,6 +612,164 @@ fn dates_and_times() {
     assert_eq!(parts(1_709_168_400_000, "Etc/GMT+5"), BTreeMap::from([("date".into(), known(json!("2024-02-28"))), ("time".into(), known(json!(72_000_000)))]));
 }
 
+/// Ticket 2559 round 2: past each zone's last listed transition only its ongoing yearly rule applies (time.rs `ongoing`),
+/// so each shape the table's rules take is followed there: Dublin's negative saving with UTC change times, Lord Howe's
+/// 30-minute saving, Gaza's on-or-before days, Sydney's standard-time change times and Santiago's UTC change times west
+/// of Greenwich, whose local change falls on the day before. Each change's instants and local times are system
+/// zoneinfo's: the last millisecond before it, the instant of it, a local time inside its gap (skipped) or overlap
+/// (repeated), and one two hours after it.
+#[test]
+fn ongoing_zone_rules_follow_every_rule_shape() {
+    let table: Json = serde_json::from_str(&std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas/tzdata/zones.json")).unwrap()).unwrap();
+    let names = ["Europe/Dublin", "Australia/Lord_Howe", "Asia/Gaza", "Australia/Sydney", "America/Santiago"];
+    let pinned: serde_json::Map<String, Json> = names.iter().map(|z| (z.to_string(), table["zones"][z].clone())).collect();
+    let (date, zone, stamp, clock) = (json!({"kind": "date"}), json!({"kind": "zone"}), json!({"kind": "timestamp"}), json!({"kind": "time_of_day"}));
+    let run = |op: Json, ports: &[Json], inputs: &[(&str, Json)]| {
+        let mut build = Build::new().rule("t.r", op, ports).program("t.p", &[], &["t.r"], &[], None);
+        build.0["zone_rules"] = json!({"tzdata": table["version"], "zones": pinned});
+        let image = build.image();
+        let given = inputs.iter().fold(Inputs::new(), |i, (p, v)| i.json("t.r", p, v.clone()));
+        let e = Session::new(image, "en-GB").evaluate("t.p", &given).unwrap();
+        ports.iter().filter(|p| p["direction"] == "out").map(|p| (p["name"].as_str().unwrap().to_string(), e.value("t.r", p["name"].as_str().unwrap()).unwrap().to_json())).collect::<BTreeMap<_, _>>()
+    };
+    let at = |d: &str, t: i64, z: &str| run(json!({"name": "time_at"}), &[input("date", date.clone()), input("time", clock.clone()), input("zone", zone.clone()), output("out", stamp.clone())], &[("date", json!(d)), ("time", json!(t)), ("zone", json!(z))])["out"].clone();
+    let parts = |t: i64, z: &str| run(json!({"name": "time_parts"}), &[input("at", stamp.clone()), input("zone", zone.clone()), output("date", date.clone()), output("time", clock.clone())], &[("at", json!(t)), ("zone", json!(z))]);
+    let local = |(d, t): (&str, i64)| BTreeMap::from([("date".into(), known(json!(d))), ("time".into(), known(json!(t)))]);
+    // Zone, the change's instant (ms), the offsets before and after it (s), the local time 1 ms before it, the local time
+    // at it, a local time inside its gap or overlap, and a local time two hours after it with its instant.
+    #[rustfmt::skip]
+    let changes = [
+        ("Europe/Dublin", 2248304400000i64, 0, 3600, ("2041-03-31", 3599999), ("2041-03-31", 7200000), ("2041-03-31", 5400000), ("2041-03-31", 14400000, 2248311600000i64)),
+        ("Europe/Dublin", 2266448400000, 3600, 0, ("2041-10-27", 7199999), ("2041-10-27", 3600000), ("2041-10-27", 5400000), ("2041-10-27", 10800000, 2266455600000)),
+        ("Australia/Lord_Howe", 2248873200000, 39600, 37800, ("2041-04-07", 7199999), ("2041-04-07", 5400000), ("2041-04-07", 6300000), ("2041-04-07", 12600000, 2248880400000)),
+        ("Australia/Lord_Howe", 2264599800000, 37800, 39600, ("2041-10-06", 7199999), ("2041-10-06", 9000000), ("2041-10-06", 8100000), ("2041-10-06", 16200000, 2264607000000)),
+        ("Asia/Gaza", 3794083200000, 7200, 10800, ("2090-03-25", 7199999), ("2090-03-25", 10800000), ("2090-03-25", 9000000), ("2090-03-25", 18000000, 3794090400000)),
+        ("Asia/Gaza", 3812828400000, 10800, 7200, ("2090-10-28", 7199999), ("2090-10-28", 3600000), ("2090-10-28", 5400000), ("2090-10-28", 10800000, 3812835600000)),
+        ("Australia/Sydney", 2248876800000, 39600, 36000, ("2041-04-07", 10799999), ("2041-04-07", 7200000), ("2041-04-07", 9000000), ("2041-04-07", 14400000, 2248884000000)),
+        ("Australia/Sydney", 2264601600000, 36000, 39600, ("2041-10-06", 7199999), ("2041-10-06", 10800000), ("2041-10-06", 9000000), ("2041-10-06", 18000000, 2264608800000)),
+        ("America/Santiago", 2248916400000, -10800, -14400, ("2041-04-06", 86399999), ("2041-04-06", 82800000), ("2041-04-06", 84600000), ("2041-04-07", 3600000, 2248923600000)),
+        ("America/Santiago", 2262225600000, -14400, -10800, ("2041-09-07", 86399999), ("2041-09-08", 3600000), ("2041-09-08", 1800000), ("2041-09-08", 10800000, 2262232800000)),
+    ];
+    for z in names {
+        let last = table["zones"][z]["transitions"].as_array().unwrap().last().unwrap()[0].as_i64().unwrap();
+        assert!(changes.iter().filter(|c| c.0 == z).all(|c| c.1 / 1000 > last), "{z}: every instant is past the listed transitions");
+    }
+    for (z, change, before, after, last_before, first_after, inside, (clear_date, clear_time, clear_at)) in changes {
+        assert_eq!(parts(change - 1, z), local(last_before), "{z} at {change}: 1 ms before the change");
+        assert_eq!(parts(change, z), local(first_after), "{z} at {change}: the change");
+        let refused = at(inside.0, inside.1, z);
+        let how = if after > before { "doesn't happen in" } else { "happens twice in" };
+        assert_eq!(code(&refused), "refused", "{z} at {change}: {inside:?}");
+        assert!(refused["reason"].as_str().unwrap().contains(how), "{z} at {change}: {}", refused["reason"]);
+        assert_eq!(at(clear_date, clear_time, z), known(json!(clear_at)), "{z} at {change}: two hours after");
+        assert_eq!(parts(clear_at, z), local((clear_date, clear_time)), "{z} at {change}: two hours after");
+    }
+}
+
+/// Ticket 2559 round 3 (review finding task-2599-finding-1 and -2): the numbers of a pinned zone are bounded, so reading
+/// them can't overflow. An image with an offset, saving or change time outside the app-image schema's range, or an
+/// instant outside the years 0000 to 9999, is refused when it loads; a transition's offset, which the schema can't type
+/// apart from its instant, is checked by the load itself. The bounds themselves load, and the extreme timestamps a value
+/// can hold give a value or a refusal through the pinned rules, never a wrapped offset.
+#[test]
+fn a_pinned_zone_out_of_range_is_refused_when_the_image_loads() {
+    let table: Json = serde_json::from_str(&std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas/tzdata/zones.json")).unwrap()).unwrap();
+    let london = table["zones"]["Europe/London"].clone();
+    let pinned = |zone: Json| {
+        let mut build = Build::new();
+        build.0["zone_rules"] = json!({"tzdata": table["version"], "zones": {"Europe/London": zone}});
+        build
+    };
+    let with = |edit: &dyn Fn(&mut Json)| {
+        let mut zone = london.clone();
+        edit(&mut zone);
+        load(&pinned(zone).0)
+    };
+    let big = 9_000_000_000_000_000i64;
+    for (what, edit) in [
+        ("initial", Box::new(move |z: &mut Json| z["initial"] = json!(big)) as Box<dyn Fn(&mut Json)>),
+        ("initial below", Box::new(|z: &mut Json| z["initial"] = json!(-86_400))),
+        ("transition instant", Box::new(move |z: &mut Json| z["transitions"][0][0] = json!(big))),
+        ("std", Box::new(|z: &mut Json| z["rule"]["std"] = json!(86_400))),
+        ("save", Box::new(move |z: &mut Json| z["rule"]["rules"][0]["save"] = json!(-big))),
+        ("at", Box::new(|z: &mut Json| z["rule"]["rules"][0]["at"] = json!(172_801))),
+    ] {
+        let refusal = with(&*edit).err().unwrap_or_else(|| panic!("{what}: the image loads"));
+        assert_eq!(refusal.code, "R_SHAPE", "{what}: {}", refusal.message);
+    }
+    // A transition offset past the instant range is the schema's; one within it but a day or more is the load's.
+    let refusal = with(&|z: &mut Json| z["transitions"][0][1] = json!(big)).err().expect("a huge transition offset loads");
+    assert_eq!(refusal.code, "R_SHAPE", "{}", refusal.message);
+    for offset in [86_400, -86_400] {
+        let refusal = with(&|z: &mut Json| z["transitions"][0][1] = json!(offset)).err().unwrap_or_else(|| panic!("transition offset {offset}: the image loads"));
+        assert_eq!(refusal.code, "R_SHAPE");
+        assert!(refusal.message.contains("zone Europe/London") && refusal.message.contains("not within a day"), "{}", refusal.message);
+    }
+    assert!(with(&|z: &mut Json| {
+        z["initial"] = json!(-86_399);
+        z["transitions"][0][1] = json!(86_399);
+        z["rule"]["rules"][0]["at"] = json!(172_800);
+        z["rule"]["rules"][1]["at"] = json!(-86_400);
+    }).is_ok(), "the bounds themselves load");
+    // The timestamps a value can hold, at both ends, through the pinned rules.
+    let (zone, stamp, date, clock) = (json!({"kind": "zone"}), json!({"kind": "timestamp"}), json!({"kind": "date"}), json!({"kind": "time_of_day"}));
+    let ports = [input("at", stamp.clone()), input("zone", zone), output("date", date), output("time", clock)];
+    let image = pinned(london).rule("t.r", json!({"name": "time_parts"}), &ports).program("t.p", &[], &["t.r"], &[], None).image();
+    for (at, expected) in [(0i64, "known"), (9_007_199_254_740_991, "overflow")] {
+        let given = Inputs::new().json("t.r", "at", json!(at)).json("t.r", "zone", json!("Europe/London"));
+        let e = Session::new(image, "en-GB").evaluate("t.p", &given).unwrap();
+        let date = e.value("t.r", "date").unwrap().to_json();
+        assert_eq!(if expected == "known" { date["state"].as_str().unwrap() } else { code(&date) }, expected, "{at}: {date}");
+    }
+}
+
+/// Ticket 2559: a named zone follows the rules the image pins from the tzdata table, daylight saving included.
+#[test]
+fn named_zones_follow_the_pinned_rules() {
+    let table: Json = serde_json::from_str(&std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas/tzdata/zones.json")).unwrap()).unwrap();
+    let (date, zone, stamp, clock) = (json!({"kind": "date"}), json!({"kind": "zone"}), json!({"kind": "timestamp"}), json!({"kind": "time_of_day"}));
+    let run = |op: Json, ports: &[Json], inputs: &[(&str, Json)]| {
+        let mut build = Build::new().rule("t.r", op, ports).program("t.p", &[], &["t.r"], &[], None);
+        build.0["zone_rules"] = json!({"tzdata": table["version"], "zones": {"Europe/London": table["zones"]["Europe/London"]}});
+        let image = build.image();
+        let given = inputs.iter().fold(Inputs::new(), |i, (p, v)| i.json("t.r", p, v.clone()));
+        let e = Session::new(image, "en-GB").evaluate("t.p", &given).unwrap();
+        ports.iter().filter(|p| p["direction"] == "out").map(|p| (p["name"].as_str().unwrap().to_string(), e.value("t.r", p["name"].as_str().unwrap()).unwrap().to_json())).collect::<BTreeMap<_, _>>()
+    };
+    let at = |d: &str, t: i64, z: &str| run(json!({"name": "time_at"}), &[input("date", date.clone()), input("time", clock.clone()), input("zone", zone.clone()), output("out", stamp.clone())], &[("date", json!(d)), ("time", json!(t)), ("zone", json!(z))])["out"].clone();
+    let parts = |t: i64, z: &str| run(json!({"name": "time_parts"}), &[input("at", stamp.clone()), input("zone", zone.clone()), output("date", date.clone()), output("time", clock.clone())], &[("at", json!(t)), ("zone", json!(z))]);
+    let local = |d: &str, t: i64| BTreeMap::from([("date".into(), known(json!(d))), ("time".into(), known(json!(t)))]);
+    // Winter is GMT and summer BST; past the table's listed transitions the ongoing rule keeps it up.
+    assert_eq!(at("2026-01-15", 43_200_000, "Europe/London"), known(json!(1_768_478_400_000i64)));
+    assert_eq!(at("2026-07-15", 43_200_000, "Europe/London"), known(json!(1_784_113_200_000i64)));
+    assert_eq!(at("2050-07-01", 43_200_000, "Europe/London"), known(json!(2_540_286_000_000i64)));
+    assert_eq!(at("2050-12-01", 43_200_000, "Europe/London"), known(json!(2_553_508_800_000i64)));
+    assert_eq!(parts(1_768_478_400_000, "Europe/London"), local("2026-01-15", 43_200_000));
+    assert_eq!(parts(1_784_113_200_000, "Europe/London"), local("2026-07-15", 43_200_000));
+    assert_eq!(parts(2_540_286_000_000, "Europe/London"), local("2050-07-01", 43_200_000));
+    // The clocks go forward at 01:00 UTC on 29 March 2026 and back at 01:00 UTC on 25 October.
+    assert_eq!(parts(1_774_745_999_999, "Europe/London"), local("2026-03-29", 3_599_999));
+    assert_eq!(parts(1_774_746_000_000, "Europe/London"), local("2026-03-29", 7_200_000));
+    assert_eq!(parts(1_792_889_999_999, "Europe/London"), local("2026-10-25", 7_199_999));
+    assert_eq!(parts(1_792_890_000_000, "Europe/London"), local("2026-10-25", 3_600_000));
+    assert_eq!(at("2026-03-29", 7_200_000, "Europe/London"), known(json!(1_774_746_000_000i64)));
+    assert_eq!(at("2026-10-25", 3_540_000, "Europe/London"), known(json!(1_792_886_340_000i64)));
+    assert_eq!(at("2026-10-25", 7_200_000, "Europe/London"), known(json!(1_792_893_600_000i64)));
+    // 01:30 on 29 March never happens and 01:30 on 25 October happens twice: neither names one instant.
+    let skipped = at("2026-03-29", 5_400_000, "Europe/London");
+    assert_eq!((code(&skipped), skipped["reason"].as_str().unwrap()), ("refused", "2026-03-29 01:30:00 doesn't happen in Europe/London: the clocks skip it"));
+    let repeated = at("2026-10-25", 5_400_000, "Europe/London");
+    assert_eq!((code(&repeated), repeated["reason"].as_str().unwrap()), ("refused", "2026-10-25 01:30:00 happens twice in Europe/London: the clocks repeat it"));
+    // A zone the image pins no rules for is still refused; UTC and Etc/GMT need none.
+    let unpinned = "the image pins no rules for zone America/New_York; only UTC and fixed Etc/GMT offsets are known";
+    let ny = at("2026-01-15", 0, "America/New_York");
+    assert_eq!((code(&ny), ny["reason"].as_str().unwrap()), ("refused", unpinned));
+    let ny = parts(0, "America/New_York");
+    assert_eq!((code(&ny["date"]), ny["date"]["reason"].as_str().unwrap()), ("refused", unpinned));
+    assert_eq!(at("2026-07-15", 43_200_000, "UTC"), known(json!(1_784_116_800_000i64)));
+    assert_eq!(parts(1_784_113_200_000, "Etc/GMT-1"), local("2026-07-15", 43_200_000));
+}
+
 #[test]
 fn format_and_sort() {
     let args = json!({"kind": "object", "fields": {"reading": dec(), "note": {"kind": "date"}}, "required": ["reading"]});

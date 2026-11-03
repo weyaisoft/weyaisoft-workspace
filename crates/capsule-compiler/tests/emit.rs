@@ -146,3 +146,49 @@ fn the_image_carries_every_package_unit_it_names_and_no_other() {
     assert_eq!(units, ["acme-kilolux", "acme-lux", "probe-nested", "probe-stored"]);
     assert_eq!(image["units"]["probe-nested"], json!({"dimension": "illuminance", "scale": "100", "source": {"package": "probe", "path": "/units/probe-nested"}}));
 }
+
+/// Ticket 2559: the image pins the rules of exactly the zones its documents name, keyed by the name as written, from
+/// the tzdata table; UTC and the fixed Etc/GMT offsets need none, and an image naming no other zone has no zone_rules.
+#[test]
+fn the_image_pins_the_rules_of_every_zone_it_names_and_no_other() {
+    use serde_json::json;
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let table: serde_json::Value = serde_json::from_slice(&fs::read(root.join("capsuleer-schemas/tzdata/zones.json")).unwrap()).unwrap();
+    // The baseline names Europe/London, Etc/GMT+5 and UTC.
+    let image: serde_json::Value = serde_json::from_slice(&capsule_compiler::emit(&capsule_compiler::Options::default()).unwrap()).unwrap();
+    assert_eq!(image["zone_rules"], json!({"tzdata": "2026f", "zones": {"Europe/London": table["zones"]["Europe/London"]}}));
+    // A link is pinned under its own name with its target's rules; a zone-shaped text value names no zone.
+    let session = |s: &str| json!({"lifetime": "session", "audience": "local", "default": s});
+    let mut office = session("US/Eastern");
+    office["value_type"] = json!({"kind": "zone"});
+    let mut fixed = session("Etc/GMT-3");
+    fixed["value_type"] = json!({"kind": "zone"});
+    let mut note = session("Asia/Tokyo");
+    note["value_type"] = json!({"kind": "text", "max_bytes": 32, "format": "plain"});
+    let probe = json!({
+        "schema": "capsuleer/package@1", "name": "probe", "version": "1.0.0", "publisher": "Probe Ltd",
+        "requires": {"schema_versions": {"capsule": 1, "capsule-type": 1}, "renderers": ["logic_graph"]},
+        "text": {"capsule.probe.clock.title": "Clock"},
+        "capsules": [{
+            "schema": "capsuleer/capsule@1", "id": "probe.clock", "type": {"id": "rule", "version": 1}, "revision": 1,
+            "owner": {"kind": "package", "id": "probe"},
+            "origin": {"made_by": {"kind": "package", "id": "probe"}, "package": "probe@1.0.0", "created_ms": 1_793_059_200_000i64},
+            "text": {"title_key": "capsule.probe.clock.title", "intent": "Keeps the zones a clock shows.",
+                "description": "A not rule that also keeps the office zone, a fixed zone and a note naming another zone."},
+            "logic": {"op": {"name": "not"}},
+            "bindings": [{"port": "in", "source": {"kind": "context", "ref": "probe.on"}}],
+            "ports": [{"name": "in", "direction": "in", "value_type": {"kind": "bool"}}, {"name": "out", "direction": "out", "value_type": {"kind": "bool"}}],
+            "state_fields": {"office": office, "fixed": fixed, "note": note}
+        }]
+    });
+    let mut session = capsule_compiler::Session::new(&capsule_compiler::Options::default());
+    let bytes = match session.emit_documents(&[("probe-zones.json", &probe.to_string())], 0) {
+        Ok(bytes) => bytes,
+        Err(report) => panic!("{:?}", report.refusals.iter().map(|d| d.json()).collect::<Vec<_>>()),
+    };
+    let image: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    let zones: Vec<&String> = image["zone_rules"]["zones"].as_object().unwrap().keys().collect();
+    assert_eq!(zones, ["Europe/London", "US/Eastern"]);
+    assert_eq!(table["links"]["US/Eastern"], "America/New_York");
+    assert_eq!(image["zone_rules"]["zones"]["US/Eastern"], table["zones"]["America/New_York"]);
+}

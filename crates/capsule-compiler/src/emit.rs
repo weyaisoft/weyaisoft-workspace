@@ -136,27 +136,30 @@ fn order_strings(values: &mut [Value]) {
     values.sort_by(|a, b| text_order(s(a), s(b)));
 }
 
-fn typed(
-    w: &World,
-    vt: &Value,
-    v: &Value,
-    at: &str,
-    refs: &mut BTreeMap<String, String>,
-    kinds: &mut BTreeSet<String>,
-) {
+/// A typed value's capsule references (by JSON Pointer), the value kinds it holds and the zones it names.
+struct Found<'a> {
+    refs: &'a mut BTreeMap<String, String>,
+    kinds: &'a mut BTreeSet<String>,
+    zones: &'a mut BTreeSet<String>,
+}
+fn typed(w: &World, vt: &Value, v: &Value, at: &str, found: &mut Found) {
     if v.is_null() || !vt.is_object() {
         return;
     }
     let kind = s(&vt["kind"]);
-    kinds.insert(kind.into());
+    found.kinds.insert(kind.into());
     match kind {
         "ref" if vt["to"] == "capsule" && v.is_string() => {
-            refs.insert(at.into(), s(v).into());
+            found.refs.insert(at.into(), s(v).into());
         }
-        "optional" => typed(w, &vt["of"], v, at, refs, kinds),
+        // Ticket 2559: the zones a document names, whose rules the image pins.
+        "zone" if v.is_string() => {
+            found.zones.insert(s(v).into());
+        }
+        "optional" => typed(w, &vt["of"], v, at, found),
         "list" => {
             for (i, x) in list(v).iter().enumerate() {
-                typed(w, &vt["item"], x, &format!("{at}/{i}"), refs, kinds)
+                typed(w, &vt["item"], x, &format!("{at}/{i}"), found)
             }
         }
         "map" | "object" => {
@@ -166,42 +169,28 @@ fn typed(
                 } else {
                     &vt["fields"][key]
                 };
-                typed(w, t, x, &format!("{at}/{}", esc(key)), refs, kinds)
+                typed(w, t, x, &format!("{at}/{}", esc(key)), found)
             }
         }
-        "union" => typed(
-            w,
-            &vt["cases"][s(&v["case"])],
-            &v["value"],
-            &format!("{at}/value"),
-            refs,
-            kinds,
-        ),
+        "union" => typed(w, &vt["cases"][s(&v["case"])], &v["value"], &format!("{at}/value"), found),
         "interval" => {
             for key in ["lo", "hi", "best"] {
-                typed(w, &vt["of"], &v[key], &format!("{at}/{key}"), refs, kinds)
+                typed(w, &vt["of"], &v[key], &format!("{at}/{key}"), found)
             }
         }
-        "menu" => menu_refs(&v["items"], &format!("{at}/items"), refs),
+        "menu" => menu_refs(&v["items"], &format!("{at}/items"), found.refs),
         "keymap" => {
             for (i, b) in list(&v["bindings"]).iter().enumerate() {
                 let target = &b["target"];
                 let at = format!("{at}/bindings/{i}/target");
                 for key in ["capsule", "menu"] {
                     if let Some(id) = target[key].as_str() {
-                        refs.insert(format!("{at}/{key}"), id.into());
+                        found.refs.insert(format!("{at}/{key}"), id.into());
                     }
                 }
                 if target["kind"] == "setting" && target.get("value").is_some() {
                     if let Some(d) = w.get("setting", s(&target["setting"])) {
-                        typed(
-                            w,
-                            &d["value_type"],
-                            &target["value"],
-                            &format!("{at}/value"),
-                            refs,
-                            kinds,
-                        )
+                        typed(w, &d["value_type"], &target["value"], &format!("{at}/value"), found)
                     }
                 }
             }
@@ -224,6 +213,7 @@ fn residual(
     c: &Value,
     schemas: &Schemas,
     kinds: &mut BTreeSet<String>,
+    zones: &mut BTreeSet<String>,
 ) -> BTreeMap<String, String> {
     let rules = &schemas.docs["urn:capsuleer:app-image:1"]["$defs"]["ResidualReferences"]["const"];
     let mut refs = BTreeMap::new();
@@ -248,37 +238,17 @@ fn residual(
             );
         }
     }
+    let mut found = Found { refs: &mut refs, kinds, zones };
     for (key, v) in entries(&c["values"]) {
         if let Some(d) = w.get("setting", key) {
-            typed(
-                w,
-                &d["value_type"],
-                v,
-                &format!("/declaration/values/{}", esc(key)),
-                &mut refs,
-                kinds,
-            )
+            typed(w, &d["value_type"], v, &format!("/declaration/values/{}", esc(key)), &mut found)
         }
     }
     for (key, f) in entries(&c["state_fields"]) {
-        typed(
-            w,
-            &f["value_type"],
-            &f["default"],
-            &format!("/declaration/state_fields/{}/default", esc(key)),
-            &mut refs,
-            kinds,
-        )
+        typed(w, &f["value_type"], &f["default"], &format!("/declaration/state_fields/{}/default", esc(key)), &mut found)
     }
     if o.get("value").is_some() {
-        typed(
-            w,
-            &o["value_type"],
-            &o["value"],
-            "/declaration/logic/op/value",
-            &mut refs,
-            kinds,
-        )
+        typed(w, &o["value_type"], &o["value"], "/declaration/logic/op/value", &mut found)
     }
     refs
 }
@@ -611,10 +581,11 @@ fn build_inner(
     })?;
     let mut image = json!({"schema":"capsuleer/app-image@1","format_version":1,"built_against":{"core":core,"setting_catalogue":catalogue,"schema_index":""},"theme":theme,"capsules":{},"programs":{},"scripts":{},"machines":{},"text":text});
     let mut kinds = BTreeSet::new();
+    let mut zones = BTreeSet::new();
     let mut package_settings = serde_json::Map::new();
     for (id, entry) in w.table("setting") {
         if let Some(src) = setting_sources.get(id).filter(|src| src.get("package").is_some()) {
-            typed(w,&entry.value["value_type"],&entry.value["default"],"",&mut BTreeMap::new(),&mut kinds);
+            typed(w,&entry.value["value_type"],&entry.value["default"],"",&mut Found{refs:&mut BTreeMap::new(),kinds:&mut kinds,zones:&mut zones});
             package_settings.insert(id.clone(),json!({"definition":entry.value,"layers":default_layers(&entry.value,src),"source":src}));
         }
     }
@@ -656,7 +627,7 @@ fn build_inner(
             out["family"] =
                 json!({"of":pin(w,family)?,"binding":c["family"]["binding"],"provides":provides});
         }
-        let refs = residual(w, c, schemas, &mut kinds);
+        let refs = residual(w, c, schemas, &mut kinds, &mut zones);
         let mut pins = json!({});
         for (at, target) in refs {
             pins[at] = pin(w, &target)?;
@@ -756,8 +727,7 @@ fn build_inner(
                             &e.value["value_type"],
                             value,
                             "",
-                            &mut BTreeMap::new(),
-                            &mut kinds,
+                            &mut Found { refs: &mut BTreeMap::new(), kinds: &mut kinds, zones: &mut zones },
                         );
                     }
                 }
@@ -809,6 +779,16 @@ fn build_inner(
         .collect();
     if !units.is_empty() {
         image["units"] = Value::Object(units);
+    }
+    // Ticket 2559: the rules of each zone the image's documents name, from the pinned tzdata release. UTC and the fixed
+    // Etc/GMT offsets need none; an image that names no other zone has no zone_rules.
+    let pinned: serde_json::Map<String, Value> = zones
+        .iter()
+        .filter(|zone| !crate::tzdata::fixed(zone))
+        .filter_map(|zone| crate::tzdata::rules(zone).map(|rules| (zone.clone(), rules.clone())))
+        .collect();
+    if !pinned.is_empty() {
+        image["zone_rules"] = json!({"tzdata": crate::tzdata::version(), "zones": pinned});
     }
     image["built_against"]["schema_index"] = json!(digest(schemas, &kinds)?);
     let schema = &schemas.docs["urn:capsuleer:app-image:1"];
@@ -1114,8 +1094,7 @@ mod tests {
             &vt,
             &value,
             "/declaration/logic/op/value",
-            &mut found,
-            &mut BTreeSet::new(),
+            &mut Found { refs: &mut found, kinds: &mut BTreeSet::new(), zones: &mut BTreeSet::new() },
         );
         assert_eq!(found.len(), 2);
         assert!(found.contains_key("/declaration/logic/op/value/map/a~1b~0c"));
@@ -1204,6 +1183,13 @@ mod tests {
         // Inside a descriptor, the element, value, field and case types (value-types.schema.json).
         let nested: BTreeSet<String> = found("urn:capsuleer:value-types:1").into_iter().map(|(_, p)| p).collect();
         assert_eq!(nested, NESTED.iter().map(|p| p.to_string()).collect());
+    }
+    #[test]
+    fn an_image_naming_no_zone_pins_no_zone_rules() {
+        // Ticket 2559: none of these documents names a zone, so the image carries no zone_rules.
+        let docs = documents(&["secrets", "package-acme", "text.en-GB"]);
+        let image = build(&world(&docs), &docs, &schemas()).unwrap();
+        assert!(image.get("zone_rules").is_none());
     }
     #[test]
     fn digest_tracks_declared_value_schemas() {

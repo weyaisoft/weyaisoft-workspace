@@ -123,6 +123,7 @@
  "data-time-low.json": "expected time_of_day 0..86399999 ms after midnight",
  "data-time-fraction.json": "expected time_of_day 0..86399999 ms after midnight",
  "data-zone-shape.json": "expected an IANA-shaped zone name",
+ "data-zone-unknown.json": "zone Mars/Olympus is not in tzdata 2026f",
  "data-interval-unit-wire.json": "wire datatypes.p.interval.out -> datatypes.p.interval_cache.value joins",
  "data-optional-wire.json": "wire datatypes.p.optional_present.out -> datatypes.p.optional_present_cache.value joins",
  "data-union-wire.json": "wire datatypes.p.union.out -> datatypes.p.union_cache.value joins",
