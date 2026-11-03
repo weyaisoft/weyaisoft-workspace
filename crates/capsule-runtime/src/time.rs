@@ -53,3 +53,118 @@ pub fn fixed_offset(zone: &str) -> Option<i64> {
         }
     }
 }
+
+/// A zone's rules as the image pins them (zone_rules), from the tzdata release the image was built with; offsets and
+/// instants in seconds. The offset in force at an instant is that of the last listed transition at or before it (the
+/// initial one before the first); from the last transition on, the zone's ongoing yearly rule, when it has one.
+pub struct ZoneRules {
+    initial: i64,
+    transitions: Vec<(i64, i64)>,
+    rule: Option<(i64, Vec<Change>)>,
+}
+/// One of a zone's yearly changes: month, day, local time of day in seconds read as wall (w), standard (s) or UTC (u)
+/// time, and the daylight saving it sets.
+struct Change {
+    month: i64,
+    on: Day,
+    at: i64,
+    at_kind: u8,
+    save: i64,
+}
+enum Day {
+    Of(i64),
+    Last(i64),
+    OnOrAfter(i64, i64),
+    OnOrBefore(i64, i64),
+}
+
+const DAY_S: i64 = 86_400;
+
+fn weekday(days: i64) -> i64 {
+    (days + 4).rem_euclid(7) // 1970-01-01 was a Thursday; 0 is Sunday
+}
+/// The day (since 1970) a change falls on in a year; it may fall into the next or previous month.
+fn day_of(y: i64, m: i64, on: &Day) -> i64 {
+    match *on {
+        Day::Of(d) => days_from_civil(y, m, d),
+        Day::Last(w) => {
+            let last = days_from_civil(y, m, month_days(y, m));
+            last - (weekday(last) - w).rem_euclid(7)
+        }
+        Day::OnOrAfter(w, d) => {
+            let start = days_from_civil(y, m, d);
+            start + (w - weekday(start)).rem_euclid(7)
+        }
+        Day::OnOrBefore(w, d) => {
+            let end = days_from_civil(y, m, d);
+            end - (weekday(end) - w).rem_euclid(7)
+        }
+    }
+}
+
+impl ZoneRules {
+    /// Reads one zone of the image's zone_rules, which the app-image schema has checked.
+    pub fn read(v: &serde_json::Value) -> Self {
+        let n = |v: &serde_json::Value| v.as_i64().unwrap_or(0);
+        let transitions = v["transitions"].as_array().into_iter().flatten().map(|t| (n(&t[0]), n(&t[1]))).collect();
+        let rule = v["rule"].as_object().map(|r| {
+            let changes = r["rules"].as_array().into_iter().flatten().map(|c| {
+                let on = &c["on"];
+                let on = match (on.get("day"), on.get("last"), on.get("on_or_after"), on.get("on_or_before")) {
+                    (Some(d), ..) => Day::Of(n(d)),
+                    (_, Some(w), ..) => Day::Last(n(w)),
+                    (_, _, Some(d), _) => Day::OnOrAfter(n(&on["weekday"]), n(d)),
+                    (.., d) => Day::OnOrBefore(n(&on["weekday"]), d.map_or(1, n)),
+                };
+                let at_kind = c["at_kind"].as_str().and_then(|k| k.bytes().next()).unwrap_or(b'w');
+                Change { month: n(&c["month"]), on, at: n(&c["at"]), at_kind, save: n(&c["save"]) }
+            });
+            (n(&r["std"]), changes.collect())
+        });
+        Self { initial: n(&v["initial"]), transitions, rule }
+    }
+
+    /// The offset from UTC in ms in force at t ms since 1970.
+    pub fn offset_at(&self, t: i64) -> i64 {
+        let t = t.div_euclid(1000);
+        let offset = match &self.rule {
+            Some((std, changes)) if self.transitions.last().is_none_or(|&(at, _)| t >= at) => ongoing(*std, changes, t),
+            _ => match self.transitions.partition_point(|&(at, _)| at <= t) {
+                0 => self.initial,
+                i => self.transitions[i - 1].1,
+            },
+        };
+        offset * 1000
+    }
+
+    /// The instants (ms since 1970) that read as local time `local` (ms since 1970 on the zone's clock): one, none
+    /// when the clocks skip it, two when they repeat it. A zone's offset changes at most once in two days, so the
+    /// offsets in force a day either side are the only ones the local time can have been read in.
+    pub fn instants(&self, local: i64) -> Vec<i64> {
+        let mut offsets = vec![self.offset_at(local.saturating_sub(DAY_MS)), self.offset_at(local.saturating_add(DAY_MS))];
+        offsets.dedup();
+        offsets.into_iter().map(|o| local - o).filter(|&t| local - self.offset_at(t) == t).collect()
+    }
+}
+
+/// The offset in seconds a zone's ongoing rule gives at UTC second t: each change of the years either side, read in
+/// the daylight saving in force before it (the previous change's; the last change of the year before, for the first).
+fn ongoing(std: i64, changes: &[Change], t: i64) -> i64 {
+    let year = civil_from_days(t.div_euclid(DAY_S)).0;
+    let mut dated: Vec<(i64, &Change)> = (year - 1..=year + 1).flat_map(|y| changes.iter().map(move |c| (day_of(y, c.month, &c.on) * DAY_S + c.at, c))).collect();
+    dated.sort_by_key(|&(local, _)| local);
+    let mut save = dated.last().map_or(0, |(_, c)| c.save);
+    let mut offset = std + save;
+    for (local, c) in dated {
+        let utc = match c.at_kind {
+            b'u' => local,
+            b's' => local - std,
+            _ => local - std - save,
+        };
+        if utc > t {
+            break;
+        }
+        (offset, save) = (std + c.save, c.save);
+    }
+    offset
+}

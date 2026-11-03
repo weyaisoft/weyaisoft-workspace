@@ -525,6 +525,9 @@ pub mod app_image {
         /// The package-defined units the image references, keyed by unit id: each unit a port, an op or a setting value of the image is typed in that a package adds, and no other. Core units resolve through the core version in built_against, which the runtime ships, so they are never listed; the runtime refuses an image that lists one. An image that references no package unit has no units table.
         #[serde(rename = "units", default, deserialize_with = "crate::present")]
         pub units: Option<std::collections::BTreeMap<String, PackageUnit>>,
+        /// The rules of each zone the image's documents name, from the IANA tzdata release the compiler pins (capsuleer-schemas/tzdata/zones.json): each zone a setting value, a state-field default or an op value of zone type names, keyed by that name, and no other. UTC and the fixed Etc/GMT offsets need no rules, so they are never listed. time_at and time_parts read the offset in force at an instant from here, and refuse a zone the image pins no rules for. An image that names no other zone has no zone_rules.
+        #[serde(rename = "zone_rules", default, deserialize_with = "crate::present")]
+        pub zone_rules: Option<AppImageZoneRules>,
     }
 
     json_const!(
@@ -1193,6 +1196,107 @@ pub mod app_image {
         pub scale: String,
         #[serde(rename = "source")]
         pub source: Source,
+    }
+
+    /// The rules of each zone the image's documents name, from the IANA tzdata release the compiler pins (capsuleer-schemas/tzdata/zones.json): each zone a setting value, a state-field default or an op value of zone type names, keyed by that name, and no other. UTC and the fixed Etc/GMT offsets need no rules, so they are never listed. time_at and time_parts read the offset in force at an instant from here, and refuse a zone the image pins no rules for. An image that names no other zone has no zone_rules.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct AppImageZoneRules {
+        /// The tzdata release the rules come from, such as 2026f.
+        #[serde(rename = "tzdata")]
+        pub tzdata: String,
+        #[serde(rename = "zones")]
+        pub zones: std::collections::BTreeMap<String, ZoneRule>,
+    }
+
+    /// A zone's UTC offsets in seconds: initial until the first transition; each transition a UTC second (since 1970) and the offset from it on, ascending, listed through 2037 or a year past the zone's last dated rule; after the last transition, rule when the zone keeps changing (null when its offset stays put).
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ZoneRule {
+        #[serde(rename = "initial")]
+        pub initial: crate::Integer,
+        #[serde(rename = "transitions")]
+        pub transitions: Vec<Vec<crate::Integer>>,
+        #[serde(rename = "rule", deserialize_with = "crate::nullable")]
+        pub rule: Option<ZoneYearlyRule>,
+    }
+
+    /// A zone's ongoing yearly changes: its standard offset and each change's month, day, local time of day in seconds read as wall (w), standard (s) or UTC (u) time, and the daylight saving it sets.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ZoneYearlyRule {
+        #[serde(rename = "std")]
+        pub std: crate::Integer,
+        #[serde(rename = "rules")]
+        pub rules: Vec<ZoneChange>,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ZoneChange {
+        #[serde(rename = "month")]
+        pub month: crate::Integer,
+        /// The day: a day of the month; the last given weekday (0 Sunday to 6 Saturday); or the first given weekday on or after, or the last on or before, a day of the month.
+        #[serde(rename = "on")]
+        pub on: ZoneChangeOn,
+        #[serde(rename = "at")]
+        pub at: crate::Integer,
+        #[serde(rename = "at_kind")]
+        pub at_kind: ZoneChangeAtKind,
+        #[serde(rename = "save")]
+        pub save: crate::Integer,
+    }
+
+    /// The day: a day of the month; the last given weekday (0 Sunday to 6 Saturday); or the first given weekday on or after, or the last on or before, a day of the month.
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(untagged)]
+    pub enum ZoneChangeOn {
+        ZoneDayOfMonth(ZoneDayOfMonth),
+        ZoneLastWeekday(ZoneLastWeekday),
+        ZoneWeekdayOnOrAfter(ZoneWeekdayOnOrAfter),
+        ZoneWeekdayOnOrBefore(ZoneWeekdayOnOrBefore),
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ZoneDayOfMonth {
+        #[serde(rename = "day")]
+        pub day: crate::Integer,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ZoneLastWeekday {
+        #[serde(rename = "last")]
+        pub last: crate::Integer,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ZoneWeekdayOnOrAfter {
+        #[serde(rename = "weekday")]
+        pub weekday: crate::Integer,
+        #[serde(rename = "on_or_after")]
+        pub on_or_after: crate::Integer,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ZoneWeekdayOnOrBefore {
+        #[serde(rename = "weekday")]
+        pub weekday: crate::Integer,
+        #[serde(rename = "on_or_before")]
+        pub on_or_before: crate::Integer,
+    }
+
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum ZoneChangeAtKind {
+        #[serde(rename = "w")]
+        W,
+        #[serde(rename = "s")]
+        S,
+        #[serde(rename = "u")]
+        U,
     }
 
     json_const!(

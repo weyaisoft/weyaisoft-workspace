@@ -336,6 +336,10 @@ export namespace app_image {
      * The package-defined units the image references, keyed by unit id: each unit a port, an op or a setting value of the image is typed in that a package adds, and no other. Core units resolve through the core version in built_against, which the runtime ships, so they are never listed; the runtime refuses an image that lists one. An image that references no package unit has no units table.
      */
     units?: Record<string, PackageUnit>;
+    /**
+     * The rules of each zone the image's documents name, from the IANA tzdata release the compiler pins (capsuleer-schemas/tzdata/zones.json): each zone a setting value, a state-field default or an op value of zone type names, keyed by that name, and no other. UTC and the fixed Etc/GMT offsets need no rules, so they are never listed. time_at and time_parts read the offset in force at an instant from here, and refuse a zone the image pins no rules for. An image that names no other zone has no zone_rules.
+     */
+    zone_rules?: AppImageZoneRules;
   }
 
   export type AppImageSchema = "capsuleer/app-image@1";
@@ -800,6 +804,70 @@ export namespace app_image {
     scale: string;
     source: Source;
   }
+
+  /**
+   * The rules of each zone the image's documents name, from the IANA tzdata release the compiler pins (capsuleer-schemas/tzdata/zones.json): each zone a setting value, a state-field default or an op value of zone type names, keyed by that name, and no other. UTC and the fixed Etc/GMT offsets need no rules, so they are never listed. time_at and time_parts read the offset in force at an instant from here, and refuse a zone the image pins no rules for. An image that names no other zone has no zone_rules.
+   */
+  export interface AppImageZoneRules {
+    /**
+     * The tzdata release the rules come from, such as 2026f.
+     */
+    tzdata: string;
+    zones: Record<string, ZoneRule>;
+  }
+
+  /**
+   * A zone's UTC offsets in seconds: initial until the first transition; each transition a UTC second (since 1970) and the offset from it on, ascending, listed through 2037 or a year past the zone's last dated rule; after the last transition, rule when the zone keeps changing (null when its offset stays put).
+   */
+  export interface ZoneRule {
+    initial: number;
+    transitions: Array<Array<number>>;
+    rule: ZoneYearlyRule | null;
+  }
+
+  /**
+   * A zone's ongoing yearly changes: its standard offset and each change's month, day, local time of day in seconds read as wall (w), standard (s) or UTC (u) time, and the daylight saving it sets.
+   */
+  export interface ZoneYearlyRule {
+    std: number;
+    rules: Array<ZoneChange>;
+  }
+
+  export interface ZoneChange {
+    month: number;
+    /**
+     * The day: a day of the month; the last given weekday (0 Sunday to 6 Saturday); or the first given weekday on or after, or the last on or before, a day of the month.
+     */
+    on: ZoneChangeOn;
+    at: number;
+    at_kind: ZoneChangeAtKind;
+    save: number;
+  }
+
+  /**
+   * The day: a day of the month; the last given weekday (0 Sunday to 6 Saturday); or the first given weekday on or after, or the last on or before, a day of the month.
+   */
+  export type ZoneChangeOn = ZoneDayOfMonth | ZoneLastWeekday | ZoneWeekdayOnOrAfter | ZoneWeekdayOnOrBefore;
+
+  export interface ZoneDayOfMonth {
+    day: number;
+  }
+
+  export interface ZoneLastWeekday {
+    last: number;
+  }
+
+  export interface ZoneWeekdayOnOrAfter {
+    weekday: number;
+    on_or_after: number;
+  }
+
+  export interface ZoneWeekdayOnOrBefore {
+    weekday: number;
+    on_or_before: number;
+  }
+
+  export type ZoneChangeAtKind = "w" | "s" | "u";
 
   /**
    * Where a declaration names a capsule outside the fields compiled with pins (home, family, wires, verdict, finally, flow, machine), and so where capsules.*.pins must pin it. op_params mirrors the references validate.mjs counts when it refuses deleting a capsule still in use: a parameter of the declared logic op, for those ops, and for trigger only when on is button or change. binding_kinds: a binding whose source kind names a capsule. typed: a value read by its value type - each setting value by the setting's value type, each state field's default by its value_type, logic.op.value by logic.op.value_type - names a capsule where the type is a ref to capsule, a menu's link item (kind menu), a keymap target's capsule or menu, or - in a keymap target that sets a setting - wherever the value it sets names one, read by that setting's own value type. The const is the table; app-image.test.mjs checks it against validate.mjs.

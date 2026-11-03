@@ -612,6 +612,53 @@ fn dates_and_times() {
     assert_eq!(parts(1_709_168_400_000, "Etc/GMT+5"), BTreeMap::from([("date".into(), known(json!("2024-02-28"))), ("time".into(), known(json!(72_000_000)))]));
 }
 
+/// Ticket 2559: a named zone follows the rules the image pins from the tzdata table, daylight saving included.
+#[test]
+fn named_zones_follow_the_pinned_rules() {
+    let table: Json = serde_json::from_str(&std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas/tzdata/zones.json")).unwrap()).unwrap();
+    let (date, zone, stamp, clock) = (json!({"kind": "date"}), json!({"kind": "zone"}), json!({"kind": "timestamp"}), json!({"kind": "time_of_day"}));
+    let run = |op: Json, ports: &[Json], inputs: &[(&str, Json)]| {
+        let mut build = Build::new().rule("t.r", op, ports).program("t.p", &[], &["t.r"], &[], None);
+        build.0["zone_rules"] = json!({"tzdata": table["version"], "zones": {"Europe/London": table["zones"]["Europe/London"]}});
+        let image = build.image();
+        let given = inputs.iter().fold(Inputs::new(), |i, (p, v)| i.json("t.r", p, v.clone()));
+        let e = Session::new(image, "en-GB").evaluate("t.p", &given).unwrap();
+        ports.iter().filter(|p| p["direction"] == "out").map(|p| (p["name"].as_str().unwrap().to_string(), e.value("t.r", p["name"].as_str().unwrap()).unwrap().to_json())).collect::<BTreeMap<_, _>>()
+    };
+    let at = |d: &str, t: i64, z: &str| run(json!({"name": "time_at"}), &[input("date", date.clone()), input("time", clock.clone()), input("zone", zone.clone()), output("out", stamp.clone())], &[("date", json!(d)), ("time", json!(t)), ("zone", json!(z))])["out"].clone();
+    let parts = |t: i64, z: &str| run(json!({"name": "time_parts"}), &[input("at", stamp.clone()), input("zone", zone.clone()), output("date", date.clone()), output("time", clock.clone())], &[("at", json!(t)), ("zone", json!(z))]);
+    let local = |d: &str, t: i64| BTreeMap::from([("date".into(), known(json!(d))), ("time".into(), known(json!(t)))]);
+    // Winter is GMT and summer BST; past the table's listed transitions the ongoing rule keeps it up.
+    assert_eq!(at("2026-01-15", 43_200_000, "Europe/London"), known(json!(1_768_478_400_000i64)));
+    assert_eq!(at("2026-07-15", 43_200_000, "Europe/London"), known(json!(1_784_113_200_000i64)));
+    assert_eq!(at("2050-07-01", 43_200_000, "Europe/London"), known(json!(2_540_286_000_000i64)));
+    assert_eq!(at("2050-12-01", 43_200_000, "Europe/London"), known(json!(2_553_508_800_000i64)));
+    assert_eq!(parts(1_768_478_400_000, "Europe/London"), local("2026-01-15", 43_200_000));
+    assert_eq!(parts(1_784_113_200_000, "Europe/London"), local("2026-07-15", 43_200_000));
+    assert_eq!(parts(2_540_286_000_000, "Europe/London"), local("2050-07-01", 43_200_000));
+    // The clocks go forward at 01:00 UTC on 29 March 2026 and back at 01:00 UTC on 25 October.
+    assert_eq!(parts(1_774_745_999_999, "Europe/London"), local("2026-03-29", 3_599_999));
+    assert_eq!(parts(1_774_746_000_000, "Europe/London"), local("2026-03-29", 7_200_000));
+    assert_eq!(parts(1_792_889_999_999, "Europe/London"), local("2026-10-25", 7_199_999));
+    assert_eq!(parts(1_792_890_000_000, "Europe/London"), local("2026-10-25", 3_600_000));
+    assert_eq!(at("2026-03-29", 7_200_000, "Europe/London"), known(json!(1_774_746_000_000i64)));
+    assert_eq!(at("2026-10-25", 3_540_000, "Europe/London"), known(json!(1_792_886_340_000i64)));
+    assert_eq!(at("2026-10-25", 7_200_000, "Europe/London"), known(json!(1_792_893_600_000i64)));
+    // 01:30 on 29 March never happens and 01:30 on 25 October happens twice: neither names one instant.
+    let skipped = at("2026-03-29", 5_400_000, "Europe/London");
+    assert_eq!((code(&skipped), skipped["reason"].as_str().unwrap()), ("refused", "2026-03-29 01:30:00 doesn't happen in Europe/London: the clocks skip it"));
+    let repeated = at("2026-10-25", 5_400_000, "Europe/London");
+    assert_eq!((code(&repeated), repeated["reason"].as_str().unwrap()), ("refused", "2026-10-25 01:30:00 happens twice in Europe/London: the clocks repeat it"));
+    // A zone the image pins no rules for is still refused; UTC and Etc/GMT need none.
+    let unpinned = "the image pins no rules for zone America/New_York; only UTC and fixed Etc/GMT offsets are known";
+    let ny = at("2026-01-15", 0, "America/New_York");
+    assert_eq!((code(&ny), ny["reason"].as_str().unwrap()), ("refused", unpinned));
+    let ny = parts(0, "America/New_York");
+    assert_eq!((code(&ny["date"]), ny["date"]["reason"].as_str().unwrap()), ("refused", unpinned));
+    assert_eq!(at("2026-07-15", 43_200_000, "UTC"), known(json!(1_784_116_800_000i64)));
+    assert_eq!(parts(1_784_113_200_000, "Etc/GMT-1"), local("2026-07-15", 43_200_000));
+}
+
 #[test]
 fn format_and_sort() {
     let args = json!({"kind": "object", "fields": {"reading": dec(), "note": {"kind": "date"}}, "required": ["reading"]});

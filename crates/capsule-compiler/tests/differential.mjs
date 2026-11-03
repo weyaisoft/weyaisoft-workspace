@@ -25,7 +25,7 @@ const schemas = readdirSync(join(root, 'schemas')).filter(f => f.endsWith('.json
 const invalid = readdirSync(join(root, 'examples/invalid')).filter(f => f.endsWith('.json') && f !== 'expect.json').sort().map(f => join(root, 'examples/invalid', f))
 const expectations = JSON.parse(readFileSync(join(root, 'examples/invalid/expect.json'), 'utf8'))
 const digest = createHash('sha256')
-for (const path of [join(root, 'validate.mjs'), ...schemas, ...BASE, ...VALID, ...invalid]) digest.update(readFileSync(path))
+for (const path of [join(root, 'validate.mjs'), join(root, 'tzdata/zones.json'), ...schemas, ...BASE, ...VALID, ...invalid]) digest.update(readFileSync(path))
 console.log(`Schema baseline commit: ${schemaCommit}; source SHA-256: ${digest.digest('hex')}`)
 
 // Expose the private dictionary in a throwaway copy by appending an export, without
@@ -35,6 +35,7 @@ const dispatchRoot = mkdtempSync(join(tmpdir(), 'capsule-compiler-dispatch-'))
 let referenceTypes
 try {
   cpSync(join(root, 'schemas'), join(dispatchRoot, 'schemas'), { recursive: true })
+  cpSync(join(root, 'tzdata'), join(dispatchRoot, 'tzdata'), { recursive: true })
   const module = join(dispatchRoot, 'validate.mjs')
   writeFileSync(module, readFileSync(join(root, 'validate.mjs'), 'utf8') + '\nexport const __capcDocumentTypes = Object.keys(BY_SCHEMA)\n')
   referenceTypes = (await import(pathToFileURL(module))).__capcDocumentTypes.sort()
@@ -605,7 +606,7 @@ try {
   const indexProblems = document(brokenIndex).schema.map(e => e.replace(basename(brokenIndex), 'schemas/index.json'))
   assert.equal(indexProblems.length, 10, 'the broken index example has ten problems')
   const installed = join(temporary, 'broken-index')
-  for (const part of ['validate.mjs', 'schemas', 'catalogue', 'themes', 'examples/valid']) cpSync(join(root, part), join(installed, part), { recursive: true })
+  for (const part of ['validate.mjs', 'schemas', 'tzdata', 'catalogue', 'themes', 'examples/valid']) cpSync(join(root, part), join(installed, part), { recursive: true })
   cpSync(brokenIndex, join(installed, 'schemas/index.json'))
   const startup = spawnSync(process.execPath, [join(installed, 'validate.mjs')], { encoding: 'utf8', windowsHide: true })
   assert.equal(startup.status, 1, 'validate.mjs refuses a broken installed index')

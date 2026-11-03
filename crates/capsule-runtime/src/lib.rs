@@ -74,8 +74,8 @@
 //! and commits no shared write; recordings, shared variables and run budgets remain in the same Session.
 //! Left for later stages: package effect actions (which end the run with refused); snapshots taken at a
 //! run's start, the store write of shared variables, a program's
-//! max_effects and traces; waking a program when a timer or cycle comes due, which is the run queue's; and zone rules
-//! beyond UTC and fixed Etc/GMT offsets, which the image doesn't pin yet.
+//! max_effects and traces; and waking a program when a timer or cycle comes due, which is the run queue's. Zones
+//! other than UTC and the fixed Etc/GMT offsets follow the rules the image pins (zone_rules).
 //!
 //! [`Session::run_test`] runs a pinned test capsule in a fresh session, using its inputs and binding snapshots.
 //! Effects and emits consume declared stubs before dispatch; effect outputs use the recorded-completion boundary.
@@ -174,6 +174,8 @@ pub struct Image {
     actions: BTreeMap<String, (String, bool)>,
     /// Core units and the image's package units: id to (dimension, scale).
     pub(crate) units: BTreeMap<String, (String, Decimal)>,
+    /// The zone rules the image pins, by zone name.
+    pub(crate) zones: BTreeMap<String, time::ZoneRules>,
     /// Shipped setting definitions by id.
     settings: std::sync::Arc<BTreeMap<String, Json>>,
 }
@@ -256,6 +258,7 @@ impl Image {
             let scale = Decimal::parse(s(&u["scale"])).ok_or_else(|| Refusal::new("R_SHAPE", format!("image unit {id} has no exact scale")))?;
             units.insert(id.clone(), (s(&u["dimension"]).to_string(), scale));
         }
+        let zones = entries(&json["zone_rules"]["zones"]).map(|(name, z)| (name.clone(), time::ZoneRules::read(z))).collect();
         let op_names: Vec<&str> = list(&core["ops"]).iter().map(|o| s(&o["name"])).collect();
         let stateful_ops: Vec<&str> = list(&core["ops"]).iter().filter(|o| o["stateful"] == true).map(|o| s(&o["name"])).collect();
         let mut capsules = BTreeMap::new();
@@ -333,7 +336,7 @@ impl Image {
         }
         let machines = machine::load(&json, &capsules)?;
         let actions = list(&core["effects"]).iter().map(|a| (s(&a["id"]).to_string(), (s(&a["handler"]).to_string(), a["needs_approval"] == true))).collect();
-        Ok(Self { json, capsules, programs, scripts, machines, actions, units, settings: settings.clone() })
+        Ok(Self { json, capsules, programs, scripts, machines, actions, units, zones, settings: settings.clone() })
     }
 
     /// The members, steps and wires a frame runs: a script's, or a machine's nodes and wires with its actions as steps.
