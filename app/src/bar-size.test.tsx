@@ -155,6 +155,35 @@ test('D2 a refused save does not stop a later kept one, which clears the reason'
   expect(view.fake.changeSets(), 'the refused attempt and the kept one').toHaveLength(2)
 })
 
+// Review round 1 (task-2512-finding-1 and -2): a second drag released while the first save is still waiting starts from
+// that unconfirmed thickness. A failed save goes back to what the store confirmed, never to the drag's start.
+test('D2 two overlapping drags that both fail end at the stored thickness, not the first drag\'s unsaved one', async () => {
+  const view = await start({ values: [personal(260, 4)], unreachableWrites: true, latency: 150 })
+  await waitFor(() => expect(width(view.container)).toBe('260px'))
+  drag(view.container, 40)
+  expect(width(view.container)).toBe('300px')
+  drag(view.container, 50)
+  expect(width(view.container), 'the second drag starts from the first one, not yet saved').toBe('350px')
+  // Both saves are tried (the second reads the store again first, after several slow replies), and both fail.
+  await waitFor(() => expect(view.fake.changeSets()).toHaveLength(2), { timeout: 5000 })
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 600)) })
+  expect(alerts(view.container).join(' ')).toMatch(/not saved/i)
+  expect(width(view.container), 'back at the stored thickness').toBe('260px')
+})
+
+test('D2 when the first of two overlapping saves fails and the second is kept, the bar draws the kept thickness', async () => {
+  const view = await start({ latency: 150 })
+  view.fake.writeValue(personal(500, 5)) // another writer: the first save names a stale revision and is refused
+  drag(view.container, 76)
+  drag(view.container, 50)
+  expect(width(view.container)).toBe('350px')
+  await waitFor(() => expect(view.fake.changeSets()).toHaveLength(2))
+  await waitFor(() => expect(alerts(view.container)).toEqual([]))
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 600)) })
+  expect(width(view.container), 'the thickness the store kept').toBe('350px')
+  expect(view.fake.changeSets()[1].set).toMatchObject([{ value: { value: 350 } }])
+})
+
 test('D2 while the layout lock is on the bar has no grip, nothing resizes and nothing is saved', async () => {
   const view = await start({}, { 'layout.locked': true }, false)
   expect(bar(view.container)).not.toBeNull()

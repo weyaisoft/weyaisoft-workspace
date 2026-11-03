@@ -11480,7 +11480,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: 1492d0e7714c7f2e706451f24b7372ae43eb243b73ca8714523344c8c23eb48c
+  reviewed_sha256: 2d9dcb58ad3a049d1442808e1e3a03df66d88e98109ccf195bc930903fe58b18
 - path: app/bar-size-browser.test.mjs
   role: test
   mode: inline
@@ -18305,7 +18305,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: efe30eb8d40ec910d4ed6d97c60426a68e4dece60728d36669499f77dce0c25d
+  reviewed_sha256: 4336060196e9e80748e340b34daa0a3b146bf932647a2a093661b6f4641cd6b0
 - path: app/src/bar-size.ts
   role: implementation
   mode: inline
@@ -18428,7 +18428,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: e676142fa91c0f888d6ddbe4bf64fe94708187366e8e257034cc9fca76ce4594
+  reviewed_sha256: 1b95578a2b9d46b4cecd412c00e1174d6a27212381aae939d6925f1c71f8a1c8
 - path: app/src/capsule-machines.ts
   role: implementation
   mode: inline
@@ -21982,7 +21982,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1693 - floating leaves no reserved bar slot or inline row.
-  reviewed_sha256: 7a453ba10fd2f165fb4d662153c9baf4ea073cb67c73f2a8eff6324dc395e9eb
+  reviewed_sha256: ab8f8a1425c3343c903517d75b8ea57a15a1a17638fe8d7b5a10837815ff19d6
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline

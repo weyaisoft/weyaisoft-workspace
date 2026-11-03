@@ -33,9 +33,9 @@ export interface Frame {
   open: Record<string, boolean>; setOpen: (bar: string, open: boolean) => void
   docked: Record<string, string>; chooseDocked: (dock: string, child: string) => void
   thickness: Record<string, number>; resize: (bar: string, px: number) => void
-  // Ticket 2397: a released drag saves the bar's thickness for the person (src/bar-size.ts); before is the thickness
-  // the bar drew before the drag, which a refused save puts back. Absent, the drag lasts for the session.
-  saveThickness?: (bar: string, px: number, before: number | undefined) => void
+  // Ticket 2397: a released drag saves the bar's thickness for the person (src/bar-size.ts), which puts a refused save
+  // back at the thickness the store confirmed. Absent, the drag lasts for the session.
+  saveThickness?: (bar: string, px: number) => void
   // The bar whose opener just got focus back from a close; its next focus event must not reopen it.
   quiet: { current?: string }
   close: { current: Record<string, () => void> }
@@ -310,7 +310,7 @@ export function BarGrip({ id, capsule }: { id: string; capsule: Capsule }) {
     event.preventDefault()
     dragged.current = false
     const from = bar.edge === 'left' || bar.edge === 'right' ? event.clientX : event.clientY
-    const prior = frame.thickness[id], base = prior ?? bar.thickness, sign = bar.edge === 'left' || bar.edge === 'top' ? 1 : -1
+    const base = frame.thickness[id] ?? bar.thickness, sign = bar.edge === 'left' || bar.edge === 'top' ? 1 : -1
     let last = base
     const move = (next: MouseEvent) => {
       if (currentLock.current) { cancel.current?.(); return }
@@ -326,7 +326,7 @@ export function BarGrip({ id, capsule }: { id: string; capsule: Capsule }) {
     // Ticket 2397: letting go of a drag that changed the thickness saves it for the person.
     const release = () => {
       stop()
-      if (dragged.current && last !== base && !currentLock.current) frame.saveThickness?.(id, last, prior)
+      if (dragged.current && last !== base && !currentLock.current) frame.saveThickness?.(id, last)
     }
     cancel.current = () => { stop(); frame.resize(id, base) }
     window.addEventListener('mousemove', move)

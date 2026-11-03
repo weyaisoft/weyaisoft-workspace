@@ -9,14 +9,17 @@ import { saveSettings, type StoredValueError } from './store'
 // A bar's dragged thickness (ticket 2397). Dragging a bar's grip sets the thickness for the session at once; releasing
 // it saves the new thickness as the person's own layout.thickness, in one change set at the newest store snapshot (the
 // first save uses the values read at load, a save after an earlier one settled reads the store first), naming the
-// stored revision it replaces. Saves run one at a time. A refused or failed save puts the bar back at the thickness it
-// had before the drag and shows the reason on it, as a refused float save does. Without a store the drag lasts for the
-// session and nothing is saved. A new store snapshot (a live update) takes over every thickness that isn't being saved,
-// so the bar then draws at what the store keeps. While the layout lock is on nothing is saved.
+// stored revision it replaces. Saves run one at a time. A refused or failed save shows the reason on the bar, as a
+// refused float save does, and puts the bar back at the last thickness the store confirmed: its last kept save, or else
+// the stored value the image draws. Never the thickness the bar had when the drag began, which may be an earlier drag's
+// save still waiting (review round 1). While a later save of the same bar is queued, the failed one leaves the bar to
+// it: that save settles where the bar ends. Without a store the drag lasts for the session and nothing is saved. A new
+// store snapshot (a live update) takes over every thickness that isn't being saved, so the bar then draws at what the
+// store keeps. While the layout lock is on nothing is saved.
 export interface BarSizes {
   thickness: Record<string, number>
   resize: (bar: string, px: number) => void
-  save: (bar: string, px: number, before: number | undefined) => void
+  save: (bar: string, px: number) => void
   errors: StoredValueError[]
 }
 const SETTING = 'layout.thickness'
@@ -26,11 +29,14 @@ export function useBarSizes(image: AppImage, root: string, store?: FoldStore): B
   const [errors, setErrors] = useState<StoredValueError[]>([])
   const latest = useRef(store), seen = useRef(store), stale = useRef(false), queue = useRef(Promise.resolve())
   const pending = useRef(new Map<string, number>())
+  // Each bar's last kept save since the newest store snapshot; a bar not here is confirmed at the image's stored value.
+  const confirmed = useRef(new Map<string, number>())
   const current = useRef({ image, root, store }); current.current = { image, root, store }
   useLayoutEffect(() => {
     if (store === seen.current) return
     seen.current = store
     latest.current = store
+    confirmed.current.clear()
     setThickness(previous => {
       const kept = Object.fromEntries(Object.entries(previous).filter(([id]) => pending.current.get(id)))
       return Object.keys(kept).length === Object.keys(previous).length ? previous : kept
@@ -41,13 +47,15 @@ export function useBarSizes(image: AppImage, root: string, store?: FoldStore): B
     const { [bar]: _, ...rest } = previous
     return px === undefined ? rest : { ...rest, [bar]: px }
   })
-  const save = useCallback((bar: string, px: number, before: number | undefined) => {
+  // Back to the confirmed thickness, unless a later save of this bar is queued and will settle it.
+  const rollBack = (bar: string) => { if (pending.current.get(bar) === 1) put(bar, confirmed.current.get(bar)) }
+  const save = useCallback((bar: string, px: number) => {
     const { image: now, root: appRoot, store: first } = current.current
     if (!first || layoutLocked(now, appRoot)) return
     pending.current.set(bar, (pending.current.get(bar) ?? 0) + 1)
     queue.current = queue.current.then(async () => {
       try {
-        if (layoutLocked(current.current.image, current.current.root)) { put(bar, before); return }
+        if (layoutLocked(current.current.image, current.current.root)) { rollBack(bar); return }
         if (stale.current && latest.current?.refresh) {
           stale.current = false
           const read = await latest.current.refresh()
@@ -59,11 +67,12 @@ export function useBarSizes(image: AppImage, root: string, store?: FoldStore): B
           v.person === first.address.profile)?.revision ?? null
         await saveSettings(first.address, snapshot.revision, [{ capsule: bar, setting: SETTING, value: px, replaces_revision: revision }],
           `Resize ${bar}`)
+        confirmed.current.set(bar, px)
         setErrors(previous => previous.filter(error => error.capsule !== bar))
       } catch (error) {
-        put(bar, before)
+        rollBack(bar)
         setErrors(previous => [...previous.filter(e => e.capsule !== bar), { capsule: bar, setting: SETTING,
-          message: `The thickness was not saved, so the bar is back at its previous thickness. ${(error as Error).message}` }])
+          message: `The thickness was not saved, so the bar goes back to the thickness the store keeps. ${(error as Error).message}` }])
       } finally {
         pending.current.set(bar, pending.current.get(bar)! - 1)
         stale.current = true
