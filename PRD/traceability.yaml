@@ -113100,6 +113100,118 @@ files:
     review_note: Added (compiler workspace setup, 2026-10-27) as an origin or requirement of IMP-0007;
       reviewed against revision 1.
   reviewed_sha256: 0c8ed9c08f2b8082933d72e282c4322666ac85b8ff6dd3c00a10ec8527b8e1d3
+- path: vendor/tzdata
+  role: support
+  mode: vendored
+  reason: The IANA time zone database release that zone rules are built from, kept as published (tarball and its detached signature) so the build is offline and reproducible; editing it breaks the signature.
+  provenance:
+    source: https://data.iana.org/time-zones/releases/tzdata2026f.tar.gz
+    version: 2026f
+  licence: vendor/tzdata/LICENSE
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: REQ-0008
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: REQ-0009
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: REQ-0015
+    reviewed_revision: 1
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: ARC-0013
+    reviewed_revision: 4
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: IMP-0011
+    reviewed_revision: 4
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  - id: TST-0024
+    reviewed_revision: 4
+    review_note: Source data for the zone rules time_at and time_parts read from the app image (ticket 2559); signature checked against key ED97E90E62AA7E34.
+  reviewed_sha256: 477ac5301749832f7bf95208e46be76da5c8bd97fcf4d08df970ec0cb7316c96
 - path: capsuleer-schemas/examples/renderer-props/invalid-contracts/default-wrong-type.json
   role: support
   mode: manifest
