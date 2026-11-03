@@ -168,10 +168,15 @@ pub(crate) fn generate(cache: &mut CheckCache, schemas: &Schemas, sources: Vec<S
                 let default = t["defaults"].get(*sid).unwrap_or(&d["default"]);
                 json!({"setting":sid,"default":default,"help_key":d["help_key"]})
             });
-            json!({"id":id,"renderer":t["renderer"],"forms":forms,"setting_groups":groups,
+            let mut row = json!({"id":id,"renderer":t["renderer"],"forms":forms,"setting_groups":groups,
                 "settings":open.iter().map(|(sid, _)| json!({"id":sid,"policy":policy(t, sid)})).collect::<Vec<_>>(),
                 "events_raised":events.iter().filter(|(e, _)| producers[e].contains(id)).map(|(e, _)| *e).collect::<Vec<_>>(),
-                "actions_accepted":[],"switchable_abilities":switchable.collect::<Vec<_>>()})
+                "actions_accepted":[],"switchable_abilities":switchable.collect::<Vec<_>>()});
+            // A type with no renderer (ticket 2536, a named layout) has no renderer in its row, as matrix.mjs writes it.
+            if t["renderer"].is_null() {
+                row.as_object_mut().unwrap().remove("renderer");
+            }
+            row
         })
         .collect();
     let contains: Vec<Value> = all_types

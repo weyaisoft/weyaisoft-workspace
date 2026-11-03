@@ -56,6 +56,12 @@
 - Label: Keymap
 - Purpose: Hotkeys as a capsule: a set of bindings any capsule can use, shown as a cheat sheet.
 
+### layout
+
+- Version: 1
+- Label: Named layout
+- Purpose: A named layout a person saved: their placement and layout values, applied together or previewed without saving. Data only, never drawn.
+
 ### menu
 
 - Version: 1

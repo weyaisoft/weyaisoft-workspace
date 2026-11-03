@@ -1,0 +1,40 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "layouts.ann.outside",
+ "type": {
+  "id": "layout",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "person",
+  "id": "ann"
+ },
+ "text": {
+  "title_key": "capsule.layouts.ann.evening.title",
+  "intent": "Refuse a named layout that records an appearance setting and the layout lock, which a layout does not hold.",
+  "description": "A named layout Ann saved: where the left bar sits and how wide it is, and the rooms page's place in its host, as her own values."
+ },
+ "layout": {
+  "name": "Evening",
+  "entries": [
+   {
+    "capsule": "bar.left",
+    "setting": "appearance.opacity",
+    "value": 50
+   },
+   {
+    "capsule": "bar.left",
+    "setting": "layout.locked",
+    "value": true
+   }
+  ]
+ },
+ "origin": {
+  "made_by": {
+   "kind": "person",
+   "id": "ann"
+  },
+  "created_ms": 1793059200000
+ }
+}

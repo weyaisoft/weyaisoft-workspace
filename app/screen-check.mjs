@@ -65,22 +65,45 @@ const images = args.filter(arg => arg !== '--faults')
 if (!images.length) images.push('demo-image.json')
 const catalogue = JSON.parse(await readFile('../capsuleer-schemas/catalogue/settings.json', 'utf8')).settings
 const defaults = Object.fromEntries(catalogue.map(s => [s.id, s.default]))
-// Ticket 2497: the words a capsule may draw. Every string the image's text tables, capsules (their *_key names excepted)
-// and settings carry, and the catalogue settings' units and choices; a table word with a {placeholder} matches any filling.
-// Visible text inside a capsule that has a letter and is none of these is unkeyed text, and fails the check.
-const drawable = image => {
-  const found = new Set()
-  const walk = (value, name = '') => {
-    if (typeof value === 'string') { if (!name.endsWith('_key')) found.add(value.replace(/\s+/g, ' ').trim()) }
-    else if (Array.isArray(value)) for (const item of value) walk(item)
-    else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) walk(item, key)
-  }
-  walk(image.text); walk(image.capsules); walk(image.settings)
-  for (const setting of catalogue) walk({ unit: setting.value_type?.unit, values: setting.value_type?.values })
-  const words = [...found].filter(Boolean)
-  return { words, templates: words.filter(word => /\{[^{}]+\}/.test(word)) }
-}
 const core = JSON.parse(await readFile('../capsuleer-schemas/catalogue/core.json', 'utf8'))
+// Tickets 2497 and 2539: the words each capsule may draw, by capsule id. Its own strings (its declaration, values and
+// stored values, *_key names excepted), the text-table words its own *_key names and its type's label resolve to, the
+// units and choices of the settings it carries, and its renderer's shared words: a setting field draws its bound
+// setting's label, unit and choices and the cas.setting.* words every field uses. A table word with a {placeholder}
+// matches any filling. Visible text inside a capsule that has a letter and is none of its words is unkeyed text, so a
+// word only another capsule owns (or a table word no part of this capsule reaches) fails the check.
+const definitions = new Map(catalogue.map(setting => [setting.id, setting]))
+const shared = { setting_field: ['cas.setting.'] }
+const drawable = image => {
+  const tables = Object.values(image.text ?? {})
+  const tableWords = key => tables.flatMap(table => typeof table?.[key]?.text === 'string' ? [table[key].text] : [])
+  const definition = id => definitions.get(id) ?? image.settings?.[id]?.definition
+  const out = {}
+  for (const [id, capsule] of Object.entries(image.capsules)) {
+    const found = new Set(), add = text => { if (typeof text === 'string') found.add(text.replace(/\s+/g, ' ').trim()) }
+    const settingWords = setting => {
+      const value = definition(setting)
+      if (!value) return
+      add(value.value_type?.unit); for (const choice of value.value_type?.values ?? []) add(String(choice))
+      for (const word of tableWords(value.label_key)) add(word)
+    }
+    const walk = (value, name = '') => {
+      if (typeof value === 'string') { if (name.endsWith('_key')) tableWords(value).forEach(add); else add(value) }
+      else if (Array.isArray(value)) for (const item of value) walk(item)
+      else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) walk(item, key)
+    }
+    walk(capsule)
+    for (const word of tableWords(core.types.find(type => type.id === capsule.declaration?.type?.id)?.label_key)) add(word)
+    for (const setting of Object.keys(capsule.settings ?? {})) settingWords(setting)
+    const bound = capsule.renderer === 'setting_field' && /^[^/]+\/([^/]+)$/.exec(capsule.family?.binding?.key ?? '')?.[1]
+    if (bound) settingWords(bound)
+    for (const prefix of shared[capsule.renderer] ?? [])
+      for (const table of tables) for (const [key, entry] of Object.entries(table ?? {})) if (key.startsWith(prefix)) add(entry?.text)
+    const words = [...found].filter(Boolean)
+    out[id] = { words, templates: words.filter(word => /\{[^{}]+\}/.test(word)) }
+  }
+  return out
+}
 const declaredZero = image => Object.keys(image.capsules).filter(id => {
   const entry = image.capsules[id].settings?.['appearance.opacity']
   if (entry?.policy === 'off') return false
@@ -364,16 +387,26 @@ try {
         if ([...range.getClientRects()].some(nonempty)) return `${parent.tagName}: visible text outside a capsule`
       }
       if (document.querySelector('[role="alert"]')) return `${document.querySelector('[role="alert"]').closest('[data-capsule-id]')?.getAttribute('data-capsule-id') ?? 'app'}: renderer error`
-      // Ticket 2497: visible text inside a capsule comes from its text table, its values or is a number (no letters).
-      const words = new Set(drawable.words)
-      const templates = drawable.templates.map(word => new RegExp(`^${word.split(/\{[^{}]+\}/)
-        .map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+')}$`))
-      const keyed = text => !/\p{L}/u.test(text) || words.has(text) || templates.some(template => template.test(text))
+      // Tickets 2497 and 2539: visible text inside a capsule is one of that capsule's own words or a number (no letters).
+      const allowed = new Map()
+      const wordsOf = id => {
+        if (!allowed.has(id)) {
+          const own = drawable[id] ?? { words: [], templates: [] }
+          allowed.set(id, { words: new Set(own.words), templates: own.templates.map(word => new RegExp(`^${word.split(/\{[^{}]+\}/)
+            .map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+')}$`)) })
+        }
+        return allowed.get(id)
+      }
+      const keyed = (text, id) => {
+        if (!/\p{L}/u.test(text)) return true
+        const { words, templates } = wordsOf(id)
+        return words.has(text) || templates.some(template => template.test(text))
+      }
       const inside = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
       for (let node = inside.nextNode(); node; node = inside.nextNode()) {
         const parent = node.parentElement, text = node.textContent.replace(/\s+/g, ' ').trim()
         const owner = parent?.closest('[data-capsule-id]')
-        if (!text || !owner || parent.closest('script, style') || keyed(text)) continue
+        if (!text || !owner || parent.closest('script, style') || keyed(text, owner.getAttribute('data-capsule-id'))) continue
         const style = getComputedStyle(parent)
         if (style.display === 'none' || style.visibility !== 'visible') continue
         const range = document.createRange()
@@ -597,7 +630,7 @@ try {
           report.push(`${width}px: caught ${fault} injection at ${target}: ${reason}`)
           await clean(page)
         }
-        for (const fault of ['outside', 'zero-height', 'bare-text', 'unkeyed-text', 'hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', ...(width === 375 ? ['overflow'] : [])]) {
+        for (const fault of ['outside', 'zero-height', 'bare-text', 'unkeyed-text', 'foreign-text', 'hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', ...(width === 375 ? ['overflow'] : [])]) {
           await page.evaluate(fault => {
             window.__screenCleanup = []
             const restore = fn => window.__screenCleanup.push(fn)
@@ -615,6 +648,13 @@ try {
               const owner = document.querySelector('[data-renderer="page"] [data-capsule-id]') ?? document.querySelector('[data-capsule-id]')
               const e = document.createElement('span'); e.textContent = 'Unkeyedword'; owner.append(e); restore(() => e.remove())
             }
+            // Another capsule's word: CAS's setting fields draw "Reset" (cas.setting.reset), so a hard-coded "Reset" inside a
+            // capsule that draws no setting field must still fail (ticket 2539).
+            if (fault === 'foreign-text') {
+              const owner = document.querySelector('[data-renderer="page"] [data-capsule-id]:not([data-renderer="setting_field"])') ??
+                document.querySelector('[data-capsule-id]:not([data-renderer="setting_field"])')
+              const e = document.createElement('span'); e.textContent = 'Reset'; owner.append(e); restore(() => e.remove())
+            }
             if (fault === 'hidden') style(document.querySelector('[data-capsule-id]'), 'display', 'none')
             if (fault === 'invisible-ancestor') style(document.querySelector('[data-host]'), 'visibility', 'hidden')
             if (fault === 'transparent') style(document.querySelector('[data-capsule-id]'), 'opacity', '0')
@@ -626,7 +666,7 @@ try {
           }, fault)
           let reason = ''
           try { await inspect(page, image, width, errors) } catch (error) { reason = error.message }
-          const expected = { outside: 'visible element outside a capsule', 'zero-height': 'visible element outside a capsule', 'bare-text': 'visible text outside a capsule', 'unkeyed-text': 'unkeyed text inside a capsule: "Unkeyedword"', hidden: 'not visible', 'invisible-ancestor': 'not visible', transparent: 'not visible', 'transparent-ancestor': 'not visible', 'off-screen': 'not visible', clipped: 'not visible', overlay: 'not visible', overflow: 'horizontal overflow' }[fault]
+          const expected = { outside: 'visible element outside a capsule', 'zero-height': 'visible element outside a capsule', 'bare-text': 'visible text outside a capsule', 'unkeyed-text': 'unkeyed text inside a capsule: "Unkeyedword"', 'foreign-text': 'unkeyed text inside a capsule: "Reset"', hidden: 'not visible', 'invisible-ancestor': 'not visible', transparent: 'not visible', 'transparent-ancestor': 'not visible', 'off-screen': 'not visible', clipped: 'not visible', overlay: 'not visible', overflow: 'horizontal overflow' }[fault]
           if (!reason.includes(expected)) throw Error(`${width}px: failed to catch ${fault} injection: ${reason || 'no error'}`)
           report.push(`${width}px: caught ${fault} injection`)
           await clean(page)

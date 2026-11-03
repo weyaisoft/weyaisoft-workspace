@@ -399,5 +399,9 @@
  "dock-wrong-host.json": "dh.dock has no host \"children\"",
  "text-as-host.json": "th.note has no host \"children\"",
  "page-setting-off.json": "setting layout.thickness is off for type page",
- "setting-field-binds-record.json": "members of type setting_field bind to setting, not record"
+ "setting-field-binds-record.json": "members of type setting_field bind to setting, not record",
+ "named-layout-setting-outside.json": "layout entry 0: appearance.opacity is not a placement or layout setting",
+ "named-layout-value-type.json": "layout.entries[0].value: expected a whole number",
+ "named-layout-unknown-capsule.json": "layout entry 0 names unknown capsule absent.bar",
+ "named-layout-duplicate.json": "layout entry 1 repeats bar.left placement.order"
 }

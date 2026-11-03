@@ -5,14 +5,14 @@
   "description": "A named preset over the First Capsule. It does not add or take away fields (every capsule has every setting); it sets defaults and a policy per setting: on (editable), locked (fixed at the type default, shown read-only with the reason), hidden (in force but not shown), off (no effect). Policy keys: * for every setting, group:<group> for a group, or a setting id; the most specific key wins. No inheritance: a type is complete on its own. Changing a capsule's type keeps every stored value; only the policy changes what applies.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "id", "version", "label_key", "purpose", "renderer", "forms", "policy", "parts"],
+  "required": ["schema", "id", "version", "label_key", "purpose", "policy", "parts"],
   "properties": {
     "schema": { "const": "capsuleer/capsule-type@1" },
     "id": { "description": "Core types are plain tokens (table); package types are namespaced (acme.map).", "type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)?$", "maxLength": 64 },
     "version": { "type": "integer", "minimum": 1 },
     "label_key": { "$ref": "urn:capsuleer:value-types:1#/$defs/DottedId" },
     "purpose": { "type": "string", "maxLength": 400 },
-    "renderer": { "description": "The approved, built-in renderer that draws it. Packages can only name renderers the app ships (data-only capsules).", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+    "renderer": { "description": "The approved, built-in renderer that draws it. Packages can only name renderers the app ships (data-only capsules). A type with no renderer is data that is never drawn, such as a named layout: it has no forms or hosts, and its capsules have no home. Every type with a renderer has forms.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
     "forms": {
       "description": "How it can be drawn. full: framed panel; compact: heading and status line; icon: an icon that opens it as a pop-out; plain: frameless content in a bar; inline: a small control in a bar; control: draws as itself everywhere (a button, switch, tab); line: its status line only; toolbar: mounted in its parent's heading row.",
       "type": "array", "minItems": 1, "uniqueItems": true,

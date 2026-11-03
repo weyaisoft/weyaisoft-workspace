@@ -209,3 +209,16 @@ test('D3 one missing label key is that panel\'s error, and the other words still
   expect(helped.label).toBe('Help')
   expect(helped.alerts).toEqual([])
 })
+
+// Ticket 2539: with every close word gone, the close button still has a name (the missing-name line, else an error line).
+test.each([
+  ['the close names only', ['keys.close', 'cas.about.close']],
+  ['the close names and the line that says they are missing', ['keys.close', 'cas.about.close', 'cas.help.close_missing']],
+])('2539 with %s removed, the Help panel\'s close button keeps an accessible name', (_, keys) => {
+  const image = helpImage()
+  for (const key of keys) delete image.text['en-GB'][key]
+  render(<HelpPanel image={image} locale="en-GB" capsule="spec.helped" close={() => {}} />)
+  const button = document.querySelector<HTMLButtonElement>('dialog button.help-close')!
+  expect(button).toHaveAccessibleName(/\S/)
+  expect(button.getAttribute('aria-label')).not.toMatch(/cas\.|keys\./)
+})

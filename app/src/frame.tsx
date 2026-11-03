@@ -333,7 +333,10 @@ export function BarGrip({ id, capsule }: { id: string; capsule: Capsule }) {
     window.addEventListener('mouseup', release)
   })
   // A press on the grip is still a bar press. Only a drag consumes the following click.
-  return <div className={`bar-grip grip-${bar.edge}`} aria-hidden="true" onMouseDown={start}
+  // data-bar-grip keeps the grip out of the bar's pop-out gestures (App.tsx usePopOutGestures): a drag held longer than
+  // interaction.long_press_ms otherwise popped the bar out mid-drag, which unmounted the grip and dropped the drag and
+  // its save without a word (ticket 2549).
+  return <div className={`bar-grip grip-${bar.edge}`} aria-hidden="true" data-bar-grip="" onMouseDown={start}
     onClick={event => { if (dragged.current) event.preventDefault() }} />
 }
 

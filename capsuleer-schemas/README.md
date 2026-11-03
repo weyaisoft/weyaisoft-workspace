@@ -267,6 +267,24 @@ Each type the CAS frame uses has a valid example and a refused one, refused for 
 | [page-setting-off.json](examples/invalid/page-setting-off.json) | A setting a page's type turns off |
 | [setting-field-binds-record.json](examples/invalid/setting-field-binds-record.json) | A setting field bound to a record, not a setting |
 
+## Named layouts
+
+A named layout is a capsule of type `layout`, owned by the person who saved it. The type has no renderer, forms or
+hosts: a named layout is data that is never drawn, so it has no home. Its `layout` field holds the person's name for it
+and one entry `{capsule, setting, value}` per personal value they held for a placement or layout setting when they saved
+it: `placement.*`, `layout.*` except `layout.locked`, and `state.fold_kept`. Applying it writes the entries as their own
+values in one change set and resets their values for the settings it doesn't list; previewing draws them without
+saving. Both checkers check each entry: the capsule exists, the setting is one of those, the value fits the setting's
+value type, and no capsule and setting appear twice. Only a layout capsule declares a `layout`, and it must.
+
+| Example | What it checks |
+|---|---|
+| [named-layout.json](examples/valid/named-layout.json) | Four entries over two capsules |
+| [named-layout-setting-outside.json](examples/invalid/named-layout-setting-outside.json) | An appearance setting and the layout lock, which a layout doesn't record |
+| [named-layout-value-type.json](examples/invalid/named-layout-value-type.json) | A value that doesn't fit the setting's value type |
+| [named-layout-unknown-capsule.json](examples/invalid/named-layout-unknown-capsule.json) | An entry for a capsule that doesn't exist |
+| [named-layout-duplicate.json](examples/invalid/named-layout-duplicate.json) | The same capsule and setting twice |
+
 ## Hotkeys
 
 A keymap is a capsule of type `keymap`. Its bindings are the setting `content.keymap.bindings`, and its cheat-sheet

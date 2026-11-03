@@ -23,6 +23,7 @@
   "capsule.machines.pop_out.open.title": "popout open",
   "type.trace": "Run trace",
   "type.trace.locked_reason": "Recorded provenance and redacted values follow the run snapshot.",
+  "type.layout": "Named layout",
   "type.test": "Component test",
   "type.test.locked_reason": "Tests run from fixed inputs with declared stub effects.",
   "type.state_machine": "State machine",
