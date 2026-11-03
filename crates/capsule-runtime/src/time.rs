@@ -103,10 +103,15 @@ fn day_of(y: i64, m: i64, on: &Day) -> i64 {
 }
 
 impl ZoneRules {
-    /// Reads one zone of the image's zone_rules, which the app-image schema has checked.
-    pub fn read(v: &serde_json::Value) -> Self {
+    /// Reads one zone of the image's zone_rules, which the app-image schema has checked: every offset and saving within a
+    /// day, change times within two days, instants within the years 0000 to 9999, so no reading below overflows. The
+    /// schema can't type a transition's offset apart from its instant, so that bound is checked here.
+    pub fn read(v: &serde_json::Value) -> Result<Self, String> {
         let n = |v: &serde_json::Value| v.as_i64().unwrap_or(0);
-        let transitions = v["transitions"].as_array().into_iter().flatten().map(|t| (n(&t[0]), n(&t[1]))).collect();
+        let transitions: Vec<(i64, i64)> = v["transitions"].as_array().into_iter().flatten().map(|t| (n(&t[0]), n(&t[1]))).collect();
+        if let Some((at, offset)) = transitions.iter().find(|(_, offset)| offset.abs() >= DAY_S) {
+            return Err(format!("its transition at {at} has offset {offset}, not within a day"));
+        }
         let rule = v["rule"].as_object().map(|r| {
             let changes = r["rules"].as_array().into_iter().flatten().map(|c| {
                 let on = &c["on"];
@@ -121,7 +126,7 @@ impl ZoneRules {
             });
             (n(&r["std"]), changes.collect())
         });
-        Self { initial: n(&v["initial"]), transitions, rule }
+        Ok(Self { initial: n(&v["initial"]), transitions, rule })
     }
 
     /// The offset from UTC in ms in force at t ms since 1970.

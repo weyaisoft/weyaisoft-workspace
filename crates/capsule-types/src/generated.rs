@@ -1214,19 +1214,26 @@ pub mod app_image {
     #[serde(deny_unknown_fields)]
     pub struct ZoneRule {
         #[serde(rename = "initial")]
-        pub initial: crate::Integer,
+        pub initial: ZoneOffset,
+        /// Each [instant, offset]. Both are within ZoneInstant's range here; the offset must also be a ZoneOffset, which the runtime checks when it loads the image, since a schema item can't be typed by its position.
         #[serde(rename = "transitions")]
-        pub transitions: Vec<Vec<crate::Integer>>,
+        pub transitions: Vec<Vec<ZoneInstant>>,
         #[serde(rename = "rule", deserialize_with = "crate::nullable")]
         pub rule: Option<ZoneYearlyRule>,
     }
+
+    /// An offset or saving in seconds, less than a day either way.
+    pub type ZoneOffset = crate::Integer;
+
+    /// A UTC second since 1970, within the years 0000 to 9999 that dates allow.
+    pub type ZoneInstant = crate::Integer;
 
     /// A zone's ongoing yearly changes: its standard offset and each change's month, day, local time of day in seconds read as wall (w), standard (s) or UTC (u) time, and the daylight saving it sets.
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
     #[serde(deny_unknown_fields)]
     pub struct ZoneYearlyRule {
         #[serde(rename = "std")]
-        pub std: crate::Integer,
+        pub std: ZoneOffset,
         #[serde(rename = "rules")]
         pub rules: Vec<ZoneChange>,
     }
@@ -1239,12 +1246,13 @@ pub mod app_image {
         /// The day: a day of the month; the last given weekday (0 Sunday to 6 Saturday); or the first given weekday on or after, or the last on or before, a day of the month.
         #[serde(rename = "on")]
         pub on: ZoneChangeOn,
+        /// Seconds from the day's midnight, from a day before to two days after, so tzdata's 24:00 and 25:00 fit.
         #[serde(rename = "at")]
         pub at: crate::Integer,
         #[serde(rename = "at_kind")]
         pub at_kind: ZoneChangeAtKind,
         #[serde(rename = "save")]
-        pub save: crate::Integer,
+        pub save: ZoneOffset,
     }
 
     /// The day: a day of the month; the last given weekday (0 Sunday to 6 Saturday); or the first given weekday on or after, or the last on or before, a day of the month.
@@ -2828,6 +2836,9 @@ pub mod capsule {
         pub kind: OpLoopKind,
         #[serde(rename = "max_iterations")]
         pub max_iterations: crate::Integer,
+        /// One approval for the whole batch (decision scripting_choices). A money-moving effect step its body reaches, directly, through a nested loop or through a use of a script that can move money, is refused unless this loop or an enclosing one sets it, on every path to the step; an effect whose compensation moves money counts as one. Set, one approval request asked before the first pass states the list of money-moving actions every pass up to max_iterations would take and covers them all; it is still owner's, and still expires and fails closed. Default false.
+        #[serde(rename = "batch_approval", default, deserialize_with = "crate::present")]
+        pub batch_approval: Option<bool>,
     }
 
     json_const!(

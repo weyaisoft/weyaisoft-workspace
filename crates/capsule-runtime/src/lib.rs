@@ -258,7 +258,9 @@ impl Image {
             let scale = Decimal::parse(s(&u["scale"])).ok_or_else(|| Refusal::new("R_SHAPE", format!("image unit {id} has no exact scale")))?;
             units.insert(id.clone(), (s(&u["dimension"]).to_string(), scale));
         }
-        let zones = entries(&json["zone_rules"]["zones"]).map(|(name, z)| (name.clone(), time::ZoneRules::read(z))).collect();
+        let zones = entries(&json["zone_rules"]["zones"])
+            .map(|(name, z)| time::ZoneRules::read(z).map(|rules| (name.clone(), rules)).map_err(|e| Refusal::new("R_SHAPE", format!("zone {name}: {e}"))))
+            .collect::<Result<_, _>>()?;
         let op_names: Vec<&str> = list(&core["ops"]).iter().map(|o| s(&o["name"])).collect();
         let stateful_ops: Vec<&str> = list(&core["ops"]).iter().filter(|o| o["stateful"] == true).map(|o| s(&o["name"])).collect();
         let mut capsules = BTreeMap::new();

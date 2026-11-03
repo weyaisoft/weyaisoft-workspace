@@ -374,8 +374,11 @@
       "description": "A zone's UTC offsets in seconds: initial until the first transition; each transition a UTC second (since 1970) and the offset from it on, ascending, listed through 2037 or a year past the zone's last dated rule; after the last transition, rule when the zone keeps changing (null when its offset stays put).",
       "type": "object", "additionalProperties": false, "required": ["initial", "transitions", "rule"],
       "properties": {
-        "initial": { "type": "integer" },
-        "transitions": { "type": "array", "items": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 } },
+        "initial": { "$ref": "#/$defs/ZoneOffset" },
+        "transitions": {
+          "description": "Each [instant, offset]. Both are within ZoneInstant's range here; the offset must also be a ZoneOffset, which the runtime checks when it loads the image, since a schema item can't be typed by its position.",
+          "type": "array", "items": { "type": "array", "items": { "$ref": "#/$defs/ZoneInstant" }, "minItems": 2, "maxItems": 2 }
+        },
         "rule": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ZoneYearlyRule" }] }
       }
     },
@@ -383,7 +386,7 @@
       "description": "A zone's ongoing yearly changes: its standard offset and each change's month, day, local time of day in seconds read as wall (w), standard (s) or UTC (u) time, and the daylight saving it sets.",
       "type": "object", "additionalProperties": false, "required": ["std", "rules"],
       "properties": {
-        "std": { "type": "integer" },
+        "std": { "$ref": "#/$defs/ZoneOffset" },
         "rules": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/ZoneChange" } }
       }
     },
@@ -395,11 +398,13 @@
           "description": "The day: a day of the month; the last given weekday (0 Sunday to 6 Saturday); or the first given weekday on or after, or the last on or before, a day of the month.",
           "oneOf": [{ "$ref": "#/$defs/ZoneDayOfMonth" }, { "$ref": "#/$defs/ZoneLastWeekday" }, { "$ref": "#/$defs/ZoneWeekdayOnOrAfter" }, { "$ref": "#/$defs/ZoneWeekdayOnOrBefore" }]
         },
-        "at": { "type": "integer" },
+        "at": { "description": "Seconds from the day's midnight, from a day before to two days after, so tzdata's 24:00 and 25:00 fit.", "type": "integer", "minimum": -86400, "maximum": 172800 },
         "at_kind": { "enum": ["w", "s", "u"] },
-        "save": { "type": "integer" }
+        "save": { "$ref": "#/$defs/ZoneOffset" }
       }
     },
+    "ZoneOffset": { "description": "An offset or saving in seconds, less than a day either way.", "type": "integer", "minimum": -86399, "maximum": 86399 },
+    "ZoneInstant": { "description": "A UTC second since 1970, within the years 0000 to 9999 that dates allow.", "type": "integer", "minimum": -62167219200, "maximum": 253402300799 },
     "ZoneDayOfMonth": { "type": "object", "additionalProperties": false, "required": ["day"], "properties": { "day": { "type": "integer", "minimum": 1, "maximum": 31 } } },
     "ZoneLastWeekday": { "type": "object", "additionalProperties": false, "required": ["last"], "properties": { "last": { "type": "integer", "minimum": 0, "maximum": 6 } } },
     "ZoneWeekdayOnOrAfter": { "type": "object", "additionalProperties": false, "required": ["weekday", "on_or_after"], "properties": { "weekday": { "type": "integer", "minimum": 0, "maximum": 6 }, "on_or_after": { "type": "integer", "minimum": 1, "maximum": 31 } } },

@@ -820,16 +820,29 @@ export namespace app_image {
    * A zone's UTC offsets in seconds: initial until the first transition; each transition a UTC second (since 1970) and the offset from it on, ascending, listed through 2037 or a year past the zone's last dated rule; after the last transition, rule when the zone keeps changing (null when its offset stays put).
    */
   export interface ZoneRule {
-    initial: number;
-    transitions: Array<Array<number>>;
+    initial: ZoneOffset;
+    /**
+     * Each [instant, offset]. Both are within ZoneInstant's range here; the offset must also be a ZoneOffset, which the runtime checks when it loads the image, since a schema item can't be typed by its position.
+     */
+    transitions: Array<Array<ZoneInstant>>;
     rule: ZoneYearlyRule | null;
   }
+
+  /**
+   * An offset or saving in seconds, less than a day either way.
+   */
+  export type ZoneOffset = number;
+
+  /**
+   * A UTC second since 1970, within the years 0000 to 9999 that dates allow.
+   */
+  export type ZoneInstant = number;
 
   /**
    * A zone's ongoing yearly changes: its standard offset and each change's month, day, local time of day in seconds read as wall (w), standard (s) or UTC (u) time, and the daylight saving it sets.
    */
   export interface ZoneYearlyRule {
-    std: number;
+    std: ZoneOffset;
     rules: Array<ZoneChange>;
   }
 
@@ -839,9 +852,12 @@ export namespace app_image {
      * The day: a day of the month; the last given weekday (0 Sunday to 6 Saturday); or the first given weekday on or after, or the last on or before, a day of the month.
      */
     on: ZoneChangeOn;
+    /**
+     * Seconds from the day's midnight, from a day before to two days after, so tzdata's 24:00 and 25:00 fit.
+     */
     at: number;
     at_kind: ZoneChangeAtKind;
-    save: number;
+    save: ZoneOffset;
   }
 
   /**
@@ -1804,6 +1820,10 @@ export namespace capsule {
     name: OpLoopName;
     kind: OpLoopKind;
     max_iterations: number;
+    /**
+     * One approval for the whole batch (decision scripting_choices). A money-moving effect step its body reaches, directly, through a nested loop or through a use of a script that can move money, is refused unless this loop or an enclosing one sets it, on every path to the step; an effect whose compensation moves money counts as one. Set, one approval request asked before the first pass states the list of money-moving actions every pass up to max_iterations would take and covers them all; it is still owner's, and still expires and fails closed. Default false.
+     */
+    batch_approval?: boolean;
   }
 
   export type OpLoopName = "loop";

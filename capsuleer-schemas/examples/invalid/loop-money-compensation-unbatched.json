@@ -1,0 +1,308 @@
+{
+  "schema": "capsuleer/package@1",
+  "name": "batchundo",
+  "version": "1.0.0",
+  "publisher": "capsuleer",
+  "requires": {
+    "schema_versions": {},
+    "renderers": []
+  },
+  "capsules": [
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchundo.script",
+      "type": {
+        "id": "script",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchundo"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchundo"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchundo.script.title",
+        "intent": "Refused: each pass sends a notice whose undo refunds money, asking once per refund.",
+        "description": "A loop whose body effect is compensated by a money-moving effect, without batch_approval."
+      },
+      "logic": {
+        "op": {
+          "name": "script",
+          "max_effects": 8
+        }
+      },
+      "flow": [
+        {
+          "from": "batchundo.script.go",
+          "exit": "next",
+          "to": "batchundo.script.each"
+        },
+        {
+          "from": "batchundo.script.each",
+          "exit": "body",
+          "to": "batchundo.script.pay"
+        },
+        {
+          "from": "batchundo.script.each",
+          "exit": "done",
+          "to": "batchundo.script.tell"
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchundo.script.go",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchundo"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchundo"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchundo.script.go.title",
+        "intent": "Starts the script when it is called.",
+        "description": "A call trigger that supplies no payload."
+      },
+      "logic": {
+        "op": {
+          "name": "trigger",
+          "on": "call"
+        }
+      },
+      "home": {
+        "capsule": "batchundo.script",
+        "host": "steps"
+      }
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchundo.script.each",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchundo"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchundo"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchundo.script.each.title",
+        "intent": "Pays once per pass.",
+        "description": "A repeat_until loop of at most three passes; the caller supplies the stop condition."
+      },
+      "logic": {
+        "op": {
+          "name": "loop",
+          "kind": "repeat_until",
+          "max_iterations": 3
+        }
+      },
+      "home": {
+        "capsule": "batchundo.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "until",
+          "source": {
+            "kind": "context",
+            "ref": "notice.stop"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchundo.script.pay",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchundo"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchundo"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchundo.script.pay.title",
+        "intent": "Sends one notice for this pass.",
+        "description": "A notice that moves no money; a failed run undoes it."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false,
+          "compensate": "batchundo.script.refund"
+        }
+      },
+      "home": {
+        "capsule": "batchundo.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchundo.script.tell",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchundo"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchundo"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchundo.script.tell.title",
+        "intent": "Shows a notice when the loop finishes.",
+        "description": "A notice step that moves no money."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": false,
+          "needs_approval": false
+        }
+      },
+      "home": {
+        "capsule": "batchundo.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    },
+    {
+      "schema": "capsuleer/capsule@1",
+      "id": "batchundo.script.refund",
+      "type": {
+        "id": "step",
+        "version": 1
+      },
+      "revision": 1,
+      "owner": {
+        "kind": "package",
+        "id": "batchundo"
+      },
+      "origin": {
+        "made_by": {
+          "kind": "package",
+          "id": "batchundo"
+        },
+        "created_ms": 1793059200000
+      },
+      "text": {
+        "title_key": "capsule.batchundo.script.refund.title",
+        "intent": "Refunds the pass when a failed run undoes its notice.",
+        "description": "A money-moving compensation, outside the flow."
+      },
+      "logic": {
+        "op": {
+          "name": "effect",
+          "action": "notify",
+          "moves_money": true,
+          "needs_approval": true
+        }
+      },
+      "home": {
+        "capsule": "batchundo.script",
+        "host": "steps"
+      },
+      "bindings": [
+        {
+          "port": "to",
+          "source": {
+            "kind": "context",
+            "ref": "notice.to"
+          }
+        },
+        {
+          "port": "message",
+          "source": {
+            "kind": "context",
+            "ref": "notice.message"
+          }
+        }
+      ]
+    }
+  ],
+  "text": {
+    "capsule.batchundo.script.title": "script",
+    "capsule.batchundo.script.go.title": "script go",
+    "capsule.batchundo.script.each.title": "script each",
+    "capsule.batchundo.script.pay.title": "script pay",
+    "capsule.batchundo.script.tell.title": "script tell",
+    "capsule.batchundo.script.refund.title": "script refund"
+  }
+}

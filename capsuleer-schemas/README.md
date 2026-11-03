@@ -376,6 +376,28 @@ Added on top of the engine's model (BRN-0008 to BRN-0011):
   pass of every loop it sits in, a call counts the called script's own maximum, and both ways out of a branch
   count. Executions through a loop's body and done exits add when they reach the same step: a three-pass loop
   reaching one notify step through both exits needs `max_effects` of at least four.
+  No money-moving effect runs in a loop unless the whole batch is approved at once (decision `scripting_choices`;
+  scripts have no parallel branches, so loops are the only batch). Every step a loop's `body` exit reaches runs
+  once per pass. A money-moving effect step there, directly, through a nested loop or through a `use` of a script
+  that can move money, is refused unless that loop or an enclosing one sets `batch_approval: true`. A loop that
+  sets it asks one approval request before its first pass. The request states the list of money-moving actions
+  every pass up to `max_iterations` would take and covers them all. The approval itself is unchanged: owner
+  gives it, and it expires and fails closed. A money-moving effect outside any loop asks as before. Every path
+  counts: the step is refused when any path from a trigger enters an unbatched loop's body and reaches it without
+  entering a batched loop's body, so a batched loop covers only the passes that run inside it, not a sibling loop
+  that shares the step. An effect that moves no money but whose `compensate` chain does counts as money-moving,
+  since a failed run undoes it once per completed pass. Both checkers apply this rule.
+
+  | Example | What it checks |
+  |---|---|
+  | [loop-batch-approval.json](examples/valid/loop-batch-approval.json) | A loop with `batch_approval` around a money-moving effect |
+  | [loop-batch-inner.json](examples/valid/loop-batch-inner.json) | An unbatched outer loop around an inner loop that sets it |
+  | [loop-money-sibling-batched.json](examples/invalid/loop-money-sibling-batched.json) | Two loops share the money-moving step and only one sets it |
+  | [loop-money-compensation-unbatched.json](examples/invalid/loop-money-compensation-unbatched.json) | A loop repeats an effect whose compensation moves money, without it |
+  | [loop-money-unbatched.json](examples/invalid/loop-money-unbatched.json) | A money-moving effect directly in a loop body without `batch_approval` |
+  | [loop-money-nested-unbatched.json](examples/invalid/loop-money-nested-unbatched.json) | One in a nested loop, where neither loop sets it |
+  | [loop-money-use-unbatched.json](examples/invalid/loop-money-use-unbatched.json) | A loop body that uses a script that can move money, without it |
+
   Operation lookup uses a capsule's own `logic.op`, falling back to its type's `logic.op`. A program or
   script can therefore be used by reference without repeating the operation in its instance record.
   A script recognised through its type with no instance `logic` field takes its type's `logic.max_effects`,
@@ -602,7 +624,7 @@ The existing control ops have these additional forms:
 |---|---|
 | `branch(kind: union, value_type, cases: [{case, exit}])` | Input `value: V`; each named case exit plus required `default` |
 | `branch(kind: ranges, value_type, ranges: [{interval, exit}])` | Input `value: V`; first matching interval exit plus required `default` |
-| `loop(kind, max_iterations)` | Existing items/item or until ports, plus `index: int` in count, from 0 through 99999; body/done exits |
+| `loop(kind, max_iterations, batch_approval)` | Existing items/item or until ports, plus `index: int` in count, from 0 through 99999; body/done exits; `batch_approval` (optional) approves every money-moving action of all passes at once |
 | `return()` | Inputs are the containing script's outputs; ends the current run immediately, including from a branch or loop body |
 | `use(component, revision, each: true, max_items)` | Each interface port becomes a list of its original type, bounded by max_items; script calls retain next/catch/finally |
 
@@ -1228,7 +1250,7 @@ against it before the compiler emits one. An image holds:
 | `scripts` | Each script's steps; its flow graph as edges (step, exit, step), a catch edge keeping the error `codes` it handles; its data wires between steps; and its `finally` entry, when it has one. |
 | `machines` | Each state machine: its initial state and `max_steps_per_event`; its states by name, each with its entry and exit actions in run order as pinned capsules; its transitions (from, to, event, priority, an optional pinned guard port), sorted by state, event, priority (highest first) and target; the capsules it owns; and its wires. |
 | `text` | Per locale, every world text entry (from text documents and packages) that the image names. Catalogue text comes with the catalogue version. |
-| `zone_rules` | The tzdata release (`tzdata`) and, keyed by the name as written, the rules of each zone a typed value of the image names (a setting value, a state-field default or an op value of zone type, walked as for `schema_index`), copied from `tzdata/zones.json`; a link carries its target's rules. Each zone has its initial offset, its transitions as `[UTC second, offset]` pairs through 2037 (or a year past its last dated rule), and its ongoing yearly `rule` after them, or null. UTC and the fixed Etc/GMT offsets are never listed. An image that names no other zone has no `zone_rules`. |
+| `zone_rules` | The tzdata release (`tzdata`) and, keyed by the name as written, the rules of each zone a typed value of the image names (a setting value, a state-field default or an op value of zone type, walked as for `schema_index`), copied from `tzdata/zones.json`; a link carries its target's rules. Each zone has its initial offset, its transitions as `[UTC second, offset]` pairs through 2037 (or a year past its last dated rule), and its ongoing yearly `rule` after them, or null. Offsets and savings are less than a day either way, change times within a day before to two days after midnight, and instants within the years 0000 to 9999; the runtime refuses an image outside them when it loads, so reading the rules can't overflow. UTC and the fixed Etc/GMT offsets are never listed. An image that names no other zone has no `zone_rules`. |
 
 Every compiled part carries a `source`: the capsule, type, catalogue part, package or text document it came from and a
 path to the field. That is the source map, and because the schema requires it, a part with no source in the world

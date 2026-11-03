@@ -12312,7 +12312,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: b5f8a6a7b8b057f46eab82fe80395ab455896cb31f7b8bef62abfb0dee76f030
+  reviewed_sha256: 31e8aa39fc619c5e101da9a5d64cc3757233752c3701929f816e9eee5d9bd0d1
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -12692,7 +12692,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: f0e6aad51f2d26316af73b69f6b6e4c1cba3cb3ed14de38adf2a337339fac10e
+  reviewed_sha256: 151b8d40a7bbdb8186aa74d8639ca3e605bf41e46aefc80a3387dcc1bee3a3d0
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -31961,7 +31961,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: ddc62fd32891c415ee928c6cc9fa1823ba99d1945e22d1628d4c13ef2b73e2d7
+  reviewed_sha256: 29e6fdb7f6aea0163ac5bb2938a686a01eb8c91be5dd030e026470118f3336d1
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -32160,7 +32160,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 98103f16fe2ebaf78be963776d4fe0671281df79ddea2f8fe7fb5bdaed469953
+  reviewed_sha256: 808ded9651b3fe362f55c9599dfe4eee4be56b3a9bc924ba3b1691bcf981d8bd
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -45015,7 +45015,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2250 adds type and range reasons for the layout.weight acceptance fixtures.
-  reviewed_sha256: d2ee545077ece6e622c48929abed4422b4c105d71738dfde63b6269d859af04d
+  reviewed_sha256: d281250c4120504f18731efa1473ef110c01826987a741e6def140183b4663b0
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -45630,6 +45630,286 @@ files:
     reviewed_revision: 1
     review_note: Origin of TST-0022; reviewed for ticket 1527's loop ceiling example.
   reviewed_sha256: d211fb8c31039a048d6f90e4dc65dec6bfbcd37623380e71dbb8506c74813bfc
+- path: capsuleer-schemas/examples/invalid/loop-money-compensation-unbatched.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; ticket 2564's refused example of a loop repeating an effect whose compensation
+    moves money (review round 2, task-2587-finding-3).
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2564 - decision scripting_choices, no money-moving effect in a loop unless the whole batch is
+      approved at once.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2564 - closes the 2478 re-audit's money-moving batch gap; both checkers check batch_approval.
+  reviewed_sha256: b89bb99cb2b3460766d6cd82f5f659bdd8935e808e15d225b2902a3385c85751
+- path: capsuleer-schemas/examples/invalid/loop-money-nested-unbatched.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; ticket 2564's refused example of a money-moving effect in a nested loop that
+    no loop approves as a batch.
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2564 - decision scripting_choices, no money-moving effect in a loop unless the whole batch is
+      approved at once.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2564 - closes the 2478 re-audit's money-moving batch gap; both checkers check batch_approval.
+  reviewed_sha256: 9386a81e39f1c011c053538ac8b74f05369342fc6c38cb4912a9370651091077
+- path: capsuleer-schemas/examples/invalid/loop-money-sibling-batched.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; ticket 2564's refused example of two loops sharing a money-moving step
+    where only one sets batch_approval (review round 2, task-2587-finding-1).
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2564 - decision scripting_choices, no money-moving effect in a loop unless the whole batch is
+      approved at once.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2564 - closes the 2478 re-audit's money-moving batch gap; both checkers check batch_approval.
+  reviewed_sha256: 10510127345b58edde6e0012156f9e68a61f154d02eec2a5447b65f4efeb950c
+- path: capsuleer-schemas/examples/invalid/loop-money-unbatched.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; ticket 2564's refused example of a money-moving effect directly in a loop body
+    without batch_approval.
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2564 - decision scripting_choices, no money-moving effect in a loop unless the whole batch is
+      approved at once.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2564 - closes the 2478 re-audit's money-moving batch gap; both checkers check batch_approval.
+  reviewed_sha256: 81eaa29548c6d5ac0c45dbc21e671aee1ad31fc8651f6e89e13b74b562510bf3
+- path: capsuleer-schemas/examples/invalid/loop-money-use-unbatched.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; ticket 2564's refused example of a loop body that uses a script that can move
+    money, without batch_approval.
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2564 - decision scripting_choices, no money-moving effect in a loop unless the whole batch is
+      approved at once.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2564 - closes the 2478 re-audit's money-moving batch gap; both checkers check batch_approval.
+  reviewed_sha256: 37591d57aaa860f172749acc7a1d150fd831085918611801f6390944c276312f
 - path: capsuleer-schemas/examples/invalid/loop-no-limit.json
   role: test
   mode: manifest
@@ -83007,6 +83287,118 @@ files:
     review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
       retention and execution remain IMP-0011.
   reviewed_sha256: 46862cbc6a8e06300fae1ea4b1dbfb3bf45e36dfcd90d0e597109eaf4564167c
+- path: capsuleer-schemas/examples/valid/loop-batch-approval.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; ticket 2564's example of a loop that sets batch_approval around a money-moving
+    effect.
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2564 - decision scripting_choices, no money-moving effect in a loop unless the whole batch is
+      approved at once.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2564 - closes the 2478 re-audit's money-moving batch gap; both checkers check batch_approval.
+  reviewed_sha256: 1667341b935dea42c94ef3434dc6cf4857d8e8f712c149ebb312b1d62fccc1f2
+- path: capsuleer-schemas/examples/valid/loop-batch-inner.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; ticket 2564's valid example of an unbatched outer loop around a batched inner
+    loop.
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2564 - an origin of IMP-0022, cited with it.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2564 - a requirement IMP-0022 implements, cited with it.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2564 - decision scripting_choices, no money-moving effect in a loop unless the whole batch is
+      approved at once.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2564 - closes the 2478 re-audit's money-moving batch gap; both checkers check batch_approval.
+  reviewed_sha256: 71fff4f5307822e7139d28927454c7e2f7776c00944fb64f6ce142b73f5eb061
 - path: capsuleer-schemas/examples/valid/loop-exits-effects.json
   role: test
   mode: manifest
@@ -87811,7 +88203,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: a2c6b8e3ce7556148fb9f110fa66eac6cfbbc9a14310918ec07bb99973fa0ed2
+  reviewed_sha256: b189225f2f9e4c155c2283f21400cf16127cc02dcec6403d5b458b3334d091a6
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -88058,7 +88450,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 498d2783d1d3d8dc133ea76e903975dddf146ce9f3e46e39009cee01afebecb5
+  reviewed_sha256: a32524019f8ec5eb26af6ee346f1041d7431424803755811939fe92d7195584e
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -88667,7 +89059,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 7057b3ef6f94905da661f172668b79ec9e420e4d0eb6b83b6a50fb1f0bdbfea8
+  reviewed_sha256: affe78ffa93e908d28ed539afd68ce8b27d5474d59a199c1ad601254f853a417
 - path: capsuleer-schemas/schemas/change-set.schema.json
   role: implementation
   mode: manifest
@@ -90770,7 +91162,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 85811b1dd10167c9846f93e92a6ba35125def3707cf233104086bda4d54cc2ea
+  reviewed_sha256: 79ff5022212a332ef1fb7e4aaffbd52244d49ad0d9d8857e0677c52cdd8f7abd
 - path: changelog.yaml
   role: support
   mode: inline
@@ -93157,7 +93549,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 5ad68fda78a762715b30c1706493a4f27999ed24a3b172ca83ad8efeb8a7d106
+  reviewed_sha256: 27d6e228185ef5d27833177d38e00c02e1b8c8d4d5fcb51d0798c3b6491632dd
 - path: crates/capsule-compiler/src/manual.rs
   role: implementation
   mode: inline
@@ -95083,7 +95475,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 3696695399bbb8b3071760d080a7becbadb2eca120c209c59e40379f6a6c2220
+  reviewed_sha256: 34f26af94aa027e50a3bf633b2b0060444d1d26ffbc6c63bb4ddc4ebeff358ad
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -99166,7 +99558,7 @@ files:
       1 applies the lead''s correction (one transition per event): bar and layout toggle one step with
       the guard true, and the exact-limit case becomes an at-most-one-transition case; adds rule-action
       and shared-write regressions.'
-  reviewed_sha256: 6b6d2195caa1d00b278f623994080951db6a1531bf18671d67610924fcce470e
+  reviewed_sha256: dc729b45d2434320bec9120c806660423f5dff7adab4f076803af5ce9b4228a4
 - path: crates/capsule-runtime/tests/scripts.rs
   role: test
   mode: inline
@@ -100652,7 +101044,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1154 documents recorded completions, reverse-order compensation after finally,
       preserved terminal failures and separately ordered undo errors.
-  reviewed_sha256: bbbcb928da2db619b40fd57a92f3980701d43990f2a8b6488b1818bcecfb3a61
+  reviewed_sha256: 2441f85118d5ae1eee245a6495f3faa4ea96e7978f1d25185d5b96f4452dcbe2
 - path: crates/capsule-runtime/src/ops.rs
   role: implementation
   mode: inline
@@ -101036,7 +101428,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 379 - civil dates and fixed zone offsets in whole numbers, without a host clock.
-  reviewed_sha256: daf5f8edde8964f38ab5d5571072aaad5e2db6e3fc9aec2cb7fa01de21869424
+  reviewed_sha256: f8694983e062bacf333480f15e45b112852634e80f64d79a3d80eb84478a09ab
 - path: crates/capsule-runtime/src/value.rs
   role: implementation
   mode: inline
@@ -101914,7 +102306,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: b6cb71ecc1e08ec470db89b0435ec81d122ac37fa52be8dde4e941d2ddf6709a
+  reviewed_sha256: 066d296e1b40d46a91d14623280fa1e16e05850607a9cdc0ff096a338889f219
 - path: crates/capsule-runtime/tests/list_uniqueness.rs
   role: test
   mode: inline
@@ -102569,7 +102961,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 7d96da0d481d3b49ff08c06b814ccb725d6bdfc35a2a6abc7ca4b463f6da4d55
+  reviewed_sha256: daa84255916f2559afd7c9b885cb8f70fe7701d7b5b563566cf75ddd12e77eae
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -102955,7 +103347,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 7c1984e237f31ada4c8898e3553fc2966aed0ab77f20d82ad3d18feca7ca3126
+  reviewed_sha256: c4e06f5e49211f45f72f3ec0d73bdbfe49b4fa3d0a1c997d6395d34bb04e2c3b
 - path: decisions.yaml
   role: support
   mode: inline
@@ -117332,7 +117724,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: d853d1b0b3e5e0ea0c57f3671638fa6131c5bd764ffb9ed47efd1308504c5ffc
+  reviewed_sha256: 6d33d86c385a348fd0b97a4f10d0622dc0618af73850264fafe01333c284c05f
 - path: tools/worldgen/README.md
   role: support
   mode: inline

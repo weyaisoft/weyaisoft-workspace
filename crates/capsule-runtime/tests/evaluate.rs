@@ -666,6 +666,63 @@ fn ongoing_zone_rules_follow_every_rule_shape() {
     }
 }
 
+/// Ticket 2559 round 3 (review finding task-2599-finding-1 and -2): the numbers of a pinned zone are bounded, so reading
+/// them can't overflow. An image with an offset, saving or change time outside the app-image schema's range, or an
+/// instant outside the years 0000 to 9999, is refused when it loads; a transition's offset, which the schema can't type
+/// apart from its instant, is checked by the load itself. The bounds themselves load, and the extreme timestamps a value
+/// can hold give a value or a refusal through the pinned rules, never a wrapped offset.
+#[test]
+fn a_pinned_zone_out_of_range_is_refused_when_the_image_loads() {
+    let table: Json = serde_json::from_str(&std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas/tzdata/zones.json")).unwrap()).unwrap();
+    let london = table["zones"]["Europe/London"].clone();
+    let pinned = |zone: Json| {
+        let mut build = Build::new();
+        build.0["zone_rules"] = json!({"tzdata": table["version"], "zones": {"Europe/London": zone}});
+        build
+    };
+    let with = |edit: &dyn Fn(&mut Json)| {
+        let mut zone = london.clone();
+        edit(&mut zone);
+        load(&pinned(zone).0)
+    };
+    let big = 9_000_000_000_000_000i64;
+    for (what, edit) in [
+        ("initial", Box::new(move |z: &mut Json| z["initial"] = json!(big)) as Box<dyn Fn(&mut Json)>),
+        ("initial below", Box::new(|z: &mut Json| z["initial"] = json!(-86_400))),
+        ("transition instant", Box::new(move |z: &mut Json| z["transitions"][0][0] = json!(big))),
+        ("std", Box::new(|z: &mut Json| z["rule"]["std"] = json!(86_400))),
+        ("save", Box::new(move |z: &mut Json| z["rule"]["rules"][0]["save"] = json!(-big))),
+        ("at", Box::new(|z: &mut Json| z["rule"]["rules"][0]["at"] = json!(172_801))),
+    ] {
+        let refusal = with(&*edit).err().unwrap_or_else(|| panic!("{what}: the image loads"));
+        assert_eq!(refusal.code, "R_SHAPE", "{what}: {}", refusal.message);
+    }
+    // A transition offset past the instant range is the schema's; one within it but a day or more is the load's.
+    let refusal = with(&|z: &mut Json| z["transitions"][0][1] = json!(big)).err().expect("a huge transition offset loads");
+    assert_eq!(refusal.code, "R_SHAPE", "{}", refusal.message);
+    for offset in [86_400, -86_400] {
+        let refusal = with(&|z: &mut Json| z["transitions"][0][1] = json!(offset)).err().unwrap_or_else(|| panic!("transition offset {offset}: the image loads"));
+        assert_eq!(refusal.code, "R_SHAPE");
+        assert!(refusal.message.contains("zone Europe/London") && refusal.message.contains("not within a day"), "{}", refusal.message);
+    }
+    assert!(with(&|z: &mut Json| {
+        z["initial"] = json!(-86_399);
+        z["transitions"][0][1] = json!(86_399);
+        z["rule"]["rules"][0]["at"] = json!(172_800);
+        z["rule"]["rules"][1]["at"] = json!(-86_400);
+    }).is_ok(), "the bounds themselves load");
+    // The timestamps a value can hold, at both ends, through the pinned rules.
+    let (zone, stamp, date, clock) = (json!({"kind": "zone"}), json!({"kind": "timestamp"}), json!({"kind": "date"}), json!({"kind": "time_of_day"}));
+    let ports = [input("at", stamp.clone()), input("zone", zone), output("date", date), output("time", clock)];
+    let image = pinned(london).rule("t.r", json!({"name": "time_parts"}), &ports).program("t.p", &[], &["t.r"], &[], None).image();
+    for (at, expected) in [(0i64, "known"), (9_007_199_254_740_991, "overflow")] {
+        let given = Inputs::new().json("t.r", "at", json!(at)).json("t.r", "zone", json!("Europe/London"));
+        let e = Session::new(image, "en-GB").evaluate("t.p", &given).unwrap();
+        let date = e.value("t.r", "date").unwrap().to_json();
+        assert_eq!(if expected == "known" { date["state"].as_str().unwrap() } else { code(&date) }, expected, "{at}: {date}");
+    }
+}
+
 /// Ticket 2559: a named zone follows the rules the image pins from the tzdata table, daylight saving included.
 #[test]
 fn named_zones_follow_the_pinned_rules() {
