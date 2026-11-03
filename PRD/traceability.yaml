@@ -112572,7 +112572,7 @@ files:
     reviewed_revision: 5
     review_note: Adds documentation regressions, generated-copy checks and a description-only schema guard
       for ticket 1725.
-  reviewed_sha256: 29bc24c51b3927c8029002bbb4051765de4b9f439baf5d6029230fdef6928c7b
+  reviewed_sha256: f7cb6e495c765a83a1c1c414a61465cdc95150e83d0bd2a3e601e8b38be7a40c
 - path: scripts/tests/test_map_new_files.py
   role: test
   mode: inline
