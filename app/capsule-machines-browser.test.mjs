@@ -6,6 +6,7 @@
 // is checked at 1440 and 375 px, a pop-out capsule at 1440 px. Run by npm test; it builds the app into a temporary
 // folder and needs the same browser as screen-check.mjs. On the base commit every test fails: capsuleMachines() is
 // keyed by machine id ({'casmachines.bar': ...}), nothing runs a pop-out machine and a long press does nothing.
+// Ticket 2529: a long press now opens the capsule's menu, and the menu's Pop out and Dock drive the pop-out machine.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -155,10 +156,23 @@ test('keyboard waits for the bar to own focus even when a focus request returns 
   } finally { await page.close() }
 })
 
-for (const width of [1440, 375]) test(`a long press with pointer drift floats a capsule and a press docks it, shown on the capsule with a marker and its accessible name, at ${width} px`, async () => {
+// Ticket 2529 (REQ-0032): a long press opens the capsule's menu at the pointer, as a right-click there does, and pops
+// nothing out; the menu's Pop out floats a docked capsule and its Dock docks a floating one (menu.pop_out, menu.dock).
+async function hold(page, x, y) {
+  await page.mouse.move(x, y); await page.mouse.down()
+  await page.mouse.move(x + 1, y)
+  await page.waitForTimeout(LONG_PRESS_MS)
+  await page.mouse.up()
+}
+async function choose(page, name) {
+  const item = page.getByRole('menuitem', { name })
+  await expect.poll(() => item.count()).toBe(1)
+  await item.click()
+}
+for (const width of [1440, 375]) test(`a long press opens a capsule's menu at the pointer; its Pop out floats the capsule and its Dock docks it, shown with a marker and its accessible name, at ${width} px`, async () => {
   const { page, errors, machine, capsule } = await open(cas, width)
   try {
-    const text = capsule(TEXT), marker = text.locator('[data-pop-out-marker]')
+    const text = capsule(TEXT), marker = text.locator('[data-pop-out-marker]'), menu = page.getByRole('menu')
     await expect.poll(() => machine(TEXT, 'pop_out')).toBe('docked')
     expect(await text.getAttribute('data-pop-out')).toBe('docked')
     const docked = await text.getAttribute('aria-label')
@@ -167,16 +181,23 @@ for (const width of [1440, 375]) test(`a long press with pointer drift floats a 
     await text.click()
     await page.waitForTimeout(300)
     expect(await machine(TEXT, 'pop_out')).toBe('docked')
-    // A held press is gesture.long_press; the click that ends it isn't also a press, so the capsule stays floating.
-    const box = await text.boundingBox()
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await page.mouse.down()
-    await page.mouse.move(box.x + box.width / 2 + 1, box.y + box.height / 2)
-    await page.waitForTimeout(LONG_PRESS_MS)
-    await page.mouse.up()
-    await expect.poll(() => machine(TEXT, 'pop_out')).toBe('floating')
+    // A right-click at the capsule's centre places the menu; a long press there opens the same menu in the same place.
+    const box = await text.boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2
+    await page.mouse.click(x, y, { button: 'right' })
+    await expect.poll(() => menu.isVisible()).toBe(true)
+    const placed = await menu.boundingBox()
+    await page.keyboard.press('Escape')
+    await expect.poll(() => menu.count()).toBe(0)
+    await hold(page, x, y)
+    await expect.poll(() => menu.isVisible(), { message: 'a long press opens the menu' }).toBe(true)
+    // A pointer event's position keeps its fraction of a pixel and a contextmenu's is whole, so allow under a pixel.
+    const held = await menu.boundingBox()
+    for (const side of ['x', 'y', 'width', 'height']) expect(Math.abs(held[side] - placed[side]), `at the pointer, as the right-click (${side})`).toBeLessThan(1)
     await page.waitForTimeout(300)
-    expect(await machine(TEXT, 'pop_out')).toBe('floating')
+    expect(await machine(TEXT, 'pop_out'), 'a long press pops nothing out').toBe('docked')
+    expect(await page.getByRole('menuitem', { name: 'Dock' }).count()).toBe(0)
+    await choose(page, 'Pop out')
+    await expect.poll(() => machine(TEXT, 'pop_out')).toBe('floating')
     expect(await text.getAttribute('data-pop-out')).toBe('floating')
     expect(await marker.isVisible()).toBe(true)
     const floating = await text.getAttribute('aria-label')
@@ -185,7 +206,15 @@ for (const width of [1440, 375]) test(`a long press with pointer drift floats a 
     await page.screenshot({ path: join(tmpdir(), `capsule-pop-out-${width}.png`) })
     // No pop-out window is invented: the page opens nothing new.
     expect(page.context().pages()).toHaveLength(1)
+    // A press no longer docks; the menu's Dock does, and Pop out is gone while it floats.
     await text.click()
+    await page.waitForTimeout(300)
+    expect(await machine(TEXT, 'pop_out')).toBe('floating')
+    const now = await text.boundingBox()
+    await hold(page, now.x + now.width / 2, now.y + now.height / 2)
+    await expect.poll(() => menu.isVisible()).toBe(true)
+    expect(await page.getByRole('menuitem', { name: 'Pop out' }).count()).toBe(0)
+    await choose(page, 'Dock')
     await expect.poll(() => machine(TEXT, 'pop_out')).toBe('docked')
     expect(await text.getAttribute('data-pop-out')).toBe('docked')
     expect(await marker.count()).toBe(0)
@@ -209,7 +238,7 @@ test('a failed pop-out machine on a bar leaves its working show machine interact
   } finally { await page.close() }
 })
 
-test('a failed show machine leaves pop-out gestures working on that same bar', async () => {
+test('a failed show machine leaves pop-out working on that same bar, through its menu', async () => {
   const image = structuredClone(cas)
   own(image, BOTTOM, 'behaviour.show_machine', 'machines.nowhere')
   const { page, errors, machine, capsule } = await open(image)
@@ -217,14 +246,15 @@ test('a failed show machine leaves pop-out gestures working on that same bar', a
     const bottom = capsule(BOTTOM)
     await expect.poll(() => machine(BOTTOM, 'pop_out')).toBe('docked')
     const box = await bottom.boundingBox()
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await page.mouse.down()
-    await page.waitForTimeout(LONG_PRESS_MS)
-    await page.mouse.up()
+    // Ticket 2529: the long press opens the bar's menu, whose Pop out and Dock drive the pop-out machine.
+    await hold(page, box.x + box.width / 2, box.y + box.height / 2)
+    await choose(page, 'Pop out')
     await expect.poll(() => machine(BOTTOM, 'pop_out')).toBe('floating')
     expect(await bottom.locator('[data-pop-out-marker]').isVisible()).toBe(true)
     expect(await machine(BOTTOM, 'show')).toBeUndefined()
-    await bottom.click()
+    const now = await bottom.boundingBox()
+    await page.mouse.click(now.x + now.width / 2, now.y + now.height / 2, { button: 'right' })
+    await choose(page, 'Dock')
     await expect.poll(() => machine(BOTTOM, 'pop_out')).toBe('docked')
     expect(await bottom.locator('[role="alert"]').isVisible()).toBe(true)
     expect(errors).toEqual([])

@@ -224,8 +224,10 @@ Instances survive redraws and temporary unmounts until the image's session close
 snapshot, refreshed after a start or event, so drawing several capsules does not repeatedly inspect the session.
 
 The bar's pointer and keyboard presses, Escape, pointer-leave and window-blur closes report `gesture.press`.
-A held pointer reports `gesture.long_press` after the capsule's `interaction.long_press_ms`; the click on release
-is suppressed. A short pointer press, Enter or Space reports `gesture.press`. Child capsules and native controls
+A held pointer (`gesture.long_press`, after the capsule's `interaction.long_press_ms`) opens any capsule's menu at the
+pointer, as a right-click does (ticket 2529, REQ-0032); the click on release is suppressed. The pop-out machine moves
+on the menu's Pop out (`menu.pop_out`, on a docked capsule) and Dock (`menu.dock`, on a floating one), whose words are
+`cas.menu.pop_out` and `cas.menu.dock`; a press doesn't reach it. Child capsules and native controls
 own their gestures, and consumed keymap events take precedence. The host fills declared `event.target_matches`
 and `event.capsule` context inputs for the targeted instance; it does not force guards or transitions. Refused events leave the screen
 unchanged. Startup errors stay separate for show and pop-out: the capsule shows every error and its other machine

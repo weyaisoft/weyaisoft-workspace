@@ -151,11 +151,14 @@ for (const width of [1440, 375]) test(`at ${width} px the keyboard opens every c
           await openMenu(page, key)
           expect(await menus(page).count(), `${id}: one menu`).toBe(1)
           const items = menus(page).first().getByRole('menuitem')
-          expect(await items.count(), `${id}: every default entry`).toBe(names.length)
+          // Ticket 2529: a docked capsule with a pop-out machine ends its menu with Pop out.
+          const popOut = await page.evaluate(id => window.capsuleMachines?.()[id]?.pop_out, id)
+          const entries = popOut ? [...names, word('cas.menu.pop_out')] : names
+          expect(await items.count(), `${id}: every default entry`).toBe(entries.length)
           expect((await menuFocus(page)).startsWith(names[0]), `${id}: the first entry holds focus`).toBe(true)
           // Up from the first wraps to the last; Down from the last wraps to the first.
           await page.keyboard.press('ArrowUp')
-          expect((await menuFocus(page)).startsWith(names.at(-1)), `${id}: ArrowUp wraps`).toBe(true)
+          expect((await menuFocus(page)).startsWith(entries.at(-1)), `${id}: ArrowUp wraps`).toBe(true)
           await page.keyboard.press('ArrowDown')
           expect((await menuFocus(page)).startsWith(names[0]), `${id}: ArrowDown wraps`).toBe(true)
           await page.keyboard.press('ArrowDown')

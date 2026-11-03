@@ -7267,7 +7267,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Ticket 500 - maps the trace map to merge=tracemap (revision 2).
-  reviewed_sha256: 04d34140239fb3d4b3fc16e381a1cb862bdb0392ad878c03ce5ffe970e946ec6
+  reviewed_sha256: ce6ab2566ff4cc8759c8cb567a289b7b4fbec3a0473a8e26cae3442e08f565cf
 - path: .githooks/pre-commit
   role: implementation
   mode: inline
@@ -10730,6 +10730,60 @@ files:
     reviewed_revision: 3
     review_note: Audited the acceptance clauses against commands and source.
   reviewed_sha256: afd583c96ad24166ecb9063625dce3abd848206b08564c6a330082983feedaf3
+- path: PRD/research/revision-writes.md
+  role: support
+  mode: inline
+  reason: Research and build design for type, catalogue and schema revision writes in a change set (ticket 2571).
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: An origin of ARC-0018 and IMP-0022, cited as their origin; not otherwise used by this research.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: An origin of ARC-0018 and IMP-0022, cited as their origin; not otherwise used by this research.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: The brainstorm origin of saving several changes as one unit; the design keeps revisions in the same all-or-nothing set.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: The brainstorm origin of REQ-0025's change set; read for what a revision write must carry.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: An origin of ARC-0018 and IMP-0022, cited as their origin; not otherwise used by this research.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: An origin of ARC-0018 and IMP-0022, cited as their origin; not otherwise used by this research.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Its clause on new revisions of types, catalogues and schemas is what this research designs.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: A requirement IMP-0022 implements, cited because IMP-0022 is; the design leaves it unchanged.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: A requirement IMP-0022 implements, cited because IMP-0022 is; the design leaves it unchanged.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: A requirement IMP-0022 implements, cited because IMP-0022 is; the design leaves it unchanged.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: A requirement IMP-0022 implements, cited because IMP-0022 is; the design leaves it unchanged.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: A requirement IMP-0022 implements, cited because IMP-0022 is; the design leaves it unchanged.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: A requirement IMP-0022 implements, cited because IMP-0022 is; the design leaves it unchanged.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: A requirement IMP-0022 implements, cited because IMP-0022 is; the design leaves it unchanged.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Lists type, catalogue and schema revisions in the change set's write vocabulary; the proposed fields follow it.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Its audit (imp-0022-audit.md) found these writes missing; the build tickets here close that clause.
+  reviewed_sha256: eab447a2617ed03eca3b92e74eec05e63f84cb8a8bd4b015d4638c6b22b69f00
 - path: PRD/research/runtime-renderer-audit.md
   role: support
   mode: inline
@@ -11480,7 +11534,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: 2d9dcb58ad3a049d1442808e1e3a03df66d88e98109ccf195bc930903fe58b18
+  reviewed_sha256: 8f4b981fbc3bac8754baa3e4ba8645adaf286a3f1f167eb1364973b2337c63b9
 - path: app/bar-size-browser.test.mjs
   role: test
   mode: inline
@@ -11712,7 +11766,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
       ownership.
-  reviewed_sha256: 52e45c5178c5f5ccb5d7a0a0b52b0137a74842c0024dfdcb365b6c925aaae08c
+  reviewed_sha256: a3b3cd3eda99f05698965acbb010f53405d9b3a70000514d858575d4c9b3f728
 - path: app/capsule-machines-browser.test.mjs
   role: test
   mode: inline
@@ -11817,7 +11871,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 round 8 - await active-page, DOM and keymap focus and the machine state before bar keys; gated-focus regression proves the lost-key ordering.
-  reviewed_sha256: 065386686001dae811bc9f48e1b9d503699a1731644b3e1efaea98c302943b98
+  reviewed_sha256: 9b669ac1a97a733ee21d6d8bea6fa92bfd04222da8d8ec62c7cc2aca603cea00
 - path: app/capsule-machines.test.mjs
   role: test
   mode: inline
@@ -11916,7 +11970,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1548 - bindings from settings, two bars on one machine, a pop-out round trip and
       refused events.
-  reviewed_sha256: c754233064dc83c33cfe9dd06795ad85702e1806a475f93078ae28d8660da7df
+  reviewed_sha256: b55a1e336cb5bf19b5ef7d1477360251c9912900c685d01e2fd07932d25bf134
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -12258,7 +12312,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: 9f92ede6fd098a8fb939508c4d60be43af0f2c6d283fad9373d7dac4c5f79eaf
+  reviewed_sha256: b5f8a6a7b8b057f46eab82fe80395ab455896cb31f7b8bef62abfb0dee76f030
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -12638,7 +12692,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 67a83f8e51e5f76f679dab3d97a5e40c257e0911d81c81e9b7d93da38d154f3e
+  reviewed_sha256: f0e6aad51f2d26316af73b69f6b6e4c1cba3cb3ed14de38adf2a337339fac10e
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -13351,7 +13405,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: 928acff575e2414f9baafa467dc6614c060a3cd7ff9af7f890461ddabe5e01ec
+  reviewed_sha256: d32f094b441b2eabaf05601ca23514530c52198ce43bc851a2722635055bb25b
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -14646,7 +14700,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 enables Settings for the compiled field without weakening disabled-action assertions.
-  reviewed_sha256: d1417e10880f3a85735e0c9ae08036eaad90438a610ae9370029bbe5791c9249
+  reviewed_sha256: 9b66cc41eceaee54f10cf91de5384c1791762461a1fc8d15722c9892f02e3970
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -15766,7 +15820,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
-  reviewed_sha256: fda5bd1cde896ef8aa64c4f1e3fcc7c73fe956852a4a091ac0c449d7966401ef
+  reviewed_sha256: 6ec7fdbeb49c00c43636394e8aaf7b330e8a520949681a685738646993a488f2
 - path: app/reorder-browser.test.mjs
   role: test
   mode: inline
@@ -18044,7 +18098,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 1c0269cdc3618cf1ec277874fcbd1b998a36c514a5f1c8655f6c62736309d8cb
+  reviewed_sha256: 7a33ef3d746edb1053a02505b30425fbc49f8abdb3b8b4da4ddfda79c5488fa9
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -18204,7 +18258,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
-  reviewed_sha256: fb96aceefde6176491557decfa1856e2e6ff543987748a96e963a2a80f8532d6
+  reviewed_sha256: a2df0a4425a5eaf4e1448d78867d9eaede5a68f21ea4f7911313d3ea01607660
 - path: app/src/bar-size.test.tsx
   role: test
   mode: inline
@@ -18573,7 +18627,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - a capsule program's status output is evaluated once per session for its status line.
-  reviewed_sha256: dd5f47555b06e049072a72034f91964ad1be5b861a9128e8dcc81a6dd8c65d5e
+  reviewed_sha256: 536057abb4458e917cff595857c11fa7ad8c2f042f4d650e56f11347739f64c8
 - path: app/src/collapse-order.test.tsx
   role: test
   mode: inline
@@ -20211,7 +20265,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 round 8 - control the 600 ms clock in all early-save checks, including live redraws and pointer takeover; preserve every assertion.
-  reviewed_sha256: 2696f31e32fbf740ca53f805f4b47e9aed6bcb8d5b2267b9e736c2f704e2d564
+  reviewed_sha256: 6edeac4b3d2853cc25932c7d4da121dde9ecb75a0ec3074b8981b4af666d3140
 - path: app/src/float-resize-edges.test.tsx
   role: test
   mode: inline
@@ -20767,7 +20821,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: d28ab02546d688bd4a7fd62e051aca7bbe997f6c5144aae121dac18e712b9ccd
+  reviewed_sha256: fe193225ab6807c0a6d99dea09fcb3708cc7441095b1dc056773348f27ae205a
 - path: app/src/fold-store.test.tsx
   role: test
   mode: inline
@@ -24501,7 +24555,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none.
-  reviewed_sha256: 9875b48a74f39fba9ecd8dd962895ece22fbc99a1714f158bb20bba6c0cbf360
+  reviewed_sha256: 50843c2ceb294045966ee59f7482d4c10ff6c69fbca90235cfdde06ac726dad1
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -27475,7 +27529,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
-  reviewed_sha256: fa4dc95eb4f7912e73c4e43491948e27ed5cf087d471a6822b5b3e7d6dfa109b
+  reviewed_sha256: 87651e1d7c8b7be16a08e2a28c0ec847ef319c62fb7fa07e93c2b12cefb8c99f
 - path: app/src/runtime.ts
   role: implementation
   mode: inline
@@ -29391,7 +29445,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - regressions for the five review findings. Ticket 1830 retains every
       own-value assertion and adds a passing coverage guard for CAS and demo, per the lead's spec-stage addition.
-  reviewed_sha256: d128243352eb335d6bf9d0f718004e6a41a783c6acdceacec2989afa8f6813dd
+  reviewed_sha256: fc1edb86edec44e07a33ac0c466b7598f1be48dc4d4c6af01e030b19d9c0b5f6
 - path: app/src/style.css
   role: implementation
   mode: inline
@@ -29673,7 +29727,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 - Runtime guard verifies unit async patience; wait for focus after stored and session swaps without changing the focus assertion.
-  reviewed_sha256: 25bfc289050cf54a56d058b8b837d0ff1432ec97816e53df3d1bdfac3952945b
+  reviewed_sha256: 9cb83d258c66e991e6f8e91dc2ffa94cd81bddc22ecbe5d2c17601e11bc67303
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
@@ -32106,7 +32160,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 49fce7113bcf288998431fb158334a9473315097be6a2b4cc7fb7f080c01a32a
+  reviewed_sha256: 98103f16fe2ebaf78be963776d4fe0671281df79ddea2f8fe7fb5bdaed469953
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -32553,7 +32607,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  reviewed_sha256: 652eda00d8d2eac41f4328a8727f7e668a9b9b0a3393806d66b797946b6ec579
+  reviewed_sha256: a69468993775aa26e48cfa7fc32f7dc0f5336baa94824fc50601cbc56973ecf7
 - path: capsuleer-schemas/collapse-order.test.mjs
   role: test
   mode: inline
@@ -85360,7 +85414,7 @@ files:
     reviewed_revision: 5
     review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
       contracts.
-  reviewed_sha256: c745411773d0683ce33e51536e747bf8695de92893ba74475bc81e024e134750
+  reviewed_sha256: e8a51888da3ecdb286ee226b6e57446b70575b264a68f7019e0391f07cb548d2
 - path: capsuleer-schemas/examples/valid/status-line.json
   role: test
   mode: manifest
@@ -87182,7 +87236,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: e1b5df976b8e8b1d1ce9f2e95eb289b31a107f0d01764887494d2249db96096a
+  reviewed_sha256: 114ad54f1950455e4b2660b1772a6f4e49352dbaf4a450397b7e123432a0c47f
 - path: capsuleer-schemas/matrix/.gitattributes
   role: support
   mode: inline
@@ -87757,7 +87811,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: c144acab0e9541596248ab43fd8df9b72db350d91a3b91e555de82355e0baf75
+  reviewed_sha256: a2c6b8e3ce7556148fb9f110fa66eac6cfbbc9a14310918ec07bb99973fa0ed2
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -88004,7 +88058,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 45cecf63d9eba96c2fa0c887129fe15d435bd442aefabead1dbc881259afef44
+  reviewed_sha256: 498d2783d1d3d8dc133ea76e903975dddf146ce9f3e46e39009cee01afebecb5
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -88237,7 +88291,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 7fbc5f49aa11d3c3149c56f40e1488c959cc9ca29913ee493d40a34fc9c10214
+  reviewed_sha256: 92fee7d615f940fc8049d910fdcf1977970255c743848ef2ed7db6345193d5d4
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -95493,7 +95547,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: b858fa206fd52aa92b5aea15c46dafe2940a6ff4feedf236795a975e43dc7300
+  reviewed_sha256: db7b6bd4a1344ea0b84b04436a65adf34b29eabcc6021b3f3e8c4cf5b6d3e66a
 - path: crates/capsule-compiler/tests/renderer_props.rs
   role: test
   mode: inline
@@ -101860,7 +101914,7 @@ files:
   - id: ARC-0011
     reviewed_revision: 3
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: b83e66d069031b1cc297879441ee82ded769869649250600bd35d5007d8b2a0b
+  reviewed_sha256: b6cb71ecc1e08ec470db89b0435ec81d122ac37fa52be8dde4e941d2ddf6709a
 - path: crates/capsule-runtime/tests/list_uniqueness.rs
   role: test
   mode: inline
@@ -110423,7 +110477,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
-  reviewed_sha256: f1e04a0d478144d2c64b51148acaed64b6742f8f6197af80a36bdf2771bfd2b3
+  reviewed_sha256: a61bdeec1609ed0a35c65a2ddc3eb15f536dc1a2b6d0ee7d0e21277cf038419f
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -116495,7 +116549,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: fe55dc5711cf6d5f5ee0d5960ff4d2811eb09469ff838a575d99aa084fee1c59
+  reviewed_sha256: 570793d747772bebb49758aac7231657d1ca62ade5359a6ee4cd835d323094d5
 - path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
   role: support
   mode: manifest
@@ -116635,7 +116689,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 59987a40468a5077275adaa476cc65944de56b89400e11f971272edb349696d7
+  reviewed_sha256: 59fcb8c38b34d8528f9eb3a21f275c8d3c0ec3c9312ba422a015aec65123037e
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -116827,7 +116881,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: c9837016b89aa19bfca0290170b289562b50051c58b3c80694baf2a714cc55da
+  reviewed_sha256: 250f9357dc41d9955901271e064cdfc5b9593f50be01350a913b4f92f1f89cae
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
@@ -117019,7 +117073,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: de7c79b5b70241af681e3e9f393c18322312ed19ee1554b31597034f610806fd
+  reviewed_sha256: 13f4a8d080d9617a982c3658a467ad22778df994fad2b8a8e9ee71493cc0eac2
 - path: capsuleer-schemas/examples/app-image/valid/package-units.json
   role: support
   mode: manifest
@@ -117087,7 +117141,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 5
     review_note: Ticket 906 - the compiler emits the referenced package units with their package sources.
-  reviewed_sha256: c631234082eb82d49e7bfb3d8a874d83e7ead57be1eee520aa872181240c23fd
+  reviewed_sha256: 1f215cab46eb4c46628d31d8e123020dac45549aafeb629abef5a493664e7d59
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest
@@ -123236,7 +123290,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
-  reviewed_sha256: a6e647922603c94a4b9f01da4a3b803767587cfc690d6038819f45742b5d669f
+  reviewed_sha256: 40c0465787406b8e43bcd37d3561090b6f13d15a323853b3d77bcfbdf83f811b
 - path: app/status-line-browser.test.mjs
   role: test
   mode: inline
