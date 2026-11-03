@@ -122,7 +122,8 @@ Add the cases that matter as regression tests, and report every case under `edge
 result. A case you couldn't run is listed as not run, with the reason.
 
 Add or change tests with the code: a behaviour change without a test is a QA failure. Stop at the first failure,
-fix it, rerun that check, then the rest.
+fix it, rerun that check, then the rest. Before handing back, also run the existing test files that cover each file
+you changed, not only the new or spec tests: 15 rounds from 28 Oct to 2 Nov failed review or QA on an existing test.
 
 - Show each new assertion failing without the fix (the base commit or the fix reverted), and say so in `tests`. When
   replacing tests, keep every refusal assertion.

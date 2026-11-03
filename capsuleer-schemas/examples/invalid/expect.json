@@ -194,6 +194,7 @@
  "change-set-setting-wrong-type.json": "change-set-setting-wrong-type.json.set[0].value): expected a whole number, got \"wide\"",
  "change-set-setting-out-of-range.json": "change-set-setting-out-of-range.json.set[0].value): 4001 is outside 40..4000 px",
  "change-set-setting-locked.json": "change-set-setting-locked.json.set[0].value): setting is locked for this capsule's type",
+ "change-set-setting-override-locked.json": "change-set-setting-override-locked.json.set[0].value): setting is locked for this capsule's type",
  "change-set-setting-no-person.json": "change-set-setting-no-person.json.set[0].value): a personal value needs its person",
  "change-set-reset-no-locale.json": "reset[0]: a locale reset needs its locale",
  "change-set-setting-enabled.json": "change-set-setting-enabled.json.set[0].value): only an override has enabled",
@@ -269,7 +270,7 @@
  "step-outside-script.json": "a branch step lives inside a script",
  "test-recording-clock-backwards.json": "clock readings must not go backwards",
  "test-recording-event-before-start.json": "before the start",
-  "test-recording-payload-type.json": "expected a capsule id",
+ "test-recording-payload-type.json": "expected a capsule id",
  "test-recording-time-out-of-range.json": "9007199254740991",
  "test-recording-uncatalogued-event.json": "recording event gesture.tap is uncatalogued",
  "app-with-home.json": "an app is the root of its capsules and has no home",
@@ -394,5 +395,9 @@
  "collapse-order-above.json": "100 is outside 0..99",
  "collapse-order-below.json": "-1 is outside 0..99",
  "collapse-order-fraction.json": "expected a whole number",
- "collapse-order-text.json": "expected a whole number"
+ "collapse-order-text.json": "expected a whole number",
+ "dock-wrong-host.json": "dh.dock has no host \"children\"",
+ "text-as-host.json": "th.note has no host \"children\"",
+ "page-setting-off.json": "setting layout.thickness is off for type page",
+ "setting-field-binds-record.json": "members of type setting_field bind to setting, not record"
 }

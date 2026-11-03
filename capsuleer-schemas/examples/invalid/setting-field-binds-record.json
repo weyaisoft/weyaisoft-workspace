@@ -1,0 +1,36 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "fields.binds-record",
+ "type": {
+  "id": "setting_field",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "system",
+  "id": "capsuleer"
+ },
+ "text": {
+  "title_key": "capsule.fields.binds-record.title",
+  "intent": "Example: a setting field capsule in the capsuleer example set.",
+  "description": "Part of the capsuleer example set in capsuleer-schemas: a setting field capsule."
+ },
+ "home": {
+  "capsule": "rooms",
+  "host": "main"
+ },
+ "origin": {
+  "made_by": {
+   "kind": "system",
+   "id": "capsuleer"
+  },
+  "created_ms": 1793059200000
+ },
+ "family": {
+  "of": "fields",
+  "binding": {
+   "kind": "record",
+   "key": "rooms.main/layout.width"
+  }
+ }
+}

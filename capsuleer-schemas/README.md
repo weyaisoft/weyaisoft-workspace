@@ -254,6 +254,19 @@ machine per capsule that uses it. A missing capsule, a non-machine, or a machine
 | [pop-out-machine-not-machine.json](examples/invalid/pop-out-machine-not-machine.json) | Pop-out reference is not a machine |
 | [pop-out-machine-wrong-states.json](examples/invalid/pop-out-machine-wrong-states.json) | Wrong pop-out states |
 
+## Frame types
+
+Each type the CAS frame uses has a valid example and a refused one, refused for a rule of its own type.
+
+| Example | What it checks |
+|---|---|
+| [dock-tabs.json](examples/valid/dock-tabs.json) | A dock on a page with two children in its tabs host |
+| [text-note.json](examples/valid/text-note.json) | A text capsule on a page |
+| [dock-wrong-host.json](examples/invalid/dock-wrong-host.json) | A dock's only host is tabs |
+| [text-as-host.json](examples/invalid/text-as-host.json) | A text capsule has no host to hold children |
+| [page-setting-off.json](examples/invalid/page-setting-off.json) | A setting a page's type turns off |
+| [setting-field-binds-record.json](examples/invalid/setting-field-binds-record.json) | A setting field bound to a record, not a setting |
+
 ## Hotkeys
 
 A keymap is a capsule of type `keymap`. Its bindings are the setting `content.keymap.bindings`, and its cheat-sheet
@@ -1119,8 +1132,16 @@ renderer that doesn't exist, with inputs: a required text key, an optional size 
 
 `invalid-contracts/` refuses contracts that break the format or its rules: a required input with a default, an
 optional one without, a value type that isn't one, a default of the wrong type, and an empty `props` with no
-`no_props`. Each refused contract passes once its `fix` is applied, so it fails only for its stated flaw. Wiring the
-contracts into validate.mjs is a later ticket.
+`no_props`. Each refused contract passes once its `fix` is applied, so it fails only for its stated flaw.
+
+validate.mjs and capc both check every capsule's `content.props` against the contract its type's renderer declares
+here. They refuse a prop the contract doesn't name (`setting_field: unknown prop setting`), a required input left out
+(`missing required prop`) and a value that doesn't fit its input's value type. Each reason names the capsule, the
+renderer and the prop. A capsule with no props, or `props: {}`, passes, because no version 1 renderer takes props. A
+renderer with no contract here isn't checked. Both checkers also run the props examples: `valid/` passes, and each
+`invalid/` example is refused with the reason pinned in `invalid/expect.json`. capc gives that check to callers as
+`Session::renderer_props`. The two checkers word a choice outside its values differently, so `value-out-of-range.json`
+pins only the input it names.
 
 The app image carries `content` as the capsule has it, so these contracts also govern the props it holds.
 

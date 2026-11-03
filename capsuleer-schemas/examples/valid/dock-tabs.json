@@ -1,0 +1,124 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "dk",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "dk.page",
+   "type": {
+    "id": "page",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "dk"
+   },
+   "text": {
+    "title_key": "capsule.dk.page.title",
+    "intent": "Example: a page capsule in the dk example set.",
+    "description": "Part of the dk example set in capsuleer-schemas: a page capsule."
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "dk.dock",
+   "type": {
+    "id": "dock",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "dk"
+   },
+   "text": {
+    "title_key": "capsule.dk.dock.title",
+    "intent": "Example: a dock capsule in the dk example set.",
+    "description": "Part of the dk example set in capsuleer-schemas: a dock capsule."
+   },
+   "home": {
+    "capsule": "dk.page",
+    "host": "main"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "dk.today",
+   "type": {
+    "id": "panel",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "dk"
+   },
+   "text": {
+    "title_key": "capsule.dk.today.title",
+    "intent": "Example: a panel capsule in the dk example set.",
+    "description": "Part of the dk example set in capsuleer-schemas: a panel capsule."
+   },
+   "home": {
+    "capsule": "dk.dock",
+    "host": "tabs"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "dk.week",
+   "type": {
+    "id": "panel",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "dk"
+   },
+   "text": {
+    "title_key": "capsule.dk.week.title",
+    "intent": "Example: a panel capsule in the dk example set.",
+    "description": "Part of the dk example set in capsuleer-schemas: a panel capsule."
+   },
+   "home": {
+    "capsule": "dk.dock",
+    "host": "tabs"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "schema": "capsuleer/package@1",
+ "name": "dh",
+ "version": "1.0.0",
+ "publisher": "capsuleer",
+ "requires": {
+  "schema_versions": {},
+  "renderers": []
+ },
+ "capsules": [
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "dh.page",
+   "type": {
+    "id": "page",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "dh"
+   },
+   "text": {
+    "title_key": "capsule.dh.page.title",
+    "intent": "Example: a page capsule in the dh example set.",
+    "description": "Part of the dh example set in capsuleer-schemas: a page capsule."
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "dh.dock",
+   "type": {
+    "id": "dock",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "dh"
+   },
+   "text": {
+    "title_key": "capsule.dh.dock.title",
+    "intent": "Example: a dock capsule in the dh example set.",
+    "description": "Part of the dh example set in capsuleer-schemas: a dock capsule."
+   },
+   "home": {
+    "capsule": "dh.page",
+    "host": "main"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   }
+  },
+  {
+   "schema": "capsuleer/capsule@1",
+   "id": "dh.one",
+   "type": {
+    "id": "panel",
+    "version": 1
+   },
+   "revision": 1,
+   "owner": {
+    "kind": "package",
+    "id": "dh"
+   },
+   "text": {
+    "title_key": "capsule.dh.one.title",
+    "intent": "Example: a panel capsule in the dh example set.",
+    "description": "Part of the dh example set in capsuleer-schemas: a panel capsule."
+   },
+   "home": {
+    "capsule": "dh.dock",
+    "host": "children"
+   },
+   "origin": {
+    "made_by": {
+     "kind": "system",
+     "id": "capsuleer"
+    },
+    "created_ms": 1793059200000
+   }
+  }
+ ]
+}
