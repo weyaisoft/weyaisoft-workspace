@@ -111,7 +111,8 @@ fn every_example_capsule_passes_its_renderers_contract() {
     let capsules = obj(&image["capsules"]);
     assert!(!capsules.is_empty());
     for (id, entry) in capsules {
-        let renderer = entry["renderer"].as_str().unwrap();
+        // A type with no renderer (a named layout) is never drawn: its entry names none and it has no contract.
+        let Some(renderer) = entry["renderer"].as_str() else { continue };
         let props = entry["declaration"]["content"].get("props").cloned().unwrap_or(json!({}));
         assert_eq!(check_props(renderer, &table["renderers"][renderer], &props).0, Vec::<String>::new(), "{id} props pass the {renderer} contract");
     }

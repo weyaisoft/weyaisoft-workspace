@@ -1,0 +1,35 @@
+{
+ "schema": "capsuleer/capsule@1",
+ "id": "layouts.ann.missing",
+ "type": {
+  "id": "layout",
+  "version": 1
+ },
+ "revision": 1,
+ "owner": {
+  "kind": "person",
+  "id": "ann"
+ },
+ "text": {
+  "title_key": "capsule.layouts.ann.evening.title",
+  "intent": "Refuse a named layout that places a capsule the world does not have.",
+  "description": "A named layout Ann saved: where the left bar sits and how wide it is, and the rooms page's place in its host, as her own values."
+ },
+ "layout": {
+  "name": "Evening",
+  "entries": [
+   {
+    "capsule": "absent.bar",
+    "setting": "placement.order",
+    "value": 1
+   }
+  ]
+ },
+ "origin": {
+  "made_by": {
+   "kind": "person",
+   "id": "ann"
+  },
+  "created_ms": 1793059200000
+ }
+}

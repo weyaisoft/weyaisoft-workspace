@@ -631,6 +631,10 @@ fn build_inner(
             .cloned()
             .unwrap_or_else(|| source("type", tid, ""));
         let mut out = json!({"declaration":c,"renderer":t["renderer"],"text":expanded_text(w,c,&mut BTreeSet::new())?,"ports":[],"settings":{},"capabilities":[],"source":source("capsule",id,"")});
+        // A type with no renderer (ticket 2536, a named layout) is never drawn: its entry names none.
+        if t["renderer"].is_null() {
+            out.as_object_mut().unwrap().remove("renderer");
+        }
         let op = w.op(c);
         out["execution"] = if op.is_null() { Value::Null } else {
             let src = if c["logic"]["op"].is_object() { source("capsule", id, "/logic/op") } else { below(&type_src, "/logic") };

@@ -100,11 +100,11 @@
     "Capsule": {
       "description": "One capsule: its declaration exactly as written, which the capsule schema itself checks, so every field a schema step adds is carried with no change here; beside it the compiled forms ARC-0011 requires - pinned home and family, expanded text, resolved ports, setting layers, capabilities and its source. Programs, scripts and machines are compiled in their own sections. DeclarationFields says how each capsule field is carried.",
       "type": "object", "additionalProperties": false,
-      "required": ["declaration", "execution", "renderer", "text", "ports", "settings", "capabilities", "source"],
+      "required": ["declaration", "execution", "text", "ports", "settings", "capabilities", "source"],
       "properties": {
         "declaration": { "description": "The capsule as written at the revision the image was built from. References inside it resolve through the compiled forms and pins, never by its bare ids.", "$ref": "urn:capsuleer:capsule:1" },
         "execution": { "$ref": "#/$defs/Execution" },
-        "renderer": { "description": "The catalogue renderer id that draws it, from its type. The renderer binds to exactly this id (REQ-0023).", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
+        "renderer": { "description": "The catalogue renderer id that draws it, from its type. The renderer binds to exactly this id (REQ-0023). Absent for a capsule whose type has no renderer, such as a named layout, which is never drawn.", "$ref": "urn:capsuleer:value-types:1#/$defs/Token" },
         "home": {
           "type": "object", "additionalProperties": false, "required": ["capsule", "revision", "host"],
           "properties": { "capsule": { "$ref": "#/$defs/CapsuleId" }, "revision": { "type": "integer", "minimum": 1 }, "host": { "$ref": "urn:capsuleer:value-types:1#/$defs/Token" } }
@@ -182,6 +182,7 @@
         "trace": { "description": "As declared; the recorded run retains its snapshot target, access provenance and secret-use markers." },
         "test": { "description": "As declared; fixed inputs, expected results and stub effect declarations remain isolated test data." },
         "logic": { "description": "As declared; execution carries the effective op and inherited execution limits with their source. Capsule references inside the declaration are pinned in capsules.*.pins." },
+        "layout": { "description": "As declared; a named layout's entries name capsules and settings by id, applied as the person's own values, so they aren't pinned." },
         "machine": { "description": "As declared; compiled to machines, with pinned actions and guards and sourced states and transitions." },
         "wires": { "description": "As declared; compiled to the wires of programs, scripts or machines, pinned and sourced." },
         "verdict": { "description": "As declared; compiled to programs.*.verdict, pinned." },

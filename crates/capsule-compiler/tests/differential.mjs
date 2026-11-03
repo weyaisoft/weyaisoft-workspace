@@ -149,6 +149,8 @@ function isTypes(error, world) {
   if (/^unit ".*" is not declared|uses undeclared type variable/.test(message)) return true
   if (/^setting /.test(label) && / default| depends_on /.test(label)) return true
   if (/^type /.test(label) && / default /.test(label)) return true
+  // Ticket 2536: a type with no renderer has no forms or hosts; one with a renderer has forms.
+  if (/^a type with (?:no renderer has no forms or hosts|a renderer needs its forms)$/.test(message)) return true
   if (/^value /.test(label) && !/^(unknown |setting allows |a personal |a locale |only an override |setting is )/.test(message)) return true
   if (/\.state\[\d+\]\.value(?:\.|\[|$)/.test(label)) return true
   if (/^test /.test(label) && (/\) (inputs|expected outputs|trigger |stub |binding |recording event \S+ payload)/.test(label) || /^signal .* takes|^signal marker requires|^fixed signal binding requires|^undeclared (in|out) port|^missing fixed input|^recording event payload:/.test(message))) return true
@@ -157,6 +159,9 @@ function isTypes(error, world) {
     if (/\) (const|variable)(\.|\[|$)|\) state_fields\.\S+ default|\) range\[|\) timeout_ms$| effective op/.test(label)) return true
     const rest = label.slice(label.indexOf(')') + 2)
     if ([...world.settings.keys()].some(k => rest === k || rest.startsWith(k + '.') || rest.startsWith(k + '['))) return true
+    // Ticket 2536: a named layout's entries, its field and home, and its entries' values.
+    if (/^layout entry \d+(?: names unknown | repeats |: \S+ is not a placement or layout setting$)|^only a layout capsule declares a layout$|^layout capsule requires a layout$|^a capsule whose type has no renderer has no home$/.test(message)) return true
+    if (/\) layout\.entries\[\d+\]\.value(?:\.|\[|$)/.test(label)) return true
     // Ticket 2507: content.props against the renderer's contract - a prop it doesn't name or lacks, or a prop's value.
     if (/^\S+: (?:unknown prop |missing required prop )/.test(message)) return true
     if ([...world.renderers.keys()].some(r => rest.startsWith(r + '.'))) return true

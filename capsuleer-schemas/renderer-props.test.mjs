@@ -150,6 +150,7 @@ assert(synthetic.every(id => !world.renderers.has(id)) && synthetic.some(id => O
 const used = new Map()
 for (const c of world.capsules.values()) {
   const renderer = world.types.get(c.type.id).renderer
+  if (renderer === undefined) continue // a type with no renderer (a named layout) is never drawn and has no contract
   assert.deepEqual(checkProps(renderer, contracts[renderer], c.content?.props ?? {}).errs, [], `${c.id} props pass the ${renderer} contract`)
   used.set(renderer, (used.get(renderer) ?? 0) + 1)
 }

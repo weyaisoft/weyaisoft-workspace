@@ -809,13 +809,16 @@ impl World {
         }
         for e in self.table("type").values() {
             let t = &e.value;
-            self.need(
-                errors,
-                "renderer",
-                s(&t["renderer"]),
-                "",
-                &format!("{}.renderer", e.path),
-            );
+            // A type with no renderer (ticket 2536, a named layout) names none to resolve.
+            if !t["renderer"].is_null() {
+                self.need(
+                    errors,
+                    "renderer",
+                    s(&t["renderer"]),
+                    "",
+                    &format!("{}.renderer", e.path),
+                );
+            }
             for (k, _) in entries(&t["policy"]) {
                 if let Some(group) = k.strip_prefix("group:") {
                     let groups = list(

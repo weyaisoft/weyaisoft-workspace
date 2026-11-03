@@ -650,6 +650,19 @@
   },
   {
    "schema": "capsuleer/capsule-type@1",
+   "id": "layout",
+   "version": 1,
+   "label_key": "type.layout",
+   "purpose": "A named layout a person saved: their placement and layout values, applied together or previewed without saving. Data only, never drawn.",
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "group:placement": "off"
+   },
+   "parts": []
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
    "id": "app",
    "version": 1,
    "label_key": "type.app",

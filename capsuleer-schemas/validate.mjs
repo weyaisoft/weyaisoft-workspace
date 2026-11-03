@@ -453,6 +453,8 @@ function checkSettingValue(world, setting, type, value, path, errs) {
   if (!(error && typeof value === 'string' && !world.capsules.has(value))) checkValue(world, type, value, path, errs)
   if (error) errs.push(`${path}: ${error}`)
 }
+// Ticket 2536: the settings a named layout records - placement, layout except its lock, and the kept fold state.
+const LAYOUT_SETTING = id => id.startsWith('placement.') || (id.startsWith('layout.') && id !== 'layout.locked') || id === 'state.fold_kept'
 // Ticket 2507: props against a renderer's input contract (schemas/renderer-contracts.json, or a table in its format):
 // no prop the contract doesn't name, every required input given, each value fitting its input's value type.
 const rendererContracts = () => schemas.get('urn:capsuleer:renderer-contracts:1').const.renderers
@@ -943,9 +945,12 @@ function meaning(world, resolvedPorts) {
   }
   for (const [id, t] of world.types) {
     const L = `type ${id} (${t.label})`
-    const r = world.renderers.get(t.renderer)
-    if (!r) E(L, `renderer "${t.renderer}" is not shipped`)
-    else for (const f of t.forms) if (!r.forms.includes(f)) E(L, `renderer ${t.renderer} cannot draw form "${f}"`)
+    // Ticket 2536: a type with no renderer (a named layout) is data that is never drawn: no forms and no hosts.
+    if (t.renderer === undefined) { if (t.forms?.length || t.hosts?.length) E(L, 'a type with no renderer has no forms or hosts') }
+    else if (!t.forms?.length) E(L, 'a type with a renderer needs its forms')
+    const r = t.renderer === undefined ? undefined : world.renderers.get(t.renderer)
+    if (t.renderer !== undefined && !r) E(L, `renderer "${t.renderer}" is not shipped`)
+    else if (r) for (const f of t.forms ?? []) if (!r.forms.includes(f)) E(L, `renderer ${t.renderer} cannot draw form "${f}"`)
     for (const k of Object.keys(t.policy)) {
       if (k === '*') continue
       if (k.startsWith('group:')) { if (!GROUPS.includes(k.slice(6))) E(L, `policy names unknown group ${k}`) }
@@ -1237,6 +1242,21 @@ function meaning(world, resolvedPorts) {
     if (t.id === 'test' && !c.test) E(L, 'test capsule requires a test declaration')
     if (c.trace && t.id !== 'trace') E(L, 'only a trace capsule declares a trace')
     if (t.id === 'trace' && !c.trace) E(L, 'trace capsule requires a trace document')
+    // Ticket 2536: a named layout records a person's placement and layout values; it is never drawn, so it has no home.
+    if (c.layout && t.id !== 'layout') E(L, 'only a layout capsule declares a layout')
+    if (t.id === 'layout' && !c.layout) E(L, 'layout capsule requires a layout')
+    if (t.renderer === undefined && c.home) E(L, 'a capsule whose type has no renderer has no home')
+    const recorded = new Set()
+    for (const [i, entry] of (c.layout?.entries ?? []).entries()) {
+      const d = world.settings.get(entry.setting), at = `layout entry ${i}`
+      if (!world.capsules.has(entry.capsule)) E(L, `${at} names unknown capsule ${entry.capsule}`)
+      if (!d) { E(L, `${at} names unknown setting ${entry.setting}`); continue }
+      if (!LAYOUT_SETTING(entry.setting)) E(L, `${at}: ${entry.setting} is not a placement or layout setting`)
+      else checkSettingValue(world, entry.setting, d.value_type, entry.value, `${L} layout.entries[${i}].value`, errs)
+      const key = `${entry.capsule} ${entry.setting}`
+      if (recorded.has(key)) E(L, `${at} repeats ${entry.capsule} ${entry.setting}`)
+      recorded.add(key)
+    }
     for (const [field, declaration] of Object.entries(c.state_fields ?? {})) {
       checkUnits(declaration.value_type, `${L} state_fields.${field}`)
       checkValue(world, declaration.value_type, declaration.default, `${L} state_fields.${field} default`, errs)
@@ -2081,7 +2101,7 @@ function meaning(world, resolvedPorts) {
     for (const a of p.effects ?? []) if (!a.id.startsWith(p.name + '.')) E(L, `effect action ${a.id} must start with "${p.name}."`)
     for (const t of p.types ?? []) {
       if (!t.id.startsWith(p.name + '.')) E(L, `type ${t.id} must start with "${p.name}."`)
-      if (!p.requires.renderers.includes(t.renderer)) E(L, `type ${t.id} uses renderer ${t.renderer} without declaring it`)
+      if (t.renderer !== undefined && !p.requires.renderers.includes(t.renderer)) E(L, `type ${t.id} uses renderer ${t.renderer} without declaring it`)
     }
     for (const c of p.capsules ?? []) {
       if (!c.id.startsWith(p.name + '.')) E(L, `capsule ${c.id} must start with "${p.name}."`)
