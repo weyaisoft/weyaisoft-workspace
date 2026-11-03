@@ -10,3 +10,5 @@ app/vendor/** -text
 # Generated images are compared byte for byte by the CI image checks, so keep LF on Windows checkouts too.
 app/demo-image.json text eol=lf
 app/cas-image.json text eol=lf
+# App tests import validate.mjs as a module, and its #!/usr/bin/env node line followed by CR is a syntax error there.
+capsuleer-schemas/validate.mjs text eol=lf
