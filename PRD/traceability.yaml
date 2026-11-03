@@ -16525,7 +16525,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: f007115f13dc96d2037546c96fc2909b82e032f5a19e52b422bede18b0e982b7
+  reviewed_sha256: 7e083d0e5df6d144e493dcde1985f21e30e0425f2275a5f0b2801898fc015784
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -22707,7 +22707,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the text and Help items exercised by ticket 2497.
-  reviewed_sha256: e20230476b8b9ee1c177fdda5fd6cf26cc90f55610dd1b564b6b3d9a044c2487
+  reviewed_sha256: 601fb09db648e24347a5045b87ea318ccc299df6a63be99b9f93e26a0fa92d47
 - path: app/text-keys-screen.test.mjs
   role: test
   mode: inline
@@ -22932,7 +22932,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: eb2f629b3a41339ae0ea91cf0029a4756bfc92032d6ba11c9e67c0b9695eb332
+  reviewed_sha256: a318113ad37b57ee426e87e8b4fd70b36cd581a68534d39e9753ff92c9cc5e8e
 - path: app/src/image.ts
   role: implementation
   mode: inline
