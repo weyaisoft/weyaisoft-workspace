@@ -76,6 +76,8 @@
   "action.restore.label": "Restore",
   "action.settings.label": "Settings",
   "action.unavailable": "Not available yet",
+  "event.menu.pop_out.title": "Pop out",
+  "event.menu.dock.title": "Dock",
   "keys.close": "Close",
   "keys.debug": "Debug",
   "keys.help": "Help: runs this action from the keyboard.",

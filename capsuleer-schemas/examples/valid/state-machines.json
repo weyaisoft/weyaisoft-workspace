@@ -787,13 +787,13 @@
           {
             "from": "docked",
             "to": "floating",
-            "event": "gesture.long_press",
+            "event": "menu.pop_out",
             "priority": 10
           },
           {
             "from": "floating",
             "to": "docked",
-            "event": "gesture.press",
+            "event": "menu.dock",
             "priority": 20,
             "guard": {
               "capsule": "casmachines.popout.allowed",
