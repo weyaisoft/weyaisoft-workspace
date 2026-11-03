@@ -31,7 +31,7 @@ vi.mock('./module_bindings', async original => {
 // The pop-out machine is covered by its own tests; these capsules float by placement.target.
 vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
   has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
-  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {} }) }))
+  popOut: () => undefined, floating: () => false, hasPopOut: () => false, menuEntry() {} }) }))
 
 const MOVE = 'cas.app.move', CAS_FLOAT = 'cas.floating', ANN = 'ann', X = 'placement.float_x', Y = 'placement.float_y'
 const HEIGHT = 120 // the floating capsule's drawn height, so the bottom bound is innerHeight - 120
@@ -92,7 +92,7 @@ function clock() {
 const fixture = (target = 'float', values: Record<string, unknown> = {}) => floatingImage(cas as unknown as AppImage, target, values)
 const floats = (...ids: string[]): BarRuntime => ({ ready: true, hasBindings: true, has: () => false, draw: () => {}, isOpen: () => true,
   setOpen: () => {}, errorFor: () => undefined, popOut: id => ids.includes(id) ? 'floating' : 'docked', floating: id => ids.includes(id),
-  hasPopOut: () => true, press: () => {}, longPress: () => {} })
+  hasPopOut: () => true, menuEntry: () => {} })
 function draw(image = fixture(), barRuntime?: BarRuntime) {
   const view = render(<ImageView image={image} appId={ROOT} registry={floatingRegistry} barRuntime={barRuntime} />)
   return { ...view, at: (id = FLOAT) => section(view.container, id) }

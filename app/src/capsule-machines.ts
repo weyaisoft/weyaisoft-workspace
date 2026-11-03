@@ -31,7 +31,9 @@ export interface CapsuleMachines {
   state(id: string, kind: MachineKind): string | undefined
   states(): CapsuleStates
   press(id: string, kind: MachineKind): void
-  longPress(id: string): void
+  // The capsule menu's Pop out or Dock entry (ticket 2529): menu.pop_out or menu.dock into the capsule's pop-out machine.
+  // A long press opens the menu; it no longer reaches the machine.
+  menuEntry(id: string, entry: 'pop_out' | 'dock'): void
   close(): void
 }
 
@@ -114,7 +116,7 @@ export function startCapsuleMachines(runtime: Runtime, image: AppImage, locale?:
     states: () => Object.fromEntries([...active].map(([id, kinds]) => [id,
       Object.fromEntries(Object.keys(kinds).map(kind => [kind, state(id, kind as MachineKind)]))])),
     press: (id, kind) => event(id, kind, 'gesture.press'),
-    longPress: id => event(id, 'pop_out', 'gesture.long_press'),
+    menuEntry: (id, entry) => event(id, 'pop_out', `menu.${entry}`),
     close: () => session.close(),
   }
 }

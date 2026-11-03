@@ -188,7 +188,7 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
     <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}><DockMoveContext.Provider value={dock}>
     <Draw id={root} ancestors={[]} style={theme.style} />
     {menu.open && <MenuLayer key={menu.open.serial} image={image} locale={locale} open={menu.open} style={theme.style}
-      elements={elements.current} close={menu.close} />}
+      elements={elements.current} close={menu.close} follow={menu.follow} />}
     {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}
     <AboutPanel image={image} locale={locale} root={root} elements={elements.current} style={theme.style} />
   </DockMoveContext.Provider></SettingEditContext.Provider></StoredContext.Provider></MoveContext.Provider></FoldContext.Provider></FrameContext.Provider>
@@ -414,18 +414,21 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     if (ancestors.includes(id)) throw Error('Placement contains a cycle.')
     if (layout.errors.has(id)) throw Error(layout.errors.get(id))
     if (problem) throw Error(problem)
-    const RendererComponent = registry[capsule.renderer], contract = contracts[capsule.renderer]
-    if (!Object.hasOwn(registry, capsule.renderer) || !RendererComponent || !contract)
-      throw Error(`Unknown renderer: ${capsule.renderer}.`)
+    // A type with no renderer (a named layout, ticket 2536) is data the shell never draws.
+    const renderer = capsule.renderer
+    if (renderer === undefined) throw Error(`${id} has no renderer, so it is never drawn.`)
+    const RendererComponent = registry[renderer], contract = contracts[renderer]
+    if (!Object.hasOwn(registry, renderer) || !RendererComponent || !contract)
+      throw Error(`Unknown renderer: ${renderer}.`)
     if (!object(capsule.settings) || !object(capsule.declaration.type)) throw Error('The compiled capsule fields have not arrived.')
     const title = capsuleTitle(image, locale, id)
     const content = capsule.declaration.content
     if (content !== undefined && !object(content)) throw Error('Renderer content must be an object.')
-    const inputs = resolveProps(capsule.renderer, contract, content && Object.hasOwn(content, 'props') ? content.props : {})
+    const inputs = resolveProps(renderer, contract, content && Object.hasOwn(content, 'props') ? content.props : {})
     if (!Array.isArray(capsule.ports)) throw Error('The compiled ports have not arrived.')
-    if (capsule.renderer === 'bar') barSettings(capsule, frame.phone)
+    if (renderer === 'bar') barSettings(capsule, frame.phone)
     // A bad binding throws here, inside this capsule's boundary (ticket 1877).
-    const bound = capsule.renderer === 'setting_field' ? boundSetting(image, capsule, locale, stored.errors) : undefined
+    const bound = renderer === 'setting_field' ? boundSetting(image, capsule, locale, stored.errors) : undefined
     const hosts: Record<string, ReactNode> = {}
     for (const [host, ids] of layout.children.get(id) ?? []) {
       const entries = arrange(image, id, form, ids, frame)
@@ -434,7 +437,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       const floats = (child: string) => setting(image.capsules[child], 'placement.target') === 'float' || !!frame.machines?.floating(child)
       // Floats hold no place, and the app's bar slots keep their own edge spacing. Use the arranged (visible) order.
       const placed = entries.filter(child => !floats(child.id) && child.form !== 'hidden' &&
-        !(capsule.renderer === 'app' && image.capsules[child.id].renderer === 'bar'))
+        !(renderer === 'app' && image.capsules[child.id].renderer === 'bar'))
       const side = (child: string | undefined, key: string) => child === undefined ? -1 : Number(setting(image.capsules[child], key) ?? -1)
       const inline = (child: typeof entries[number] | undefined) => {
         try { return child !== undefined && drawnForm(image.capsules[child.id], child.form) === 'inline' } catch { return false }
@@ -511,7 +514,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
           ? <FrameHost image={image} host={host} ids={ids} entries={entries} draw={draw} />
           : flowed(image.capsules, entries, child => draw(child.id, child.form), floats)
       }
-      const framed = capsule.renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')
+      const framed = renderer === 'app' && ids.some(child => image.capsules[child].renderer === 'bar')
       const structure = JSON.stringify([gap, setting(capsule, 'layout.padding'), entries.map(child => [child.id, child.form,
         floats(child.id), side(child.id, 'layout.gap_before'), side(child.id, 'layout.gap_after'),
         setting(image.capsules[child.id], 'layout.padding'), setting(image.capsules[child.id], 'placement.display'),
@@ -524,7 +527,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
         {(rows, flows, gave) => drawHost(rows, flows, gave, framed)}</SpacingHost>
     }
     const design = designSheet(id, setting(capsule, 'design.parts'), image.theme,
-      { part: outerPart(capsule.renderer, form), opacity: capsuleOpacity(capsule) })
+      { part: outerPart(renderer, form), opacity: capsuleOpacity(capsule) })
     // The capsule's own status output, read from its program through the runtime (src/status-line.ts).
     const status = statusLine(image, capsule, program => frame.machines?.status?.(program))
     return <>{design && <style>{design}</style>}
@@ -542,7 +545,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     const [failed, setFailed] = useState(false)
     useEffect(() => { frame.machines?.draw?.(id) }, [id, frame.machines?.draw])
     const runtimeError = frame.machines?.errorFor(id)
-    const popOut = usePopOutGestures(id, capsule, frame.machines)
+    const popOut = useLongPressMenu(id, capsule)
     const floating = frame.machines?.floating(id)
     const floats = floating || setting(capsule, 'placement.target') === 'float'
     const floatStyle = useFloatingGeometry(!!floats, capsule, frame.root, elements, useMoved(id))
@@ -572,7 +575,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     const surface = <section data-capsule-id={id} data-renderer={capsule.renderer} data-form={shape}
       data-floating={floats ? 'true' : undefined}
       data-frameless={setting(capsule, 'appearance.frameless') === true ? 'true' : undefined}
-      data-part={outerPart(capsule.renderer, shape)} data-part-of={id} tabIndex={0}
+      data-part={outerPart(capsule.renderer ?? '', shape)} data-part-of={id} tabIndex={0}
       aria-label={floating ? `${title ?? ''} (${floatingLabel})` : title} data-pop-out={frame.machines?.popOut(id)} {...extra}
       style={{ ...style, ...extra.style, ...framelessStyle(capsule),
         ...(Number(setting(capsule, 'layout.padding') ?? -1) >= 0 ? { padding: Number(setting(capsule, 'layout.padding')) } : {}),
@@ -582,9 +585,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       onClick={event => { popOut.onClick?.(event); if (!event.defaultPrevented) extra.onClick?.(event) }}
       onKeyDown={event => {
         if (event.defaultPrevented) return
-        popOut.onKeyDown?.(event)
         extra.onKeyDown?.(event)
-        if (popOut.onKeyDown && event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) event.preventDefault()
       }}
       ref={element => { if (element) elements.set(id, element); else elements.delete(id) }}>
       {opacityRule && <style>{opacityRule}</style>}
@@ -610,7 +611,9 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
 
 // A held pointer is one long press, without the click on release also becoming a press. Child capsules and native
 // controls own their gestures. Keymaps run first (keys.ts, capture phase); consumed events never reach a machine.
-function usePopOutGestures(id: string, capsule: Parameters<typeof setting>[0], machines?: BarRuntime): HTMLAttributes<HTMLElement> {
+// Ticket 2529 (REQ-0032): a long press on any capsule opens its menu at the pointer, as a right-click does; Pop out and
+// Dock are that menu's entries (src/menu.tsx), so the press no longer reaches a pop-out machine.
+function useLongPressMenu(id: string, capsule: Parameters<typeof setting>[0]): HTMLAttributes<HTMLElement> {
   const hold = useRef<{ timer: ReturnType<typeof setTimeout>; detach: () => void; pointer: number }>()
   const suppressClick = useRef(false)
   const cancel = () => {
@@ -620,8 +623,7 @@ function usePopOutGestures(id: string, capsule: Parameters<typeof setting>[0], m
   useEffect(() => {
     window.addEventListener('blur', cancel)
     return () => { cancel(); window.removeEventListener('blur', cancel) }
-  }, [id, capsule, machines?.ready])
-  if (!machines?.hasPopOut(id) || machines.errorFor(id, 'pop_out')) return {}
+  }, [id, capsule])
   const owns = (event: { target: EventTarget; currentTarget: HTMLElement }) => event.target instanceof Element &&
     event.target.closest('[data-capsule-id]') === event.currentTarget &&
     !event.target.closest('button, input, select, textarea, a[href], [contenteditable], [data-bar-grip]')
@@ -631,7 +633,7 @@ function usePopOutGestures(id: string, capsule: Parameters<typeof setting>[0], m
       if (event.defaultPrevented || event.button !== 0 || !owns(event)) return
       const ms = setting(capsule, 'interaction.long_press_ms')
       if (typeof ms !== 'number' || !Number.isSafeInteger(ms) || ms < 0) return
-      const element = event.currentTarget
+      const element = event.currentTarget, pointer = { x: event.clientX, y: event.clientY }
       // A keymap's long-press dispatch takes precedence over this generic mechanic, just as its click does.
       const consumed = () => { cancel(); element.removeEventListener('capsule-dispatch', consumed) }
       element.addEventListener('capsule-dispatch', consumed, { once: true })
@@ -640,7 +642,9 @@ function usePopOutGestures(id: string, capsule: Parameters<typeof setting>[0], m
         cancel()
         if (!element.isConnected) return
         suppressClick.current = true
-        machines.longPress(id)
+        // The same open_menu the keymap raises (keys.ts), with the press's position, so the menu opens at the pointer.
+        element.dispatchEvent(new CustomEvent('capsule-dispatch', { bubbles: true,
+          detail: { capsule: id, target: { kind: 'action', action: 'open_menu', capsule: id }, pointer } }))
       }, ms) }
     },
     onPointerMove(event) {
@@ -648,14 +652,9 @@ function usePopOutGestures(id: string, capsule: Parameters<typeof setting>[0], m
       if (hold.current && (event.pointerId !== hold.current.pointer || !owns(event))) cancel()
     },
     onPointerUp: cancel, onPointerCancel: cancel, onPointerLeave: cancel, onLostPointerCapture: cancel,
+    // The click that ends a long press isn't also a click on the capsule.
     onClick(event) {
-      if (!owns(event)) return
-      if (suppressClick.current) { suppressClick.current = false; event.preventDefault(); return }
-      if (!event.defaultPrevented) machines.press(id)
-    },
-    onKeyDown(event) {
-      if (!event.defaultPrevented && event.target === event.currentTarget && !event.repeat && (event.key === 'Enter' || event.key === ' '))
-        machines.press(id)
+      if (owns(event) && suppressClick.current) { suppressClick.current = false; event.preventDefault() }
     },
   }
 }

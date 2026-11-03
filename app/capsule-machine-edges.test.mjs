@@ -91,7 +91,11 @@ test('CAS starts only drawn capsules once, retains instances on redraw, and insp
   expect(probe.starts.every(([, id]) => !['logic_node', 'logic_graph'].includes(cas.capsules[id].renderer))).toBe(true)
   const count = probe.starts.length
   probe.inspect.mockClear()
-  fireEvent.click(result.container.querySelector(`[data-capsule-id="${TEXT}"]`))
+  // Ticket 2529: the pop-out machine's event comes from the capsule menu's Pop out entry, not a click.
+  fireEvent.contextMenu(result.container.querySelector(`[data-capsule-id="${TEXT}"]`), { clientX: 10, clientY: 10 })
+  const entry = [...document.querySelectorAll('[role="menuitem"]')].find(item => item.textContent.trim() === 'Pop out')
+  expect(entry, 'the menu offers Pop out on a docked pop-out capsule').toBeDefined()
+  await act(async () => { fireEvent.click(entry) })
   expect(probe.inspect).toHaveBeenCalledTimes(1)
   expect(probe.starts).toHaveLength(count)
   fireEvent.click(result.container.querySelector('[data-capsule-id="cas.navigation.settings"]'))
@@ -127,8 +131,9 @@ test('wiring uses one app session and capsule ids, including a renamed machine a
     expect(probe.starts.every(([, instance]) => typeof instance === 'string')).toBe(true)
     machines.press(BAR, 'show')
     expect(probe.events.at(-1)).toEqual({ machine: renamed, instance: BAR, event: 'gesture.press', inputs: { [context]: { out: true } } })
-    machines.longPress(TEXT)
-    expect(probe.events.at(-1)).toMatchObject({ instance: TEXT, event: 'gesture.long_press' })
+    // Ticket 2529: the menu's Pop out is the pop-out machine's event, not a long press.
+    machines.menuEntry(TEXT, 'pop_out')
+    expect(probe.events.at(-1)).toMatchObject({ instance: TEXT, event: 'menu.pop_out' })
     const pop = machineBindings(image).popOut[TEXT]
     expect(probe.events.at(-1).inputs).toEqual({ [`${pop}.allowed`]: { out: true }, [`${pop}.open`]: { capsule: TEXT } })
     probe.refuse()
@@ -169,7 +174,7 @@ test('an expected machine-start refusal renders a local alert without a browser 
   window.addEventListener('error', reported)
   const runtime = { ready: true, hasBindings: true, has: id => id === BAR, isOpen: () => false, setOpen: vi.fn(),
     errorFor: id => id === BAR ? 'The show machine could not start.' : undefined,
-    hasPopOut: () => false, popOut: () => undefined, floating: () => false, press: vi.fn(), longPress: vi.fn() }
+    hasPopOut: () => false, popOut: () => undefined, floating: () => false, menuEntry: vi.fn() }
   try {
     const { container } = render(createElement(ImageView, { image: cas, barRuntime: runtime }))
     const alerts = container.querySelectorAll('[role="alert"]')
@@ -184,42 +189,47 @@ class TestPointerEvent extends MouseEvent {
   constructor(type, init = {}) { super(type, init); this.pointerId = init.pointerId ?? 1 }
 }
 
+// Ticket 2529 (REQ-0032): a held press on any capsule opens its menu at the pointer, the open_menu a keymap raises, and
+// no longer reaches the pop-out machine (its menu's Pop out and Dock do).
 function view() {
   vi.stubGlobal('PointerEvent', TestPointerEvent)
   vi.useFakeTimers()
-  const press = vi.fn(), longPress = vi.fn()
+  const menuEntry = vi.fn(), opened = []
   const runtime = { ready: true, hasBindings: true, has: () => false, isOpen: () => false, setOpen: vi.fn(),
-    errorFor: () => undefined, hasPopOut: id => id === TEXT, popOut: () => undefined, floating: () => false, press, longPress }
+    errorFor: () => undefined, hasPopOut: id => id === TEXT, popOut: () => undefined, floating: () => false, menuEntry }
   const result = render(createElement(ImageView, { image: cas, barRuntime: runtime }))
+  result.container.addEventListener('capsule-dispatch', event => {
+    if (event.detail?.target?.action === 'open_menu') opened.push(event.detail)
+  })
   const capsule = result.container.querySelector(`[data-capsule-id="${TEXT}"]`)
   const down = (target = capsule) => fireEvent.pointerDown(target, { button: 0, pointerId: 1, clientX: 10, clientY: 10 })
-  return { ...result, capsule, down, press, longPress }
+  return { ...result, capsule, down, menuEntry, opened }
 }
 
-test('a held press is emitted once and its release click is consumed; keyboard and a later press still work', () => {
-  const { capsule, down, press, longPress } = view()
+test('a held press opens the capsule\'s menu once, at the pointer, and its release click is consumed; a later click is not', () => {
+  const { capsule, down, menuEntry, opened } = view()
   down()
   act(() => vi.advanceTimersByTime(900))
-  expect(longPress).toHaveBeenCalledExactlyOnceWith(TEXT)
+  expect(opened).toEqual([expect.objectContaining({ capsule: TEXT, target: { kind: 'action', action: 'open_menu', capsule: TEXT },
+    pointer: { x: 10, y: 10 } })])
+  expect(document.querySelector('[role="menu"]'), 'the menu is open').not.toBeNull()
   fireEvent.pointerUp(capsule, { pointerId: 1 })
-  fireEvent.click(capsule)
-  expect(press).not.toHaveBeenCalled()
-  fireEvent.click(capsule)
-  fireEvent.keyDown(capsule, { key: 'Enter' })
-  fireEvent.keyDown(capsule, { key: ' ' })
-  expect(press.mock.calls).toEqual([[TEXT], [TEXT], [TEXT]])
+  expect(fireEvent.click(capsule), 'the release click is consumed').toBe(false)
+  expect(fireEvent.click(capsule), 'a later click is not').toBe(true)
+  expect(opened).toHaveLength(1)
+  expect(menuEntry, 'the press reaches no machine').not.toHaveBeenCalled()
 })
 
 test('small pointer moves within the capsule keep a long press alive', () => {
-  const { capsule, down, longPress } = view()
+  const { capsule, down, opened } = view()
   down()
   fireEvent.pointerMove(capsule, { pointerId: 1, clientX: 11, clientY: 10 })
   act(() => vi.advanceTimersByTime(900))
-  expect(longPress).toHaveBeenCalledExactlyOnceWith(TEXT)
+  expect(opened).toHaveLength(1)
 })
 
 test('another pointer, cancel, leaving, blur, keymap dispatch and unmount cancel a hold; native controls own their press', () => {
-  const { capsule, down, longPress, press, unmount } = view()
+  const { capsule, down, opened, menuEntry, unmount } = view()
   for (const cancel of [
     () => fireEvent.pointerMove(capsule, { pointerId: 2, clientX: 11, clientY: 10 }),
     () => fireEvent.pointerCancel(capsule), () => fireEvent.pointerLeave(capsule),
@@ -231,16 +241,17 @@ test('another pointer, cancel, leaving, blur, keymap dispatch and unmount cancel
   const button = document.createElement('button')
   capsule.append(button)
   down(button); act(() => vi.advanceTimersByTime(900)); fireEvent.click(button)
-  expect(press).not.toHaveBeenCalled()
+  expect(opened).toEqual([])
   down(); unmount(); act(() => vi.advanceTimersByTime(900))
-  expect(longPress).not.toHaveBeenCalled()
+  expect(opened).toEqual([])
+  expect(menuEntry).not.toHaveBeenCalled()
 })
 
 test('floating is visible in the capsule marker and accessible name, then both return to the docked presentation', () => {
   let floating = false
   const runtime = { ready: true, hasBindings: true, has: () => false, isOpen: () => false, setOpen: vi.fn(),
     errorFor: () => undefined, hasPopOut: () => false, popOut: id => id === TEXT ? (floating ? 'floating' : 'docked') : undefined,
-    floating: id => id === TEXT && floating, press: vi.fn(), longPress: vi.fn() }
+    floating: id => id === TEXT && floating, menuEntry: vi.fn() }
   const element = () => createElement(ImageView, { image: cas, barRuntime: { ...runtime } })
   const result = render(element())
   const capsule = () => result.container.querySelector(`[data-capsule-id="${TEXT}"]`)

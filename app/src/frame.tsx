@@ -332,7 +332,7 @@ export function BarGrip({ id, capsule }: { id: string; capsule: Capsule }) {
     window.addEventListener('mousemove', move)
     window.addEventListener('mouseup', release)
   })
-  // A press on the grip is still a bar press. Only a drag consumes the following click.
+  // The grip is a control of its own: a press or click on it is not a bar press. Only a drag consumes the following click.
   // data-bar-grip keeps the grip out of the bar's pop-out gestures (App.tsx usePopOutGestures): a drag held longer than
   // interaction.long_press_ms otherwise popped the bar out mid-drag, which unmounted the grip and dropped the drag and
   // its save without a word (ticket 2549).

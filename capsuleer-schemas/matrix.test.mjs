@@ -43,9 +43,12 @@ for (const m of machines) {
   assert.deepEqual(Object.keys(receivers).filter(id => receivers[id].includes(m.id)).sort(), named, `${m.id} receives exactly its transitions' events`)
 }
 assert(receivers['gesture.drag'].includes('casmachines.drag'), 'the drag machine receives gesture.drag')
-assert(receivers['gesture.long_press'].includes('casmachines.popout'), 'the pop-out machine receives gesture.long_press')
+// Ticket 2529: the pop-out machine pops out and docks on the menu's entries; a long press opens the menu, which no
+// machine receives, so gesture.long_press is a gap again.
+for (const id of ['menu.pop_out', 'menu.dock']) assert(receivers[id].includes('casmachines.popout'), `the pop-out machine receives ${id}`)
 const gaps = first['report.json'].discovery_gaps.filter(g => g.kind === 'event_without_receiver').map(g => g.id)
-for (const id of ['gesture.drag', 'gesture.long_press']) assert(!gaps.includes(id), `${id} is no longer a gap`)
+for (const id of ['gesture.drag', 'menu.pop_out', 'menu.dock']) assert(!gaps.includes(id), `${id} is no longer a gap`)
+assert(!receivers['gesture.long_press'].includes('casmachines.popout') && gaps.includes('gesture.long_press'), 'no machine pops out on a long press')
 assert.deepEqual(receivers['gesture.resize'], [], 'no machine or script listens for gesture.resize')
 assert(gaps.includes('gesture.resize'), 'an event nothing receives stays a gap')
 {

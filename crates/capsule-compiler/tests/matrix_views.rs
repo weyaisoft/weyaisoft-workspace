@@ -133,11 +133,15 @@ fn every_op_form_the_checker_feeds_an_event_receives_it() {
         heard.sort();
         assert_eq!(heard, named, "{} receives exactly its transitions' events", m["id"]);
     }
-    assert!(has(&receivers["gesture.drag"], "casmachines.drag") && has(&receivers["gesture.long_press"], "casmachines.popout"));
+    // Ticket 2529: the pop-out machine pops out and docks on the menu's entries; a long press opens the menu instead.
+    assert!(has(&receivers["gesture.drag"], "casmachines.drag") && has(&receivers["menu.pop_out"], "casmachines.popout")
+        && has(&receivers["menu.dock"], "casmachines.popout"));
     let without: Vec<&Value> = gaps.iter().filter(|g| g["kind"] == "event_without_receiver").map(|g| &g["id"]).collect();
-    for id in ["gesture.drag", "gesture.long_press"] {
+    for id in ["gesture.drag", "menu.pop_out", "menu.dock"] {
         assert!(!without.contains(&&json!(id)), "{id} is no longer a gap");
     }
+    assert!(!has(&receivers["gesture.long_press"], "casmachines.popout") && without.contains(&&json!("gesture.long_press")),
+        "no machine pops out on a long press");
     assert_eq!(receivers["gesture.resize"], json!([]), "no machine or script listens for gesture.resize");
     assert!(without.contains(&&json!("gesture.resize")), "an event nothing receives stays a gap");
 }

@@ -132,6 +132,20 @@ describe('floating placement in the browser', () => {
     expect(Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)).toBeGreaterThan(0)
     expect(Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y)).toBeGreaterThan(0)
   }
+  // Ticket 2529: a long press opens a capsule's menu, whose Pop out floats it and whose Dock docks it again; by keyboard,
+  // the menu opens with Shift+F10 and either entry is its last.
+  async function choose(page, capsule, key) {
+    const entry = page.getByRole('menu').getByRole('menuitem', { name: cas.text['en-GB'][key].text, exact: true })
+    await capsule.dispatchEvent('pointerdown', { button: 0, pointerId: 1 })
+    await entry.waitFor()
+    await capsule.dispatchEvent('pointerup', { button: 0, pointerId: 1 })
+    await entry.click()
+  }
+  async function chooseByKeyboard(page, capsule, key) {
+    await capsule.focus(); await page.keyboard.press('Shift+F10'); await page.keyboard.press('End')
+    expect(await page.evaluate(() => document.activeElement?.textContent)).toBe(cas.text['en-GB'][key].text)
+    await page.keyboard.press('Enter')
+  }
   async function hit(page, box, owner) {
     expect(await page.evaluate(({ x, y, owner }) => {
       const element = document.elementFromPoint(x, y)
@@ -201,9 +215,8 @@ describe('floating placement in the browser', () => {
       await expect.poll(() => page.evaluate(id => ({ state: window.capsuleMachines?.()[id]?.pop_out,
         alerts: [...document.querySelectorAll('[role="alert"]')].map(e => e.textContent) }), FLOAT)).toEqual({ state: 'docked', alerts: [] })
       const docked = await rect(at(page)), after = await rect(at(page, 'float.after'))
-      await at(page).dispatchEvent('pointerdown', { button: 0, pointerId: 1 })
+      await choose(page, at(page), 'cas.menu.pop_out')
       await expect.poll(() => at(page).getAttribute('data-pop-out')).toBe('floating')
-      await at(page).dispatchEvent('pointerup', { button: 0, pointerId: 1 })
       expect(await at(page).locator('[data-pop-out-marker]').isVisible()).toBe(true)
       const target = await open(1440)
       try {
@@ -211,7 +224,7 @@ describe('floating placement in the browser', () => {
         for (const key of ['x', 'y', 'width']) expect(actual[key]).toBeCloseTo(expected[key], 1)
       } finally { await target.close() }
       expect((await rect(at(page, 'float.after'))).y).toBeLessThan(after.y)
-      await at(page).focus(); await page.keyboard.press('Enter')
+      await chooseByKeyboard(page, at(page), 'cas.menu.dock')
       await expect.poll(() => at(page).getAttribute('data-pop-out')).toBe('docked')
       expect(await rect(at(page))).toEqual(docked)
       expect(await rect(at(page, 'float.after'))).toEqual(after)
@@ -229,15 +242,13 @@ describe('floating placement in the browser', () => {
       await at(page, 'float.payload').focus()
       const kept = () => page.evaluate(home => ({ marked: document.querySelector(`[data-capsule-id="${home}"]`)?.dataset.marked,
         focused: document.activeElement?.getAttribute('data-capsule-id') }), HOME)
-      // The long press focuses the bar (keys.ts); focus goes back to the page's capsule before the bar floats.
-      await bar.dispatchEvent('pointerdown', { button: 0, pointerId: 1 })
-      await at(page, 'float.payload').focus()
-      await expect.poll(() => bar.getAttribute('data-pop-out')).toBe('floating')
-      await bar.dispatchEvent('pointerup', { button: 0, pointerId: 1 })
-      expect(await kept()).toEqual({ marked: 'kept', focused: 'float.payload' })
-      await bar.dispatchEvent('click', { button: 0 })
-      await expect.poll(() => bar.getAttribute('data-pop-out')).toBe('docked')
-      expect(await kept()).toEqual({ marked: 'kept', focused: 'float.payload' })
+      // Ticket 2529: the menu's entries pop the bar out and dock it. Closing the menu gives focus back to the bar, which
+      // keeps it as it floats and docks.
+      for (const [key, state] of [['cas.menu.pop_out', 'floating'], ['cas.menu.dock', 'docked']]) {
+        await choose(page, bar, key)
+        await expect.poll(() => bar.getAttribute('data-pop-out')).toBe(state)
+        expect(await kept()).toEqual({ marked: 'kept', focused: 'float.header' })
+      }
     } finally { await page.close() }
   })
 
@@ -282,11 +293,10 @@ describe('floating placement in the browser', () => {
       }
       await expect.poll(() => bar.getAttribute('data-pop-out')).toBe('docked')
       await followsContent(false)
-      await bar.dispatchEvent('pointerdown', { button: 0, pointerId: 1 })
+      await choose(page, bar, 'cas.menu.pop_out')
       await expect.poll(() => bar.getAttribute('data-pop-out')).toBe('floating')
-      await bar.dispatchEvent('pointerup', { button: 0, pointerId: 1 })
       await followsContent(true)
-      await bar.dispatchEvent('click', { button: 0 })
+      await choose(page, bar, 'cas.menu.dock')
       await expect.poll(() => bar.getAttribute('data-pop-out')).toBe('docked')
       await followsContent(false)
       expect(await page.getByRole('alert').allTextContents()).toEqual([])
@@ -410,9 +420,8 @@ describe('floating placement in the browser', () => {
       const docked = await rect(at(page,HOME))
       if (kind === 'bar-machine') {
         await expect.poll(() => at(page,id).getAttribute('data-pop-out')).toBe('docked')
-        await at(page,id).dispatchEvent('pointerdown',{button:0,pointerId:1})
+        await choose(page,at(page,id),'cas.menu.pop_out')
         await expect.poll(() => at(page,id).getAttribute('data-pop-out')).toBe('floating')
-        await at(page,id).dispatchEvent('pointerup',{button:0,pointerId:1})
       }
       expect(await page.getByRole('alert').allTextContents()).toEqual([])
       inside(await rect(at(page,id)),1440)
@@ -420,7 +429,7 @@ describe('floating placement in the browser', () => {
       expect(await rect(at(page,'float.after'))).toEqual(await rect(at(hidden,'float.after')))
       if (kind.startsWith('bar')) expect(await at(page,id).evaluate(e => e.style.height)).toBe('auto')
       if (kind === 'bar-machine') {
-        await at(page,id).focus(); await page.keyboard.press('Enter')
+        await chooseByKeyboard(page,at(page,id),'cas.menu.dock')
         await expect.poll(() => at(page,id).getAttribute('data-pop-out')).toBe('docked')
         expect(await rect(at(page,HOME))).toEqual(docked)
       }
