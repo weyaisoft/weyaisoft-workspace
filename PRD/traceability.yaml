@@ -7516,7 +7516,7 @@ files:
   - id: TST-0010
     reviewed_revision: 5
     review_note: Ticket 986 makes a stale demo image fail the CI check.
-  reviewed_sha256: 0dac9f56de7c906d892ba5f21f0da16f198a240acd5a691c2939324fed4ff990
+  reviewed_sha256: caa0f7022c79e6cbdbc03784b28a2e5b8e2bf6abb57be1efb89965ab23911d8d
 - path: .gitignore
   role: support
   mode: inline
@@ -11480,7 +11480,112 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: 7b52a89ada3f3b8a97c7f35177fae353c13c09cf2d055dcbe44b4b93f4b3bbe8
+  reviewed_sha256: 8f4b981fbc3bac8754baa3e4ba8645adaf286a3f1f167eb1364973b2337c63b9
+- path: app/bar-size-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030
+    ARC-0015 IMP-0017 TST-0014).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  reviewed_sha256: 485b74551afe5918a311f3339b55da2294933b65cd5410d4cfc455db62f37f84
 - path: app/capsule-machine-edges.test.mjs
   role: test
   mode: inline
@@ -11607,7 +11712,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1548 - named instances, renamed context inputs, refusal isolation and pointer/keyboard
       ownership.
-  reviewed_sha256: 52e45c5178c5f5ccb5d7a0a0b52b0137a74842c0024dfdcb365b6c925aaae08c
+  reviewed_sha256: a3b3cd3eda99f05698965acbb010f53405d9b3a70000514d858575d4c9b3f728
 - path: app/capsule-machines-browser.test.mjs
   role: test
   mode: inline
@@ -11712,7 +11817,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 round 8 - await active-page, DOM and keymap focus and the machine state before bar keys; gated-focus regression proves the lost-key ordering.
-  reviewed_sha256: 065386686001dae811bc9f48e1b9d503699a1731644b3e1efaea98c302943b98
+  reviewed_sha256: 9b669ac1a97a733ee21d6d8bea6fa92bfd04222da8d8ec62c7cc2aca603cea00
 - path: app/capsule-machines.test.mjs
   role: test
   mode: inline
@@ -11811,7 +11916,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1548 - bindings from settings, two bars on one machine, a pop-out round trip and
       refused events.
-  reviewed_sha256: c754233064dc83c33cfe9dd06795ad85702e1806a475f93078ae28d8660da7df
+  reviewed_sha256: b55a1e336cb5bf19b5ef7d1477360251c9912900c685d01e2fd07932d25bf134
 - path: app/cas-image.json
   role: support
   mode: generated
@@ -12151,7 +12256,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: fbccee037c8da9e03abb426859222d6f4312d26fce51ac8f531ce3c2e59d8361
+  reviewed_sha256: 2efc64de1c0d13e1374e9d073a56ed410f6b1ac52c9fa6b665be5322e7bd12e6
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -12529,7 +12634,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 0838b08ef2a5af665d26d5926f8c81dd5ca7b11222e78545a36f13777e7316b9
+  reviewed_sha256: d42f64eb846b20196737099eebf7d77a0873af7e2c44f2c6420509f96a8bdf80
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -13242,7 +13347,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: 928acff575e2414f9baafa467dc6614c060a3cd7ff9af7f890461ddabe5e01ec
+  reviewed_sha256: d32f094b441b2eabaf05601ca23514530c52198ce43bc851a2722635055bb25b
 - path: app/fold-store-browser.test.mjs
   role: test
   mode: inline
@@ -14537,7 +14642,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 enables Settings for the compiled field without weakening disabled-action assertions.
-  reviewed_sha256: d1417e10880f3a85735e0c9ae08036eaad90438a610ae9370029bbe5791c9249
+  reviewed_sha256: 9b66cc41eceaee54f10cf91de5384c1791762461a1fc8d15722c9892f02e3970
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -15657,7 +15762,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
-  reviewed_sha256: fda5bd1cde896ef8aa64c4f1e3fcc7c73fe956852a4a091ac0c449d7966401ef
+  reviewed_sha256: 6ec7fdbeb49c00c43636394e8aaf7b330e8a520949681a685738646993a488f2
 - path: app/reorder-browser.test.mjs
   role: test
   mode: inline
@@ -16420,7 +16525,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: 260ba2d919ed1e2388dce1379f371765bfb7aed071fada977937000cb5aa2857
+  reviewed_sha256: f007115f13dc96d2037546c96fc2909b82e032f5a19e52b422bede18b0e982b7
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -17699,7 +17804,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1981 - the bad-placement isolation test uses a malformed target.
-  reviewed_sha256: f640fe2546d23f9eaad47f6708c9fbd3ac6af57c008d3199b5c570717f1625ee
+  reviewed_sha256: 5329d21385763e439960e65ae95fe069398e0135e6b78c6964ac2cd1466437d4
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -17935,7 +18040,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 110847fb9b20bb413f6b1e7b28d54b8efa87ca9e5b6cc1648206ed59f8443d83
+  reviewed_sha256: e8a4139d3ec65b4998d57e6e25785a2c0701b8e48d87156a26474dd233e33eb2
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -18095,7 +18200,235 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - the bar runtime exposes a program's status output to the status line.
-  reviewed_sha256: fb96aceefde6176491557decfa1856e2e6ff543987748a96e963a2a80f8532d6
+  reviewed_sha256: a2df0a4425a5eaf4e1448d78867d9eaede5a68f21ea4f7911313d3ea01607660
+- path: app/src/bar-size.test.tsx
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0030
+    ARC-0015 IMP-0017 TST-0014).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  reviewed_sha256: 4336060196e9e80748e340b34daa0a3b146bf932647a2a093661b6f4641cd6b0
+- path: app/src/bar-size.ts
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023
+    REQ-0028 REQ-0036 ARC-0012 IMP-0012 IMP-0014 REQ-0030 ARC-0015 IMP-0017 TST-0014).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Mapped when the file was added; reviewed against revision 5.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Mapped when the file was added; reviewed against revision 6.
+  reviewed_sha256: 1b95578a2b9d46b4cecd412c00e1174d6a27212381aae939d6925f1c71f8a1c8
 - path: app/src/capsule-machines.ts
   role: implementation
   mode: inline
@@ -18236,7 +18569,7 @@ files:
   - id: IMP-0015
     reviewed_revision: 5
     review_note: Ticket 2299 - a capsule program's status output is evaluated once per session for its status line.
-  reviewed_sha256: dd5f47555b06e049072a72034f91964ad1be5b861a9128e8dcc81a6dd8c65d5e
+  reviewed_sha256: 536057abb4458e917cff595857c11fa7ad8c2f042f4d650e56f11347739f64c8
 - path: app/src/collapse-order.test.tsx
   role: test
   mode: inline
@@ -18341,7 +18674,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: 0488835ad2e36dbdfdb56f84b1e95b4b2e8d44850244ae4f5a5a2e9338a1c072
+  reviewed_sha256: 6f8dff5629d09459facceb39ab07f8d6a8a01b25377f88c6b13753ec6b858b6b
 - path: app/src/fixtures/compiled.ts
   role: test
   mode: inline
@@ -19874,7 +20207,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 round 8 - control the 600 ms clock in all early-save checks, including live redraws and pointer takeover; preserve every assertion.
-  reviewed_sha256: 2696f31e32fbf740ca53f805f4b47e9aed6bcb8d5b2267b9e736c2f704e2d564
+  reviewed_sha256: 6edeac4b3d2853cc25932c7d4da121dde9ecb75a0ec3074b8981b4af666d3140
 - path: app/src/float-resize-edges.test.tsx
   role: test
   mode: inline
@@ -20430,7 +20763,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
-  reviewed_sha256: d28ab02546d688bd4a7fd62e051aca7bbe997f6c5144aae121dac18e712b9ccd
+  reviewed_sha256: fe193225ab6807c0a6d99dea09fcb3708cc7441095b1dc056773348f27ae205a
 - path: app/src/fold-store.test.tsx
   role: test
   mode: inline
@@ -21649,7 +21982,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1693 - floating leaves no reserved bar slot or inline row.
-  reviewed_sha256: 928d38600a99bc9ac57f5c1472016b5f0ecd767c964bd92ceefe6eaed1ffabf6
+  reviewed_sha256: ab8f8a1425c3343c903517d75b8ea57a15a1a17638fe8d7b5a10837815ff19d6
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline
@@ -22263,7 +22596,229 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: 68b2fe2f0394a811ea74b7512a0dbe1eaefd9f49ac0a11e3e63abc52e4d50566
+  reviewed_sha256: 76fcbb37bc51bdb7b0490eae4289c4976a6cec716db9bac023f806fa16c78778
+- path: app/src/text-keys.test.tsx
+  role: test
+  mode: inline
+  reason: Setting field and Help panel words follow the text table, and a missing key is the capsule error.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: IMP-0020
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  reviewed_sha256: e20230476b8b9ee1c177fdda5fd6cf26cc90f55610dd1b564b6b3d9a044c2487
+- path: app/text-keys-screen.test.mjs
+  role: test
+  mode: inline
+  reason: The screen check refuses a literal word inside a capsule and injects one with --faults.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: IMP-0020
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  reviewed_sha256: e9ba0301d2fbdab119f1577f537e627ac4295da91e45a27027d1dad98cde41da
 - path: app/src/help.tsx
   role: implementation
   mode: inline
@@ -22377,7 +22932,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: a26835cab7e44fd68345f368cae737fd61e455626a29119ad05bd03a6ec4a407
+  reviewed_sha256: eb2f629b3a41339ae0ea91cf0029a4756bfc92032d6ba11c9e67c0b9695eb332
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -23942,7 +24497,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none.
-  reviewed_sha256: 9875b48a74f39fba9ecd8dd962895ece22fbc99a1714f158bb20bba6c0cbf360
+  reviewed_sha256: 50843c2ceb294045966ee59f7482d4c10ff6c69fbca90235cfdde06ac726dad1
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -26916,7 +27471,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
-  reviewed_sha256: fa4dc95eb4f7912e73c4e43491948e27ed5cf087d471a6822b5b3e7d6dfa109b
+  reviewed_sha256: 87651e1d7c8b7be16a08e2a28c0ec847ef319c62fb7fa07e93c2b12cefb8c99f
 - path: app/src/runtime.ts
   role: implementation
   mode: inline
@@ -27757,7 +28312,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: fe37424b1f5d9e36485277e520d57f30053ca788ed1a6b21a3ec4335f6def07d
+  reviewed_sha256: 5a6d5c60b8f56896d6dbfde7dda8a894dcca32574aea77b7c16c1bc159a71674
 - path: app/src/settings-dialog.tsx
   role: implementation
   mode: inline
@@ -28832,7 +29387,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - regressions for the five review findings. Ticket 1830 retains every
       own-value assertion and adds a passing coverage guard for CAS and demo, per the lead's spec-stage addition.
-  reviewed_sha256: d128243352eb335d6bf9d0f718004e6a41a783c6acdceacec2989afa8f6813dd
+  reviewed_sha256: fc1edb86edec44e07a33ac0c466b7598f1be48dc4d4c6af01e030b19d9c0b5f6
 - path: app/src/style.css
   role: implementation
   mode: inline
@@ -29114,7 +29669,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 - Runtime guard verifies unit async patience; wait for focus after stored and session swaps without changing the focus assertion.
-  reviewed_sha256: 25bfc289050cf54a56d058b8b837d0ff1432ec97816e53df3d1bdfac3952945b
+  reviewed_sha256: 9cb83d258c66e991e6f8e91dc2ffa94cd81bddc22ecbe5d2c17601e11bc67303
 - path: app/src/theme.test.tsx
   role: test
   mode: inline
@@ -30266,7 +30821,7 @@ files:
 - path: app/bar-icon-browser.test.mjs
   role: test
   mode: inline
-  reason: 'Ticket 2197 spec - all four icon bar edges at 1440 and 375 px; 40x40 drawn box and edge reservation, session thickness restored after live form changes, compiled thickness retained on reload. Round 2 covers renderer, stored-value and runtime errors on both side edges at both widths, retaining saved and session thickness and recovering to icon form.'
+  reason: 'Ticket 2197 spec - all four icon bar edges at 1440 and 375 px; 40x40 drawn box and edge reservation, session thickness restored after live form changes, compiled thickness retained on reload. Round 2 covers renderer, stored-value and runtime errors on both side edges at both widths, retaining saved and session thickness and recovering to icon form. Ticket 2397: the drag is saved once as the person''s own thickness (never the icon''s 40), and a reload keeps it.'
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -30358,7 +30913,7 @@ files:
   - id: TST-0011
     reviewed_revision: 5
     review_note: 'Ticket 2197 - icon bar geometry and unchanged thickness across forms.'
-  reviewed_sha256: a87771e7b94a910f400f6fa7f54574a5b23b24b8b362af439b5652e6ff4d7765
+  reviewed_sha256: 1f1b29cca39a444f023af302f39169ba346eb8823d64e83c32fbc94ef6d80341
 - path: app/browser-test-setup.mjs
   role: support
   mode: inline
@@ -30920,6 +31475,7 @@ files:
     Round 9 gives unit and timers one shared 60 s test timeout above their 10 s async assertion patience.
     Ticket 2188 includes its delayed-redraw focus regression in timers because it waits on real time.
     Ticket 2373 includes its Make default unit in timers because it waits on real time.
+    Ticket 2397 includes its bar-size unit in timers because it waits on real time.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -31052,7 +31608,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 2003 - complete the origin annotations of the scheduling and keyboard timing checks.
-  reviewed_sha256: 667e361f64783e84783e00db77f7078c1157afb6900dddfaada4e6213850ffb5
+  reviewed_sha256: acba9671f2666eb269237313f3a6c78f39323e9d5ea7e1742d2972a8a446b0d2
 - path: capsuleer-schemas/README.md
   role: support
   mode: inline
@@ -31546,7 +32102,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 2b435c981ddcfa135c54ddc4fd23f58e5f51d473d4c94f58e4cd2fc0ef99547d
+  reviewed_sha256: fa5fda384d4ac2f3ac30ceba5fc6501cc60d355dafce4e9a6f766838755bbc7a
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -31993,7 +32549,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  reviewed_sha256: 5794bcfc50f716f59dbb08e0865115a6e1ca446249c6559d1499caf8f4a744e9
+  reviewed_sha256: 6743812b4c4c08503bdb82f76f14912fac76257100c02f0d7c8f4a80708fd38b
 - path: capsuleer-schemas/collapse-order.test.mjs
   role: test
   mode: inline
@@ -84201,7 +84757,7 @@ files:
     reviewed_revision: 5
     review_note: Integrated signed-off ticket 94 with main's lifetime, instance-state, timer and matrix
       contracts.
-  reviewed_sha256: c745411773d0683ce33e51536e747bf8695de92893ba74475bc81e024e134750
+  reviewed_sha256: e8a51888da3ecdb286ee226b6e57446b70575b264a68f7019e0391f07cb548d2
 - path: capsuleer-schemas/examples/valid/status-line.json
   role: test
   mode: manifest
@@ -86023,7 +86579,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: e1b5df976b8e8b1d1ce9f2e95eb289b31a107f0d01764887494d2249db96096a
+  reviewed_sha256: 114ad54f1950455e4b2660b1772a6f4e49352dbaf4a450397b7e123432a0c47f
 - path: capsuleer-schemas/matrix/.gitattributes
   role: support
   mode: inline
@@ -86598,7 +87154,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: c144acab0e9541596248ab43fd8df9b72db350d91a3b91e555de82355e0baf75
+  reviewed_sha256: a2c6b8e3ce7556148fb9f110fa66eac6cfbbc9a14310918ec07bb99973fa0ed2
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -86845,7 +87401,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 433746e9d896c26809cc5143aa5ca9b099507d34237020ff81e2ad38a2e740f8
+  reviewed_sha256: 142cd523c7368f1c67e56103cf396a059d0591e445dac998a7a8a56ffeac0739
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -87078,7 +87634,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: c4e0a4881a5fdbb1b9466dc21b6f83a75ee8d7a3c50c42c69ef870979873d5a3
+  reviewed_sha256: 319e40e11957aa7e067d434ebb85c59500f174e489045b8376d647df269be7a2
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -94167,7 +94723,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: b858fa206fd52aa92b5aea15c46dafe2940a6ff4feedf236795a975e43dc7300
+  reviewed_sha256: db7b6bd4a1344ea0b84b04436a65adf34b29eabcc6021b3f3e8c4cf5b6d3e66a
 - path: crates/capsule-compiler/tests/renderer_props.rs
   role: test
   mode: inline
@@ -109097,7 +109653,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
-  reviewed_sha256: d7583da2d27c35e2a51277c1d2f2a2d701522a11a72fcb6bbd2ac18c9191bad7
+  reviewed_sha256: a61bdeec1609ed0a35c65a2ddc3eb15f536dc1a2b6d0ee7d0e21277cf038419f
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -114931,7 +115487,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: fe55dc5711cf6d5f5ee0d5960ff4d2811eb09469ff838a575d99aa084fee1c59
+  reviewed_sha256: 570793d747772bebb49758aac7231657d1ca62ade5359a6ee4cd835d323094d5
 - path: capsuleer-schemas/examples/app-image/valid/confidential-ports.json
   role: support
   mode: manifest
@@ -115071,7 +115627,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 59987a40468a5077275adaa476cc65944de56b89400e11f971272edb349696d7
+  reviewed_sha256: 59fcb8c38b34d8528f9eb3a21f275c8d3c0ec3c9312ba422a015aec65123037e
 - path: capsuleer-schemas/examples/app-image/valid/damp-and-loop.json
   role: support
   mode: manifest
@@ -115263,7 +115819,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: c9837016b89aa19bfca0290170b289562b50051c58b3c80694baf2a714cc55da
+  reviewed_sha256: 250f9357dc41d9955901271e064cdfc5b9593f50be01350a913b4f92f1f89cae
 - path: capsuleer-schemas/examples/app-image/valid/machines.json
   role: support
   mode: manifest
@@ -115455,7 +116011,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: de7c79b5b70241af681e3e9f393c18322312ed19ee1554b31597034f610806fd
+  reviewed_sha256: 13f4a8d080d9617a982c3658a467ad22778df994fad2b8a8e9ee71493cc0eac2
 - path: capsuleer-schemas/examples/app-image/valid/package-units.json
   role: support
   mode: manifest
@@ -115523,7 +116079,7 @@ files:
   - id: IMP-0009
     reviewed_revision: 5
     review_note: Ticket 906 - the compiler emits the referenced package units with their package sources.
-  reviewed_sha256: c631234082eb82d49e7bfb3d8a874d83e7ead57be1eee520aa872181240c23fd
+  reviewed_sha256: 1f215cab46eb4c46628d31d8e123020dac45549aafeb629abef5a493664e7d59
 - path: capsuleer-schemas/schemas/app-image.schema.json
   role: implementation
   mode: manifest
@@ -121672,7 +122228,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
-  reviewed_sha256: a6e647922603c94a4b9f01da4a3b803767587cfc690d6038819f45742b5d669f
+  reviewed_sha256: 40c0465787406b8e43bcd37d3561090b6f13d15a323853b3d77bcfbdf83f811b
 - path: app/status-line-browser.test.mjs
   role: test
   mode: inline

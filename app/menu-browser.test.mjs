@@ -54,10 +54,12 @@ function labels() {
     expect(word(key), `CAS's text table names ${key}`).toBeTypeOf('string')
   return actions.map(name => word(`action.${name}.label`))
 }
-// Changes menus.default's own settings in a copy of CAS.
+// Changes menus.default's own settings in a copy of CAS. Ticket 2529: a capsule with a pop-out machine ends its menu
+// with Pop out, so these copies turn the navigation's off and its menu holds only the items under test.
 function withMenu(values) {
   const fixture = structuredClone(cas), menu = fixture.capsules['menus.default']
   for (const [key, value] of Object.entries(values)) setFixed(menu, key, value)
+  setFixed(fixture.capsules['cas.navigation'], 'behaviour.pop_out', false)
   return fixture
 }
 
@@ -304,10 +306,13 @@ for (const { width, run } of [
     const menu = menus.first(), names = labels()
     expect(await menu.getAttribute('aria-label') ?? await menu.evaluate(element =>
       document.getElementById(element.getAttribute('aria-labelledby'))?.textContent)).toBe(word('capsule.menus.default.title'))
-    // Every item in the catalogue default's order, with one separator before Hide.
+    // Every item in the catalogue default's order, with one separator before Hide. Ticket 2529: the docked navigation
+    // has a pop-out machine, so an enabled Pop out ends the menu.
     const items = menu.getByRole('menuitem')
-    expect(await items.count()).toBe(names.length)
+    expect(await items.count()).toBe(names.length + 1)
     for (const [index, name] of names.entries()) expect((await items.nth(index).innerText()).startsWith(name)).toBe(true)
+    expect(await items.last().innerText()).toBe(word('cas.menu.pop_out'))
+    expect(await items.last().getAttribute('aria-disabled')).not.toBe('true')
     expect(await menu.getByRole('separator').count()).toBe(1)
     // Its compiled field enables Settings; Fold and Help work too. Remaining actions explain why they are disabled.
     for (const [index, action] of actions.entries()) {
@@ -450,7 +455,10 @@ for (const width of [1440, 375]) test(`at ${width} px the keyboard opens the men
       await fits(page, menus.first(), width)
       const current = () => page.evaluate(() => document.activeElement?.getAttribute('role') === 'menuitem' ? document.activeElement.innerText : '')
       expect((await current()).startsWith(names[0])).toBe(true)
+      // Ticket 2529: the navigation's menu ends with Pop out, after the catalogue default's last item.
       await page.keyboard.press('End')
+      expect(await current()).toBe(word('cas.menu.pop_out'))
+      await page.keyboard.press('ArrowUp')
       expect((await current()).startsWith(names.at(-1))).toBe(true)
       await page.keyboard.press('Home')
       await page.keyboard.press('ArrowDown')

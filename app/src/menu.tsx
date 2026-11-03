@@ -11,6 +11,7 @@ import { SettingEditContext } from './setting-field'
 import { fieldsFor, noSettingsReason, SettingsPanel } from './settings-dialog'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet } from './theme'
 import { foldable } from './fold'
+import { useFrame } from './frame'
 import type { Raised } from './keys'
 import './menu.css'
 
@@ -48,7 +49,8 @@ export function useMenu(image: AppImage, root: string, elements: ReadonlyMap<str
       const detail = (event as CustomEvent<Raised>).detail
       if (detail?.target?.kind !== 'action' || detail.target.action !== 'open_menu') return
       const id = typeof detail.target.capsule === 'string' ? detail.target.capsule : detail.capsule
-      if (Object.hasOwn(image.capsules, id)) show(id, null)
+      // A long press (src/App.tsx, ticket 2529) gives the pointer, so its menu opens there as a right-click's does.
+      if (Object.hasOwn(image.capsules, id)) show(id, detail.pointer ?? null)
     }
     // The innermost drawn capsule under the pointer; a binding that took the right button (keys.ts) wins.
     const context = (event: MouseEvent) => {
@@ -72,10 +74,19 @@ export function useMenu(image: AppImage, root: string, elements: ReadonlyMap<str
     if (open) elements.get(open.capsule)?.focus()
     setOpen(undefined)
   }, [open, elements])
+  // Ticket 2529: Pop out and Dock draw the capsule anew in its other place, so the focus the menu gave back to it follows
+  // it there, as a moved capsule's does (stacking.tsx).
+  const following = useRef<string>()
+  useLayoutEffect(() => {
+    const id = following.current
+    following.current = undefined
+    if (id && (!document.activeElement || document.activeElement === document.body)) elements.get(id)?.focus()
+  })
+  const follow = useCallback((id: string) => { following.current = id }, [])
   // A live update (ticket 1741) whose image no longer has the menu's capsule drops the menu quietly.
   const gone = open !== undefined && !Object.hasOwn(image.capsules, open.capsule)
   useEffect(() => { if (gone) setOpen(undefined) }, [gone])
-  return { open: gone ? undefined : open, close }
+  return { open: gone ? undefined : open, close, follow }
 }
 
 type Item = Record<string, unknown>
@@ -139,9 +150,9 @@ function level(image: AppImage, locale: string, owner: string, title: string, li
 
 // One menu, as WAI-ARIA's menu pattern: arrow keys move through its items (disabled ones too), Home and End jump,
 // Right, Enter or Space open a submenu, Left or Escape close it, and Enter, Space or a click activate an item.
-export function MenuLayer({ image, locale, open, style, elements, close }: {
+export function MenuLayer({ image, locale, open, style, elements, close, follow }: {
   image: AppImage; locale: string; open: Opening; style?: CSSProperties
-  elements: ReadonlyMap<string, HTMLElement>; close: () => void
+  elements: ReadonlyMap<string, HTMLElement>; close: () => void; follow: (capsule: string) => void
 }) {
   const [renaming, setRenaming] = useState(false)
   const [settings, setSettings] = useState(false)
@@ -168,6 +179,15 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
       detail: { capsule: open.capsule, target: { kind: 'action', action, capsule: open.capsule } } }))
   }, [elements, open.capsule, close])
   const moves = useContext(MoveContext)
+  // Ticket 2529: a capsule whose pop-out machine runs offers Pop out while docked and Dock while floating; choosing one
+  // raises menu.pop_out or menu.dock into that machine. Its words are the cas.menu.pop_out and cas.menu.dock text keys.
+  const { machines } = useFrame()
+  const popOut = machines?.hasPopOut(open.capsule) && !machines.errorFor(open.capsule, 'pop_out')
+    ? machines.floating(open.capsule) ? 'dock' as const : 'pop_out' as const : undefined
+  const popOutEntry = useCallback((): Entry | undefined => popOut && {
+    label: text(image, locale, `cas.menu.${popOut}`),
+    run: () => { close(); follow(open.capsule); machines?.menuEntry(open.capsule, popOut) } },
+  [popOut, image, locale, close, follow, machines, open.capsule])
   const place = useCallback((target: string) => {
     close()
     moves.place(open.capsule, target)
@@ -203,13 +223,15 @@ export function MenuLayer({ image, locale, open, style, elements, close }: {
       const opens = setting(menu, 'content.menu.opens')
       // Surface marks the heading of a capsule whose fold hides something (src/renderers.tsx).
       const folds = foldable(capsule) && !!elements.get(open.capsule)?.querySelector(':scope > .capsule-heading[data-folds]')
-      return { opens, owner, top: level(image, locale, id as string, capsuleLabel(image, locale, id as string),
+      const top = level(image, locale, id as string, capsuleLabel(image, locale, id as string),
         items(setting(menu, 'content.menu.items')), { run, folds, places, moveReason: blocked, place, steps, reorder,
           swaps, swap, layoutReason: moves.locked ? layoutLockReason(image, locale) : undefined,
           renameReason: renameReason(image, locale, open.capsule, store),
-          settingsReason: fields.length ? undefined : noSettingsReason(image, locale) }, [id as string]) }
+          settingsReason: fields.length ? undefined : noSettingsReason(image, locale) }, [id as string])
+      const extra = popOutEntry()
+      return { opens, owner, top: extra ? { ...top, entries: [...top.entries, extra] } : top }
     } catch (error) { return { owner, error: (error as Error).message } }
-  }, [image, locale, open.capsule, run, elements, moves, place, reorder, swap, drawnKey, store, fields])
+  }, [image, locale, open.capsule, run, elements, moves, place, reorder, swap, drawnKey, store, fields, popOutEntry])
   const levels: Level[] = []
   if (model.top) {
     levels.push(model.top)

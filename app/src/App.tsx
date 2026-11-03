@@ -28,6 +28,7 @@ import { FoldContext, foldable, useFolds, type FoldStore } from './fold'
 import { MenuLayer, useMenu } from './menu'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { floatingLabel } from './capsule-machines'
+import { useBarSizes } from './bar-size'
 import { statusLine } from './status-line'
 import { type StoredValueError } from './store'
 import { useKeepFocus, useLiveStore } from './live-store'
@@ -135,9 +136,12 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   const folds = useFolds(image, root, elements.current, store)
   // Setting fields save and reset through the store, and show a refused write on the field (ticket 1972).
   const edits = useSettingEdits(store)
+  // A bar's dragged thickness is saved for the person and shows a refused save on the bar (ticket 2397).
+  const barSizes = useBarSizes(image, root, store)
   // A fold or a move the store refused shows on its capsule as a stored-value error does.
-  const given = useMemo(() => folds.errors.length || moved.errors.length ? [...storedErrors, ...folds.errors, ...moved.errors] : storedErrors,
-    [storedErrors, folds.errors, moved.errors])
+  const given = useMemo(() => folds.errors.length || moved.errors.length || barSizes.errors.length
+    ? [...storedErrors, ...folds.errors, ...moved.errors, ...barSizes.errors] : storedErrors,
+    [storedErrors, folds.errors, moved.errors, barSizes.errors])
   // A stored-value error shows on its capsule while that capsule is drawn. Every capsule the frame doesn't draw now
   // (not shown, on another page, in a folded or closed parent or a form without a body) is unmounted, so its error
   // shows on the app root instead, naming the capsule; no error is lost.
@@ -152,7 +156,7 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
     [given, root, mark, drawn])
   const pages = useMemo(() => [...layout.children.get(root)?.values() ?? []].flat()
     .filter(id => image.capsules[id].renderer === 'page'), [image, layout, root])
-  const frame = useFrameState(root, pages, pageId, barRuntime)
+  const frame = useFrameState(root, pages, pageId, barRuntime, barSizes)
   // The drawing components keep their identity while the frame state changes, so choosing a page, tab or bar
   // redraws in place instead of remounting the tree and losing focus.
   const Draw = useMemo(() => drawing(image, layout, locale, registry, contracts, elements.current),
@@ -184,7 +188,7 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
     <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}><DockMoveContext.Provider value={dock}>
     <Draw id={root} ancestors={[]} style={theme.style} />
     {menu.open && <MenuLayer key={menu.open.serial} image={image} locale={locale} open={menu.open} style={theme.style}
-      elements={elements.current} close={menu.close} />}
+      elements={elements.current} close={menu.close} follow={menu.follow} />}
     {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}
     <AboutPanel image={image} locale={locale} root={root} elements={elements.current} style={theme.style} />
   </DockMoveContext.Provider></SettingEditContext.Provider></StoredContext.Provider></MoveContext.Provider></FoldContext.Provider></FrameContext.Provider>
@@ -538,7 +542,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     const [failed, setFailed] = useState(false)
     useEffect(() => { frame.machines?.draw?.(id) }, [id, frame.machines?.draw])
     const runtimeError = frame.machines?.errorFor(id)
-    const popOut = usePopOutGestures(id, capsule, frame.machines)
+    const popOut = useLongPressMenu(id, capsule)
     const floating = frame.machines?.floating(id)
     const floats = floating || setting(capsule, 'placement.target') === 'float'
     const floatStyle = useFloatingGeometry(!!floats, capsule, frame.root, elements, useMoved(id))
@@ -578,9 +582,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       onClick={event => { popOut.onClick?.(event); if (!event.defaultPrevented) extra.onClick?.(event) }}
       onKeyDown={event => {
         if (event.defaultPrevented) return
-        popOut.onKeyDown?.(event)
         extra.onKeyDown?.(event)
-        if (popOut.onKeyDown && event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) event.preventDefault()
       }}
       ref={element => { if (element) elements.set(id, element); else elements.delete(id) }}>
       {opacityRule && <style>{opacityRule}</style>}
@@ -606,7 +608,9 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
 
 // A held pointer is one long press, without the click on release also becoming a press. Child capsules and native
 // controls own their gestures. Keymaps run first (keys.ts, capture phase); consumed events never reach a machine.
-function usePopOutGestures(id: string, capsule: Parameters<typeof setting>[0], machines?: BarRuntime): HTMLAttributes<HTMLElement> {
+// Ticket 2529 (REQ-0032): a long press on any capsule opens its menu at the pointer, as a right-click does; Pop out and
+// Dock are that menu's entries (src/menu.tsx), so the press no longer reaches a pop-out machine.
+function useLongPressMenu(id: string, capsule: Parameters<typeof setting>[0]): HTMLAttributes<HTMLElement> {
   const hold = useRef<{ timer: ReturnType<typeof setTimeout>; detach: () => void; pointer: number }>()
   const suppressClick = useRef(false)
   const cancel = () => {
@@ -616,8 +620,7 @@ function usePopOutGestures(id: string, capsule: Parameters<typeof setting>[0], m
   useEffect(() => {
     window.addEventListener('blur', cancel)
     return () => { cancel(); window.removeEventListener('blur', cancel) }
-  }, [id, capsule, machines?.ready])
-  if (!machines?.hasPopOut(id) || machines.errorFor(id, 'pop_out')) return {}
+  }, [id, capsule])
   const owns = (event: { target: EventTarget; currentTarget: HTMLElement }) => event.target instanceof Element &&
     event.target.closest('[data-capsule-id]') === event.currentTarget &&
     !event.target.closest('button, input, select, textarea, a[href], [contenteditable], [data-bar-grip]')
@@ -627,7 +630,7 @@ function usePopOutGestures(id: string, capsule: Parameters<typeof setting>[0], m
       if (event.defaultPrevented || event.button !== 0 || !owns(event)) return
       const ms = setting(capsule, 'interaction.long_press_ms')
       if (typeof ms !== 'number' || !Number.isSafeInteger(ms) || ms < 0) return
-      const element = event.currentTarget
+      const element = event.currentTarget, pointer = { x: event.clientX, y: event.clientY }
       // A keymap's long-press dispatch takes precedence over this generic mechanic, just as its click does.
       const consumed = () => { cancel(); element.removeEventListener('capsule-dispatch', consumed) }
       element.addEventListener('capsule-dispatch', consumed, { once: true })
@@ -636,7 +639,9 @@ function usePopOutGestures(id: string, capsule: Parameters<typeof setting>[0], m
         cancel()
         if (!element.isConnected) return
         suppressClick.current = true
-        machines.longPress(id)
+        // The same open_menu the keymap raises (keys.ts), with the press's position, so the menu opens at the pointer.
+        element.dispatchEvent(new CustomEvent('capsule-dispatch', { bubbles: true,
+          detail: { capsule: id, target: { kind: 'action', action: 'open_menu', capsule: id }, pointer } }))
       }, ms) }
     },
     onPointerMove(event) {
@@ -644,14 +649,9 @@ function usePopOutGestures(id: string, capsule: Parameters<typeof setting>[0], m
       if (hold.current && (event.pointerId !== hold.current.pointer || !owns(event))) cancel()
     },
     onPointerUp: cancel, onPointerCancel: cancel, onPointerLeave: cancel, onLostPointerCapture: cancel,
+    // The click that ends a long press isn't also a click on the capsule.
     onClick(event) {
-      if (!owns(event)) return
-      if (suppressClick.current) { suppressClick.current = false; event.preventDefault(); return }
-      if (!event.defaultPrevented) machines.press(id)
-    },
-    onKeyDown(event) {
-      if (!event.defaultPrevented && event.target === event.currentTarget && !event.repeat && (event.key === 'Enter' || event.key === ' '))
-        machines.press(id)
+      if (owns(event) && suppressClick.current) { suppressClick.current = false; event.preventDefault() }
     },
   }
 }

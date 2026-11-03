@@ -28,10 +28,10 @@ vi.mock('./module_bindings', async original => {
 })
 vi.mock('./bar-runtime', () => ({ useBarRuntime: () => ({ ready: true, hasBindings: false,
   has: () => false, draw() {}, isOpen: () => false, setOpen() {}, errorFor: () => undefined,
-  popOut: () => undefined, floating: () => false, hasPopOut: () => false, press() {}, longPress() {} }) }))
+  popOut: () => undefined, floating: () => false, hasPopOut: () => false, menuEntry() {} }) }))
 const floating = (...ids: string[]): BarRuntime => ({ ready: true, hasBindings: false, has: () => false, draw() {},
   isOpen: () => false, setOpen() {}, errorFor: () => undefined, popOut: id => ids.includes(id) ? 'floating' : undefined,
-  floating: id => ids.includes(id), hasPopOut: () => false, press() {}, longPress() {} })
+  floating: id => ids.includes(id), hasPopOut: () => false, menuEntry() {} })
 const at = (container: HTMLElement, id: string) => container.querySelector<HTMLElement>(`[data-capsule-id="${id}"]`)!
 const sequence = (container: HTMLElement, host: string) => [...at(container, host).querySelectorAll<HTMLElement>('[data-capsule-id]')]
   .filter(c => c.parentElement?.closest('[data-capsule-id]') === at(container, host)).map(c => c.dataset.capsuleId!)

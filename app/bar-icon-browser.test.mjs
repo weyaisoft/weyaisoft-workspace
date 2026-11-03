@@ -62,7 +62,8 @@ for (const width of [1440, 375]) for (const edge of ['left', 'right', 'top', 'bo
       const thickness = async () => { const box = await element.boundingBox(); return Math.round(across ? box.width : box.height) }
       expect(await element.getAttribute('data-edge')).toBe(edge)
       expect(await thickness()).toBe(200)
-      // A session drag is distinct from the compiled setting: both must survive an icon/full round trip.
+      // A dragged thickness is distinct from the compiled setting: both must survive an icon/full round trip. Since ticket
+      // 2397 the drag is also saved as the person's own layout.thickness.
       const grip = await element.locator('.bar-grip').boundingBox(), x = grip.x + grip.width / 2, y = grip.y + grip.height / 2
       const sign = edge === 'left' || edge === 'top' ? 1 : -1
       await page.mouse.move(x, y); await page.mouse.down()
@@ -80,11 +81,13 @@ for (const width of [1440, 375]) for (const edge of ['left', 'right', 'top', 'bo
       expect(Math.round(across ? slot.width : slot.height), 'the edge reserves icon thickness, with no invisible 200px slot').toBe(40)
       await form('full')
       expect(await thickness(), 'changing form preserves the dragged session thickness').toBe(210)
-      expect(bar.settings['layout.thickness'].layers.own.value, 'the saved thickness is never overwritten with 40').toBe(200)
-      expect(fake.changeSets()).toEqual([])
+      expect(bar.settings['layout.thickness'].layers.own.value, 'the compiled thickness is never overwritten with 40').toBe(200)
+      // Ticket 2397: the drag is saved once, as the person's own 210, and the icon's 40 is never saved.
+      await expect.poll(() => fake.changeSets().length).toBe(1)
+      expect(fake.changeSets()[0].set.map(s => [s.value.setting, s.value.scope, s.value.value])).toEqual([['layout.thickness', 'personal', 210]])
       await page.reload()
       await element.waitFor()
-      expect(await thickness(), 'reload uses the unchanged compiled thickness').toBe(200)
+      await expect.poll(thickness, 'reload keeps the person\'s saved thickness').toBe(210)
       expect(await page.locator('[role="alert"]').allTextContents()).toEqual([])
       expect(errors).toEqual([])
     } finally { await page.close() }
@@ -135,8 +138,9 @@ for (const width of [1440, 375]) for (const edge of ['left', 'right']) for (cons
         await expect.poll(() => element.getAttribute('data-form')).toBe('full')
         expect(await thickness(), 'full error form retains the saved or dragged width').toBe(expected)
         expect(Math.round((await page.locator(`[data-slot-for="${ID}"]`).boundingBox()).width)).toBe(expected)
-        // Clearing each error restores icon size without losing either thickness layer.
-        bar.settings = structuredClone(healthy); values.length = 0
+        // Clearing each error restores icon size without losing either thickness layer. Ticket 2397: the store keeps the
+        // person's saved thickness, so clearing the injected value leaves that one in place.
+        bar.settings = structuredClone(healthy); values.splice(0, values.length, ...values.filter(v => v.setting === 'layout.thickness'))
         setFixed(bar, 'placement.display', 'icon')
         await publish()
         await expect.poll(() => element.getAttribute('data-form')).toBe('icon')
@@ -146,7 +150,9 @@ for (const width of [1440, 375]) for (const edge of ['left', 'right']) for (cons
         await expect.poll(thickness).toBe(expected)
       }
       expect(bar.settings['layout.thickness'].layers.own.value).toBe(200)
-      expect(fake.changeSets()).toEqual([])
+      // Ticket 2397: the one drag is saved once, as the person's own 210; no error form or icon size is ever saved.
+      expect(fake.changeSets().map(c => c.set.map(s => [s.value.setting, s.value.scope, s.value.value])))
+        .toEqual([[['layout.thickness', 'personal', 210]]])
     } finally { await page.close() }
   })
 }

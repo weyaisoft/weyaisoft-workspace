@@ -6,7 +6,8 @@
 // behaviour.pop_out_machine names (ticket 1546's settings and contracts: hidden/visible, docked/floating).
 //   machineBindings(image) -> { show: {capsule: machine}, popOut: {capsule: machine} }
 //   startCapsuleMachines(runtime, image, locale?) -> { draw(capsule), states(), state(capsule, kind), press(capsule, kind),
-//     longPress(capsule), errors: {capsule: {show?, pop_out?}}, close() }, where kind is 'show' or 'pop_out' and states() is
+//     menuEntry(capsule, 'pop_out' | 'dock'), errors: {capsule: {show?, pop_out?}}, close() }, where kind is 'show' or
+//     'pop_out' and states() is
 //     { capsule: { show?, pop_out? } }, the shape window.capsuleMachines() returns.
 // On the spec's base commit every test fails at import: src/capsule-machines.ts doesn't exist. Ticket 1599 now
 // supplies named instances; the app must pass each capsule's id and read its state through that instance.
@@ -87,16 +88,19 @@ test('two bars naming the same machine keep separate state, each through its own
   expect([machines.state(BOTTOM, 'show'), machines.state(SECOND, 'show')]).toEqual(['hidden', 'visible'])
 }))
 
-test('a pop-out round trip: a long press floats a capsule, a press docks it, and its neighbour stays docked', () => withMachines(cas, machines => {
-  // A press on a docked capsule and a long press on a floating one take no transition.
+// Ticket 2529: the pop-out machine moves on the menu's Pop out (menu.pop_out) and Dock (menu.dock), not on a press.
+test('a pop-out round trip: the menu\'s Pop out floats a capsule, its Dock docks it, and its neighbour stays docked', () => withMachines(cas, machines => {
+  // Dock on a docked capsule, Pop out on a floating one and a press either way take no transition.
+  machines.menuEntry(NOTES, 'dock')
   machines.press(NOTES, 'pop_out')
   expect(machines.state(NOTES, 'pop_out')).toBe('docked')
-  machines.longPress(NOTES)
+  machines.menuEntry(NOTES, 'pop_out')
   expect(machines.state(NOTES, 'pop_out')).toBe('floating')
   expect(machines.state(ACTIVITY, 'pop_out')).toBe('docked')
-  machines.longPress(NOTES)
-  expect(machines.state(NOTES, 'pop_out')).toBe('floating')
+  machines.menuEntry(NOTES, 'pop_out')
   machines.press(NOTES, 'pop_out')
+  expect(machines.state(NOTES, 'pop_out')).toBe('floating')
+  machines.menuEntry(NOTES, 'dock')
   expect(machines.state(NOTES, 'pop_out')).toBe('docked')
 }))
 
@@ -112,7 +116,7 @@ test('a machine that fails to start, or breaks its contract\'s states, is that c
       expect(() => machines.press(BOTTOM, 'show')).toThrow()
       expect(machines.states()).toEqual(before)
       // Every other capsule still runs.
-      machines.longPress(NOTES)
+      machines.menuEntry(NOTES, 'pop_out')
       expect(machines.state(NOTES, 'pop_out')).toBe('floating')
     })
   }
@@ -120,7 +124,7 @@ test('a machine that fails to start, or breaks its contract\'s states, is that c
 
 test('an event for a capsule with no machine of that kind is refused and changes nothing', () => withMachines(cas, machines => {
   const before = machines.states()
-  for (const call of [() => machines.press('cas.app', 'pop_out'), () => machines.longPress('cas.pages.home'),
+  for (const call of [() => machines.press('cas.app', 'pop_out'), () => machines.menuEntry('cas.pages.home', 'pop_out'),
     () => machines.press('cas.bar.right', 'show')]) expect(call).toThrow()
   expect(machines.states()).toEqual(before)
 }))

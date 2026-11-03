@@ -63,7 +63,23 @@ async function run() {
 const args = process.argv.slice(2), faults = args.includes('--faults')
 const images = args.filter(arg => arg !== '--faults')
 if (!images.length) images.push('demo-image.json')
-const defaults = Object.fromEntries(JSON.parse(await readFile('../capsuleer-schemas/catalogue/settings.json', 'utf8')).settings.map(s => [s.id, s.default]))
+const catalogue = JSON.parse(await readFile('../capsuleer-schemas/catalogue/settings.json', 'utf8')).settings
+const defaults = Object.fromEntries(catalogue.map(s => [s.id, s.default]))
+// Ticket 2497: the words a capsule may draw. Every string the image's text tables, capsules (their *_key names excepted)
+// and settings carry, and the catalogue settings' units and choices; a table word with a {placeholder} matches any filling.
+// Visible text inside a capsule that has a letter and is none of these is unkeyed text, and fails the check.
+const drawable = image => {
+  const found = new Set()
+  const walk = (value, name = '') => {
+    if (typeof value === 'string') { if (!name.endsWith('_key')) found.add(value.replace(/\s+/g, ' ').trim()) }
+    else if (Array.isArray(value)) for (const item of value) walk(item)
+    else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) walk(item, key)
+  }
+  walk(image.text); walk(image.capsules); walk(image.settings)
+  for (const setting of catalogue) walk({ unit: setting.value_type?.unit, values: setting.value_type?.values })
+  const words = [...found].filter(Boolean)
+  return { words, templates: words.filter(word => /\{[^{}]+\}/.test(word)) }
+}
 const core = JSON.parse(await readFile('../capsuleer-schemas/catalogue/core.json', 'utf8'))
 const declaredZero = image => Object.keys(image.capsules).filter(id => {
   const entry = image.capsules[id].settings?.['appearance.opacity']
@@ -100,7 +116,7 @@ try {
   async function inspect(page, image, width, errors, selectedPage) {
     const problem = await page.evaluate(async ({ width, selectedPage, zeroOpacity }) => {
       // Transfer JSON as an HTTP body, avoiding Playwright's recursive argument encoding of the full image per check.
-      const { image, defaults, core } = await (await fetch('/__screen_expected__.json')).json()
+      const { image, defaults, core, drawable } = await (await fetch('/__screen_expected__.json')).json()
       // Anchored top-layer surfaces take the browser's next scroll snapshot, just as sticky/composited content does.
       const paintedFrame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
       const setting = (capsule, id) => {
@@ -348,6 +364,22 @@ try {
         if ([...range.getClientRects()].some(nonempty)) return `${parent.tagName}: visible text outside a capsule`
       }
       if (document.querySelector('[role="alert"]')) return `${document.querySelector('[role="alert"]').closest('[data-capsule-id]')?.getAttribute('data-capsule-id') ?? 'app'}: renderer error`
+      // Ticket 2497: visible text inside a capsule comes from its text table, its values or is a number (no letters).
+      const words = new Set(drawable.words)
+      const templates = drawable.templates.map(word => new RegExp(`^${word.split(/\{[^{}]+\}/)
+        .map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.+')}$`))
+      const keyed = text => !/\p{L}/u.test(text) || words.has(text) || templates.some(template => template.test(text))
+      const inside = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+      for (let node = inside.nextNode(); node; node = inside.nextNode()) {
+        const parent = node.parentElement, text = node.textContent.replace(/\s+/g, ' ').trim()
+        const owner = parent?.closest('[data-capsule-id]')
+        if (!text || !owner || parent.closest('script, style') || keyed(text)) continue
+        const style = getComputedStyle(parent)
+        if (style.display === 'none' || style.visibility !== 'visible') continue
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        if ([...range.getClientRects()].some(nonempty)) return `${owner.getAttribute('data-capsule-id')}: unkeyed text inside a capsule: "${text}"`
+      }
       if (typeof window.capsuleBoxes !== 'function') return 'capsuleBoxes unavailable'
       const boxes = window.capsuleBoxes()
       if (boxes.length !== drawn.length) return `capsuleBoxes count ${boxes.length}, expected ${drawn.length}`
@@ -446,7 +478,7 @@ try {
   }
   for (const file of images) {
     const image = JSON.parse(await readFile(file, 'utf8'))
-    const expected = JSON.stringify({ image, defaults, core })
+    const expected = JSON.stringify({ image, defaults, core, drawable: drawable(image) })
     // Each width owns its page/context, routes and fault mutations. Preserve width order for reports and failures.
     const reports = [[1440, 900], [375, 812]].map(async ([width, height]) => {
       const report = []
@@ -565,7 +597,7 @@ try {
           report.push(`${width}px: caught ${fault} injection at ${target}: ${reason}`)
           await clean(page)
         }
-        for (const fault of ['outside', 'zero-height', 'bare-text', 'hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', ...(width === 375 ? ['overflow'] : [])]) {
+        for (const fault of ['outside', 'zero-height', 'bare-text', 'unkeyed-text', 'hidden', 'invisible-ancestor', 'transparent', 'transparent-ancestor', 'off-screen', 'clipped', 'overlay', ...(width === 375 ? ['overflow'] : [])]) {
           await page.evaluate(fault => {
             window.__screenCleanup = []
             const restore = fn => window.__screenCleanup.push(fn)
@@ -578,6 +610,11 @@ try {
             if (fault === 'outside') { const e = document.createElement('div'); e.textContent = 'intruder'; e.id = 'injected'; append(e) }
             if (fault === 'zero-height') { const e = document.createElement('div'); e.style.height = '0'; e.textContent = 'intruder'; append(e) }
             if (fault === 'bare-text') { const node = document.createTextNode('intruder'); document.getElementById('root').append(node); restore(() => node.remove()) }
+            // A literal word inside a capsule's own markup, as a hard-coded button word would be (ticket 2497).
+            if (fault === 'unkeyed-text') {
+              const owner = document.querySelector('[data-renderer="page"] [data-capsule-id]') ?? document.querySelector('[data-capsule-id]')
+              const e = document.createElement('span'); e.textContent = 'Unkeyedword'; owner.append(e); restore(() => e.remove())
+            }
             if (fault === 'hidden') style(document.querySelector('[data-capsule-id]'), 'display', 'none')
             if (fault === 'invisible-ancestor') style(document.querySelector('[data-host]'), 'visibility', 'hidden')
             if (fault === 'transparent') style(document.querySelector('[data-capsule-id]'), 'opacity', '0')
@@ -589,7 +626,7 @@ try {
           }, fault)
           let reason = ''
           try { await inspect(page, image, width, errors) } catch (error) { reason = error.message }
-          const expected = { outside: 'visible element outside a capsule', 'zero-height': 'visible element outside a capsule', 'bare-text': 'visible text outside a capsule', hidden: 'not visible', 'invisible-ancestor': 'not visible', transparent: 'not visible', 'transparent-ancestor': 'not visible', 'off-screen': 'not visible', clipped: 'not visible', overlay: 'not visible', overflow: 'horizontal overflow' }[fault]
+          const expected = { outside: 'visible element outside a capsule', 'zero-height': 'visible element outside a capsule', 'bare-text': 'visible text outside a capsule', 'unkeyed-text': 'unkeyed text inside a capsule: "Unkeyedword"', hidden: 'not visible', 'invisible-ancestor': 'not visible', transparent: 'not visible', 'transparent-ancestor': 'not visible', 'off-screen': 'not visible', clipped: 'not visible', overlay: 'not visible', overflow: 'horizontal overflow' }[fault]
           if (!reason.includes(expected)) throw Error(`${width}px: failed to catch ${fault} injection: ${reason || 'no error'}`)
           report.push(`${width}px: caught ${fault} injection`)
           await clean(page)
