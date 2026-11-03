@@ -309,6 +309,10 @@ export function SettingField(v: RendererView) {
   const notDefault = !edits.store ? READ_ONLY.no_store : field.personal === 'locked' ? READ_ONLY.locked
     : !field.shared ? NOT_DEFAULT.not_shared : field.layer !== 'personal' ? NOT_DEFAULT.not_yours
     : edits.pending.has(field.field) ? NOT_DEFAULT.pending : undefined
+  // Ticket 2497: the buttons' words are text keys, with no English stand-in. A key the table lacks throws here, so the
+  // capsule's boundary shows "Missing text in <locale>." as its error, as a menu's missing word does.
+  const words = { reset: v.word('cas.setting.reset'), all: v.word('cas.setting.reset_all').replaceAll('{count}', String(own)),
+    makeDefault: v.word('cas.setting.make_default') }
   return <div className="setting-field">
     <label htmlFor={control} {...v.part('label')}>{field.label}</label>
     <span className="setting-value" {...v.part('value')}>
@@ -316,17 +320,17 @@ export function SettingField(v: RendererView) {
     <span id={provenance} className="provenance-tag" {...v.part('provenance_tag')}>{reason(v, layerNames[field.layer])}</span>
     {blocked && <span id={why} className="setting-reason">{reason(v, READ_ONLY[blocked])}</span>}
     <button type="button" className="reset-link" disabled={!resettable} onClick={() => edits.reset(field)}
-      {...(resettable ? { 'data-focus-stop': '' } : {})} {...v.part('reset_link')}>Reset</button>
+      {...(resettable ? { 'data-focus-stop': '' } : {})} {...v.part('reset_link')}>{words.reset}</button>
     {/* Not the reset_link part: a live update gives focus back to a part by name (useKeepFocus), which would be Reset.
         Focus moving elsewhere clears holding; a redraw removing the button moves it nowhere (no relatedTarget). */}
     <button ref={all} type="button" className="reset-link reset-all" disabled={!allowed} onClick={() => edits.resetAll(field)}
       onFocus={() => { edits.holding.current = field.field }}
       onBlur={event => { if (event.relatedTarget && edits.holding.current === field.field) edits.holding.current = undefined }}
-      {...(allowed ? { 'data-focus-stop': '' } : {})}>Reset all ({own})</button>
+      {...(allowed ? { 'data-focus-stop': '' } : {})}>{words.all}</button>
     {/* Its reason is announced as its description, not shown: most fields show no value of the person's, so a visible
         reason would sit under nearly every field. */}
     <button type="button" className="reset-link make-default" disabled={!!notDefault} onClick={() => edits.makeDefault(field)}
-      {...(notDefault ? { 'aria-describedby': whyNot } : { 'data-focus-stop': '' })}>Make default</button>
+      {...(notDefault ? { 'aria-describedby': whyNot } : { 'data-focus-stop': '' })}>{words.makeDefault}</button>
     {notDefault && <span id={whyNot} hidden>{reason(v, notDefault)}</span>}
     {refusals.length > 0 && <p id={refusal} className="setting-refusal" {...v.part('refusal')}>{refusals.join(' ')}</p>}
   </div>

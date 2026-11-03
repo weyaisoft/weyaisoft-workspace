@@ -80,6 +80,9 @@ test('every catalogue renderer draws through its own registry component', () => 
   entries.find(c => c.renderer === 'setting_field')!.family = { binding: { kind: 'setting', key: 'app/appearance.show_status_line' } }
   const fixture = image(...entries)
   fixture.text['en-GB']['setting.appearance.show_status_line.label'] = { text: 'Show status line' }
+  // Ticket 2497: so are its button words.
+  for (const [key, text] of [['cas.setting.reset', 'Reset'], ['cas.setting.reset_all', 'Reset all ({count})'], ['cas.setting.make_default', 'Make default']])
+    fixture.text['en-GB'][key] = { text }
   const { container } = render(<ImageView image={fixture} />)
   for (const id of Object.keys(renderers)) expect(element(container, id)?.dataset.renderer).toBe(id)
   expect(screen.queryByRole('alert')).toBeNull()

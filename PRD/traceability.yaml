@@ -12256,7 +12256,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: fbccee037c8da9e03abb426859222d6f4312d26fce51ac8f531ce3c2e59d8361
+  reviewed_sha256: c0d14243052a50ff25cbb4bb41eee05fb795782f745170e4a5156a2f47e839cf
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -16525,7 +16525,7 @@ files:
   - id: TST-0018
     reviewed_revision: 5
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: 260ba2d919ed1e2388dce1379f371765bfb7aed071fada977937000cb5aa2857
+  reviewed_sha256: f007115f13dc96d2037546c96fc2909b82e032f5a19e52b422bede18b0e982b7
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -17804,7 +17804,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 1981 - the bad-placement isolation test uses a malformed target.
-  reviewed_sha256: f640fe2546d23f9eaad47f6708c9fbd3ac6af57c008d3199b5c570717f1625ee
+  reviewed_sha256: 5329d21385763e439960e65ae95fe069398e0135e6b78c6964ac2cd1466437d4
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -18674,7 +18674,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: 0488835ad2e36dbdfdb56f84b1e95b4b2e8d44850244ae4f5a5a2e9338a1c072
+  reviewed_sha256: 6f8dff5629d09459facceb39ab07f8d6a8a01b25377f88c6b13753ec6b858b6b
 - path: app/src/fixtures/compiled.ts
   role: test
   mode: inline
@@ -22596,7 +22596,229 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: 68b2fe2f0394a811ea74b7512a0dbe1eaefd9f49ac0a11e3e63abc52e4d50566
+  reviewed_sha256: 76fcbb37bc51bdb7b0490eae4289c4976a6cec716db9bac023f806fa16c78778
+- path: app/src/text-keys.test.tsx
+  role: test
+  mode: inline
+  reason: Setting field and Help panel words follow the text table, and a missing key is the capsule error.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: IMP-0020
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  reviewed_sha256: e20230476b8b9ee1c177fdda5fd6cf26cc90f55610dd1b564b6b3d9a044c2487
+- path: app/text-keys-screen.test.mjs
+  role: test
+  mode: inline
+  reason: The screen check refuses a literal word inside a capsule and injects one with --faults.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: REQ-0034
+    reviewed_revision: 2
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: IMP-0020
+    reviewed_revision: 6
+    review_note: Reviewed IMP-0020 revision 6 - implemented with evidence in the 2026-11-02 re-audit (ticket 2464); this file mapping is unchanged.
+  - id: TST-0018
+    reviewed_revision: 5
+    review_note: Ticket 2497 - the words a setting field and the Help panel draw come from text keys, and the screen check refuses unkeyed text inside a capsule.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Required origin of the text and Help items exercised by ticket 2497.
+  reviewed_sha256: e9ba0301d2fbdab119f1577f537e627ac4295da91e45a27027d1dad98cde41da
 - path: app/src/help.tsx
   role: implementation
   mode: inline
@@ -22710,7 +22932,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
-  reviewed_sha256: a26835cab7e44fd68345f368cae737fd61e455626a29119ad05bd03a6ec4a407
+  reviewed_sha256: eb2f629b3a41339ae0ea91cf0029a4756bfc92032d6ba11c9e67c0b9695eb332
 - path: app/src/image.ts
   role: implementation
   mode: inline
@@ -28090,7 +28312,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - setting-field capsules over the six layers and type locks, with per-field
       refusal display; reset and saving are deferred.
-  reviewed_sha256: fe37424b1f5d9e36485277e520d57f30053ca788ed1a6b21a3ec4335f6def07d
+  reviewed_sha256: 5a6d5c60b8f56896d6dbfde7dda8a894dcca32574aea77b7c16c1bc159a71674
 - path: app/src/settings-dialog.tsx
   role: implementation
   mode: inline
@@ -109431,7 +109653,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
-  reviewed_sha256: d7583da2d27c35e2a51277c1d2f2a2d701522a11a72fcb6bbd2ac18c9191bad7
+  reviewed_sha256: f1e04a0d478144d2c64b51148acaed64b6742f8f6197af80a36bdf2771bfd2b3
 - path: packages/cas/manual.md
   role: support
   mode: generated
