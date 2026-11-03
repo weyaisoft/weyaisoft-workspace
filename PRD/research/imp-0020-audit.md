@@ -335,3 +335,59 @@ TST-0018 stays `accepted`: three clauses are missing.
 - Text keys inside capsules (TST-0018 "no text outside a text key"): a ticket would move the setting field's `Reset`, `Reset all (n)` and `Make default` words and the Help panel's `Help`/`Intent` labels and fallbacks to text keys (with CAS entries), and add a check that fails when a CAS screen draws text inside a capsule that no text key produced, for example a screen-check rule that compares each capsule's visible strings with its image's text table and resolved values.
 - Package types in the manual (TST-0018 "the manual lists every capsule type"): a ticket would have `capc manual` list the type of every capsule it is given, package types included (`acme.heatmap`, `reviewchecks.script_type`, `statusline.panel`, `typed.rule` today), or the lead would narrow the clause to the core catalogue's types.
 - The manual follows a catalogue change (TST-0018 "changes when the catalogue does"): a ticket would add a compiler test that generates the manual, changes a catalogue type's description in a temporary copy of the catalogue, regenerates, and checks the new text appears and `--check` refuses the old manual.
+
+## Re-audit of TST-0018, 2026-11-03
+
+Main commit: `8a8d0c5e838cef5ab3d86c5429711a529f3ffed1` (ticket 2546, run on linux-host, 16 cores). Only TST-0018 is
+re-checked; every section above is left as it was. Its clauses are the description in `PRD/implementation.yaml` (lines
+1921-1923, revision 5), split at "and", commas and full stops. Since the 2026-11-02 re-audit, tickets 2484 (bb0d6798:
+package types in the manual and two catalogue-change tests), 2497 (f880c08e: the setting field's and Help panel's words
+from text keys, and the unkeyed-text screen rule) and 2539 (8a8d0c5e: each capsule judged against its own words, the
+foreign-text fault and the Help close name) merged.
+
+Commands, all run for this re-audit. App commands ran in `app/` after `cargo build -p capsule-runtime-wasm --target
+wasm32-unknown-unknown --release --offline` (passed) and `npm ci --offline --ignore-scripts --cache vendor/npm` (passed,
+0 vulnerabilities):
+
+- **Unit:** `npx vitest run --configLoader runner --bail 0 --dir . src/text-keys.test.tsx src/help.test.tsx
+  src/about.test.tsx` printed `Test Files  3 passed (3)`, `Tests  51 passed (51)` (text-keys 22, help 6, about 23).
+- **Browser:** `npx vitest run --configLoader runner --bail 0 --dir . text-keys-screen.test.mjs help-browser.test.mjs
+  about-browser.test.mjs keyboard-reach-browser.test.mjs` printed `Test Files  4 passed (4)`,
+  `Tests  34 passed | 1 skipped (35)` (text-keys-screen 3, help 9 with its opt-in capture skipped, about 11,
+  keyboard-reach 12).
+- **Screen:** `node screen-check.mjs --faults cas-image.json demo-image.json` exited 0. `cas.pages.home`,
+  `cas.pages.settings` and `cas.pages.support` and the demo passed at 1440 and 375 px. At both widths, for both images,
+  it printed `caught bare-text injection`, `caught unkeyed-text injection` and `caught foreign-text injection`, among 68
+  `caught` lines, and the responsiveness gate printed 301 frames.
+- **Manual:** `cargo test -p capsule-compiler --offline --test manual` printed `test result: ok. 8 passed; 0 failed`:
+  `manual_covers_catalogue_capsules_and_family_and_checks_bytes`, `committed_manual_is_current`,
+  `manual_follows_a_core_catalogue_change`, `manual_follows_a_package_type_change`,
+  `manual_lists_package_types_with_version_label_and_purpose`, `manual_types_are_sorted_by_id_and_core_blocks_keep_their_form`,
+  `a_package_type_whose_label_key_does_not_resolve_is_refused_without_writing_output` and
+  `unknown_title_is_refused_without_writing_output`.
+- **Probes:** the 2026-11-02 grep, `grep -n -E ">(Reset|Reset all|Make default)[ <(]|label: '(Help|Intent)'|\?\? '(Help|Close)'"
+  app/src/setting-field.tsx app/src/help.tsx`, now prints nothing (exit 1). `grep -n -E "unkeyed text inside a
+  capsule|foreign" app/screen-check.mjs` prints the rule at `app/screen-check.mjs:414` and the faults at `:633`, `:653`
+  and `:669`.
+- **Census:** a scratch script (not committed) read `app/cas-image.json` and resolved each capsule's `interaction.menu`
+  and its menu's `content.menu.items` as `app/src/image.ts` does, taking a setting the image leaves out at its default in
+  `capsuleer-schemas/catalogue/settings.json`. It printed `capsules 470 without help 0`; `drawable 464 without a menu
+  offering Help 0 ... menus menus.default menus.tables bars 6 with Help menu 6`; `core types 25 without heading []`; and
+  `types used in the image 28 package types ["acme.heatmap","reviewchecks.script_type","statusline.panel","typed.rule"]
+  without heading []` (headings in `packages/cas/manual.md`). "Help" means a nonblank en-GB `help_key` entry, or a
+  nonblank intent when no key is declared, as `app/src/help.tsx` reads it.
+
+### TST-0018: All text comes from keys and every capsule has help
+
+| Clause | File and command | What it printed | Verdict |
+| --- | --- | --- | --- |
+| The screen check finds no text outside a text key on any CAS screen | `app/screen-check.mjs:69-106` builds each capsule's own words (its strings, the table words its `*_key` names and its type's label resolve to, its settings' units and choices, a setting field's shared `cas.setting.*` words), and `:390-415` fails visible lettered text inside a capsule that isn't one of them. The screen command; `app/text-keys-screen.test.mjs`; `app/src/text-keys.test.tsx`; the grep | Every CAS page passed at 1440 and 375 px; `caught unkeyed-text injection` (a literal word) and `caught foreign-text injection` (`Reset`, another capsule's word) at both widths; text-keys-screen 3 passed ("every CAS page passes the screen check at both widths, words from the table included", "--faults injects a literal word inside a capsule at both widths and catches it", "a literal word inside a capsule is refused, naming the word"); text-keys 22 passed (the field's and Help panel's words follow a changed table; a removed key shows the capsule's error); the grep printed nothing | Holds |
+| every capsule has Help | `app/src/help.tsx`; the census; `app/keyboard-reach-browser.test.mjs`; `app/help-browser.test.mjs`; `app/src/help.test.tsx` | Census: 470 capsules without help 0, 464 drawable capsules without a menu offering Help 0, all 6 bars with one; keyboard-reach passed "the keyboard opens every capsule kind's menu on Home, Settings and Help" and "Fold, Help, Rename and Settings work from the capsule menu" at 1440 and 375 px; help-browser passed F1 on a dock tab at 1440, 375 and 320 px and both close-name cases; help 6 passed | Holds |
+| About opens from the brand by pointer | `app/about-browser.test.mjs`; `app/src/about.test.tsx` | about-browser passed "D4 ... click on the brand opens About, which fits, and Escape gives focus back" at 1440, 375 and 320 px; about 23 passed | Holds |
+| and by keyboard | `app/about-browser.test.mjs`; `app/src/about.test.tsx` | about-browser passed "D4 ... Enter on the brand" and "D4 ... Space on the brand opens About" at 1440, 375 and 320 px; about 23 passed | Holds |
+| the manual lists every capsule type | `crates/capsule-compiler/tests/manual.rs`; `packages/cas/manual.md`; the census | `manual_lists_package_types_with_version_label_and_purpose` and `manual_covers_catalogue_capsules_and_family_and_checks_bytes` passed; census: 25 core types and 4 package types used in the image (`acme.heatmap`, `reviewchecks.script_type`, `statusline.panel`, `typed.rule`), none without a heading | Holds |
+| and changes when the catalogue does | `crates/capsule-compiler/tests/manual.rs` | `manual_follows_a_core_catalogue_change`, `manual_follows_a_package_type_change` and `committed_manual_is_current` passed | Holds |
+
+Every clause of TST-0018 holds: it is set to `verified` (revision 6), with evidence for each clause group in
+`PRD/implementation.yaml`. The census above is a scratch script, so the evidence names the committed tests that cover the
+same clauses. Nothing is still missing.

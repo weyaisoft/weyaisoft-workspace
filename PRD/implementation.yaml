@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 34
+revision: 35
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -1915,13 +1915,13 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0018
-  revision: 5
+  revision: 6
   kind: acceptance_test
   title: All text comes from keys and every capsule has help
   description: The screen check finds no text outside a text key on any CAS screen, every capsule has Help,
     About opens from the brand by pointer and by keyboard, and the manual lists every capsule type and changes
     when the catalogue does.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -1971,7 +1971,35 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 5
     summary: Links and origins updated in the plan audit of 2026-10-27.
-  evidence: []
+  - revision: 6
+    summary: Verified - every clause holds at 8a8d0c5e (re-audit of 2026-11-03, PRD/research/imp-0020-audit.md, ticket
+      2546) after tickets 2484, 2497 and 2539.
+  evidence:
+  - path: app/text-keys-screen.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 --dir . text-keys-screen.test.mjs (3 passed - every
+      CAS page passes at both widths, a literal word inside a capsule is caught and named)
+    result: pass
+  - path: app/screen-check.mjs
+    check: cd app && node screen-check.mjs --faults cas-image.json demo-image.json (exit 0 - every CAS page passed at
+      1440 and 375 px; unkeyed-text and foreign-text injections caught at both widths)
+    result: pass
+  - path: app/src/text-keys.test.tsx
+    check: cd app && npx vitest run --configLoader runner --bail 0 --dir . src/text-keys.test.tsx (22 passed - the
+      setting field's and Help panel's words follow the text table; a removed key shows the capsule's error)
+    result: pass
+  - path: app/keyboard-reach-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 --dir . keyboard-reach-browser.test.mjs help-browser.test.mjs
+      src/help.test.tsx (keyboard-reach 12, help-browser 9 with its opt-in capture skipped, help 6 passed - every capsule
+      kind's menu offers Help and it opens)
+    result: pass
+  - path: app/about-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 --dir . about-browser.test.mjs src/about.test.tsx
+      (about-browser 11, about 23 passed - click, Enter and Space on the brand open About at 1440, 375 and 320 px)
+    result: pass
+  - path: crates/capsule-compiler/tests/manual.rs
+    check: cargo test -p capsule-compiler --offline --test manual (8 passed - core and package types listed;
+      manual_follows_a_core_catalogue_change and manual_follows_a_package_type_change)
+    result: pass
 - id: TST-0019
   revision: 5
   kind: acceptance_test
@@ -2176,8 +2204,9 @@ items:
     review_note: Reviewed TST-0017 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0018
     relation: depends_on
-    reviewed_revision: 5
-    review_note: Reviewed TST-0018 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
+    reviewed_revision: 6
+    review_note: Reviewed TST-0018 revision 6 (ticket 2546) - only its status and evidence changed, to verified; the dependency
+      is unchanged.
   - id: TST-0019
     relation: depends_on
     reviewed_revision: 5
