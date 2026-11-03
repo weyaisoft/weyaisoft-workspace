@@ -224,6 +224,36 @@ export async function makeDefault(address: StoreAddress, base: number,
   await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
 }
 
+// Save layout (ticket 2580): one change set at the given world revision that puts the named layout capsule the profile
+// saved (src/layouts.ts builds it, owned by the profile, at revision 1) with its title text, and writes nothing else. It
+// resolves when the store accepted it; a refusal or an unreachable store rejects with the reason, and nothing is put.
+export async function saveLayout(address: StoreAddress, base: number, capsule: Fields, text: Record<string, Record<string, string>>,
+  intent: string, fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  const id = `layouts.${crypto.randomUUID()}`
+  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
+    base_world_revision: base, check_only: false, put: [{ capsule, replaces_revision: null }], delete: [], text, state: [] }
+  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+}
+
+// Applying a named layout (ticket 2580): one change set at the given world revision whose set entries make each of the
+// layout's values the profile's own (naming the stored revision each replaces, as saveSettings does) and whose reset
+// entries remove the profile's other values of the settings a layout records. It resolves when the store accepted all of
+// them; a refusal or an unreachable store rejects with the reason, and the store writes none of them.
+export async function applyLayout(address: StoreAddress, base: number,
+  set: { capsule: string; setting: string; value: unknown; replaces_revision: number | null }[],
+  reset: { capsule: string; setting: string; revision: number }[], intent: string,
+  fetcher: Fetcher = (input, init) => fetch(input, init)): Promise<void> {
+  const id = `settings.${crypto.randomUUID()}`, now = Date.now()
+  const change = { schema: 'capsuleer/change-set@1', id, made_by: { kind: 'person', id: address.profile }, intent,
+    base_world_revision: base, check_only: false, put: [], delete: [], text: {}, state: [],
+    set: set.map(({ capsule, setting, value, replaces_revision }) => ({ replaces_revision, value: {
+      schema: 'capsuleer/setting-value@1', capsule, setting, scope: 'personal', person: address.profile, value,
+      revision: (replaces_revision ?? 0) + 1, changed_ms: now, changed_by: address.profile } })),
+    reset: reset.map(entry => ({ capsule: entry.capsule, setting: entry.setting, scope: 'personal', person: address.profile,
+      revision: entry.revision })) }
+  await post(address, 'apply_change_set', [id, JSON.stringify(change)], fetcher)
+}
+
 // ---------- value types ----------
 // Whether a stored value fits its setting, as validate.mjs's checkSettingValue and checkValue decide it, with the image
 // standing in for the world: its capsules, its theme, and the catalogue's and its own package settings.

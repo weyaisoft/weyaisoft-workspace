@@ -307,16 +307,16 @@ for (const { width, run } of [
     expect(await menu.getAttribute('aria-label') ?? await menu.evaluate(element =>
       document.getElementById(element.getAttribute('aria-labelledby'))?.textContent)).toBe(word('capsule.menus.default.title'))
     // Every item in the catalogue default's order, with one separator before Hide. Ticket 2529: the docked navigation
-    // has a pop-out machine, so an enabled Pop out ends the menu.
-    const items = menu.getByRole('menuitem')
-    expect(await items.count()).toBe(names.length + 1)
-    for (const [index, name] of names.entries()) expect((await items.nth(index).innerText()).startsWith(name)).toBe(true)
+    // has a pop-out machine, so an enabled Pop out ends the menu. Ticket 2580: Layouts follows Move.
+    const items = menu.getByRole('menuitem'), order = [...names.slice(0, 2), word('cas.layouts.title'), ...names.slice(2)]
+    expect(await items.count()).toBe(order.length + 1)
+    for (const [index, name] of order.entries()) expect((await items.nth(index).innerText()).startsWith(name)).toBe(true)
     expect(await items.last().innerText()).toBe(word('cas.menu.pop_out'))
     expect(await items.last().getAttribute('aria-disabled')).not.toBe('true')
     expect(await menu.getByRole('separator').count()).toBe(1)
     // Its compiled field enables Settings; Fold and Help work too. Remaining actions explain why they are disabled.
     for (const [index, action] of actions.entries()) {
-      const entry = items.nth(index)
+      const entry = items.nth(order.indexOf(names[index]))
       const said = await entry.evaluate(element => [element.textContent, ...(element.getAttribute('aria-describedby') ?? '')
         .split(/\s+/).filter(Boolean).map(id => document.getElementById(id)?.textContent ?? '')].join(' '))
       expect(await entry.getAttribute('aria-disabled') === 'true', action).toBe(!working.includes(action))

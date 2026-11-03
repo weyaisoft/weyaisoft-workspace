@@ -13,6 +13,7 @@ import { capsuleOpacity, designSheet, framelessStyle, opacitySheet } from './the
 import { foldable } from './fold'
 import { useFrame } from './frame'
 import type { Raised } from './keys'
+import { LayoutContext, layoutWord, ownLayouts, SaveLayoutPanel } from './layouts'
 import './menu.css'
 
 // A capsule's right-click menu (capsuleer-schemas/README.md, "Right-click menus"): the menu capsule its
@@ -25,13 +26,18 @@ import './menu.css'
 // exchange places with. Move is disabled where placement.moves is "nowhere", or where no step, drawn place
 // or swap partner is left (its target and order can't take a personal value, say). Rename edits personal text.name.
 // Settings opens the compiled fields bound to this capsule. Every other item needs the store or a setting editor,
-// so it shows as disabled with the text table's reason.
+// so it shows as disabled with the text table's reason. The default menu (menus.default) has Layouts straight after its
+// Move item (ticket 2580, src/layouts.tsx): Save layout, then the person's layouts by name, each previewed while it is
+// focused or hovered.
+// Without a store Save layout gives the store's reason and no layout is listed; under the layout lock the layouts give
+// the lock's reason, as Move does, and Save layout still works.
 
 const WORKING = new Set(['fold', 'help'])
 // Linked menus are followed to six levels, as the menu schema allows.
 const DEPTH = 6
 
-interface Entry { label: string; reason?: string; run?: () => void; submenu?: Level }
+// preview names the layout capsule the entry draws while it is focused or hovered.
+interface Entry { label: string; reason?: string; run?: () => void; submenu?: Level; preview?: string }
 interface Level { owner: string; title: string; entries: (Entry | 'separator')[] }
 export interface Opening { capsule: string; at: { x: number; y: number } | null; serial: number }
 
@@ -156,7 +162,9 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
 }) {
   const [renaming, setRenaming] = useState(false)
   const [settings, setSettings] = useState(false)
+  const [saving, setSaving] = useState(false)
   const { store } = useContext(SettingEditContext)
+  const layouts = useContext(LayoutContext)
   const layer = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const element = layer.current
@@ -229,9 +237,24 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
           renameReason: renameReason(image, locale, open.capsule, store),
           settingsReason: fields.length ? undefined : noSettingsReason(image, locale) }, [id as string])
       const extra = popOutEntry()
-      return { opens, owner, top: extra ? { ...top, entries: [...top.entries, extra] } : top }
+      let entries = top.entries
+      const move = items(setting(menu, 'content.menu.items')).findIndex(item => item.kind === 'action' && item.action === 'move')
+      if (id === 'menus.default' && move >= 0) {
+        // Ticket 2580: Layouts goes with Move, straight after it; a default menu without Move has neither.
+        const title = layoutWord(image, locale, 'title'), save = layoutWord(image, locale, 'save'), profile = store?.address.profile
+        let noStore = 'Read-only without a store'
+        try { noStore = text(image, locale, 'cas.setting.no_store') } catch { /* The image predates the key. */ }
+        const locked = moves.locked ? layoutLockReason(image, locale) : undefined
+        const listed = profile ? ownLayouts(image, profile) : []
+        const layoutsEntry: Entry = { label: title, submenu: { owner: id as string, title, entries: [
+          profile ? { label: save, run: () => setSaving(true) } : { label: save, reason: noStore },
+          ...listed.map((layout): Entry => locked || !layouts ? { label: layout.name, reason: locked ?? text(image, locale, 'action.unavailable') }
+            : { label: layout.name, preview: layout.id, run: () => { close(); layouts.apply(layout) } })] } }
+        entries = [...entries.slice(0, move + 1), layoutsEntry, ...entries.slice(move + 1)]
+      }
+      return { opens, owner, top: { ...top, entries: extra ? [...entries, extra] : entries } }
     } catch (error) { return { owner, error: (error as Error).message } }
-  }, [image, locale, open.capsule, run, elements, moves, place, reorder, swap, drawnKey, store, fields, popOutEntry])
+  }, [image, locale, open.capsule, run, elements, moves, place, reorder, swap, drawnKey, store, fields, popOutEntry, layouts, close])
   const levels: Level[] = []
   if (model.top) {
     levels.push(model.top)
@@ -241,6 +264,16 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
       levels.push(entry.submenu)
     }
   }
+  // The entry the pointer is over or focus is on. A layout's entry there is previewed (ticket 2580); any other entry, a
+  // closed submenu, a dialog or the menu closing draws the person's own layout again.
+  const [pointed, setPointed] = useState<{ level: number; index: number }>()
+  const at = pointed && pointed.level < levels.length ? levels[pointed.level].entries[pointed.index] : undefined
+  const previewing = at && at !== 'separator' && !at.reason && !renaming && !settings && !saving ? at.preview : undefined
+  const show = layouts?.preview
+  useEffect(() => { show?.(previewing) }, [show, previewing])
+  useEffect(() => () => show?.(undefined), [show])
+  const point = (level: number, index: number) => setPointed({ level, index })
+  const unpoint = (level: number, index: number) => setPointed(p => p?.level === level && p.index === index ? undefined : p)
   // Each menu level follows its owner's resolved opacity, including linked capsules and inline submenus of one owner.
   const owners = new Set([...levels.map(l => l.owner), ...model.owner ? [model.owner] : []])
   const opacity = new Map([...owners].map(id => [id, capsuleOpacity(image.capsules[id])]))
@@ -304,7 +337,7 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
 
   // A press outside every open menu closes them all and gives focus back to the capsule, before the press can move it.
   useEffect(() => {
-    if (renaming || settings) return
+    if (renaming || settings || saving) return
     const outside = (event: MouseEvent) => {
       if (layer.current?.contains(event.target as Node)) return
       event.preventDefault()
@@ -312,7 +345,7 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
     }
     document.addEventListener('mousedown', outside, true)
     return () => document.removeEventListener('mousedown', outside, true)
-  }, [close, renaming, settings])
+  }, [close, renaming, settings, saving])
 
   const enter = (n: number, entry: number) => { focus.current = { level: n + 1 }; setStack([...stack.slice(0, n), entry]) }
   const leave = (n: number) => { focus.current = { level: n - 1, entry: stack[n - 1] }; setStack(stack.slice(0, n - 1)) }
@@ -351,6 +384,7 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
 
   if (renaming) return <RenamePanel image={image} locale={locale} capsule={open.capsule} style={style} close={close} />
   if (settings) return <SettingsPanel image={image} locale={locale} capsule={open.capsule} fields={fields} style={style} close={close} />
+  if (saving) return <SaveLayoutPanel image={image} locale={locale} style={style} close={close} />
   // Ticket 2287: every submenu's first entry is Back, so a keyboard-only person can leave it without remembering
   // ArrowLeft. The word comes from the image's text table; an image built before the key existed keeps the fallback.
   let backWord = 'Back'
@@ -377,6 +411,8 @@ export function MenuLayer({ image, locale, open, style, elements, close, follow 
             aria-disabled={entry.reason ? true : undefined}
             aria-describedby={entry.reason ? `menu-${open.serial}-${n}-${index}` : undefined}
             {...entry.submenu ? { 'aria-haspopup': 'menu' as const, 'aria-expanded': stack[n] === index } : {}}
+            onMouseEnter={() => point(n, index)} onFocus={() => point(n, index)}
+            onMouseLeave={() => unpoint(n, index)} onBlur={() => unpoint(n, index)}
             onClick={() => { if (!entry.reason) activate(n, index) }}>
             <span className="menu-label" data-part="label" data-part-of={l.owner}>{entry.label}</span>
             {entry.reason && <span className="menu-reason" id={`menu-${open.serial}-${n}-${index}`} aria-hidden="true">{entry.reason}</span>}

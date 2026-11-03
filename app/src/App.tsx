@@ -26,6 +26,7 @@ import { AboutPanel } from './about'
 // trace: TST-0018
 import { FoldContext, foldable, useFolds, type FoldStore } from './fold'
 import { MenuLayer, useMenu } from './menu'
+import { LayoutContext, useLayouts } from './layouts'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { floatingLabel } from './capsule-machines'
 import { useBarSizes } from './bar-size'
@@ -131,7 +132,11 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   const moved = useFloatMoves(source, root, elements.current, store)
   // Where the person put capsules from their menus this session (ticket 2019) stands in for the stored placement.target,
   // as a new image, so everything redraws and re-attaches as it does for a live update.
-  const image = useMemo(() => withTargets(source, moved.targets), [source, moved.targets])
+  const placed = useMemo(() => withTargets(source, moved.targets), [source, moved.targets])
+  // A named layout previewed from the menu (ticket 2580) draws in place of the person's own values; the menu itself keeps
+  // reading the person's own image.
+  const layouts = useLayouts(placed, root, locale, store)
+  const image = layouts.image
   const layout = useMemo(() => scene(image), [image])
   const folds = useFolds(image, root, elements.current, store)
   // Setting fields save and reset through the store, and show a refused write on the field (ticket 1972).
@@ -139,9 +144,9 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   // A bar's dragged thickness is saved for the person and shows a refused save on the bar (ticket 2397).
   const barSizes = useBarSizes(image, root, store)
   // A fold or a move the store refused shows on its capsule as a stored-value error does.
-  const given = useMemo(() => folds.errors.length || moved.errors.length || barSizes.errors.length
-    ? [...storedErrors, ...folds.errors, ...moved.errors, ...barSizes.errors] : storedErrors,
-    [storedErrors, folds.errors, moved.errors, barSizes.errors])
+  const given = useMemo(() => folds.errors.length || moved.errors.length || barSizes.errors.length || layouts.errors.length
+    ? [...storedErrors, ...folds.errors, ...moved.errors, ...barSizes.errors, ...layouts.errors] : storedErrors,
+    [storedErrors, folds.errors, moved.errors, barSizes.errors, layouts.errors])
   // A stored-value error shows on its capsule while that capsule is drawn. Every capsule the frame doesn't draw now
   // (not shown, on another page, in a folded or closed parent or a form without a body) is unmounted, so its error
   // shows on the app root instead, naming the capsule; no error is lost.
@@ -177,6 +182,7 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   // The drawn app capsule's state.reduced_motion, published on the document root for style.css's motion rules (ticket 2317).
   useReducedMotion(image, root)
   const help = useHelp(image, root, elements.current)
+  // The drawn image, so its listeners follow the root a preview draws anew.
   const menu = useMenu(image, root, elements.current)
   if (!root || !roots.includes(root)) return <p role="alert">The image has no matching app capsule.</p>
   if (theme.error) return <p role="alert">{theme.error}</p>
@@ -186,12 +192,13 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   // their keys to them.
   return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><MoveContext.Provider value={moved.moves}>
     <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}><DockMoveContext.Provider value={dock}>
+    <LayoutContext.Provider value={layouts}>
     <Draw id={root} ancestors={[]} style={theme.style} />
-    {menu.open && <MenuLayer key={menu.open.serial} image={image} locale={locale} open={menu.open} style={theme.style}
+    {menu.open && <MenuLayer key={menu.open.serial} image={placed} locale={locale} open={menu.open} style={theme.style}
       elements={elements.current} close={menu.close} follow={menu.follow} />}
     {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}
     <AboutPanel image={image} locale={locale} root={root} elements={elements.current} style={theme.style} />
-  </DockMoveContext.Provider></SettingEditContext.Provider></StoredContext.Provider></MoveContext.Provider></FoldContext.Provider></FrameContext.Provider>
+  </LayoutContext.Provider></DockMoveContext.Provider></SettingEditContext.Provider></StoredContext.Provider></MoveContext.Provider></FoldContext.Provider></FrameContext.Provider>
 }
 
 // The stored-value errors and which capsules are drawn. A context, so errors moving to the root as capsules mount and

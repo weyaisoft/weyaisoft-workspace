@@ -10,6 +10,9 @@
 // Ticket 1741 adds read_world_revision(), the store's one WorldRevision row ([singleton, world_revision, image_revision]).
 // Ticket 1901 adds apply_change_set's set entries: each stored setting value replaces its address's stored revision (or
 // none) with exactly the next one, and an accepted change set keeps them in values, which setting_values then returns.
+// Ticket 2580 adds reset entries (each removes the stored value at exactly its revision) and the put of a named layout
+// capsule owned by the person who makes the change: the store emits its image with the layout compiled as capc compiles
+// one (no renderer, ports or hosts; every setting off, as the image's other layout capsules have them) and its title text.
 import { vi } from 'vitest'
 
 export const STORE = 'http://127.0.0.1:3000'
@@ -157,7 +160,37 @@ export function fakeStore(store: FakeStore) {
           return refused('R_REVISION', `${path}.value.revision`, `${address(doc)} must be revision ${(current?.revision ?? 0) + 1}`)
         setWrites.push(doc)
       }
+      const resets = (Array.isArray(change.reset) ? change.reset : []) as Record<string, unknown>[], resetWrites: ValueDocument[] = []
+      for (const [i, entry] of resets.entries()) {
+        const path = `${body[0]}.reset[${i}]`, doc = entry as unknown as ValueDocument
+        if (doc.scope === 'personal' && doc.person !== madeBy) return refused('R_PERSON', `${path}.person`, 'a personal value belongs to the person who makes the change')
+        if (setWrites.some(w => address(w) === address(doc)) || resetWrites.some(w => address(w) === address(doc)))
+          return refused('R_DUPLICATE_SET', path, `${address(doc)} occurs more than once in set/reset`)
+        const current = values.find(v => address(v) === address(doc))
+        if (!current || current.revision !== entry.revision)
+          return refused('R_REPLACES_REVISION', `${path}.revision`, `${address(doc)} resets revision ${String(entry.revision)}, current revision ${current?.revision ?? null}`)
+        resetWrites.push(doc)
+      }
+      const image = store.image as { capsules: Record<string, Record<string, unknown>>; text: Record<string, Record<string, unknown>> } | undefined
+      const puts = change.put as { capsule: Record<string, unknown>; replaces_revision: unknown }[]
+      for (const [i, entry] of puts.entries()) {
+        const path = `${body[0]}.put[${i}]`, capsule = entry.capsule, owner = capsule?.owner as { kind?: string; id?: string } | undefined
+        if ((capsule?.type as { id?: string } | undefined)?.id !== 'layout') return refused('S_SCHEMA', path, 'the fake store puts only named layouts')
+        if (owner?.kind !== 'person' || owner.id !== madeBy) return refused('R_OWNER', `${path}.capsule.owner`, 'a named layout belongs to the person who saves it')
+        if (entry.replaces_revision !== null || capsule.revision !== 1 || Object.hasOwn(image?.capsules ?? {}, String(capsule.id)))
+          return refused('R_REPLACES_REVISION', `${path}.replaces_revision`, `${String(capsule.id)} already exists`)
+      }
       if (change.check_only) return new Response('', { status: 200 })
+      for (const doc of resetWrites) values.splice(values.findIndex(v => address(v) === address(doc)), 1)
+      for (const { capsule } of puts) {
+        const id = String(capsule.id), titleKey = (capsule.text as { title_key: string }).title_key
+        const template = Object.values(image!.capsules).find(c => (c.declaration as { type: { id: string } }).type.id === 'layout')
+        image!.capsules[id] = { capabilities: [], declaration: capsule, execution: null, ports: [],
+          settings: structuredClone(template?.settings ?? {}), source: { capsule: id, path: '' }, text: capsule.text }
+        for (const [locale, entries] of Object.entries(change.text as Record<string, Record<string, string>>))
+          if (Object.hasOwn(entries, titleKey))
+            (image!.text[locale] ??= {})[titleKey] = { text: entries[titleKey], source: { text: locale, path: `/entries/${titleKey}` } }
+      }
       for (const write of writes) {
         world.state = world.state.filter(r => !(r.capsule === write.capsule && r.field === write.field && r.profile === write.profile))
         world.state.push(write)
