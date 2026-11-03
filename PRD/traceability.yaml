@@ -12312,7 +12312,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: b01d6b722cca9e39cd2ea90876bd7efdb8fa2a856fa6adab4cc6d06da61b2c30
+  reviewed_sha256: 9e1acf04ee296212b89c6cc96f8730cdccb30abc3bda914d3b3572f6ebcf4e00
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -14396,6 +14396,108 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: f8c12f29e07892ba7de706e5f800036d02f44379901f51b4b4d29a3bf43ef1b0
+- path: app/layout-switch-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2618 - the built app at 1440 and 375 px steps through the named layouts with Ctrl+Alt and the wheel, previews without a write, applies on letting go, and Escape, a refused apply, the lock and no layouts change nothing.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  reviewed_sha256: abc909545ed966d221cfc03a0096a72a004cdb20b7446e09f55fcb7820061dfa
 - path: app/layouts-browser.test.mjs
   role: test
   mode: inline
@@ -18200,7 +18302,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: a53d25ba79503f3b2e602eb41b5138bb3d1383cdcf2c839b76c59205b2b295b1
+  reviewed_sha256: 770c4798206af0b0269297496f3120514cbf3a5e7238a2eb8f7e660bc94256cd
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -22858,7 +22960,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
-  reviewed_sha256: 8ad65fdc60a50ddd3dbbe75d9b7e7f625396227e2e625a12989ec81262a96f63
+  reviewed_sha256: 1bb6246efbb91522b5a749c5be2bcbd7c9b70f70785759627b2b447d277f575a
 - path: app/src/layouts.tsx
   role: implementation
   mode: inline
@@ -22978,7 +23080,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
-  reviewed_sha256: ea02b35ca64f432d67488868e5678452525d2bb80594fea7cadea476b3c7325d
+  reviewed_sha256: 43a6f1a5aa405c5c182f85814edb2994121f0b8d6d543cb7cec8aea5542c78fb
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -23909,7 +24011,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked grips remain outside the keyboard capsule navigation order.
-  reviewed_sha256: 9cfcff40efe36d76ea1be7104ef0cc313a667377fc96a0558aaec7dc975c6791
+  reviewed_sha256: 54595f4ac0ecbfe1ccf5eabce0505cf0a763cb01842ef153a5d7918f3ba51fd2
 - path: app/src/keys.ts
   role: implementation
   mode: inline
@@ -24086,7 +24188,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1693 - preserve DOM and keyboard ancestry for floating placement.
-  reviewed_sha256: c3409ce99ae323a93afe7a073e1511375dbf687628921906f36f811c76837077
+  reviewed_sha256: b44e4721a5a879d21e866578cde7576f54a5a6f099c52c33ceb342088237abe7
 - path: app/src/main.tsx
   role: implementation
   mode: inline
@@ -111798,7 +111900,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
-  reviewed_sha256: ea9e9780a8711579fc39481c6b2b49e10ad0f7206f46fca770a52a14b0e92f2c
+  reviewed_sha256: 4e640b1b9762dfbf21a3c6742eec0578f7efa499890b71aa1b7051b6e3031f45
 - path: packages/cas/manual.md
   role: support
   mode: generated

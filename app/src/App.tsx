@@ -135,7 +135,7 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   const placed = useMemo(() => withTargets(source, moved.targets), [source, moved.targets])
   // A named layout previewed from the menu (ticket 2580) draws in place of the person's own values; the menu itself keeps
   // reading the person's own image.
-  const layouts = useLayouts(placed, root, locale, store)
+  const layouts = useLayouts(placed, root, locale, store, elements.current)
   const image = layouts.image
   const layout = useMemo(() => scene(image), [image])
   const folds = useFolds(image, root, elements.current, store)
@@ -173,9 +173,10 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   useEffect(() => {
     const measure = () => measureCapsules(elements.current)
     window.capsuleBoxes = measure
-    const detach = attachKeys(image, elements.current, root)
+    // The person's own image, not a previewed layout's (ticket 2618): attaching anew would drop the held keys' preview.
+    const detach = attachKeys(placed, elements.current, root)
     return () => { detach(); if (window.capsuleBoxes === measure) delete window.capsuleBoxes }
-  }, [image, root, locale, pageId, registry, contracts])
+  }, [placed, root, locale, pageId, registry, contracts])
   // The theme's tokens are custom properties on the app root, which every capsule's style reads.
   const theme = useMemo(() => { try { return { style: themeStyle(image.theme) } } catch (error) { return { error: (error as Error).message } } },
     [image.theme])
@@ -548,6 +549,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
   function Draw({ id, ancestors, parent, form = 'full', gaveWay = false, style }: { id: string; ancestors: string[]; parent?: string; form?: Form;
     gaveWay?: boolean; style?: CSSProperties }) {
     const frame = useFrame(), context = useContext(StoredContext), { mark } = context
+    // Ticket 2618: while Ctrl+Alt is held over the wheel, the app root names the layout being previewed, or why none is.
+    const caption = useContext(LayoutContext)?.caption
     const capsule = image.capsules[id]
     const [failed, setFailed] = useState(false)
     useEffect(() => { frame.machines?.draw?.(id) }, [id, frame.machines?.draw])
@@ -597,6 +600,10 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       ref={element => { if (element) elements.set(id, element); else elements.delete(id) }}>
       {opacityRule && <style>{opacityRule}</style>}
       {id === frame.root && frame.machines?.error && <p role="alert" className="capsule-error">{frame.machines.error}</p>}
+      {id === frame.root && caption && <p role="status" className="layout-caption" data-layout-caption="" style={{ position: 'fixed',
+        left: '50%', bottom: 16, transform: 'translateX(-50%)', zIndex: 2147483000, maxWidth: 'calc(100vw - 32px)', margin: 0,
+        padding: '6px 12px', pointerEvents: 'none', border: '1px solid var(--theme-line_2)', borderRadius: 'var(--theme-radius)',
+        background: 'var(--theme-surface_2)', color: 'var(--theme-text)', boxShadow: 'var(--theme-panel_shadow)' }}>{caption}</p>}
       <CapsuleBoundary key={locale} reset={capsule} failed={setFailed}>
         <Content id={id} ancestors={ancestors} form={shape} problem={problem} />
         {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}
