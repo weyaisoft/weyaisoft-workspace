@@ -1,0 +1,219 @@
+// trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0023 REQ-0028 REQ-0036 ARC-0012 IMP-0012 IMP-0014
+// trace: REQ-0030 ARC-0015 IMP-0017 TST-0014
+// Named layouts (ticket 2580, REQ-0030). A named layout is a capsule of type layout the person owns (ticket 2536): their
+// name for it and their own values of the settings a layout records. The default menu's Layouts submenu (src/menu.tsx)
+// offers Save layout and each of the person's layouts by name. Save layout asks for a name and puts one layout capsule
+// holding the person's stored values of those settings, in one change set. Focusing or hovering a layout's entry draws
+// the shell with its values (withLayout) and saves nothing; leaving it, or closing the menu, draws the person's own
+// again. Choosing it applies it in one change set: its values become the person's own and their other values of those
+// settings are reset. A refused or failed apply changes nothing the shell draws and shows the reason on the app.
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { object, text, type AppImage, type Fields } from './image'
+import type { FoldStore } from './fold'
+import { SettingEditContext } from './setting-field'
+import { applyLayout, saveLayout, settingDefinition, settingMisfit, withStoredValues, type StoredValue, type StoredValueError } from './store'
+
+// The settings a named layout records, as both checkers say (validate.mjs's LAYOUT_SETTING): placement, layout except
+// its lock, and the kept fold state.
+export const recorded = (setting: string) =>
+  setting.startsWith('placement.') || (setting.startsWith('layout.') && setting !== 'layout.locked') || setting === 'state.fold_kept'
+export interface LayoutEntry { capsule: string; setting: string; value: unknown }
+export interface NamedLayout { id: string; name: string; entries: LayoutEntry[] }
+// The capsule type schema's limit on a layout's name.
+const MAX_NAME = 80
+
+// Each word in CAS's text table, with the words an image without them (the demo image) still shows.
+const WORDS = {
+  title: 'Layouts', save: 'Save layout', name: 'Name', confirm: 'Save', cancel: 'Cancel',
+  empty: 'Give the layout a name.', long: 'A layout name can be at most 80 characters.',
+  taken: 'You already have a layout called {name}.',
+  intent: 'Keeps the layout {name} so it can be applied again in one step.',
+  description: 'A named layout: the placement and layout values its owner held when they saved it, applied together as their own.',
+  not_applied: 'The layout {name} was not applied, so the shell keeps the layout it had.',
+}
+export function layoutWord(image: AppImage, locale: string, part: keyof typeof WORDS, name = ''): string {
+  let word = WORDS[part]
+  try { const value = text(image, locale, `cas.layouts.${part}`); if (value.trim()) word = value }
+  catch { /* An image may omit CAS's layout words. */ }
+  return word.replaceAll('{name}', name)
+}
+
+const own = (values: readonly StoredValue[] | undefined, profile: string) =>
+  (values ?? []).filter(v => v.scope === 'personal' && v.person === profile && recorded(v.setting))
+const key = (entry: { capsule: string; setting: string }) => `${entry.capsule}\0${entry.setting}`
+
+// The layouts the person owns in the image, by name.
+export function ownLayouts(image: AppImage, profile: string): NamedLayout[] {
+  const found: NamedLayout[] = []
+  for (const [id, capsule] of Object.entries(image.capsules)) {
+    const declaration = capsule.declaration as unknown as Fields
+    const owner = declaration.owner, layout = declaration.layout
+    if (capsule.declaration.type.id !== 'layout' || !object(owner) || owner.kind !== 'person' || owner.id !== profile
+      || !object(layout) || typeof layout.name !== 'string' || !Array.isArray(layout.entries)) continue
+    found.push({ id, name: layout.name, entries: layout.entries.filter(object).map(e => ({
+      capsule: String(e.capsule), setting: String(e.setting), value: e.value })) })
+  }
+  return found.sort((a, b) => a.name.localeCompare(b.name, 'en') || a.id.localeCompare(b.id, 'en'))
+}
+
+// Why a name can't be saved: empty, longer than the schema allows, or one of the person's layouts already has it (in
+// any case). undefined when it can.
+export function nameReason(image: AppImage, locale: string, name: string, layouts: readonly NamedLayout[]): string | undefined {
+  const trimmed = name.trim()
+  if (!trimmed) return layoutWord(image, locale, 'empty')
+  if ([...trimmed].length > MAX_NAME) return layoutWord(image, locale, 'long')
+  const same = layouts.find(l => l.name.trim().toLocaleLowerCase('en') === trimmed.toLocaleLowerCase('en'))
+  if (same) return layoutWord(image, locale, 'taken', same.name)
+  return undefined
+}
+
+// The entries a layout saved now records: the person's stored values of the recorded settings, for capsules the image
+// has, each fitting its setting (the checkers refuse any other), by capsule and setting.
+export function layoutEntries(image: AppImage, values: readonly StoredValue[] | undefined, profile: string): LayoutEntry[] {
+  return own(values, profile).filter(v => {
+    const type = settingDefinition(image, v.setting)?.value_type
+    return Object.hasOwn(image.capsules, v.capsule) && type !== undefined && !settingMisfit(image, v.setting, type, v.value)
+  }).map(v => ({ capsule: v.capsule, setting: v.setting, value: structuredClone(v.value) }))
+    .sort((a, b) => a.capsule.localeCompare(b.capsule, 'en') || a.setting.localeCompare(b.setting, 'en'))
+}
+
+// The layout capsule Save layout puts, owned by the person, and its title text: the name, in the base locale (which
+// every title key needs) and the app's.
+export function layoutCapsule(image: AppImage, locale: string, profile: string, name: string, entries: LayoutEntry[],
+  now = Date.now(), suffix: string = crypto.randomUUID()): { capsule: Fields; text: Record<string, Record<string, string>> } {
+  const id = `layouts.${profile}.${suffix}`, titleKey = `capsule.${id}.title`, person = { kind: 'person', id: profile }
+  const capsule = { schema: 'capsuleer/capsule@1', id, type: { id: 'layout', version: 1 }, revision: 1, owner: person,
+    origin: { made_by: person, created_ms: now },
+    text: { title_key: titleKey, intent: layoutWord(image, locale, 'intent', name), description: layoutWord(image, locale, 'description', name) },
+    layout: { name, entries } }
+  return { capsule, text: { 'en-GB': { [titleKey]: name }, ...locale !== 'en-GB' ? { [locale]: { [titleKey]: name } } : {} } }
+}
+
+// What applying a layout writes: each of its entries as the person's own value, naming the stored revision it replaces,
+// and a reset of each other value the person holds for a recorded setting.
+export function applyPlan(layout: NamedLayout, values: readonly StoredValue[] | undefined, profile: string) {
+  const held = own(values, profile), listed = new Set(layout.entries.map(key))
+  return {
+    set: layout.entries.map(e => ({ ...e, replaces_revision: held.find(v => key(v) === key(e))?.revision ?? null })),
+    reset: held.filter(v => !listed.has(key(v))).map(v => ({ capsule: v.capsule, setting: v.setting, revision: v.revision })),
+  }
+}
+
+// The image as applying the layout would draw it: no personal value of a recorded setting but the layout's own.
+export function withLayout(image: AppImage, entries: readonly LayoutEntry[], profile: string): AppImage {
+  const cleared = structuredClone(image)
+  for (const capsule of Object.values(cleared.capsules)) for (const [id, entry] of Object.entries(capsule.settings ?? {})) {
+    const slot = entry.layers?.personal
+    if (recorded(id) && slot && Object.hasOwn(slot, 'value')) { const { value: _, ...rest } = slot; entry.layers!.personal = rest }
+  }
+  return withStoredValues(cleared, entries.map(e => ({ schema: 'capsuleer/setting-value@1', capsule: e.capsule, setting: e.setting,
+    scope: 'personal', person: profile, value: e.value, revision: 1 })), profile).image
+}
+
+// The store snapshot a write starts from: the store read again when it can be, so the base and the replaced revisions are
+// the newest.
+async function newest(store: FoldStore): Promise<FoldStore> {
+  if (!store.refresh) return store
+  const read = await store.refresh()
+  if (!read) throw Error('The store could not be read.')
+  return read
+}
+
+export interface Layouts {
+  // The image to draw: the given one, or with the previewed layout's values.
+  image: AppImage
+  // Draws a layout of the person's (by capsule id) without saving it; undefined draws their own values again.
+  preview: (id: string | undefined) => void
+  apply: (layout: NamedLayout) => void
+  errors: StoredValueError[]
+}
+export const LayoutContext = createContext<Layouts | undefined>(undefined)
+
+export function useLayouts(image: AppImage, root: string, locale: string, store?: FoldStore): Layouts {
+  const [previewed, setPreviewed] = useState<string>()
+  const [errors, setErrors] = useState<StoredValueError[]>([])
+  const current = useRef({ image, root, locale, store }); current.current = { image, root, locale, store }
+  const queue = useRef(Promise.resolve())
+  const profile = store?.address.profile
+  const shown = useMemo(() => {
+    const layout = previewed && profile ? ownLayouts(image, profile).find(l => l.id === previewed) : undefined
+    return layout && profile ? withLayout(image, layout.entries, profile) : image
+  }, [image, previewed, profile])
+  const preview = useCallback((id: string | undefined) => setPreviewed(id), [])
+  // One apply at a time, each from the store's newest snapshot.
+  const apply = useCallback((layout: NamedLayout) => {
+    queue.current = queue.current.then(async () => {
+      const { store: first, root: app, locale: words, image: now } = current.current
+      if (!first) return
+      try {
+        const snapshot = await newest(first), plan = applyPlan(layout, snapshot.values, snapshot.address.profile)
+        await applyLayout(snapshot.address, snapshot.revision, plan.set, plan.reset, `Apply layout ${layout.name}`)
+        setErrors([])
+        await snapshot.refresh?.()
+      } catch (error) {
+        setErrors([{ capsule: app, setting: 'layout', message:
+          `${layoutWord(now, words, 'not_applied', layout.name)} ${(error as Error).message}` }])
+      }
+    })
+  }, [])
+  return useMemo(() => ({ image: shown, preview, apply, errors }), [shown, preview, apply, errors])
+}
+
+// Save layout's dialog: a name, Save and Cancel. Escape or Cancel closes it and gives focus back as the menu does.
+export function SaveLayoutPanel({ image, locale, style, close }: {
+  image: AppImage; locale: string; style?: CSSProperties; close: () => void
+}) {
+  const { store } = useContext(SettingEditContext)
+  const dialog = useRef<HTMLDialogElement>(null), input = useRef<HTMLInputElement>(null), id = useId()
+  const [draft, setDraft] = useState('')
+  const [error, setError] = useState<string>(), [pending, setPending] = useState(false)
+  const alive = useRef(true)
+  useEffect(() => {
+    alive.current = true
+    if (dialog.current && !dialog.current.open) dialog.current.showModal()
+    input.current?.focus()
+    return () => { alive.current = false }
+  }, [])
+  const word = (part: keyof typeof WORDS) => layoutWord(image, locale, part)
+  const shut = () => { dialog.current?.close(); close() }
+  const write = async () => {
+    if (pending || !store) return
+    const name = draft.trim(), profile = store.address.profile
+    const why = nameReason(image, locale, name, ownLayouts(image, profile))
+    if (why) { setError(why); return }
+    setPending(true); setError(undefined)
+    try {
+      const snapshot = await newest(store)
+      const { capsule, text: words } = layoutCapsule(image, locale, profile, name, layoutEntries(image, snapshot.values, profile))
+      await saveLayout(snapshot.address, snapshot.revision, capsule, words, `Save layout ${name}`)
+      // The store emits a new image with the layout in it, so the menu lists it.
+      await snapshot.refresh?.()
+      if (alive.current) shut()
+    } catch (failure) { if (alive.current) setError((failure as Error).message) }
+    finally { if (alive.current) setPending(false) }
+  }
+  return <dialog ref={dialog} className="help-panel" style={style} data-over-frame="" aria-labelledby={`${id}-title`}
+    onCancel={event => { event.preventDefault(); shut() }} onKeyDown={event => {
+      if (event.key !== 'Tab') return
+      const controls = [...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled)')]
+      const edge = event.shiftKey ? controls[0] : controls.at(-1)
+      if (document.activeElement === edge) {
+        event.preventDefault()
+        ;(event.shiftKey ? controls.at(-1) : controls[0])?.focus()
+      }
+    }}>
+    <header className="help-head"><h2 id={`${id}-title`}>{word('save')}</h2></header>
+    <form className="help-body" onSubmit={event => { event.preventDefault(); void write() }}>
+      <label htmlFor={`${id}-name`}>{word('name')}</label>
+      <input ref={input} id={`${id}-name`} type="text" value={draft} disabled={pending}
+        style={{ display: 'block', boxSizing: 'border-box', width: '100%', margin: '8px 0' }}
+        aria-describedby={error ? `${id}-reason` : undefined} aria-invalid={error ? true : undefined}
+        onChange={event => { setDraft(event.target.value); setError(undefined) }} />
+      {error && <p id={`${id}-reason`} role="alert" className="capsule-error">{error}</p>}
+      <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+        <button type="submit" disabled={pending}>{word('confirm')}</button>
+        <button type="button" onClick={shut}>{word('cancel')}</button>
+      </div>
+    </form>
+  </dialog>
+}

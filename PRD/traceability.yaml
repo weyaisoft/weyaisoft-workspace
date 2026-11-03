@@ -12310,7 +12310,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: c7043fa3ca458c96092722b4fb0f07dc79121aa12dde9d4bff88fec2ffa8bdc3
+  reviewed_sha256: 0128d3177f61ee458105aa85d92f626d4f67b2ece498dc40d6c18bd9cbc09f05
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -14392,6 +14392,108 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: f8c12f29e07892ba7de706e5f800036d02f44379901f51b4b4d29a3bf43ef1b0
+- path: app/layouts-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2580 - the built app at 1440 and 375 px saves, lists, previews and applies a named layout, and a refused apply or the layout lock leaves the shell as it was.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  reviewed_sha256: 7697c617127e732ef3c3588527cabb68a23417aac7eff0139b1f531965d4641f
 - path: app/live-store-browser.test.mjs
   role: test
   mode: inline
@@ -14696,7 +14798,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 enables Settings for the compiled field without weakening disabled-action assertions.
-  reviewed_sha256: 9b66cc41eceaee54f10cf91de5384c1791762461a1fc8d15722c9892f02e3970
+  reviewed_sha256: 5313152f77fbe1fe62c2b68104bfb6fffb998c7eed326f4f4295d078d0569d7c
 - path: app/motion-browser.test.mjs
   role: test
   mode: inline
@@ -15816,7 +15918,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2104 spec - Rename, resolved personal titles and keyboard acceptance checks.
-  reviewed_sha256: 6ec7fdbeb49c00c43636394e8aaf7b330e8a520949681a685738646993a488f2
+  reviewed_sha256: f4d52ee925d2b458a82dacbef2e610019bf224cbc566ebfe401bf4dbe079e23b
 - path: app/reorder-browser.test.mjs
   role: test
   mode: inline
@@ -18094,7 +18196,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 7a33ef3d746edb1053a02505b30425fbc49f8abdb3b8b4da4ddfda79c5488fa9
+  reviewed_sha256: a53d25ba79503f3b2e602eb41b5138bb3d1383cdcf2c839b76c59205b2b295b1
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -19715,7 +19817,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 - A fake Fork host answering the capsule store read procedures app_image
       and setting_values on the call route, in the host JSON encoding, filtering values as the store does.
-  reviewed_sha256: e50013576d896b9bca604f3344fc86e6f3ee14e25679d476c0998989f2c16305
+  reviewed_sha256: 70309719ea0f8f3256969e68dae0c91dd6ea01c0292abe39786122b4f38f10e3
 - path: app/src/fixtures/swap.ts
   role: test
   mode: inline
@@ -22651,6 +22753,228 @@ files:
     reviewed_revision: 1
     review_note: Required origin of the renderer and Help items exercised by ticket 821.
   reviewed_sha256: 76fcbb37bc51bdb7b0490eae4289c4976a6cec716db9bac023f806fa16c78778
+- path: app/src/layouts.test.tsx
+  role: test
+  mode: inline
+  reason: Ticket 2580 - name rules, the save and apply change sets (validate.mjs accepts the save), the preview image, and the Layouts submenu against a fake store.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  reviewed_sha256: df9dee924faaf8482a3fa5ad2b1cf9caf50674f62085aba7499029998eae18de
+- path: app/src/layouts.tsx
+  role: implementation
+  mode: inline
+  reason: Ticket 2580 - named layouts, with the person's layouts, Save layout's dialog and change set, the preview image and the apply change set.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: REQ-0023
+    reviewed_revision: 2
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: REQ-0028
+    reviewed_revision: 2
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: ARC-0012
+    reviewed_revision: 3
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: IMP-0012
+    reviewed_revision: 4
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: IMP-0014
+    reviewed_revision: 5
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+  reviewed_sha256: 7a5ec53417f1b5f192f4ba109d033f64eede5be21e3b924dbd09a5158788dcd7
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -24551,7 +24875,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 enables Settings for valid compiled fields in this app and opens their modal; no-field actions use cas.setting.none.
-  reviewed_sha256: 50843c2ceb294045966ee59f7482d4c10ff6c69fbca90235cfdde06ac726dad1
+  reviewed_sha256: e908206efb59935614cb7fb382039e73b34abd9b5e722fed44ed4670700dd70b
 - path: app/src/module_bindings/app_image_procedure.ts
   role: implementation
   mode: generated
@@ -29106,7 +29430,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 6
     review_note: Ticket 1901 - the save beside saveState, through apply_change_set.
-  reviewed_sha256: 8893e1168091a7add25e9325b73b8870d651c4ad42e18575724b70ff1713928e
+  reviewed_sha256: acf1f5c0efb10851d1c89db09028d6111e1256ad53629b157f34cfc5ced87261
 - path: app/src/stored-layers.test.tsx
   role: test
   mode: inline
@@ -110207,7 +110531,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
-  reviewed_sha256: a61bdeec1609ed0a35c65a2ddc3eb15f536dc1a2b6d0ee7d0e21277cf038419f
+  reviewed_sha256: ea9e9780a8711579fc39481c6b2b49e10ad0f7206f46fca770a52a14b0e92f2c
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -122894,7 +123218,7 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2287 spec - the browser acceptance test for every opening route, keyboard reach, Escape layering and a cancelled move.
-  reviewed_sha256: 40c0465787406b8e43bcd37d3561090b6f13d15a323853b3d77bcfbdf83f811b
+  reviewed_sha256: 8c276807672df835bd114adc7c23be5412b60b49c1bd0e3f09cb54f520fa4139
 - path: app/status-line-browser.test.mjs
   role: test
   mode: inline

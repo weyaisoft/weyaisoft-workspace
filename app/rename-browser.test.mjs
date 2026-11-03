@@ -93,10 +93,12 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: keyboard Rename updates
       changed_ms: expect.any(Number), changed_by: PROFILE } }])
     expect(change.reset ?? []).toEqual([])
     // Rename the header tab, then inspect its title as a Swap with partner from the navigation tab.
-    // Ticket 2529: the docked tab's menu ends with Pop out, just after Move.
+    // Ticket 2529: the docked tab's menu ends with Pop out, just after Move and (ticket 2580) the Layouts that follows it.
     await page.locator(`[data-capsule-id="${OTHER_TAB}"]`).focus(); await page.keyboard.press('Shift+F10')
     await page.keyboard.press('End')
     expect(await isFocused(page.getByRole('menuitem', { name: /^Pop out$/ }))).toBe(true)
+    await page.keyboard.press('ArrowUp')
+    expect(await isFocused(page.getByRole('menuitem', { name: /^Layouts$/ }))).toBe(true)
     await page.keyboard.press('ArrowUp')
     expect(await isFocused(page.getByRole('menuitem', { name: /^Move\b/ }))).toBe(true)
     await page.keyboard.press('Enter'); await page.keyboard.press('End')
