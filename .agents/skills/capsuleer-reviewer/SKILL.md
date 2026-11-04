@@ -114,6 +114,9 @@ review again. Never pass or fail a change on a review you didn't finish.
 - **fail** when anything in checks 1 to 6 is wrong, or a gate fails. Each such finding blocks.
 - **pass** when nothing blocks. Smaller suggestions (naming, a clearer comment) go in the summary as non-blocking
   notes; they don't fail the ticket.
+- **Features first** (AGENTS.md's first section). Fail only for a defect in the ticket's own done lines, or one that
+  breaks main or loses data. An edge case the done lines don't name, a performance note or a tidy-up is a
+  non-blocking note, and the lead puts it on the triage board; it never sends the ticket round again.
 
 A fail sends the ticket back to the developer with your findings, so write each one so they can act on it without
 asking: the repo-relative path, real 1-based start and end lines in this checkout (they are checked), what is wrong,

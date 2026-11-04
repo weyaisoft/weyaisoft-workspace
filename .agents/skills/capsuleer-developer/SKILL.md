@@ -47,7 +47,11 @@ ran, and timeouts that only happen under load.
 ## 2. Make the smallest change that meets the done line
 
 - Change only what the ticket asks for. Note unrelated problems in your summary instead of fixing them; the lead
-  logs them.
+  logs them on the triage board (AGENTS.md's first section: features first). Fix one beyond the ticket only if it
+  breaks main or loses data, and say so.
+- The UI comes from the schema and capsule documents. To change what CAS shows, change its capsules
+  (`packages/cas/`) or the catalogue; touch `app/src` only for the engine that draws any capsule, never to draw a
+  CAS-specific thing outside a capsule (REQ-0023).
 - Match the surrounding code's style, naming and comment density.
 - Never put credentials, tokens or personal data in code, tests, fixtures or logs.
 - Leave the tracking records alone: `memory.yaml`, `decisions.yaml`, `patterns.yaml`, `changelog.yaml` and the

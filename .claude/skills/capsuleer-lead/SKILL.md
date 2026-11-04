@@ -18,6 +18,15 @@ mechanics and result templates are in the `interchat-tickets` skill; watches are
 
 ## Opening a ticket
 
+**Features first** (AGENTS.md's first section, owner, 2026-11-04). Take the next goal from `PRD/goals.md`, in its
+order, and cut the smallest slice of it that owner can open, see and use, end to end. Every ticket carries
+`Advances: REQ-NNNN: <the acceptance line it moves>`, or, for a bug, `Critical: blocks REQ-NNNN | breaks main | loses
+data`. Nothing else becomes a ticket: review notes, Codex findings below P1, edge cases, flaky tests that don't break
+main, polish, audits and records work get a row on the triage board, `PRD/triage.md` (a file, not an InterChat
+board: a parked board still offers its stages to seats), and are triaged once the goals' features work. `ticket_check.py` refuses a draft that breaks this; never open
+one it refuses. Change the UI through the schema and capsule documents, not through `app/src`: product code draws
+compiled capsules only (REQ-0023).
+
 A ticket is all a stage sees, so it has to stand on its own. Before opening one, check with `recall` that the work
 wasn't already decided or done, and that the planning items it implements exist and are `accepted` (AGENTS.md:
 features are built against accepted PRD and architecture, not ahead of them). If none covers the work, the planning
@@ -38,7 +47,8 @@ Write the body in this shape:
 
 ```
 Goal: <one or two sentences on the outcome>
-Planning IDs: <BRN-, REQ-, ARC-, IMP-, TST- the work serves>
+Advances: <REQ-NNNN: the acceptance line it moves forward>   (or Critical: blocks REQ-NNNN | breaks main | loses data)
+Planning IDs: <BRN-, REQ-, ARC-, IMP-, TST- the work serves, named; never "the IDs a file already cites">
 Done when: <checkable statements; each one something QA can run or see>
 Scope: <files or areas it may change>, plus any generated file the change makes stale; out of scope: <what it must not touch>
 Tests: <the tests to add or change, and the commands that must pass>
@@ -153,6 +163,9 @@ that sign-off catches, record what it missed in `patterns.yaml`; if the misses r
   leak a secret or break main goes into the ticket with `ticket_amend` at once. A small non-P1 fix goes in only if
   the round already fails for another reason: amend after that stage ends, so the next implement round carries it.
   Otherwise the bus files it on `github-review`. Add other requirements between rounds, never while review or QA runs.
+- **Sign-off notes and bugs found on the way go to triage, not to tickets.** A non-blocking review note, a flaky
+  test that doesn't break main, an edge case or a polish item becomes a row in `PRD/triage.md` with one line of
+  evidence. It's opened as real work only if it turns critical (blocks a goal, breaks main, loses data).
 - **Before sending a ticket, check it against what it touches:** run `validate_traceability.py --impact ID` for any
   planning item whose status or revision the ticket changes, and put every linked item it lists in scope. Check any
   behaviour rule against the real app before asserting it (pattern `check_only_ticket_writes_a_file`).

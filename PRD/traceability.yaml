@@ -22,7 +22,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 7f042e46395a0a0b5de79471d692c1c990ac6f3560af8068f38ed85cc0897ec7
+  reviewed_sha256: 10c7247505ea6c3d522e058aebbd1f45528f9603ba6bf946e61812b1a06c1538
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -898,7 +898,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 2d25b4bd8dce228aacbc7765520e09ed1598aeaaf29b32819ea00edb2aff0284
+  reviewed_sha256: f396336dfdf275afaaadaa69426b93b4d3209176432bb24ee44cff98c4041339
 - path: .agents/skills/capsuleer-reviewer/evals/flags-flawed-change/case.yaml
   role: test
   mode: inline
@@ -3261,7 +3261,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 51516f9b30e0fefae4544a8292cdccbe5c6840d70ff5c70bf8a4f4107c616979
+  reviewed_sha256: 0bbe2b6f7f121d428c4615b3092d2cf93227054b585254db70e7695c5999bc99
 - path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
@@ -4166,7 +4166,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 4b7d5faeab9ac21e184c973066a0e5fb3c53751747bc651b401d5d051c196c9a
+  reviewed_sha256: 2ee7a78ad0b4868dbfb7d277a05684cd36092a4d7b40a19f60db4643d578f72f
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
@@ -7580,7 +7580,7 @@ files:
   - id: IMP-0006
     reviewed_revision: 1
     review_note: Reviewed against the delivered hooks, script and tests.
-  reviewed_sha256: 117206bcb30c1e404a860ef803f31dc1b3e6b61f7c55c728f8b151454d283acd
+  reviewed_sha256: 9d0d39f6eb7635e02cb92197a8bb2502e6307e8627d6f86e15b2fbf0814f472f
 - path: CLAUDE.md
   role: support
   mode: inline
@@ -7614,7 +7614,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: cb964538f5f015f38c0818c5dd958eeab67cbe45e54df996dd126359b4f73064
+  reviewed_sha256: e82b624fd54b2fe39a892c6c504a304539666cda75d02f25b62a2829ad3092d9
 - path: Cargo.lock
   role: support
   mode: generated
@@ -8738,6 +8738,129 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 642c2dddaf973e7a8cf3385ba354d3b6f7fc6a5ca2840563d43e052e68c9a103
+- path: PRD/goals.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012
+    BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0022
+    REQ-0029 REQ-0033 REQ-0035 REQ-0036 REQ-0047 REQ-0048 REQ-0045 REQ-0046 REQ-0032).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Mapped when the file was added; reviewed against revision 9.
+  - id: REQ-0029
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0033
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0036
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0047
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0048
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0045
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0046
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0032
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: a59b4f618c5055cccfc48065acd0169d9db1c779b21b0212fa1cb36c0a0becc4
 - path: PRD/implementation.yaml
   role: planning
   mode: inline
@@ -11179,6 +11302,18 @@ files:
     reviewed_revision: 1
     review_note: Mapped when the file was added; reviewed against revision 1.
   reviewed_sha256: 43c2ac65e8f9511c073c9e87ffedb01476aaa34b4ae686777824ce80c240c94e
+- path: PRD/triage.md
+  role: support
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: d9c1b3343c5c3f8322d9ef03d6f98c78c9587ac5b966bc42778dce346bc6c80a
 - path: README.md
   role: support
   mode: inline
@@ -115879,7 +116014,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Implements the lead's draft ticket check.
-  reviewed_sha256: 9baea95bf9009d270e855363231c5449c28b70a139c6ecb6bb8288c2a9baee7a
+  reviewed_sha256: 2b3242f9afda2125ed3d244a30ee4b797623005801af06efbb2ff006865fae4b
 - path: scripts/tests/test_ticket_check.py
   role: test
   mode: inline
@@ -115906,7 +116041,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1070 - the test artifact for the lead's checker sits under the lead skill's test
       item.
-  reviewed_sha256: 3a54cbd9e8c3041ed45016788afa7d91ee40bfd677a871f12349910e5d3fa3b1
+  reviewed_sha256: 4276c40b5c7abbdc8916e9612d5621c20a1ca88af649991a1643ef031b816509
 - path: scripts/tests/test_trace_review_notes.py
   role: test
   mode: inline

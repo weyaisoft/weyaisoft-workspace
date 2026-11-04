@@ -59,8 +59,10 @@ pool failing.
 
 ## How many tickets run at once
 
-At most three tickets open, one per working seat (decision `fresh_seat_pool`). When one merges or is cancelled, open
-the next from the queue. Open every ticket without a `seats` restriction: any fresh seat may take any stage it has
+At most three tickets open on `main`, one per working seat (decision `fresh_seat_pool`). When one merges or is
+cancelled, open the next slice of the next goal in `PRD/goals.md` (features first, AGENTS.md). Rows in
+`PRD/triage.md` aren't tickets and never run until one turns critical. Don't park backlog tickets on an InterChat
+board instead: a parked board still offers its stages, and a fresh seat would take them. Open every ticket without a `seats` restriction: any fresh seat may take any stage it has
 the role for. `ticket_amend seats` is for experiments only, such as keeping a trial seat away; clear it with
 `seats: []` when the experiment ends.
 
