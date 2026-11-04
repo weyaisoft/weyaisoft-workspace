@@ -181,8 +181,9 @@ class SizeTests(unittest.TestCase):
         self.assertEqual(self.size("Records: check two items", "BRN-0025, REQ-0024, REQ-0007, ARC-0011, IMP-0009, TST-0007"), [])
         self.assertEqual(self.size("Store: a change", "IMP-0007, IMP-0008, TST-0007"), [])
 
-    def scoped(self, scope, done="1. It works."):
-        return found(checker().check(draft(scope=scope, done=done), impact=no_links, git=no_git), "size")
+    def scoped(self, scope, done="1. It works.", advances=""):
+        text = draft(scope=scope, done=done, advances=advances, critical="" if advances else "breaks main: the suite fails.")
+        return found(checker().check(text, impact=no_links, git=no_git), "size")
 
     def test_a_scope_spanning_the_schema_set_and_the_app_is_too_big(self):
         # Tickets 2248, 2250 and 2259 bundled a catalogue setting with the app behaviour that reads it, and kept
@@ -191,6 +192,11 @@ class SizeTests(unittest.TestCase):
                        "capsuleer-schemas/validate.mjs", "crates/capsule-compiler/src/types.rs"):
             with self.subTest(schema=schema):
                 self.assertTrue(self.scoped(f"{schema}, app/src/App.tsx, PRD/traceability.yaml"))
+
+    def test_a_feature_slice_may_run_from_the_schema_through_the_app(self):
+        # owner, 2026-11-04: features land end to end; the split rule is for everything else.
+        self.assertEqual(self.scoped("capsuleer-schemas/catalogue/settings.json, app/src/App.tsx, PRD/traceability.yaml",
+                                     advances="REQ-0033: switching theme restyles every capsule with no reload."), [])
 
     def test_one_layer_or_a_rebuilt_image_is_not_too_big(self):
         # The app's images are rebuilt outputs, not app behaviour; a schema change may rebuild them.
