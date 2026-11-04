@@ -32285,7 +32285,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: edde3521a3213f8bb031b78ffb7285b84b579d4da25ed4e0c1742332bcde8750
+  reviewed_sha256: 03b6b47efe9f705e0c9004054293bacf689220065219474066dae4377126d48d
 - path: capsuleer-schemas/catalogue-changes.test.mjs
   role: test
   mode: inline
@@ -32372,7 +32372,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2625 - checks setting catalogue revisions in a change set against a world without the held migration.
-  reviewed_sha256: 637eaa771608f943fdb89bd2b3792a7b333b7a5d1a8d91dd52cd39ac5a85e2f2
+  reviewed_sha256: 58d897b9d1660c576f9180de2577c0e3d6400b73314d37348996d25221d25d89
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -93058,7 +93058,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: fc14e50286cbc59b0261a364470360a2d5f5f23c0fb034ef66ec0174532d4322
+  reviewed_sha256: df519bd4341f50b637b919efc552729855f60f7ac7e0f88078261e45ca49bf4e
 - path: changelog.yaml
   role: support
   mode: inline
@@ -96097,7 +96097,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 36c16a174e37d958156b0053ed3110929c79cc05e50be12518ef0725660ab863
+  reviewed_sha256: 52d4f9dbfe1e6073c73e209bd3a2f363b428b8f69fc127fa3fd20744b971ef96
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -96944,7 +96944,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: 80768517f4b1fcbd2079099a5a66a9c7139eee94f694d723f08f8a5d804b0560
+  reviewed_sha256: 0a0e5f72a201120c253c54f48e876a10d5cc4cab64a5dbb3f0036d5e11e37ad4
 - path: crates/capsule-compiler/tests/catalogue_changes.rs
   role: test
   mode: inline
@@ -97031,7 +97031,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2625 - checks setting catalogue revisions in a change set against a world without the held migration.
-  reviewed_sha256: 05343ae2021302d34ad3e2ba9ec5ab1bf5cbe0c2dd24f9790cb2f848b8567e56
+  reviewed_sha256: 6014b0ca8e6b5ac0106475420214146f143868ff76c69753c1c08c403606dec1
 - path: crates/capsule-compiler/tests/collapse_order.rs
   role: test
   mode: inline

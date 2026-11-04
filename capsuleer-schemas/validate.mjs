@@ -2217,8 +2217,9 @@ function checkChangeSet(world, doc, label) {
   // Ticket 2625: catalogues save the setting catalogue's next version as a delta. The core catalogue changes only with a
   // release, and there is no new setting catalogue. An added setting is new and since the new version, and joins the
   // ledger in order; a revised one exists and keeps its group, its since and every scope a stored value uses. The step
-  // has exactly one migration, carried or already held, whose map_value and retire_values steps apply to the trial's
-  // stored and own values; the trial then checks that every value still fits and every migration target exists.
+  // has exactly one migration, carried or already held, whose map_value and retire_values steps apply to the trial's held
+  // stored and own values (never to the set's own puts or set entries); the trial then checks that every value still
+  // fits and every migration target exists.
   const heldCatalogue = Math.max(0, ...world.catalogues.map(c => c.version))
   let catalogued = false
   for (const [i, entry] of (doc.catalogues ?? []).entries()) {
@@ -2259,7 +2260,9 @@ function checkChangeSet(world, doc, label) {
     if (carried && held) errs.push(`${path}.migration: the world already holds the setting catalogue's migration from ${from} to ${to}`)
     if (!carried && !held) errs.push(`${path}: the setting catalogue's step from ${from} to ${to} needs a migration, and the world holds none`)
     if (carried) trial.migrations.push({ doc: carried, label: `${path}.migration` })
-    // The step's migration maps or retires values before the trial checks them; the change set's own documents stay as written.
+    // The step's migration maps or retires held values before the trial checks them; the change set's own documents
+    // (its puts here, its set entries below) stay as written, so a put's own value must fit the new version as given.
+    const put = new Set(validPuts.map(({ entry }) => entry.capsule.id))
     for (const step of (carried ?? held?.doc)?.steps ?? []) {
       if (step.op !== 'map_value' && step.op !== 'retire_values') continue
       const mapped = v => step.op === 'map_value' ? step.map.find(m => same(m.from, v))?.to : undefined
@@ -2270,7 +2273,7 @@ function checkChangeSet(world, doc, label) {
         return [to === undefined ? item : { ...item, doc: { ...item.doc, value: to } }]
       })
       for (const [id, c] of trial.capsules) {
-        if (!c.values || !Object.hasOwn(c.values, step.setting)) continue
+        if (put.has(id) || !c.values || !Object.hasOwn(c.values, step.setting)) continue
         const values = { ...c.values }
         if (step.op === 'retire_values') delete values[step.setting]
         else if (mapped(values[step.setting]) !== undefined) values[step.setting] = mapped(values[step.setting])

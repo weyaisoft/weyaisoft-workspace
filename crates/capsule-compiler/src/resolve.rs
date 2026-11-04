@@ -2079,7 +2079,7 @@ pub fn check(
             trial.tables.get_mut("capsule").unwrap().remove(id);
         }
         types_revised(d, path, &w, &mut trial, &mut errors);
-        catalogues_revised(d, path, &w, &mut trial, &mut errors);
+        catalogues_revised(d, path, &sound, &w, &mut trial, &mut errors);
         settings(d, path, &sound, &w, &mut trial, &mut errors);
         person_state(d, path, &sound, &w, &mut trial, schemas,
             cache.capture_trial || !w.person_state.is_empty(), &mut errors, &mut type_errors);
@@ -2229,19 +2229,14 @@ pub fn check(
         errors
     }
 }
-/// Ticket 2583: a change set's types add a type or save its next version (validate.mjs's checkChangeSet). The world
-/// holds one version per type id: a new type has replaces_version null and version 1, a held one names its held version
-/// and gives exactly one more, and every capsule that survives the set pinned to the replaced version must be re-put in
-/// it. A core type changes only with a release; a package's type only in a set made by that package or the system. The
-/// trial's phases check the rest, so a change to parts, hosts, forms, policy or renderer passes only if every surviving
-/// capsule and stored value still does.
 /// Ticket 2625: a change set's catalogues save the setting catalogue's next version as a delta (validate.mjs's
 /// checkChangeSet). The core catalogue changes only with a release, and there is no new setting catalogue. An added
 /// setting is new and since the new version, and joins the ledger in order; a revised one exists and keeps its group, its
 /// since and every scope a stored value uses. The step has exactly one migration, carried or already held, whose
-/// map_value and retire_values steps apply to the trial's stored and own values; the trial's phases then check that
-/// every value still fits and every migration target exists.
-fn catalogues_revised(d: &Value, path: &str, w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {
+/// map_value and retire_values steps apply to the trial's held stored and own values (never to the set's own puts or
+/// set entries, which must fit as written); the trial's phases then check that every value still fits and every
+/// migration target exists.
+fn catalogues_revised(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {
     let held = w.catalogues.iter().filter_map(|c| integer(&c.value["version"])).fold(0.0, f64::max);
     let mut catalogued = false;
     for (i, entry) in list(&d["catalogues"]).iter().enumerate() {
@@ -2345,7 +2340,8 @@ fn catalogues_revised(d: &Value, path: &str, w: &World, trial: &mut World, error
                 format!("the setting catalogue's step from {from} to {to} needs a migration, and the world holds none"),
                 "Carry the setting catalogue's migration for this step.");
         }
-        // The step's migration maps or retires values before the trial checks them.
+        // The step's migration maps or retires held values before the trial checks them; the set's puts stay as written.
+        let put: Vec<&str> = sound.iter().map(|(_, entry)| s(&entry["capsule"]["id"])).collect();
         let migration = carried.cloned().or(held_migration).unwrap_or(Value::Null);
         for step in list(&migration["steps"]) {
             let op = s(&step["op"]);
@@ -2359,7 +2355,7 @@ fn catalogues_revised(d: &Value, path: &str, w: &World, trial: &mut World, error
                 if let Some(to) = mapped(&v.value["value"]) { v.value["value"] = to; }
             }
             let ids: Vec<String> = trial.table("capsule").iter()
-                .filter(|(_, c)| c.value["values"].get(setting).is_some()).map(|(id, _)| id.clone()).collect();
+                .filter(|(id, c)| !put.contains(&id.as_str()) && c.value["values"].get(setting).is_some()).map(|(id, _)| id.clone()).collect();
             for id in ids {
                 let mut entry = trial.table("capsule").get(&id).unwrap().clone();
                 let values = entry.value["values"].as_object_mut().unwrap();
@@ -2370,6 +2366,12 @@ fn catalogues_revised(d: &Value, path: &str, w: &World, trial: &mut World, error
         }
     }
 }
+/// Ticket 2583: a change set's types add a type or save its next version (validate.mjs's checkChangeSet). The world
+/// holds one version per type id: a new type has replaces_version null and version 1, a held one names its held version
+/// and gives exactly one more, and every capsule that survives the set pinned to the replaced version must be re-put in
+/// it. A core type changes only with a release; a package's type only in a set made by that package or the system. The
+/// trial's phases check the rest, so a change to parts, hosts, forms, policy or renderer passes only if every surviving
+/// capsule and stored value still does.
 fn types_revised(d: &Value, path: &str, w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {
     // A core catalogue's types sit beside its renderers: "<document>.types[i]" for a "<document>.renderers[j]".
     let core: Vec<String> = w.table("renderer").values()

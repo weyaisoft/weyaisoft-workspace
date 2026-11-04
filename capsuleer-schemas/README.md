@@ -728,9 +728,9 @@ at most once. Each `add` entry is a new setting definition whose `since` is the 
 added ids in that order. Each `revise` entry replaces an existing setting's definition, keeping its group, its since and
 every scope a stored value uses (an override isn't one of a setting's scopes). The step needs exactly one migration
 from the held version: the `migration` the entry carries, or one the world already holds, never both. Its
-`map_value` and `retire_values` steps apply to stored and own values before the trial checks them, so a value that
+`map_value` and `retire_values` steps apply to held stored and own values before the trial checks them, so a value that
 no longer fits its revised type is refused unless the migration maps or retires it, and its rename and retype targets
-must exist. The entry applies before `set`, `reset` and `state`. The checked session checks a set with `catalogues` in
+must exist. The set's own puts and `set` entries stay as written: each must fit the new version as given. The entry applies before `set`, `reset` and `state`. The checked session checks a set with `catalogues` in
 full. Saving one is refused until the store writes catalogues, which will save only a version its runtime ships.
 
 | Example | What it checks |

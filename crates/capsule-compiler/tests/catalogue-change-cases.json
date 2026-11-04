@@ -1,5 +1,5 @@
 {
-  "note": "Ticket 2625: setting catalogue revisions checked by validate.mjs (catalogue-changes.test.mjs) and capc (catalogue_changes.rs) on the valid corpus without its held migration from 1 to 2. add and revise name definitions in settings.",
+  "note": "Ticket 2625: setting catalogue revisions checked by validate.mjs (catalogue-changes.test.mjs) and capc (catalogue_changes.rs) on the valid corpus without its held migration from 1 to 2. add and revise name definitions in settings, a reason may list each checker's wording, and path names the refused entry; each put names a held capsule whose next revision the set puts, its own values merged with the given ones.",
   "settings": {
     "badge": {
       "id": "appearance.badge",
@@ -187,6 +187,132 @@
           }
         }
       ],
+      "reason": "90 is outside 0..50"
+    },
+    {
+      "name": "put-own-value-fits",
+      "note": "The set also puts weight.panel's next revision with an own shape that fits the new version.",
+      "catalogues": [
+        {
+          "catalogue": "setting_catalogue",
+          "replaces_version": 1,
+          "version": 2,
+          "add": [
+            "badge"
+          ],
+          "revise": [],
+          "migration": {
+            "schema": "capsuleer/migration@1",
+            "layer": "setting-catalogue",
+            "from_version": 1,
+            "to_version": 2,
+            "steps": [
+              {
+                "op": "map_value",
+                "setting": "appearance.shape",
+                "map": [
+                  {
+                    "from": "pill",
+                    "to": "rounded"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "put": [
+        {
+          "capsule": "weight.panel",
+          "values": {
+            "appearance.shape": "rounded"
+          }
+        }
+      ],
+      "reason": null
+    },
+    {
+      "name": "put-own-value-not-mapped",
+      "note": "The migration maps held pill values only: a put in the same set stays as written, so its pill is refused.",
+      "catalogues": [
+        {
+          "catalogue": "setting_catalogue",
+          "replaces_version": 1,
+          "version": 2,
+          "add": [
+            "badge"
+          ],
+          "revise": [],
+          "migration": {
+            "schema": "capsuleer/migration@1",
+            "layer": "setting-catalogue",
+            "from_version": 1,
+            "to_version": 2,
+            "steps": [
+              {
+                "op": "map_value",
+                "setting": "appearance.shape",
+                "map": [
+                  {
+                    "from": "pill",
+                    "to": "rounded"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "put": [
+        {
+          "capsule": "weight.panel",
+          "values": {
+            "appearance.shape": "pill"
+          }
+        }
+      ],
+      "path": "put[0]",
+      "reason": [
+        "\"pill\" is not one of rounded",
+        "value is not a declared choice"
+      ]
+    },
+    {
+      "name": "put-own-value-not-retired",
+      "note": "The migration retires held opacity values only: a put in the same set keeps its 90, which no longer fits.",
+      "catalogues": [
+        {
+          "catalogue": "setting_catalogue",
+          "replaces_version": 1,
+          "version": 2,
+          "add": [],
+          "revise": [
+            "opacity-50"
+          ],
+          "migration": {
+            "schema": "capsuleer/migration@1",
+            "layer": "setting-catalogue",
+            "from_version": 1,
+            "to_version": 2,
+            "steps": [
+              {
+                "op": "retire_values",
+                "setting": "appearance.opacity",
+                "reason": "Opacity above 50 is no longer offered."
+              }
+            ]
+          }
+        }
+      ],
+      "put": [
+        {
+          "capsule": "weight.panel",
+          "values": {
+            "appearance.opacity": 90
+          }
+        }
+      ],
+      "path": "put[0]",
       "reason": "90 is outside 0..50"
     }
   ]
