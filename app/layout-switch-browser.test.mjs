@@ -43,7 +43,7 @@ function withLayout(image, id, name, entries) {
 const mine = (capsule, setting, value, revision = 1) => stored(capsule, setting, 'personal', value, { person: ANN, changed_by: ANN, revision })
 
 async function open(width, source) {
-  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 } }), errors = []
+  const page = await browser.newPage({ viewport: { width, height: { 1440: 900, 375: 812, 320: 568 }[width] } }), errors = []
   const fake = fakeStore(source)
   page.on('pageerror', error => errors.push(error.message))
   await page.route('**/*', route => route.request().url().startsWith(`${origin}/`) ? route.continue() : route.abort())
@@ -75,6 +75,30 @@ const thickness = (page, { id, edge }) => page.locator(`[data-capsule-id="${id}"
 }, edge)
 const caption = page => page.locator(`[data-capsule-id="${ROOT}"] > [data-layout-caption]`).evaluateAll(found => found.map(c => c.textContent))
 const appAlerts = page => page.locator(`[data-capsule-id="${ROOT}"] > [role="alert"]`).allTextContents()
+// Where the caption is drawn: whether its box is inside the viewport, whether it is what the page shows at its centre,
+// and the other visible text whose boxes meet it.
+const placing = page => page.locator(`[data-capsule-id="${ROOT}"] > [data-layout-caption]`).evaluate(caption => {
+  const box = caption.getBoundingClientRect(), overlaps = []
+  const meets = rect => rect.width > 0 && rect.height > 0 && rect.left < box.right && rect.right > box.left && rect.top < box.bottom && rect.bottom > box.top
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const parent = node.parentElement
+    if (!node.textContent.trim() || !parent || caption.contains(parent) || parent.closest('script, style')) continue
+    const style = getComputedStyle(parent)
+    if (style.display === 'none' || style.visibility !== 'visible') continue
+    const range = document.createRange()
+    range.selectNodeContents(node)
+    if ([...range.getClientRects()].some(meets)) overlaps.push(node.textContent.trim())
+  }
+  return { inside: box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight,
+    shown: caption.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)), overlaps }
+})
+async function clear(page, words) {
+  const { inside, shown, overlaps } = await placing(page)
+  expect(overlaps, `${words}: other text under the caption`).toEqual([])
+  expect(inside, `${words}: inside the viewport`).toBe(true)
+  expect(shown, `${words}: nothing drawn over the caption`).toBe(true)
+}
 // Holds Ctrl+Alt with the pointer over the page's main area and turns the wheel a notch per entry (down is forward).
 async function hold(page, notches) {
   const main = page.locator(`[data-capsule-id="${ROOT}"] .frame-main`).first(), box = await main.boundingBox()
@@ -191,6 +215,41 @@ for (const width of [1440, 375]) {
       await page.waitForTimeout(300)
       expect(fake.changeSets()).toEqual([])
       expect(await thickness(page, bar)).toBe(bar.thickness)
+    } finally { await page.close() }
+  })
+}
+
+// Sign-off of round 1: a caption fixed at the foot of the page lay over the bottom bar's title and the live store's note
+// at 375 px. While the keys are held, each caption is inside the viewport, nothing is drawn over it, and its box meets
+// no other visible text, the live store's note included (the fake store has no live socket, so the note is up).
+for (const width of [1440, 375, 320]) {
+  test(`at ${width} px the held caption stays in view and meets no other text`, async () => {
+    const { page, fake } = await seeded(width)
+    try {
+      await page.locator('.live-status').waitFor()
+      const before = fake.changeSets().length
+      await hold(page, [1])
+      for (const [notch, words] of [[0, SWITCHING('Evening')], [1, SWITCHING('Wide')], [1, 'Your own layout. Let go to keep it.']]) {
+        if (notch) await page.mouse.wheel(0, notch * 100)
+        await expect.poll(() => caption(page)).toEqual([words])
+        await clear(page, words)
+      }
+      await letGo(page)
+      await expect.poll(() => caption(page)).toEqual([])
+      expect(fake.changeSets()).toHaveLength(before)
+    } finally { await page.close() }
+  })
+
+  test(`at ${width} px the longest caption, with no saved layouts, stays in view and meets no other text`, async () => {
+    const image = structuredClone(cas)
+    delete image.capsules['layouts.ann.evening']
+    const { page } = await open(width, { image, values: [] })
+    try {
+      await page.locator('.live-status').waitFor()
+      await hold(page, [1])
+      await expect.poll(() => caption(page)).toEqual(['You have no saved layouts. Save one from a capsule\'s menu, under Layouts.'])
+      await clear(page, 'no layouts')
+      await letGo(page)
     } finally { await page.close() }
   })
 }

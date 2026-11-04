@@ -14497,7 +14497,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
-  reviewed_sha256: abc909545ed966d221cfc03a0096a72a004cdb20b7446e09f55fcb7820061dfa
+  reviewed_sha256: d1d9958c1e78b050b88365c76602778e1aa8f8cc86c509a6c7449c0f68708701
 - path: app/layouts-browser.test.mjs
   role: test
   mode: inline
@@ -16787,7 +16787,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: 7e083d0e5df6d144e493dcde1985f21e30e0425f2275a5f0b2801898fc015784
+  reviewed_sha256: 7075f97f3382d8c10717d8ab3781d2b5a1a3990cdd055b2386e32640971ececc
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -18302,7 +18302,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 770c4798206af0b0269297496f3120514cbf3a5e7238a2eb8f7e660bc94256cd
+  reviewed_sha256: 0432c91c2f81d027d84bc4f83cfbba4ff6d9ecb5a5c9129d546d774518c8638e
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -30044,7 +30044,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths.
-  reviewed_sha256: 683ba1e6d35792ea2ad4cf0a09c3b0f68f8cfab4aacd8c017a3e6907d7e7d83c
+  reviewed_sha256: 0580f0f183a4f77878d3b3854e0ace3828942fce11f776268e04057c8b9744c5
 - path: app/src/swap.test.tsx
   role: test
   mode: inline

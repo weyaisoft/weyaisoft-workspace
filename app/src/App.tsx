@@ -600,10 +600,8 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       ref={element => { if (element) elements.set(id, element); else elements.delete(id) }}>
       {opacityRule && <style>{opacityRule}</style>}
       {id === frame.root && frame.machines?.error && <p role="alert" className="capsule-error">{frame.machines.error}</p>}
-      {id === frame.root && caption && <p role="status" className="layout-caption" data-layout-caption="" style={{ position: 'fixed',
-        left: '50%', bottom: 16, transform: 'translateX(-50%)', zIndex: 2147483000, maxWidth: 'calc(100vw - 32px)', margin: 0,
-        padding: '6px 12px', pointerEvents: 'none', border: '1px solid var(--theme-line_2)', borderRadius: 'var(--theme-radius)',
-        background: 'var(--theme-surface_2)', color: 'var(--theme-text)', boxShadow: 'var(--theme-panel_shadow)' }}>{caption}</p>}
+      {/* In the root's flow above its frame, so it covers no capsule or notice at any width (style.css .layout-caption). */}
+      {id === frame.root && caption && <p role="status" className="layout-caption" data-layout-caption="">{caption}</p>}
       <CapsuleBoundary key={locale} reset={capsule} failed={setFailed}>
         <Content id={id} ancestors={ancestors} form={shape} problem={problem} />
         {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}
