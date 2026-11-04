@@ -1,0 +1,44 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "catalogue.v2-badge",
+  "made_by": {
+    "kind": "system",
+    "id": "release"
+  },
+  "intent": "Add appearance.badge to the setting catalogue.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "catalogues": [
+    {
+      "catalogue": "setting_catalogue",
+      "replaces_version": 1,
+      "version": 2,
+      "add": [
+        {
+          "id": "appearance.badge",
+          "group": "appearance",
+          "value_type": {
+            "kind": "bool"
+          },
+          "default": false,
+          "scopes": [
+            "shared",
+            "personal"
+          ],
+          "label_key": "setting.appearance.badge.label",
+          "since": 2,
+          "help_key": "setting.appearance.badge.help"
+        }
+      ],
+      "revise": []
+    }
+  ],
+  "put": [],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "setting.appearance.badge.label": "Badge",
+      "setting.appearance.badge.help": "Whether the capsule shows a badge."
+    }
+  }
+}

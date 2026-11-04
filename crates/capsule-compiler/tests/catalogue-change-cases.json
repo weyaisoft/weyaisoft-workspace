@@ -1,0 +1,319 @@
+{
+  "note": "Ticket 2625: setting catalogue revisions checked by validate.mjs (catalogue-changes.test.mjs) and capc (catalogue_changes.rs) on the valid corpus without its held migration from 1 to 2. add and revise name definitions in settings, a reason may list each checker's wording, and path names the refused entry; each put names a held capsule whose next revision the set puts, its own values merged with the given ones.",
+  "settings": {
+    "badge": {
+      "id": "appearance.badge",
+      "group": "appearance",
+      "value_type": {
+        "kind": "bool"
+      },
+      "default": false,
+      "scopes": [
+        "shared",
+        "personal"
+      ],
+      "label_key": "setting.appearance.badge.label",
+      "since": 2,
+      "help_key": "setting.appearance.badge.help"
+    },
+    "opacity-50": {
+      "id": "appearance.opacity",
+      "group": "appearance",
+      "value_type": {
+        "kind": "int",
+        "min": 0,
+        "max": 50,
+        "unit": "percent"
+      },
+      "default": 50,
+      "scopes": [
+        "shared",
+        "personal"
+      ],
+      "label_key": "setting.appearance.opacity.label",
+      "since": 1,
+      "help_key": "setting.appearance.opacity.help"
+    }
+  },
+  "text": {
+    "en-GB": {
+      "setting.appearance.badge.label": "Badge",
+      "setting.appearance.badge.help": "Whether the capsule shows a badge."
+    }
+  },
+  "cases": [
+    {
+      "name": "missing-migration",
+      "note": "The world holds no migration for the step and the entry carries none.",
+      "catalogues": [
+        {
+          "catalogue": "setting_catalogue",
+          "replaces_version": 1,
+          "version": 2,
+          "add": [
+            "badge"
+          ],
+          "revise": []
+        }
+      ],
+      "reason": "the setting catalogue's step from 1 to 2 needs a migration, and the world holds none"
+    },
+    {
+      "name": "carried-migration",
+      "note": "The entry carries the step's migration, so the step is complete.",
+      "catalogues": [
+        {
+          "catalogue": "setting_catalogue",
+          "replaces_version": 1,
+          "version": 2,
+          "add": [
+            "badge"
+          ],
+          "revise": [],
+          "migration": {
+            "schema": "capsuleer/migration@1",
+            "layer": "setting-catalogue",
+            "from_version": 1,
+            "to_version": 2,
+            "steps": [
+              {
+                "op": "map_value",
+                "setting": "appearance.shape",
+                "map": [
+                  {
+                    "from": "pill",
+                    "to": "rounded"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "reason": null
+    },
+    {
+      "name": "mapped-value",
+      "note": "Opacity is capped at 50; the migration maps the stored override of 90 to 50, so every value still fits.",
+      "catalogues": [
+        {
+          "catalogue": "setting_catalogue",
+          "replaces_version": 1,
+          "version": 2,
+          "add": [],
+          "revise": [
+            "opacity-50"
+          ],
+          "migration": {
+            "schema": "capsuleer/migration@1",
+            "layer": "setting-catalogue",
+            "from_version": 1,
+            "to_version": 2,
+            "steps": [
+              {
+                "op": "map_value",
+                "setting": "appearance.opacity",
+                "map": [
+                  {
+                    "from": 90,
+                    "to": 50
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "reason": null
+    },
+    {
+      "name": "retired-value",
+      "note": "Opacity is capped at 50; the migration retires the stored opacity values instead.",
+      "catalogues": [
+        {
+          "catalogue": "setting_catalogue",
+          "replaces_version": 1,
+          "version": 2,
+          "add": [],
+          "revise": [
+            "opacity-50"
+          ],
+          "migration": {
+            "schema": "capsuleer/migration@1",
+            "layer": "setting-catalogue",
+            "from_version": 1,
+            "to_version": 2,
+            "steps": [
+              {
+                "op": "retire_values",
+                "setting": "appearance.opacity",
+                "reason": "Opacity above 50 is no longer offered."
+              }
+            ]
+          }
+        }
+      ],
+      "reason": null
+    },
+    {
+      "name": "unmapped-value",
+      "note": "Opacity is capped at 50; the migration maps 80, not the stored 90, so that value no longer fits.",
+      "catalogues": [
+        {
+          "catalogue": "setting_catalogue",
+          "replaces_version": 1,
+          "version": 2,
+          "add": [],
+          "revise": [
+            "opacity-50"
+          ],
+          "migration": {
+            "schema": "capsuleer/migration@1",
+            "layer": "setting-catalogue",
+            "from_version": 1,
+            "to_version": 2,
+            "steps": [
+              {
+                "op": "map_value",
+                "setting": "appearance.opacity",
+                "map": [
+                  {
+                    "from": 80,
+                    "to": 50
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "reason": "90 is outside 0..50"
+    },
+    {
+      "name": "put-own-value-fits",
+      "note": "The set also puts weight.panel's next revision with an own shape that fits the new version.",
+      "catalogues": [
+        {
+          "catalogue": "setting_catalogue",
+          "replaces_version": 1,
+          "version": 2,
+          "add": [
+            "badge"
+          ],
+          "revise": [],
+          "migration": {
+            "schema": "capsuleer/migration@1",
+            "layer": "setting-catalogue",
+            "from_version": 1,
+            "to_version": 2,
+            "steps": [
+              {
+                "op": "map_value",
+                "setting": "appearance.shape",
+                "map": [
+                  {
+                    "from": "pill",
+                    "to": "rounded"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "put": [
+        {
+          "capsule": "weight.panel",
+          "values": {
+            "appearance.shape": "rounded"
+          }
+        }
+      ],
+      "reason": null
+    },
+    {
+      "name": "put-own-value-not-mapped",
+      "note": "The migration maps held pill values only: a put in the same set stays as written, so its pill is refused.",
+      "catalogues": [
+        {
+          "catalogue": "setting_catalogue",
+          "replaces_version": 1,
+          "version": 2,
+          "add": [
+            "badge"
+          ],
+          "revise": [],
+          "migration": {
+            "schema": "capsuleer/migration@1",
+            "layer": "setting-catalogue",
+            "from_version": 1,
+            "to_version": 2,
+            "steps": [
+              {
+                "op": "map_value",
+                "setting": "appearance.shape",
+                "map": [
+                  {
+                    "from": "pill",
+                    "to": "rounded"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "put": [
+        {
+          "capsule": "weight.panel",
+          "values": {
+            "appearance.shape": "pill"
+          }
+        }
+      ],
+      "path": "put[0]",
+      "reason": [
+        "\"pill\" is not one of rounded",
+        "value is not a declared choice"
+      ]
+    },
+    {
+      "name": "put-own-value-not-retired",
+      "note": "The migration retires held opacity values only: a put in the same set keeps its 90, which no longer fits.",
+      "catalogues": [
+        {
+          "catalogue": "setting_catalogue",
+          "replaces_version": 1,
+          "version": 2,
+          "add": [],
+          "revise": [
+            "opacity-50"
+          ],
+          "migration": {
+            "schema": "capsuleer/migration@1",
+            "layer": "setting-catalogue",
+            "from_version": 1,
+            "to_version": 2,
+            "steps": [
+              {
+                "op": "retire_values",
+                "setting": "appearance.opacity",
+                "reason": "Opacity above 50 is no longer offered."
+              }
+            ]
+          }
+        }
+      ],
+      "put": [
+        {
+          "capsule": "weight.panel",
+          "values": {
+            "appearance.opacity": 90
+          }
+        }
+      ],
+      "path": "put[0]",
+      "reason": "90 is outside 0..50"
+    }
+  ]
+}

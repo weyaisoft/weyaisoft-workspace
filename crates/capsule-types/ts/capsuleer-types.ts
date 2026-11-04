@@ -1075,6 +1075,10 @@ export namespace change_set {
      * Types to add or save at their next version. The world holds one version per type id: every capsule that survives the set pinned to the replaced version must be re-put in it, pinned to the new one. A core type changes only with a release; a package's type only in a set made by that package or the system. Each type id may occur only once.
      */
     types?: Array<ChangeSetTypesItem>;
+    /**
+     * The setting catalogue's next version, as a delta: settings added and settings revised, with the migration for the step when the world doesn't already hold it. The core catalogue changes only with a release, and there is no new setting catalogue. Applied before set, reset and state; every stored and own value must still fit, unless the step's migration maps or retires it.
+     */
+    catalogues?: Array<ChangeSetCataloguesItem>;
     delete: Array<ChangeSetDeleteItem>;
     /**
      * Stored setting values to add or replace. A global override is a value with scope override; enabled false switches it off and keeps its value.
@@ -1115,6 +1119,38 @@ export namespace change_set {
      */
     replaces_version: number | null;
   }
+
+  export interface ChangeSetCataloguesItem {
+    /**
+     * Which catalogue: only setting_catalogue can change by change set.
+     */
+    catalogue: ChangeSetCataloguesItemCatalogue;
+    /**
+     * The held version. Null would mean a new catalogue, which doesn't exist.
+     */
+    replaces_version: number | null;
+    /**
+     * Exactly replaces_version plus one.
+     */
+    version: number;
+    /**
+     * New settings, each since the new version; their ids join the ledger in this order.
+     */
+    add: Array<setting_definition.SettingDefinition>;
+    /**
+     * Replacement definitions of existing settings, keeping each one's group, since and every scope a stored value uses.
+     */
+    revise: Array<setting_definition.SettingDefinition>;
+    /**
+     * The setting-catalogue migration from replaces_version to version; required unless the world already holds it, and refused if it does.
+     */
+    migration?: migration.Migration;
+  }
+
+  /**
+   * Which catalogue: only setting_catalogue can change by change set.
+   */
+  export type ChangeSetCataloguesItemCatalogue = "setting_catalogue" | "core";
 
   export interface ChangeSetDeleteItem {
     id: string;

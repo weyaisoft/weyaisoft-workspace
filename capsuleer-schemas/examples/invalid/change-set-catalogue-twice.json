@@ -1,0 +1,51 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "catalogue.twice",
+  "made_by": {
+    "kind": "system",
+    "id": "release"
+  },
+  "intent": "Revise the setting catalogue twice in one set.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "catalogues": [
+    {
+      "catalogue": "setting_catalogue",
+      "replaces_version": 1,
+      "version": 2,
+      "add": [
+        {
+          "id": "appearance.badge",
+          "group": "appearance",
+          "value_type": {
+            "kind": "bool"
+          },
+          "default": false,
+          "scopes": [
+            "shared",
+            "personal"
+          ],
+          "label_key": "setting.appearance.badge.label",
+          "since": 2,
+          "help_key": "setting.appearance.badge.help"
+        }
+      ],
+      "revise": []
+    },
+    {
+      "catalogue": "setting_catalogue",
+      "replaces_version": 1,
+      "version": 2,
+      "add": [],
+      "revise": []
+    }
+  ],
+  "put": [],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "setting.appearance.badge.label": "Badge",
+      "setting.appearance.badge.help": "Whether the capsule shows a badge."
+    }
+  }
+}
