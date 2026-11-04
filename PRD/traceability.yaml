@@ -116431,7 +116431,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Implements the lead's draft ticket check.
-  reviewed_sha256: 2b3242f9afda2125ed3d244a30ee4b797623005801af06efbb2ff006865fae4b
+  reviewed_sha256: 750266dc0b7966cecdad78f3afb0d3fe1bdf7d91ea0207606b9bd65d4bc0f92b
 - path: scripts/tests/test_ticket_check.py
   role: test
   mode: inline
@@ -116458,7 +116458,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1070 - the test artifact for the lead's checker sits under the lead skill's test
       item.
-  reviewed_sha256: 4276c40b5c7abbdc8916e9612d5621c20a1ca88af649991a1643ef031b816509
+  reviewed_sha256: d871593846673e139d0124b61011e5f33915f9131a37195fbde5c7addbd8e1f1
 - path: scripts/tests/test_trace_review_notes.py
   role: test
   mode: inline
