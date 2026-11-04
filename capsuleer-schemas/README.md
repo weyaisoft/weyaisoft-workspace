@@ -734,7 +734,12 @@ from the held version: the `migration` the entry carries, or one the world alrea
 `map_value` and `retire_values` steps apply to held stored and own values before the trial checks them, so a value that
 no longer fits its revised type is refused unless the migration maps or retires it, and its rename and retype targets
 must exist. The set's own puts and `set` entries stay as written: each must fit the new version as given. The entry applies before `set`, `reset` and `state`. The checked session checks a set with `catalogues` in
-full. Saving one is refused until the store writes catalogues, which will save only a version its runtime ships.
+full. The store saves the entry with the rest of the set: the catalogue's document gets the added and revised settings
+and the new version, the ledger the added ids, a carried migration is a document of its own, and the values the step's
+migration maps or retires move with it. The saved world is then checked in full, and the catalogue identity the
+checkpoint is bound to is recomputed in the same commit. The store saves only the version its build ships (images
+built against another are refused with `R_CATALOGUE`), refusing any other with `R_CATALOGUE_SHIPPED`; file mode checks
+any next version.
 
 | Example | What it checks |
 |---|---|

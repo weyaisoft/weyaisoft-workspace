@@ -138,6 +138,31 @@ fn a_revised_type_replaces_its_document_row_as_the_module_requires() {
     }
 }
 
+/// Ticket 2649: a type save holds the world as a full check of its documents, which hold only the stored values the
+/// world was loaded with; the full check now holds the values sets saved since too, so replacing an override a set saved
+/// names its saved revision, warm and after each restart.
+#[test]
+fn a_type_save_keeps_the_values_an_earlier_set_saved() {
+    let mut store = loaded();
+    let mut scopes = example("change-set-setting-scopes.json");
+    scopes["state"] = json!([]); scopes["state_reset"] = json!([]);
+    apply(&mut store, &scopes).unwrap();
+    let mut change = example("change-set-type-revision.json");
+    change["base_world_revision"] = json!(1);
+    apply(&mut store, &change).unwrap();
+    let opacity = store.settings.values().find(|v| v.capsule == "header" && v.setting == "appearance.opacity").unwrap().clone();
+    let mut next = json!({"schema":"capsuleer/change-set@1","id":"after","made_by":{"kind":"agent","id":"builder"},"intent":"Turn the override on.",
+        "base_world_revision":2,"check_only":true,"put":[],"delete":[],"text":{},
+        "set":[{"replaces_revision":opacity.revision,"value":serde_json::from_str::<Value>(&opacity.body).unwrap()}]});
+    next["set"][0]["value"]["revision"] = json!(opacity.revision + 1); next["set"][0]["value"]["enabled"] = json!(true);
+    apply(&mut store, &next).unwrap_or_else(|e| panic!("the warm session holds the saved override: {e}"));
+    let rows = store.clone();
+    persist_checked_state(&mut store).unwrap();
+    for (how, mut restarted) in [("rows", rows), ("checkpoint", store)] {
+        apply(&mut restarted, &next).unwrap_or_else(|e| panic!("{how}: {e}"));
+    }
+}
+
 /// Done 3: a dry run returns its verdict and writes nothing; a refused set (a stale replaces_version) writes nothing.
 #[test]
 fn a_dry_run_or_a_refused_type_set_writes_nothing() {
