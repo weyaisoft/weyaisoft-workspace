@@ -78,7 +78,7 @@ run before any example is checked.
 
 | File | What it defines |
 |---|---|
-| `schemas/change-set.schema.json` | Capsule puts, type revisions, revisioned deletions and locale text checked together against a base world revision |
+| `schemas/change-set.schema.json` | Capsule puts, type and setting catalogue revisions, revisioned deletions and locale text checked together against a base world revision |
 | `schemas/value-types.schema.json` | The building blocks: bool, int (range, unit), exact decimal, text (byte limit, format), choice, colour, length, duration, timestamp, reference, list, map, record, signal, style; unit declarations (id, dimension, scale); runtime values known / unknown / error |
 | `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
 | `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`) |
@@ -722,6 +722,42 @@ is recomputed in the same commit.
 | [change-set-type-twice.json](examples/invalid/change-set-type-twice.json) | One type twice |
 | [change-set-type-put-unrevised.json](examples/invalid/change-set-type-put-unrevised.json) | A put pinned to a version no entry provides |
 | [change-set-type-host-removed.json](examples/invalid/change-set-type-host-removed.json) | A removed host a surviving capsule lives in |
+
+The setting catalogue's next version changes through the same set too. A `catalogues` entry is a delta:
+`{catalogue: "setting_catalogue", replaces_version, version, add, revise, migration?}`. `replaces_version` is the held
+version and `version` exactly one more. The core catalogue changes only with a release, so `catalogue: "core"` is
+refused, and there is no new setting catalogue, so a null `replaces_version` is refused; the setting catalogue appears
+at most once. Each `add` entry is a new setting definition whose `since` is the new version, and the ledger grows by the
+added ids in that order. Each `revise` entry replaces an existing setting's definition, keeping its group, its since and
+every scope a stored value uses (an override isn't one of a setting's scopes). The step needs exactly one migration
+from the held version: the `migration` the entry carries, or one the world already holds, never both. Its
+`map_value` and `retire_values` steps apply to held stored and own values before the trial checks them, so a value that
+no longer fits its revised type is refused unless the migration maps or retires it, and its rename and retype targets
+must exist. The set's own puts and `set` entries stay as written: each must fit the new version as given. The entry applies before `set`, `reset` and `state`. The checked session checks a set with `catalogues` in
+full. Saving one is refused until the store writes catalogues, which will save only a version its runtime ships.
+
+| Example | What it checks |
+|---|---|
+| [change-set-catalogue-revision.json](examples/valid/change-set-catalogue-revision.json) | The next version adds one setting; the world holds its migration |
+| [change-set-catalogue-stale.json](examples/invalid/change-set-catalogue-stale.json) | A stale replaces_version |
+| [change-set-catalogue-version-skip.json](examples/invalid/change-set-catalogue-version-skip.json) | A skipped version |
+| [change-set-catalogue-core.json](examples/invalid/change-set-catalogue-core.json) | The core catalogue |
+| [change-set-catalogue-new.json](examples/invalid/change-set-catalogue-new.json) | A new catalogue (null replaces_version) |
+| [change-set-catalogue-twice.json](examples/invalid/change-set-catalogue-twice.json) | The setting catalogue twice |
+| [change-set-catalogue-add-exists.json](examples/invalid/change-set-catalogue-add-exists.json) | An added setting that exists |
+| [change-set-catalogue-add-since.json](examples/invalid/change-set-catalogue-add-since.json) | An added setting since an older version |
+| [change-set-catalogue-revise-unknown.json](examples/invalid/change-set-catalogue-revise-unknown.json) | A revised setting that doesn't exist |
+| [change-set-catalogue-revise-group.json](examples/invalid/change-set-catalogue-revise-group.json) | A revised setting moved to another group |
+| [change-set-catalogue-revise-since.json](examples/invalid/change-set-catalogue-revise-since.json) | A revised setting's since changed |
+| [change-set-catalogue-revise-scope.json](examples/invalid/change-set-catalogue-revise-scope.json) | A dropped scope a stored value uses |
+| [change-set-catalogue-value-fit.json](examples/invalid/change-set-catalogue-value-fit.json) | A stored value that no longer fits, with no migration mapping it |
+| [change-set-catalogue-migration-held.json](examples/invalid/change-set-catalogue-migration-held.json) | A second copy of the held migration |
+| [change-set-catalogue-migration-step.json](examples/invalid/change-set-catalogue-migration-step.json) | A carried migration for another step |
+| [change-set-catalogue-migration-target.json](examples/invalid/change-set-catalogue-migration-target.json) | A carried migration that renames to an unknown setting |
+
+The corpus holds the migration from 1 to 2, so a missing migration, a carried one, and a value the migration maps or
+retires are checked by both checkers on the corpus without it ([catalogue-changes.test.mjs](catalogue-changes.test.mjs),
+with its cases in `crates/capsule-compiler/tests/catalogue-change-cases.json`).
 
 Stored setting values change through the same set. Each `set` entry carries a whole `capsuleer/setting-value@1`
 document and the `replaces_revision` of the value stored at its address (capsule, setting, scope, and person or
