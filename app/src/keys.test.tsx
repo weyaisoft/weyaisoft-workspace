@@ -270,6 +270,40 @@ test.each([undefined, 'a'])('a global wheel preview keeps its count across hover
     target: act_('switch_layout'), direction: 'forward', steps: 3 })])
 })
 
+// Ticket 2618: the app hears each step of a held preview (capsule-preview, null when it ends) to draw the chosen layout.
+// Escape while held ends it with nothing raised. A redraw that removes the focused capsule's element, as a preview does,
+// fires focusout while the element is still in the document; that doesn't end the hold, but focus really leaving does.
+test('2618 a held preview is raised at each step, Escape ends it, and only real focus loss ends it', async () => {
+  const { at } = draw(image(capsule('a'), capsule('b'),
+    keymap('keymaps.default', { trigger: { kind: 'hold_wheel', hold: ['ctrl', 'alt'], preview: true }, target: act_('switch_layout'), scope: 'global' })))
+  const seen: unknown[] = [], heard = (event: Event) => seen.push((event as CustomEvent).detail?.steps ?? null)
+  document.addEventListener('capsule-preview', heard)
+  try {
+    const turn = (deltaY = 100) => fireEvent.wheel(at('a'), { deltaY, ctrlKey: true, altKey: true })
+    act(() => at('a').focus())
+    turn(); turn(); turn(-100)
+    expect(seen).toEqual([1, 2, 1])
+    press('Escape', { ctrlKey: true, altKey: true })
+    expect(seen).toEqual([1, 2, 1, null])
+    expect(input().preview).toBeUndefined()
+    fireEvent.keyUp(document.body, { key: 'Alt', ctrlKey: true })
+    expect(input().raised, 'letting go after Escape raises nothing').toEqual([])
+    // A focusout raised while the focused element is being removed, then the element gone: the hold carries on.
+    turn()
+    const removed = at('a'), parent = removed.parentElement!
+    fireEvent.focusOut(removed, { relatedTarget: null })
+    parent.removeChild(removed)
+    await act(async () => {})
+    parent.appendChild(removed)
+    expect(input().preview).toMatchObject({ steps: 1 })
+    // Focus leaving the app with the element still there ends it.
+    fireEvent.focusOut(at('a'), { relatedTarget: null })
+    await act(async () => {})
+    expect(input().preview).toBeUndefined()
+    expect(seen.at(-1)).toBeNull()
+  } finally { document.removeEventListener('capsule-preview', heard) }
+})
+
 test('a built-in hovered wheel preview or sequence belongs to its hovered capsule', () => {
   const { at } = draw(image(capsule('a'), capsule('b'),
     keymap('keymaps.default', { trigger: { kind: 'hold_wheel', hold: ['ctrl', 'alt'], preview: true }, target: act_('switch_layout'), scope: 'hovered' },

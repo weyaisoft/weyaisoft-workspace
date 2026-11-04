@@ -7,10 +7,13 @@
 // the shell with its values (withLayout) and saves nothing; leaving it, or closing the menu, draws the person's own
 // again. Choosing it applies it in one change set: its values become the person's own and their other values of those
 // settings are reset. A refused or failed apply changes nothing the shell draws and shows the reason on the app.
+// Holding Ctrl+Alt and turning the wheel (the keymap's switch_layout, ticket 2618) steps through the same layouts with the
+// same preview and a caption on the app root, and letting go applies the chosen one through the same apply.
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { object, text, type AppImage, type Fields } from './image'
 import type { FoldStore } from './fold'
 import { SettingEditContext } from './setting-field'
+import { layoutLocked, layoutLockReason } from './place-in'
 import { applyLayout, saveLayout, settingDefinition, settingMisfit, withStoredValues, type StoredValue, type StoredValueError } from './store'
 
 // The settings a named layout records, as both checkers say (validate.mjs's LAYOUT_SETTING): placement, layout except
@@ -30,6 +33,9 @@ const WORDS = {
   intent: 'Keeps the layout {name} so it can be applied again in one step.',
   description: 'A named layout: the placement and layout values its owner held when they saved it, applied together as their own.',
   not_applied: 'The layout {name} was not applied, so the shell keeps the layout it had.',
+  switching: 'Layout: {name}. Let go to apply it, or press Escape.',
+  own: 'Your own layout. Let go to keep it.',
+  none: 'You have no saved layouts. Save one from a capsule\'s menu, under Layouts.',
 }
 export function layoutWord(image: AppImage, locale: string, part: keyof typeof WORDS, name = ''): string {
   let word = WORDS[part]
@@ -120,6 +126,30 @@ async function newest(store: FoldStore): Promise<FoldStore> {
   return read
 }
 
+// The held-wheel switch (ticket 2618): the keymap's switch_layout binding holds Ctrl+Alt and counts wheel steps, forward
+// positive. The person's own values and their layouts, in the menu's order, form one ring: step 0 is their own, 1 the
+// first layout, and so on, wrapping at both ends. Which layout the steps choose, or undefined for their own.
+export function steppedLayout(layouts: readonly NamedLayout[], steps: number): NamedLayout | undefined {
+  const ring = layouts.length + 1, at = ((steps % ring) + ring) % ring
+  return at ? layouts[at - 1] : undefined
+}
+// What the held keys would do: the layout they choose, the caption that says so, or the reason they can't (the layout
+// lock's, as the menu gives it, or that the person has no layouts).
+export function heldSwitch(image: AppImage, root: string, locale: string, profile: string | undefined, steps: number):
+  { layout?: NamedLayout; caption: string; refused?: boolean } {
+  if (layoutLocked(image, root)) return { caption: layoutLockReason(image, locale), refused: true }
+  const layouts = profile ? ownLayouts(image, profile) : []
+  if (!layouts.length) return { caption: layoutWord(image, locale, 'none'), refused: true }
+  const layout = steppedLayout(layouts, steps)
+  return { layout, caption: layout ? layoutWord(image, locale, 'switching', layout.name) : layoutWord(image, locale, 'own') }
+}
+// The signed steps a raised switch_layout carries (keys.ts: a direction and a count).
+const signed = (raised: Fields | null | undefined) => {
+  const target = object(raised) && object(raised.target) ? raised.target : undefined
+  if (!target || target.kind !== 'action' || target.action !== 'switch_layout' || !Number.isSafeInteger(raised!.steps)) return undefined
+  return (raised!.direction === 'back' ? -1 : 1) * Number(raised!.steps)
+}
+
 export interface Layouts {
   // The image to draw: the given one, or with the previewed layout's values.
   image: AppImage
@@ -127,12 +157,16 @@ export interface Layouts {
   preview: (id: string | undefined) => void
   apply: (layout: NamedLayout) => void
   errors: StoredValueError[]
+  // While the switch_layout keys are held, what letting go would do (ticket 2618).
+  caption?: string
 }
 export const LayoutContext = createContext<Layouts | undefined>(undefined)
 
-export function useLayouts(image: AppImage, root: string, locale: string, store?: FoldStore): Layouts {
+export function useLayouts(image: AppImage, root: string, locale: string, store?: FoldStore,
+  elements?: ReadonlyMap<string, HTMLElement>): Layouts {
   const [previewed, setPreviewed] = useState<string>()
   const [errors, setErrors] = useState<StoredValueError[]>([])
+  const [caption, setCaption] = useState<string>()
   const current = useRef({ image, root, locale, store }); current.current = { image, root, locale, store }
   const queue = useRef(Promise.resolve())
   const profile = store?.address.profile
@@ -157,7 +191,39 @@ export function useLayouts(image: AppImage, root: string, locale: string, store?
       }
     })
   }, [])
-  return useMemo(() => ({ image: shown, preview, apply, errors }), [shown, preview, apply, errors])
+  // Ticket 2618: keys.ts raises capsule-preview on the app's root at each step of the held switch_layout keys (null when
+  // the hold ends: let go, Escape, focus leaving the app), and the binding's switch_layout when they're let go after
+  // steps. A step previews as the menu does and the caption says what letting go would do; letting go applies the chosen
+  // layout through the menu's apply, and the person's own choice, the lock or no layouts change nothing.
+  const holding = useRef(false)
+  useEffect(() => {
+    if (!elements) return
+    const ours = (event: Event) => event.target instanceof Node && !!elements.get(current.current.root)?.contains(event.target)
+    const chosen = (steps: number) => {
+      const { image: now, root: app, locale: words, store: snapshot } = current.current
+      return heldSwitch(now, app, words, snapshot?.address.profile, steps)
+    }
+    const end = () => { holding.current = false; setCaption(undefined); setPreviewed(undefined) }
+    const step = (event: Event) => {
+      if (!ours(event)) return
+      const steps = signed((event as CustomEvent<Fields | null>).detail)
+      if (steps === undefined) { if (holding.current) end(); return }
+      const held = chosen(steps)
+      holding.current = true
+      setCaption(held.caption); setPreviewed(held.layout?.id)
+    }
+    const letGo = (event: Event) => {
+      const steps = signed((event as CustomEvent<Fields>).detail)
+      if (steps === undefined || !ours(event)) return
+      end()
+      const layout = chosen(steps).layout
+      if (layout) apply(layout)
+    }
+    document.addEventListener('capsule-preview', step)
+    document.addEventListener('capsule-dispatch', letGo)
+    return () => { document.removeEventListener('capsule-preview', step); document.removeEventListener('capsule-dispatch', letGo) }
+  }, [elements, apply])
+  return useMemo(() => ({ image: shown, preview, apply, errors, caption }), [shown, preview, apply, errors, caption])
 }
 
 // Save layout's dialog: a name, Save and Cancel. Escape or Cancel closes it and gives focus back as the menu does.

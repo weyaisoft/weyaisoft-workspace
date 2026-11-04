@@ -11,7 +11,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
 import type { AppImage, Fields } from './image'
-import { applyPlan, layoutCapsule, layoutEntries, nameReason, ownLayouts, withLayout, type NamedLayout } from './layouts'
+import { applyPlan, heldSwitch, layoutCapsule, layoutEntries, nameReason, ownLayouts, steppedLayout, withLayout, type NamedLayout } from './layouts'
 import { saveLayout, type StoredValue } from './store'
 import { setFixed } from './fixtures/compiled'
 import { DB, STORE, fakeStore, stored, type FakeStore } from './fixtures/store'
@@ -355,4 +355,107 @@ test.each([
   expect(alerts(view.container).join()).toContain(reason)
   expect(width(view.container)).toBe('300px')
   expect(source.values?.map(v => [v.capsule, v.setting, v.value])).toEqual([[BAR, T, 300], [TAB, ORDER, 3]])
+})
+
+// Ticket 2618: holding Ctrl+Alt and turning the wheel (keymaps.default's switch_layout) steps through ann's layouts in
+// the menu's order, previewing each as the menu does, and letting go applies the chosen one through the menu's apply.
+// Ann's own values and her layouts form one ring: 0 her own, then Evening (CAS's own, over example capsules) and Morning.
+const ring = [{ id: 'a', name: 'A', entries: [] }, { id: 'b', name: 'B', entries: [] }, { id: 'c', name: 'C', entries: [] }]
+test('2618 the held steps go through the layouts in order, wrap at both ends, and come back to the person\'s own', () => {
+  expect([0, 1, 2, 3, 4, 5, 8, 9].map(steps => steppedLayout(ring, steps)?.id)).toEqual([undefined, 'a', 'b', 'c', undefined, 'a', undefined, 'a'])
+  expect([-1, -2, -3, -4, -5].map(steps => steppedLayout(ring, steps)?.id)).toEqual(['c', 'b', 'a', undefined, 'c'])
+  expect(steppedLayout([], 1)).toBeUndefined()
+})
+
+test('2618 the held keys say what letting go would do, and why nothing would under the lock or with no layouts', () => {
+  const shown = image([morning()])
+  expect(heldSwitch(shown, ROOT, 'en-GB', ANN, 2)).toMatchObject({ layout: { id: MORNING }, caption: 'Layout: Morning. Let go to apply it, or press Escape.' })
+  expect(heldSwitch(shown, ROOT, 'en-GB', ANN, 3)).toEqual({ layout: undefined, caption: 'Your own layout. Let go to keep it.' })
+  expect(heldSwitch(image([morning()], { 'layout.locked': true }), ROOT, 'en-GB', ANN, 2)).toEqual({ caption: 'The layout is locked', refused: true })
+  const none = image(); delete none.capsules['layouts.ann.evening']
+  for (const [shownBy, profile] of [[none, ANN], [shown, 'bob'], [shown, undefined]] as const)
+    expect(heldSwitch(shownBy, ROOT, 'en-GB', profile, 1)).toEqual({
+      caption: 'You have no saved layouts. Save one from a capsule\'s menu, under Layouts.', refused: true })
+})
+
+const caption = (container: HTMLElement) => at(container, ROOT).querySelector(':scope > [data-layout-caption]')?.textContent ?? null
+const turn = (container: HTMLElement, deltaY = 100) => fireEvent.wheel(bar(container), { deltaY, ctrlKey: true, altKey: true })
+const letGo = () => fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Control', code: 'ControlLeft', altKey: true })
+
+test('2618 each held step previews without a write, Escape cancels, and letting go applies the chosen layout once', async () => {
+  const source: FakeStore = { image: image([morning(400)]), values: [mine(T, 300, BAR, 2), mine(ORDER, 3, TAB), mine(OPACITY, 50)] }
+  const view = await start(source)
+  bar(view.container).focus()
+  turn(view.container)
+  await waitFor(() => expect(caption(view.container)).toBe('Layout: Evening. Let go to apply it, or press Escape.'))
+  // Evening doesn't record the bar, so applying it would reset Ann's thickness: the bar draws at its own value, 224.
+  expect(width(view.container)).toBe('224px')
+  turn(view.container)
+  await waitFor(() => expect(width(view.container)).toBe('400px'))
+  expect(caption(view.container)).toBe('Layout: Morning. Let go to apply it, or press Escape.')
+  turn(view.container)
+  await waitFor(() => expect(width(view.container)).toBe('300px'))
+  expect(caption(view.container)).toBe('Your own layout. Let go to keep it.')
+  turn(view.container, -100)
+  await waitFor(() => expect(width(view.container)).toBe('400px'))
+  expect(view.fake.changeSets(), 'a held preview writes nothing').toEqual([])
+  // Escape ends the hold: Ann's own values draw again, and letting go then chooses nothing.
+  fireEvent.keyDown(document.activeElement!, { key: 'Escape', code: 'Escape', ctrlKey: true, altKey: true })
+  await waitFor(() => expect(width(view.container)).toBe('300px'))
+  expect(caption(view.container)).toBeNull()
+  letGo()
+  await act(async () => {})
+  expect(view.fake.changeSets()).toEqual([])
+  // Stepping round to where it started and letting go writes nothing either.
+  for (let step = 0; step < 3; step++) turn(view.container)
+  await waitFor(() => expect(caption(view.container)).toBe('Your own layout. Let go to keep it.'))
+  letGo()
+  await waitFor(() => expect(caption(view.container)).toBeNull())
+  await act(async () => {})
+  expect(view.fake.changeSets()).toEqual([])
+  // Two steps forward, one back, one forward: Morning; letting go applies it as the menu's apply does.
+  for (const delta of [100, 100, -100, 100]) turn(view.container, delta)
+  await waitFor(() => expect(width(view.container)).toBe('400px'))
+  letGo()
+  await waitFor(() => expect(view.fake.changeSets()).toHaveLength(1))
+  const change = view.fake.changeSets()[0] as Fields & { set: Fields[]; reset: Fields[] }
+  const plan = applyPlan({ id: MORNING, name: 'Morning', entries: [{ capsule: BAR, setting: T, value: 400 }] },
+    [mine(T, 300, BAR, 2), mine(ORDER, 3, TAB), mine(OPACITY, 50)] as StoredValue[], ANN)
+  expect(change.set.map(s => [s.replaces_revision, (s.value as Fields).capsule, (s.value as Fields).setting, (s.value as Fields).value]))
+    .toEqual(plan.set.map(s => [s.replaces_revision, s.capsule, s.setting, s.value]))
+  expect(change.reset.map(r => [r.capsule, r.setting, r.revision])).toEqual(plan.reset.map(r => [r.capsule, r.setting, r.revision]))
+  expect(change.put).toEqual([])
+  await waitFor(() => expect(width(view.container)).toBe('400px'))
+  expect(caption(view.container)).toBeNull()
+  expect(source.values?.map(v => [v.capsule, v.setting, v.value]).sort()).toEqual([[BAR, OPACITY, 50], [BAR, T, 400]].sort())
+})
+
+test('2618 a refused apply on letting go leaves the shell as it was and shows the reason on the app', async () => {
+  const source: FakeStore = { image: image([morning(400)]), values: [mine(T, 300)],
+    reply: { apply_change_set: { status: 530, body: JSON.stringify({ refusals: [{ message: 'cas.navigation is busy' }] }) } } }
+  const view = await start(source)
+  turn(view.container); turn(view.container)
+  await waitFor(() => expect(width(view.container)).toBe('400px'))
+  letGo()
+  await waitFor(() => expect(alerts(view.container).join()).toContain('The layout Morning was not applied, so the shell keeps the layout it had.'))
+  expect(alerts(view.container).join()).toContain('The store refused the change: cas.navigation is busy.')
+  expect(width(view.container)).toBe('300px')
+  expect(source.values?.map(v => [v.capsule, v.setting, v.value])).toEqual([[BAR, T, 300]])
+})
+
+test.each([
+  ['the layout lock', () => image([morning(400)], { 'layout.locked': true }), 'The layout is locked'],
+  ['no saved layouts', () => { const none = image(); delete none.capsules['layouts.ann.evening']; return none },
+    'You have no saved layouts. Save one from a capsule\'s menu, under Layouts.'],
+])('2618 with %s the held keys change nothing and the caption says why', async (_, shown, reason) => {
+  const view = await start({ image: shown(), values: [mine(T, 300)] })
+  const calls = view.fake.calls.length
+  turn(view.container); turn(view.container)
+  await waitFor(() => expect(caption(view.container)).toBe(reason))
+  expect(width(view.container)).toBe('300px')
+  letGo()
+  await waitFor(() => expect(caption(view.container)).toBeNull())
+  await act(async () => {})
+  expect(width(view.container)).toBe('300px')
+  expect(view.fake.calls, 'no write, and no read for one').toHaveLength(calls)
 })
