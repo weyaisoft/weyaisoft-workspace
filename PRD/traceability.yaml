@@ -32387,7 +32387,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: d4839d17e8b528c9338f565ae81e19d49b602bfb1963c5ff206294d4491fb67a
+  reviewed_sha256: 08477e8cdfb79df5de8a631ebc291f7610994a20802205fa9feb4f0d49c43492
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -93629,7 +93629,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: cb276c8b6df2910be79bd7479e21b170deea26e2ab1fd4231cc2c3974dcc7e66
+  reviewed_sha256: c5879b2dc01b6f50488a8791c71d5f7ead7bbb393d93372262a21d457c51878e
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -95232,7 +95232,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: d0e73cdb676e3062899e43e9815a757ab1be96919eb402684ec4aaba262e9773
+  reviewed_sha256: b258153a8273fda2841ead1d823d6581391655c537f71f6e5f74fcef13cd0335
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -101219,7 +101219,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: fb0ad5f23e38b4c6c9c5a730f425550e1a7d11756cabbc77a2d2896b7d7e68c4
+  reviewed_sha256: fe085496ee21a795fceb436d43791515553580079e650934b3422ce7c3b0f457
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -107220,7 +107220,7 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: 0212c4e1992eaa883bfeb27e1f2164cbadf78d90393565b7379673ffceb5659f
+  reviewed_sha256: c3ae762addc82fe75f41a0d93ef7c97172be14eb1214a993b2d680ad327d95dd
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -107503,7 +107503,7 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: 817eaaf5e03fa85829f0a840e5db3ff533be82b0a664786b415ca2aa29693b61
+  reviewed_sha256: 01cdf267669aaad10c79da437622a6d13dda3042d8f20d0f208c4e5d385b2a52
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
@@ -107635,7 +107635,7 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: ae4b154533a76bbf4e041f730f6554e0fe3e3befb34ad96e12699e42a54df02b
+  reviewed_sha256: 7e7dd87404809a5049599408ec875e4e78a63ae0789ce5d32b2d71377795b248
 - path: fork/capsule-store/test_probe.py
   role: test
   mode: inline
@@ -108286,6 +108286,97 @@ files:
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
   reviewed_sha256: c42187831e834426c803aa207c4c6794ba38c1e05effa4338d4c1b2e99e30243
+- path: fork/capsule-store/tests/type_revisions.rs
+  role: test
+  mode: inline
+  reason: Ticket 2608 - the store saves a change set's types with its other writes, reads them back, restores
+    under the recomputed catalogue binding, and writes nothing for an interrupted save, a dry run or a refusal.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2608 - a change set's types save with the rest of the set, all or nothing.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2608 - the type revision in the change set's write vocabulary, now saved by the store.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 2608 - the store's save path writes type rows and recomputes the catalogue binding in one commit.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2608 - type revision writes, saved (build ticket 2 of the revision-writes research).
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 2608 - saves each valid type example, restarts, interrupts the save, and checks dry runs and refusals.
+  reviewed_sha256: 21d6e130db5dd88ca1cf903cfbf32262017389343e916cce3dd0689c089c303c
 - path: fork/capsule-store/tests/world_revision.rs
   role: test
   mode: inline
