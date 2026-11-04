@@ -29,46 +29,18 @@ interchat:
   # Briefs live since revision 194 (Lobby #19). Seats' checkouts are made per turn from this checkout's HEAD
   # (review and QA from the commit under review), so keep D:/Projects/Capsuleer on main when opening tickets.
   seats:
-    # As set in InterChat's workers settings up to revision 2047 (2026-11-03). Answer seat state from live status (seat_config list), not from this list.
-    - name: cap-opus
-      roles: [developer, qa]
-      model: claude-opus-5-5
-      effort: high
-      host: linux-host
-      note: Developer; QA only as a last resort when no Sonnet seat is independent (decision seats_opus_sonnet).
-    - name: cap-opus-2
-      roles: [developer, qa]
-      model: claude-opus-5-5
-      effort: high
-      host: linux-host
-      note: As cap-opus.
-    - name: cap-review-2
-      roles: [reviewer, qa]
-      model: claude-sonnet-5-5
-      effort: high
-      host: linux-host
-      note: The only seat that reviews large tickets. Replaced cap-review (retired 2026-11-02, revision 1998) so 2445's sign-off had an independent seat.
-    - name: cap-qa-5
-      roles: [reviewer, qa]
-      model: claude-sonnet-5-5
-      effort: medium
-      sizes: [small, medium]
-      host: linux-host
-      note: Replaced cap-qa (retired 2026-11-02, revision 2024). Kept off large tickets by design.
+    # The fresh-seat pool (decision fresh_seat_pool, 2026-11-04). Answer seat state from live status (seat_config list), not from this list.
     - name: cap-scout
       roles: [scout]
       note: Read-only code scout that ranks likely files for each implement stage.
-    - name: cap-qwen-fix
-      roles: [developer]
-      model: local Qwen through codex-qwen-local
-      enabled: false
-      note: Disabled at revision 2034 (2026-11-02) because its llama-server wasn't running; starting it is a GPU job that needs owner's go-ahead.
-  retired_seats: cap-dev, cap-dev-2, cap-fix, cap-qa-4 and cap-ds-5 (DeepSeek V4.1 Flash) were retired on 2026-11-02 when the DeepInfra account ran out of credits (decision seats_opus_sonnet). cap-dev has been switched on twice since, only for owner's 2484 replay experiment, and was switched off and taken off the team again each time.
+    - name: cap-wNN
+      note: Up to three working seats, each for one turn and then retired. Implement or fix - Claude Opus 5.5 high, developer. Review - Claude Sonnet 5.5 high, reviewer, lanes review. All on linux-host with checks. cap-w01 was the first, for ticket 2618's round 2.
+  retired_seats: cap-dev, cap-dev-2, cap-fix, cap-qa-4 and cap-ds-5 (DeepSeek V4.1 Flash) were retired on 2026-11-02 when the DeepInfra account ran out of credits (decision seats_opus_sonnet); cap-dev came back only for owner's 2484 replay. cap-review-2 and cap-qa-5 (Sonnet) were retired on 2026-11-04 for the pool, and cap-opus and cap-opus-2 are retired as their current turns end. The disabled seats (the five DeepSeek seats and cap-qwen-fix, local Qwen) were removed from seat config on 2026-11-04 (revisions 2069-2074); a Qwen or DeepSeek seat comes back only on owner's word.
   stages: Since 2026-11-02 InterChat runs Capsuleer tickets as scout, implement, review and sign-off (tickets.spec_stage and tickets.qa_stage off). A failed review goes to a fix stage; with no fixer seat enabled it falls back to a full implement round.
   merge_suite: validate_traceability.py only, run by ticket merge on the merged tree (InterChat rules revision 1006, as recorded on 2026-10-30; not rechecked since). The full suites run on GitHub after each push to main (changelog ci_pr_quick_gates).
   seat_network: Since 2026-10-30 01:00 GMT, at owner's request, seats have network access (InterChat Lobby 6282, 6288) - Codex seats in implement and check turns, Claude seats WebFetch and WebSearch, hosted sandboxes allow every domain. Seats can fetch pinned dependencies themselves. Host access (Fork servers, linux-host bookings, live probes) stays the lead's. InterChat ticket 2078 adds a logged broker for pinned packages and read-only PR status.
   goal: Make CAS usable on owner's PC (owner, 2026-10-31 00:30 GMT - "start getting this project so it can be used"; the ticket pause is lifted). Milestone 1 - capsule logic runs in the browser and drives the frame (runtime to WebAssembly 1513, app loads it and bars follow casmachines.bar 1519, a capsule names its bar and pop-out machines in settings 1546, then bars and pop-out run from those settings 1548), plus menus that open (1517). Milestone 2 - changes persist (folds, placement, personal state through the capsule store, IMP-0010). Milestone 3 - live updates without a reload. Audits, Codex backlog and spikes wait behind these.
-  kanban: Work flows like a kanban board on InterChat's main board. Keep both developer seats (cap-opus, cap-opus-2) busy with independent tickets, up to six open (decision tickets_in_flight_cap), chain dependent ones with `after`, and serialise tickets that edit the same files. Merge a signed-off ticket only when no other ticket's check runs on overlapping files, and check GitHub mergeability before each sign-off. Next up (2026-11-04) - the store saves catalogue revisions after 2608 and 2625, then schema adoption, then a re-audit of IMP-0022 (PRD/research/revision-writes.md, build tickets 3-5); a re-audit of IMP-0017 and TST-0014 after 2618 (named layouts by menu and hotkey); capc reporting a schema-ceiling refusal with its specific reason instead of a generic S_ALTERNATIVE "matches 0 of oneOf" (found by 1527).
+  kanban: Work flows like a kanban board on InterChat's main board. Keep up to three tickets open, one per working seat (decision fresh_seat_pool), chain dependent ones with `after`, and serialise tickets that edit the same files. Merge a signed-off ticket only when no other ticket's check runs on overlapping files, and check GitHub mergeability before each sign-off. Next up (2026-11-04) - the store saves catalogue revisions after 2608 and 2625, then schema adoption, then a re-audit of IMP-0022 (PRD/research/revision-writes.md, build tickets 3-5); a re-audit of IMP-0017 and TST-0014 after 2618 (named layouts by menu and hotkey); capc reporting a schema-ceiling refusal with its specific reason instead of a generic S_ALTERNATIVE "matches 0 of oneOf" (found by 1527).
   gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-27, booking released at 02:49 GMT). Nothing else books a card.
 context:
   - id: method_source

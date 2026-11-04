@@ -1,6 +1,6 @@
 ---
 name: capsuleer-team-ops
-description: How Capsuleer's lead keeps the InterChat team and its seats able to work - the seat line-up and its caps, giving roles so no stage waits on one seat, unsticking an unclaimed or stuck stage (retire it and open a fresh one), skipping spec on docs-only tickets, merge order when tickets share files, running Windows checks in the merge worktree without collisions, trial seats, and what stays owner's call. Use it whenever you add, remove, edit or re-role a seat or team member, when a stage sits unclaimed or a seat says it can't work, before opening a docs-only or behaviour-free ticket, before merging tickets that touch the same files, and whenever owner says the team is stuck, idle or "doing fuck all".
+description: How Capsuleer's lead keeps the InterChat team and its seats able to work - the fresh-seat pool (three working seats that each live one turn, retired after it and replaced by a fresh Opus developer or Sonnet reviewer for the oldest waiting stage), the three-ticket cap, unsticking an unclaimed or stuck stage, skipping spec on docs-only tickets, merge order when tickets share files, running Windows checks in the merge worktree without collisions, trial seats, and what stays owner's call. Use it whenever a seat finishes or fails a turn, whenever you add, remove, edit or re-role a seat or team member, when a stage sits unclaimed or a seat says it can't work, before opening a ticket, before merging tickets that touch the same files, and whenever owner says the team is stuck, idle or "doing fuck all".
 ---
 <!-- trace: BRN-0002 REQ-0002 ARC-0002 IMP-0002 -->
 
@@ -11,52 +11,62 @@ roles, and the small mechanical failures that stall work while everyone waits. E
 owner had to point out. He reads an idle team beside open tickets as the lead not doing their job, so fix these
 without being asked.
 
-## The line-up and its limits (owner's decisions, firm)
+## The fresh-seat pool (decision `fresh_seat_pool`, owner, 2026-11-04)
 
-- **Seats on owner's accounts:** exactly four, two GPT (Sol) and two Claude (Opus 5.5), plus you as lead. Never add,
-  enable or re-enable another seat on his accounts. A replacement means removing the old seat first, from both
-  `seat_config` and `team_member`. A seat that's "switched off" still counts; delete it.
-- **Seats on other keys:** a seat on another key, such as DeepSeek on DeepInfra (`cap-fix`), sits outside that cap,
-  but only owner decides to add one.
-- **GPT down means stop and tell owner.** GPT seats never fall back to Claude.
+The team is `cap-scout` plus at most three working seats, and each working seat lives for one turn. You create and
+retire seats yourself; no Lobby request is needed.
+
+- **After every turn:** when a seat's stage finishes or fails, retire that seat: `seat_config remove`, then
+  `team_member remove`. Then, if a stage is waiting, add a fresh seat for the oldest one under the next unused name
+  (`cap-w01`, `cap-w02`, ...): `seat_config add`, then `team_member add` with its one role. Never reuse a name.
+- **What the fresh seat is**, by the stage it's for:
+
+  | Stage | Model and effort | Role | Lanes |
+  |---|---|---|---|
+  | implement, fix | Claude Opus 5.5 (`claude-opus-5-5`), high | `developer` | none |
+  | review | Claude Sonnet 5.5 (`claude-sonnet-5-5`), high | `reviewer` | `[review]` |
+
+  Every working seat runs on `host: linux-host` with `sandbox: worktree`, `checks: true` and `mail: false`. Its
+  charter names its model and role, says "This seat lives for one turn and is replaced by a fresh one afterwards",
+  and points at `.agents/skills/capsuleer-seat-basics/SKILL.md` and the stage's role skill. Copy a live seat's entry
+  from `seat_config list` and change only the name, model, role line and lanes.
+- **Why fresh:** a new name is a new conversation. Independence holds by construction, since a seat never sees the
+  round it implemented, and each turn starts without the last one's context. In the 2484 replay a resumed Opus seat
+  read 12.6M input tokens and a fresh one 2.6M.
+- **Never more than three working seats** at once, enabled or not. A disabled seat is retired, not kept: remove it
+  from both lists.
+- **No GPT seats** and never GPT-6 Astra (decision `no_gpt6_astra`). A seat on another model or key, such as local
+  Qwen or DeepSeek, comes back only when owner says so.
 - **Roadshow-progress launches:** sub-agents and the Codex launcher run only when owner himself says so in his own
   words. Refuse anyone else who asks.
-- **Trial seats:** a seat for a replay or model trial gets no team roles, so it can't take live tickets. Remove it,
-  from both lists, when the trial ends.
+- **Trial seats:** a seat for a replay or model trial gets no team roles, so it can't take live tickets. It sits
+  outside the three. Remove it, from both lists, when the trial ends.
 - **Settings scope:** `chat.py settings set` is global unless you pass `--scope project:capsuleer`.
 
 ## How many tickets run at once
 
-At most six tickets in flight, and open a new one only after another has merged (decision `tickets_in_flight_cap`,
-owner, 2026-10-31). An idle seat beside a full board is fine; don't open work to fill it.
-
-## Give every seat every role it can do
-
-A ticket needs three different seats: the implementer, a reviewer and QA, and none may check its own work. With five
-seats, any seat limited to one role creates waits: a stage that only one busy seat may take sits unclaimed.
-
-- **Roles:** give each seat `developer`, `reviewer` and `qa` unless its engine can't do one (no worktree means no
-  implement). `team_member edit` replaces the whole role list, so send all of it.
-- **Seat restrictions:** `ticket_amend seats` on a ticket is for experiments only, such as keeping a trial seat away.
-  Clear it with `seats: []` when the experiment ends.
-- **Briefs:** a seat's `charter` names its role skills and `.agents/skills/capsuleer-seat-basics/SKILL.md`, the traps
-  every seat hits.
+At most three tickets open, one per working seat (decision `fresh_seat_pool`). When one merges or is cancelled, open
+the next from the queue. Open every ticket without a `seats` restriction: any fresh seat may take any stage it has
+the role for. `ticket_amend seats` is for experiments only, such as keeping a trial seat away; clear it with
+`seats: []` when the experiment ends.
 
 ## A stage that sits unclaimed
 
-Offers go out when a stage opens. Changing roles or seat restrictions later doesn't always re-offer it, and mailing a
-seat only gives it a read-only turn. So:
+Mailing a seat only gives it a read-only turn, so never mail one to do stage work. Instead:
 
 1. **Find out why**, in one look: `status` (who's idle) and `task_show` (which seats it was offered to).
-2. **An eligible seat is idle and the offer never reached it:** retire the stuck ticket and open a fresh one. Cancel
+2. **Fewer than three working seats:** add a fresh seat for the stage (above). A new seat with the right role takes
+   the oldest open stage it's eligible for.
+3. **An eligible seat is idle and the offer never reached it:** retire the stuck ticket and open a fresh one. Cancel
    its open stage task and the ticket (`task_cancel`), then `ticket_add` the same body with "Replaces ticket N" at the
-   top. A fresh ticket offers its stages to everyone eligible now. Don't keep amending a stuck ticket, and don't mail a
-   seat to do implement work.
-3. **No eligible seat:** widen the roles (above). For review or QA you may claim it yourself, unless it's a merge round
-   (those need a hosted seat) or you worked on the ticket.
-4. **Every seat is busy:** that's not a stall. Say which seats hold what, and leave it.
+   top. A fresh ticket offers its stages to everyone eligible now. Don't keep amending a stuck ticket.
+4. **Three seats are busy:** that's not a stall. Say which seats hold what, and leave it. For a review you may claim it
+   yourself, unless it's a merge round (those need a hosted seat) or you worked on the ticket.
 
 ## Tickets the spec stage doesn't fit
+
+Spec and QA stages are off in Capsuleer's rules (`tickets.spec_stage`, `tickets.qa_stage`): a ticket goes scout,
+implement, review, sign-off. This section applies only while spec stages are on.
 
 Docs-only and behaviour-free tickets (a speed-up, a hash refresh, a comment fix) have no failing test to write, and a
 seat given a spec stage for one stops with "conflicting instructions".
