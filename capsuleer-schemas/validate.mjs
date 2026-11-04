@@ -2214,6 +2214,70 @@ function checkChangeSet(world, doc, label) {
     if (held !== null && held !== t.version) for (const c of trial.capsules.values())
       if (c.type.id === t.id && c.type.version === held) errs.push(`${path}: capsule ${c.id} still pins type ${t.id} version ${held}`)
   }
+  // Ticket 2625: catalogues save the setting catalogue's next version as a delta. The core catalogue changes only with a
+  // release, and there is no new setting catalogue. An added setting is new and since the new version, and joins the
+  // ledger in order; a revised one exists and keeps its group, its since and every scope a stored value uses. The step
+  // has exactly one migration, carried or already held, whose map_value and retire_values steps apply to the trial's
+  // stored and own values; the trial then checks that every value still fits and every migration target exists.
+  const heldCatalogue = Math.max(0, ...world.catalogues.map(c => c.version))
+  let catalogued = false
+  for (const [i, entry] of (doc.catalogues ?? []).entries()) {
+    const path = `${label}.catalogues[${i}]`
+    if (entry.catalogue === 'core') { errs.push(`${path}: catalogue core changes only with a release, never by change set`); continue }
+    if (entry.replaces_version === null) { errs.push(`${path}: there is no new setting catalogue; replaces_version must name the held version ${heldCatalogue}`); continue }
+    if (catalogued) { errs.push(`${path}: the setting catalogue occurs more than once in catalogues`); continue }
+    catalogued = true
+    const from = entry.replaces_version, to = entry.version
+    if (from !== heldCatalogue) errs.push(`${path}: setting catalogue replaces version ${from}, held version ${heldCatalogue}`)
+    if (to !== from + 1) errs.push(`${path}.version: setting catalogue has version ${to}, expected ${from + 1}`)
+    const cat = trial.catalogues.find(c => c.version === heldCatalogue)
+    if (cat) cat.version = to
+    for (const [j, d] of entry.add.entries()) {
+      const at = `${path}.add[${j}]`
+      if (world.settings.has(d.id)) { errs.push(`${at}: setting ${d.id} already exists`); continue }
+      if (d.since !== to) errs.push(`${at}: setting ${d.id} is since ${d.since}, not the new version ${to}`)
+      trial.settings.set(d.id, d)
+      if (cat) { cat.ids.push(d.id); cat.since.push([d.id, d.since]) }
+      if (trial.ledger) trial.ledger = { ...trial.ledger, ids: [...trial.ledger.ids, d.id] }
+      collectKeys(trial, d, at)
+    }
+    for (const [j, d] of entry.revise.entries()) {
+      const at = `${path}.revise[${j}]`, old = world.settings.get(d.id)
+      if (!old) { errs.push(`${at}: setting ${d.id} doesn't exist`); continue }
+      if (d.group !== old.group) errs.push(`${at}: setting ${d.id} changes its group from ${old.group} to ${d.group}`)
+      if (d.since !== old.since) errs.push(`${at}: setting ${d.id} changes its since from ${old.since} to ${d.since}`)
+      // An override isn't one of a setting's scopes: a global override is allowed on any setting.
+      for (const scope of new Set(world.values.filter(({ doc: v }) => v.setting === d.id && v.scope !== 'override').map(({ doc: v }) => v.scope)))
+        if (!d.scopes.includes(scope)) errs.push(`${at}: setting ${d.id} drops scope ${scope}, which a stored value uses`)
+      trial.settings.set(d.id, d)
+      collectKeys(trial, d, at)
+    }
+    const held = world.migrations.find(({ doc: m }) => m.layer === 'setting-catalogue' && !m.subject && m.from_version === from)
+    const carried = entry.migration
+    if (carried && (carried.layer !== 'setting-catalogue' || carried.subject || carried.from_version !== from || carried.to_version !== to))
+      errs.push(`${path}.migration: the migration must move the setting catalogue from ${from} to ${to}`)
+    if (carried && held) errs.push(`${path}.migration: the world already holds the setting catalogue's migration from ${from} to ${to}`)
+    if (!carried && !held) errs.push(`${path}: the setting catalogue's step from ${from} to ${to} needs a migration, and the world holds none`)
+    if (carried) trial.migrations.push({ doc: carried, label: `${path}.migration` })
+    // The step's migration maps or retires values before the trial checks them; the change set's own documents stay as written.
+    for (const step of (carried ?? held?.doc)?.steps ?? []) {
+      if (step.op !== 'map_value' && step.op !== 'retire_values') continue
+      const mapped = v => step.op === 'map_value' ? step.map.find(m => same(m.from, v))?.to : undefined
+      trial.values = trial.values.flatMap(item => {
+        if (item.doc.setting !== step.setting) return [item]
+        if (step.op === 'retire_values') return []
+        const to = mapped(item.doc.value)
+        return [to === undefined ? item : { ...item, doc: { ...item.doc, value: to } }]
+      })
+      for (const [id, c] of trial.capsules) {
+        if (!c.values || !Object.hasOwn(c.values, step.setting)) continue
+        const values = { ...c.values }
+        if (step.op === 'retire_values') delete values[step.setting]
+        else if (mapped(values[step.setting]) !== undefined) values[step.setting] = mapped(values[step.setting])
+        trial.capsules.set(id, { ...c, values })
+      }
+    }
+  }
   // Stored setting values follow put's revision rule: replaces_revision names the stored revision (null for none) and the
   // value's own revision is one more. The trial's value checks then name each set entry by its path. An entry for a
   // capsule whose put failed its shape is unchecked, as that capsule never reaches the trial.

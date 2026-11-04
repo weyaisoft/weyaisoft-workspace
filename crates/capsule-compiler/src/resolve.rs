@@ -2079,6 +2079,7 @@ pub fn check(
             trial.tables.get_mut("capsule").unwrap().remove(id);
         }
         types_revised(d, path, &w, &mut trial, &mut errors);
+        catalogues_revised(d, path, &w, &mut trial, &mut errors);
         settings(d, path, &sound, &w, &mut trial, &mut errors);
         person_state(d, path, &sound, &w, &mut trial, schemas,
             cache.capture_trial || !w.person_state.is_empty(), &mut errors, &mut type_errors);
@@ -2086,9 +2087,11 @@ pub fn check(
         if !loading { trial.text.apply(d, &sound, path, &touched); }
         let mut resolve_profile = Some(crate::Profile::new("trial.resolve"));
         // Setting entries change stored values, which the incremental shortcut never re-reads: check those in full. So
-        // does a type revision, which changes the checks of every capsule of that type (ticket 2583).
+        // does a type revision, which changes the checks of every capsule of that type (ticket 2583), and a setting
+        // catalogue revision, which changes what every value of a revised setting must fit (ticket 2625).
         let mut incremental = ready && !cache.full && sound.len() == list(&d["put"]).len()
             && list(&d["set"]).is_empty() && list(&d["reset"]).is_empty() && list(&d["types"]).is_empty()
+            && list(&d["catalogues"]).is_empty()
             && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty());
         let mut same_semantics = !loading && incremental && list(&d["delete"]).is_empty() && sound.iter().all(|(_, entry)| {
             let c = &entry["capsule"];
@@ -2232,6 +2235,141 @@ pub fn check(
 /// it. A core type changes only with a release; a package's type only in a set made by that package or the system. The
 /// trial's phases check the rest, so a change to parts, hosts, forms, policy or renderer passes only if every surviving
 /// capsule and stored value still does.
+/// Ticket 2625: a change set's catalogues save the setting catalogue's next version as a delta (validate.mjs's
+/// checkChangeSet). The core catalogue changes only with a release, and there is no new setting catalogue. An added
+/// setting is new and since the new version, and joins the ledger in order; a revised one exists and keeps its group, its
+/// since and every scope a stored value uses. The step has exactly one migration, carried or already held, whose
+/// map_value and retire_values steps apply to the trial's stored and own values; the trial's phases then check that
+/// every value still fits and every migration target exists.
+fn catalogues_revised(d: &Value, path: &str, w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {
+    let held = w.catalogues.iter().filter_map(|c| integer(&c.value["version"])).fold(0.0, f64::max);
+    let mut catalogued = false;
+    for (i, entry) in list(&d["catalogues"]).iter().enumerate() {
+        let p = format!("{path}.catalogues[{i}]");
+        if entry["catalogue"] == "core" {
+            issue(errors, "R_CATALOGUE_CORE", "", &p, "catalogue core changes only with a release, never by change set",
+                "Leave the core catalogue to a release; a change set can revise the setting catalogue.");
+            continue;
+        }
+        let Some(from) = integer(&entry["replaces_version"]) else {
+            issue(errors, "R_CATALOGUE_NEW", "", &p,
+                format!("there is no new setting catalogue; replaces_version must name the held version {held}"),
+                "Name the held setting catalogue version in replaces_version.");
+            continue;
+        };
+        if catalogued {
+            issue(errors, "R_CATALOGUE_TWICE", "", &p, "the setting catalogue occurs more than once in catalogues",
+                "Revise the setting catalogue once per change set.");
+            continue;
+        }
+        catalogued = true;
+        let to = integer(&entry["version"]).unwrap_or(0.0);
+        if from != held {
+            issue(errors, "R_CATALOGUE_REPLACES_VERSION", "", &format!("{p}.replaces_version"),
+                format!("setting catalogue replaces version {from}, held version {held}"), "Use the held setting catalogue version.");
+        }
+        if to != from + 1.0 {
+            issue(errors, "R_CATALOGUE_NEXT_VERSION", "", &format!("{p}.version"),
+                format!("setting catalogue has version {to}, expected {}", from + 1.0), "Give the catalogue its held version plus one.");
+        }
+        let at = trial.catalogues.iter().position(|c| integer(&c.value["version"]) == Some(held));
+        if let Some(k) = at { trial.catalogues[k].value["version"] = entry["version"].clone(); }
+        for (j, def) in list(&entry["add"]).iter().enumerate() {
+            let q = format!("{p}.add[{j}]");
+            let id = s(&def["id"]);
+            if w.get("setting", id).is_some() {
+                issue(errors, "R_CATALOGUE_ADD_EXISTS", "", &q, format!("setting {id} already exists"), "Add only a new setting id.");
+                continue;
+            }
+            if integer(&def["since"]) != Some(to) {
+                issue(errors, "R_CATALOGUE_ADD_SINCE", "", &q, format!("setting {id} is since {}, not the new version {to}", def["since"]),
+                    "Give an added setting the new catalogue version as its since.");
+            }
+            trial.tables.get_mut("setting").unwrap().insert(id.into(), Entry { value: def.clone(), path: q });
+            if let Some(k) = at {
+                if let Some(settings) = trial.catalogues[k].value["settings"].as_array_mut() { settings.push(def.clone()); }
+            }
+            if let Some(ledger) = trial.ledger.as_mut() {
+                if let Some(ids) = ledger.value["settings"].as_array_mut() { ids.push(json!(id)); }
+            }
+        }
+        for (j, def) in list(&entry["revise"]).iter().enumerate() {
+            let q = format!("{p}.revise[{j}]");
+            let id = s(&def["id"]);
+            let Some(old) = w.get("setting", id) else {
+                issue(errors, "R_CATALOGUE_REVISE_UNKNOWN", "", &q, format!("setting {id} doesn't exist"), "Revise only an existing setting.");
+                continue;
+            };
+            if def["group"] != old["group"] {
+                issue(errors, "R_CATALOGUE_REVISE_GROUP", "", &q,
+                    format!("setting {id} changes its group from {} to {}", s(&old["group"]), s(&def["group"])), "Keep a revised setting's group.");
+            }
+            if integer(&def["since"]) != integer(&old["since"]) {
+                issue(errors, "R_CATALOGUE_REVISE_SINCE", "", &q,
+                    format!("setting {id} changes its since from {} to {}", old["since"], def["since"]), "Keep a revised setting's since.");
+            }
+            let mut scopes: Vec<&str> = vec![];
+            // An override isn't one of a setting's scopes (a global override is allowed on any setting).
+            for v in w.values.iter().filter(|v| s(&v.value["setting"]) == id && v.value["scope"] != "override") {
+                let scope = s(&v.value["scope"]);
+                if !scopes.contains(&scope) { scopes.push(scope); }
+            }
+            for scope in scopes {
+                if !list(&def["scopes"]).iter().any(|x| x == scope) {
+                    issue(errors, "R_CATALOGUE_REVISE_SCOPE", "", &q,
+                        format!("setting {id} drops scope {scope}, which a stored value uses"), "Keep every scope a stored value uses.");
+                }
+            }
+            trial.tables.get_mut("setting").unwrap().insert(id.into(), Entry { value: def.clone(), path: q });
+            if let Some(k) = at {
+                if let Some(slot) = trial.catalogues[k].value["settings"].as_array_mut().and_then(|all| all.iter_mut().find(|x| x["id"] == id)) {
+                    *slot = def.clone();
+                }
+            }
+        }
+        let held_migration = w.migrations.iter().map(|m| &m.value)
+            .find(|m| m["layer"] == "setting-catalogue" && s(&m["subject"]).is_empty() && integer(&m["from_version"]) == Some(from)).cloned();
+        let carried = entry.get("migration").filter(|m| m.is_object());
+        if let Some(m) = carried {
+            if m["layer"] != "setting-catalogue" || !s(&m["subject"]).is_empty() || integer(&m["from_version"]) != Some(from) || integer(&m["to_version"]) != Some(to) {
+                issue(errors, "R_CATALOGUE_MIGRATION_STEP", "", &format!("{p}.migration"),
+                    format!("the migration must move the setting catalogue from {from} to {to}"), "Carry the setting catalogue's migration for this step.");
+            }
+            if held_migration.is_some() {
+                issue(errors, "R_CATALOGUE_MIGRATION_HELD", "", &format!("{p}.migration"),
+                    format!("the world already holds the setting catalogue's migration from {from} to {to}"), "Drop the carried migration; the held one applies.");
+            }
+            trial.migrations.push(Entry { value: m.clone(), path: format!("{p}.migration") });
+        } else if held_migration.is_none() {
+            issue(errors, "R_CATALOGUE_MIGRATION_MISSING", "", &p,
+                format!("the setting catalogue's step from {from} to {to} needs a migration, and the world holds none"),
+                "Carry the setting catalogue's migration for this step.");
+        }
+        // The step's migration maps or retires values before the trial checks them.
+        let migration = carried.cloned().or(held_migration).unwrap_or(Value::Null);
+        for step in list(&migration["steps"]) {
+            let op = s(&step["op"]);
+            if op != "map_value" && op != "retire_values" { continue; }
+            let setting = s(&step["setting"]);
+            let mapped = |v: &Value| if op == "map_value" {
+                list(&step["map"]).iter().find(|m| crate::canonical::json(&m["from"]) == crate::canonical::json(v)).map(|m| m["to"].clone())
+            } else { None };
+            trial.values.retain(|v| op != "retire_values" || s(&v.value["setting"]) != setting);
+            for v in trial.values.iter_mut().filter(|v| s(&v.value["setting"]) == setting) {
+                if let Some(to) = mapped(&v.value["value"]) { v.value["value"] = to; }
+            }
+            let ids: Vec<String> = trial.table("capsule").iter()
+                .filter(|(_, c)| c.value["values"].get(setting).is_some()).map(|(id, _)| id.clone()).collect();
+            for id in ids {
+                let mut entry = trial.table("capsule").get(&id).unwrap().clone();
+                let values = entry.value["values"].as_object_mut().unwrap();
+                if op == "retire_values" { values.remove(setting); }
+                else if let Some(to) = mapped(&values[setting]) { values.insert(setting.into(), to); }
+                trial.tables.get_mut("capsule").unwrap().insert(id, entry);
+            }
+        }
+    }
+}
 fn types_revised(d: &Value, path: &str, w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {
     // A core catalogue's types sit beside its renderers: "<document>.types[i]" for a "<document>.renderers[j]".
     let core: Vec<String> = w.table("renderer").values()

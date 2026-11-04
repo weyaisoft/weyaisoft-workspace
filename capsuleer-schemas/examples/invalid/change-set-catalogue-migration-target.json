@@ -1,0 +1,57 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "catalogue.migration-target",
+  "made_by": {
+    "kind": "system",
+    "id": "release"
+  },
+  "intent": "Carry a migration that renames to a setting that does not exist.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "catalogues": [
+    {
+      "catalogue": "setting_catalogue",
+      "replaces_version": 1,
+      "version": 2,
+      "add": [
+        {
+          "id": "appearance.badge",
+          "group": "appearance",
+          "value_type": {
+            "kind": "bool"
+          },
+          "default": false,
+          "scopes": [
+            "shared",
+            "personal"
+          ],
+          "label_key": "setting.appearance.badge.label",
+          "since": 2,
+          "help_key": "setting.appearance.badge.help"
+        }
+      ],
+      "revise": [],
+      "migration": {
+        "schema": "capsuleer/migration@1",
+        "layer": "setting-catalogue",
+        "from_version": 1,
+        "to_version": 2,
+        "steps": [
+          {
+            "op": "rename_setting",
+            "from": "text.heading",
+            "to": "text.nowhere"
+          }
+        ]
+      }
+    }
+  ],
+  "put": [],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "setting.appearance.badge.label": "Badge",
+      "setting.appearance.badge.help": "Whether the capsule shows a badge."
+    }
+  }
+}

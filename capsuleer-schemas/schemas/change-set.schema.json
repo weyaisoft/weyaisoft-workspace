@@ -33,6 +33,21 @@
         }
       }
     },
+    "catalogues": {
+      "description": "The setting catalogue's next version, as a delta: settings added and settings revised, with the migration for the step when the world doesn't already hold it. The core catalogue changes only with a release, and there is no new setting catalogue. Applied before set, reset and state; every stored and own value must still fit, unless the step's migration maps or retires it.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["catalogue", "replaces_version", "version", "add", "revise"],
+        "properties": {
+          "catalogue": { "description": "Which catalogue: only setting_catalogue can change by change set.", "enum": ["setting_catalogue", "core"] },
+          "replaces_version": { "description": "The held version. Null would mean a new catalogue, which doesn't exist.", "type": ["integer", "null"], "minimum": 1 },
+          "version": { "description": "Exactly replaces_version plus one.", "type": "integer", "minimum": 2 },
+          "add": { "description": "New settings, each since the new version; their ids join the ledger in this order.", "type": "array", "items": { "$ref": "urn:capsuleer:setting-definition:1#/$defs/SettingDefinition" } },
+          "revise": { "description": "Replacement definitions of existing settings, keeping each one's group, since and every scope a stored value uses.", "type": "array", "items": { "$ref": "urn:capsuleer:setting-definition:1#/$defs/SettingDefinition" } },
+          "migration": { "description": "The setting-catalogue migration from replaces_version to version; required unless the world already holds it, and refused if it does.", "$ref": "urn:capsuleer:migration:1" }
+        }
+      }
+    },
     "delete": {
       "type": "array",
       "items": {

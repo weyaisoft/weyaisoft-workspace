@@ -1,0 +1,28 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "catalogue.version-skip",
+  "made_by": {
+    "kind": "system",
+    "id": "release"
+  },
+  "intent": "Skip a setting catalogue version.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "catalogues": [
+    {
+      "catalogue": "setting_catalogue",
+      "replaces_version": 1,
+      "version": 3,
+      "add": [],
+      "revise": []
+    }
+  ],
+  "put": [],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "setting.appearance.badge.label": "Badge",
+      "setting.appearance.badge.help": "Whether the capsule shows a badge."
+    }
+  }
+}
