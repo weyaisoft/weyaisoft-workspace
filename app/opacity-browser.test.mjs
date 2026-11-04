@@ -45,23 +45,28 @@ for (const width of [1440, 375]) for (const [name, id, value, scope] of [
   }
   try {
     await page.goto(`${origin}/?image=/__opacity__.json`); await ready()
-    const before = await boxes(page)
+    let before = await boxes(page)
     image = structuredClone(cas)
     setFixed(image.capsules[id], OPACITY, scope ? 100 : value)
     if (scope) {
       // Use the real store load path: the runtime must receive the compiled image with descriptors, while Draw
       // receives the resolved image. A resolved image fed through ?image= is not a valid compiler output.
-      const fake = fakeStore({ image, values: [stored(id, OPACITY, scope, value),
-        stored(id, OPACITY, 'personal', 25, { person: 'person.two' })] })
+      const source = { image, values: [] }, fake = fakeStore(source)
       await page.route(`${origin}/v1/database/**/call/*`, async route => {
         const request = route.request()
         const response = await fake.fetch(request.url().replace(origin, STORE),
           { method: request.method(), headers: request.headers(), body: request.postData() })
         await route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() })
       })
-      await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PROFILE}`)
-      await ready()
-      expect(fake.valueReads()).toEqual([[undefined, PROFILE]])
+      // The fake store has no live socket, so its disconnected note takes a strip above the frame (ticket 2645): the
+      // boxes to keep are the store load's own, before the stored value arrives.
+      const load = async () => { await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PROFILE}`)
+        await ready(); await page.locator('.live-status').waitFor() }
+      await load()
+      before = await boxes(page)
+      source.values = [stored(id, OPACITY, scope, value), stored(id, OPACITY, 'personal', 25, { person: 'person.two' })]
+      await load()
+      expect(fake.valueReads()).toEqual([[undefined, PROFILE], [undefined, PROFILE]])
     } else { await page.reload(); await ready() }
     const capsule = page.locator(`[data-capsule-id="${id}"]`)
     expect(await capsule.evaluate(element => Number(getComputedStyle(element).opacity))).toBe(value / 100)

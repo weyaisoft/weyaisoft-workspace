@@ -14600,6 +14600,111 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
   reviewed_sha256: 7697c617127e732ef3c3588527cabb68a23417aac7eff0139b1f531965d4641f
+- path: app/live-notices-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2645 - the built app at 1440, 375 and 320 px draws the live store's disconnected status and error in the app root's flow above its frame, clear of every capsule, each other and the held layout caption.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2645 - an origin of the live store's items this test cites; reviewed against this revision.
+  - id: REQ-0022
+    reviewed_revision: 9
+    review_note: Ticket 2645 - the live store's notes in CAS's shell lie over no bar or capsule at any width; reviewed against this revision.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2645 - the store's notes on the app root, drawn in its flow; reviewed against this revision.
+  - id: ARC-0014
+    reviewed_revision: 4
+    review_note: Ticket 2645 - the capsule store's live connection and failed reads, shown in the app root's flow; reviewed against this revision.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 2645 - the store client's disconnected status and read error, drawn above the frame; reviewed against this revision.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 2645 - the store's acceptance, here its refused read and lost connection shown clear of the frame; reviewed against this revision.
+  reviewed_sha256: eefbf8c6bf84236373cb110242ea16cb7cf2d1073695beb422ab0ef7714b9c1e
 - path: app/live-store-browser.test.mjs
   role: test
   mode: inline
@@ -15150,7 +15255,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1652 spec: desktop and phone opacity, unchanged capsule boxes, pointer input,
       focus and accessible names.'
-  reviewed_sha256: 65e5ffd33052f21b5018a0648fa2a63a76af7fa928a48332a2560101e8a8157a
+  reviewed_sha256: fb534fea85df49e9d7f390239776ef7e84c5e34a80181639e58d0eede6166ec8
 - path: app/opacity-screen.test.mjs
   role: test
   mode: inline
@@ -18302,7 +18407,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: 0432c91c2f81d027d84bc4f83cfbba4ff6d9ecb5a5c9129d546d774518c8638e
+  reviewed_sha256: b89f98ea7b9c4561b0a4450616e50b808ae59a15e797e59be253bf0e4f1f4d17
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -30044,7 +30149,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths.
-  reviewed_sha256: 0580f0f183a4f77878d3b3854e0ace3828942fce11f776268e04057c8b9744c5
+  reviewed_sha256: b6257317f07f1878f10f08c5677b6681cfbd74743bbb14b0ce08a7381dca5501
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
