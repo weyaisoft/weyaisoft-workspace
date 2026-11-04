@@ -493,9 +493,6 @@ impl crate::Session {
     pub fn advance(&mut self, change: crate::AcceptedChange) -> Result<u64, String> {
         if !Arc::ptr_eq(&change.owner, &self.owner) { return Err("accepted change belongs to another session generation".into()); }
         if self.checks_cache.revision() != Some(change.trial.base_revision()) { return Err("accepted change belongs to another world revision".into()); }
-        // Ticket 2625: both checkers check a change set's setting catalogue revision; saving one is the store's later
-        // ticket, so a saving set that carries one is refused here rather than holding a catalogue the store's rows don't.
-        if !crate::list(&change.document.1["catalogues"]).is_empty() { return Err("saving a change set's catalogues isn't supported yet; check it with check_only".into()); }
         let (name, change_set) = change.document;
         let name = format!("{name}@{}", change.trial.base_revision() + 1);
         let mut delta = Advance { loading: false, edits: BTreeMap::new(), capsules: vec![], capsule_sources: BTreeMap::new(),
@@ -540,6 +537,14 @@ impl crate::Session {
                 None => appended.push((format!("{name}.types[{i}].type"), entry["type"].clone())),
             }
         }
+        // Ticket 2649: a setting catalogue revision rewrites the catalogue and ledger documents where the world holds
+        // them, as the store rewrites their rows, and a carried migration is a document of its own named as a new type is.
+        let mut revisions = vec![];
+        for (i, entry) in crate::list(&change_set["catalogues"]).iter().enumerate() {
+            let revision = self.catalogue_revision(entry)?;
+            if let Some(migration) = &revision.carried { appended.push((format!("{name}.catalogues[{i}].migration"), migration.clone())); }
+            revisions.push(revision);
+        }
         // Check every new identity before editing any source or installing the accepted world.
         check_document_names(appended.iter().map(|(name, _)| name.as_str())).map_err(|e| e.json().to_string())?;
         for (offset, (source, _)) in appended.iter().enumerate() {
@@ -547,11 +552,28 @@ impl crate::Session {
                 return Err(duplicate_document_name(source, first, self.documents.len() + offset).json().to_string());
             }
         }
-        let typed = !crate::list(&change_set["types"]).is_empty();
-        let before = typed.then(|| self.documents.clone());
+        let revised = !crate::list(&change_set["types"]).is_empty() || !revisions.is_empty();
+        let before = revised.then(|| self.documents.clone());
         for (source, slot, value) in retyped {
             let doc = &mut self.documents[self.checks_cache.document_position(&source)].1;
             match slot { Some(slot) => doc["types"][slot] = value, None => *doc = value }
+        }
+        // The step's migration moves the held capsules' own values before the puts replace theirs, which stay as written,
+        // as the trial checked them. Held stored values move with the trial's below.
+        for revision in revisions {
+            for (source, value) in [Some(revision.catalogue), revision.ledger].into_iter().flatten() {
+                self.documents[self.checks_cache.document_position(&source)].1 = value;
+            }
+            for (_, doc) in &mut self.documents {
+                let capsules: Vec<&mut Value> = match crate::s(&doc["schema"]) {
+                    "capsuleer/capsule@1" => vec![doc],
+                    "capsuleer/core@1" | "capsuleer/package@1" => doc["capsules"].as_array_mut().into_iter().flatten().collect(),
+                    _ => vec![],
+                };
+                for capsule in capsules {
+                    if let Some(values) = capsule.get_mut("values").and_then(Value::as_object_mut) { migrate_own_values(&revision.migration, values); }
+                }
+            }
         }
         for (source, edit) in &delta.edits {
             let doc = &mut self.documents[self.checks_cache.document_position(source)].1;
@@ -589,7 +611,29 @@ impl crate::Session {
         let revision = if let Some(before) = before {
             // A type revision changes what every capsule of the type inherits, which the incremental indexes don't
             // follow, so the held world becomes a full check of the saved documents, holding the trial's person state.
+            // So does a setting catalogue revision (ticket 2649).
             let revision = change.trial.base_revision() + 1;
+            // The documents hold the stored values the world was loaded with; values saved since, and this set's sets,
+            // resets and migrated values, are the trial's. Each stored value document becomes the trial's value of that
+            // source, or leaves with it, and each other trial value is a document named by its source, so the full
+            // check holds every value the store's rows hold (ticket 2649).
+            let mut values: Vec<Option<(&str, &Value)>> = change.trial.stored_values().map(Some).collect();
+            let mut first: BTreeMap<&str, usize> = BTreeMap::new();
+            for (i, value) in values.iter().enumerate().rev() { first.insert(value.unwrap().0, i); }
+            self.documents.retain_mut(|(source, doc)| {
+                if doc["schema"] != "capsuleer/setting-value@1" { return true; }
+                let Some((_, value)) = first.remove(source.as_str()).and_then(|i| values[i].take()) else { return false };
+                *doc = value.clone();
+                true
+            });
+            // Two saved sets with one name can leave two values with one source; the second gets a name of this revision's.
+            let mut names: BTreeSet<String> = self.documents.iter().map(|(source, _)| source.clone()).collect();
+            for (i, value) in values.into_iter().enumerate() {
+                let Some((source, value)) = value else { continue };
+                let source = if names.contains(source) { format!("{name}.values[{i}]") } else { source.to_string() };
+                names.insert(source.clone());
+                self.documents.push((source, value.clone()));
+            }
             let mut rebuilt = Self::assemble(self.schemas.clone(), self.documents.iter().cloned().map(Ok).collect(),
                 Ok(self.schema_index.clone()), self.errors.clone());
             let report = rebuilt.check_documents(&[], revision);
@@ -611,6 +655,69 @@ impl crate::Session {
     /// The held document that declares a type and, for a type in a package or core document, its slot in that
     /// document's types; None for a type the world doesn't hold. A store writes a revised type there (ticket 2608).
     pub fn type_source(&self, id: &str) -> Option<(String, Option<usize>)> { self.checks_cache.type_source(id) }
+    /// What saving one accepted `catalogues` entry writes, read from the held documents (ticket 2649): the setting
+    /// catalogue's document with the added settings appended, the revised ones in their places and the new version; the
+    /// ledger's with the added ids appended; and the step's migration, carried or held, whose map_value and
+    /// retire_values steps move held values. A store writes the same documents to its rows.
+    pub fn catalogue_revision(&self, entry: &Value) -> Result<CatalogueRevision, String> {
+        let from = crate::integer(&entry["replaces_version"]);
+        let held = |tag: &str| self.documents.iter().find(|(_, doc)| doc["schema"] == tag && (tag != "capsuleer/setting-catalogue@1" || crate::integer(&doc["version"]) == from)).cloned();
+        let (source, mut catalogue) = held("capsuleer/setting-catalogue@1").ok_or_else(|| format!("the world holds no setting catalogue at version {}", entry["replaces_version"]))?;
+        // The checkers accept integer spellings such as 2.0; the document keeps the integer an image is checked against.
+        catalogue["version"] = crate::integer(&entry["version"]).map_or_else(|| entry["version"].clone(), |v| serde_json::json!(v as u64));
+        let mut ledger = held("capsuleer/setting-ledger@1");
+        for def in crate::list(&entry["add"]) {
+            if let Some(settings) = catalogue["settings"].as_array_mut() { settings.push(def.clone()); }
+            if let Some(ids) = ledger.as_mut().and_then(|(_, l)| l["settings"].as_array_mut()) { ids.push(def["id"].clone()); }
+        }
+        for def in crate::list(&entry["revise"]) {
+            if let Some(slot) = catalogue["settings"].as_array_mut().and_then(|all| all.iter_mut().find(|x| x["id"] == def["id"])) { *slot = def.clone(); }
+        }
+        let carried = entry.get("migration").filter(|m| m.is_object()).cloned();
+        let migration = carried.clone().or_else(|| self.documents.iter().map(|(_, doc)| doc).find(|m| m["schema"] == "capsuleer/migration@1"
+            && m["layer"] == "setting-catalogue" && crate::s(&m["subject"]).is_empty() && crate::integer(&m["from_version"]) == from).cloned())
+            .unwrap_or(Value::Null);
+        Ok(CatalogueRevision { catalogue: (source, catalogue), ledger, carried, migration })
+    }
+}
+
+/// The documents a saved setting catalogue revision rewrites or adds, named by their held sources (ticket 2649).
+#[derive(Clone, Debug, PartialEq)]
+pub struct CatalogueRevision {
+    pub catalogue: (String, Value),
+    /// None when the world holds no ledger.
+    pub ledger: Option<(String, Value)>,
+    /// The entry's migration, stored as a document of its own; None when the world already holds the step's.
+    pub carried: Option<Value>,
+    /// The step's migration, carried or held.
+    pub migration: Value,
+}
+/// What a setting catalogue step's migration does to one held value of a setting, in step order, as the checkers' trial
+/// applies it (ticket 2625): None leaves it, Some(None) retires it, and Some(Some(v)) maps it to v (ticket 2649).
+pub fn migrated_value(migration: &Value, setting: &str, value: &Value) -> Option<Option<Value>> {
+    let mut moved = None;
+    for step in crate::list(&migration["steps"]).iter().filter(|step| crate::s(&step["setting"]) == setting) {
+        match crate::s(&step["op"]) {
+            "retire_values" => return Some(None),
+            "map_value" => {
+                let current = moved.as_ref().unwrap_or(value);
+                if let Some(to) = crate::list(&step["map"]).iter().find(|m| crate::canonical::json(&m["from"]) == crate::canonical::json(current)) {
+                    moved = Some(to["to"].clone());
+                }
+            }
+            _ => {}
+        }
+    }
+    moved.map(Some)
+}
+/// A capsule's own values after a step's migration; true when any moved.
+pub fn migrate_own_values(migration: &Value, values: &mut serde_json::Map<String, Value>) -> bool {
+    let moves: Vec<(String, Option<Value>)> = values.iter()
+        .filter_map(|(setting, value)| migrated_value(migration, setting, value).map(|to| (setting.clone(), to))).collect();
+    for (setting, to) in &moves {
+        match to { Some(to) => { values.insert(setting.clone(), to.clone()); } None => { values.remove(setting); } }
+    }
+    !moves.is_empty()
 }
 
 #[cfg(test)]

@@ -134,7 +134,8 @@ fn store_lock() -> String { include_str!("../Cargo.lock").replace("\r\n", "\n") 
 fn expected_binding(world: &World) -> StateBinding {
     // Schema and compiler identities come from this binary; catalogue identity is the trusted world record,
     // never metadata extracted from the saved blob. Change sets cannot edit schema documents; one with types
-    // edits catalogue documents, and its save commits their new identity in this record (ticket 2608).
+    // (ticket 2608) or catalogues (ticket 2649) edits catalogue documents, and its save commits their new identity
+    // in this record.
     static ENVIRONMENT: std::sync::OnceLock<StateBinding> = std::sync::OnceLock::new();
     let mut binding = ENVIRONMENT.get_or_init(|| Session::from_documents(embedded::SCHEMAS, embedded::INDEX, embedded::BASELINE).state_binding(0)).clone();
     binding.world_revision = world.revision;
@@ -176,6 +177,9 @@ pub trait Backend {
     fn document_named(&self, name: &str) -> bool;
     /// The active source document with this name, for a type a change set revises in place (ticket 2608).
     fn named_document(&self, name: &str) -> Option<Document>;
+    /// The setting catalogue version this build ships, the only one a change set may save (ticket 2649). A test
+    /// backend may play another build's.
+    fn ships_catalogue_version(&self) -> u64 { shipped_catalogue_version() }
     fn checkpoint(&self) -> Option<CheckedState>;
     fn image(&self) -> Option<AppImage>;
     fn notification(&self) -> Option<WorldRevision>;
@@ -194,6 +198,16 @@ pub fn borrowed(docs: &[(String, String)]) -> Vec<(&str, &str)> {
     docs.iter().map(|(n,t)| (n.as_str(),t.as_str())).collect()
 }
 pub fn text_id(locale: &str, key: &str) -> String { json!([locale,key]).to_string() }
+/// The version of capsuleer-schemas/catalogue/settings.json, embedded here as capsule-runtime compiles it in. The runtime
+/// refuses an image built against any other setting catalogue version (R_CATALOGUE), so a store saves only this one.
+pub fn shipped_catalogue_version() -> u64 {
+    static VERSION: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
+    *VERSION.get_or_init(|| {
+        let (_, text) = embedded::BASELINE.iter().find(|(name, _)| name.replace('\\', "/").ends_with("capsuleer-schemas/catalogue/settings.json"))
+            .expect("the shipped setting catalogue is embedded");
+        serde_json::from_str::<Value>(text).ok().and_then(|catalogue| catalogue["version"].as_u64()).expect("the shipped setting catalogue has a version")
+    })
+}
 /// A stored value's address, keyed as the compiler's settings check keys it: a person only for a personal value and
 /// a locale only for a locale value. Works for a setting-value document and a reset entry alike.
 pub fn setting_id(v: &Value) -> String {
@@ -472,6 +486,40 @@ fn prepare(store: &impl Backend, session: &Session, name: &str, change: &Value) 
         patch.delete_documents.push(document.ordinal);
         patch.rows.documents.push(document);
     }
+    // Ticket 2649: a setting catalogue revision rewrites the catalogue's and the ledger's rows as Session::advance writes
+    // their documents, and a carried migration is a document row of its own, named as a new type's is. The step's
+    // migration moves the held values it maps or retires: stored values in place, a retired one leaving with its
+    // document as a reset's does, and capsules' own values. The set's own puts, sets and resets stay as written.
+    let own_capsules: Vec<&str> = list(&change["put"]).iter().map(|e| &e["capsule"]).chain(list(&change["delete"])).filter_map(|e| e["id"].as_str()).collect();
+    let own_values: Vec<String> = list(&change["set"]).iter().map(|e| setting_id(&e["value"])).chain(list(&change["reset"]).iter().map(setting_id)).collect();
+    for (index, entry) in list(&change["catalogues"]).iter().enumerate() {
+        let catalogue = session.catalogue_revision(entry)?;
+        for (source, template) in [Some(catalogue.catalogue), catalogue.ledger].into_iter().flatten() {
+            let mut document = store.named_document(&source).ok_or_else(|| format!("the setting catalogue has no stored source document {source:?}"))?;
+            document.template = template.to_string();
+            patch.delete_documents.push(document.ordinal);
+            patch.rows.documents.push(document);
+        }
+        if let Some(migration) = &catalogue.carried {
+            let ordinal = patch.world.next_document;
+            patch.world.next_document += 1;
+            patch.rows.documents.push(Document { ordinal, name:format!("{name}@{revision}.catalogues[{index}].migration"), template:migration.to_string(), active:true });
+        }
+        if list(&catalogue.migration["steps"]).is_empty() { continue; }
+        for row in store.settings().into_iter().filter(|row| !own_values.contains(&row.id)) {
+            let mut body: Value = serde_json::from_str(&row.body).map_err(|e| e.to_string())?;
+            match capsule_compiler::migrated_value(&catalogue.migration, &row.setting, &body["value"]) {
+                Some(Some(to)) => { body["value"] = to; patch.rows.settings.push(SettingValue { body:body.to_string(), ..row }); }
+                Some(None) => { patch.delete_documents.push(row.document); patch.delete_settings.push(row.id); }
+                None => {}
+            }
+        }
+        for mut row in store.rows().capsules.into_iter().filter(|row| !own_capsules.contains(&row.id.as_str())) {
+            let mut body: Value = serde_json::from_str(&row.body).map_err(|e| e.to_string())?;
+            let Some(values) = body.get_mut("values").and_then(Value::as_object_mut) else { continue };
+            if capsule_compiler::migrate_own_values(&catalogue.migration, values) { row.body = body.to_string(); patch.rows.capsules.push(row); }
+        }
+    }
     for entry in change["delete"].as_array().unwrap() {
         let id = entry["id"].as_str().unwrap();
         if let Some(old) = store.capsule(id) {
@@ -594,6 +642,16 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
     // The compiler may accept other document kinds, but this reducer's write vocabulary is exactly a change set.
     let change: Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
     if change["schema"] != "capsuleer/change-set@1" { return Err("apply_change_set requires capsuleer/change-set@1".into()); }
+    // Ticket 2649 (Q3): images emitted after a save are refused by R_CATALOGUE unless built against the setting catalogue
+    // version this build ships, so the store saves no other, and a dry run gives the same verdict. File mode checks any.
+    let ships = store.ships_catalogue_version();
+    if let Some((index, entry)) = list(&change["catalogues"]).iter().enumerate().find(|(_, e)| e["version"].as_f64() != Some(ships as f64)) {
+        let path = format!("{name}.catalogues[{index}].version");
+        let mut error = capsule_compiler::Diagnostic::new(capsule_compiler::Phase::Resolve, "R_CATALOGUE_SHIPPED", "", &path,
+            format!("setting catalogue version {} isn't the version this build ships ({ships}); an image emitted from it would be refused with R_CATALOGUE", entry["version"]));
+        error.fix = "Save the setting catalogue version this build ships; check any other in file mode.".into();
+        return Err(error.json().to_string());
+    }
     if change["check_only"] == true { return Ok(payload); }
     meter.start("write");
     let mut patch = match prepare(store,&cache.0.as_ref().unwrap().1,name,&change) { Ok(patch) => patch, Err(error) => { meter.end(); return Err(error); } };
@@ -605,10 +663,11 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
             Ok(revision) => revision,
             Err(error) => { cache.0 = Some((world.revision, session)); return Err(error); }
         };
-        // A change set's types edit catalogue inputs (ticket 2608), so their trusted identity is recomputed from the
-        // advanced session and committed with the rows; a set without types leaves it as it was, and keeps the hash off
-        // an ordinary save's foreground write. Checkpoint persistence then saves the state outside the foreground write.
-        if !list(&change["types"]).is_empty() { patch.world.catalogues = session.state_binding(revision).catalogues; }
+        // A change set's types (ticket 2608) and catalogues (ticket 2649) edit catalogue inputs, so their trusted identity
+        // is recomputed from the advanced session and committed with the rows; a set without either leaves it as it was,
+        // and keeps the hash off an ordinary save's foreground write. Checkpoint persistence then saves the state outside
+        // the foreground write.
+        if !list(&change["types"]).is_empty() || !list(&change["catalogues"]).is_empty() { patch.world.catalogues = session.state_binding(revision).catalogues; }
         patch.world.checkpoint_pending = true;
         patch.world.image_pending = true;
         // Ordinary saves read only the small notification. A pre-notification database can

@@ -76,7 +76,12 @@ pub(crate) struct Accepted {
     changed: BTreeSet<String>,
     prose: bool,
 }
-impl Accepted { pub(crate) fn base_revision(&self) -> u64 { self.world.revision - 1 } }
+impl Accepted {
+    pub(crate) fn base_revision(&self) -> u64 { self.world.revision - 1 }
+    /// The trial's stored values and the source each came from, which a full check of saved documents must hold too
+    /// (ticket 2649).
+    pub(crate) fn stored_values(&self) -> impl Iterator<Item = (&str, &Value)> { self.world.values.iter().map(|e| (e.path.as_str(), &e.value)) }
+}
 impl CheckCache {
     pub(crate) fn document_position(&self, name: &str) -> usize { self.source_documents[name] }
     pub(crate) fn source_position(&self, name: &str) -> Option<usize> { self.source_documents.get(name).copied() }
