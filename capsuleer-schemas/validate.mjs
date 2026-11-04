@@ -203,19 +203,25 @@ function check(s, v, path, base, errs) {
   if (s.not) { const e = []; check(s.not, v, path, base, e); if (!e.length) errs.push(`${path}: must not match`) }
 }
 // A broken index stops the run before any example is checked, with every problem it has.
-const indexErrors = checkIndex(read(join(ROOT, 'schemas/index.json')), 'schemas/index.json')
+const INDEX = read(join(ROOT, 'schemas/index.json'))
+const indexErrors = checkIndex(INDEX, 'schemas/index.json')
 if (indexErrors.length) { for (const e of indexErrors) console.error(e); process.exit(1) }
-const BY_SCHEMA = { __proto__: null,
-  'capsuleer/setting-catalogue@1': 'urn:capsuleer:setting-catalogue:1', 'capsuleer/setting-value@1': 'urn:capsuleer:setting-value:1',
-  'capsuleer/capsule-type@1': 'urn:capsuleer:capsule-type:1', 'capsuleer/capsule@1': 'urn:capsuleer:capsule:1',
-  'capsuleer/theme@1': 'urn:capsuleer:theme:1', 'capsuleer/package@1': 'urn:capsuleer:package:1',
-  'capsuleer/migration@1': 'urn:capsuleer:migration:1', 'capsuleer/core@1': 'urn:capsuleer:core:1',
-  'capsuleer/text@1': 'urn:capsuleer:text:1', 'capsuleer/setting-ledger@1': 'urn:capsuleer:setting-ledger:1',
-  'capsuleer/change-set@1': 'urn:capsuleer:change-set:1',
-  'capsuleer/trace@1': 'urn:capsuleer:trace:1',
-}
-function structure(doc, label) {
-  const id = BY_SCHEMA[doc?.schema]
+// The $ids schemas/index.json lists, which a change set's schemas entry may adopt (ticket 2665).
+const LISTED = new Set(INDEX.schemas.map(entry => entry.$id))
+// Ticket 2665: the world document tags come from the schema set in force, not a fixed table. Tag capsuleer/<name>@<v>
+// names urn:capsuleer:<name>:<v>, for each world document schema name at its version in force: the one a change set's
+// schemas entry adopts in its trial, otherwise the held one. A world records only adoptions (world.adopted); in file
+// mode every document carries a version-1 tag, so a name's held version is 1 (the lead's ruling), as it is for a name
+// no document uses. BY_SCHEMA is the held set's table, shared with capc's document_types.
+const DOCUMENT_NAMES = ['setting-catalogue', 'setting-value', 'capsule-type', 'capsule', 'theme', 'package', 'migration', 'core',
+  'text', 'setting-ledger', 'change-set', 'trace']
+const heldSchema = (adopted, name) => adopted?.get(name) ?? 1
+const inForce = (adopted, name) => `urn:capsuleer:${name}:${heldSchema(adopted, name)}`
+const documentTags = adopted => Object.assign(Object.create(null),
+  Object.fromEntries(DOCUMENT_NAMES.map(name => [`capsuleer/${name}@${heldSchema(adopted, name)}`, inForce(adopted, name)])))
+const BY_SCHEMA = documentTags(null)
+function structure(doc, label, adopted = null) {
+  const id = (adopted ? documentTags(adopted) : BY_SCHEMA)[doc?.schema]
   if (!id) return [`${label}: unknown "schema" ${JSON.stringify(doc?.schema)}`]
   const errs = []
   check(schemas.get(id), doc, label, schemas.get(id), errs)
@@ -232,7 +238,7 @@ function newWorld(revision = 0, heldState = null) {
     if (!personState.has(row.capsule)) personState.set(row.capsule, new Map())
     personState.get(row.capsule).set(stateAddress(row), structuredClone(row))
   }
-  return { revision, personState, personStateKnown: heldState !== null, changeSets: [], traces: [], logLevels: new Set(), settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), coreTypes: new Set(), capsules: new Map(), themes: new Map(), ops: new Map(), triggerKinds: new Map(), events: new Map(), effects: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null }
+  return { revision, personState, personStateKnown: heldState !== null, changeSets: [], traces: [], logLevels: new Set(), settings: new Map(), units: new Map(), renderers: new Map(), types: new Map(), coreTypes: new Set(), capsules: new Map(), themes: new Map(), ops: new Map(), triggerKinds: new Map(), events: new Map(), effects: new Map(), values: [], migrations: [], packages: [], text: new Map(), keys: [], catalogues: [], ledger: null, adopted: new Map(), documents: [] }
 }
 const BASE_LOCALE = 'en-GB'
 // Only declared document references are locale keys. Typed payloads are ordinary data.
@@ -267,6 +273,8 @@ function addText(world, locale, entries, errs, label) {
 function add(world, doc, errs, label) {
   const s = doc.schema
   if (s === 'capsuleer/change-set@1') { world.changeSets.push({ doc, label }); return }
+  // Every stored document whole, so a change set adopting its schema's next version can check it against that.
+  world.documents.push({ doc, label })
   if (s === 'capsuleer/trace@1') { world.traces.push({ doc, label }); collectKeys(world, doc, label); return }
   // Op parameter descriptions are documentation, including parameters named reason_key.
   if (s !== 'capsuleer/text@1') collectKeys(world, s === 'capsuleer/core@1'
@@ -431,7 +439,8 @@ function checkToken(world, ref, want, path, errs) {
 }
 function checkStyle(world, v, path, errs) {
   const e = []
-  check(schemas.get('urn:capsuleer:design:1').$defs.PartStyle, v, path, schemas.get('urn:capsuleer:design:1'), e)
+  const design = schemas.get(inForce(world.adopted, 'design'))
+  check(design.$defs.PartStyle, v, path, design, e)
   errs.push(...e)
   if (e.length) return
   for (const [state, props] of Object.entries(v)) for (const [prop, val] of Object.entries(props)) {
@@ -581,14 +590,14 @@ function checkValue(world, vt, v, path, errs) {
     case 'secret': bad('a secret has no value here; a record names only its handle and revision'); break
     case 'style': checkStyle(world, v, path, errs); break
     case 'keymap': {
-      const e = [], km = schemas.get('urn:capsuleer:keymap:1')
+      const e = [], km = schemas.get(inForce(world.adopted, 'keymap'))
       check(km.$defs.Keymap, v, path, km, e)
       errs.push(...e)
       if (!e.length) checkKeymapValue(world, v, path, errs)
       break
     }
     case 'menu': {
-      const e = [], menu = schemas.get('urn:capsuleer:menu:1')
+      const e = [], menu = schemas.get(inForce(world.adopted, 'menu'))
       check(menu.$defs.Menu, v, path, menu, e)
       errs.push(...e)
       if (!e.length) for (const { item, at } of menuItems(v.items, path)) if (item.kind === 'setting' && !world.settings.has(item.setting)) errs.push(`${at}: menu offers unknown setting ${item.setting}`)
@@ -2168,13 +2177,41 @@ function checkChangeSet(world, doc, label) {
   }
   if (doc.base_world_revision !== world.revision)
     errs.push(`${label}.base_world_revision: expected world revision ${doc.base_world_revision}, current revision ${world.revision}`)
-  const trial = structuredClone(world), touched = new Set()
+  // The stored documents are only read, so the trial shares them.
+  const trial = structuredClone({ ...world, documents: [] }), touched = new Set()
+  trial.documents = world.documents
   const touch = (id, path) => {
     if (touched.has(id)) errs.push(`${path}: capsule ${id} occurs more than once in put/delete`)
     touched.add(id)
   }
+  // Ticket 2665: schemas adopt by reference a schema the installed toolchain ships, never schema text, and apply to the
+  // trial before its puts. The adopted $id is installed and listed in schemas/index.json; it names the same schema as
+  // replaces, at exactly the next version; replaces is the name's held version, and is never null for a name that has
+  // one (in file mode every name does); a name appears once. The trial then reads its document tags and its menu, keymap
+  // and style value schemas through the adopted set, so its puts, the stored documents of an adopted name (below) and
+  // every value meaning(trial) checks are checked against the adopted version.
+  const SCHEMA_ID = /^urn:capsuleer:([a-z][a-z0-9-]*):([1-9][0-9]*)$/
+  const adoptions = new Set(), adopted = []
+  for (const [i, entry] of (doc.schemas ?? []).entries()) {
+    const path = `${label}.schemas[${i}]`, [, name, version] = SCHEMA_ID.exec(entry.adopt), held = heldSchema(world.adopted, name)
+    if (adoptions.has(name)) { errs.push(`${path}: schema ${name} occurs more than once in schemas`); continue }
+    adoptions.add(name)
+    const installed = schemas.has(entry.adopt) && LISTED.has(entry.adopt)
+    if (!installed) errs.push(`${path}: ${entry.adopt} isn't an installed schema`)
+    if (entry.replaces === null) errs.push(`${path}: schema ${name} already has held version ${held}; replaces must name urn:capsuleer:${name}:${held}`)
+    else {
+      const [, from, previous] = SCHEMA_ID.exec(entry.replaces)
+      if (from !== name) errs.push(`${path}: adopts schema ${name}, but replaces schema ${from}`)
+      else {
+        if (Number(previous) !== held) errs.push(`${path}: schema ${name} replaces version ${previous}, held version ${held}`)
+        if (Number(version) !== Number(previous) + 1) errs.push(`${path}: adopts version ${version} after ${previous}; expected ${Number(previous) + 1}`)
+      }
+    }
+    if (installed) { trial.adopted.set(name, Number(version)); adopted.push({ name, path }) }
+  }
   const validPuts = doc.put.map((entry, i) => ({ entry, i })).filter(({ entry, i }) =>
-    entry.capsule.schema === 'capsuleer/capsule@1' && !structure(entry.capsule, `${label}.put[${i}].capsule`).length)
+    entry.capsule.schema === `capsuleer/capsule@${heldSchema(trial.adopted, 'capsule')}`
+      && !structure(entry.capsule, `${label}.put[${i}].capsule`, trial.adopted).length)
   for (const { entry, i } of validPuts) {
     const path = `${label}.put[${i}]`, c = entry.capsule, current = world.capsules.get(c.id)?.revision ?? null
     touch(c.id, path)
@@ -2190,6 +2227,18 @@ function checkChangeSet(world, doc, label) {
     if (entry.revision !== current)
       errs.push(`${path}: capsule ${entry.id} deletes revision ${entry.revision}, current revision ${current}`)
     trial.capsules.delete(entry.id)
+  }
+  // Each stored document of an adopted name must pass the adopted schema; a capsule the set puts or deletes is checked
+  // as its put instead, or is gone.
+  for (const { name, path } of adopted) {
+    if (!DOCUMENT_NAMES.includes(name)) continue
+    const id = inForce(trial.adopted, name), tag = `capsuleer/${name}@${heldSchema(world.adopted, name)}`
+    for (const { doc: stored, label: at } of world.documents) {
+      if (stored.schema !== tag || (name === 'capsule' && touched.has(stored.id))) continue
+      const e = []
+      check(schemas.get(id), stored, at, schemas.get(id), e)
+      if (e.length) errs.push(`${path}: stored document ${at} fails ${id}`, ...e)
+    }
   }
   // Ticket 2583: types add a type or save its next version. The world holds one version per type id: a new type has
   // replaces_version null and version 1, a held one names its held version and gives exactly one more, and every

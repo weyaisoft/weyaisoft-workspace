@@ -29,6 +29,8 @@ impl crate::checkpoint::Codec for Schemas {
         Ok(schemas)
     }
 }
+/// The world document tags of the held schema set, every name at version 1 (validate.mjs's BY_SCHEMA, as
+/// `capc document-types` prints them). Checking reads the tags in force through `document_types` (ticket 2665).
 pub const DOCUMENT_TYPES: &[&str] = &[
     "capsuleer/setting-catalogue@1",
     "capsuleer/setting-value@1",
@@ -43,6 +45,27 @@ pub const DOCUMENT_TYPES: &[&str] = &[
     "capsuleer/change-set@1",
     "capsuleer/trace@1",
 ];
+/// Ticket 2665: the world document schema names. A document's tag `capsuleer/<name>@<v>` names the installed
+/// `urn:capsuleer:<name>:<v>`, and which version of each name is in force is the world's adopted set, not a constant
+/// table (validate.mjs's DOCUMENT_NAMES and documentTags).
+pub fn document_names() -> impl Iterator<Item = &'static str> {
+    DOCUMENT_TYPES.iter().filter_map(|tag| tag.strip_prefix("capsuleer/")?.strip_suffix("@1"))
+}
+/// The schema versions a change set's `schemas` adopt in its trial, by schema name. A name it doesn't hold is at its
+/// held version: in file mode every document carries a version-1 tag, so that is 1 (the lead's ruling for ticket 2665),
+/// as it is for a name no document uses.
+pub type Adopted = BTreeMap<String, u64>;
+pub fn held_version(adopted: &Adopted, name: &str) -> u64 {
+    adopted.get(name).copied().unwrap_or(1)
+}
+/// The $id of a schema name's version in force.
+pub fn in_force(adopted: &Adopted, name: &str) -> String {
+    format!("urn:capsuleer:{name}:{}", held_version(adopted, name))
+}
+/// The world document tags in force under an adopted set; the held set's are DOCUMENT_TYPES.
+pub fn document_types(adopted: &Adopted) -> Vec<String> {
+    document_names().map(|name| format!("capsuleer/{name}@{}", held_version(adopted, name))).collect()
+}
 /// The schema of schemas/index.json, listed in the index like every other schema.
 pub const INDEX_SCHEMA: &str = "urn:capsuleer:schema-index:1";
 // An image repeats values across capsules. A cache is local to one check, or
@@ -400,27 +423,35 @@ impl Schemas {
             }
         }
     }
-    /// The installed schema of a world document, by its schema tag (validate.mjs's BY_SCHEMA contract, not every
-    /// installed document schema).
+    /// The installed schema of a world document, by its schema tag under the held set (validate.mjs's BY_SCHEMA
+    /// contract, not every installed document schema).
     fn document_schema(&self, doc: &Value) -> Option<&Value> {
-        let schema = s(&doc["schema"]);
-        self.docs.values().find(|d| {
-            DOCUMENT_TYPES.contains(&schema) && d["properties"]["schema"]["const"].as_str() == Some(schema) && !schema.is_empty()
-        })
+        self.document_schema_in(&Adopted::new(), doc)
+    }
+    /// As document_schema, under an adopted set: a tag in force names its $id (validate.mjs's documentTags).
+    fn document_schema_in(&self, adopted: &Adopted, doc: &Value) -> Option<&Value> {
+        let tag = s(&doc["schema"]);
+        let name = document_names().find(|name| format!("capsuleer/{name}@{}", held_version(adopted, name)) == tag)?;
+        self.docs.get(&in_force(adopted, name))
     }
     pub fn structure(&self, doc: &Value, path: &str) -> Vec<Diagnostic> {
+        self.structure_in(&Adopted::new(), doc, path)
+    }
+    /// As structure, with the document tags and their schemas read through an adopted set (a change set's trial).
+    pub fn structure_in(&self, adopted: &Adopted, doc: &Value, path: &str) -> Vec<Diagnostic> {
         if s(&doc["schema"]) == "capsuleer/schema-index@1" {
             return self.index(doc, path);
         }
         let _profile = crate::Profile::new("schema");
         let schema = s(&doc["schema"]);
-        if let Some(d) = self.document_schema(doc) {
+        if let Some(d) = self.document_schema_in(adopted, doc) {
             self.check(d, doc, path, d, s(&doc["id"]))
         } else {
-            // Suggest the world document tags the installed schema index provides.
+            // Suggest the world document tags in force that the installed schema index provides.
             let mut d = Diagnostic::new(Phase::Schema, "S_DOCUMENT", s(&doc["id"]), path, format!("unknown schema {schema}"));
+            let tags = document_types(adopted);
             let installed = self.docs.values().filter_map(|d| d["properties"]["schema"]["const"].as_str());
-            d.nearest = crate::resolve::nearest(schema, installed.filter(|tag| DOCUMENT_TYPES.contains(tag)));
+            d.nearest = crate::resolve::nearest(schema, installed.filter(|tag| tags.iter().any(|t| t == tag)));
             vec![d]
         }
     }
@@ -1113,7 +1144,7 @@ mod tests {
         let unknown = schemas.structure(&serde_json::json!({"schema": "capsuleer/capsul@1"}), "doc");
         assert_eq!(unknown[0].code, "S_DOCUMENT");
         assert_eq!(unknown[0].nearest[0], "capsuleer/capsule@1");
-        assert!(unknown[0].nearest.iter().all(|tag| DOCUMENT_TYPES.contains(&tag.as_str())));
+        assert!(unknown[0].nearest.iter().all(|tag| document_types(&Adopted::new()).contains(tag)));
         // A misspelt op fails the shape and suggests the ops in force, at every place the schemas let an op sit: the
         // loaded catalogue's ops the schema allows, or in a core catalogue every op the schema allows ("mth" ranks
         // math, map, all among them, where this four-op catalogue has no map or all).
@@ -1181,7 +1212,7 @@ mod tests {
             stack.pop();
         }
         let mut found = BTreeSet::new();
-        for tag in DOCUMENT_TYPES {
+        for tag in document_types(&Adopted::new()) {
             let doc = serde_json::json!({ "schema": tag });
             let schema = schemas.document_schema(&doc).unwrap_or_else(|| panic!("{tag} has an installed schema"));
             reach(&schemas, schema, schema, tag.to_string(), &mut vec![], &mut found);

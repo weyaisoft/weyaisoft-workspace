@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:capsuleer:change-set:1",
   "title": "Capsuleer change set",
-  "description": "Checks capsule puts, type revisions, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).",
+  "description": "Checks capsule puts, type, setting catalogue and schema revisions, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).",
   "type": "object", "additionalProperties": false,
   "required": ["schema", "id", "made_by", "intent", "base_world_revision", "check_only", "put", "delete", "text"],
   "properties": {
@@ -45,6 +45,17 @@
           "add": { "description": "New settings, each since the new version; their ids join the ledger in this order.", "type": "array", "items": { "$ref": "urn:capsuleer:setting-definition:1#/$defs/SettingDefinition" } },
           "revise": { "description": "Replacement definitions of existing settings, keeping each one's group, since and every scope a stored value uses.", "type": "array", "items": { "$ref": "urn:capsuleer:setting-definition:1#/$defs/SettingDefinition" } },
           "migration": { "description": "The setting-catalogue migration from replaces_version to version; required unless the world already holds it, and refused if it does.", "$ref": "urn:capsuleer:migration:1" }
+        }
+      }
+    },
+    "schemas": {
+      "description": "Schemas the world moves to, each adopted by reference: a $id the installed toolchain already ships and schemas/index.json lists, never schema text. Applied before the puts, which are checked against the adopted version, as is every stored document and value of that schema. Each schema name may occur only once.",
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["adopt", "replaces"],
+        "properties": {
+          "adopt": { "description": "The $id to adopt: the same schema as replaces, at exactly the next version.", "type": "string", "pattern": "^urn:capsuleer:[a-z][a-z0-9-]*:[1-9][0-9]{0,14}$" },
+          "replaces": { "description": "The schema's held $id, which this adoption supersedes; null only for a schema the world holds no version of.", "type": ["string", "null"], "pattern": "^urn:capsuleer:[a-z][a-z0-9-]*:[1-9][0-9]{0,14}$" }
         }
       }
     },

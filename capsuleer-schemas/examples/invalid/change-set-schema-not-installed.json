@@ -1,0 +1,20 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "schemas.keymap-2",
+  "made_by": {
+    "kind": "system",
+    "id": "release"
+  },
+  "intent": "Move the world to keymap schema 2.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "schemas": [
+    {
+      "adopt": "urn:capsuleer:keymap:2",
+      "replaces": "urn:capsuleer:keymap:1"
+    }
+  ],
+  "put": [],
+  "delete": [],
+  "text": {}
+}

@@ -1058,7 +1058,7 @@ export namespace app_image {
 export namespace change_set {
 
   /**
-   * Checks capsule puts, type revisions, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
+   * Checks capsule puts, type, setting catalogue and schema revisions, deletions, locale text, stored setting values, person-lifetime state and their resets together against one base world revision. Every refusal names its item; a refused set changes nothing. check_only requests validation without saving. This validator always checks without saving, for either check_only value; persistence and atomic commits belong to the store (IMP-0010).
    */
   export interface ChangeSet {
     schema: ChangeSetSchema;
@@ -1079,6 +1079,10 @@ export namespace change_set {
      * The setting catalogue's next version, as a delta: settings added and settings revised, with the migration for the step when the world doesn't already hold it. The core catalogue changes only with a release, and there is no new setting catalogue. Applied before set, reset and state; every stored and own value must still fit, unless the step's migration maps or retires it.
      */
     catalogues?: Array<ChangeSetCataloguesItem>;
+    /**
+     * Schemas the world moves to, each adopted by reference: a $id the installed toolchain already ships and schemas/index.json lists, never schema text. Applied before the puts, which are checked against the adopted version, as is every stored document and value of that schema. Each schema name may occur only once.
+     */
+    schemas?: Array<ChangeSetSchemasItem>;
     delete: Array<ChangeSetDeleteItem>;
     /**
      * Stored setting values to add or replace. A global override is a value with scope override; enabled false switches it off and keeps its value.
@@ -1151,6 +1155,17 @@ export namespace change_set {
    * Which catalogue: only setting_catalogue can change by change set.
    */
   export type ChangeSetCataloguesItemCatalogue = "setting_catalogue" | "core";
+
+  export interface ChangeSetSchemasItem {
+    /**
+     * The $id to adopt: the same schema as replaces, at exactly the next version.
+     */
+    adopt: string;
+    /**
+     * The schema's held $id, which this adoption supersedes; null only for a schema the world holds no version of.
+     */
+    replaces: string | null;
+  }
 
   export interface ChangeSetDeleteItem {
     id: string;

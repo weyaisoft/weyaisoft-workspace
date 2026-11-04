@@ -1,0 +1,20 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "schemas.keymap-new",
+  "made_by": {
+    "kind": "system",
+    "id": "release"
+  },
+  "intent": "Adopt the keymap schema as if the world held none.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "schemas": [
+    {
+      "adopt": "urn:capsuleer:keymap:1",
+      "replaces": null
+    }
+  ],
+  "put": [],
+  "delete": [],
+  "text": {}
+}

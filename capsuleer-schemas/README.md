@@ -78,7 +78,7 @@ run before any example is checked.
 
 | File | What it defines |
 |---|---|
-| `schemas/change-set.schema.json` | Capsule puts, type and setting catalogue revisions, revisioned deletions and locale text checked together against a base world revision |
+| `schemas/change-set.schema.json` | Capsule puts, type and setting catalogue revisions, schema adoptions, revisioned deletions and locale text checked together against a base world revision |
 | `schemas/value-types.schema.json` | The building blocks: bool, int (range, unit), exact decimal, text (byte limit, format), choice, colour, length, duration, timestamp, reference, list, map, record, signal, style; unit declarations (id, dimension, scale); runtime values known / unknown / error |
 | `schemas/setting-definition.schema.json` | One setting: id, group, value type, default, allowed scopes, labels, dependencies, summonable, versioning |
 | `schemas/setting-catalogue.schema.json` | The single list of every setting (`catalogue/settings.json`) |
@@ -763,6 +763,32 @@ any next version.
 The corpus holds the migration from 1 to 2, so a missing migration, a carried one, and a value the migration maps or
 retires are checked by both checkers on the corpus without it ([catalogue-changes.test.mjs](catalogue-changes.test.mjs),
 with its cases in `crates/capsule-compiler/tests/catalogue-change-cases.json`).
+
+A set can also move the world to the next version of a schema. A `schemas` entry is `{adopt, replaces}`, each a
+`urn:capsuleer:<name>:<version>` `$id`. The set adopts by reference a schema the installed toolchain already ships and
+never carries schema text: `adopt` must be installed and listed in `schemas/index.json`, name the same schema as
+`replaces` and be exactly its next version. `replaces` is the name's held version, so a stale one is refused, and it can
+be `null` only for a schema the world holds no version of. In file mode a name's held version is the version the
+world's documents of that name carry, which is 1 for every name today, including names no document uses; so a null
+`replaces` is always refused there. A name appears at most once in `schemas`. The entries apply to the trial before
+the puts. The trial then reads its document tags (`capsuleer/<name>@<version>`) and its menu, keymap and style value
+schemas through the adopted set, so the set's puts, every stored document of an adopted name and every stored or own
+value of that schema are checked against the adopted version, and one that fails it is refused. A set without
+`schemas` is checked exactly as before. The checked session checks a set with `schemas` in full. Saving one is refused
+until the store records the adopted set and the image digest follows it.
+
+| Example | What it checks |
+|---|---|
+| [change-set-schema-not-installed.json](examples/invalid/change-set-schema-not-installed.json) | The next keymap schema, which no toolchain ships yet |
+| [change-set-schema-version-skip.json](examples/invalid/change-set-schema-version-skip.json) | A skipped version, of a schema that isn't installed either |
+| [change-set-schema-other-name.json](examples/invalid/change-set-schema-other-name.json) | One schema adopted in place of another |
+| [change-set-schema-stale.json](examples/invalid/change-set-schema-stale.json) | A replaces that isn't the held version |
+| [change-set-schema-replaces-null.json](examples/invalid/change-set-schema-replaces-null.json) | A null replaces for a schema the world holds |
+| [change-set-schema-twice.json](examples/invalid/change-set-schema-twice.json) | One schema twice |
+
+Only version 1 of each schema is installed, so an accepted adoption, and a stored document or value that fails the
+adopted version, are shown on a copy of this folder with a next version installed
+(`crates/capsule-compiler/tests/schema_adoption.rs`, both checkers).
 
 Stored setting values change through the same set. Each `set` entry carries a whole `capsuleer/setting-value@1`
 document and the `replaces_revision` of the value stored at its address (capsule, setting, scope, and person or
