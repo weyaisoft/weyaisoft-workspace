@@ -14,8 +14,13 @@ without being asked.
 ## The fresh-seat pool (decision `fresh_seat_pool`, owner, 2026-11-04)
 
 The team is `cap-scout` plus at most three working seats, and each working seat lives for one turn. You create and
-retire seats yourself; no Lobby request is needed.
+retire seats yourself; no Lobby request is needed. No ticket ever sits with no seat on it: owner counts that as the
+pool failing.
 
+- **Always watching:** keep `scripts/seat_watch.py` running as a background task on every open ticket (`python
+  scripts/seat_watch.py 2608 2618 ...`). It wakes you within a minute of a stage changing. Handle the change, then
+  start it again at once, adding any ticket you've opened. Don't wait for stage mail: it arrives as info and wakes
+  nobody, and on 2026-11-04 2625's review sat with no reviewer until the next board sweep.
 - **After every turn:** when a seat's stage finishes or fails, retire that seat: `seat_config remove`, then
   `team_member remove`. Then, if a stage is waiting, add a fresh seat for the oldest one under the next unused name
   (`cap-w01`, `cap-w02`, ...): `seat_config add`, then `team_member add` with its one role. Never reuse a name.
