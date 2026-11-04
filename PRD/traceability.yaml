@@ -22,7 +22,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: fc6fd165927b36c4c561721dfe3e519cda000083a453d9cd17bcddc990a00e4f
+  reviewed_sha256: c1a3d1463bebac1393e9d9e9d34488f9ed873f85c1be33f3a47f1f7804db54a1
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -3261,7 +3261,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: d2d8b5dfa94faf25fafd91d9f861a3635bf29b49e16f0f94097df9b5c27210a5
+  reviewed_sha256: 51516f9b30e0fefae4544a8292cdccbe5c6840d70ff5c70bf8a4f4107c616979
 - path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
@@ -4166,7 +4166,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 1e26541c2967299bb6c349c4124b1b82ad9a0fa1d38d62633c9fcc431f7457f2
+  reviewed_sha256: 888addcb8af2898d96e7fdca2af11403325360bee0cbe464c223a96e7b44f2dd
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
@@ -10783,7 +10783,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Its audit (imp-0022-audit.md) found these writes missing; the build tickets here close that clause.
-  reviewed_sha256: eab447a2617ed03eca3b92e74eec05e63f84cb8a8bd4b015d4638c6b22b69f00
+  reviewed_sha256: c07e880b2f2338e8414dc7cbb2797013ddc5437ee5bd0472edb1d5837c4aa32b
 - path: PRD/research/runtime-renderer-audit.md
   role: support
   mode: inline
@@ -93076,7 +93076,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 4424d422ee87ed7d5ad4cc4d6c7702589c62f0a0722e364fc21f157f1f3d65c6
+  reviewed_sha256: f65bf499dee5fad479af2216791dcfab756b54fc9cd1e7db09cd5c3415c4c4c3
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -105402,7 +105402,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 381a05349f01f777f42c1ef6cce45da6a11a3cdfdfc34670f72ff8759cdea949
+  reviewed_sha256: ebd2fd20e957eeb25b3e2c74a6cfe9e401c9bab236a47b1a65c5fbd599b3bf25
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -109620,7 +109620,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 76ff166ea16a9b9592b6339f4869d84d638d9069031865f39b7d9cef93f1b185
+  reviewed_sha256: a94648939c76ee71d73707f655ed1f375f0d2c46fc6f46d2ee2fec6a6c4fdc23
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -113076,7 +113076,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: f3222be1ff3f185d379a4b410705569ba139587f1f8a4e439ba6acbb318ed9e8
+  reviewed_sha256: c2d07d190b87c7cec2e0afc97f639211d0208ee6c8505fd3d4f6d2fc031726b3
 - path: scripts/README.md
   role: support
   mode: inline

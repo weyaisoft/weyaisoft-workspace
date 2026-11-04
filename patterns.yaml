@@ -448,3 +448,42 @@ patterns:
     approach: When a spec stage is claimed, amend the ticket at once with seats that leave out the spec writer. If the writer has already claimed implement, steer it to release without changes, then ticket_retry the stage.
     examples:
       - 2026-11-02 01:11 GMT - cap-dev wrote 2224's spec (task 2225) and claimed its implement (task 2227) while the lead was writing the manual. The lead amended the seats, cap-dev released with no files changed and the stage was offered again (task 2228).
+  - id: lf_for_byte_compared_and_imported_scripts
+    name: Pin LF for files a test compares byte for byte or imports as a module
+    context: Seats run on Linux; owner's checkouts use core.autocrlf=true, so text files arrive with CRLF on Windows.
+    approach: When a ticket adds a generated file that a test compares byte for byte, or makes an app test import a script with a `#!` line, add an eol=lf line for it to .gitattributes, with a comment saying why. Check new tickets' sign-offs on a Windows checkout.
+    examples:
+      - 2026-11-03 - 2559's capsuleer-schemas/tzdata/zones.json failed its byte-exact test on Windows; fixed in round 2.
+      - 2026-11-03 - 2580's layouts.test.tsx couldn't load validate.mjs on Windows ("Invalid or unexpected token" after the hashbang); fixed in round 2.
+  - id: own_build_folder_per_checkout
+    name: Never share a Cargo build folder between checkouts at different commits
+    context: CARGO_TARGET_DIR lets checkouts share builds, but a binary built from another commit's sources answers for the wrong code.
+    approach: Give every checkout, experiment harness and worktree its own target folder, and build the WebAssembly runtime inside the worktree whose app tests use it.
+    examples:
+      - 2026-11-03 - ticket 2555 chased a matrix.rs failure that came from the lead's 2484 harness sharing Capsuleer-merge/target with merges of newer commits; cancelled.
+      - 2026-11-03 - the lead's first full app run for PR 366 failed four files because the runtime module had been built into another checkout's folder.
+  - id: catalogue_changes_test_every_consumer
+    name: A catalogue, example or image-shape change runs every crate's tests and the app's type check
+    context: The runtime's tests load the same example corpus as the compiler, and the app type-checks the demo image.
+    approach: A ticket that changes the catalogue, an example or what the image may hold runs the workspace `cargo test --offline` and, when an image or generated type changes, `cd app && npx tsc -b`, not only the compiler crate.
+    examples:
+      - 2026-11-03 - 2529 moved the pop-out machine to menu events; the runtime's machine tests still sent the old gestures and main failed until lead PR 371.
+      - 2026-11-03 - 2536 put a renderer-less layout capsule in the demo image; tsc refused it and main's app build failed until lead PR 366.
+  - id: scope_guard_pins_only_its_target
+    name: A test that freezes a file to fence one ticket hashes only what that ticket guards
+    context: Ticket 1725's guard froze all of capsule.schema.json except one description, so every later capsule field broke it.
+    approach: Hash the guarded subtree only, and drop or narrow the guard when its ticket merges.
+    examples:
+      - 2026-11-03 - 2536's layout field failed main through 1725's guard; lead PR 363 narrowed it to properties.machine (2229 had already had to re-pin it).
+  - id: restored_build_newer_than_checkout
+    name: A restored build cache can be newer than the checkout and hide source changes
+    context: CI restores the Cargo target from an earlier run; files restored after checkout look newer than the sources, so Cargo reuses stale crates.
+    approach: After restoring the cache, touch every tracked file so the workspace crates rebuild from this commit; dependencies stay cached.
+    examples:
+      - 2026-11-03 - main's runs for 2507 and 2417 failed to compile renderer_props_checkers.rs against a Session built from older sources; lead PR 359 added the touch step.
+  - id: experiment_arms_measured_alike
+    name: Measure every arm of a model experiment the same way, each from a fresh session
+    context: Engines report usage in different shapes (cached input inside or beside the total; wall time or model time).
+    approach: Read every arm's raw engine log with one script (temp/exp2484/measure.py - wall time from runner start to exit, input as new plus cache-written plus cache-read, output with reasoning shown), start every arm as a fresh replay from the same commit, and run every arm's quality checks with its own build folder.
+    examples:
+      - 2026-11-03 - owner caught the 2484 experiment's first table mixing measures; the Opus reference had run in a resumed session. Re-run and re-measured the same morning.
