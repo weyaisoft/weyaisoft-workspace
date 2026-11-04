@@ -1,0 +1,20 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "schemas.menu-3",
+  "made_by": {
+    "kind": "system",
+    "id": "release"
+  },
+  "intent": "Jump the menu schema ahead.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "schemas": [
+    {
+      "adopt": "urn:capsuleer:menu:3",
+      "replaces": "urn:capsuleer:menu:1"
+    }
+  ],
+  "put": [],
+  "delete": [],
+  "text": {}
+}

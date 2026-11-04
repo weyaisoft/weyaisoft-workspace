@@ -32616,7 +32616,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: a0c1acf7927790899f4dc02e9f50f4dc5bf84cee5aa034228d2b5ba9806b99cc
+  reviewed_sha256: a4a110ec6f60af8e2f6f49379567ca179b945862245426cf8390dc2a5f595d43
 - path: capsuleer-schemas/catalogue-changes.test.mjs
   role: test
   mode: inline
@@ -35314,6 +35314,336 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0008; reviewed
       against revision 1.
   reviewed_sha256: 227c0ea2010eb79b047cba574fb4b11adc46feac821707b6c47dee185750b91a
+- path: capsuleer-schemas/examples/invalid/change-set-schema-not-installed.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2665, schema adoption
+    examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2665 - a change set adopts the next installed version of a schema with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2665 - the schema adoption in the change set's write vocabulary, adopted by reference (Q4).
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2665 - schema adoption checks in both checkers, each with a refused example.
+  reviewed_sha256: 99758c44dce7322f2762c04fe0ac9e106a9a258845cd25339d1fd023d6b58e1c
+- path: capsuleer-schemas/examples/invalid/change-set-schema-other-name.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2665, schema adoption
+    examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2665 - a change set adopts the next installed version of a schema with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2665 - the schema adoption in the change set's write vocabulary, adopted by reference (Q4).
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2665 - schema adoption checks in both checkers, each with a refused example.
+  reviewed_sha256: 7cf6244fac0e9be69f04434cb49f0419dceac99c5629cde1a090ff76625c8df2
+- path: capsuleer-schemas/examples/invalid/change-set-schema-replaces-null.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2665, schema adoption
+    examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2665 - a change set adopts the next installed version of a schema with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2665 - the schema adoption in the change set's write vocabulary, adopted by reference (Q4).
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2665 - schema adoption checks in both checkers, each with a refused example.
+  reviewed_sha256: 66d2ac48e709a1cf9a8b442c5f72529c1ed96500b993d5f0643ec5c547ae5554
+- path: capsuleer-schemas/examples/invalid/change-set-schema-stale.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2665, schema adoption
+    examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2665 - a change set adopts the next installed version of a schema with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2665 - the schema adoption in the change set's write vocabulary, adopted by reference (Q4).
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2665 - schema adoption checks in both checkers, each with a refused example.
+  reviewed_sha256: 210c22640b453b6415aca4b6e17c4ab9c8137df8d55aeeb6ac6116c9fd7dd776
+- path: capsuleer-schemas/examples/invalid/change-set-schema-twice.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2665, schema adoption
+    examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2665 - a change set adopts the next installed version of a schema with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2665 - the schema adoption in the change set's write vocabulary, adopted by reference (Q4).
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2665 - schema adoption checks in both checkers, each with a refused example.
+  reviewed_sha256: fac84bc6a60d3af72e6f5064e0f9eaec9d400334927bdcc60fc5b57c22222a5b
+- path: capsuleer-schemas/examples/invalid/change-set-schema-version-skip.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2665, schema adoption
+    examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2665 - a change set adopts the next installed version of a schema with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2665 - the schema adoption in the change set's write vocabulary, adopted by reference (Q4).
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2665 - schema adoption checks in both checkers, each with a refused example.
+  reviewed_sha256: 3c592a5f41b9cdd01bc98171e2bc33805f757cc95c7adb66758f36faa0da0a96
 - path: capsuleer-schemas/examples/invalid/change-set-setting-enabled.json
   role: test
   mode: manifest
@@ -47077,7 +47407,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 2f78b58d90a2ec817813d0c420e54efd1d34afc8afa46acd73fda50a45ac9ec9
+  reviewed_sha256: 628c04ae431dd677829844ac80d9d576cbc35ce75d6e54df3a78ff14ad113b7d
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -91464,7 +91794,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: ab01085b2a4d6b646722d161669c2678b38c52d707bbe77c67d1e093a903fb47
+  reviewed_sha256: 9232efc4fe4f116a9f5335dede3c540bb1f4dad26fe4f61dde89c92814c469b8
 - path: capsuleer-schemas/schemas/core.schema.json
   role: implementation
   mode: manifest
@@ -93389,7 +93719,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: df519bd4341f50b637b919efc552729855f60f7ac7e0f88078261e45ca49bf4e
+  reviewed_sha256: 00b7d482ce8e943295e92eef9ae2ac4baa90d8e3e1907f14ed146ae3499cdd76
 - path: changelog.yaml
   role: support
   mode: inline
@@ -94825,7 +95155,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 8f0f94c40c3edad40fac1b30ab705fe0eea083327bd92eb0d637ee442004ebb2
+  reviewed_sha256: b166ddbac33df46835fabfdbe2d860d4afd610113f31541f3707923cc100bbc4
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -96428,7 +96758,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: f0631b7673bb3416755e43aaeec9b57d5a5a420e520b89e62fc9e16e3307a8c8
+  reviewed_sha256: 33f8ce43e392f2262691c420dbae534d432da22b889a3f310a794d522c64513b
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -96629,7 +96959,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 99d4fd70a395b85de83a069d3f1c0ce35950d06cb4a8f050d9a85bd46ef5b0fe
+  reviewed_sha256: 162511a2cc71c3f6f67ae8059a47e56870d4249c2d002aeeecc6168934794b61
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -96990,7 +97320,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 9239617e2f3d8e33290ae9969f77bbaae0da9c445f1cb232b931569818fb3898
+  reviewed_sha256: c9e1047b5768f3860f1b2425741ff8bd6513df72fe5e2f543335f7340b695986
 - path: crates/capsule-compiler/src/tzdata.rs
   role: implementation
   mode: inline
@@ -97842,7 +98172,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: a270d87a22f4cf541bdc2d34666c82e5003561e2d6329cff9db4ba93a3332fcf
+  reviewed_sha256: 07b7560803ea2b0f378aeec983d6ef6013dd016c8d9604b551fd3600768780df
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -98433,6 +98763,93 @@ files:
     review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
       artifact's contract is unchanged.
   reviewed_sha256: 191f94b229dfdbae643e17c75d54512bf8f726dccd4d67125af3246440bff3fd
+- path: crates/capsule-compiler/tests/schema_adoption.rs
+  role: test
+  mode: inline
+  reason: Ticket 2665 - both checkers on a copy of the schema set with a next schema version installed.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2665 - a change set adopts the next installed version of a schema with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2665 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2665 - the schema adoption in the change set's write vocabulary, adopted by reference (Q4).
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2665 - schema adoption checks in both checkers.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 2665 - a valid schema adoption, and stored documents, values and puts refused by the adopted version, in both checkers.
+  reviewed_sha256: ed9efc949ecdbfd98ff9712c16aacba9a04f27efbd72191d912f244b8f4af819
 - path: crates/capsule-compiler/tests/setting-change-cases.json
   role: test
   mode: manifest
@@ -105328,7 +105745,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: d3c1a9a97d892786eff76067cd591ffeb97c272db0c0fa9700154055190492ee
+  reviewed_sha256: cc9b6c4ad352441bf534b740608514f3eb7b3f6b2dbb8ae440cfeeb15e821785
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -105714,7 +106131,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 03409cc21ff27d6b0a8071d28943f23beef410d1912cb197a16fb6905d9b5441
+  reviewed_sha256: 9b1c8967cff7a58bbf48ec9c3119c2a8506704f1d9824c101e189ded899106a3
 - path: decisions.yaml
   role: support
   mode: inline

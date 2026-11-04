@@ -116,6 +116,8 @@ function isResolve(error, world) {
     /^setting catalogue (?:replaces version .*held version|has version .*expected)|^catalogue core changes only with a release|^there is no new setting catalogue|^the setting catalogue occurs more than once in catalogues/,
     /^setting \S+ (?:already exists$|is since \S+, not the new version |doesn't exist$|changes its (?:group|since) from |drops scope \S+, which a stored value uses$)/,
     /^the migration must move the setting catalogue |^the world already holds the setting catalogue's migration |^the setting catalogue's step from \S+ to \S+ needs a migration/,
+    // Ticket 2665: a change set's schemas adopt an installed schema's next version.
+    /^schema \S+ (?:occurs more than once in schemas$|already has held version |replaces version \S+, held version )|^urn:capsuleer:\S+ isn't an installed schema$|^adopts (?:schema \S+, but replaces schema |version \S+ after )|^stored document \S+ fails /,
     /state \S+(?:: (?:unknown capsule|undeclared state field|only person-lifetime state can be stored)| occurs more than once in state\/state_reset)/,
     /a (?:personal|locale) reset needs its |unchecked: the put of capsule \S+ was refused/,
   ].some(pattern => pattern.exec(message)?.index === 0)) return true

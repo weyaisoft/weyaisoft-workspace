@@ -366,6 +366,9 @@ struct World {
     catalogues: Vec<Entry>,
     ledger: Option<Entry>,
     packages: Packages,
+    // Trial-only: the schema versions a change set's schemas adopt (ticket 2665). A held world adopts none until the
+    // store records adoptions, so checkpoint state leaves it out.
+    adopted: crate::schema::Adopted,
     // While a session summarises its held world, the capsule ids each world-wide check reads.
     recording: std::cell::Cell<bool>,
     reads: std::cell::RefCell<BTreeSet<String>>,
@@ -1637,7 +1640,7 @@ impl World {
             }
             "keymap" | "menu" => {
                 let kind = s(&vt["kind"]);
-                let sc = &schemas.docs[&format!("urn:capsuleer:{kind}:1")];
+                let sc = &schemas.docs[&crate::schema::in_force(&self.adopted, kind)];
                 let def = if kind == "menu" { "Menu" } else { "Keymap" };
                 if !schemas
                     .check(&sc["$defs"][def], v, path, sc, cap)
@@ -1988,14 +1991,17 @@ pub fn check(
                 for capsule in list(&doc["capsules"]) { touched.insert(s(&capsule["id"])); }
             }
         }
+        let adopted = schemas_adopted(d, path, &w, &mut trial, schemas, &mut errors);
         // Only sound puts reach the trial: one whose capsule isn't a capsule, or fails its shape, is refused by
-        // schema checking and the rest of the change set is still checked (validate.mjs's checkChangeSet).
+        // schema checking and the rest of the change set is still checked (validate.mjs's checkChangeSet). Both are read
+        // through the trial's adopted schemas.
+        let capsule_tag = format!("capsuleer/capsule@{}", crate::schema::held_version(&trial.adopted, "capsule"));
         let sound: Vec<(usize, &Value)> = crate::profiled("trial.schema", || list(&d["put"])
             .iter()
             .enumerate()
             .filter(|(i, entry)| {
-                entry["capsule"]["schema"] == "capsuleer/capsule@1"
-                    && schemas.structure(&entry["capsule"], &format!("{path}.put[{i}].capsule")).is_empty()
+                entry["capsule"]["schema"] == capsule_tag
+                    && schemas.structure_in(&trial.adopted, &entry["capsule"], &format!("{path}.put[{i}].capsule")).is_empty()
             })
             .collect());
         for &(i, entry) in &sound {
@@ -2096,6 +2102,7 @@ pub fn check(
             }
             trial.tables.get_mut("capsule").unwrap().remove(id);
         }
+        stored_adopted(&adopted, documents, &touched, &w, &trial, schemas, &mut errors);
         types_revised(d, path, &w, &mut trial, &mut errors);
         catalogues_revised(d, path, &sound, &w, &mut trial, &mut errors);
         settings(d, path, &sound, &w, &mut trial, &mut errors);
@@ -2105,11 +2112,12 @@ pub fn check(
         if !loading { trial.text.apply(d, &sound, path, &touched); }
         let mut resolve_profile = Some(crate::Profile::new("trial.resolve"));
         // Setting entries change stored values, which the incremental shortcut never re-reads: check those in full. So
-        // does a type revision, which changes the checks of every capsule of that type (ticket 2583), and a setting
-        // catalogue revision, which changes what every value of a revised setting must fit (ticket 2625).
+        // does a type revision, which changes the checks of every capsule of that type (ticket 2583), a setting
+        // catalogue revision, which changes what every value of a revised setting must fit (ticket 2625), and a schema
+        // adoption, which changes what every document and value of that schema must pass (ticket 2665).
         let mut incremental = ready && !cache.full && sound.len() == list(&d["put"]).len()
             && list(&d["set"]).is_empty() && list(&d["reset"]).is_empty() && list(&d["types"]).is_empty()
-            && list(&d["catalogues"]).is_empty()
+            && list(&d["catalogues"]).is_empty() && list(&d["schemas"]).is_empty()
             && [&errors, &type_errors, &logic_errors, &text_errors, &family_errors, &catalogue_errors, &policy_errors, &acceptance_errors, &confidentiality_errors].iter().all(|e| e.is_empty());
         let mut same_semantics = !loading && incremental && list(&d["delete"]).is_empty() && sound.iter().all(|(_, entry)| {
             let c = &entry["capsule"];
@@ -2245,6 +2253,79 @@ pub fn check(
         else { confidentiality_errors }
     } else {
         errors
+    }
+}
+/// Ticket 2665: a change set's schemas adopt by reference a schema the installed toolchain ships, never schema text
+/// (validate.mjs's checkChangeSet), and apply to the trial before its puts. The adopted $id is installed and listed in
+/// schemas/index.json; it names the same schema as replaces, at exactly the next version; replaces is the name's held
+/// version, and is never null for a name that has one (in file mode every name does); a name appears once. The trial
+/// then reads its document tags and its menu, keymap and style value schemas through the adopted set. Returns each
+/// applied adoption's name and entry path.
+fn schemas_adopted(d: &Value, path: &str, w: &World, trial: &mut World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) -> Vec<(String, String)> {
+    let parse = |id: &str| -> Option<(String, u64)> {
+        let (name, version) = id.strip_prefix("urn:capsuleer:")?.rsplit_once(':')?;
+        Some((name.to_string(), version.parse().ok()?))
+    };
+    let mut seen = BTreeSet::new();
+    let mut adopted = vec![];
+    for (i, entry) in list(&d["schemas"]).iter().enumerate() {
+        let p = format!("{path}.schemas[{i}]");
+        let adopt = s(&entry["adopt"]);
+        // A malformed $id fails the envelope's shape, which stops the check before the trial.
+        let Some((name, version)) = parse(adopt) else { continue };
+        let held = crate::schema::held_version(&w.adopted, &name);
+        if !seen.insert(name.clone()) {
+            issue(errors, "R_SCHEMA_TWICE", "", &p, format!("schema {name} occurs more than once in schemas"), "Adopt each schema once per change set.");
+            continue;
+        }
+        // The installed files are exactly those schemas/index.json lists: a session refuses any other index.
+        let installed = schemas.docs.contains_key(adopt) && schemas.files.values().any(|id| id == adopt);
+        if !installed {
+            issue(errors, "R_SCHEMA_INSTALLED", "", &p, format!("{adopt} isn't an installed schema"),
+                "Adopt a schema the installed toolchain ships and schemas/index.json lists.");
+        }
+        match entry["replaces"].as_str().and_then(parse) {
+            None => issue(errors, "R_SCHEMA_HELD", "", &p,
+                format!("schema {name} already has held version {held}; replaces must name urn:capsuleer:{name}:{held}"),
+                "Name the held version in replaces."),
+            Some((from, _)) if from != name => issue(errors, "R_SCHEMA_NAME", "", &p,
+                format!("adopts schema {name}, but replaces schema {from}"), "Adopt the next version of the schema it replaces."),
+            Some((_, previous)) => {
+                if previous != held {
+                    issue(errors, "R_SCHEMA_REPLACES", "", &p, format!("schema {name} replaces version {previous}, held version {held}"),
+                        "Replace the held version.");
+                }
+                if version != previous + 1 {
+                    issue(errors, "R_SCHEMA_NEXT_VERSION", "", &p, format!("adopts version {version} after {previous}; expected {}", previous + 1),
+                        "Adopt exactly the next version.");
+                }
+            }
+        }
+        if installed {
+            trial.adopted.insert(name.clone(), version);
+            adopted.push((name, p));
+        }
+    }
+    adopted
+}
+/// Ticket 2665: each stored document of an adopted name must pass the adopted schema (validate.mjs's checkChangeSet); a
+/// capsule the set puts or deletes is checked as its put instead, or is gone. Change sets are checks, never stored.
+fn stored_adopted(adopted: &[(String, String)], documents: &[&(String, Value)], touched: &BTreeSet<&str>, w: &World, trial: &World,
+    schemas: &Schemas, errors: &mut Vec<Diagnostic>) {
+    for (name, p) in adopted {
+        if name == "change-set" || !crate::schema::document_names().any(|n| n == name) { continue; }
+        let id = crate::schema::in_force(&trial.adopted, name);
+        let tag = format!("capsuleer/{name}@{}", crate::schema::held_version(&w.adopted, name));
+        let schema = &schemas.docs[&id];
+        for (at, stored) in documents.iter().map(|d| (&d.0, &d.1)) {
+            if s(&stored["schema"]) != tag || (name == "capsule" && touched.contains(s(&stored["id"]))) { continue; }
+            let failures = schemas.check(schema, stored, at, schema, s(&stored["id"]));
+            if !failures.is_empty() {
+                issue(errors, "R_SCHEMA_STORED", "", p, format!("stored document {at} fails {id}"),
+                    "Adopt a version every stored document passes, or change those documents first.");
+                errors.extend(failures);
+            }
+        }
     }
 }
 /// Ticket 2625: a change set's catalogues save the setting catalogue's next version as a delta (validate.mjs's

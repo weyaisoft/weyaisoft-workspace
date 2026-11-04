@@ -807,7 +807,8 @@ fn value_inner(
                 "menu" => ("menu", "Menu"),
                 _ => ("keymap", "Keymap"),
             };
-            let sc = &schemas.docs[&format!("urn:capsuleer:{schema}:1")];
+            // The version in force: a change set's trial may adopt the next one (ticket 2665).
+            let sc = &schemas.docs[&crate::schema::in_force(&w.adopted, schema)];
             let failures = schemas.check(&sc["$defs"][def], v, path, sc, cap);
             if !failures.is_empty() {
                 for mut e in failures {

@@ -1,0 +1,20 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "schemas.keymap-for-menu",
+  "made_by": {
+    "kind": "system",
+    "id": "release"
+  },
+  "intent": "Adopt the keymap schema in place of the menu schema.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "schemas": [
+    {
+      "adopt": "urn:capsuleer:keymap:1",
+      "replaces": "urn:capsuleer:menu:1"
+    }
+  ],
+  "put": [],
+  "delete": [],
+  "text": {}
+}
