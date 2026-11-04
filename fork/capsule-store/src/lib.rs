@@ -465,10 +465,11 @@ fn prepare(store: &impl Backend, session: &Session, name: &str, change: &Value) 
             None => *template = t.clone(),
         }
     }
-    // A rewritten template replaces its row, so the document count below counts only the new ones.
-    patch.world.documents -= retyped.len() as u64;
+    // A rewritten template replaces its row: deleted and inserted in the same patch, as a trial's row is, since ordinal is
+    // the document table's primary key. The count below then nets each replaced row out.
     for (_, (mut document, template)) in retyped {
         document.template = template.to_string();
+        patch.delete_documents.push(document.ordinal);
         patch.rows.documents.push(document);
     }
     for entry in change["delete"].as_array().unwrap() {
@@ -605,9 +606,9 @@ fn apply_cached(store: &mut impl Backend, name: &str, text: &str, meter: &mut im
             Err(error) => { cache.0 = Some((world.revision, session)); return Err(error); }
         };
         // A change set's types edit catalogue inputs (ticket 2608), so their trusted identity is recomputed from the
-        // advanced session and committed with the rows; a set without types leaves it as it was. Checkpoint
-        // persistence then saves the state outside the foreground write.
-        patch.world.catalogues = session.state_binding(revision).catalogues;
+        // advanced session and committed with the rows; a set without types leaves it as it was, and keeps the hash off
+        // an ordinary save's foreground write. Checkpoint persistence then saves the state outside the foreground write.
+        if !list(&change["types"]).is_empty() { patch.world.catalogues = session.state_binding(revision).catalogues; }
         patch.world.checkpoint_pending = true;
         patch.world.image_pending = true;
         // Ordinary saves read only the small notification. A pre-notification database can

@@ -107118,7 +107118,7 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: 3ca583a9c9f56a45c4ec7d651dec7683d637f6c37781f1dcacefbf281ff0f72a
+  reviewed_sha256: c3ae762addc82fe75f41a0d93ef7c97172be14eb1214a993b2d680ad327d95dd
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -107533,7 +107533,7 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: a6785b8c0fd60a61939fb4b553aec26c27a70d696d9de6525803788d128168bd
+  reviewed_sha256: 7e7dd87404809a5049599408ec875e4e78a63ae0789ce5d32b2d71377795b248
 - path: fork/capsule-store/test_probe.py
   role: test
   mode: inline
@@ -108274,7 +108274,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2608 - saves each valid type example, restarts, interrupts the save, and checks dry runs and refusals.
-  reviewed_sha256: 9af119dc7ff4ee11a38af7c4dcc4f0142634e55f024da5abb3567aa28797c5b1
+  reviewed_sha256: 21d6e130db5dd88ca1cf903cfbf32262017389343e916cce3dd0689c089c303c
 - path: fork/capsule-store/tests/world_revision.rs
   role: test
   mode: inline

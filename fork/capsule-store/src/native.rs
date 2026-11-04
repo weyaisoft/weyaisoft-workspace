@@ -153,6 +153,14 @@ impl Backend for MemoryStore {
                 return Err("duplicate stored setting value while loading".into());
             }
         }
+        // The module try_inserts each document row after its deletes, and ordinal is the table's primary key, so a row for an
+        // ordinal that is neither new nor deleted in the same patch fails there; it fails here the same way, before any write
+        // (review round 1 of ticket 2608: a rewritten type document must be deleted and inserted, not overwritten).
+        let mut inserted = std::collections::BTreeSet::new();
+        if let Some(d) = patch.rows.documents.iter().find(|d| (self.documents.contains_key(&d.ordinal) && !patch.delete_documents.contains(&d.ordinal))
+            || !inserted.insert(d.ordinal)) {
+            return Err(format!("document ordinal {} is already stored; delete it in the same patch to replace it", d.ordinal));
+        }
         // Fault injection alone needs a recovery copy; measured calls use ordinary point writes.
         let backup = self.fail_after.map(|_| self.clone());
         let mut count = 0;

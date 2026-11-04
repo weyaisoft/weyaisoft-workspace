@@ -113,6 +113,31 @@ fn an_interrupted_type_save_leaves_no_partial_row() {
     }
 }
 
+/// Review round 1 (task-2616-finding-1): the module try_inserts document rows after their deletes, keyed by ordinal, so a
+/// revised type's document must be deleted and inserted in one patch. The memory store now refuses an insert over a kept
+/// ordinal, as the module does, writing nothing; saving a type revision deletes the row it replaces, and its document
+/// count stays the same.
+#[test]
+fn a_revised_type_replaces_its_document_row_as_the_module_requires() {
+    let mut store = loaded();
+    let row = store.document(0).unwrap();
+    let before = store.clone();
+    let over = Patch { world: store.world(), rows: Rows { documents: vec![row.clone()], ..Rows::default() }, ..Patch::default() };
+    let error = store.commit(over).unwrap_err();
+    assert!(error.contains("already stored"), "{error}");
+    assert!(store == before, "a refused patch writes nothing");
+    let replaced = Patch { world: store.world(), rows: Rows { documents: vec![row], ..Rows::default() }, delete_documents: vec![0], ..Patch::default() };
+    store.commit(replaced).unwrap();
+    // A revised package type rewrites its package's document in place: the world's count of source documents stays the
+    // count of active rows, with the replaced row netted out once.
+    for file in ["change-set-type-revision.json", "change-set-type-new.json"] {
+        let mut store = loaded();
+        apply(&mut store, &example(file)).unwrap_or_else(|e| panic!("{file}: {e}"));
+        let active = store.rows().documents.iter().filter(|d| d.active).count() as u64;
+        assert_eq!(store.world().documents, active, "{file}: the world counts each source document once");
+    }
+}
+
 /// Done 3: a dry run returns its verdict and writes nothing; a refused set (a stale replaces_version) writes nothing.
 #[test]
 fn a_dry_run_or_a_refused_type_set_writes_nothing() {
