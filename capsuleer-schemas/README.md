@@ -552,9 +552,13 @@ Empty intervals are allowed without a best value. Decimal comparisons use scaled
 all nine decimal places even when the integer part is large; no floating-point conversion is used.
 
 Dates use four-digit years and valid Gregorian months and days, including leap-year checks. Times of day
-are integers from 0 through 86399999 ms. Zone checks cover identifier shape: letters, digits, underscore,
-plus or minus, optionally separated by slashes, with each component beginning with a letter. They do not
-consult the host's zone database or prove that a name exists. Zone rule data will be pinned in the app image.
+are integers from 0 through 86399999 ms. A zone must have the identifier shape (letters, digits, underscore,
+plus or minus, optionally separated by slashes, with each component beginning with a letter) and name a zone or
+link of the pinned IANA tzdata release; `zone Mars/Olympus is not in tzdata 2026f` is refused
+(`examples/invalid/data-zone-unknown.json`). The host's zone database is never consulted: the release is the
+vendored `vendor/tzdata/tzdata2026f.tar.gz`, which `scripts/tzdata_table.py` reads offline into the committed table
+`tzdata/zones.json` (`--check` says whether the table is current). validate.mjs and capc both check against that
+table, and the app image pins the rules of each zone its documents name (`zone_rules`, below).
 
 ## Ops on structured values
 
@@ -607,8 +611,10 @@ decimal, duration, timestamp, date and time_of_day items. Group preserves item o
 its entry and group-size bounds are the input maximum length.
 
 Date addition uses signed civil days in the supplied zone. Time addition uses elapsed milliseconds;
-subtraction selects `fn: sub`. Combining local date/time with a zone refuses ambiguous or nonexistent
-local times at runtime. Zone rules and arithmetic execution are outside this validator. Formatting
+subtraction selects `fn: sub`. `time_at` and `time_parts` use the zone's offset in force at the instant,
+daylight saving included, from the rules the app image pins; combining a local date and time with a zone
+refuses a local time the clocks skip or repeat, and a zone the image pins no rules for, at runtime. UTC
+and the fixed Etc/GMT offsets need no rules. Arithmetic execution is outside this validator. Formatting
 resolves `text_key` in the text table and substitutes the named args; a literal template or missing key
 is refused before a run. The rendered result is plain text.
 
@@ -1273,6 +1279,7 @@ against it before the compiler emits one. An image holds:
 | `scripts` | Each script's steps; its flow graph as edges (step, exit, step), a catch edge keeping the error `codes` it handles; its data wires between steps; and its `finally` entry, when it has one. |
 | `machines` | Each state machine: its initial state and `max_steps_per_event`; its states by name, each with its entry and exit actions in run order as pinned capsules; its transitions (from, to, event, priority, an optional pinned guard port), sorted by state, event, priority (highest first) and target; the capsules it owns; and its wires. |
 | `text` | Per locale, every world text entry (from text documents and packages) that the image names. Catalogue text comes with the catalogue version. |
+| `zone_rules` | The tzdata release (`tzdata`) and, keyed by the name as written, the rules of each zone a typed value of the image names (a setting value, a state-field default or an op value of zone type, walked as for `schema_index`), copied from `tzdata/zones.json`; a link carries its target's rules. Each zone has its initial offset, its transitions as `[UTC second, offset]` pairs through 2037 (or a year past its last dated rule), and its ongoing yearly `rule` after them, or null. Offsets and savings are less than a day either way, change times within a day before to two days after midnight, and instants within the years 0000 to 9999; the runtime refuses an image outside them when it loads, so reading the rules can't overflow. UTC and the fixed Etc/GMT offsets are never listed. An image that names no other zone has no `zone_rules`. |
 
 Every compiled part carries a `source`: the capsule, type, catalogue part, package or text document it came from and a
 path to the field. That is the source map, and because the schema requires it, a part with no source in the world
