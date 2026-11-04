@@ -122,10 +122,12 @@ interface ImageViewProps {
   storedErrors?: StoredValueError[]
   // The store the app was started against, which keeps the profile's folds (ticket 1666).
   store?: FoldStore
+  // The live store's notes (ticket 2645), drawn in the app root's flow above its frame, or above what stands in for it.
+  notices?: ReactNode
   registry?: Record<string, Renderer>; contracts?: Record<string, Contract>
 }
 const noErrors: StoredValueError[] = []
-export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barRuntime, storedErrors = noErrors, store, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
+export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barRuntime, storedErrors = noErrors, store, notices, registry = renderers, contracts = rendererContracts }: ImageViewProps) {
   const elements = useRef(new Map<string, HTMLElement>())
   const roots = Object.entries(source.capsules).filter(([, c]) => c.renderer === 'app' && !c.home).map(([id]) => id).sort()
   const root = appId ?? roots[0]
@@ -185,16 +187,16 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   const help = useHelp(image, root, elements.current)
   // The drawn image, so its listeners follow the root a preview draws anew.
   const menu = useMenu(image, root, elements.current)
-  if (!root || !roots.includes(root)) return <p role="alert">The image has no matching app capsule.</p>
-  if (theme.error) return <p role="alert">{theme.error}</p>
+  if (!root || !roots.includes(root)) return <>{notices}<p role="alert">The image has no matching app capsule.</p></>
+  if (theme.error) return <>{notices}<p role="alert">{theme.error}</p></>
   if (setting(image.capsules[root], 'placement.shown') === false)
-    return given.length ? <>{given.map((error, index) => <p key={index} role="alert">{`${error.capsule}: ${error.message}`}</p>)}</> : null
+    return <>{notices}{given.map((error, index) => <p key={index} role="alert">{`${error.capsule}: ${error.message}`}</p>)}</>
   // The Help panel and the right-click menu are the app root's siblings, outside every capsule, so the keymap leaves
   // their keys to them.
   return <FrameContext.Provider value={frame}><FoldContext.Provider value={folds}><MoveContext.Provider value={moved.moves}>
     <StoredContext.Provider value={stored}><SettingEditContext.Provider value={edits}><DockMoveContext.Provider value={dock}>
-    <LayoutContext.Provider value={layouts}>
-    <Draw id={root} ancestors={[]} style={theme.style} />
+    <LayoutContext.Provider value={layouts}><NoticeContext.Provider value={notices}>
+    <Draw id={root} ancestors={[]} style={theme.style} /></NoticeContext.Provider>
     {menu.open && <MenuLayer key={menu.open.serial} image={placed} locale={locale} open={menu.open} style={theme.style}
       elements={elements.current} close={menu.close} follow={menu.follow} />}
     {help.shown && <HelpPanel image={image} locale={locale} capsule={help.shown} style={theme.style} close={help.close} />}
@@ -206,6 +208,8 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
 // unmount redraw in place rather than rebuilding the drawing components.
 const StoredContext = createContext<{ errors: StoredValueError[]; root?: string; mark: (id: string, change: number) => void; undrawn: StoredValueError[] }>(
   { errors: [], mark: () => {}, undrawn: [] })
+// The live store's notes the app root draws (ticket 2645).
+const NoticeContext = createContext<ReactNode>(undefined)
 
 // The move grip's name (ticket 1901), from the image's text table.
 const MOVE_KEY = 'cas.app.move'
@@ -550,7 +554,7 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     gaveWay?: boolean; style?: CSSProperties }) {
     const frame = useFrame(), context = useContext(StoredContext), { mark } = context
     // Ticket 2618: while Ctrl+Alt is held over the wheel, the app root names the layout being previewed, or why none is.
-    const caption = useContext(LayoutContext)?.caption
+    const caption = useContext(LayoutContext)?.caption, notices = useContext(NoticeContext)
     const capsule = image.capsules[id]
     const [failed, setFailed] = useState(false)
     useEffect(() => { frame.machines?.draw?.(id) }, [id, frame.machines?.draw])
@@ -600,8 +604,9 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       ref={element => { if (element) elements.set(id, element); else elements.delete(id) }}>
       {opacityRule && <style>{opacityRule}</style>}
       {id === frame.root && frame.machines?.error && <p role="alert" className="capsule-error">{frame.machines.error}</p>}
-      {/* In the root's flow above its frame, so it covers no capsule or notice at any width (style.css .layout-caption). */}
+      {/* In the root's flow above its frame, so they cover no capsule or each other at any width (style.css .layout-caption). */}
       {id === frame.root && caption && <p role="status" className="layout-caption" data-layout-caption="">{caption}</p>}
+      {id === frame.root && notices}
       <CapsuleBoundary key={locale} reset={capsule} failed={setFailed}>
         <Content id={id} ancestors={ancestors} form={shape} problem={problem} />
         {runtimeError && <p role="alert" className="capsule-error">{runtimeError}</p>}
@@ -705,10 +710,11 @@ export function App() {
   if (view.error) return <p role="alert">{view.error}</p>
   // Install the session before exposing interactive controls. A failed load still draws the frame and its error.
   if (!installed.current) return null
-  return view.image ? <>
+  // The app root draws the store's notes in its own flow (ticket 2645), so they lie over no bar or capsule.
+  const notices = live.problem || live.offline ? <>
     {live.problem && <p role="alert" className="capsule-error live-problem">{live.problem}</p>}
     {live.offline && <p role="status" className="live-status">The store's live updates are disconnected; reconnecting.</p>}
-    <ImageView image={view.image} locale={locale} barRuntime={barRuntime} storedErrors={view.errors} store={view.store}
-      appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} />
-  </> : null
+  </> : undefined
+  return view.image ? <ImageView image={view.image} locale={locale} barRuntime={barRuntime} storedErrors={view.errors} store={view.store}
+    notices={notices} appId={query.get('app') ?? undefined} pageId={query.get('page') ?? undefined} /> : null
 }

@@ -76,14 +76,11 @@ body { margin: 0; }
 .host-toolbar, .host-filters { display: flex; flex-wrap: wrap; }
 .node-ports { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; color: var(--theme-text_2); }
 .capsule-error { color: var(--theme-loss); background: var(--theme-surface); padding: 8px; margin: 0; }
-/* The held layout switch's caption (ticket 2618) takes a strip at the top of the app root while the keys are held,
-   pushing the frame down rather than lying over a bar, a capsule or the live store's notes. */
-.layout-caption { flex: none; margin: 0 0 8px; padding: 6px 12px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface_2); color: var(--theme-text); }
-/* A live store's notes (src/live-store.ts) lie over the frame, so the frame keeps its place, and let the pointer through
-   to what they cover. They sit outside the app root and its theme, so they draw in the browser's own colours. */
-.live-problem, .live-status { pointer-events: none; position: fixed; left: 8px; bottom: 8px; z-index: 10; max-width: calc(100vw - 16px); padding: 6px 10px; margin: 0; border: 1px solid; border-radius: 4px; background: Canvas; color: CanvasText; font-size: 0.85em; }
-.live-problem { color: #b3261e; }
-.live-problem + .live-status { bottom: 48px; }
+/* The held layout switch's caption (ticket 2618) and the live store's notes (src/live-store.ts, ticket 2645) each take
+   a strip at the top of the app root while they show, pushing the frame down rather than lying over a bar, a capsule
+   or each other. */
+.layout-caption, .live-problem, .live-status { flex: none; margin: 0 0 8px; padding: 6px 12px; border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); background: var(--theme-surface_2); color: var(--theme-text); }
+.live-problem { color: var(--theme-loss); }
 .chart-space { width: 100%; border-bottom: 1px solid var(--theme-line_2); }
 /* A setting field (src/setting-field.tsx): label, value with its unit, provenance tag and reset in one row that wraps
    on a narrow screen, and a refusal on its own line below. */
