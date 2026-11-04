@@ -29,83 +29,46 @@ interchat:
   # Briefs live since revision 194 (Lobby #19). Seats' checkouts are made per turn from this checkout's HEAD
   # (review and QA from the commit under review), so keep D:/Projects/Capsuleer on main when opening tickets.
   seats:
-    - name: cap-dev
-      role: developer
-      model: gpt-6.1-sol
-      effort: high
-      fallback: claude-opus-5-5 high
-      sandbox: worktree
-      brief: Capsuleer developer (GPT-6.1 Sol). Before every turn, read .agents/skills/capsuleer-developer/SKILL.md in your checkout and follow it.
-    - name: cap-dev-2
-      role: developer
+    # As set in InterChat's workers settings up to revision 2047 (2026-11-03). Answer seat state from live status (seat_config list), not from this list.
+    - name: cap-opus
+      roles: [developer, qa]
       model: claude-opus-5-5
       effort: high
-      fallback: gpt-6.1-sol high
-      sandbox: worktree
       host: linux-host
-      host_note: Hosted on linux-host with a sandboxed shell since InterChat workers revision 203 (Lobby 30); InterChat ticket 941 added pinned toolchains for hosted seats (live since the supervisor restart at 11:59 GMT on 2026-10-27, Lobby 40). The lead declared Capsuleer's `node` (node@sha256:3fe807a0...) and `python` (built from scripts/requirements.lock on python:3.11-slim, image sha256:c2dba34b...) in workers settings revision 210, and `seats toolchains pull` reported both ready on linux-host. Hosted Claude fallbacks for the other seats (InterChat ticket 938) are merged in InterChat's repository (5fa7e86); whether they are live is unverified.
-      brief: Capsuleer developer (Claude Opus 5.5). Before every turn, read .agents/skills/capsuleer-developer/SKILL.md in your checkout and follow it.
-    - name: cap-review
-      role: reviewer
-      model: gpt-6.1-sol
-      effort: high
-      fallback: claude-opus-5-5 high
-      sandbox: read-only
-      checks: true
-      lanes: [review]
-      brief: Capsuleer code reviewer (GPT-6.1 Sol). Before every turn, read .agents/skills/capsuleer-reviewer/SKILL.md in your checkout and follow it.
-      change_note: owner moved code review to GPT-6.1 Sol high on 2026-10-27 (decision review_on_sol); applied in InterChat workers revision 202 (Lobby 28).
-    - name: cap-qa
-      role: qa
+      note: Developer; QA only as a last resort when no Sonnet seat is independent (decision seats_opus_sonnet).
+    - name: cap-opus-2
+      roles: [developer, qa]
       model: claude-opus-5-5
       effort: high
-      fallback: gpt-6.1-sol high
-      sandbox: worktree
-      roles: [qa, reviewer]
-      note: Worktree since workers revision 1000 (2026-10-30), so it can take spec stages; the developer role was removed in rules revision 999 so it never implements (multi-role seats still wait on owner, parked_proposals_2026_10_28).
-      checks: true
       host: linux-host
-      brief: Capsuleer QA. Before every turn, read .agents/skills/capsuleer-qa/SKILL.md in your checkout and follow it.
-    - name: cap-qa-2
-      role: qa, reviewer
-      model: claude-opus-5-5
+      note: As cap-opus.
+    - name: cap-review-2
+      roles: [reviewer, qa]
+      model: claude-sonnet-5-5
       effort: high
-      fallback: gpt-6.1-sol high
-      sandbox: worktree
-      checks: true
       host: linux-host
-      note: Added 2026-10-30 21:51 (workers revision 1067) at owner's request so a second QA could run. Same charter as cap-qa.
-    - name: cap-qa-3
-      role: qa, reviewer
-      model: claude-opus-5-5
-      effort: high
-      fallback: gpt-6.1-sol high
-      sandbox: worktree
-      checks: true
+      note: The only seat that reviews large tickets. Replaced cap-review (retired 2026-11-02, revision 1998) so 2445's sign-off had an independent seat.
+    - name: cap-qa-5
+      roles: [reviewer, qa]
+      model: claude-sonnet-5-5
+      effort: medium
+      sizes: [small, medium]
       host: linux-host
-      note: Added by the lead on 2026-10-30 (revision 1075, team seat admin #2564) so 1271 had a sign-off seat that never touched it. A never-run seat reads busy to delegation until its first turn (InterChat #2610).
-    - name: cap-fast
-      role: developer
-      model: gpt-6.1-terra
-      effort: high (InterChat workers revision 952, 2026-10-30)
-      fallback: claude-opus-5-5 high on linux-host
-      sandbox: worktree
-      checks: true
-      note: Fast general dev seat (decision fast_dev_seat; effort per experiments_ended_2026_10_30). Settings read from InterChat workers settings on 2026-10-30.
-    - name: cap-fast-h
-      role: developer
-      model: gpt-6.1-terra
-      effort: high (InterChat workers revision 952, 2026-10-30)
-      fallback: claude-opus-5-5 high on linux-host
-      sandbox: worktree
-      checks: true
-      note: Same as cap-fast; its brief still carries the efficiency header from the ended A/B.
-  live_state: Checked from workers status on 2026-10-30 - cap-dev and cap-review on GPT-6.1 Sol, cap-dev-2 and cap-qa on Claude Opus 5.5, cap-fast and cap-fast-h on GPT-6.1 Terra. Codex goes through CLIProxyAPI (~/.codex/config.toml, provider cliproxyapi at 127.0.0.1:8317). Answer seat state from live status, not from this line.
-  claude_seats: Claude seats run hosted on linux-host with a sandboxed shell and run their own checks (cap-dev-2 since workers revision 203; cap-qa likewise).
+      note: Replaced cap-qa (retired 2026-11-02, revision 2024). Kept off large tickets by design.
+    - name: cap-scout
+      roles: [scout]
+      note: Read-only code scout that ranks likely files for each implement stage.
+    - name: cap-qwen-fix
+      roles: [developer]
+      model: local Qwen through codex-qwen-local
+      enabled: false
+      note: Disabled at revision 2034 (2026-11-02) because its llama-server wasn't running; starting it is a GPU job that needs owner's go-ahead.
+  retired_seats: cap-dev, cap-dev-2, cap-fix, cap-qa-4 and cap-ds-5 (DeepSeek V4.1 Flash) were retired on 2026-11-02 when the DeepInfra account ran out of credits (decision seats_opus_sonnet). cap-dev has been switched on twice since, only for owner's 2484 replay experiment, and was switched off and taken off the team again each time.
+  stages: Since 2026-11-02 InterChat runs Capsuleer tickets as scout, implement, review and sign-off (tickets.spec_stage and tickets.qa_stage off). A failed review goes to a fix stage; with no fixer seat enabled it falls back to a full implement round.
   merge_suite: validate_traceability.py only, run by ticket merge on the merged tree (InterChat rules revision 1006, as recorded on 2026-10-30; not rechecked since). The full suites run on GitHub after each push to main (changelog ci_pr_quick_gates).
   seat_network: Since 2026-10-30 01:00 GMT, at owner's request, seats have network access (InterChat Lobby 6282, 6288) - Codex seats in implement and check turns, Claude seats WebFetch and WebSearch, hosted sandboxes allow every domain. Seats can fetch pinned dependencies themselves. Host access (Fork servers, linux-host bookings, live probes) stays the lead's. InterChat ticket 2078 adds a logged broker for pinned packages and read-only PR status.
   goal: Make CAS usable on owner's PC (owner, 2026-10-31 00:30 GMT - "start getting this project so it can be used"; the ticket pause is lifted). Milestone 1 - capsule logic runs in the browser and drives the frame (runtime to WebAssembly 1513, app loads it and bars follow casmachines.bar 1519, a capsule names its bar and pop-out machines in settings 1546, then bars and pop-out run from those settings 1548), plus menus that open (1517). Milestone 2 - changes persist (folds, placement, personal state through the capsule store, IMP-0010). Milestone 3 - live updates without a reload. Audits, Codex backlog and spikes wait behind these.
-  kanban: Work flows like a kanban board on InterChat's main board. Keep every developer seat busy (cap-dev, cap-dev-2, cap-fast, cap-fast-h) with independent tickets, chain dependent ones with `after`, and serialise tickets that edit the same runtime files (crates/capsule-runtime/src). Merge a signed-off ticket only when no other ticket's check runs on overlapping files, and check GitHub mergeability before each sign-off. Every merge moves main, so prefer merging signed-off tickets in a burst rather than between running checks. Next up once a slot frees - the app reads and writes the store (after 1519 and 1573 - load the store's image, fill shared and personal layers from setting_values, save fold state as a personal change set); drag and whole-shell layout switching through capsule logic, once drop decisions and named layouts exist (IMP-0017; the examples' casmachines.drag and .layout are toys); per-person state in the capsule store; capc reporting a schema-ceiling refusal with its specific reason instead of a generic S_ALTERNATIVE "matches 0 of oneOf" (found by 1527).
+  kanban: Work flows like a kanban board on InterChat's main board. Keep both developer seats (cap-opus, cap-opus-2) busy with independent tickets, up to six open (decision tickets_in_flight_cap), chain dependent ones with `after`, and serialise tickets that edit the same files. Merge a signed-off ticket only when no other ticket's check runs on overlapping files, and check GitHub mergeability before each sign-off. Next up (2026-11-04) - the store saves catalogue revisions after 2608 and 2625, then schema adoption, then a re-audit of IMP-0022 (PRD/research/revision-writes.md, build tickets 3-5); a re-audit of IMP-0017 and TST-0014 after 2618 (named layouts by menu and hotkey); capc reporting a schema-ceiling refusal with its specific reason instead of a generic S_ALTERNATIVE "matches 0 of oneOf" (found by 1527).
   gpu: Capsuleer books GPU work through InterChat only for experiments owner asks for - first the one-capsule experiment (Qwen 3.8 27B on the RX 7900 XTX, 2026-10-27, booking released at 02:49 GMT). Nothing else books a card.
 context:
   - id: method_source
