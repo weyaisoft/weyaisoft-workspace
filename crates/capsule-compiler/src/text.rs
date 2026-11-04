@@ -228,6 +228,15 @@ impl State {
         for (i, entry) in crate::list(&doc["types"]).iter().enumerate() {
             self.collect(&entry["type"], &format!("{path}.types[{i}].type"), "");
         }
+        // So does a setting a catalogue revision adds or revises (ticket 2625).
+        for (i, entry) in crate::list(&doc["catalogues"]).iter().enumerate() {
+            if entry["catalogue"] == "core" || entry["replaces_version"].is_null() { continue; }
+            for field in ["add", "revise"] {
+                for (j, def) in crate::list(&entry[field]).iter().enumerate() {
+                    self.collect(def, &format!("{path}.catalogues[{i}].{field}[{j}]"), "");
+                }
+            }
+        }
         for &(i, entry) in puts {
             self.collect(&entry["capsule"], &format!("{path}.put[{i}].capsule"), "");
         }

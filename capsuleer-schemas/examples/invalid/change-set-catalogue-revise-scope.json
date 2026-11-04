@@ -1,0 +1,58 @@
+{
+  "schema": "capsuleer/change-set@1",
+  "id": "catalogue.revise-scope",
+  "made_by": {
+    "kind": "system",
+    "id": "release"
+  },
+  "intent": "Drop the personal scope a stored width uses.",
+  "base_world_revision": 0,
+  "check_only": true,
+  "catalogues": [
+    {
+      "catalogue": "setting_catalogue",
+      "replaces_version": 1,
+      "version": 2,
+      "add": [],
+      "revise": [
+        {
+          "id": "layout.width",
+          "group": "layout",
+          "value_type": {
+            "kind": "int",
+            "min": 40,
+            "max": 4000,
+            "unit": "px",
+            "special": [
+              {
+                "value": -1,
+                "means": "auto"
+              }
+            ]
+          },
+          "default": -1,
+          "scopes": [
+            "shared"
+          ],
+          "label_key": "setting.layout.width.label",
+          "since": 1,
+          "help_key": "setting.layout.width.help",
+          "depends_on": [
+            {
+              "setting": "layout.resize_x",
+              "equals": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "put": [],
+  "delete": [],
+  "text": {
+    "en-GB": {
+      "setting.appearance.badge.label": "Badge",
+      "setting.appearance.badge.help": "Whether the capsule shows a badge."
+    }
+  }
+}

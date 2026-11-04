@@ -32376,7 +32376,94 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 08477e8cdfb79df5de8a631ebc291f7610994a20802205fa9feb4f0d49c43492
+  reviewed_sha256: 23046a01b3fe57b0c25c15745bd05a961473d09682747229835b9629cbddb49a
+- path: capsuleer-schemas/catalogue-changes.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2625 - validate.mjs's setting catalogue revisions on the corpus without its held migration.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 2625 - checks setting catalogue revisions in a change set against a world without the held migration.
+  reviewed_sha256: 58d897b9d1660c576f9180de2577c0e3d6400b73314d37348996d25221d25d89
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -33498,6 +33585,831 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0008; reviewed
       against revision 1.
   reviewed_sha256: dcc8ecc05f205d989abd48c8a7f93400213f3f0a4ef28d990e5de7624a49b1dd
+- path: capsuleer-schemas/examples/invalid/change-set-catalogue-add-exists.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2625, setting catalogue
+    revision examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: a6a32d30e94f38e3f4ff1c0f5d10466f59692ae6e9634b850ed0cdac79f5c402
+- path: capsuleer-schemas/examples/invalid/change-set-catalogue-add-since.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2625, setting catalogue
+    revision examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: dfeee902a42ab6ea10264c4492eebd2d90162da4eb9dc44eeeaf2d39b4f2c8ad
+- path: capsuleer-schemas/examples/invalid/change-set-catalogue-core.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2625, setting catalogue
+    revision examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: dbbcf157580fa406ff7dd85c2a6dce39e630f25d31afd5645d0b5e220f735aad
+- path: capsuleer-schemas/examples/invalid/change-set-catalogue-migration-held.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2625, setting catalogue
+    revision examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: 91cf984b8ef855dedc6edc4c09f289cc396de6a3bc6370534b8d911b299ccaeb
+- path: capsuleer-schemas/examples/invalid/change-set-catalogue-migration-step.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2625, setting catalogue
+    revision examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: 0e9cd9fa9b1ab62689a52a5f93634124fb298f4491b37f75a5f0f2f8a6279526
+- path: capsuleer-schemas/examples/invalid/change-set-catalogue-migration-target.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2625, setting catalogue
+    revision examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: 49ea1f9b767f685da08c710fffa39800a84434a24ea6e24c0616f2682e359024
+- path: capsuleer-schemas/examples/invalid/change-set-catalogue-new.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2625, setting catalogue
+    revision examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: 402449beca514b6859632d7e2bf12b1613eeb9f7c14db85e8343e62a587f985b
+- path: capsuleer-schemas/examples/invalid/change-set-catalogue-revise-group.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2625, setting catalogue
+    revision examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: b86853d680cb6f14fd541e42c3a346f7865de67ab090a1e1d9bb203d8511b0f2
+- path: capsuleer-schemas/examples/invalid/change-set-catalogue-revise-scope.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2625, setting catalogue
+    revision examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: acf14fd135a97c71be5d3447f37ea728240bb96047903652d14ca4adcc05667e
+- path: capsuleer-schemas/examples/invalid/change-set-catalogue-revise-since.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2625, setting catalogue
+    revision examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: 8c7dd4eda67978abd3866b681ae75468d861d92b650e529126291d0492c6920b
+- path: capsuleer-schemas/examples/invalid/change-set-catalogue-revise-unknown.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2625, setting catalogue
+    revision examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: 9e6f3162d945e7f171bd005d9e4614c4bcaa2a999d044c7bec71a09df68c81e0
+- path: capsuleer-schemas/examples/invalid/change-set-catalogue-stale.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2625, setting catalogue
+    revision examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: 3a8efb2ade50003b34a85874b3299f0174b8ca35b6c29850061fcea14c166463
+- path: capsuleer-schemas/examples/invalid/change-set-catalogue-twice.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2625, setting catalogue
+    revision examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: 95ee040229b8c9a19e3087e48b785eb7f08a99a1907cacedecd4b547ab5963bb
+- path: capsuleer-schemas/examples/invalid/change-set-catalogue-value-fit.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2625, setting catalogue
+    revision examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: b4ac7b9a7f8f196323dc2e88081f9152df1466bb141b4198d8b82c24a7227573
+- path: capsuleer-schemas/examples/invalid/change-set-catalogue-version-skip.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2625, setting catalogue
+    revision examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: e33850eeb54a9db5f3e28f7c1f2f40516d1bfa2126ca151f8724193617dc05bc
 - path: capsuleer-schemas/examples/invalid/change-set-delete-used.json
   role: test
   mode: manifest
@@ -45925,7 +46837,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 1d7151d85d05e559a5e6ef5f867dda9452164cc06a300b4ef172805cc4bd7c77
+  reviewed_sha256: 2f78b58d90a2ec817813d0c420e54efd1d34afc8afa46acd73fda50a45ac9ec9
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -82454,6 +83366,61 @@ files:
     review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   reviewed_sha256: 9b428ac59e7bd4ab75d4c2834140ab99ce2965777bf834b08c420bbc4954a20b
+- path: capsuleer-schemas/examples/valid/change-set-catalogue-revision.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; part of the capsuleer-schemas set (ticket 2625, setting catalogue
+    revision examples for IMP-0022)
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: 5094294359ef3a6b484d3956a42bd336a0f438c07b65406f2eee6fba31392670
 - path: capsuleer-schemas/examples/valid/change-set-revision-base.json
   role: test
   mode: manifest
@@ -89470,7 +90437,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 6b13195a1ccecc3c4a883693935813d5988d5ec89c231eba0e5babeecfa0addf
+  reviewed_sha256: 478451e8996606f8edf859bbfad06355980439e464c4ca4238bf241bd0c88b91
 - path: capsuleer-schemas/matrix/types.json
   role: support
   mode: generated
@@ -90257,7 +91224,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 2a892eeb2830ca0186059392aa18f6dc8d0d5dce83aeb63525de9173b2df1d03
+  reviewed_sha256: ab01085b2a4d6b646722d161669c2678b38c52d707bbe77c67d1e093a903fb47
 - path: capsuleer-schemas/schemas/core.schema.json
   role: implementation
   mode: manifest
@@ -92182,7 +93149,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 75460c4eee6cd9e14f62cba54be7b54289b71f32f6843c1db54c13b6b175541b
+  reviewed_sha256: df519bd4341f50b637b919efc552729855f60f7ac7e0f88078261e45ca49bf4e
 - path: changelog.yaml
   role: support
   mode: inline
@@ -93618,7 +94585,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: c5879b2dc01b6f50488a8791c71d5f7ead7bbb393d93372262a21d457c51878e
+  reviewed_sha256: f028f7daf5f70e547c9567fd6f6ba3f5250253e219682cb82c08ab03476d19ee
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -95221,7 +96188,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: b258153a8273fda2841ead1d823d6581391655c537f71f6e5f74fcef13cd0335
+  reviewed_sha256: b4725b9a08e61e632d767da06a90430ee3954c4191b5c7e36397f96ddc0d964f
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -95557,7 +96524,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: fc56e7eb24d955307629ca4925134f9b37517a98c5391de4fa106c00981c6f1d
+  reviewed_sha256: f017303343814726daface359d7b87f142b6e54b6d39fd59aad25d51a2638b09
 - path: crates/capsule-compiler/src/types.rs
   role: implementation
   mode: inline
@@ -96014,6 +96981,147 @@ files:
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
   reviewed_sha256: 56725dda091897de8a52db885623108de820952d2cfee5ae06392fb706031962
+- path: crates/capsule-compiler/tests/catalogue-change-cases.json
+  role: implementation
+  mode: manifest
+  reason: JSON can't hold a trace comment; ticket 2625's setting catalogue cases shared by both checkers' tests.
+  references:
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  reviewed_sha256: 0a0e5f72a201120c253c54f48e876a10d5cc4cab64a5dbb3f0036d5e11e37ad4
+- path: crates/capsule-compiler/tests/catalogue_changes.rs
+  role: test
+  mode: inline
+  reason: Ticket 2625 - capc's setting catalogue revisions on the corpus without its held migration.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2625 - a change set saves the setting catalogue's next version with its other writes, checked as one unit.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2625 - an origin or requirement of the items this file serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2625 - the catalogue revision in the change set's write vocabulary.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 2625 - checks setting catalogue revisions in a change set against a world without the held migration.
+  reviewed_sha256: 6014b0ca8e6b5ac0106475420214146f143868ff76c69753c1c08c403606dec1
 - path: crates/capsule-compiler/tests/collapse_order.rs
   role: test
   mode: inline
@@ -96494,7 +97602,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 29d0da3fe400f76d837d240f46799c65c63ac1796fab280c23c76935999ebb04
+  reviewed_sha256: a270d87a22f4cf541bdc2d34666c82e5003561e2d6329cff9db4ba93a3332fcf
 - path: crates/capsule-compiler/tests/differential.rs
   role: test
   mode: inline
@@ -101207,7 +102315,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: fe085496ee21a795fceb436d43791515553580079e650934b3422ce7c3b0f457
+  reviewed_sha256: 7e85c97c85ff16bc153d819761cb7b85442fb0c3523bf3758060ecdac81dbc11
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -103980,7 +105088,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 61dcdc276da8b4f318dd14cd5394a20bf8cac665b23d8a253b503ed2a9f15cce
+  reviewed_sha256: d3c1a9a97d892786eff76067cd591ffeb97c272db0c0fa9700154055190492ee
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -104366,7 +105474,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 887eb09f39aa6982dc5f42490d986a7c70e1a5fc1eb2868d17633d59803bbd99
+  reviewed_sha256: 03409cc21ff27d6b0a8071d28943f23beef410d1912cb197a16fb6905d9b5441
 - path: decisions.yaml
   role: support
   mode: inline

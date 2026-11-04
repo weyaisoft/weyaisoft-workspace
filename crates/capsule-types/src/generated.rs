@@ -1415,6 +1415,9 @@ pub mod change_set {
         /// Types to add or save at their next version. The world holds one version per type id: every capsule that survives the set pinned to the replaced version must be re-put in it, pinned to the new one. A core type changes only with a release; a package's type only in a set made by that package or the system. Each type id may occur only once.
         #[serde(rename = "types", default, deserialize_with = "crate::present")]
         pub types: Option<Vec<ChangeSetTypesItem>>,
+        /// The setting catalogue's next version, as a delta: settings added and settings revised, with the migration for the step when the world doesn't already hold it. The core catalogue changes only with a release, and there is no new setting catalogue. Applied before set, reset and state; every stored and own value must still fit, unless the step's migration maps or retires it.
+        #[serde(rename = "catalogues", default, deserialize_with = "crate::present")]
+        pub catalogues: Option<Vec<ChangeSetCataloguesItem>>,
         #[serde(rename = "delete")]
         pub delete: Vec<ChangeSetDeleteItem>,
         /// Stored setting values to add or replace. A global override is a value with scope override; enabled false switches it off and keeps its value.
@@ -1456,6 +1459,38 @@ pub mod change_set {
         /// Null for a new type, whose version is then 1; otherwise the held version, and the type's own version is exactly one more.
         #[serde(rename = "replaces_version", deserialize_with = "crate::nullable")]
         pub replaces_version: Option<crate::Integer>,
+    }
+
+    #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct ChangeSetCataloguesItem {
+        /// Which catalogue: only setting_catalogue can change by change set.
+        #[serde(rename = "catalogue")]
+        pub catalogue: ChangeSetCataloguesItemCatalogue,
+        /// The held version. Null would mean a new catalogue, which doesn't exist.
+        #[serde(rename = "replaces_version", deserialize_with = "crate::nullable")]
+        pub replaces_version: Option<crate::Integer>,
+        /// Exactly replaces_version plus one.
+        #[serde(rename = "version")]
+        pub version: crate::Integer,
+        /// New settings, each since the new version; their ids join the ledger in this order.
+        #[serde(rename = "add")]
+        pub add: Vec<super::setting_definition::SettingDefinition>,
+        /// Replacement definitions of existing settings, keeping each one's group, since and every scope a stored value uses.
+        #[serde(rename = "revise")]
+        pub revise: Vec<super::setting_definition::SettingDefinition>,
+        /// The setting-catalogue migration from replaces_version to version; required unless the world already holds it, and refused if it does.
+        #[serde(rename = "migration", default, deserialize_with = "crate::present")]
+        pub migration: Option<super::migration::Migration>,
+    }
+
+    /// Which catalogue: only setting_catalogue can change by change set.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Deserialize)]
+    pub enum ChangeSetCataloguesItemCatalogue {
+        #[serde(rename = "setting_catalogue")]
+        SettingCatalogue,
+        #[serde(rename = "core")]
+        Core,
     }
 
     #[derive(Debug, Clone, PartialEq, serde::Deserialize)]
