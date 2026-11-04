@@ -17,10 +17,19 @@ The team is `cap-scout` plus at most three working seats, and each working seat 
 retire seats yourself; no Lobby request is needed. No ticket ever sits with no seat on it: owner counts that as the
 pool failing.
 
-- **Always watching:** keep `scripts/seat_watch.py` running as a background task on every open ticket (`python
-  scripts/seat_watch.py 2608 2618 ...`). It wakes you within a minute of a stage changing. Handle the change, then
-  start it again at once, adding any ticket you've opened. Don't wait for stage mail: it arrives as info and wakes
-  nobody, and on 2026-11-04 2625's review sat with no reviewer until the next board sweep.
+- **Every seat gets a watch when you add it** (owner, 2026-11-04): `watch_add` with target `agent:NAME`, `on: idle`
+  and `action_needed: true`, with a note naming the seat's stage and task. Its idle notice is your cue to retire it.
+  When a stage is offered and no seat has it yet, also watch its task `on: claimed`. Don't rely on stage mail: it
+  arrives as info and wakes nobody, and on 2026-11-04 2625's review sat with no reviewer until the next board sweep.
+  The bus sends these watches itself, so they don't depend on a script of yours staying alive.
+- **A seat that never started:** if a seat fails to set up its checkout and goes idle without a turn, fix the cause,
+  then `ticket_retry` the stage. The seat has done nothing, so it stays and takes the retry.
+- **A turn that failed with its work saved** ("Its unfinished work is kept as SHA on seat/NAME/ticket-N; a retry
+  continues from it"): the bus keeps that work under the seat's own name (`refs/interchat/unfinished/NAME/...`), so a
+  fresh seat would start the round over. Keep that seat, fix what stopped it (often a lead amendment), retry, and give
+  it a new idle watch. Retire it once the round is finished. On 2026-11-04, 2625's round 2 failed because the bus
+  needs a non-empty `where` and `regression` in every `fixed` blocker answer, and a non-blocking doc-comment finding
+  had no test to name.
 - **After every turn:** when a seat's stage finishes or fails, retire that seat: `seat_config remove`, then
   `team_member remove`. Then, if a stage is waiting, add a fresh seat for the oldest one under the next unused name
   (`cap-w01`, `cap-w02`, ...): `seat_config add`, then `team_member add` with its one role. Never reuse a name.
