@@ -1671,3 +1671,27 @@ entries:
       - "Floating D6's screen check runs close to its 240 s limit under load and on the runner (ticket 2220 in implement); main's runs on 5b6791c3 and f04876bf also failed one-off browser tests (stacking layer 99 at 1440 px; the menu frame boxes at 375 px) that pass on Windows and with DejaVu forced - watch whether they recur."
       - "The local store keeps the world it first loaded (memory.yaml store_reload_new_capsules)."
       - "Next tickets: the status line drawn in the app after 2229, the layout lock, layout weight and collapse order."
+  - date: "2026-11-03"
+    task_id: day_and_night_2026_11_02_to_03
+    summary: Forty-two tickets and eleven lead PRs merged from 2 Nov 01:37 to 3 Nov 08:43 GMT; TST-0018 verified; named layouts, zone rules, loop batch approval and type revisions designed and built
+    status: verified
+    changes:
+      - "Tickets merged on 2 Nov - 2220 (c79a2576, floating D6 inside its time limit), 2224 (d4f74fd5, the cog opens bound setting fields), 2244 (d237efaa, CAS against an existing local store picks up changed capsules), 2248 (9402e017, the layout lock), 2229 (56d3311f, status line in the schemas), 2287 (ce905a8a, keyboard-only pass over every menu action), 2246 (5e82cdad, two GitHub-only browser flakes), 2299 (3b2a9208, the status line drawn), 2328 (7d920f7e, a float dropped before the lock saves), 2250 (cc07138e, layout.weight shares free space), 2337 (0d5eaaf7, main's GitHub run green again), 2352 (b1fb5ec7, IMP-0016/TST-0015 audit), 2335 (1a6f08e7, menus audit), 2370 (30061f5b, IMP-0017/TST-0014 audit), 2317 (165a8d9c, state.reduced_motion), 2390 (75652e4f, IMP-0014/TST-0012 audit; TST-0012 verified), 2400 (3a11375d, layout.collapse_order), 2373 (688999de, Make default), 2402 (a2b4e379, float settle fix), 2408 (70f074ad, layout-lock Fold test), 2427 (0f61ceba, rows give way to icons), 2451 (e480290b, box map in document order), 2464 (a1da92f9, IMP-0020/TST-0018 re-audit; IMP-0020 implemented), 2478 (b795c02d, IMP-0022/TST-0024 audit), 2435 (ee00d613, live-store first-connect flake), 2484 (bb0d6798, manual lists package types), 2445 (c34f0e0f, Escape during a float drag), 2504 (7650df6b, refused override example), 2507 (81e7c6e5, renderer contracts in both checkers), 2417 (07c32dcc, dock and text examples)."
+      - "Tickets merged on 3 Nov - 2397 (c68901bc, a dragged bar's thickness saved), 2497 (f880c08e, setting-field and Help words from text keys), 2539 (8a8d0c5e, screen test judges each capsule's own words), 2546 (a50ec96e, TST-0018 re-audit; TST-0018 verified), 2536 (ca9dae20, the layout type), 2549 (f2cbc149, a long grip drag no longer pops the bar out), 2529 (45d47ffd, long press opens the menu; Pop out and Dock entries), 2571 (1c1440ce, revision-writes research), 2564 (b9ad5d93, loop batch approval), 2583 (6ac0c7b8, type revisions in both checkers), 2559 (c71dce68, zone rules), 2580 (a0d1f244, named layouts by menu)."
+      - "Lead PRs - 327 (d56bcfef, ticket_check reports tickets too big for one turn), 335, 338 and 342 (be57f797, 394647e2, 40b2ce13, GitHub-only test fixes), 354 (952199d6, 90-minute push run), 358 (a28997b6, developers run the existing tests of each changed file), 359 (5901ccf3, CI rebuilds from this commit's sources), 363 (6ecbc29d, 1725's schema guard narrowed), 365 (fa2735ab, IANA tzdata 2026f vendored), 366 (cdd641cf, the app image may hold renderer-less capsules), 371 (c6fdca2a, runtime pop-out tests on the menu events)."
+      - "Cancelled - 2555 (the matrix.rs failure was the lead's shared build folder, pattern own_build_folder_per_checkout)."
+      - "decisions.yaml - seats_opus_sonnet (supersedes seats_gpt_sol_only and deepseek_inline_fixer), long_press_opens_menu, named_layouts, zone_rules_from_pinned_tzdata, money_loop_batch_approval, revision_writes_rulings. patterns.yaml - six lessons from the night. memory.yaml - the seat list as it stands."
+      - "PRD/research/revision-writes.md - two evidence lines corrected after review 2576 (the catalogue binding is recomputed after the foreground write; lib.rs:420-428 isn't about superseded types)."
+      - "owner's 2484 experiment (DeepSeek V4.1 Flash max, with and without the efficiency header, Sonnet 5.5 high, Opus 5.5 high, plus a second header version) re-measured on one definition with temp/exp2484/measure.py; every arm passed every quality check; results in temp/drafts/QUEUE.md and the session."
+    verification:
+      - "Each merge commit above is on origin/main (git log --merges --first-parent origin/main, checked 2026-11-04 17:0x GMT)."
+      - "Main's push runs on c71dce68 (41603717614) and a0d1f244 (41605359840) passed."
+      - validate_traceability.py --base origin/main passes on this change.
+    evidence:
+      - decisions.yaml
+      - patterns.yaml
+      - PRD/research/revision-writes.md
+    remaining_work:
+      - "Open tickets - 2608 (the store saves type revisions, implement round 2), 2618 (layout hotkey, in review), 2625 (catalogue revisions in both checkers)."
+      - "IMP-0014's failure-log wording (an entry per fault found, none needed otherwise, as PRD/README.md says) is still to reword before IMP-0014 can go implemented."
+      - "Logged for later - a layout naming a deleted capsule can never apply; dialog action buttons (Rename, Save layout) are unstyled."
