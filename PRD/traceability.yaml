@@ -14598,7 +14598,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 7697c617127e732ef3c3588527cabb68a23417aac7eff0139b1f531965d4641f
+  reviewed_sha256: 20ba7617b3740ab42f98ef47e6015b9e909e876c9b3c578a5fc28fa5c77008d9
 - path: app/live-notices-browser.test.mjs
   role: test
   mode: inline
@@ -23061,7 +23061,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 1bb6246efbb91522b5a749c5be2bcbd7c9b70f70785759627b2b447d277f575a
+  reviewed_sha256: 985e68a60f126704df0d0872e4c1736bdae9daeacffc58643aa7a8e50898e78b
 - path: app/src/layouts.tsx
   role: implementation
   mode: inline
@@ -23181,7 +23181,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 43a6f1a5aa405c5c182f85814edb2994121f0b8d6d543cb7cec8aea5542c78fb
+  reviewed_sha256: f2451053a1d6cd148619043c4c8fcd096bbbe17950f855e72b7b22b571f68cfd
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline

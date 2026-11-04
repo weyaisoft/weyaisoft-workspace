@@ -11,7 +11,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
 import type { AppImage, Fields } from './image'
-import { applyPlan, heldSwitch, layoutCapsule, layoutEntries, nameReason, ownLayouts, steppedLayout, withLayout, type NamedLayout } from './layouts'
+import { applyPlan, fittingEntries, heldSwitch, layoutCapsule, layoutEntries, nameReason, ownLayouts, steppedLayout, withLayout, type NamedLayout } from './layouts'
 import { saveLayout, type StoredValue } from './store'
 import { setFixed } from './fixtures/compiled'
 import { DB, STORE, fakeStore, stored, type FakeStore } from './fixtures/store'
@@ -180,7 +180,7 @@ async function casWorld() {
 test('D4 applying sets each entry as the person\'s own at the revision it replaces and resets their other layout values', () => {
   const layout: NamedLayout = { id: MORNING, name: 'Morning', entries: [{ capsule: BAR, setting: T, value: 400 },
     { capsule: 'cas.navigation.settings', setting: ORDER, value: 0 }] }
-  expect(applyPlan(layout, values, ANN)).toEqual({
+  expect(applyPlan(image(), layout, values, ANN)).toEqual({
     set: [{ capsule: BAR, setting: T, value: 400, replaces_revision: 2 },
       { capsule: 'cas.navigation.settings', setting: ORDER, value: 0, replaces_revision: null }],
     // Not appearance.opacity, layout.locked, a shared value or another person's: only the person's layout values.
@@ -198,6 +198,48 @@ test('D3 the preview image draws the layout\'s values in place of the person\'s 
   expect(Object.hasOwn(shown.capsules[TAB].settings[ORDER].layers?.personal ?? {}, 'value'), 'the person\'s other layout value is gone').toBe(false)
   expect(shown.capsules[BAR].settings[OPACITY].layers?.personal?.value, 'a value a layout doesn\'t record stays').toBe(50)
   expect(JSON.stringify(own)).toBe(before)
+})
+
+// Ticket 2658: a layout saved before one of its capsules was deleted, a setting retired or a value stopped fitting keeps
+// those entries, and the checkers refuse a change set that writes them. Saving, applying and previewing keep only the
+// entries the image as it is now can take, by the one rule.
+const kept = { capsule: BAR, setting: T, value: 400 }, tab = { capsule: TAB, setting: ORDER, value: 1 }
+const gone = { capsule: 'gone.capsule', setting: ORDER, value: 2 }, retired = { capsule: BAR, setting: 'layout.retired', value: 1 }
+const misfit = { capsule: TAB, setting: T, value: 'wide' }
+test('2658 a layout keeps only the entries the image can take: its capsule, a defined setting and a value that fits', () => {
+  expect(fittingEntries(image(), [kept, gone, retired, misfit, tab])).toEqual([kept, tab])
+  expect(fittingEntries(image(), [kept, tab]), 'all kept').toEqual([kept, tab])
+  expect(fittingEntries(image(), [gone, retired, misfit])).toEqual([])
+  // A capsule deleted from the image after the layout was saved: the same entry is kept until then.
+  const deleted = image(); delete deleted.capsules[TAB]
+  expect(fittingEntries(deleted, [kept, tab])).toEqual([kept])
+  // Save layout records by the same rule.
+  expect(layoutEntries(deleted, [mine(T, 400), mine(ORDER, 1, TAB)] as StoredValue[], ANN)).toEqual([kept])
+})
+
+test('2658 applying sets only the entries the image can take and resets the person\'s other layout values', () => {
+  const layout: NamedLayout = { id: MORNING, name: 'Morning', entries: [kept, gone, retired, misfit, tab] }
+  const held = [mine(T, 300, BAR, 2), mine(ORDER, 2, 'gone.capsule'), mine(T, 250, TAB, 4), mine(OPACITY, 50)] as StoredValue[]
+  expect(applyPlan(image(), layout, held, ANN)).toEqual({
+    set: [{ ...kept, replaces_revision: 2 }, { ...tab, replaces_revision: null }],
+    reset: [{ capsule: 'gone.capsule', setting: ORDER, revision: 1 }, { capsule: TAB, setting: T, revision: 4 }],
+  })
+  expect(layout.entries, 'the layout itself is left as saved').toEqual([kept, gone, retired, misfit, tab])
+  // None of its entries left: it resets the person's layout values, as an empty layout does.
+  const none: NamedLayout = { id: MORNING, name: 'Morning', entries: [gone, retired, misfit] }
+  expect(applyPlan(image(), none, held, ANN)).toEqual(applyPlan(image(), { ...none, entries: [] }, held, ANN))
+  expect(applyPlan(image(), none, held, ANN).set).toEqual([])
+  expect(applyPlan(image(), none, held, ANN).reset).toHaveLength(3)
+})
+
+test('2658 the preview draws the entries the image can take and none it can\'t', async () => {
+  const { withStoredValues } = await import('./store')
+  const own = withStoredValues(image(), [mine(T, 300), mine(ORDER, 3, TAB)] as StoredValue[], ANN).image
+  const shown = withLayout(own, [kept, gone, retired, misfit], ANN)
+  expect(shown.capsules[BAR].settings[T].layers?.personal?.value).toBe(400)
+  expect(Object.hasOwn(shown.capsules[TAB].settings[T].layers?.personal ?? {}, 'value'), 'the misfit isn\'t drawn').toBe(false)
+  expect(Object.hasOwn(shown.capsules, 'gone.capsule')).toBe(false)
+  expect(Object.hasOwn(shown.capsules[BAR].settings, 'layout.retired')).toBe(false)
 })
 
 test('D1 the default menu offers Layouts after Move, by pointer and keyboard, on every capsule', async () => {
@@ -419,7 +461,7 @@ test('2618 each held step previews without a write, Escape cancels, and letting 
   letGo()
   await waitFor(() => expect(view.fake.changeSets()).toHaveLength(1))
   const change = view.fake.changeSets()[0] as Fields & { set: Fields[]; reset: Fields[] }
-  const plan = applyPlan({ id: MORNING, name: 'Morning', entries: [{ capsule: BAR, setting: T, value: 400 }] },
+  const plan = applyPlan(image(), { id: MORNING, name: 'Morning', entries: [{ capsule: BAR, setting: T, value: 400 }] },
     [mine(T, 300, BAR, 2), mine(ORDER, 3, TAB), mine(OPACITY, 50)] as StoredValue[], ANN)
   expect(change.set.map(s => [s.replaces_revision, (s.value as Fields).capsule, (s.value as Fields).setting, (s.value as Fields).value]))
     .toEqual(plan.set.map(s => [s.replaces_revision, s.capsule, s.setting, s.value]))
@@ -458,4 +500,50 @@ test.each([
   await act(async () => {})
   expect(width(view.container)).toBe('300px')
   expect(view.fake.calls, 'no write, and no read for one').toHaveLength(calls)
+})
+
+// Ticket 2658: Morning records the bar's thickness and the help tab's order, and the help tab has since been deleted.
+// The menu and the held keys each apply the rest in one change set the store accepts, and the saved layout stays.
+const HELP = 'cas.navigation.help'
+test.each([
+  ['the menu', (container: HTMLElement) => { fireEvent.click(entry(layoutsMenu(container), 'Morning')) }],
+  ['the held keys', async (container: HTMLElement) => {
+    turn(container); turn(container)
+    await waitFor(() => expect(caption(container)).toBe('Layout: Morning. Let go to apply it, or press Escape.'))
+    await waitFor(() => expect(width(container)).toBe('400px'))
+    letGo()
+  }],
+])('2658 by %s a layout whose capsule was deleted applies the rest in one accepted change set', async (_, choose) => {
+  const shown = image([{ id: MORNING, name: 'Morning', entries: [{ capsule: BAR, setting: T, value: 400 }, { capsule: HELP, setting: ORDER, value: 1 }] }])
+  delete shown.capsules[HELP]
+  const source: FakeStore = { image: shown, values: [mine(T, 300, BAR, 2), mine(ORDER, 3, HELP), mine(OPACITY, 50)] }
+  const view = await start(source)
+  await choose(view.container)
+  await waitFor(() => expect(view.fake.changeSets()).toHaveLength(1))
+  const change = view.fake.changeSets()[0] as Fields & { set: Fields[]; reset: Fields[] }
+  expect(change.set).toEqual([{ replaces_revision: 2, value: expect.objectContaining({ capsule: BAR, setting: T, value: 400, revision: 3 }) }])
+  expect(change.reset, 'the person\'s other layout values are reset, as before').toEqual([{ capsule: HELP, setting: ORDER, scope: 'personal', person: ANN, revision: 1 }])
+  expect(change.put, 'the saved layout isn\'t rewritten').toEqual([])
+  expect(change.delete).toEqual([])
+  await waitFor(() => expect(width(view.container)).toBe('400px'))
+  expect(alerts(view.container)).toEqual([])
+  expect(source.values?.map(v => [v.capsule, v.setting, v.value]).sort()).toEqual([[BAR, OPACITY, 50], [BAR, T, 400]].sort())
+  expect(((shown.capsules[MORNING].declaration as unknown as Fields).layout as Fields).entries).toHaveLength(2)
+})
+
+test('2658 a layout none of whose entries remain resets the person\'s layout values, as an empty layout does', async () => {
+  const shown = image([{ id: MORNING, name: 'Morning', entries: [{ capsule: HELP, setting: ORDER, value: 1 }] }])
+  delete shown.capsules[HELP]
+  const source: FakeStore = { image: shown, values: [mine(T, 300, BAR, 2), mine(ORDER, 3, HELP)] }
+  const view = await start(source)
+  fireEvent.mouseEnter(entry(layoutsMenu(view.container), 'Morning'))
+  await waitFor(() => expect(width(view.container)).toBe('224px'))
+  fireEvent.click(entry(menus()[1], 'Morning'))
+  await waitFor(() => expect(view.fake.changeSets()).toHaveLength(1))
+  const change = view.fake.changeSets()[0] as Fields & { set: Fields[]; reset: Fields[] }
+  expect(change.set).toEqual([])
+  expect(change.reset.map(r => [r.capsule, r.setting, r.revision])).toEqual([[BAR, T, 2], [HELP, ORDER, 1]])
+  await waitFor(() => expect(width(view.container)).toBe('224px'))
+  expect(alerts(view.container)).toEqual([])
+  expect(source.values).toEqual([])
 })

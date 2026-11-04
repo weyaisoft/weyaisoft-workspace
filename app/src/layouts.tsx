@@ -8,7 +8,9 @@
 // again. Choosing it applies it in one change set: its values become the person's own and their other values of those
 // settings are reset. A refused or failed apply changes nothing the shell draws and shows the reason on the app.
 // Holding Ctrl+Alt and turning the wheel (the keymap's switch_layout, ticket 2618) steps through the same layouts with the
-// same preview and a caption on the app root, and letting go applies the chosen one through the same apply.
+// same preview and a caption on the app root, and letting go applies the chosen one through the same apply. Saving,
+// previewing and applying keep only the entries the image as it is now can take (fittingEntries, ticket 2658), so a
+// layout one of whose capsules or settings has gone still applies the rest; the saved layout isn't rewritten.
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { object, text, type AppImage, type Fields } from './image'
 import type { FoldStore } from './fold'
@@ -73,13 +75,20 @@ export function nameReason(image: AppImage, locale: string, name: string, layout
   return undefined
 }
 
-// The entries a layout saved now records: the person's stored values of the recorded settings, for capsules the image
-// has, each fitting its setting (the checkers refuse any other), by capsule and setting.
+// The entries the image can take (ticket 2658): those whose capsule it has, whose setting it defines and whose value fits
+// that setting. The checkers refuse any other, so saving, applying and previewing a layout all keep only these; a layout
+// saved before a capsule or setting went keeps its entries, and the rest still apply.
+export function fittingEntries<T extends LayoutEntry>(image: AppImage, entries: readonly T[]): T[] {
+  return entries.filter(e => {
+    const type = settingDefinition(image, e.setting)?.value_type
+    return Object.hasOwn(image.capsules, e.capsule) && type !== undefined && !settingMisfit(image, e.setting, type, e.value)
+  })
+}
+
+// The entries a layout saved now records: the person's stored values of the recorded settings the image can take, by
+// capsule and setting.
 export function layoutEntries(image: AppImage, values: readonly StoredValue[] | undefined, profile: string): LayoutEntry[] {
-  return own(values, profile).filter(v => {
-    const type = settingDefinition(image, v.setting)?.value_type
-    return Object.hasOwn(image.capsules, v.capsule) && type !== undefined && !settingMisfit(image, v.setting, type, v.value)
-  }).map(v => ({ capsule: v.capsule, setting: v.setting, value: structuredClone(v.value) }))
+  return fittingEntries(image, own(values, profile)).map(v => ({ capsule: v.capsule, setting: v.setting, value: structuredClone(v.value) }))
     .sort((a, b) => a.capsule.localeCompare(b.capsule, 'en') || a.setting.localeCompare(b.setting, 'en'))
 }
 
@@ -96,24 +105,25 @@ export function layoutCapsule(image: AppImage, locale: string, profile: string, 
   return { capsule, text: { 'en-GB': { [titleKey]: name }, ...locale !== 'en-GB' ? { [locale]: { [titleKey]: name } } : {} } }
 }
 
-// What applying a layout writes: each of its entries as the person's own value, naming the stored revision it replaces,
-// and a reset of each other value the person holds for a recorded setting.
-export function applyPlan(layout: NamedLayout, values: readonly StoredValue[] | undefined, profile: string) {
-  const held = own(values, profile), listed = new Set(layout.entries.map(key))
+// What applying a layout writes: each of its entries the image can take as the person's own value, naming the stored
+// revision it replaces, and a reset of each other value the person holds for a recorded setting.
+export function applyPlan(image: AppImage, layout: NamedLayout, values: readonly StoredValue[] | undefined, profile: string) {
+  const held = own(values, profile), entries = fittingEntries(image, layout.entries), listed = new Set(entries.map(key))
   return {
-    set: layout.entries.map(e => ({ ...e, replaces_revision: held.find(v => key(v) === key(e))?.revision ?? null })),
+    set: entries.map(e => ({ ...e, replaces_revision: held.find(v => key(v) === key(e))?.revision ?? null })),
     reset: held.filter(v => !listed.has(key(v))).map(v => ({ capsule: v.capsule, setting: v.setting, revision: v.revision })),
   }
 }
 
-// The image as applying the layout would draw it: no personal value of a recorded setting but the layout's own.
+// The image as applying the layout would draw it: no personal value of a recorded setting but the layout's own that the
+// image can take.
 export function withLayout(image: AppImage, entries: readonly LayoutEntry[], profile: string): AppImage {
   const cleared = structuredClone(image)
   for (const capsule of Object.values(cleared.capsules)) for (const [id, entry] of Object.entries(capsule.settings ?? {})) {
     const slot = entry.layers?.personal
     if (recorded(id) && slot && Object.hasOwn(slot, 'value')) { const { value: _, ...rest } = slot; entry.layers!.personal = rest }
   }
-  return withStoredValues(cleared, entries.map(e => ({ schema: 'capsuleer/setting-value@1', capsule: e.capsule, setting: e.setting,
+  return withStoredValues(cleared, fittingEntries(image, entries).map(e => ({ schema: 'capsuleer/setting-value@1', capsule: e.capsule, setting: e.setting,
     scope: 'personal', person: profile, value: e.value, revision: 1 })), profile).image
 }
 
@@ -181,7 +191,7 @@ export function useLayouts(image: AppImage, root: string, locale: string, store?
       const { store: first, root: app, locale: words, image: now } = current.current
       if (!first) return
       try {
-        const snapshot = await newest(first), plan = applyPlan(layout, snapshot.values, snapshot.address.profile)
+        const snapshot = await newest(first), plan = applyPlan(now, layout, snapshot.values, snapshot.address.profile)
         await applyLayout(snapshot.address, snapshot.revision, plan.set, plan.reset, `Apply layout ${layout.name}`)
         setErrors([])
         await snapshot.refresh?.()

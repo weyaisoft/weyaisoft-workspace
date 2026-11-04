@@ -6,7 +6,8 @@
 // thickness of a CAS bar, and a reload lists it; hovering or focusing it draws the bar at the layout's thickness and
 // writes nothing, and moving off or Escape draws the person's own again; choosing it applies it in one change set, which
 // a reload keeps. A refused apply leaves the bar as it was with the reason on the app, and under the layout lock Save
-// layout stays while the layout gives the lock's reason.
+// layout stays while the layout gives the lock's reason. A layout one of whose capsules the store has since deleted
+// still applies the rest from the menu and by the held Ctrl+Alt keys (ticket 2658).
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -81,6 +82,15 @@ async function layoutsMenu(page) {
   await item(page, 'Save layout').waitFor()
 }
 const appAlerts = page => page.locator(`[data-capsule-id="${ROOT}"] > [role="alert"]`).allTextContents()
+// Holds Ctrl+Alt with the pointer over the page's main area and turns the wheel a notch per step (ticket 2618).
+async function hold(page, notches) {
+  const main = page.locator(`[data-capsule-id="${ROOT}"] .frame-main`).first(), box = await main.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + Math.min(box.height - 4, 40))
+  await page.keyboard.down('Control'); await page.keyboard.down('Alt')
+  for (const notch of notches) await page.mouse.wheel(0, notch * 100)
+}
+const letGo = async page => { await page.keyboard.up('Alt'); await page.keyboard.up('Control') }
+const HELP = 'cas.navigation.help', ORDER = 'placement.order'
 
 for (const width of [1440, 375]) {
   test(`at ${width} px a layout is saved, listed after a reload, previewed without a write and applied`, async () => {
@@ -176,6 +186,62 @@ for (const width of [1440, 375]) {
       await item(page, 'Wide').hover()
       await page.waitForTimeout(300)
       expect(await thickness(page, bar), 'a locked layout previews nothing').toBe(bar.thickness)
+    } finally { await page.close() }
+  })
+
+  // Ticket 2658: Wide records Ann's bar thickness and her order of the help tab, and the help tab is then deleted. The
+  // menu and the held keys each apply the rest in one change set the store accepts, and Wide itself stays as saved.
+  test(`at ${width} px a layout whose capsule was deleted applies the rest from the menu and by the held keys`, async () => {
+    const source = { image: structuredClone(cas), values: [] }
+    const { page, fake, errors, load } = await open(width, source)
+    try {
+      const bar = await target(page), wide = bar.thickness + 60
+      fake.writeValue(mine(bar.id, wide))
+      fake.writeValue(stored(HELP, ORDER, 'personal', 5, { person: ANN, changed_by: ANN }))
+      await load()
+      await expect.poll(() => thickness(page, bar)).toBe(wide)
+      await layoutsMenu(page)
+      await item(page, 'Save layout').click()
+      const dialog = page.getByRole('dialog', { name: 'Save layout' })
+      await dialog.getByRole('textbox', { name: 'Name' }).fill('Wide')
+      await page.keyboard.press('Enter')
+      await dialog.waitFor({ state: 'detached' })
+      const layout = fake.changeSets()[0].put[0].capsule
+      expect(layout.layout.entries).toEqual(expect.arrayContaining([{ capsule: bar.id, setting: T, value: wide }, { capsule: HELP, setting: ORDER, value: 5 }]))
+      expect(layout.layout.entries).toHaveLength(2)
+      // The store deletes the help tab, and another writer puts Ann's bar back.
+      delete source.image.capsules[HELP]
+      fake.writeValue(mine(bar.id, bar.thickness, 2))
+      await load()
+      await expect.poll(() => thickness(page, bar)).toBe(bar.thickness)
+      await layoutsMenu(page)
+      await item(page, 'Wide').hover()
+      await expect.poll(() => thickness(page, bar), 'the rest of the layout is drawn').toBe(wide)
+      await item(page, 'Wide').click()
+      await expect.poll(() => fake.changeSets().length).toBe(2)
+      const applied = fake.changeSets()[1]
+      expect(applied.set).toEqual([{ replaces_revision: 2, value: expect.objectContaining({ capsule: bar.id,
+        setting: T, scope: 'personal', person: ANN, value: wide, revision: 3 }) }])
+      expect(applied.reset, 'her other layout value is reset, as before').toEqual([{ capsule: HELP, setting: ORDER, scope: 'personal', person: ANN, revision: 1 }])
+      expect(applied.put, 'Wide isn\'t rewritten').toEqual([])
+      await expect.poll(() => thickness(page, bar)).toBe(wide)
+      expect(await appAlerts(page)).toEqual([])
+      // Ann's bar put back again; holding Ctrl+Alt two notches reaches Wide (after CAS's Evening), and letting go applies it.
+      fake.writeValue(mine(bar.id, bar.thickness, 4))
+      await load()
+      await expect.poll(() => thickness(page, bar)).toBe(bar.thickness)
+      await hold(page, [1, 1])
+      await expect.poll(() => thickness(page, bar)).toBe(wide)
+      await letGo(page)
+      await expect.poll(() => fake.changeSets().length).toBe(3)
+      expect(fake.changeSets()[2].set).toEqual([{ replaces_revision: 4, value: expect.objectContaining({ capsule: bar.id,
+        setting: T, scope: 'personal', person: ANN, value: wide, revision: 5 }) }])
+      expect(fake.changeSets()[2].reset).toEqual([])
+      expect(fake.changeSets()[2].put).toEqual([])
+      await expect.poll(() => thickness(page, bar)).toBe(wide)
+      expect(await appAlerts(page)).toEqual([])
+      expect(source.image.capsules[layout.id].declaration.layout.entries, 'the saved layout stays as it was').toEqual(layout.layout.entries)
+      expect(errors).toEqual([])
     } finally { await page.close() }
   })
 }
