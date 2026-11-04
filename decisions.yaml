@@ -532,7 +532,8 @@ decisions:
   - id: deepseek_inline_fixer
     date: "2026-11-01"
     title: A failed review or QA goes to DeepSeek (cap-fix) for an inline fix before any full implement round
-    status: accepted
+    status: superseded
+    superseded_by: seats_opus_sonnet
     context: owner asked for DeepSeek to fix findings inline, and the replay trial on 2026-10-31 fixed all three cases at low effort. InterChat built the fixer (#3106), but Capsuleer's rules never named a fixer seat, so every failed check on the night of 2026-10-31 went back for a full scout and implement round. owner, 2026-11-01 - "what the fuck happened to using deepsek in line for fixes?".
     decision: Capsuleer's rules set tickets.fixer.seat to cap-fix (DeepSeek V4.1 Flash, medium, on linux-host; revision 1744). A failed review or QA with findings opens one inline fix step in the same round, followed by a targeted re-check. A failed or refuted fix falls back to the usual implement round.
     consequences:
@@ -550,7 +551,8 @@ decisions:
   - id: seats_gpt_sol_only
     date: "2026-11-01"
     title: Hosted seats run GPT-6.1 Sol only; leads stay as they are
-    status: accepted
+    status: superseded
+    superseded_by: seats_opus_sonnet
     context: owner, 2026-11-01 about 12:20 GMT - "we need to switch off claude seats for now and use only gpt sol 6.1 please except for leads". cap-dev-2 and cap-qa were on Claude Opus 5.5.
     decision: Every hosted Capsuleer seat that implements, reviews or does QA runs codex gpt-6.1-sol on high, with no Claude fallback (seat config revisions 1789 and 1790; InterChat decision 1). cap-fix stays on DeepSeek as the inline fixer (decision deepseek_inline_fixer). The lead sessions are unchanged. It holds until owner lifts it, and overrides frontend_model and team_balance while it does.
     consequences:
@@ -574,3 +576,56 @@ decisions:
     consequences:
       - Two tickets, in order - the schema and catalogue addition, then the app drawing it.
       - The compact form (heading and status line) has something to show.
+  - id: seats_opus_sonnet
+    date: "2026-11-02"
+    title: Two Opus 5.5 developers, Sonnet 5.5 review and QA, and a local Qwen quick fixer replace the DeepSeek seats
+    status: accepted
+    context: owner, 2026-11-02 about 14:1x GMT - "retire all the deep seek agents as my deepinfra account is out of credits and replace them with 2 opus 5.5 devs, 1 qwen quick fix local and id guess sonnet 5.5 for review and qa", and later "use what you need to where you need to but do it smartly" (InterChat decision 5).
+    decision: cap-opus and cap-opus-2 (Claude Opus 5.5 high, on linux-host) implement. cap-review-2 (Sonnet 5.5 high) and cap-qa-5 (Sonnet 5.5 medium, small and medium tickets) review and check; an Opus seat takes QA only when no Sonnet seat is independent. cap-qwen-fix is the quick fixer while its local server runs. Model and effort follow each task's size and complexity. The DeepSeek seats (cap-dev, cap-dev-2, cap-fix, cap-qa-4, cap-ds-5) are retired.
+    consequences:
+      - Supersedes seats_gpt_sol_only and deepseek_inline_fixer.
+      - With no fixer seat enabled, a failed review's fix stage falls back to a full implement round.
+      - memory.yaml interchat.seats lists the seats as set.
+  - id: long_press_opens_menu
+    date: "2026-11-02"
+    title: A long press opens a capsule's menu; pop-out and dock are menu entries
+    status: accepted
+    context: REQ-0032 says a long press opens a capsule's actions menu on every capsule, but the catalogue's machines.pop_out moved docked to floating on gesture.long_press, so a long press couldn't open the menu without popping the capsule out. That transition came from the schema examples (ticket 3), not from owner. Decided by the lead under wwud; owner can overturn it.
+    decision: A long press opens the capsule menu at the pointer, as right-click does. The menu offers Pop out on a docked capsule whose type names a pop-out machine and Dock on a floating one; they raise the catalogued events menu.pop_out and menu.dock, which machines.pop_out now follows.
+    consequences:
+      - Built by ticket 2529 (45d47ffd), catalogue and app together.
+      - gesture.long_press stays catalogued, raised for the menu; a keymap long-press binding that names an action still wins.
+  - id: named_layouts
+    date: "2026-11-03"
+    title: A named layout is a person's capsule recording their placement and layout values, saved, previewed and applied from the capsule menu or the hotkey
+    status: accepted
+    context: Audit 2370 found no record, schema or app code for IMP-0017's "named layouts with preview" and left the record's content to the lead. Decided by the lead under wwud; owner can overturn it.
+    decision: A named layout is a capsule of the catalogue type layout, owned by the person who saved it, with a name and entries {capsule, setting, value} for the person's values of placement.*, layout.* (not layout.locked) and state.fold_kept. The default menu's Layouts submenu offers Save layout and the person's layouts by name. Focus or hover previews a layout without saving; choosing one applies it in one change set (its values become the person's own, the person's other values for those settings are reset) and rolls back with the reason if the store refuses. Holding Ctrl+Alt and turning the wheel (the catalogued switch_layout binding) steps through the same layouts with the same preview and applies on release.
+    consequences:
+      - Built by 2536 (ca9dae20, the type in both checkers) and 2580 (a0d1f244, the menu route); 2618 (the hotkey) is in review.
+      - A layout's capsule id is layouts.<uuid>; ownership lives in owner, since a person id needn't fit the capsule-id pattern (Codex P2 on PR 372).
+  - id: zone_rules_from_pinned_tzdata
+    date: "2026-11-03"
+    title: Named zones follow rules converted from one pinned IANA tzdata release and pinned into each app image
+    status: accepted
+    context: The PRD says zone rules are pinned in the app image, but the runtime knew only UTC and fixed Etc/GMT offsets (audit 2478). Decided by the lead under wwud; owner can overturn it.
+    decision: vendor/tzdata holds the IANA release as published (2026f, signature checked against key ED97E90E62AA7E34). scripts/tzdata_table.py converts it offline into capsuleer-schemas/tzdata/zones.json. capc pins into each image the rules of every zone its documents name; time_at and time_parts use the offset in force at the instant and refuse a local time that a change skips or repeats, and a zone the image doesn't pin. The image schema bounds every zone number, and the runtime refuses an out-of-range one when the image loads.
+    consequences:
+      - Built by lead PR 365 (fa2735ab) and ticket 2559 (c71dce68).
+      - A new tzdata release is a vendored update plus a rerun of the script.
+  - id: money_loop_batch_approval
+    date: "2026-11-03"
+    title: A money-moving effect in a loop needs the loop's batch_approval, judged on every execution path
+    status: accepted
+    context: Decision scripting_choices says no money-moving effect runs in a loop unless the whole batch, as a stated list of actions, is approved at once; nothing checked it (audit 2478). Decided by the lead under wwud; owner can overturn it.
+    decision: A loop op has an optional batch_approval. Both checkers refuse a money-moving effect, a use of a script that can move money, or an effect whose compensation moves money, when some path from a trigger enters an unbatched loop's body and reaches it without entering a batched loop's body.
+    consequences:
+      - Built by ticket 2564 (b9ad5d93); its third round closed Codex's P1 (a batched sibling loop excusing an unbatched one) and P2 (compensations).
+  - id: revision_writes_rulings
+    date: "2026-11-03"
+    title: Change-set revisions of types, catalogues and schemas follow the research's favoured option on each open question
+    status: accepted
+    context: Research 2571 (PRD/research/revision-writes.md) designed change-set revisions and left seven questions for the lead or owner. Decided by the lead under wwud; owner can overturn any of them.
+    decision: Q1, the world holds one version per type id and every surviving capsule pinned to the old version is re-put in the same set. Q2, the core catalogue and core types change only with a release. Q3, file mode checks any next setting-catalogue version, and a store saves only a version its runtime ships. Q4, a change set adopts a schema version the toolchain ships, by reference. Q5, a change set may revise a package's type. Q6, only the owning package or the system revises a package's type. Q7, re-put before any migration.
+    consequences:
+      - Built so far - 2583 (6ac0c7b8, types in both checkers). In flight - 2608 (the store saves types) and 2625 (catalogue revisions in both checkers). Next - the store saves catalogue revisions, schema adoption, then a re-audit of IMP-0022.

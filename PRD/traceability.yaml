@@ -10783,7 +10783,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Its audit (imp-0022-audit.md) found these writes missing; the build tickets here close that clause.
-  reviewed_sha256: eab447a2617ed03eca3b92e74eec05e63f84cb8a8bd4b015d4638c6b22b69f00
+  reviewed_sha256: c07e880b2f2338e8414dc7cbb2797013ddc5437ee5bd0472edb1d5837c4aa32b
 - path: PRD/research/runtime-renderer-audit.md
   role: support
   mode: inline
@@ -92211,7 +92211,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 4424d422ee87ed7d5ad4cc4d6c7702589c62f0a0722e364fc21f157f1f3d65c6
+  reviewed_sha256: f65bf499dee5fad479af2216791dcfab756b54fc9cd1e7db09cd5c3415c4c4c3
 - path: crates/capsule-compiler-wasm/Cargo.toml
   role: implementation
   mode: inline
@@ -104396,7 +104396,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 381a05349f01f777f42c1ef6cce45da6a11a3cdfdfc34670f72ff8759cdea949
+  reviewed_sha256: 12590da1379ccee24ce72ddcc81f1f04f0ec8226397b63f3a7c7e5e8a1f02be0
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -108614,7 +108614,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 76ff166ea16a9b9592b6339f4869d84d638d9069031865f39b7d9cef93f1b185
+  reviewed_sha256: 839737381e4201ed1bf791bc3e0df13ee725bc1f2808b6eb02ba81df405da465
 - path: packages/cas/.gitattributes
   role: support
   mode: inline
@@ -112070,7 +112070,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: f3222be1ff3f185d379a4b410705569ba139587f1f8a4e439ba6acbb318ed9e8
+  reviewed_sha256: c2d07d190b87c7cec2e0afc97f639211d0208ee6c8505fd3d4f6d2fc031726b3
 - path: scripts/README.md
   role: support
   mode: inline
