@@ -18404,7 +18404,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: b89f98ea7b9c4561b0a4450616e50b808ae59a15e797e59be253bf0e4f1f4d17
+  reviewed_sha256: 0037c0f8e27448340656657b7245cdcf4302363271fc1892e48eaee81992020c
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -20243,12 +20243,12 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 round 8 - full-suite timing exposed the merged drag test checking focus before the scheduled focus restoration; keep the assertion and await it.
-  reviewed_sha256: 5705a77cecbd222ec80a8d4003d65c90262ae2d9ae1e8fb35cd86407adb58778
+  reviewed_sha256: b43fabb23a680a61721dc700b5626ba41a940c0e4f67eeb41ccbe665db2b9aa5
 
 - path: app/src/drag-move.ts
   role: implementation
   mode: inline
-  reason: Ticket 2123 - docked pointer gestures use Place-in eligibility and saving, with live-safe outlines, capture, cancellation and click isolation. Ticket 2246 draws a grip from the image's placed capsules on the first render, before refs fill the element map, so the header reserves its width before geometry is published.
+  reason: Ticket 2123 - docked pointer gestures use Place-in eligibility and saving, with live-safe outlines, capture, cancellation and click isolation. Ticket 2246 draws a grip on the first render, before refs fill the element map, so the header reserves its width before geometry is published; ticket 2668 takes that render's drawn capsules from the frame's own rules (App.tsx framedCapsules), leaving out other pages and folded parents.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -20346,7 +20346,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 9d37e6c920725695d97f59956b4fb358afe88a980c7cc82eee16ddd8d4ee723d
+  reviewed_sha256: 5835f63386898bd71761d5933e00e0b860141969fb0e258b101ccaaf5ede7cc9
 - path: app/src/float-drop-deadline.test.tsx
   role: test
   mode: inline
@@ -125884,7 +125884,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: b55bf3da06dc3bdec167c787d03a039c3ef6c02017a6137bd22865c5ba5b5bc3
+  reviewed_sha256: ef45f64bec548ee2a62e62c7224a902e324ef81228ab555744f94d712fe71890
 - path: app/src/layout-spacing.test.tsx
   role: test
   mode: inline

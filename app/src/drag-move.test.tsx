@@ -189,6 +189,61 @@ test('D1 the first committed frame already draws the grip, before passive effect
   }
 })
 
+// Ticket 2668: the first committed frame counts only the capsules the frame draws, so a host on a page that isn't shown,
+// or inside a folded parent, is no destination on that render either: no grip appears there and goes on the next one.
+// dest is crate's only destination; app/contents, where nothing moves crate from, is the drawn one.
+// Each added capsule has its title, so its content draws rather than reporting a missing one.
+const adding = (image: AppImage, ...added: Capsule[]) => {
+  for (const c of added) {
+    image.capsules[c.declaration.id] = c
+    image.text['en-GB'][c.text.title_key] = { text: `Title ${c.declaration.id}` }
+  }
+}
+const undrawn: Record<string, (image: AppImage) => void> = {
+  'on a page that is not shown': image => {
+    adding(image, capsule('one', 'page'), capsule('two', 'page'))
+    image.capsules.dest.home = { capsule: 'two', revision: 1, host: 'main' }
+  },
+  'inside a folded parent': image => {
+    adding(image, own(own(capsule('box', 'frame'), 'behaviour.foldable', true), 'behaviour.folded_default', true))
+    image.capsules.dest.home = { capsule: 'box', revision: 1, host: 'children' }
+  },
+}
+const firstFrame = (image: AppImage, pageId?: string) => {
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+  try {
+    flushSync(() => root.render(<ImageView image={image} pageId={pageId} />))
+    return grips(container, 'crate').length
+  } finally {
+    act(() => root.unmount())
+    container.remove()
+  }
+}
+test.each(Object.keys(undrawn))('Ticket 2668: no grip on the first frame or after when the only host place is %s', place => {
+  const image = moving('only', { 'placement.move_to': [TARGET] })
+  undrawn[place](image)
+  expect(firstFrame(image), 'the first frame offers no place it does not draw').toBe(0)
+  const { container } = render(<ImageView image={image} />)
+  expect(at(container, 'dest'), 'the frame does not draw the destination').toBeNull()
+  expect(grips(container, 'crate')).toHaveLength(0)
+})
+test.each(Object.keys(undrawn))('Ticket 2668: a drawn host place keeps the first frame\'s grip when the other is %s', place => {
+  const image = moving('only', { 'placement.move_to': [TARGET, 'app/contents'] })
+  undrawn[place](image)
+  expect(firstFrame(image), 'the header reserves its grip before its first paint').toBe(1)
+  const { container } = render(<ImageView image={image} />)
+  expect(grips(container, 'crate')).toHaveLength(1)
+})
+test('Ticket 2668: the page ?page= shows is drawn on the first frame, so its host keeps the grip', () => {
+  const image = moving('only', { 'placement.move_to': [TARGET] })
+  undrawn['on a page that is not shown'](image)
+  expect(firstFrame(image, 'two'), 'the header reserves its grip before its first paint').toBe(1)
+  const { container } = render(<ImageView image={image} pageId="two" />)
+  expect(grips(container, 'crate')).toHaveLength(1)
+})
+
 test.each([
   ['moves is nowhere', 'nowhere', {}],
   ['only Home and Float are allowed', 'only', { 'placement.move_to': ['home', 'float'] }],

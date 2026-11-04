@@ -148,7 +148,7 @@ test('D2: a retained docked-drag controller cannot start while locked', () => {
   const elements = new Map([...document.querySelectorAll<HTMLElement>('[data-capsule-id]')].map(e => [e.dataset.capsuleId!, e]))
   const place = vi.fn(), moves = { at: () => undefined, subscribe: () => () => {}, held: () => undefined,
     step() {}, grab() {}, place, reorder() {}, swap() {} }
-  const view = renderHook(() => useDockMoves(image, 'en-GB', ROOT, elements, moves, 0))
+  const view = renderHook(() => useDockMoves(image, 'en-GB', ROOT, elements, moves, 0, () => new Set(elements.keys())))
   act(() => view.result.current.grab(DOCK, new Pointer('pointerdown', { button: 0, clientX: 100, clientY: 100 }) as PointerEvent))
   expect(view.result.current.held(DOCK)).toBeUndefined()
   expect(document.querySelector('[data-drop-target]')).toBeNull()

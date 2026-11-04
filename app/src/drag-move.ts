@@ -4,7 +4,7 @@
 // drawing tree for a live image does not end it. Outlines are disposable viewport boxes, including for empty hosts.
 import { createContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { layoutLocked, placesFor } from './place-in'
-import { placement, setting, type AppImage } from './image'
+import type { AppImage } from './image'
 import type { FloatMoves } from './stacking'
 
 interface DockMoves {
@@ -15,28 +15,22 @@ interface DockMoves {
 export const DockMoveContext = createContext<DockMoves>({ places: () => [], grab() {}, held: () => undefined })
 
 export function useDockMoves(image: AppImage, locale: string, root: string,
-  elements: ReadonlyMap<string, HTMLElement>, moves: FloatMoves, drawn: unknown): DockMoves {
-  const current = useRef({ image, locale, root })
-  current.current = { image, locale, root }
+  elements: ReadonlyMap<string, HTMLElement>, moves: FloatMoves, drawn: unknown, framed: () => ReadonlySet<string>): DockMoves {
+  const current = useRef({ image, locale, root, framed })
+  current.current = { image, locale, root, framed }
   const gesture = useRef<{ id: string; pointer: number; point: { x: number; y: number }; detach: () => void }>()
   const outlines = useRef(new Map<string, { box: HTMLElement; host: HTMLElement }>())
   const suppressClick = useRef(false)
   const controller = useMemo(() => {
     const places = (id: string) => {
-      const { image, locale, root } = current.current, app = elements.get(root)
+      const { image, locale, root, framed } = current.current, app = elements.get(root)
       if (layoutLocked(image, root)) return []
       const connected = [...elements].filter(([, e]) => e.isConnected && app?.contains(e))
       // The first render runs before refs fill the map, so a grip would appear only on the next render and shift
-      // the header after its geometry was published. Use the image's placed capsules for that render; the map
-      // replaces it as soon as the committed elements exist.
-      const drawn = new Set(connected.map(([id]) => id))
-      if (!connected.length) {
-        drawn.add(root)
-        for (const [id, capsule] of Object.entries(image.capsules)) {
-          if (id === root || setting(capsule, 'placement.shown') === false) continue
-          try { if (placement(capsule)) drawn.add(id) } catch { /* The capsule's boundary reports a bad placement. */ }
-        }
-      }
+      // the header after its geometry was published. For that render, use the capsules the frame is drawing (the
+      // shown page, outside folded parents: App.tsx framedCapsules); the map replaces them as soon as the committed
+      // elements exist.
+      const drawn = connected.length ? new Set(connected.map(([id]) => id)) : framed()
       if (!drawn.has(id)) return []
       try { return (placesFor(image, id, locale, drawn) ?? []).map(p => p.target).filter(target => target.includes('/')) }
       catch { return [] } // The capsule's existing content boundary reports malformed compiled fields.

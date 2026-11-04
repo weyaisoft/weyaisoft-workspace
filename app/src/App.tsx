@@ -12,7 +12,7 @@
 import { Component, createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react'
 import { floatingPriorities, keepStacking, movable, MoveContext, MoveGrip, ResizeGrip, StackSurface, stackingPriority, useFloatingGeometry,
   useFloatMoves, useMoved } from './stacking'
-import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Contract } from './image'
+import { hostsFor, object, opName, placement, readImage, rendererContracts, resolveProps, setting, text, type AppImage, type Capsule, type Contract } from './image'
 import { withTargets } from './place-in'
 import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
@@ -20,11 +20,11 @@ import { outerPart, renderers, type Renderer } from './renderers'
 import { capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle, useReducedMotion } from './theme'
 import { collapseSequence, drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
-import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form } from './frame'
+import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form, type Frame } from './frame'
 import { HelpPanel, useHelp } from './help'
 import { AboutPanel } from './about'
 // trace: TST-0018
-import { FoldContext, foldable, useFolds, type FoldStore } from './fold'
+import { FoldContext, foldable, useFolds, type Folds, type FoldStore } from './fold'
 import { MenuLayer, useMenu } from './menu'
 import { LayoutContext, useLayouts } from './layouts'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
@@ -115,6 +115,37 @@ function scene(image: AppImage): Scene {
   return { children, errors }
 }
 
+// The form a drawn capsule takes in the form its host gives it: its placement.display, or full while it shows an alert.
+// problem is a bad placement.display, which Content reports inside the capsule's boundary.
+function shapeOf(capsule: Capsule, form: Form, alerted: boolean): { shape: Form; problem?: string } {
+  try { return { shape: alerted ? 'full' : drawnForm(capsule, form) } }
+  catch (error) { return { shape: alerted ? 'full' : form, problem: (error as Error).message } }
+}
+
+// The capsules the frame draws before any has mounted (ticket 2668), for the first render's move grips
+// (src/drag-move.ts): from the root, each capsule scene() places in a host arrange() draws, so only the shown page and
+// what the bars and docks show. A capsule whose placement or display is an error draws no hosts, and nor does a folded
+// one drawn in full (renderers.tsx Surface; app and page, which have no heading, can't be made foldable). Nothing has
+// failed yet, so a capsule alerts for its own stored or runtime error, and the root for every stored error.
+function framedCapsules(image: AppImage, layout: Scene, root: string, frame: Frame, folds: Folds,
+  errors: readonly StoredValueError[]): Set<string> {
+  const drawn = new Set<string>()
+  const draw = (id: string, form: Form) => {
+    if (drawn.has(id)) return
+    drawn.add(id)
+    const capsule = image.capsules[id]
+    const alerted = !!frame.machines?.errorFor(id) || errors.some(error => id === root || error.capsule === id)
+    const { shape, problem } = shapeOf(capsule, form, alerted)
+    if (problem || layout.errors.has(id) || (shape === 'full' && foldable(capsule) && folds.folded(id))) return
+    let hosts
+    try { hosts = [...layout.children.get(id)?.values() ?? []].map(ids => arrange(image, id, shape, ids, frame)) }
+    catch { return } // Content reports it in place of every host.
+    for (const child of hosts.flat()) draw(child.id, child.form)
+  }
+  draw(root, 'full')
+  return drawn
+}
+
 interface ImageViewProps {
   image: AppImage; locale?: string; appId?: string; pageId?: string
   barRuntime?: BarRuntime
@@ -153,7 +184,6 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   // (not shown, on another page, in a folded or closed parent or a form without a body) is unmounted, so its error
   // shows on the app root instead, naming the capsule; no error is lost.
   const [drawn, setDrawn] = useState<ReadonlyMap<string, number>>(new Map())
-  const dock = useDockMoves(image, locale, root, elements.current, moved.moves, drawn)
   const mark = useCallback((id: string, change: number) => setDrawn(previous => {
     const next = new Map(previous), count = (next.get(id) ?? 0) + change
     if (count > 0) next.set(id, count); else next.delete(id)
@@ -164,6 +194,8 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
   const pages = useMemo(() => [...layout.children.get(root)?.values() ?? []].flat()
     .filter(id => image.capsules[id].renderer === 'page'), [image, layout, root])
   const frame = useFrameState(root, pages, pageId, barRuntime, barSizes)
+  const dock = useDockMoves(image, locale, root, elements.current, moved.moves, drawn,
+    () => framedCapsules(image, layout, root, frame, folds, given))
   // The drawing components keep their identity while the frame state changes, so choosing a page, tab or bar
   // redraws in place instead of remounting the tree and losing focus.
   const Draw = useMemo(() => drawing(image, layout, locale, registry, contracts, elements.current),
@@ -570,16 +602,14 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
     // A capsule showing its error draws in full, whatever its form, so no small form clips or hides the alert: a bar
     // closed to a rail, strip or nothing takes its full size so the alert can be read.
     const frameForm: Form = alerted && (form === 'rail' || form === 'strip' || form === 'hidden') ? 'full' : form
-    let extra: HTMLAttributes<HTMLElement> = {}, shape: Form = form, problem: string | undefined
+    let extra: HTMLAttributes<HTMLElement> = {}
     try { extra = frameProps(image, id, frameForm, parent, frame) } catch { /* Content reports the bad setting in place. */ }
     if (alerted && extra.style?.height !== undefined) extra = { ...extra, style: { ...extra.style, height: undefined } }
-    // A bad placement.display draws the capsule in full, with the error inside its own boundary.
-    try { shape = drawnForm(capsule, form) } catch (error) { problem = (error as Error).message }
     let title: string | undefined
     try { title = capsuleTitle(image, locale, id) } catch { /* Content reports a missing title inside its boundary. */ }
     // A capsule that gave way to its row's lack of room (ticket 2427) stays its icon: in full it would not fit, so its
     // alerts are still drawn and announced inside the icon.
-    if (alerted && !gaveWay) shape = 'full'
+    const { shape, problem } = shapeOf(capsule, form, alerted && !gaveWay)
     const opacity = capsuleOpacity(capsule)
     const opacityRule = opacitySheet(id, opacity)
     // Neutral priorities (off, or layer 1 without on_top) preserve the existing order without a stacking
