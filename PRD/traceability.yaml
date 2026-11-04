@@ -8828,8 +8828,8 @@ files:
     review_note: Reviewed IMP-0016 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Reviewed IMP-0017 revision 6; this document carries it.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: IMP-0018
     reviewed_revision: 5
     review_note: Reviewed IMP-0018 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -8873,8 +8873,8 @@ files:
     review_note: Reviewed TST-0013 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Reviewed TST-0014 revision 6; this document carries it.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0015
     reviewed_revision: 5
     review_note: Reviewed TST-0015 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -9193,8 +9193,8 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 35
-    review_note: Reviewed TST-0018's verified status and evidence and TST-0021's link to it (ticket 2546); this file mapping is unchanged.
+    reviewed_revision: 36
+    review_note: Reviewed IMP-0017's implemented and TST-0014's verified status and evidence (ticket 2642); this file mapping is unchanged.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -9257,7 +9257,7 @@ files:
   - id: TST-0037
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
-  reviewed_sha256: 83c1943353f99a2a68efa9ee2e67bad012f3a5a6fa76f47a3f0ca82e1209f609
+  reviewed_sha256: b9450f09e6935385ceeb292a001365dbb8bf30c4a2b4bac9b8a4f607bfee6def
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -10023,7 +10023,8 @@ files:
   role: support
   mode: inline
   reason: Clause-by-clause audit of move rules, drop, swap, reorder, Place-in, return home, resizing, layout weight,
-    collapse order, gaps, the layout lock and named layouts.
+    collapse order, gaps, the layout lock and named layouts. Ticket 2642 re-checks IMP-0017 (implemented) and
+    TST-0014 (verified) at 46f4aaa7.
   references:
   - id: BRN-0007
     reviewed_revision: 1
@@ -10113,12 +10114,12 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
-  reviewed_sha256: 6b55a1594ebd8cbe2230da535b46dfcf79b1d8e363ad2d2ff7efaf42d235a283
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
+  reviewed_sha256: b7bf58988af0e9e7c52ad0b67f1e1356367453950865df7423abf6af76c5c267
 - path: PRD/research/imp-0020-audit.md
   role: support
   mode: inline
@@ -11457,8 +11458,8 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 documents the three CAS Settings fields and what saving and reset leave for later.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 1901 - documents the move grip, keyboard steps and the personal float_x/float_y save.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: IMP-0018
     reviewed_revision: 5
     review_note: Ticket 1517 documents right-click menus - opening, keyboard, labels, the working Fold and Help actions and
@@ -11529,8 +11530,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
@@ -11634,11 +11635,11 @@ files:
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: dcb44de0a352e9271065a7be22d622b8cf42410ee8dd2cee26c6de19d816c03e
 - path: app/capsule-machine-edges.test.mjs
   role: test
@@ -12100,8 +12101,8 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - capc output for the setting-field capsules and their bound settings' own values.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 1901 - re-emitted after adding the move grip's text key; no other capsule changed.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: IMP-0018
     reviewed_revision: 5
     review_note: Ticket 2104 - personal Rename and one shared title helper.
@@ -12412,11 +12413,11 @@ files:
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 20b9036aaf990b18b35cecb72e78e7df4f8affec22bbcb73e7930dfcb6dc385b
 - path: app/demo-image.json
   role: support
@@ -12537,8 +12538,8 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
@@ -13024,11 +13025,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0032
     reviewed_revision: 2
     review_note: Ticket 2003 round 8 - inherit shared browser test and poll patience after merging docked-drag tests; assertions and product deadlines stay unchanged.
@@ -13138,11 +13139,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1901 - placement keeps a floating capsule inside the viewport while it is dragged.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 1901 - the first move slice of placement, a floating capsule by grip and keyboard.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 1901 - move rules enforced on drop and by keyboard, at 1440 and 375 px, for floats.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0032
     reviewed_revision: 2
     review_note: Ticket 2445 - Escape cancels a drag.
@@ -13253,11 +13254,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2154 - floating geometry respects resolved sizes, dependencies and viewport bounds.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2154 - sizing and personal persistence through the existing settings save path.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2154 - size limits, gesture boundaries, failure rollback and persistence acceptance.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 6c00259e52acf95d4935e8353a7512fdb94179ff1b7d5cb6abc7f9d63d307a2e
 - path: app/floating-browser.test.mjs
   role: test
@@ -13397,11 +13398,11 @@ files:
     reviewed_revision: 6
     review_note: Require CAS or demo coverage without changing package behaviour.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Specify floating placement and size without implementing movement.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2337 reports D6's elapsed time and budget on GitHub Actions without asserting the budget.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
@@ -13920,9 +13921,8 @@ files:
     review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
       tie order, stored settings, and keyboard Fold and Help at both widths.'
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
-      tie order, stored settings, and keyboard Fold and Help at both widths.'
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0016
     reviewed_revision: 5
     review_note: 'Ticket 1657 spec: content-only drawing, existing floating-bar stacking by priority and
@@ -14072,16 +14072,15 @@ files:
     review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
       box and hidden, clipped or undeclared transparent content are refused.'
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
-      box and hidden, clipped or undeclared transparent content are refused.'
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0016
     reviewed_revision: 5
     review_note: 'Ticket 1657 spec: visible frameless content and box coverage pass; an empty transparent
       box and hidden, clipped or undeclared transparent content are refused.'
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2123 - the content visibility fixture has moves nowhere so its empty case still contains no painted move control; all visibility assertions remain.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 9e2e3dc99d8f6a16d600eddd32297c7b8da1e8ec470e290cf24b3a5458625534
 - path: app/about-browser.test.mjs
   role: test
@@ -14492,11 +14491,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: d1d9958c1e78b050b88365c76602778e1aa8f8cc86c509a6c7449c0f68708701
 - path: app/layouts-browser.test.mjs
   role: test
@@ -14594,11 +14593,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 7697c617127e732ef3c3588527cabb68a23417aac7eff0139b1f531965d4641f
 - path: app/live-store-browser.test.mjs
   role: test
@@ -15591,11 +15590,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2019 - a chosen place is the person's placement.target, saved through the store.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2019 - Move through Place-in, drawn in place and kept after a reload, at both widths.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2019 - browser check of Place-in by keyboard and right-click at 1440 and 375 px.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: b39ce7ad540ec43b863e7e901181fa127d192f530942f850240912af7f05769c
 - path: app/placement-home-browser.test.mjs
   role: test
@@ -15694,11 +15693,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1981 - placement resolution in the app falls back to the compiled home.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 1981 - a vanished target draws at home with no error, at both widths.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 1981 - browser check of the home fallback at 1440 and 375 px.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 907abd554aa8947118266d5086023740c8803d99286b8d985d52df9a2d7a53ec
 - path: app/reset-all-browser.test.mjs
   role: test
@@ -15809,11 +15808,11 @@ files:
     reviewed_revision: 3
     review_note: Ticket 2123 - wait for the desktop edge after resizing before comparing bar widths; grip rendering must not turn the reference into a transient phone width.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2123 - wait for the desktop edge after resizing before comparing bar widths; grip rendering must not turn the reference into a transient phone width.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2123 - wait for the desktop edge after resizing before comparing bar widths; grip rendering must not turn the reference into a transient phone width.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 1eb449627717ed49d7a1e89f4224a93646b186702ded5f8db23daf080d57d4f1
 - path: app/reduced-motion-browser.test.mjs
   role: test
@@ -16123,11 +16122,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: fa54b3ebfeb42974c2f1659d7146581b4fa41a62b01329874af1dadacfb5db04
 - path: app/rounded-corners-screen.test.mjs
   role: test
@@ -16772,12 +16771,11 @@ files:
     review_note: 'Ticket 1657: verify actual painted content of frameless capsules away from their centres;
       retain geometry, clipping, transparency and declared-zero checks.'
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: 'Ticket 1657: verify actual painted content of frameless capsules away from their centres;
-      retain geometry, clipping, transparency and declared-zero checks.'
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2337 waits for a shared sample lock around the responsiveness sample only; floor, faults and reports stay.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0034
     reviewed_revision: 2
     review_note: Ticket 2095 - the brand is a distinct Tab stop, checked for reachability and a visible focus indicator.
@@ -17113,8 +17111,8 @@ files:
     reviewed_revision: 5
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0011
     reviewed_revision: 5
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
@@ -17122,8 +17120,8 @@ files:
     reviewed_revision: 6
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2337 keeps both checks concurrent and serialises their responsiveness samples through a shared lock.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0016
     reviewed_revision: 5
     review_note: Preserve this screen coverage with isolated concurrent builds and failure cleanup.
@@ -18061,11 +18059,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1981 - placement errors stay inside their capsule.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 1981 - only malformed targets error; a vanished place returns home instead.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 1981 - the bad-placement isolation test uses a malformed target.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 5329d21385763e439960e65ae95fe069398e0135e6b78c6964ac2cd1466437d4
 - path: app/src/App.tsx
   role: implementation
@@ -18279,9 +18277,8 @@ files:
     review_note: 'Ticket 1657: resolved frameless surfaces and independent on_top/layer priorities; layer
       1 preserves existing order without trapping descendants.'
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: 'Ticket 1657: resolved frameless surfaces and independent on_top/layer priorities; layer
-      1 preserves existing order without trapping descendants.'
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0031
     reviewed_revision: 3
     review_note: Ticket 1877 - resolves a setting field's binding inside its boundary, so a bad binding shows
@@ -18300,8 +18297,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2095 - About opens from the brand and shows loaded app facts with keyed labels and English fallbacks.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 0432c91c2f81d027d84bc4f83cfbba4ff6d9ecb5a5c9129d546d774518c8638e
 - path: app/src/bar-runtime.ts
   role: implementation
@@ -18562,11 +18559,11 @@ files:
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 4336060196e9e80748e340b34daa0a3b146bf932647a2a093661b6f4641cd6b0
 - path: app/src/bar-size.ts
   role: implementation
@@ -18685,11 +18682,11 @@ files:
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 1b95578a2b9d46b4cecd412c00e1174d6a27212381aae939d6925f1c71f8a1c8
 - path: app/src/capsule-machines.ts
   role: implementation
@@ -18931,11 +18928,11 @@ files:
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 6f8dff5629d09459facceb39ab07f8d6a8a01b25377f88c6b13753ec6b858b6b
 - path: app/src/fixtures/compiled.ts
   role: test
@@ -19194,8 +19191,8 @@ files:
     reviewed_revision: 6
     review_note: Require CAS or demo coverage without changing package behaviour.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Specify floating placement and size without implementing movement.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
@@ -20022,11 +20019,11 @@ files:
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 41712691ea63bc3da98373b4ffe5dc438096f302cd9cd3f5c4ec50181dbf0cc0
 - path: app/src/drag-move.test.tsx
   role: test
@@ -20130,11 +20127,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0032
     reviewed_revision: 2
     review_note: Ticket 2003 round 8 - await the existing post-drop focus assertion after live redraw, as for Swap and Place-in; no focus condition changed.
@@ -20239,11 +20236,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2123 - reviewed the docked drag-to-host contract against the move rule, the Place-in save and the CAS move word.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 9d37e6c920725695d97f59956b4fb358afe88a980c7cc82eee16ddd8d4ee723d
 - path: app/src/float-drop-deadline.test.tsx
   role: test
@@ -20344,8 +20341,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2003 - preserve test coverage and keyboard timing while isolating real-time tests.
@@ -20458,11 +20455,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1901 - placement saves a floating capsule's position as the person's own values.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 1901 - the first move slice of placement, a floating capsule by grip and keyboard.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 1901 - move rules enforced by keyboard and placements surviving a reload, for floats.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0032
     reviewed_revision: 2
     review_note: Ticket 2003 round 8 - control the 600 ms clock in all early-save checks, including live redraws and pointer takeover; preserve every assertion.
@@ -20567,11 +20564,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2154 - floating geometry respects resolved sizes, dependencies and viewport bounds.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2154 - sizing and personal persistence through the existing settings save path.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2154 - size limits, gesture boundaries, failure rollback and persistence acceptance.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 428289da60174e4aa0ebc5c899db1114efca623e82073982a2d150f09b507b0f
 - path: app/src/float-resize.test.tsx
   role: test
@@ -20670,11 +20667,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2154 - floating geometry respects resolved sizes, dependencies and viewport bounds.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2154 - sizing and personal persistence through the existing settings save path.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2154 - size limits, gesture boundaries, failure rollback and persistence acceptance.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 7d96b98d80e60515997e9c7df021b2feb302509b6d3dcf0aff07233f73336315
 - path: app/src/float-resize.ts
   role: implementation
@@ -20772,8 +20769,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2154 - floating geometry respects resolved sizes, dependencies and viewport bounds.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2154 - sizing and personal persistence through the existing settings save path.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 060a9d8c552e89c7813898ce7b56b280ebace0573110b5e3a4cc33889e8faeb0
 - path: app/src/float-settle.test.tsx
   role: test
@@ -20874,11 +20871,11 @@ files:
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0032
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
@@ -21020,8 +21017,8 @@ files:
     reviewed_revision: 6
     review_note: Require CAS or demo coverage without changing package behaviour.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Specify floating placement and size without implementing movement.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0016
     reviewed_revision: 5
     review_note: Require home-relative tab order and working controls over the page.
@@ -21450,8 +21447,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1901 - the store snapshot carries the stored values a moved capsule's save replaces.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 1901 - FoldStore gains the stored values with their revisions; folds are unchanged.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 3028e5ef92a423d48a8c821e8894b1375044ab884c698da3b33871dabfcc67e4
 - path: app/src/forms-browser.test.mjs
   role: test
@@ -21905,8 +21902,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1693 - target and machine floats leave their home's flow.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 1693 - preserve home order while omitting floating layout boxes.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 6e561fd6cccda1b3bc82718dbcfea5a3bea9664efbf2974e4b770c97ae5b18f6
 - path: app/src/frame.test.tsx
   role: test
@@ -22242,8 +22239,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1693 - bar placement uses the same resolved floating settings as other capsules.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 1693 - floating leaves no reserved bar slot or inline row.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 6bebea87edf0ed2c0e4070b978a19c4e3531ea4d522e939f2fd78558eaf03adf
 - path: app/src/frameless.test.tsx
   role: test
@@ -22396,9 +22393,8 @@ files:
     review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
       priorities, closed page policies, preserved actions and README instructions.'
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
-      priorities, closed page policies, preserved actions and README instructions.'
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0016
     reviewed_revision: 5
     review_note: 'Ticket 1657 spec: all renderer titles, own decorations, resolved shared and personal
@@ -22955,11 +22951,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 1bb6246efbb91522b5a749c5be2bcbd7c9b70f70785759627b2b447d277f575a
 - path: app/src/layouts.tsx
   role: implementation
@@ -23075,11 +23071,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 43a6f1a5aa405c5c182f85814edb2994121f0b8d6d543cb7cec8aea5542c78fb
 - path: app/src/text-keys.test.tsx
   role: test
@@ -23596,8 +23592,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1693 - placement remains driven by resolved capsule settings.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 1693 - float geometry leaves stored placement values intact.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0031
     reviewed_revision: 3
     review_note: Ticket 1877 - settingLayer names the layer a resolved value came from, for provenance.
@@ -23711,11 +23707,11 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 7cbc45dca1c2cf06f1bc73c4362116368ef30dc74f64a434067ca817d181bc28
 - path: app/src/keep-focus.test.tsx
   role: test
@@ -23825,11 +23821,11 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2188 - engine focus follows capsule and part identity across delayed placement redraws, without overriding deliberate focus changes.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 312f531c584e038f5235a82fe6eee6bb995e582e7900f4069a1c8298fab37f6b
 - path: app/src/keys.test.tsx
   role: test
@@ -24006,11 +24002,11 @@ files:
     reviewed_revision: 3
     review_note: Ticket 2123 - docked grips remain outside the keyboard capsule navigation order.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2123 - docked grips remain outside the keyboard capsule navigation order.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2123 - docked grips remain outside the keyboard capsule navigation order.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 54595f4ac0ecbfe1ccf5eabce0505cf0a763cb01842ef153a5d7918f3ba51fd2
 - path: app/src/keys.ts
   role: implementation
@@ -24176,9 +24172,8 @@ files:
     review_note: 'Ticket 1657: commit native keymap action effects before the next keyboard command, including
       title-less Fold and Help.'
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: 'Ticket 1657: commit native keymap action effects before the next keyboard command, including
-      title-less Fold and Help.'
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0029
     reviewed_revision: 2
     review_note: Ticket 1693 - float controls participate in their home's keyboard order.
@@ -24685,8 +24680,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1901 - placements saved as personal values reach the snapshot a move's save replaces.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 1901 - live re-reads bring a saved floating position to every window.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: ec6798a92022d00998f94c5a4402c3ec6144a0402cb308eef0b42b9b2a983be7
 - path: app/src/menu.test.tsx
   role: test
@@ -24821,11 +24816,11 @@ files:
     reviewed_revision: 3
     review_note: Ticket 2019 - Move in a linked menu now opens the capsule's Place-in list.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2019 - the linked menu's Move is enabled with a Place-in submenu.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2019 - the linked menu test expects Move enabled, as Place-in makes it.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 86fbf18914bd61fd70c60728f0e2eca7a4bb364f7a22d9e19c67ef359c20d481
 - path: app/src/menu.tsx
   role: implementation
@@ -24966,9 +24961,8 @@ files:
     review_note: 'Ticket 1657: opened menus and linked submenus use their own resolved frameless setting
       without altering keyboard navigation.'
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: 'Ticket 1657: opened menus and linked submenus use their own resolved frameless setting
-      without altering keyboard navigation.'
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2141 - menu titles and linked menu names use the shared short capsule label.
@@ -26573,11 +26567,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2019 - hosts filtered by the catalogue's accepts and max_children, with no cycles.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2019 - Place-in entries, their labels, and the personal placement.target save.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2019 - unit tests for each move rule, the current place, a save and a refused save.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0032
     reviewed_revision: 2
     review_note: Ticket 2003 - Wait for capsule focus after session placement redraws, keeping the asserted focus target.
@@ -26691,8 +26685,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2019 - hosts filtered by the catalogue's accepts and max_children, with no cycles.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2019 - Place-in entries and their labels; a session target as a drawn image.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0032
     reviewed_revision: 2
     review_note: Ticket 2104 - use resolved capsule titles for Rename and menu labels.
@@ -26801,11 +26795,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1981 - placement resolution falls back to the compiled home only for a vanished place.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 1981 - silent home fallback, preserved errors and the live return of a place.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 1981 - unit tests for missing capsule and host, malformed targets, revisions and return.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 68eeea8ba0caa69f822fefb34fe341662583b407fad2262c6e34375c16dc6e51
 - path: app/src/registry-check.ts
   role: implementation
@@ -27950,11 +27944,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2058 spec - Earlier and Later reorder drawn siblings through one personal change set.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 87651e1d7c8b7be16a08e2a28c0ec847ef319c62fb7fa07e93c2b12cefb8c99f
 - path: app/src/runtime.ts
   role: implementation
@@ -29056,9 +29050,8 @@ files:
     review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
       groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: 'Ticket 1657 round 2: preserve individual overlap priorities across ancestor painting
-      groups, with layout anchors, inherited opacity, native event ancestry and focus return.'
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0029
     reviewed_revision: 2
     review_note: Ticket 1693 - target and machine floats share viewport geometry and top-layer painting.
@@ -29066,8 +29059,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1693 - resolved settings supply float coordinates, width and stacking.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: IMP-0018
     reviewed_revision: 5
     review_note: Ticket 2287 - the floating capsule move grip cancels an arrow-key move with Escape, restoring the position and saving nothing.
@@ -29534,8 +29527,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 1901 - one change set of two set entries, each a whole setting-value document.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 1901 - the save beside saveState, through apply_change_set.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: acf1f5c0efb10851d1c89db09028d6111e1256ad53629b157f34cfc5ced87261
 - path: app/src/stored-layers.test.tsx
   role: test
@@ -30028,9 +30021,8 @@ files:
     review_note: 'Ticket 1657: frameless removes only the outer decorations, retaining focus outlines,
       and float wrappers leave stacking to individual capsules.'
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: 'Ticket 1657: frameless removes only the outer decorations, retaining focus outlines,
-      and float wrappers leave stacking to individual capsules.'
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0031
     reviewed_revision: 3
     review_note: Ticket 1877 - lays out a setting field's label, value, provenance, reset and refusal, wrapping
@@ -30039,8 +30031,8 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1877 - styles the read-only setting-field parts and the disabled reset.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths.
@@ -30142,11 +30134,11 @@ files:
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0032
     reviewed_revision: 2
     review_note: Ticket 2003 - Runtime guard verifies unit async patience; wait for focus after stored and session swaps without changing the focus assertion.
@@ -30453,9 +30445,8 @@ files:
     review_note: 'Ticket 1657: share resolved frameless outer styles between placed capsules and opened
       menus, preserving all Design validation and opacity composition.'
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: 'Ticket 1657: share resolved frameless outer styles between placed capsules and opened
-      menus, preserving all Design validation and opacity composition.'
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: f38edd9a568aae1a657f10f07af3185f79716a5ee98d658f87148a6de65d6b07
 - path: app/setting-field-edit-browser.test.mjs
   role: test
@@ -30873,10 +30864,8 @@ files:
       and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
       and phone widths.'
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
-      and zero opacity, pixel composition, menu focus, equal-priority peers, resize and removal at desktop
-      and phone widths.'
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0016
     reviewed_revision: 5
     review_note: 'Ticket 1657 round 2 regressions: ancestor setting and Design opacity, animation, nested
@@ -30886,8 +30875,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2123 - docked grips retain stacking priority; hit tests and pixel samples use visible overlaps.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2123 - explicit off-screen overlap regression; exact pixel, priority and focus assertions retained.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: d5112ad8fad3a26096f72f9257fac07abe862ae6675ee92572b5952b25fd07da
 - path: app/store-redirect.test.mjs
   role: test
@@ -31106,11 +31095,11 @@ files:
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 52e2834c0e2e3a64ed376abb97c1e286a57cce9e55bbf1e7790095717c6ae2ad
 - path: app/tsconfig.json
   role: support
@@ -31511,11 +31500,11 @@ files:
     reviewed_revision: 3
     review_note: Ticket 2337 - D6 asserts its budget except on GitHub Actions, and concurrent screen checks share a sample lock.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2337 - D6 asserts its budget except on GitHub Actions, and concurrent screen checks share a sample lock.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2337 - D6 asserts its budget except on GitHub Actions, and concurrent screen checks share a sample lock.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: ARC-0012
     reviewed_revision: 3
     review_note: Ticket 2003 round 5 - share Playwright action and navigation patience without changing product
@@ -32725,8 +32714,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 82cea11e09bb550f1227fecb82d0b7f40b9a11d4a8fbca1f5c9125cde1bc569c
 - path: capsuleer-schemas/catalogue/settings.json
   role: support
@@ -32863,8 +32852,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: faa44c934d1d8a97df9dfe576e0cbdd1b0c8f2d72cf5ee02f482b443e79a5c13
 - path: capsuleer-schemas/catalogue/text.en-GB.json
   role: support
@@ -33031,8 +33020,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: a69468993775aa26e48cfa7fc32f7dc0f5336baa94824fc50601cbc56973ecf7
 - path: capsuleer-schemas/collapse-order.test.mjs
   role: test
@@ -33130,11 +33119,11 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 00c82703511cd0ac76ff19a466fb521227fa7d6840b24f103b490c2716325762
 - path: capsuleer-schemas/examples/app-image/invalid/missing-residual-pin.json
   role: support
@@ -35903,11 +35892,11 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: d3ae2f7c0615d30e5494cf06d2eca764090515f911b8c5171ad1075df7871ed9
 - path: capsuleer-schemas/examples/invalid/collapse-order-below.json
   role: test
@@ -36003,11 +35992,11 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 0a0fa3a500dbfb412bacb29eda5766035c1baed307d7f455150d045c71b9a213
 - path: capsuleer-schemas/examples/invalid/collapse-order-fraction.json
   role: test
@@ -36102,11 +36091,11 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 20ea036111bf6331013702b4f4f988071c73d180eae7537c3682cd1d23c75d78
 - path: capsuleer-schemas/examples/invalid/collapse-order-text.json
   role: test
@@ -36201,11 +36190,11 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 9a3379ab70a2aefeab607fdbb431215872aacb69fc3ee2f5693b1affd92a1312
 - path: capsuleer-schemas/examples/invalid/compare-type-mismatch.json
   role: test
@@ -45826,8 +45815,8 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2229 adds the shared stable status-port refusal expectations.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: IMP-0019
     reviewed_revision: 5
     review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold regressions.
@@ -45934,8 +45923,8 @@ files:
     review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here. the
       record in line with this file; no change needed here.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2250 adds type and range reasons for the layout.weight acceptance fixtures.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 1d7151d85d05e559a5e6ef5f867dda9452164cc06a300b4ef172805cc4bd7c77
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
@@ -46296,11 +46285,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock and its checked examples.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 7eabb0350e3622af791ebfd76c58df22599eebac95f01e886211003b96b628bf
 - path: capsuleer-schemas/examples/invalid/locked-setting-value.json
   role: support
@@ -50934,11 +50923,11 @@ files:
     reviewed_revision: 3
     review_note: Ticket 2536 - a named layout saves a person's placement and layout values.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2536 - named layouts, the catalogue type and both checkers.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2536 - a named layout checked by both checkers, ahead of save, preview and apply.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 0d8de53671555b8fe98dcaf716d284a9123dc100ccf48d260b4d198aeea06a58
 - path: capsuleer-schemas/examples/invalid/named-layout-setting-outside.json
   role: implementation
@@ -51034,11 +51023,11 @@ files:
     reviewed_revision: 3
     review_note: Ticket 2536 - a named layout saves a person's placement and layout values.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2536 - named layouts, the catalogue type and both checkers.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2536 - a named layout checked by both checkers, ahead of save, preview and apply.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 1d23769403651eccd259b761f3abe070139ec97b137d6c3abedcf98c3abd1baf
 - path: capsuleer-schemas/examples/invalid/named-layout-unknown-capsule.json
   role: implementation
@@ -51134,11 +51123,11 @@ files:
     reviewed_revision: 3
     review_note: Ticket 2536 - a named layout saves a person's placement and layout values.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2536 - named layouts, the catalogue type and both checkers.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2536 - a named layout checked by both checkers, ahead of save, preview and apply.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: c2d820f85d20923c65278dc3f39060ad6130d7d293f217e3d98ee592e23d0b73
 - path: capsuleer-schemas/examples/invalid/named-layout-value-type.json
   role: implementation
@@ -51234,11 +51223,11 @@ files:
     reviewed_revision: 3
     review_note: Ticket 2536 - a named layout saves a person's placement and layout values.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2536 - named layouts, the catalogue type and both checkers.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2536 - a named layout checked by both checkers, ahead of save, preview and apply.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: af8a165d1ffb92ac955068c71178472b7e2039952f384c0feb5cd5f72bfb376e
 - path: capsuleer-schemas/examples/invalid/observe-emit-approval.json
   role: test
@@ -83338,11 +83327,11 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 362898a0a23c5f61746bf42c5433bdde23c2eb9587b0fce2c39fa54f6ddbc446
 - path: capsuleer-schemas/examples/valid/contrast-edges.json
   role: test
@@ -83925,11 +83914,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock and its checked examples.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 58d7a4068baadc6c0a2fde72227f164ad841109243a9b25d35e79818e861809b
 - path: capsuleer-schemas/examples/valid/logic-cache.json
   role: support
@@ -84839,11 +84828,11 @@ files:
     reviewed_revision: 3
     review_note: Ticket 2536 - a named layout saves a person's placement and layout values.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2536 - named layouts, the catalogue type and both checkers.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2536 - a named layout checked by both checkers, ahead of save, preview and apply.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: fcda936bea8cde579c751dd78a9b113e487674f4250fea3d24f2624c62ae65d3
 - path: capsuleer-schemas/examples/valid/new-type-ops.json
   role: test
@@ -88549,11 +88538,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 9b19e00d6c507853035e05ec5690560c5043106e9bd0fd77900a02bb8b30fecf
 - path: capsuleer-schemas/matrix.test.mjs
   role: test
@@ -89417,8 +89406,8 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: IMP-0019
     reviewed_revision: 5
     review_note: Ticket 852 - regenerate the report after adding the contrast acceptance fixture.
@@ -89661,8 +89650,8 @@ files:
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated timer tests.
@@ -95792,9 +95781,8 @@ files:
     review_note: Ticket 2250 - a stored setting value's refusal names its setting, so layout.weight refusals match
       validate.mjs.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2250 - a stored setting value's refusal names its setting, so layout.weight refusals match
-      validate.mjs.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 9239617e2f3d8e33290ae9969f77bbaae0da9c445f1cb232b931569818fb3898
 - path: crates/capsule-compiler/src/tzdata.rs
   role: implementation
@@ -96122,11 +96110,11 @@ files:
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Mapped when the file was added; reviewed against revision 6.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 018caed5806452cacecd5b28c025c2194b7623718f119cb033a1187c318ed1eb
 - path: crates/capsule-compiler/tests/contrast.rs
   role: test
@@ -96709,11 +96697,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: a808abc166556bced4cb925c604ca30cdb104bc8780240826cff34a1af78f862
 - path: crates/capsule-compiler/tests/machine_settings.rs
   role: test
@@ -110938,8 +110926,8 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2248 - app-wide layout lock and its checked examples.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2248 - app-wide layout lock and its checked examples.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 533027d6ceb2fcc0e51c8e1f90211c5ae3112d5fc3de5088548fef49b9fed968
 - path: packages/cas/frame/pages.support.json
   role: implementation
@@ -111968,8 +111956,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1901 - adds cas.app.move, the accessible name of a floating capsule's move grip.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 1901 - the move grip's text key, read by the app's MoveGrip.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: REQ-0032
     reviewed_revision: 2
     review_note: Ticket 2104 - publish the Rename dialog words in CAS.
@@ -112106,8 +112094,8 @@ files:
     reviewed_revision: 3
     review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   generated_from:
   - crates/capsule-compiler/src/manual.rs
   - crates/capsule-compiler/src/bin/capc.rs
@@ -124103,9 +124091,8 @@ files:
     review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
       and frames are hidden.'
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
-      and frames are hidden.'
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0016
     reviewed_revision: 5
     review_note: 'Ticket 1657: preserve keyboard Fold/Help and independent menu surfaces when headings
@@ -124256,9 +124243,8 @@ files:
     review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
       zero opacity, preserving the parent''s own declared-zero exception.'
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
-      zero opacity, preserving the parent''s own declared-zero exception.'
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0016
     reviewed_revision: 5
     review_note: 'Ticket 1657: distinguish a frameless parent''s visible content from a child with declared
@@ -124360,11 +124346,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 90a802ad40562b32106cca69cfd4384533041f5688a63233dfb0b249d2def00b
 - path: app/layout-spacing-browser.test.mjs
   role: test
@@ -124481,11 +124467,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: d849b54a72d226c7a32064913dce4962f6eb3afbf744136eeee4c6ada1898a56
 
 - path: app/src/layout-lock.test.tsx
@@ -124587,11 +124573,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2248 - layout lock acceptance, including inherited placement and sizing origins.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: b55bf3da06dc3bdec167c787d03a039c3ef6c02017a6137bd22865c5ba5b5bc3
 - path: app/src/layout-spacing.test.tsx
   role: test
@@ -124696,11 +124682,11 @@ files:
     reviewed_revision: 6
     review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Ticket 2159 - reviewed the gap and padding contract against the catalogue's defaults, the -1 from-place values and the store's refusal message.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: b606d0a102610540bdf751305359716596ebb8313704070d3cf5113a31d14f43
 - path: app/keyboard-reach-browser.test.mjs
   role: test
@@ -125195,11 +125181,11 @@ files:
     reviewed_revision: 3
     review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: a4ab0f7a376c497691543bf104bb7af10ee99b07c93ab3fdb7b85629539ef885
 - path: app/src/layout-weight.test.tsx
   role: test
@@ -125294,11 +125280,11 @@ files:
     reviewed_revision: 3
     review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 9c95f5c58ffe2720a6d12b706b5a6289e7a536c4daa09008057606802eee2814
 - path: capsuleer-schemas/layout-weight.test.mjs
   role: test
@@ -125393,11 +125379,11 @@ files:
     reviewed_revision: 3
     review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: f5254e8adf314f6a85790e62ac697ac17fa13ff236cd627790f2aec6facdbb01
 - path: crates/capsule-compiler/tests/layout_weight.rs
   role: test
@@ -125492,11 +125478,11 @@ files:
     reviewed_revision: 3
     review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: c32915b2f6570575466f702e9f006bf51e07deb733b928f1aa57cf3436980945
 - path: capsuleer-schemas/examples/valid/layout-weight.json
   role: test
@@ -125591,11 +125577,11 @@ files:
     reviewed_revision: 3
     review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 28e318067987f13e90a6856b8decd08f327ab8efccda278a426ac32d7b90c111
 - path: capsuleer-schemas/examples/invalid/layout-weight-high.json
   role: test
@@ -125690,11 +125676,11 @@ files:
     reviewed_revision: 3
     review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: ec42a8e28fe845ddfef9ef6f3a13be6aeba1abcf16574410d29ff94541eec5ad
 - path: capsuleer-schemas/examples/invalid/layout-weight-low.json
   role: test
@@ -125789,11 +125775,11 @@ files:
     reviewed_revision: 3
     review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: c5b5cb9536d23f64a54ab7f6a2421f762240fb0cbf9c63002ce88a9497fe3579
 - path: capsuleer-schemas/examples/invalid/layout-weight-fraction.json
   role: test
@@ -125888,11 +125874,11 @@ files:
     reviewed_revision: 3
     review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 58917a1ab5671db9e0362bf693634090827b183715bc8626f66426eee4cd9902
 - path: capsuleer-schemas/examples/invalid/layout-weight-string.json
   role: test
@@ -125987,9 +125973,9 @@ files:
     reviewed_revision: 3
     review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
   - id: IMP-0017
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   - id: TST-0014
-    reviewed_revision: 6
-    review_note: Reviewed ticket 2250 against the accepted weight, sizing and placement acceptance contract.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
   reviewed_sha256: 0c1aa3c1969fc1bf6d1b20cfd81458383f6db3cd6280458ce46f514a1d94eb92
