@@ -22,7 +22,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: fc6fd165927b36c4c561721dfe3e519cda000083a453d9cd17bcddc990a00e4f
+  reviewed_sha256: c1a3d1463bebac1393e9d9e9d34488f9ed873f85c1be33f3a47f1f7804db54a1
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -3261,7 +3261,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: d2d8b5dfa94faf25fafd91d9f861a3635bf29b49e16f0f94097df9b5c27210a5
+  reviewed_sha256: 51516f9b30e0fefae4544a8292cdccbe5c6840d70ff5c70bf8a4f4107c616979
 - path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
@@ -4166,7 +4166,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 1e26541c2967299bb6c349c4124b1b82ad9a0fa1d38d62633c9fcc431f7457f2
+  reviewed_sha256: 47272717e524ffac94f90be035cc730c909033239db33ff7492e9f09eff180a5
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
@@ -104294,7 +104294,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 12590da1379ccee24ce72ddcc81f1f04f0ec8226397b63f3a7c7e5e8a1f02be0
+  reviewed_sha256: ebd2fd20e957eeb25b3e2c74a6cfe9e401c9bab236a47b1a65c5fbd599b3bf25
 - path: docs/dashboard/README.md
   role: support
   mode: inline
@@ -108512,7 +108512,7 @@ files:
   - id: IMP-0001
     reviewed_revision: 1
     review_note: Reviewed against the traceability infrastructure as adopted from App_Shell.
-  reviewed_sha256: 839737381e4201ed1bf791bc3e0df13ee725bc1f2808b6eb02ba81df405da465
+  reviewed_sha256: a94648939c76ee71d73707f655ed1f375f0d2c46fc6f46d2ee2fec6a6c4fdc23
 - path: packages/cas/.gitattributes
   role: support
   mode: inline

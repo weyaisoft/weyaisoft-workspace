@@ -509,7 +509,8 @@ decisions:
   - id: tickets_in_flight_cap
     date: "2026-10-31"
     title: At most six tickets in flight, and a new ticket opens only after one merges
-    status: accepted
+    status: superseded
+    superseded_by: fresh_seat_pool
     context: owner, 2026-10-31 - "Only add a new ticket after one merges. max tickets in flight should be kept to no more than 6-7", so the queue moves smoothly without overextending the team. Five tickets were open when he said it (1866, 1877, 1880, 1882, 1884).
     decision: The lead opens a ticket only when another has merged, cancelled or been superseded since the last one opened, and never while six are in flight (open, not merged or cancelled). It overrides the never-idle rule in standing_lead_rules_from_owner where they disagree.
     consequences:
@@ -579,7 +580,8 @@ decisions:
   - id: seats_opus_sonnet
     date: "2026-11-02"
     title: Two Opus 5.5 developers, Sonnet 5.5 review and QA, and a local Qwen quick fixer replace the DeepSeek seats
-    status: accepted
+    status: superseded
+    superseded_by: fresh_seat_pool
     context: owner, 2026-11-02 about 14:1x GMT - "retire all the deep seek agents as my deepinfra account is out of credits and replace them with 2 opus 5.5 devs, 1 qwen quick fix local and id guess sonnet 5.5 for review and qa", and later "use what you need to where you need to but do it smartly" (InterChat decision 5).
     decision: cap-opus and cap-opus-2 (Claude Opus 5.5 high, on linux-host) implement. cap-review-2 (Sonnet 5.5 high) and cap-qa-5 (Sonnet 5.5 medium, small and medium tickets) review and check; an Opus seat takes QA only when no Sonnet seat is independent. cap-qwen-fix is the quick fixer while its local server runs. Model and effort follow each task's size and complexity. The DeepSeek seats (cap-dev, cap-dev-2, cap-fix, cap-qa-4, cap-ds-5) are retired.
     consequences:
@@ -629,3 +631,13 @@ decisions:
     decision: Q1, the world holds one version per type id and every surviving capsule pinned to the old version is re-put in the same set. Q2, the core catalogue and core types change only with a release. Q3, file mode checks any next setting-catalogue version, and a store saves only a version its runtime ships. Q4, a change set adopts a schema version the toolchain ships, by reference. Q5, a change set may revise a package's type. Q6, only the owning package or the system revises a package's type. Q7, re-put before any migration.
     consequences:
       - Built so far - 2583 (6ac0c7b8, types in both checkers). In flight - 2608 (the store saves types) and 2625 (catalogue revisions in both checkers). Next - the store saves catalogue revisions, schema adoption, then a re-audit of IMP-0022.
+  - id: fresh_seat_pool
+    date: "2026-11-04"
+    title: At most three tickets, and three working seats that each live for one turn
+    status: accepted
+    context: With a fixed, role-locked line-up, stages waited for one busy seat while others sat idle. owner, 2026-11-04 about 18:30 GMT - "destroy and recreate every seat as it finished its turn. hmm with that we would only need 4 agents right?", then "you have full control of seats and teams as a lead. you can retire and create seats as you see fit". In owner's 2484 replay a resumed Opus seat read 12.6M input tokens and a fresh one 2.6M.
+    decision: At most three tickets are open. The team is cap-scout plus at most three working seats. When a seat's turn ends, the lead retires it (seat_config and team_member) and adds a fresh seat under a new name (cap-wNN) for the oldest waiting stage - Claude Opus 5.5 high as developer for implement or fix, Claude Sonnet 5.5 high as reviewer (lanes review) for review, all on linux-host with checks. Tickets carry no seats restriction.
+    consequences:
+      - Supersedes tickets_in_flight_cap (six tickets) and seats_opus_sonnet's fixed line-up; its models stay.
+      - Independence holds by construction, since a new name is a new conversation.
+      - The capsuleer-team-ops skill holds the procedure; capsuleer-lead points to it.

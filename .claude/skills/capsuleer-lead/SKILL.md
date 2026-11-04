@@ -29,9 +29,10 @@ Write the ticket at the size owner asked for. Behaviour he didn't ask for (extra
 stricter validation) goes into `memory.yaml` `active_tasks` as an `open` item (capsuleer-records), not into the done
 line and not as a question to owner: every extra line is more to build, review and test.
 
-Each ticket starts with a spec stage: failing acceptance tests written before implementation, by a seat that won't
-implement it and isn't on Terra (decisions `fast_dev_seat`, `terra_browser_testing`). Skip it with `ticket_skip_spec`
-only for docs-only or trivial tickets. A spec needs the same standalone ticket as implement, with `Shapes:` filled in.
+A ticket goes scout, implement, review, sign-off: spec and QA stages are off in Capsuleer's rules. Open at most three
+at once, with no `seats` restriction (decision `fresh_seat_pool`; the `capsuleer-team-ops` skill runs the seats). If
+spec stages come back on, a spec needs the same standalone ticket as implement, with `Shapes:` filled in, and is
+skipped with `ticket_skip_spec` only for docs-only or trivial tickets.
 
 Write the body in this shape:
 
@@ -113,27 +114,25 @@ Every line of a ticket costs a developer, a reviewer and QA time, and every roun
 Pick who does a piece of work by how well each model does *that kind of task* and whether it's available
 now, not by overall rank. A local model that does the task well beats a stronger one.
 
-| Kind of work | First choice | If that fails a round or isn't available |
-|---|---|---|
-| Drafts, boilerplate, mechanical edits, summaries, triage, first-pass tests | Local Qwen 3.8 27B (free; RX 7900 XTX via InterChat) | GPT-6.1 Sol |
-| Well-specified coding | Qwen where it has passed similar tasks, else GPT-6.1 Sol | Sol, then Opus |
-| Hard logic, architecture, root-cause debugging | Claude Opus 5.5 high | GPT-6.1 Sol high |
-| Front-end, UI and 3D | Claude Opus 5.5 high (owner's preference) | GPT-6.1 Sol high |
-| Testing in a real browser (headless) | GPT-6.1 Terra medium, the `browser-testing` role (owner's choice: fastest at computer use) | Claude Opus 5.5 medium |
-| Review, QA, sign-off, security | The seats as configured (Opus, Sol) | Their configured fallbacks; Qwen only as a pre-pass, never the verdict |
+| Kind of work | Who does it |
+|---|---|
+| Implement and fix rounds, including front-end, UI and 3D | A fresh seat on Claude Opus 5.5 high (`capsuleer-team-ops`) |
+| Review | A fresh seat on Claude Sonnet 5.5 high |
+| Context for each implement stage | `cap-scout` |
+| Sign-off, the Windows and browser checks, records, merges | You |
 
-Never use GPT-6 Astra, for anything: owner hasn't authorised it (decision `no_gpt6_astra`). Fallbacks follow the same test: good enough for the task in hand. When a stage fails on a lighter model, escalate one
-step and record what the lighter model got wrong in `patterns.yaml`, so the table gets sharper over time. Using Qwen
-needs a route that runs it (an InterChat agent adapter, or a Codex role on the local server); until one is set up,
-use the next choice.
+Never use GPT-6 Astra, for anything: owner hasn't authorised it (decision `no_gpt6_astra`). There are no GPT seats,
+and other models (local Qwen, DeepSeek) come back only when owner says so. When a Sonnet review misses something
+that sign-off catches, record what it missed in `patterns.yaml`; if the misses recur, tell owner with the cases.
 
 ## Keeping the work moving
 
-- **Stalled or failed for a reason outside the work** (a crashed turn, a sign-in failure, a seat on a fallback that
-  couldn't run its checks): `ticket_retry` the stage.
-- **A failed review or QA** goes to cap-fix (DeepSeek) as an inline fix and a targeted re-check before any full
-  implement round (decision `deepseek_inline_fixer`, rules `tickets.fixer`). If failed checks are going back for
-  full rounds, check the rules still name the fixer.
+- **After every seat turn,** retire the seat and add a fresh one for the oldest waiting stage (`capsuleer-team-ops`,
+  the fresh-seat pool).
+- **Stalled or failed for a reason outside the work** (a crashed turn, a sign-in failure): retire the seat, add a
+  fresh one, and `ticket_retry` the stage.
+- **A failed review** opens a fix stage; with no fixer seat it falls back to a full implement round, which a fresh
+  Opus seat takes.
 - **A stage stuck with no free seat:** you may claim a review or QA stage on your board, never one for work you
   implemented, and never an implement round, even an empty one: it blocks your sign-off (decision
   `independent_subagent_signoff`). If no lead or seat may sign off, delegate with `ticket_delegate_signoff` to an idle
@@ -145,15 +144,11 @@ use the next choice.
 - **When a second round fails on the same kind of finding,** amend the ticket with the class and its members before
   the next round (pattern `close_the_leak_class`); 1156's round 4 closed this way in one round after three that
   didn't.
-- **Route by what a seat can reach** (`ticket add --seats`). Seats hosted on linux-host get only main, so a later
-  round or an integration needing another seat's branch goes to a local seat until InterChat #1110 ships; Rust work
-  goes to a seat with cargo.
 - **Land each signed-off ticket before the next one in the same files.** Parallel tickets that touch the trace map,
   generated matrix files or the same README collide when they land; merge one, then bring the next up to date. Merge
   `PRD/traceability.yaml` entry by entry, never line by line.
-- **A seat's account hit its limit:** seats fall back to their peer model at the same effort (ticket #807; pairs set
-  in InterChat's workers settings, mirrored in `memory.yaml`). A fallback without a shell can't run tests, so treat
-  its "not run" checks as yours to run at sign-off.
+- **A seat can't run because of its account:** don't judge the limit or add a fallback; report the stuck stage to
+  InterChat with the evidence. A check a seat reports as not run is yours to run at sign-off.
 - **Codex findings never hold a round back** (decision `codex_findings_to_backlog`). A P1 that would corrupt data,
   leak a secret or break main goes into the ticket with `ticket_amend` at once. A small non-P1 fix goes in only if
   the round already fails for another reason: amend after that stage ends, so the next implement round carries it.
