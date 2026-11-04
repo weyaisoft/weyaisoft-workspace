@@ -40,8 +40,10 @@ def checker():
 
 def draft(title="Store: one change", planning="BRN-0007, REQ-0024", done="1. It works.",
           scope="scripts/example.py, PRD/traceability.yaml. Out of scope: everything else.", tests="python -B -m unittest",
-          goal="a change.", extra=""):
-    return (f"{title}\n\nGoal: {goal}\nPlanning IDs: {planning}\nDone when: {done}\nScope: {scope}\n"
+          goal="a change.", extra="", advances="REQ-0024: the compiler checks a world and explains every refusal.",
+          critical=""):
+    head = (f"Advances: {advances}\n" if advances else "") + (f"Critical: {critical}\n" if critical else "")
+    return (f"{title}\n\nGoal: {goal}\n{head}Planning IDs: {planning}\nDone when: {done}\nScope: {scope}\n"
             f"Tests: {tests}\nTraceability: map every changed file, refresh hashes, the validator passes.\n{extra}")
 
 
@@ -420,6 +422,37 @@ class MoreSizeTests(unittest.TestCase):
         done = "1. Measure the call time, best of two.\n2. The median frame time is under 16 ms.\n3. Tests pass."
         self.assertEqual(kinds(draft(done=done), "size"), ["more than one measurement in one ticket; split it"])
         self.assertEqual(kinds(draft(done="1. Measure the call time, best of two.\n2. Tests pass."), "size"), [])
+
+
+class PriorityTests(unittest.TestCase):
+    """owner, 2026-11-04: land features first; a ticket advances a requirement or fixes something critical."""
+
+    def priority(self, text):
+        return found(checker().check(text, impact=no_links, git=no_git), "priority")
+
+    def test_a_ticket_that_says_neither_what_it_advances_nor_why_it_is_critical_is_refused(self):
+        self.assertEqual(len(self.priority(draft(advances=""))), 1)
+
+    def test_advances_must_name_a_requirement(self):
+        self.assertEqual(self.priority(draft(advances="the frame looks better.")), ["Advances names no REQ item"])
+
+    def test_critical_must_say_what_it_blocks_breaks_or_loses(self):
+        self.assertEqual(len(self.priority(draft(advances="", critical="a flaky test is annoying."))), 1)
+        for reason in ("blocks REQ-0030: layouts can't be applied.", "breaks main: the app suite fails.",
+                       "loses data: a save drops stored values."):
+            self.assertEqual(self.priority(draft(advances="", critical=reason)), [], reason)
+
+    def test_planning_ids_must_name_items(self):
+        self.assertEqual(self.priority(draft(planning="the IDs app/src/App.tsx already cites")),
+                         ["Planning IDs must name items, not the IDs a file already cites"])
+
+    def test_an_audit_waits_on_the_triage_board_unless_critical(self):
+        title = "Records: re-check IMP-0017 against the code"
+        self.assertEqual(len(self.priority(draft(title=title))), 1)
+        self.assertEqual(self.priority(draft(title=title, critical="blocks REQ-0030: its status is wrong.")), [])
+
+    def test_a_feature_ticket_passes(self):
+        self.assertEqual(self.priority(draft()), [])
 
 
 class CommandTests(unittest.TestCase):

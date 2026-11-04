@@ -1,6 +1,13 @@
 <!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 -->
 # Claude Code instructions
 
+## CRITICAL: features first (owner, 2026-11-04)
+
+Land features owner can see and use, towards `PRD/goals.md`; fix a bug now only if it blocks a feature, breaks main
+or loses data; put everything else on the triage board, `PRD/triage.md`. Every ticket carries `Advances: REQ-NNNN: <acceptance>` or
+`Critical: ...`, and `scripts/ticket_check.py` must pass before it opens. The full rule is the first section of
+`AGENTS.md`.
+
 @AGENTS.md
 
 `AGENTS.md` holds the repository rules for every agent (Claude Code and Codex). Change shared rules there, not

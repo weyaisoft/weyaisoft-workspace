@@ -1,6 +1,27 @@
 <!-- trace: BRN-0001 REQ-0001 ARC-0001 IMP-0001 BRN-0002 REQ-0002 ARC-0002 IMP-0002 BRN-0006 REQ-0006 ARC-0006 IMP-0006 -->
 # Repository instructions
 
+## CRITICAL: features first (owner, 2026-11-04; overrides everything below where they disagree)
+
+The work is CAS, owner's app shell, made of capsules: schemas and capsule documents make the UI. Progress is what
+owner can open, see and use, not tickets merged.
+
+- **Land features first.** Every ticket advances one requirement in `PRD/prd.yaml` towards its acceptance line, and
+  lands something owner can see and use. The ticket says so on an `Advances: REQ-NNNN: <the acceptance it moves>`
+  line. Work towards `PRD/goals.md`, in its order.
+- **Fix a bug now only if it's critical:** it blocks a feature (`Critical: blocks REQ-NNNN`), breaks main
+  (`Critical: breaks main`) or loses data (`Critical: loses data`).
+- **Everything else goes on the triage board, `PRD/triage.md`:** non-blocking review notes, Codex findings below P1, edge cases, flaky
+  tests that don't break main, polish, audits and records-only work. Triage it once the main features work.
+- **Planning IDs name real items.** "The IDs a file already cites" is not a reason to open a ticket.
+- **Change the schema or capsule documents to change the UI**, not product code. Product code draws compiled capsules
+  only (REQ-0023); a screen element drawn by `app/src` outside a capsule is a defect, not a feature.
+- **One checker.** `crates/capsule-compiler` (capc) is the one implementation of the rules (decision
+  `capsule_compiler`). `capsuleer-schemas/validate.mjs` is being retired (owner, 2026-11-04): no ticket adds a rule
+  to it, and once it's gone a rule is written once.
+- **Enforced:** `scripts/ticket_check.py` refuses a draft without an `Advances:` or `Critical:` line, an audit without
+  `Critical:`, and Planning IDs that name no item. The lead opens no ticket the check refuses.
+
 ## Context and records
 
 - Before substantive work, read `memory.yaml`, including active tasks, and the relevant entries in `decisions.yaml`, `patterns.yaml`, and `changelog.yaml`. For a small change, read only what is relevant.

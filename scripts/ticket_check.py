@@ -1,5 +1,6 @@
 # trace: BRN-0002 REQ-0002 ARC-0002 IMP-0002
-"""Check a draft ticket before the lead opens it: generated files, size, linked items, what a check-only seat writes,
+"""Check a draft ticket before the lead opens it: what it lands (features first), generated files, size, linked items,
+what a check-only seat writes,
 outside references, host work, unmerged dependencies, the image's producer and in-flight seat branches."""
 import argparse
 import fnmatch
@@ -28,7 +29,7 @@ GENERATED = [
      "outputs": ["app/cas-image.json"]},
 ]
 ID = re.compile(r"\b(?:BRN|REQ|ARC|IMP|TST)-\d+\b")
-SECTION = re.compile(r"(?im)^\s*(?:#+\s*)?(Goal|Planning IDs|Done when|Scope|Tests|Traceability|Output|Builds on|Shapes)"
+SECTION = re.compile(r"(?im)^\s*(?:#+\s*)?(Goal|Advances|Critical|Planning IDs|Done when|Scope|Tests|Traceability|Output|Builds on|Shapes)"
                      r"\s*:\s*")
 PATH = re.compile(r"[\w.-]+(?:/[\w.*?+-]+)+/?")
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -85,6 +86,8 @@ def check(text, impact=None, git=None):
     paths = [p.rstrip(".") for p in PATH.findall(scope)]
     paths = [p.rstrip("/") + "/" if (ROOT / p).is_dir() else p for p in paths]
     findings = []
+    # Features first (AGENTS.md, top): a ticket advances one requirement's acceptance, or fixes something critical.
+    findings.extend(priority(title, values))
     missing = set()
     for row in GENERATED:
         if any(matches(path, pattern) for path in paths for pattern in row["inputs"]):
@@ -135,6 +138,27 @@ def check(text, impact=None, git=None):
         findings.append({"kind": "consumer", "message": "the image's producer is out of scope"})
     findings.extend(check_branches(text, values.get("builds on", ""), paths, git or run_git))
     return findings
+
+
+CRITICAL = re.compile(r"\bblocks\b.*\bREQ-\d+|\bbreaks main\b|\bloses data\b", re.I | re.S)
+
+
+def priority(title, values):
+    """owner, 2026-11-04: land features first; fix a bug now only if it blocks a feature, breaks main or loses data."""
+    found = []
+    advances, critical = values.get("advances", "").strip(), values.get("critical", "").strip()
+    if not advances and not critical:
+        found.append({"kind": "priority", "message": "say what it lands: Advances: REQ-NNNN and the acceptance line it"
+                      " moves forward, or Critical: blocks REQ-NNNN / breaks main / loses data; else it goes on the triage board"})
+    if advances and not re.search(r"\bREQ-\d+\b", advances):
+        found.append({"kind": "priority", "message": "Advances names no REQ item"})
+    if critical and not CRITICAL.search(critical):
+        found.append({"kind": "priority", "message": "Critical must say it blocks a named REQ, breaks main or loses data"})
+    if not ID.search(values.get("planning ids", "")):
+        found.append({"kind": "priority", "message": "Planning IDs must name items, not the IDs a file already cites"})
+    if (title.startswith("Records:") or re.search(r"\baudit\b", title, re.I)) and not critical:
+        found.append({"kind": "priority", "message": "audits and records work wait on the triage board unless critical"})
+    return found
 
 
 def check_branches(text, builds_on, paths, git):
