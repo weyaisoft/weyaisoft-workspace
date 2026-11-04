@@ -40,16 +40,22 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: keyboard Rename updates
   })
   const tab = page.locator(`[data-capsule-id="${TAB}"]`)
   const isFocused = locator => locator.evaluate(element => document.activeElement === element)
+  // Ticket 2653: a key that opens a menu or submenu is followed by the next key only once that menu is drawn and its
+  // first item has focus, and each focus check after a key polls rather than reading once.
+  const opened = async level => {
+    await expect.poll(() => page.getByRole('menu').count()).toBe(level)
+    await expect.poll(() => isFocused(page.getByRole('menu').nth(level - 1).getByRole('menuitem').first())).toBe(true)
+  }
   const openRename = async () => {
-    await tab.focus(); await page.keyboard.press('Shift+F10'); await page.keyboard.press('Home')
+    await tab.focus(); await page.keyboard.press('Shift+F10'); await opened(1); await page.keyboard.press('Home')
     const item = page.getByRole('menuitem', { name: /^Rename\b/ })
-    expect(await isFocused(item)).toBe(true)
+    await expect.poll(() => isFocused(item)).toBe(true)
     expect(await item.getAttribute('aria-disabled'), 'personal text.name with a store enables Rename').not.toBe('true')
     await page.keyboard.press('Enter')
     const panel = page.getByRole('dialog', { name: 'Rename', exact: true })
     await panel.waitFor()
     expect(await panel.evaluate(element => element.matches(':modal'))).toBe(true)
-    expect(await isFocused(panel.getByRole('textbox', { name: 'Name', exact: true }))).toBe(true)
+    await expect.poll(() => isFocused(panel.getByRole('textbox', { name: 'Name', exact: true }))).toBe(true)
     return panel
   }
   const tabTo = async button => {
@@ -57,7 +63,7 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: keyboard Rename updates
       if (await isFocused(button)) return
       await page.keyboard.press('Tab')
     }
-    expect(await isFocused(button), 'the action is reachable by Tab').toBe(true)
+    await expect.poll(() => isFocused(button), 'the action is reachable by Tab').toBe(true)
   }
   try {
     await page.goto(`${origin}/?store=${encodeURIComponent(origin)}&db=capsules&profile=${PROFILE}`)
@@ -70,15 +76,15 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: keyboard Rename updates
     // Tab stays inside the modal; an unsaved draft is discarded by Escape.
     for (let n = 0; n < 6; n++) {
       await page.keyboard.press('Tab')
-      expect(await panel.evaluate(element => element.contains(document.activeElement))).toBe(true)
+      await expect.poll(() => panel.evaluate(element => element.contains(document.activeElement))).toBe(true)
     }
     await page.keyboard.press('Escape')
-    expect(await isFocused(tab)).toBe(true)
+    await expect.poll(() => isFocused(tab)).toBe(true)
     panel = await openRename()
     await page.keyboard.type('Discard this')
     await page.keyboard.press('Escape')
-    expect(await page.getByRole('dialog').count()).toBe(0)
-    expect(await isFocused(tab)).toBe(true); expect(fake.changeSets()).toEqual([])
+    await expect.poll(() => page.getByRole('dialog').count()).toBe(0)
+    await expect.poll(() => isFocused(tab)).toBe(true); expect(fake.changeSets()).toEqual([])
     panel = await openRename()
     const field = panel.getByRole('textbox', { name: 'Name', exact: true })
     expect(await field.inputValue()).toBe('Home')
@@ -94,16 +100,19 @@ for (const width of [1440, 375]) test(`D5 at ${width}px: keyboard Rename updates
     expect(change.reset ?? []).toEqual([])
     // Rename the header tab, then inspect its title as a Swap with partner from the navigation tab.
     // Ticket 2529: the docked tab's menu ends with Pop out, just after Move and (ticket 2580) the Layouts that follows it.
-    await page.locator(`[data-capsule-id="${OTHER_TAB}"]`).focus(); await page.keyboard.press('Shift+F10')
+    await page.locator(`[data-capsule-id="${OTHER_TAB}"]`).focus(); await page.keyboard.press('Shift+F10'); await opened(1)
+    // Ticket 2653: the save's live image starts the capsule machines anew (bar-runtime.ts), and Pop out is offered only
+    // once the tab's pop-out machine runs again, which can trail the new tab label; End before that reached Layouts.
+    await expect.poll(() => page.getByRole('menu').getByRole('menuitem', { name: /^Pop out$/ }).count()).toBe(1)
     await page.keyboard.press('End')
-    expect(await isFocused(page.getByRole('menuitem', { name: /^Pop out$/ }))).toBe(true)
+    await expect.poll(() => isFocused(page.getByRole('menuitem', { name: /^Pop out$/ }))).toBe(true)
     await page.keyboard.press('ArrowUp')
-    expect(await isFocused(page.getByRole('menuitem', { name: /^Layouts$/ }))).toBe(true)
+    await expect.poll(() => isFocused(page.getByRole('menuitem', { name: /^Layouts$/ }))).toBe(true)
     await page.keyboard.press('ArrowUp')
-    expect(await isFocused(page.getByRole('menuitem', { name: /^Move\b/ }))).toBe(true)
-    await page.keyboard.press('Enter'); await page.keyboard.press('End')
-    expect(await isFocused(page.getByRole('menuitem', { name: /^Swap with\b/ }))).toBe(true)
-    await page.keyboard.press('Enter')
+    await expect.poll(() => isFocused(page.getByRole('menuitem', { name: /^Move\b/ }))).toBe(true)
+    await page.keyboard.press('Enter'); await opened(2); await page.keyboard.press('End')
+    await expect.poll(() => isFocused(page.getByRole('menuitem', { name: /^Swap with\b/ }))).toBe(true)
+    await page.keyboard.press('Enter'); await opened(3)
     expect(await page.getByRole('menu').last().getByRole('menuitem').allTextContents()).toEqual(expect.arrayContaining([
       expect.stringMatching(/^My header page \(/) ]))
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape')
