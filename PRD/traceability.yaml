@@ -4166,7 +4166,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 47272717e524ffac94f90be035cc730c909033239db33ff7492e9f09eff180a5
+  reviewed_sha256: 8a9d8db91fe242fa85d9408516a76ed5a69c11d448fce6550963357a62c8e7a0
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
