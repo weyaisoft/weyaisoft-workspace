@@ -120,6 +120,8 @@ pub struct MemoryStore {
     pub image: Option<AppImage>,
     pub notification: Option<WorldRevision>,
     pub cache: SessionCache,
+    /// Plays a build that ships another setting catalogue version (ticket 2649); None ships this build's.
+    pub ships_catalogue: Option<u64>,
 }
 impl Backend for MemoryStore {
     fn world(&self) -> World { self.metadata.clone() }
@@ -133,6 +135,7 @@ impl Backend for MemoryStore {
     fn profile_rows(&self, profile: &str) -> Vec<PersonState> { self.states.values().filter(|r| r.profile == profile).cloned().collect() }
     fn document_named(&self, name: &str) -> bool { self.documents.values().any(|d| d.active && d.name == name) }
     fn named_document(&self, name: &str) -> Option<Document> { self.documents.values().find(|d| d.active && d.name == name).cloned() }
+    fn ships_catalogue_version(&self) -> u64 { self.ships_catalogue.unwrap_or_else(shipped_catalogue_version) }
     fn checkpoint(&self) -> Option<CheckedState> { self.checked.clone() }
     fn image(&self) -> Option<AppImage> { self.image.clone() }
     fn notification(&self) -> Option<WorldRevision> { self.notification.clone() }

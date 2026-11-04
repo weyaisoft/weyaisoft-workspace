@@ -1061,8 +1061,8 @@ fn type_revisions_save_as_a_full_check_of_the_saved_world() {
 }
 
 // Ticket 2625: a setting catalogue revision changes what every value of a revised setting must fit, so the session checks
-// a set with catalogues in full. Each catalogue example gives the incremental session's report the full check gives, an
-// accepted one takes the full path, and saving one is refused until the store writes catalogues.
+// a set with catalogues in full. Each catalogue example gives the incremental session's report the full check gives, and
+// an accepted one takes the full path. Saving one is ticket 2649's: catalogue_revisions_save_as_a_full_check_of_the_saved_world.
 #[test]
 fn catalogue_revisions_fall_back_to_the_full_check() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas/examples");
@@ -1085,11 +1085,105 @@ fn catalogue_revisions_fall_back_to_the_full_check() {
             assert_eq!(taken, ["full"], "{}", path.display());
         }
     }
-    let mut saving: Value = serde_json::from_str(&fs::read_to_string(root.join("valid/change-set-catalogue-revision.json")).unwrap()).unwrap();
-    saving["check_only"] = json!(false);
-    let (checked, token) = session.check_change_set("catalogue-save", &saving.to_string(), 0);
+}
+
+// Ticket 2649: saving a set with catalogues rewrites the setting catalogue and the ledger where the world holds them, keeps
+// a carried migration as a document named as a new capsule is, and moves the held values the step's migration maps or
+// retires: capsules' own values and stored values alike, including values an earlier set saved, which the documents
+// don't hold until the full check writes the trial's back. The held world is then exactly a full check of the saved
+// documents, and a restore under the recomputed binding is accepted. A dry run and a refused set have no token.
+#[test]
+fn catalogue_revisions_save_as_a_full_check_of_the_saved_world() {
+    let options = Options::default();
+    let examples = options.root.join("examples");
+    let schemas: Vec<_> = json_paths(&options.root.join("schemas")).into_iter()
+        .filter(|p| p.file_name().unwrap() != "index.json")
+        .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(), fs::read_to_string(p).unwrap())).collect();
+    let schema_docs: Vec<(&str, &str)> = schemas.iter().map(|(n, t)| (n.as_str(), t.as_str())).collect();
+    let index = fs::read_to_string(options.root.join("schemas/index.json")).unwrap();
+    let parsed = |session: &Session| -> Vec<(String, Value)> {
+        session.world_documents().into_iter().map(|(n, t)| (n, serde_json::from_str(&t).unwrap())).collect()
+    };
+    let tagged = |docs: &[(String, Value)], tag: &str| docs.iter().filter(|(_, d)| d["schema"] == tag).cloned().collect::<Vec<_>>();
+    // The saved world, checked from scratch, gives the same held world, and a restore under its binding holds it.
+    let full_check = |session: &Session, revision: u64, case: &str| {
+        let documents = session.world_documents();
+        let mut fresh = Session::from_documents(&schema_docs, &index, &document_pairs(&documents));
+        assert!(fresh.check_documents(&[], revision).accepted(), "{case}: the saved world passes a full check");
+        let saved = session.save_state(revision).unwrap();
+        assert!(saved == fresh.save_state(revision).unwrap(), "{case}: the held world equals a full check of the saved world");
+        let restored = Session::restore_state(&saved, &fresh.state_binding(revision)).unwrap();
+        assert_eq!(restored.world_documents(), documents, "{case}: a restore under the recomputed binding holds the saved world");
+    };
+    let read = |file: &str| -> Value { serde_json::from_str(&fs::read_to_string(examples.join("valid").join(file)).unwrap()).unwrap() };
+
+    // The corpus example adds appearance.badge; the corpus world already holds the step's migration, so none is added.
+    let mut session = Session::with_world(&options);
+    assert!(session.check_documents(&[], 0).accepted());
+    let held = session.save_state(0).unwrap();
+    let mut change = read("change-set-catalogue-revision.json");
+    assert!(session.check_change_set("catalogue-save", &change.to_string(), 0).1.is_none(), "a dry run has no token");
+    let mut stale = change.clone(); stale["catalogues"][0]["replaces_version"] = json!(7); stale["check_only"] = json!(false);
+    let (refused, token) = session.check_change_set("catalogue-save", &stale.to_string(), 0);
+    assert!(!refused.accepted() && token.is_none(), "{}", report(refused));
+    assert!(session.save_state(0).unwrap() == held, "dry runs and refusals change nothing");
+    let before = parsed(&session);
+    change["check_only"] = json!(false);
+    let (checked, token) = session.check_change_set("catalogue-save", &change.to_string(), 0);
     assert!(checked.accepted(), "{}", report(checked));
-    let refused = session.advance(token.unwrap()).unwrap_err();
-    assert!(refused.contains("saving a change set's catalogues isn't supported yet"), "{refused}");
-    assert!(session.check_documents(&[], 0).accepted(), "a refused save leaves the held world as it was");
+    assert_eq!(session.advance(token.unwrap()), Ok(1));
+    let after = parsed(&session);
+    let catalogue = &tagged(&after, "capsuleer/setting-catalogue@1")[0].1;
+    assert_eq!(catalogue["version"], 2);
+    assert_eq!(catalogue["settings"].as_array().unwrap().last().unwrap(), &change["catalogues"][0]["add"][0]);
+    assert_eq!(tagged(&after, "capsuleer/setting-ledger@1")[0].1["settings"].as_array().unwrap().last().unwrap(), "appearance.badge");
+    assert_eq!(tagged(&after, "capsuleer/migration@1"), tagged(&before, "capsuleer/migration@1"), "the held migration applies; none is added");
+    full_check(&session, 1, "example");
+    assert!(session.state_binding(1) != Session::with_world(&options).state_binding(1), "the catalogue is part of the binding");
+
+    // A world without the held step: a set first saves stored values the documents don't hold, then the revision caps
+    // opacity at 50 and carries a migration that maps the saved override of 90 to 50 and weight.panel's own weight of 3
+    // to 2, and retires every layout.width value.
+    let held = ["migration-catalogue-2.json", "change-set-catalogue-revision.json"];
+    let corpus: Vec<(String, String)> = Session::with_world(&options).world_documents().into_iter()
+        .filter(|(n, _)| !held.iter().any(|h| n.replace('\\', "/").ends_with(h))).collect();
+    let mut session = Session::from_documents(&schema_docs, &index, &document_pairs(&corpus));
+    assert!(session.check_documents(&[], 0).accepted());
+    let mut scopes = read("change-set-setting-scopes.json");
+    scopes["check_only"] = json!(false); scopes["state"] = json!([]); scopes["state_reset"] = json!([]);
+    let (checked, token) = session.check_change_set("scopes", &scopes.to_string(), 0);
+    assert!(checked.accepted(), "{}", report(checked));
+    assert_eq!(session.advance(token.unwrap()), Ok(1));
+    let opacity = json!({"id":"appearance.opacity","group":"appearance","value_type":{"kind":"int","min":0,"max":50,"unit":"percent"},
+        "default":50,"scopes":["shared","personal"],"label_key":"setting.appearance.opacity.label","since":1,"help_key":"setting.appearance.opacity.help"});
+    let migration = json!({"schema":"capsuleer/migration@1","layer":"setting-catalogue","from_version":1,"to_version":2,"steps":[
+        {"op":"map_value","setting":"appearance.opacity","map":[{"from":90,"to":50}]},
+        {"op":"map_value","setting":"layout.weight","map":[{"from":3,"to":2}]},
+        {"op":"retire_values","setting":"layout.width","reason":"Widths are set by the layout now."}]});
+    let mut change = read("change-set-catalogue-revision.json");
+    change["base_world_revision"] = json!(1); change["check_only"] = json!(false);
+    change["catalogues"][0]["revise"] = json!([opacity]);
+    change["catalogues"][0]["migration"] = migration.clone();
+    let (checked, token) = session.check_change_set("catalogue-save", &change.to_string(), 1);
+    assert!(checked.accepted(), "{}", report(checked));
+    assert_eq!(session.advance(token.unwrap()), Ok(2));
+    let after = parsed(&session);
+    let catalogue = &tagged(&after, "capsuleer/setting-catalogue@1")[0].1;
+    assert_eq!(catalogue["settings"].as_array().unwrap().iter().find(|s| s["id"] == "appearance.opacity").unwrap(), &opacity);
+    assert_eq!(after.iter().find(|(n, _)| n == "catalogue-save@2.catalogues[0].migration").map(|(_, d)| d), Some(&migration),
+        "a carried migration is a document of its own");
+    let values = tagged(&after, "capsuleer/setting-value@1");
+    let override_ = values.iter().map(|(_, v)| v).find(|v| v["setting"] == "appearance.opacity" && v["scope"] == "override").unwrap();
+    assert_eq!((&override_["value"], &override_["revision"]), (&json!(50), &json!(4)), "the saved override is mapped, keeping its revision");
+    assert!(!values.iter().any(|(_, v)| v["setting"] == "layout.width"), "every layout.width value is retired: {values:?}");
+    let weight = after.iter().map(|(_, d)| d).find(|d| d["schema"] == "capsuleer/capsule@1" && d["id"] == "weight.panel").unwrap();
+    assert_eq!(weight["values"]["layout.weight"], 2, "a capsule's own value is mapped");
+    full_check(&session, 2, "migration");
+    // The held world holds the values the set saved: replacing the mapped override names its saved revision.
+    let mut next = json!({"schema":"capsuleer/change-set@1","id":"after","made_by":{"kind":"agent","id":"builder"},"intent":"Turn the override on.",
+        "base_world_revision":2,"check_only":true,"put":[],"delete":[],"text":{},
+        "set":[{"replaces_revision":4,"value":override_.clone()}]});
+    next["set"][0]["value"]["revision"] = json!(5); next["set"][0]["value"]["enabled"] = json!(true);
+    let (checked, _) = session.check_change_set("after", &next.to_string(), 2);
+    assert!(checked.accepted(), "{}", report(checked));
 }
