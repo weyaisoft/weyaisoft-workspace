@@ -132,6 +132,7 @@ impl Backend for MemoryStore {
     fn person_rows(&self) -> Vec<PersonState> { self.states.values().cloned().collect() }
     fn profile_rows(&self, profile: &str) -> Vec<PersonState> { self.states.values().filter(|r| r.profile == profile).cloned().collect() }
     fn document_named(&self, name: &str) -> bool { self.documents.values().any(|d| d.active && d.name == name) }
+    fn named_document(&self, name: &str) -> Option<Document> { self.documents.values().find(|d| d.active && d.name == name).cloned() }
     fn checkpoint(&self) -> Option<CheckedState> { self.checked.clone() }
     fn image(&self) -> Option<AppImage> { self.image.clone() }
     fn notification(&self) -> Option<WorldRevision> { self.notification.clone() }
@@ -151,6 +152,14 @@ impl Backend for MemoryStore {
             if patch.rows.settings.iter().any(|v| self.settings.contains_key(&v.id) || !settings.insert(&v.id)) {
                 return Err("duplicate stored setting value while loading".into());
             }
+        }
+        // The module try_inserts each document row after its deletes, and ordinal is the table's primary key, so a row for an
+        // ordinal that is neither new nor deleted in the same patch fails there; it fails here the same way, before any write
+        // (review round 1 of ticket 2608: a rewritten type document must be deleted and inserted, not overwritten).
+        let mut inserted = std::collections::BTreeSet::new();
+        if let Some(d) = patch.rows.documents.iter().find(|d| (self.documents.contains_key(&d.ordinal) && !patch.delete_documents.contains(&d.ordinal))
+            || !inserted.insert(d.ordinal)) {
+            return Err(format!("document ordinal {} is already stored; delete it in the same patch to replace it", d.ordinal));
         }
         // Fault injection alone needs a recovery copy; measured calls use ordinary point writes.
         let backup = self.fail_after.map(|_| self.clone());

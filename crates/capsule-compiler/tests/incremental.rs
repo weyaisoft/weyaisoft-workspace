@@ -983,8 +983,8 @@ fn held_baseline_phase_timings() {
 }
 
 // Ticket 2583: a change set's types change every capsule of the type, so the session checks such a set in full. Each
-// type-revision example gives the incremental session's report the full check gives, an accepted one takes the full
-// path, and saving one is refused until the store writes types.
+// type-revision example gives the incremental session's report the full check gives, and an accepted one takes the
+// full path. Saving one is ticket 2608's: type_revisions_save_as_a_full_check_of_the_saved_world.
 #[test]
 fn type_revisions_fall_back_to_the_full_check() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas/examples");
@@ -1007,13 +1007,57 @@ fn type_revisions_fall_back_to_the_full_check() {
             assert_eq!(taken, ["full"], "{}", path.display());
         }
     }
-    let mut saving: Value = serde_json::from_str(&fs::read_to_string(root.join("valid/change-set-type-revision.json")).unwrap()).unwrap();
-    saving["check_only"] = json!(false);
-    let (checked, token) = session.check_change_set("types-save", &saving.to_string(), 0);
-    assert!(checked.accepted(), "{}", report(checked));
-    let refused = session.advance(token.unwrap()).unwrap_err();
-    assert!(refused.contains("saving a change set's types isn't supported yet"), "{refused}");
-    assert!(session.check_documents(&[], 0).accepted(), "a refused save leaves the held world as it was");
+}
+
+// Ticket 2608: saving a set with types writes each type where the world declares it (a package's type in its package's
+// types, a new type as a document named as a new capsule is), and the held world is then exactly a full check of the
+// saved documents: the same checked-state bytes, and a restore under the recomputed binding is accepted. A dry run
+// has no token, and a refused set none either; neither changes the held world.
+#[test]
+fn type_revisions_save_as_a_full_check_of_the_saved_world() {
+    let options = Options::default();
+    let examples = options.root.join("examples");
+    let schemas: Vec<_> = json_paths(&options.root.join("schemas")).into_iter()
+        .filter(|p| p.file_name().unwrap() != "index.json")
+        .map(|p| (p.file_name().unwrap().to_string_lossy().into_owned(), fs::read_to_string(p).unwrap())).collect();
+    let index = fs::read_to_string(options.root.join("schemas/index.json")).unwrap();
+    let saved_type = |session: &Session, id: &str| -> Value {
+        let (source, slot) = session.type_source(id).unwrap_or_else(|| panic!("no source for {id}"));
+        let docs: Vec<(String, Value)> = session.world_documents().into_iter().map(|(n, t)| (n, serde_json::from_str(&t).unwrap())).collect();
+        let doc = &docs.iter().find(|(n, _)| *n == source).unwrap().1;
+        slot.map_or_else(|| doc.clone(), |slot| doc["types"][slot].clone())
+    };
+    for (file, id, source) in [("change-set-type-revision.json", "statusline.panel", None),
+        ("change-set-type-new.json", "noticeboard", Some("types-save@1.types[0].type"))] {
+        let mut session = Session::with_world(&options);
+        assert!(session.check_documents(&[], 0).accepted());
+        let mut change: Value = serde_json::from_str(&fs::read_to_string(examples.join("valid").join(file)).unwrap()).unwrap();
+        let held = session.save_state(0).unwrap();
+        // A dry run and a refused set give no token and leave the held world as it was.
+        assert!(session.check_change_set("types-save", &change.to_string(), 0).1.is_none(), "{file}: a dry run has no token");
+        let mut stale = change.clone(); stale["types"][0]["replaces_version"] = json!(7); stale["check_only"] = json!(false);
+        let (refused, token) = session.check_change_set("types-save", &stale.to_string(), 0);
+        assert!(!refused.accepted() && token.is_none(), "{file}: {}", report(refused));
+        assert!(session.save_state(0).unwrap() == held, "{file}: dry runs and refusals change nothing");
+        change["check_only"] = json!(false);
+        let (checked, token) = session.check_change_set("types-save", &change.to_string(), 0);
+        assert!(checked.accepted(), "{file}: {}", report(checked));
+        assert_eq!(session.advance(token.unwrap()), Ok(1), "{file}");
+        assert_eq!(saved_type(&session, id), change["types"][0]["type"], "{file}: the type is saved as written");
+        if let Some(source) = source { assert_eq!(session.type_source(id), Some((source.to_string(), None)), "{file}"); }
+        else { assert!(session.type_source(id).unwrap().1.is_some(), "{file}: a package's type keeps its slot"); }
+        // The saved world, checked from scratch, gives the same held world.
+        let documents = session.world_documents();
+        let borrowed: Vec<(&str, &str)> = documents.iter().map(|(n, t)| (n.as_str(), t.as_str())).collect();
+        let schema_docs: Vec<(&str, &str)> = schemas.iter().map(|(n, t)| (n.as_str(), t.as_str())).collect();
+        let mut fresh = Session::from_documents(&schema_docs, &index, &borrowed);
+        assert!(fresh.check_documents(&[], 1).accepted(), "{file}: the saved world passes a full check");
+        let saved = session.save_state(1).unwrap();
+        assert!(saved == fresh.save_state(1).unwrap(), "{file}: the held world equals a full check of the saved world");
+        let restored = Session::restore_state(&saved, &fresh.state_binding(1)).unwrap();
+        assert_eq!(restored.world_documents(), documents, "{file}: a restore under the recomputed binding holds the saved world");
+        assert!(session.state_binding(1) != Session::with_world(&options).state_binding(1), "{file}: the type is part of the binding");
+    }
 }
 
 // Ticket 2625: a setting catalogue revision changes what every value of a revised setting must fit, so the session checks

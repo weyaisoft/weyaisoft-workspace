@@ -22,7 +22,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: c1a3d1463bebac1393e9d9e9d34488f9ed873f85c1be33f3a47f1f7804db54a1
+  reviewed_sha256: 7f042e46395a0a0b5de79471d692c1c990ac6f3560af8068f38ed85cc0897ec7
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -4166,7 +4166,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Mapped when the file was added; reviewed against revision 2.
-  reviewed_sha256: 888addcb8af2898d96e7fdca2af11403325360bee0cbe464c223a96e7b44f2dd
+  reviewed_sha256: 4b7d5faeab9ac21e184c973066a0e5fb3c53751747bc651b401d5d051c196c9a
 - path: .claude/skills/housekeeping/SKILL.md
   role: implementation
   mode: inline
@@ -12312,7 +12312,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: b01d6b722cca9e39cd2ea90876bd7efdb8fa2a856fa6adab4cc6d06da61b2c30
+  reviewed_sha256: 9e1acf04ee296212b89c6cc96f8730cdccb30abc3bda914d3b3572f6ebcf4e00
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -14396,6 +14396,108 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   reviewed_sha256: f8c12f29e07892ba7de706e5f800036d02f44379901f51b4b4d29a3bf43ef1b0
+- path: app/layout-switch-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Ticket 2618 - the built app at 1440 and 375 px steps through the named layouts with Ctrl+Alt and the wheel, previews without a write, applies on letting go, and Escape, a refused apply, the lock and no layouts change nothing.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: REQ-0030
+    reviewed_revision: 3
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: ARC-0015
+    reviewed_revision: 6
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: IMP-0017
+    reviewed_revision: 6
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  - id: TST-0014
+    reviewed_revision: 6
+    review_note: Ticket 2618 - the switch_layout hotkey steps, previews and applies named layouts; reviewed against this revision.
+  reviewed_sha256: d1d9958c1e78b050b88365c76602778e1aa8f8cc86c509a6c7449c0f68708701
 - path: app/layouts-browser.test.mjs
   role: test
   mode: inline
@@ -16685,7 +16787,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: 7e083d0e5df6d144e493dcde1985f21e30e0425f2275a5f0b2801898fc015784
+  reviewed_sha256: 7075f97f3382d8c10717d8ab3781d2b5a1a3990cdd055b2386e32640971ececc
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -18200,7 +18302,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked host grips, dashed and solid outlines, cancellation and live-safe Place-in saving.
-  reviewed_sha256: a53d25ba79503f3b2e602eb41b5138bb3d1383cdcf2c839b76c59205b2b295b1
+  reviewed_sha256: 0432c91c2f81d027d84bc4f83cfbba4ff6d9ecb5a5c9129d546d774518c8638e
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -22858,7 +22960,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
-  reviewed_sha256: 8ad65fdc60a50ddd3dbbe75d9b7e7f625396227e2e625a12989ec81262a96f63
+  reviewed_sha256: 1bb6246efbb91522b5a749c5be2bcbd7c9b70f70785759627b2b447d277f575a
 - path: app/src/layouts.tsx
   role: implementation
   mode: inline
@@ -22978,7 +23080,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2580 - named layouts saved, previewed and applied from the default menu; reviewed against this revision.
-  reviewed_sha256: ea02b35ca64f432d67488868e5678452525d2bb80594fea7cadea476b3c7325d
+  reviewed_sha256: 43a6f1a5aa405c5c182f85814edb2994121f0b8d6d543cb7cec8aea5542c78fb
 - path: app/src/text-keys.test.tsx
   role: test
   mode: inline
@@ -23909,7 +24011,7 @@ files:
   - id: TST-0014
     reviewed_revision: 6
     review_note: Ticket 2123 - docked grips remain outside the keyboard capsule navigation order.
-  reviewed_sha256: 9cfcff40efe36d76ea1be7104ef0cc313a667377fc96a0558aaec7dc975c6791
+  reviewed_sha256: 54595f4ac0ecbfe1ccf5eabce0505cf0a763cb01842ef153a5d7918f3ba51fd2
 - path: app/src/keys.ts
   role: implementation
   mode: inline
@@ -24086,7 +24188,7 @@ files:
   - id: ARC-0015
     reviewed_revision: 6
     review_note: Ticket 1693 - preserve DOM and keyboard ancestry for floating placement.
-  reviewed_sha256: c3409ce99ae323a93afe7a073e1511375dbf687628921906f36f811c76837077
+  reviewed_sha256: b44e4721a5a879d21e866578cde7576f54a5a6f099c52c33ceb342088237abe7
 - path: app/src/main.tsx
   role: implementation
   mode: inline
@@ -29942,7 +30044,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths.
-  reviewed_sha256: 683ba1e6d35792ea2ad4cf0a09c3b0f68f8cfab4aacd8c017a3e6907d7e7d83c
+  reviewed_sha256: 0580f0f183a4f77878d3b3854e0ace3828942fce11f776268e04057c8b9744c5
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -32285,7 +32387,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 03b6b47efe9f705e0c9004054293bacf689220065219474066dae4377126d48d
+  reviewed_sha256: 23046a01b3fe57b0c25c15745bd05a961473d09682747229835b9629cbddb49a
 - path: capsuleer-schemas/catalogue-changes.test.mjs
   role: test
   mode: inline
@@ -94494,7 +94596,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: 5bce3552c7171d27b4f2ca1693d5b8532014fdcb9edfb2c7c17e6f36a94dca09
+  reviewed_sha256: f028f7daf5f70e547c9567fd6f6ba3f5250253e219682cb82c08ab03476d19ee
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -96097,7 +96199,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 52d4f9dbfe1e6073c73e209bd3a2f363b428b8f69fc127fa3fd20744b971ef96
+  reviewed_sha256: b4725b9a08e61e632d767da06a90430ee3954c4191b5c7e36397f96ddc0d964f
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -102225,7 +102327,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 79cb402c060e0eafb12d7aa20d8fd435e88b71d9a5f116ac506392c875cd8289
+  reviewed_sha256: 7e85c97c85ff16bc153d819761cb7b85442fb0c3523bf3758060ecdac81dbc11
 - path: crates/capsule-compiler/tests/manual.rs
   role: test
   mode: inline
@@ -108226,7 +108328,7 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: 0212c4e1992eaa883bfeb27e1f2164cbadf78d90393565b7379673ffceb5659f
+  reviewed_sha256: c3ae762addc82fe75f41a0d93ef7c97172be14eb1214a993b2d680ad327d95dd
 - path: app/test-fonts/DejaVuSans.ttf
   role: support
   mode: manifest
@@ -108509,7 +108611,7 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: 817eaaf5e03fa85829f0a840e5db3ff533be82b0a664786b415ca2aa29693b61
+  reviewed_sha256: 01cdf267669aaad10c79da437622a6d13dda3042d8f20d0f208c4e5d385b2a52
 - path: fork/capsule-store/src/native.rs
   role: implementation
   mode: inline
@@ -108641,7 +108743,7 @@ files:
     reviewed_revision: 9
     review_note: Ticket 1685 publishes only numeric revision metadata; profile payloads and every other
       table remain private.
-  reviewed_sha256: ae4b154533a76bbf4e041f730f6554e0fe3e3befb34ad96e12699e42a54df02b
+  reviewed_sha256: 7e7dd87404809a5049599408ec875e4e78a63ae0789ce5d32b2d71377795b248
 - path: fork/capsule-store/test_probe.py
   role: test
   mode: inline
@@ -109292,6 +109394,97 @@ files:
     review_note: Ticket 550 - S4 compiler report equivalence, atomic writes, dry runs and isolated native
       measurements.
   reviewed_sha256: c42187831e834426c803aa207c4c6794ba38c1e05effa4338d4c1b2e99e30243
+- path: fork/capsule-store/tests/type_revisions.rs
+  role: test
+  mode: inline
+  reason: Ticket 2608 - the store saves a change set's types with its other writes, reads them back, restores
+    under the recomputed catalogue binding, and writes nothing for an interrupted save, a dry run or a refusal.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: REQ-0025
+    reviewed_revision: 3
+    review_note: Ticket 2608 - a change set's types save with the rest of the set, all or nothing.
+  - id: REQ-0026
+    reviewed_revision: 2
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: REQ-0037
+    reviewed_revision: 3
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: REQ-0038
+    reviewed_revision: 2
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: REQ-0039
+    reviewed_revision: 2
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: REQ-0040
+    reviewed_revision: 3
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: REQ-0041
+    reviewed_revision: 3
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: REQ-0051
+    reviewed_revision: 1
+    review_note: Ticket 2608 - an origin or requirement of the items this test serves, cited with them.
+  - id: ARC-0018
+    reviewed_revision: 4
+    review_note: Ticket 2608 - the type revision in the change set's write vocabulary, now saved by the store.
+  - id: IMP-0010
+    reviewed_revision: 4
+    review_note: Ticket 2608 - the store's save path writes type rows and recomputes the catalogue binding in one commit.
+  - id: IMP-0022
+    reviewed_revision: 4
+    review_note: Ticket 2608 - type revision writes, saved (build ticket 2 of the revision-writes research).
+  - id: TST-0008
+    reviewed_revision: 4
+    review_note: Ticket 2608 - saves each valid type example, restarts, interrupts the save, and checks dry runs and refusals.
+  reviewed_sha256: 21d6e130db5dd88ca1cf903cfbf32262017389343e916cce3dd0689c089c303c
 - path: fork/capsule-store/tests/world_revision.rs
   role: test
   mode: inline
@@ -112906,7 +113099,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
-  reviewed_sha256: ea9e9780a8711579fc39481c6b2b49e10ad0f7206f46fca770a52a14b0e92f2c
+  reviewed_sha256: 4e640b1b9762dfbf21a3c6742eec0578f7efa499890b71aa1b7051b6e3031f45
 - path: packages/cas/manual.md
   role: support
   mode: generated

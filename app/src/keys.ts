@@ -119,9 +119,12 @@ function signature(trigger: Trigger): string {
 
 // One controller owns the current rendered app. It records declared targets and never executes them.
 export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLElement>, rootId: string): () => void {
-  const root = elements.get(rootId)
-  if (!root) return () => {}
-  const doc = root.ownerDocument, state: InputSnapshot = { raised: [], clashes: [], errors: [] }
+  const first = elements.get(rootId)
+  if (!first) return () => {}
+  // Ticket 2618: a named layout's preview draws the app anew while the keys stay held, so the app's root element is read
+  // when it is needed rather than kept from when the keys were attached.
+  const app = () => { const now = elements.get(rootId); return now?.isConnected ? now : first }
+  const doc = first.ownerDocument, state: InputSnapshot = { raised: [], clashes: [], errors: [] }
   const maps = new Map<string, Binding[]>(), reported = new Set<string>()
   let history: { key: string; time: number }[] = [], progress = new Map<string, Set<number>>()
   // A preview follows its binding's scope; keys a binding took are held back until they're let go.
@@ -134,17 +137,17 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   const floatControl = (e: EventTarget | null) => e instanceof HTMLElement && !e.hasAttribute('data-capsule-id') &&
     !!e.closest('[data-floating="true"]') && e.matches(controls) && !e.matches(':disabled') && e.tabIndex >= 0
   const stop = (e: EventTarget | null) => e instanceof HTMLElement && (e.hasAttribute('data-focus-stop') || floatControl(e))
-  const drawn = (stops = false) => [...root.querySelectorAll<HTMLElement>(stops ? `[data-capsule-id], [data-focus-stop], ${controls}` : '[data-capsule-id]')].concat(root)
+  const drawn = (stops = false) => { const root = app(); return [...root.querySelectorAll<HTMLElement>(stops ? `[data-capsule-id], [data-focus-stop], ${controls}` : '[data-capsule-id]')].concat(root)
     .filter(e => (stop(e) || elements.get(e.dataset.capsuleId!) === e) && e.isConnected && !e.closest('[hidden], [inert]'))
     .filter(e => { for (let p: HTMLElement | null = e; p; p = p.parentElement) {
       const style = getComputedStyle(p); if (style.display === 'none' || style.visibility === 'hidden') return false
       if (p === root) break
     } return true })
-    .sort((a, b) => a === b ? 0 : a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
+    .sort((a, b) => a === b ? 0 : a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1) }
   const owner = (node: EventTarget | null): string | undefined => {
     const element = node instanceof Element ? node.closest<HTMLElement>('[data-capsule-id]') : null
     const id = element?.dataset.capsuleId
-    return id && elements.get(id) === element && root.contains(element) ? id : undefined
+    return id && elements.get(id) === element && app().contains(element) ? id : undefined
   }
   const withinApp = (target: EventTarget | null) => target === doc || target === doc.body || target === doc.documentElement || !!owner(target)
   const inScope = (ancestor: string, descendant?: string) => !!descendant && !!elements.get(ancestor)?.contains(elements.get(descendant) ?? null)
@@ -205,7 +208,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     const detail = { keys: [...new Set(uses.map(use => signature(use.binding.trigger)))],
       keymaps: [...new Set(uses.map(use => use.keymap))], capsules: [...new Set(uses.map(use => use.owner))] }
     state.clashes.push(detail)
-    root!.dispatchEvent(new CustomEvent('capsule-keymap-clash', { detail: structuredClone(detail), bubbles: true }))
+    app().dispatchEvent(new CustomEvent('capsule-keymap-clash', { detail: structuredClone(detail), bubbles: true }))
   }
   function scan() {
     const groups = new Map<string, Use[]>()
@@ -231,7 +234,11 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     return true
   }
   const cancelPress = () => { if (press) clearTimeout(press.timer); press = undefined }
-  const cancelPreview = () => { preview = undefined; delete state.preview }
+  // Ticket 2618: each change to a held preview, and its end, is raised on the app's root as capsule-preview (the preview's
+  // Raised, or null when it ends), so the app can draw what letting go would choose. Letting go raises the binding's
+  // target as before.
+  const showPreview = () => app().dispatchEvent(new CustomEvent('capsule-preview', { detail: state.preview ? structuredClone(state.preview) : null, bubbles: true }))
+  const cancelPreview = () => { const had = preview !== undefined; preview = undefined; delete state.preview; if (had) showPreview() }
   // After focus or the pointer moves, a started sequence keeps its progress while its binding is still active.
   function rescope() {
     const live = new Set(active().map(identity))
@@ -264,6 +271,8 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
     if (!withinApp(event.target) || event.defaultPrevented || event.isComposing) return
     const name = key(event)
     if (!name) return
+    // Ticket 2618: Escape while a held preview shows ends it, so letting go of the held keys then raises nothing.
+    if (preview && name === 'escape') { event.preventDefault(); consumed.add(event.code || name); cancelPreview(); return }
     // A held key raises its binding once, and its repeats stay held back from the browser. Only an unbound Tab
     // repeats, to keep moving focus.
     const physical = event.code || name
@@ -326,6 +335,7 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
       if (preview && (identity(preview.use) !== identity(use) || preview.use.capsule !== use.capsule)) cancelPreview()
       preview = { use, steps: (preview?.steps ?? 0) + step }
       state.preview = record(use, { direction: preview.steps >= 0 ? 'forward' : 'back', steps: Math.abs(preview.steps) })
+      showPreview()
     } else fire(uses, { direction: step > 0 ? 'forward' : 'back', steps: 1 })
   }
   function pointerdown(event: PointerEvent) {
@@ -374,7 +384,15 @@ export function attachKeys(image: AppImage, elements: ReadonlyMap<string, HTMLEl
   }
   function refocus() { state.focused = owner(doc.activeElement); scan() }
   function focusout(event: FocusEvent) {
-    if (!owner(event.relatedTarget) && state.focused) { state.focused = undefined; cancelPreview(); cancelPress(); rescope() }
+    if (owner(event.relatedTarget) || !state.focused) return
+    // Ticket 2618: a redraw (a named layout's preview) removes the focused capsule's element, and the browser raises
+    // focusout while it is still in the document; the app then gives focus back to the capsule drawn anew. That isn't the
+    // person moving focus, so the decision waits until the removal is done, and a held preview carries on.
+    const left = event.target, id = state.focused
+    queueMicrotask(() => {
+      if ((left instanceof Node && !left.isConnected) || state.focused !== id) return
+      state.focused = undefined; cancelPreview(); cancelPress(); rescope()
+    })
   }
   const listeners: [string, EventListener][] = [
     ['focusin', focus as EventListener], ['focusout', focusout as EventListener], ['pointerover', hover as EventListener], ['pointerout', hover as EventListener],

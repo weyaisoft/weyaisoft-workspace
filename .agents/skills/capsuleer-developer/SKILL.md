@@ -32,6 +32,9 @@ ran, and timeouts that only happen under load.
   Report the list under `class:` (section 5). Fix every finding, or say in your summary why one is wrong, citing the
   file and line. Keep every earlier round's regressions. After the fix, run the ticket's whole test files, not only
   the new test.
+- Answer every blocker ID in `blocker_resolutions`, the non-blocking ones too. A `fixed` answer needs a non-empty
+  `where` and `regression`, and the bus refuses the whole result without them. For a fix no test can show (a comment,
+  a name, a doc line), set `regression` to "none: <what changed>, checked by reading <file>".
 - If the change walks capsules, types or values (a collector, digest, emitter, reference finder or op lookup), read a
   capsule's op and limits through the shared helper (`effectiveOp` in validate.mjs, and the compiler's equivalent),
   never its own `logic` field. Recognise data by the type the schema declares, never by a field's name or shape. Add

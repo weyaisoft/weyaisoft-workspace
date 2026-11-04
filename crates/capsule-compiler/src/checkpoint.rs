@@ -493,10 +493,6 @@ impl crate::Session {
     pub fn advance(&mut self, change: crate::AcceptedChange) -> Result<u64, String> {
         if !Arc::ptr_eq(&change.owner, &self.owner) { return Err("accepted change belongs to another session generation".into()); }
         if self.checks_cache.revision() != Some(change.trial.base_revision()) { return Err("accepted change belongs to another world revision".into()); }
-        // Ticket 2583: both checkers check a change set's types; saving them is the store's next ticket, so a saving set
-        // that carries any is refused here rather than holding a type the store's rows don't.
-        if !crate::list(&change.document.1["types"]).is_empty() { return Err("saving a change set's types isn't supported yet; check it with check_only".into()); }
-
         // Ticket 2625: both checkers check a change set's setting catalogue revision; saving one is the store's later
         // ticket, so a saving set that carries one is refused here rather than holding a catalogue the store's rows don't.
         if !crate::list(&change.document.1["catalogues"]).is_empty() { return Err("saving a change set's catalogues isn't supported yet; check it with check_only".into()); }
@@ -534,12 +530,28 @@ impl crate::Session {
                 appended.push((source, serde_json::json!({"schema":"capsuleer/text@1","locale":locale,"entries":remaining})));
             }
         }
+        // Ticket 2608: each type is written where the held world declares it, as the store writes its row: a standalone
+        // type replaces its document, a package's type its slot in the package's types, and a new type is a document of
+        // its own named as a new capsule is.
+        let mut retyped = vec![];
+        for (i, entry) in crate::list(&change_set["types"]).iter().enumerate() {
+            match self.checks_cache.type_source(crate::s(&entry["type"]["id"])) {
+                Some((source, slot)) => retyped.push((source, slot, entry["type"].clone())),
+                None => appended.push((format!("{name}.types[{i}].type"), entry["type"].clone())),
+            }
+        }
         // Check every new identity before editing any source or installing the accepted world.
         check_document_names(appended.iter().map(|(name, _)| name.as_str())).map_err(|e| e.json().to_string())?;
         for (offset, (source, _)) in appended.iter().enumerate() {
             if let Some(first) = self.checks_cache.source_position(source) {
                 return Err(duplicate_document_name(source, first, self.documents.len() + offset).json().to_string());
             }
+        }
+        let typed = !crate::list(&change_set["types"]).is_empty();
+        let before = typed.then(|| self.documents.clone());
+        for (source, slot, value) in retyped {
+            let doc = &mut self.documents[self.checks_cache.document_position(&source)].1;
+            match slot { Some(slot) => doc["types"][slot] = value, None => *doc = value }
         }
         for (source, edit) in &delta.edits {
             let doc = &mut self.documents[self.checks_cache.document_position(source)].1;
@@ -574,12 +586,31 @@ impl crate::Session {
             if doc["schema"] == "capsuleer/capsule@1" { delta.capsule(source, None, doc); }
         }
         self.documents.extend(appended);
-        let revision = self.checks_cache.advance(change.trial, &self.documents, &self.schemas, &delta);
+        let revision = if let Some(before) = before {
+            // A type revision changes what every capsule of the type inherits, which the incremental indexes don't
+            // follow, so the held world becomes a full check of the saved documents, holding the trial's person state.
+            let revision = change.trial.base_revision() + 1;
+            let mut rebuilt = Self::assemble(self.schemas.clone(), self.documents.iter().cloned().map(Ok).collect(),
+                Ok(self.schema_index.clone()), self.errors.clone());
+            let report = rebuilt.check_documents(&[], revision);
+            if !report.accepted() {
+                self.documents = before;
+                return Err(format!("the saved world's full check refused the accepted change set: {}",
+                    report.refusals.iter().map(|d| d.json().to_string()).collect::<Vec<_>>().join("; ")));
+            }
+            rebuilt.checks_cache.index_sources(&rebuilt.documents);
+            rebuilt.checks_cache.adopt_person_state(&change.trial);
+            self.checks_cache = rebuilt.checks_cache;
+            revision
+        } else { self.checks_cache.advance(change.trial, &self.documents, &self.schemas, &delta) };
         self.owner = Arc::new(());
         Ok(revision)
     }
     /// Current named documents, for a host's full-check fallback or audit.
     pub fn world_documents(&self) -> Vec<(String, String)> { self.documents.iter().map(|(name,value)| (name.clone(),value.to_string())).collect() }
+    /// The held document that declares a type and, for a type in a package or core document, its slot in that
+    /// document's types; None for a type the world doesn't hold. A store writes a revised type there (ticket 2608).
+    pub fn type_source(&self, id: &str) -> Option<(String, Option<usize>)> { self.checks_cache.type_source(id) }
 }
 
 #[cfg(test)]

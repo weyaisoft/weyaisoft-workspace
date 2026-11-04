@@ -35,6 +35,7 @@ impl Backend for Tables<'_> {
     fn person_rows(&self) -> Vec<PersonState> { self.0.db.stored_person_state().iter().collect() }
     fn profile_rows(&self, profile: &str) -> Vec<PersonState> { self.0.db.stored_person_state().profile().filter(profile).collect() }
     fn document_named(&self, name: &str) -> bool { self.0.db.document().name().filter(name).any(|d| d.active) }
+    fn named_document(&self, name: &str) -> Option<Document> { self.0.db.document().name().filter(name).find(|d| d.active) }
     fn checkpoint(&self) -> Option<CheckedState> { self.0.db.checked_state().singleton().find(0) }
     fn image(&self) -> Option<AppImage> { self.0.db.latest_app_image().singleton().find(0) }
     fn notification(&self) -> Option<WorldRevision> { self.0.db.world_revision().singleton().find(0) }

@@ -89,6 +89,19 @@ impl CheckCache {
     pub(crate) fn trial_sources(&self) -> BTreeSet<String> {
         self.held.as_ref().unwrap().1.changes.iter().map(|entry| entry.path.clone()).collect()
     }
+    /// Where the held world declares a type (ticket 2608): its own document, or a slot in a document's types array.
+    pub(crate) fn type_source(&self, id: &str) -> Option<(String, Option<usize>)> {
+        let path = &self.held.as_ref()?.1.table("type").get(id)?.path;
+        if self.source_documents.contains_key(path) { return Some((path.clone(), None)); }
+        let (document, slot) = path.strip_suffix(']')?.rsplit_once(".types[")?;
+        let slot = slot.parse().ok()?;
+        self.source_documents.contains_key(document).then(|| (document.to_string(), Some(slot)))
+    }
+    /// A cache rebuilt by a full check of saved documents holds no person state, which isn't a document; it takes the
+    /// accepted trial's rows, as a session rebuilt from documents is seeded with the store's (ticket 2608).
+    pub(crate) fn adopt_person_state(&mut self, accepted: &Accepted) {
+        if let Some((_, world)) = self.held.as_mut() { world.person_state = accepted.world.person_state.clone(); }
+    }
     pub(crate) fn index_sources<'a>(&mut self, documents: impl IntoIterator<Item = &'a (String, Value)>) {
         let documents: Vec<_> = documents.into_iter().collect();
         self.source_documents = documents.iter().enumerate().map(|(i,(name,_))| (name.clone(),i)).collect();

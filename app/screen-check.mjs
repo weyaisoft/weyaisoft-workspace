@@ -74,6 +74,9 @@ const core = JSON.parse(await readFile('../capsuleer-schemas/catalogue/core.json
 // word only another capsule owns (or a table word no part of this capsule reaches) fails the check.
 const definitions = new Map(catalogue.map(setting => [setting.id, setting]))
 const shared = { setting_field: ['cas.setting.'] }
+// Ticket 2618: while Ctrl+Alt is held over the wheel, the app root's caption names the layout it previews, or why it
+// can't switch (src/layouts.tsx heldSwitch), so the root may draw those table words too.
+const caption = { app: ['cas.layouts.switching', 'cas.layouts.own', 'cas.layouts.none', 'cas.layout.locked'] }
 const drawable = image => {
   const tables = Object.values(image.text ?? {})
   const tableWords = key => tables.flatMap(table => typeof table?.[key]?.text === 'string' ? [table[key].text] : [])
@@ -99,6 +102,7 @@ const drawable = image => {
     if (bound) settingWords(bound)
     for (const prefix of shared[capsule.renderer] ?? [])
       for (const table of tables) for (const [key, entry] of Object.entries(table ?? {})) if (key.startsWith(prefix)) add(entry?.text)
+    for (const key of caption[capsule.renderer] ?? []) tableWords(key).forEach(add)
     const words = [...found].filter(Boolean)
     out[id] = { words, templates: words.filter(word => /\{[^{}]+\}/.test(word)) }
   }
