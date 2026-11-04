@@ -235,5 +235,5 @@ A chat session finishing an implement stage itself uses the bus's template inste
 
 In a spec stage you write the ticket's acceptance tests, not its code. Add one failing test per done line and its
 edges in the ticket's test files and map them in `PRD/traceability.yaml`. Show each one failing on the base commit.
-Answer with the bus's `Commit:` and `Tests: <what each test proves and how it fails now>`. Developers on Sol or Opus
-also write specs for tickets they won't implement.
+Answer with the bus's `Commit:` and `Tests: <what each test proves and how it fails now>`. A spec is written by
+a seat that won't implement the ticket.

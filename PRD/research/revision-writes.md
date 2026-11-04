@@ -184,7 +184,8 @@ document.
 - `prepare` (`:416-503`) turns put, delete, text, set, reset and state into row patches.
 - All of it commits as one patch, with the session's `advance`, or not at all (`:567-588`).
 - The code says outright that "change sets cannot edit catalogue inputs. Their trusted identity is unchanged"
-  (`:573-574`): the catalogue binding isn't recomputed on a save.
+  (`:573-574`): the foreground save doesn't change the catalogue binding; checkpoint persistence recomputes it
+  after the foreground write (`checkpoint_pending`).
 
 ## 2. Proposal
 
@@ -396,7 +397,7 @@ the next one is.
 
 | # | Question | Option the evidence favours | Why |
 |---|---|---|---|
-| Q1 | After a new type version is saved, does the old one stay in the world? | No. The world holds one version per type id, and every capsule pinned to it is re-pinned in the same set. | Both checkers key types by id alone and refuse a second version (section 1.2 probes, `validate.mjs:313`, `resolve.rs:502-535`). The store keeps the old version anyway: an applied change set's documents stay as inactive rows (`lib.rs:420-428`), and migrations "keep originals" (`migration.schema.json:5`). Holding two versions would re-key every type table and the image. |
+| Q1 | After a new type version is saved, does the old one stay in the world? | No. The world holds one version per type id, and every capsule pinned to it is re-pinned in the same set. | Both checkers key types by id alone and refuse a second version (section 1.2 probes, `validate.mjs:313`, `resolve.rs:502-535`). Migrations "keep originals" (`migration.schema.json:5`), so history survives without a second live version. (An earlier draft cited `lib.rs:420-428` here; those lines deactivate a session's baseline trial documents, not superseded type versions. Corrected by the lead on 2026-11-04 after review 2576.) Holding two versions would re-key every type table and the image. |
 | Q2 | Who may revise the core catalogue or a core type? | No change set. The core ships with a release. | The runtime compiles `core.json` in (`capsule-runtime/src/lib.rs:101`) and refuses images built against another core version (`:229-233`). Its ops, renderers and effect actions are code, so a data-only core revision couldn't run. |
 | Q3 | May a running store save a setting-catalogue revision? | Only to a version its runtime ships. Otherwise file mode only, for release tooling. | The runtime refuses an image whose `built_against.setting_catalogue` differs from its own (`lib.rs:229-233`). The alternative, the image carrying its catalogue, changes ARC-0011's "the runtime ships the catalogue" and is a larger decision. |
 | Q4 | Is a schema revision data the change set carries, or a schema the toolchain ships that the set adopts? | Adopt by reference. | Schemas load from installed files in both checkers (`validate.mjs:91-99`, `schema.rs:183-198`) and feed the runtime's digest (`lib.rs:244`). A new schema's meaning checks are code, so schema text alone in a change set couldn't be checked. |
