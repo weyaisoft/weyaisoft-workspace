@@ -2,7 +2,7 @@
 # Every substantive entry is an item; use kind to distinguish goals, risks, questions, etc.
 schema_version: 1
 id: DOC-0004
-revision: 35
+revision: 36
 document: implementation_plan
 status: draft
 title: Implementation and verification
@@ -926,13 +926,13 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: IMP-0017
-  revision: 6
+  revision: 7
   kind: product_delivery
   title: Build placement, sizing and whole-shell layouts
   description: Add move rules, drop, swap, reorder, Place-in, return home, keyboard moves, resizing, layout
     weight and collapse order, gaps, the layout lock and named layouts with preview, hotkey switching and
     rollback, persisted per person.
-  status: accepted
+  status: implemented
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -988,7 +988,34 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 6
     summary: Add layout weight and collapse order (BRN-0039).
-  evidence: []
+  - revision: 7
+    summary: Implemented - every clause holds in the 2026-11-04 re-audit (PRD/research/imp-0017-audit.md, ticket 2642).
+  evidence:
+  - path: app/src/place-in.test.tsx
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/place-in.test.tsx src/drag-move.test.tsx
+      src/swap.test.tsx src/reorder.test.tsx src/placement-home.test.tsx src/float-move.test.tsx place-in-browser.test.mjs
+      drag-move-browser.test.mjs swap-browser.test.mjs reorder-browser.test.mjs placement-home-browser.test.mjs
+      float-move-browser.test.mjs (12 files, 235 passed)
+    result: pass
+  - path: app/collapse-order-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/float-resize.test.tsx src/float-resize-edges.test.tsx
+      src/floating.test.tsx src/frame.test.tsx src/layout-weight.test.tsx src/collapse-order.test.tsx
+      src/layout-spacing.test.tsx float-resize-browser.test.mjs floating-browser.test.mjs layout-weight-browser.test.mjs
+      collapse-order-browser.test.mjs layout-spacing-browser.test.mjs bar-size-browser.test.mjs (13 files, 299 passed)
+    result: pass
+  - path: app/src/layout-lock.test.tsx
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/layout-lock.test.tsx layout-lock-browser.test.mjs
+      (2 files, 41 passed)
+    result: pass
+  - path: app/src/layouts.test.tsx
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/layouts.test.tsx src/keys.test.tsx
+      layouts-browser.test.mjs layout-switch-browser.test.mjs (4 files, 82 passed)
+    result: pass
+  - path: app/bar-size-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 place-in-browser.test.mjs drag-move-browser.test.mjs
+      swap-browser.test.mjs reorder-browser.test.mjs float-move-browser.test.mjs float-resize-browser.test.mjs
+      bar-size-browser.test.mjs layouts-browser.test.mjs (8 files, 52 passed)
+    result: pass
 - id: IMP-0018
   revision: 5
   kind: product_delivery
@@ -1036,8 +1063,8 @@ items:
     review_note: Reviewed ARC-0015 revision 6 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0017
     relation: depends_on
-    reviewed_revision: 6
-    review_note: Reviewed IMP-0017 revision 6 in the plan audit; no further change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7; status and evidence confirm the existing dependency without changing its contract.
   history:
   - revision: 1
     summary: Plan menus and keys.
@@ -1675,7 +1702,7 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   evidence: []
 - id: TST-0014
-  revision: 6
+  revision: 7
   kind: acceptance_test
   title: Placement obeys move rules and layouts roll back
   description: Every move rule is enforced on drop and by keyboard, a capsule returns home when its place goes,
@@ -1683,7 +1710,7 @@ items:
     pointer and keyboard; a resize stops at its bounds; a layout lock hides the handles; a named layout can be
     saved, previewed and applied; free space is shared by layout weight; and at 375 px capsules collapse in
     their stated order, ties by capsule id.
-  status: accepted
+  status: verified
   origin_ids:
   - BRN-0007
   - BRN-0008
@@ -1720,8 +1747,8 @@ items:
     review_note: Reviewed REQ-0030 revision 3 in the plan audit; no further change needed here.
   - id: IMP-0017
     relation: depends_on
-    reviewed_revision: 6
-    review_note: Reviewed IMP-0017 revision 6 in the plan audit; no further change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7; status and evidence confirm the existing dependency without changing its contract.
   history:
   - revision: 1
     summary: Plan the placement test.
@@ -1735,7 +1762,34 @@ items:
     summary: Links and origins updated in the plan audit of 2026-10-27.
   - revision: 6
     summary: Test layout weight and collapse order (BRN-0039).
-  evidence: []
+  - revision: 7
+    summary: Verified - every clause holds in the 2026-11-04 re-audit (PRD/research/imp-0017-audit.md, ticket 2642).
+  evidence:
+  - path: app/src/drag-move.test.tsx
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/place-in.test.tsx src/drag-move.test.tsx
+      src/swap.test.tsx src/reorder.test.tsx src/placement-home.test.tsx src/float-move.test.tsx place-in-browser.test.mjs
+      drag-move-browser.test.mjs swap-browser.test.mjs reorder-browser.test.mjs placement-home-browser.test.mjs
+      float-move-browser.test.mjs (12 files, 235 passed)
+    result: pass
+  - path: app/src/float-resize.test.tsx
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/float-resize.test.tsx src/float-resize-edges.test.tsx
+      src/floating.test.tsx src/frame.test.tsx src/layout-weight.test.tsx src/collapse-order.test.tsx
+      src/layout-spacing.test.tsx float-resize-browser.test.mjs floating-browser.test.mjs layout-weight-browser.test.mjs
+      collapse-order-browser.test.mjs layout-spacing-browser.test.mjs bar-size-browser.test.mjs (13 files, 299 passed)
+    result: pass
+  - path: app/layout-lock-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/layout-lock.test.tsx layout-lock-browser.test.mjs
+      (2 files, 41 passed)
+    result: pass
+  - path: app/layout-switch-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 src/layouts.test.tsx src/keys.test.tsx
+      layouts-browser.test.mjs layout-switch-browser.test.mjs (4 files, 82 passed)
+    result: pass
+  - path: app/layouts-browser.test.mjs
+    check: cd app && npx vitest run --configLoader runner --bail 0 place-in-browser.test.mjs drag-move-browser.test.mjs
+      swap-browser.test.mjs reorder-browser.test.mjs float-move-browser.test.mjs float-resize-browser.test.mjs
+      bar-size-browser.test.mjs layouts-browser.test.mjs (8 files, 52 passed)
+    result: pass
 - id: TST-0015
   revision: 5
   kind: acceptance_test
@@ -2188,8 +2242,8 @@ items:
     review_note: Reviewed TST-0013 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: TST-0014
     relation: depends_on
-    reviewed_revision: 6
-    review_note: Reviewed TST-0014 revision 6 in the plan audit; no further change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed TST-0014 revision 7; status and evidence confirm the existing dependency without changing its contract.
   - id: TST-0015
     relation: depends_on
     reviewed_revision: 5
@@ -2509,8 +2563,8 @@ items:
     review_note: Reviewed IMP-0011 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0017
     relation: depends_on
-    reviewed_revision: 6
-    review_note: Reviewed IMP-0017 revision 6 in the plan audit; no further change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7; status and evidence confirm the existing dependency without changing its contract.
   history:
   - revision: 1
     summary: Plan the error-handling test.
@@ -2629,8 +2683,8 @@ items:
     review_note: Reviewed IMP-0011 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
   - id: IMP-0017
     relation: depends_on
-    reviewed_revision: 6
-    review_note: Reviewed IMP-0017 revision 6 in the plan audit; no further change needed here.
+    reviewed_revision: 7
+    review_note: Reviewed IMP-0017 revision 7; status and evidence confirm the existing dependency without changing its contract.
   history:
   - revision: 1
     summary: Plan the events and state test.
