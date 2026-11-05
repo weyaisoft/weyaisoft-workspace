@@ -39,6 +39,11 @@ pool failing.
   idle watch, then retry (cap-w29 on 2697, 2026-11-05). Re-adding takes both calls: `team_member add` un-retires the
   agent and `seat_config add` restores the seat. With the seat entry alone the agent stays retired and the stage
   sits unclaimed (cap-w37 on 2697 stalled 27 minutes; InterChat Lobby #9383).
+- **A seat's checkout is yours to clear.** When `seat_config remove` refuses a seat for uncommitted changes (a
+  half-finished merge left by a failed turn), first check the seat branch's commit is already on main or kept under
+  `refs/interchat/unfinished/`. Then clear it yourself in `InterChat-checkouts/live/seats/<seat>/worktree`
+  (`git merge --abort`, or reset to the seat branch) and remove the seat. Don't ask InterChat: owner gave the lead
+  full control of seats (decision `fresh_seat_pool`; owner, 2026-11-05, on cap-w39).
 - **Delegating a sign-off to a fresh seat:** add it, then wait until `status` lists it as registered (a minute or two)
   before `ticket_delegate_signoff`. Until the supervisor registers it the bus refuses with `seat_not_eligible`
   (cap-w44 on 2697, 2026-11-05). Mark the ticket's PR ready first (`temp/lead/land.sh ready PR`, which waits for the
