@@ -686,6 +686,14 @@ hook. Ownership comes from the installing app, never from the package.
 
 ## Checking
 
+### Example corpus
+
+`capc corpus` (`cargo run --offline -p capsule-compiler --bin capc -- corpus`) checks the examples as CI does: every
+`examples/valid` document passes together, and each `examples/invalid` file is refused with the refusal
+[examples/expect-capc.json](examples/expect-capc.json) pins for it, its code, path (from `.` in the refused file) and
+message in capc's words. The pins sit beside `invalid/`, not in it, so nothing reads them as an example.
+`invalid/expect.json` keeps the reference checker's reasons for the differential.
+
 ### Change sets
 
 `schemas/change-set.schema.json` defines `capsuleer/change-set@1`. It carries an id, maker, intent,

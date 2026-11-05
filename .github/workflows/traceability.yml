@@ -109,7 +109,7 @@ jobs:
         run: node crates/capsule-types/generate.mjs --check
       - name: Check schemas and examples
         if: github.event_name == 'push' && steps.paths.outputs.compiled == 'true'
-        run: node capsuleer-schemas/validate.mjs
+        run: cargo run --offline -p capsule-compiler --bin capc -- corpus
       - name: Check the capability matrix is current
         if: steps.paths.outputs.compiled == 'true'
         run: cargo run --offline -p capsule-compiler --bin capc -- matrix --check
