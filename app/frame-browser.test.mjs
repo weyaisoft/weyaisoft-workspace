@@ -283,7 +283,8 @@ test('at 375 px CAS\'s navigation, moved to the bottom, lays its tabs in a row a
     })
     expect(layout.edge).toBe('bottom')
     expect(layout.styled).toBe('')
-    expect(layout.tops).toHaveLength(3)
+    // Home, Settings, Help and Gallery (ticket 2682).
+    expect(layout.tops).toHaveLength(4)
     expect(new Set(layout.tops).size).toBe(1)
     // No empty block: only the bar's own padding and border lie between its edges and its contents.
     expect(layout.below).toBeLessThanOrEqual(16)
@@ -320,7 +321,7 @@ for (const width of [320, 375, 1440]) test(`at ${width} px CAS's header keeps it
     expect(layout.lines).toBe(1)
     expect(layout.name.height).toBeCloseTo(layout.lineHeight, 0)
     expect(layout.clipped).toBe(false)
-    expect(layout.controls.map(control => control.id)).toEqual(['cas.header.title', 'cas.header.home', 'cas.header.settings', 'cas.header.help'])
+    expect(layout.controls.map(control => control.id)).toEqual(['cas.header.title', 'cas.header.home', 'cas.header.settings', 'cas.header.help', 'cas.header.gallery'])
     for (const control of layout.controls) {
       expect(control.width).toBeGreaterThanOrEqual(24)
       expect(control.height).toBeGreaterThanOrEqual(24)

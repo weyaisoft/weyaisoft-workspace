@@ -1,0 +1,30 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.showcase",
+  "type": {
+    "id": "page",
+    "version": 1
+  },
+  "revision": 1,
+  "owner": {
+    "kind": "system",
+    "id": "capsuleer"
+  },
+  "text": {
+    "title_key": "cas.pages.gallery.title",
+    "help_key": "cas.pages.showcase.help",
+    "intent": "Show one capsule in each form a capsule can take.",
+    "description": "The Gallery page holds a capsule in every display form, and one floating, one that pops out and one frameless. Its id sorts after Home, so Home stays the first page."
+  },
+  "home": {
+    "capsule": "cas.app",
+    "host": "contents"
+  },
+  "origin": {
+    "made_by": {
+      "kind": "agent",
+      "id": "cap-dev"
+    },
+    "created_ms": 1793836800000
+  }
+}

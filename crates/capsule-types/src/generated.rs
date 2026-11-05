@@ -501,6 +501,9 @@ pub mod app_image {
         /// The app's theme, including its identity, version, colour scheme and tokens keyed by name with their kinds and values. Design values keep their token references or literals; the renderer applies the theme.
         #[serde(rename = "theme")]
         pub theme: super::theme::Theme,
+        /// Every shipped theme keyed by its id, the default theme among them: the themes a person can pick with appearance.theme, which the renderer applies live. theme is appearance.theme's default. An image written before themes were a choice has only theme.
+        #[serde(rename = "themes", default, deserialize_with = "crate::present")]
+        pub themes: Option<std::collections::BTreeMap<String, super::theme::Theme>>,
         /// What the image was compiled against. The runtime refuses an image whose catalogue or core version differs from its own.
         #[serde(rename = "built_against")]
         pub built_against: AppImageBuiltAgainst,

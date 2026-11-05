@@ -25,6 +25,7 @@
   "appearance.shape",
   "appearance.show_status_line",
   "appearance.show_title",
+  "appearance.theme",
   "attention.attachable",
   "attention.edge_highlight",
   "attention.quiet_from_min",

@@ -17,7 +17,7 @@ import { withTargets } from './place-in'
 import { DockMoveContext, useDockMoves } from './drag-move'
 import { capsuleTitle } from './rename'
 import { outerPart, renderers, type Renderer } from './renderers'
-import { capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle, useReducedMotion } from './theme'
+import { activeTheme, capsuleOpacity, designSheet, framelessStyle, opacitySheet, themeStyle, useReducedMotion } from './theme'
 import { collapseSequence, drawnForm, flowed } from './forms'
 import { attachKeys } from './keys'
 import { arrange, BarGrip, BarSlot, barSettings, FrameContext, FrameHost, frameProps, useFrame, useFrameState, type Form, type Frame } from './frame'
@@ -30,7 +30,7 @@ import { LayoutContext, useLayouts } from './layouts'
 import { useBarRuntime, type BarRuntime } from './bar-runtime'
 import { floatingLabel } from './capsule-machines'
 import { useBarSizes } from './bar-size'
-import { statusLine } from './status-line'
+import { countBadge, statusLine } from './status-line'
 import { type StoredValueError } from './store'
 import { useKeepFocus, useLiveStore } from './live-store'
 import { boundSetting, SettingEditContext, useSettingEdits } from './setting-field'
@@ -211,9 +211,9 @@ export function ImageView({ image: source, locale = 'en-GB', appId, pageId, barR
     const detach = attachKeys(placed, elements.current, root)
     return () => { detach(); if (window.capsuleBoxes === measure) delete window.capsuleBoxes }
   }, [placed, root, locale, pageId, registry, contracts])
-  // The theme's tokens are custom properties on the app root, which every capsule's style reads.
-  const theme = useMemo(() => { try { return { style: themeStyle(image.theme) } } catch (error) { return { error: (error as Error).message } } },
-    [image.theme])
+  // The picked theme's tokens are custom properties on the app root, which every capsule's style reads (ticket 2679).
+  const theme = useMemo(() => { try { return { style: themeStyle(activeTheme(image, root)) } } catch (error) { return { error: (error as Error).message } } },
+    [image, root])
   // The drawn app capsule's state.reduced_motion, published on the document root for style.css's motion rules (ticket 2317).
   useReducedMotion(image, root)
   const help = useHelp(image, root, elements.current)
@@ -574,11 +574,12 @@ function drawing(image: AppImage, layout: Scene, locale: string, registry: Recor
       { part: outerPart(renderer, form), opacity: capsuleOpacity(capsule) })
     // The capsule's own status output, read from its program through the runtime (src/status-line.ts).
     const status = statusLine(image, capsule, program => frame.machines?.status?.(program))
+    const count = countBadge(image, capsule, program => frame.machines?.count?.(program))
     return <>{design && <style>{design}</style>}
       <RendererComponent title={title} inputs={inputs} hosts={hosts} form={form}
         readSetting={name => setting(capsule, name)} word={key => text(image, locale, key)}
         op={opName(capsule)} ports={capsule.ports} binding={capsule.family?.binding} setting={bound}
-        status={status}
+        status={status} count={count}
         part={name => ({ 'data-part': name, 'data-part-of': id })}
         folded={folds.folded(id)} fold={foldable(capsule) ? () => folds.toggle(id) : undefined} /></>
   }

@@ -13,8 +13,8 @@
   "text": {
     "title_key": "cas.navigation.title",
     "help_key": "cas.navigation.help",
-    "intent": "Find the three CAS pages.",
-    "description": "The left bar lists Home, Settings and Help."
+    "intent": "Find the four CAS pages.",
+    "description": "The left bar lists Home, Settings, Help and Gallery."
   },
   "home": {
     "capsule": "cas.app",

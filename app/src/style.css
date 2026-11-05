@@ -49,11 +49,17 @@ body { margin: 0; }
 [data-floating="true"] > .move-grip > svg, [data-floating="true"] > .resize-grip > svg {
   width: var(--float-grip-icon, 16px); height: var(--float-grip-icon, 16px); }
 .resize-grip { cursor: nwse-resize; }
-/* Docked grips reserve space beside the capsule's content; only Place-in participates in keyboard navigation. */
+/* Docked grips reserve space beside the capsule's content; only Place-in participates in keyboard navigation. The grip
+   spans 8 to 32 px from the right of the padding box, so the heading ends 4 px before it (ticket 2682, sign-off round
+   1: at 30 px a control's label ran under the grip), and the forms without a heading keep their content clear of it. */
 [data-capsule-id]:has(> [data-docked-grip]) { position: relative; }
-[data-capsule-id]:not([data-form="inline"]):has(> [data-docked-grip]) > .capsule-heading { padding-right: max(0px, calc(30px - var(--theme-pad))); }
-/* An inline capsule keeps its text-flow width; its grip sits above the words. */
+[data-capsule-id]:not([data-form="inline"], [data-form="toolbar"]):has(> [data-docked-grip]) > .capsule-heading { padding-right: max(0px, calc(36px - var(--theme-pad))); }
+:is([data-form="plain"], [data-form="toolbar"]):has(> [data-docked-grip]) { padding-right: 36px; }
+/* An icon keeps its 40 px box and an inline capsule its text-flow width, so neither has room for its grip: it draws on
+   hover or focus only, over the icon's corner or above the words, and at rest leaves the icon, the words and every
+   neighbour clear. */
 [data-form="inline"] > [data-docked-grip] { top: -24px; }
+:is([data-form="icon"], [data-form="inline"]):not(:hover, :focus-within) > [data-docked-grip] { display: none; }
 /* Compact header tabs keep their existing corner placement; the larger inset belongs to body-form capsules. */
 @media (max-width: 699px) {
   [data-edge] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] > [data-docked-grip] {
@@ -138,13 +144,14 @@ body { margin: 0; }
 [data-spacing-columns] > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:not([data-floating]) { max-width: none; }
 /* A top or bottom bar's name stays on one line: it never shrinks to break a word, and only a name wider than the bar
    ends in an ellipsis. On a phone its children wrap to a row of compact controls below the name when they don't fit
-   beside it, so the bar keeps its thickness and nothing spills past its sides. */
+   beside it, so the bar keeps its thickness and nothing spills past its sides. Those controls take 4 px a side, so
+   CAS's five header controls (Gallery's tab is the fifth, ticket 2682) fit in the row at 320 and 375 px. */
 [data-edge="top"][data-form="full"] > .capsule-heading, [data-edge="bottom"][data-form="full"] > .capsule-heading { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 699px) {
   [data-edge="top"][data-form="full"], [data-edge="bottom"][data-form="full"] { flex-wrap: wrap; align-content: center; row-gap: 4px; }
   [data-edge="top"] > .host-body > [data-capsule-id], [data-edge="bottom"] > .host-body > [data-capsule-id],
   [data-edge="top"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id],
-  [data-edge="bottom"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] { padding: 2px 8px; }
+  [data-edge="bottom"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] { padding: 2px 4px; }
 }
 /* On a phone a bar's tabs use the compact 18 px grip and keep only 12 px beside the label for it, so four tabs fit
    beside the name at 375 px with Linux's wider fonts too (they overflowed by 7.5 px with the desktop grip's space). */
@@ -184,6 +191,10 @@ body { margin: 0; }
 /* A capsule's status line (src/renderers.tsx): plain text cut off with an ellipsis at the part's width. full draws it
    below the body, compact under the title, and line in the title's place, inside the heading. */
 .capsule-status-line { display: block; min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* A capsule's count badge (src/renderers.tsx): its number after the title, or in the icon's top corner. */
+.capsule-count-badge { display: inline-block; min-width: 1.6em; margin-left: 6px; padding: 0 6px; border: 1px solid var(--theme-accent); border-radius: 999px; color: var(--theme-text); background: var(--theme-surface); font-size: 0.85em; line-height: 1.4; text-align: center; }
+[data-form="icon"]:has(> .capsule-count-badge) { position: relative; }
+[data-form="icon"] > .capsule-count-badge { position: absolute; top: 0; right: 0; min-width: 0; margin: 0; padding: 0 3px; font-size: 0.65em; }
 [data-form="toolbar"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--theme-pad); }
 [data-form="toolbar"] > .capsule-host { display: flex; flex-wrap: wrap; align-items: center; margin-top: 0; }
 [data-selected="true"] > .capsule-heading { color: var(--theme-accent); }

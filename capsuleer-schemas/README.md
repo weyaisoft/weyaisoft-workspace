@@ -16,11 +16,15 @@ styled, wired and shipped. Written 26 October 2026; the history behind it is rec
 
 ## Theme in the app image
 
-`capc emit` copies the checked `dark` theme from `themes/dark.json` into the image's top-level `theme` field.
-It carries the theme's id, version, colour scheme and every named token's kind and value, using the theme schema.
-Design values remain as written, whether `{"token": "surface"}` or a literal. Applying tokens from the image is
-the next renderer stage. Theme selection is not implemented. To select another theme in future, the app would name its theme
-id and the compiler would embed that checked theme instead of the current fixed `dark` id.
+`capc emit` copies every checked theme under `themes/` (`dark.json` and `light.json`) into the image's `themes`, keyed
+by id, and the default of the `appearance.theme` setting (`dark`) into its top-level `theme`, so a reader of one theme
+keeps working. Each carries the theme's id, version, colour scheme and every named token's kind and value, using the
+theme schema. Design values remain as written, whether `{"token": "surface"}` or a literal. `appearance.theme` is a
+choice of the shipped theme ids (shared and personal, appearance group); the app draws the theme the app capsule's
+value picks. Emit refuses a choice or default that names a theme it doesn't ship, and a theme whose token names or
+kinds differ from the default theme's, since a switch restyles through the same token names. The contrast check runs
+in every shipped theme, so a theme failing it is refused with its failing pair, and a literal pair that fails is refused
+once per theme.
 
 ## Decisions this set is built on (the owner, 26 Oct 2026)
 
@@ -112,7 +116,7 @@ Groups marked * live in the capsule record itself; the others are settings in th
 | Layout | width, height and their limits, resize switches, padding and gaps, free-space weight (whole number 0–100, default 1, shared/personal; zero keeps content size), collapse order (whole number 0–99, default 50, shared/personal; a one-row host that overflows turns children into icons, lowest order first, ties later id first), bar edge, thickness, length, layer; the app's lock hides handles and prevents moves | `layout.weight`, `layout.collapse_order`, `layout.locked`, `layout.resize_x`, `layout.gap_after` |
 | Behaviour | fold, pop out, bar show/open/close/push/expand, split, tabs, transitions | `behaviour.tabs`, `behaviour.transition` |
 | Lifecycle | protected, removable, ask first, restorable, transient, runs while hidden | `lifecycle.runs_hidden` |
-| Appearance | whole-capsule look: frameless, shape, opacity, edge colour, icon, title and status line shown | `appearance.opacity` |
+| Appearance | whole-capsule look: frameless, shape, opacity, edge colour, icon, title and status line shown; the app's theme | `appearance.opacity`, `appearance.theme` |
 | Design | per-part styles from the type's named parts | `design.parts` |
 | Interaction | drag handle, which menu capsule and which keymap capsule it uses, slash command, searchable, long press | `interaction.menu`, `interaction.keymap` |
 | Attention | attachable to the attention bar, sounds per event, speech, alert repeat and quiet hours, edge highlight | `attention.sounds` |
