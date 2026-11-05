@@ -102,5 +102,29 @@ class ShippedCatalogueTests(unittest.TestCase):
             canonical({"a": 0.5})
 
 
+# The core catalogue's content for each shipped version from 2 on. The core changes only with a release (decision
+# revision_writes_rulings Q2), and a store adopts a newer core only when its version is higher than the world's
+# (fork/capsule-store adopt_shipped_core, scripts/dev_store.py core_step), so a change at the same version would never
+# reach an existing store: version 1 gained the layout type, the menu pop-out and dock events and the app_map renderer
+# and type in place after owner's store was built (1 Nov 2026), and his store never saw them.
+CORE_VERSIONS = {2: "14c68d5284992fad2963b70406d77ed2c083ce0889373d89ccc09bc72ab4639f"}
+
+
+class ShippedCoreTests(unittest.TestCase):
+    def test_the_shipped_core_matches_the_content_recorded_for_its_version(self):
+        core = read("core.json")
+        version = core["version"]
+        self.assertIn(version, CORE_VERSIONS, f"core catalogue version {version} has no record; add its sha256 to CORE_VERSIONS")
+        self.assertEqual(sha256(core), CORE_VERSIONS[version],
+                         f"core.json changed at version {version}: raise its version to {version + 1} and record the new "
+                         f"sha256 in CORE_VERSIONS, or stores made before the change never adopt it")
+        self.assertEqual(max(CORE_VERSIONS), version, "the shipped core is the newest recorded version")
+
+    def test_a_core_change_without_a_version_step_is_refused(self):
+        core = read("core.json")
+        core["renderers"].append({"id": "spec", "version": 1, "forms": ["full"], "purpose": "A change at the same version."})
+        self.assertNotEqual(sha256(core), CORE_VERSIONS[core["version"]])
+
+
 if __name__ == "__main__":
     unittest.main()
