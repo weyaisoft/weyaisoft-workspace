@@ -39,6 +39,10 @@ fn check_contracts(node: &Value, pointer: &str, label: &str) -> Vec<String> {
                 if failed(&errs, &at) {
                     errs.extend(closest_errors(&set, FORMAT, "/$defs/Prop", input, &at));
                 }
+                let at = format!("{at}.value_type");
+                if failed(&errs, &at) {
+                    errs.extend(closest_errors(&set, "urn:capsuleer:value-types:1", "/$defs/ValueType", &input["value_type"], &at));
+                }
             }
         }
         return errs;
@@ -158,6 +162,25 @@ fn refused_contracts_fail_only_for_their_flaw() {
         };
         if !errs.iter().any(|e| e.contains(&expect)) {
             wrong.push(format!("{name} is refused with {expect:?}; got {errs:?}"));
+        }
+        // Ticket 1606 (renderer-props.test.mjs's ONE_OF_REASONS, ticket 2685): the reason each refused contract's oneOf
+        // miss names. required: false picks the optional input's branch, so optional-without-default's reason is its
+        // missing default, not the required branch's "must be true"; the other misses keep their reason.
+        let (reason, not) = match name.as_str() {
+            "optional-without-default.json" => (Some(".props.key: missing \"default\""), Some(".props.key.required: must be true")),
+            "no-props-unstated.json" => (Some(": missing \"no_props\""), None),
+            "required-with-default.json" => (Some(".props.key: unknown field default"), None),
+            "unknown-value-type.json" => (Some(".props.key.value_type.kind: must be \"date\""), None),
+            _ => (None, None),
+        };
+        if errs.iter().any(|e| e.contains(" of oneOf")) {
+            assert!(reason.is_some(), "{name}: its oneOf miss's reason is listed: {errs:?}");
+        }
+        if let Some(reason) = reason {
+            assert!(errs.iter().any(|e| e.contains(&format!("{name}{reason}"))), "{name} names {reason:?}; got {errs:?}");
+        }
+        if let Some(not) = not {
+            assert!(!errs.iter().any(|e| e.contains(&format!("{name}{not}"))), "{name} doesn't name {not:?}; got {errs:?}");
         }
         let mut fixed = spec["contract"].clone();
         apply(&mut fixed, &spec["fix"]);

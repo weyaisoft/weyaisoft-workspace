@@ -18,7 +18,7 @@ import { SettingEditContext } from './setting-field'
 import { layoutLocked, layoutLockReason } from './place-in'
 import { applyLayout, saveLayout, settingDefinition, settingMisfit, withStoredValues, type StoredValue, type StoredValueError } from './store'
 
-// The settings a named layout records, as both checkers say (validate.mjs's LAYOUT_SETTING): placement, layout except
+// The settings a named layout records, as capc says (types.rs's layout_setting): placement, layout except
 // its lock, and the kept fold state.
 export const recorded = (setting: string) =>
   setting.startsWith('placement.') || (setting.startsWith('layout.') && setting !== 'layout.locked') || setting === 'state.fold_kept'

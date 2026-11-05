@@ -71,6 +71,14 @@ fn the_renderer_props_examples_pass_or_give_their_pinned_reason_through_capc() {
 }
 
 #[test]
+fn the_three_refused_renderer_props_examples_are_pinned_in_an_expect_json_beside_them() {
+    let pinned = read("examples/renderer-props/invalid/expect.json");
+    for name in ["chart-series-prop.json", "missing-required-prop.json", "setting-field-setting-prop.json"] {
+        assert!(pinned[name].as_str().is_some_and(|r| !r.trim().is_empty()), "{name} is pinned with a reason");
+    }
+}
+
+#[test]
 fn control_a_capsule_with_no_props_or_empty_props_is_accepted_as_before() {
     for ty in ["setting_field", "chart"] {
         for props in [None, Some(json!({}))] {

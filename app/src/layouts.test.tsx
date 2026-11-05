@@ -1,14 +1,14 @@
 // trace: BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026 BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039
 // trace: REQ-0030 ARC-0015 IMP-0017 TST-0014
 // Ticket 2580: named layouts from the default menu. The pure parts first: the name rules, the entries a saved layout
-// records, the save change set (which validate.mjs accepts against the CAS world), the apply plan and the preview
+// records, the save change set (which capc accepts against the CAS world), the apply plan and the preview
 // image. Then the app against a fake store at profile ann: Layouts after Move with Save layout and ann's layouts by
 // name, the lock's reason on them, Save layout's dialog and its one put, a preview on focus or hover that writes nothing,
 // and an apply that writes one change set, or, refused, leaves the shell as it was with the reason on the app. CAS's
 // navigation bar (a left bar whose layout.thickness jsdom draws as its inline width) is the capsule a layout moves.
 import '@testing-library/jest-dom/vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { App, ImageView } from './App'
 import type { AppImage, Fields } from './image'
 import { applyPlan, fittingEntries, heldSwitch, layoutCapsule, layoutEntries, nameReason, ownLayouts, steppedLayout, withLayout, type NamedLayout } from './layouts'
@@ -17,8 +17,6 @@ import { setFixed } from './fixtures/compiled'
 import { DB, STORE, fakeStore, stored, type FakeStore } from './fixtures/store'
 import { live } from './fixtures/live-connection'
 import cas from '../cas-image.json'
-// @ts-expect-error validate.mjs is plain JavaScript with no declarations.
-import { BASE, checkChangeSet, load, newWorld } from '../../capsuleer-schemas/validate.mjs'
 
 vi.mock('./module_bindings', async original => {
   const actual = await original<typeof import('./module_bindings')>()
@@ -121,7 +119,7 @@ test('D2 a saved layout records the person\'s own stored values of the layout se
   expect(layoutEntries(image(), values, ANN)).toEqual([{ capsule: BAR, setting: T, value: 300 }, { capsule: TAB, setting: ORDER, value: 3 }])
 })
 
-test('D2 Save layout writes one change set: one put of a layout capsule the person owns, which validate.mjs accepts', async () => {
+test('D2 Save layout writes one change set: one put of a layout capsule the person owns, which capc accepts', async () => {
   const sent: string[] = []
   const fetcher = async (_: string, init: RequestInit) => { sent.push(JSON.parse(String(init.body))[1]); return new Response('') }
   const shown = image(), { capsule, text } = layoutCapsule(shown, 'en-GB', ANN, 'Desk', layoutEntries(shown, values, ANN), 1793059200000, 'desk')
@@ -138,21 +136,21 @@ test('D2 Save layout writes one change set: one put of a layout capsule the pers
     text: { title_key: 'capsule.layouts.desk.title', intent: 'Keeps the layout Desk so it can be applied again in one step.',
       description: 'A named layout: the placement and layout values its owner held when they saved it, applied together as their own.' },
     layout: { name: 'Desk', entries: [{ capsule: BAR, setting: T, value: 300 }, { capsule: TAB, setting: ORDER, value: 3 }] } } }])
-  // The reference checker, over the CAS world the entries name.
-  const world = await casWorld()
-  expect(checkChangeSet(world, change, 'save-layout')).toEqual([])
-  // A layout naming a setting it doesn't record is refused by the same checker, so the check above has teeth.
+  // A layout naming a setting it doesn't record is refused by the same checker, so the acceptance has teeth.
   const outside = structuredClone(change)
   outside.put[0].capsule.layout.entries.push({ capsule: BAR, setting: OPACITY, value: 50 })
-  expect(checkChangeSet(world, outside, 'save-layout').join()).toContain('is not a placement or layout setting')
+  // capc, over the CAS world the entries name.
+  const [accepted, refused] = await capc(change, outside)
+  expect(accepted).toEqual([])
+  expect(refused.join()).toContain('is not a placement or layout setting')
 })
 
 // Review round 2 (task-2604-finding-1): a profile is any string a person id allows, and the layout's id once held it,
 // so a profile with capitals, spaces or dots made a capsule id the checkers refuse and Save layout always failed. The
 // id is layouts.<uuid> now, whoever saves it.
-test('D2 a layout saved by any profile a person id allows has a capsule id both checkers accept', async () => {
-  const world = await casWorld(), shown = image()
-  for (const profile of ['Ann', 'Ann Smith', 'ann.o\'neil', 'Zoë', 'x'.repeat(128)]) {
+test('D2 a layout saved by any profile a person id allows has a capsule id capc accepts', async () => {
+  const shown = image(), profiles = ['Ann', 'Ann Smith', 'ann.o\'neil', 'Zoë', 'x'.repeat(128)], changes: unknown[] = []
+  for (const profile of profiles) {
     const own = values.map(v => v.person === ANN ? { ...v, person: profile } : v)
     const { capsule, text } = layoutCapsule(shown, 'en-GB', profile, 'Desk', layoutEntries(shown, own, profile))
     expect(String(capsule.id)).toMatch(/^layouts\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/)
@@ -161,21 +159,52 @@ test('D2 a layout saved by any profile a person id allows has a capsule id both 
     const change = { schema: 'capsuleer/change-set@1', id: 'layouts.probe', made_by: { kind: 'person', id: profile },
       intent: 'Save layout Desk', base_world_revision: 0, check_only: true, put: [{ capsule, replaces_revision: null }],
       delete: [], text, state: [] }
-    expect(checkChangeSet(world, change, 'save-layout'), profile).toEqual([])
+    changes.push(change)
   }
+  const verdicts = await capc(...changes)
+  profiles.forEach((profile, i) => expect(verdicts[i], profile).toEqual([]))
 })
 
-// validate.mjs's world: the catalogues and the CAS frame, which the layouts' entries name.
-async function casWorld() {
-  const { readdirSync } = await vi.importActual<{ readdirSync: (path: string) => string[] }>('node:fs')
-  const { cwd } = await vi.importActual<{ cwd: () => string }>('node:process')
-  // Tests run from app/.
-  const frame = `${cwd()}/../packages/cas/frame/`
-  const world = newWorld(), errors: string[] = []
-  load([...BASE, ...readdirSync(frame).filter((f: string) => f.endsWith('.json')).sort().map((f: string) => frame + f)], world, errors)
-  expect(errors).toEqual([])
-  return world
+// capc's verdict on change sets over the CAS world: capc's baseline (the catalogues and the valid examples) with the CAS
+// frame, which the layouts' entries name, as capc emits CAS's image. One check-batch run checks each change set on its
+// own; each refusal reads `code capsule path: message`.
+interface Run { status: number | null; stdout: string; stderr: string; error?: Error }
+async function capc(...changes: unknown[]): Promise<string[][]> {
+  const fs = await vi.importActual<{ readdirSync: (path: string) => string[]; mkdtempSync: (prefix: string) => string;
+    writeFileSync: (path: string, text: string) => void; rmSync: (path: string, options: object) => void }>('node:fs')
+  const { spawnSync } = await vi.importActual<{ spawnSync: (command: string, args: string[], options: object) => Run }>('node:child_process')
+  const { tmpdir } = await vi.importActual<{ tmpdir: () => string }>('node:os')
+  const { join } = await vi.importActual<{ join: (...parts: string[]) => string }>('node:path')
+  const frame = join(REPO, 'packages/cas/frame')
+  const files = fs.readdirSync(frame).filter(f => f.endsWith('.json')).sort().map(f => join(frame, f))
+  const dir = fs.mkdtempSync(join(tmpdir(), 'capsuleer-layouts-'))
+  try {
+    const trials = changes.map((change, i) => {
+      const path = join(dir, `save-layout-${i}.json`)
+      fs.writeFileSync(path, JSON.stringify(change))
+      return JSON.stringify([[...files, path], 0]) + '\n'
+    })
+    const run = spawnSync(binary, ['check-batch'], { cwd: REPO, input: trials.join(''), encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26 })
+    expect(run.error).toBeUndefined()
+    expect(run.status, run.stderr).toBe(0)
+    return run.stdout.trim().split('\n').map(line => (JSON.parse(line).refusals as Fields[])
+      .map(d => `${String(d.code)} ${String(d.capsule)} ${String(d.path)}: ${String(d.message)}`))
+  } finally { fs.rmSync(dir, { recursive: true, force: true }) }
 }
+// Tests run from app/; capc is built once for the file (cargo build is a no-op when it's current). Where cargo itself
+// isn't installed, the capc already in the target folder is used. The hook's limit covers a first build, not a check.
+let REPO = '', binary = ''
+beforeAll(async () => {
+  const { cwd, env, platform } = await vi.importActual<{ cwd: () => string; env: Record<string, string | undefined>; platform: string }>('node:process')
+  const { spawnSync } = await vi.importActual<{ spawnSync: (command: string, args: string[], options: object) => Run }>('node:child_process')
+  const { existsSync } = await vi.importActual<{ existsSync: (path: string) => boolean }>('node:fs')
+  REPO = `${cwd()}/..`
+  const build = spawnSync('cargo', ['build', '--offline', '--quiet', '-p', 'capsule-compiler', '--bin', 'capc'],
+    { cwd: REPO, encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+  if (!build.error) expect(build.status, build.stderr).toBe(0)
+  binary = `${env.CARGO_TARGET_DIR ?? `${REPO}/target`}/debug/capc${platform === 'win32' ? '.exe' : ''}`
+  expect(existsSync(binary), `capc at ${binary}`).toBe(true)
+}, 600_000)
 
 test('D4 applying sets each entry as the person\'s own at the revision it replaces and resets their other layout values', () => {
   const layout: NamedLayout = { id: MORNING, name: 'Morning', entries: [{ capsule: BAR, setting: T, value: 400 },

@@ -992,21 +992,12 @@ mod tests {
     }
     #[test]
     fn mirrored_reference_constants() {
-        // Each constant equals validate.mjs's in both directions: a text built from the native value must occur in the
-        // reference's own code, so an entry added or dropped on either side fails.
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../capsuleer-schemas");
-        let reference = std::fs::read_to_string(root.join("validate.mjs")).unwrap();
-        let body = |name: &str| {
-            let start = reference.find(&format!("\nfunction {name}(")).unwrap();
-            let end = reference[start + 1..].find("\nfunction ").map_or(reference.len(), |e| start + 1 + e);
-            reference[start..end].to_string()
-        };
-        assert!(reference.lines().any(|line| line.trim() == format!("const PRESS = '{PRESS}'")));
-        assert!(body("eventOf").contains(&format!("o.on === 'button' ? PRESS : o.on === 'change' ? '{CHANGED}' : null")));
-        let kinds = COMPONENTS.iter().map(|k| format!("'{k}'")).collect::<Vec<_>>().join(", ");
-        assert!(body("confidentiality").contains(&format!("if (owner && [{kinds}].includes(effectiveOp(world, owner)?.name))")));
-        assert_eq!(body("confidentiality").matches("].includes(effectiveOp(world, owner)?.name)").count(), 1);
+        // Each constant equals the reference checker's, as reference.json holds it (ticket 2685): the press event, the
+        // change event and the component kinds, in order, so an entry added or dropped on either side fails.
+        let reference = crate::schema::reference();
+        assert_eq!(reference["press"], PRESS);
+        assert_eq!(reference["changed"], CHANGED);
+        assert_eq!(reference["components"], serde_json::json!(COMPONENTS));
         // EVENT_WAITS is shared with types and checked both ways there (mirrored_reference_tables).
-        assert!(body("confidentiality").contains("EVENT_WAITS.has(effectiveOp(world, x)?.name)"));
     }
 }

@@ -207,6 +207,14 @@ fn each_valid_image_holds_exactly_its_world() {
         let docs = world(examples);
         assert_eq!(reasons(&check(&docs, &[])), Vec::<String>::new(), "{name}: its world is valid on its own");
         let compiled = compiled(&docs);
+        // CAPSULEER_WRITE_DIGESTS=1 (app-image.test.mjs's --write-digests) refreshes a changed schema_index digest in
+        // the committed image, written canonically, before the comparison below.
+        let mut image = image;
+        if std::env::var_os("CAPSULEER_WRITE_DIGESTS").is_some() && image["built_against"]["schema_index"] != compiled["built_against"]["schema_index"] {
+            image["built_against"]["schema_index"] = compiled["built_against"]["schema_index"].clone();
+            std::fs::write(root().join("examples/app-image/valid").join(name), canonical(&image) + "\n").unwrap();
+            println!("Updated schema digest: {name}");
+        }
         assert_eq!(image["theme"], compiled["theme"], "{name} carries the checked theme");
         assert_eq!(image["built_against"], compiled["built_against"], "{name} records the catalogue, core and schema index it was built against");
         assert_eq!(pin_errors(&image, &docs, &compiled), Vec::<String>::new(), "{name} pins every residual capsule reference");
@@ -474,6 +482,35 @@ fn the_schema_index_follows_the_schemas_an_image_uses() {
 }
 
 #[test]
+fn a_style_value_is_checked_against_the_design_schema() {
+    // app-image.test.mjs's KIND_SCHEMAS (ticket 2685): a style value depends on the design schema, as keymap and menu
+    // values depend on theirs, so a new major version of it changes the digest of an image with one.
+    let plain = world(files("damp-and-loop.json"));
+    let mut styled = plain.clone();
+    capsule_mut(&mut styled, "monitor.damp")["values"]["design.parts"] = json!({"head": {"base": {"background": {"token": "surface"}}}});
+    let base = schemas();
+    let ((file, edit), added) = bumped("design.schema.json", "urn:capsuleer:design:1", "/$defs/PartStyle");
+    let design_bump = edited_schemas(&[(file, &*edit)], &[added]);
+    assert_ne!(digest(&design_bump, &styled), digest(&base, &styled), "a new major version of the design schema changes the digest of an image with a style value");
+}
+
+#[test]
+fn missing_or_malformed_execution_metadata_is_refused() {
+    let set = schema_set();
+    let edits: [&dyn Fn(&mut Value); 4] = [
+        &|c| { c.as_object_mut().unwrap().remove("execution"); },
+        &|c| { c["execution"]["op"].as_object_mut().unwrap().remove("max_effects"); },
+        &|c| c["execution"]["op"]["max_effects"] = json!(-1),
+        &|c| { c["execution"].as_object_mut().unwrap().remove("source"); },
+    ];
+    for edit in edits {
+        let mut image = committed("alerts-and-errors.json").1;
+        edit(&mut image["capsules"]["alerts.on_alert"]);
+        assert!(!image_errors(&set, &image).is_empty(), "missing or malformed execution metadata is refused");
+    }
+}
+
+#[test]
 fn residual_references_need_pins_by_declared_type() {
     // Each case edits a committed image's declaration, as app-image.test.mjs does, and its pins are checked against
     // that edited declaration: refused without the pin, accepted once pinned.
@@ -532,7 +569,11 @@ fn each_refused_image_fails_for_its_stated_reason() {
         let refusals = |image: &Value| {
             let mut errs = [image_errors(&set, image), pin_errors(image, docs, compiled)].concat();
             for (pointer, definition) in UNIONS {
-                let label = format!("$.{}", steps(pointer).join("."));
+                // The checker's path: a field after a dot, a position in brackets.
+                let label = steps(pointer).iter().fold("$".to_string(), |at, step| match step.parse::<usize>() {
+                    Ok(i) => format!("{at}[{i}]"),
+                    Err(_) => format!("{at}.{step}"),
+                });
                 if errs.iter().any(|e| *e == format!("{label}: matches 0 of oneOf")) {
                     errs.extend(closest_errors(&set, IMAGE, definition, at(image, pointer).unwrap(), &label));
                 }
@@ -553,6 +594,25 @@ fn each_refused_image_fails_for_its_stated_reason() {
         if !errs.iter().any(|e| e.contains(&expect)) {
             wrong.push(format!("{name} is refused with {expect:?}; got {errs:?}"));
         }
+        // Ticket 1606 (app-image.test.mjs's ONE_OF_REASONS, ticket 2685): the reason each refused image's oneOf miss
+        // names. policy "locked" picks the locked branch, so locked-own-value's reason is its own layer, not the off
+        // branch's unknown layers; the other misses have no unique discriminator and keep their closest branch's reason.
+        let (reason, not) = match name.as_str() {
+            "locked-own-value.json" => (Some(".capsules.menus.default.settings.appearance.show_title.layers.own: missing \"closed\""),
+                Some(".capsules.menus.default.settings.appearance.show_title: unknown field layers")),
+            "positional-catalogue-source.json" => (Some(".capsules.loopboth.script.each.ports[0].source.path: does not match"), None),
+            "setting-missing-layer.json" => (Some(".capsules.menus.default.settings.appearance.show_title.layers: missing \"personal\""), None),
+            _ => (None, None),
+        };
+        if errs.iter().any(|e| e.contains(" of oneOf")) {
+            assert!(reason.is_some(), "{name}: its oneOf miss's reason is listed: {errs:?}");
+        }
+        if let Some(reason) = reason {
+            assert!(errs.iter().any(|e| e.contains(reason)), "{name} names {reason:?}; got {errs:?}");
+        }
+        if let Some(not) = not {
+            assert!(!errs.iter().any(|e| e.contains(not)), "{name} doesn't name {not:?}; got {errs:?}");
+        }
         if spec.get("fix").is_some() {
             apply(&mut copy, &spec["fix"]);
             assert_eq!(refusals(&copy), Vec::<String>::new(), "{name} passes once fixed");
@@ -561,7 +621,8 @@ fn each_refused_image_fails_for_its_stated_reason() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 /// Unions a refused image's change can fail, by the pointer to the value and its definition in the image schema.
-const UNIONS: [(&str, &str); 1] = [("/capsules/menus.default/settings/appearance.show_title", "/$defs/Setting")];
+const UNIONS: [(&str, &str); 2] = [("/capsules/menus.default/settings/appearance.show_title", "/$defs/Setting"),
+    ("/capsules/loopboth.script.each/ports/0/source", "/$defs/Source")];
 /// A refused image's stated reason, as the compiler's schema checker words it.
 fn rust_reason(name: &str, expect: &str) -> String {
     match name {
