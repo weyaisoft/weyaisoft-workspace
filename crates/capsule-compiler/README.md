@@ -6,16 +6,14 @@
 
 This stage ports parse, schema checking, reference resolution, types, static logic,
 text, family binding, catalogue evolution, ownership and access policy, test/trace
-acceptance and confidentiality. `capc` now makes every check `validate.mjs` makes of a
+acceptance and confidentiality. `capc` makes every check `validate.mjs` made of a
 world: it accepts the valid corpus world with exit 0 and refuses every refused example.
-What still separates it from replacing `validate.mjs` is listed under Remaining work.
+Ticket 2717 retired `validate.mjs` and the differential that compared the two, so capc is
+the only checker. Below, "the reference" means the retired `validate.mjs`; its tables are
+frozen in `src/reference.json` for the mirrored unit tests.
 
 The schema baseline is `ce3189f87c9cb3f029cb53a91f7aa4bba234b917`, including
 ticket 103's trace documents, logging and test capsules.
-The differential harness also prints a SHA-256 of the reference source, schemas,
-catalogue and corpus bytes, so local schema edits are visible in its evidence.
-Read the fingerprint from each test run; a saved fingerprint would become stale
-as the schema set changes.
 
 ## Ported checks and command
 
@@ -33,7 +31,7 @@ range. The test harness uses
 `--corpus-entry FILE` to replace a selected valid example once in its baseline.
 
 Parse gathers all JSON/read failures across the inputs and schema set, including
-the index. Both checkers refuse nesting beyond 64 combined object/array levels
+the index. capc refuses nesting beyond 64 combined object/array levels
 with `P_JSON_DEPTH` (the root container counts as level 1). Unpaired UTF-16
 surrogate escapes in strings or keys use `P_JSON_SURROGATE`; valid pairs and
 escaped backslash text remain accepted. Number literals that overflow a finite
@@ -52,13 +50,9 @@ become world document types merely because their URI resembles a document tag.
 The world-document list is exactly the reference's BY_SCHEMA list, plus its
 special schema-index loader path. Installed app-image and renderer-contracts
 documents are refused as world inputs with `S_DOCUMENT`.
-`capc document-types` prints the same constant used by schema dispatch. During
-`cargo test`, the differential loads a temporary reference copy with an appended
-export of the private BY_SCHEMA keys, then compares the complete sets in both
-directions. It also exercises `structure()` for installed and advertised tags.
-This catches aliases without a schema or example as well. Controls prove that
-omitting trace or admitting an extra type fails. No reference file is modified or
-parsed for source formatting. The schema-index loader exception stays separate.
+`capc document-types` prints the same constant used by schema dispatch. Until
+ticket 2717 retired it, the differential compared that set with the reference's
+BY_SCHEMA keys in both directions. The schema-index loader exception stays separate.
 
 Resolve collects declarations before checking their consumers. It checks duplicate
 IDs and required catalogue entries; setting dependencies, replacements and policy
@@ -89,7 +83,7 @@ including integer aliases such as `1.0`. Supplying extra CLI documents drops the
 baseline's example change sets, as the reference command does; they are not changes
 already applied to the stored world.
 
-A change set is checked as one unit, as validate.mjs's `checkChangeSet` checks it, and
+A change set is checked as one unit, as the reference's `checkChangeSet` checked it, and
 refused with every reason the phases reach. Ticket 179 had already ported the change-set
 inputs and their private trial worlds: the envelope's shape, the base world revision,
 each capsule touched once, replaced and deleted revisions, revision increments,
@@ -101,8 +95,8 @@ as an object), that shape is refused and the sound puts are still checked: they 
 enter the trial world, its text keys and the revision and touch checks. The report then
 holds the schema refusals beside the first refusing semantic phase's, and lists as
 unchecked only the phases after that one (none when the sound puts pass). The delete check
-also counts state-machine actions and guards as uses, which validate.mjs's delete list
-doesn't; such a delete is refused at resolve either way, by the trial's unknown capsule.
+also counts state-machine actions and guards as uses, which the reference's delete list
+didn't; such a delete is refused at resolve either way, by the trial's unknown capsule.
 
 Ordinary JSON equality preserves every object field, ignores object key order,
 keeps array order and uses JavaScript's numeric equality for `1`, `1.0`,
@@ -137,11 +131,10 @@ every value typed as the capsule schema's `Op` or `OpName`: a capsule's logic op
 trace's step ops, wherever the capsule sits (alone, in a change set's puts, in a core
 catalogue's or a package's capsules); a type's logic op, alone or in a core catalogue's
 or a package's types; a core op signature's name; and a trace's step ops. A unit test
-lists those places from the installed schemas and fails when one is added untested. The
-differential
-checks that every suggestion list validate.mjs gives is one capc gives in the same
-phase; capc also suggests where validate.mjs gives none (unknown ops, types, units and
-document tags).
+lists those places from the installed schemas and fails when one is added untested. Until
+ticket 2717, the differential checked that every suggestion list the reference gave was one
+capc gave in the same phase; capc also suggests where the reference gave none (unknown ops,
+types, units and document tags).
 Refusals exit with status 1;
 argument errors use 2. The command writes no files and starts no child processes.
 
@@ -155,7 +148,7 @@ Integer reads share JavaScript Number semantics: limits and revisions accept equ
 JSON spellings such as `1`, `1.0` and `1e0`. Unit tests compare the mirrored schema
 keywords, key modifiers, reserved chords, stepping actions, event-wait and list-call ops, ordered
 value kinds and design-token kinds
-against `validate.mjs`, including missing and extra entries.
+against the reference's, frozen in `src/reference.json`, including missing and extra entries.
 
 Effective ops use the resolve phase's shared helper. The types phase derives catalogue
 signatures and component/event/action/record/return ports, binds type variables,
@@ -164,7 +157,7 @@ units, checks unit dimensions for conversions and validates list component inter
 Unknown declared and bound ports include nearest-name suggestions.
 
 Secret ports (ticket 282) bind only to their component's secret input of the same purpose. On today's traces,
-`secret_record` mirrors validate.mjs's `secretRecord`: a record of a secret port names a handle, and a source other
+`secret_record` mirrors the reference's `secretRecord`: a record of a secret port names a handle, and a source other
 than its own port, only where exactly one secret can arrive there (`T_SECRET_RECORD`). On older traces, the types
 phase checks one thing. A record whose port or source no longer resolves, at a step a secret can reach under today's
 wiring, is refused (`T_SECRET_UNRESOLVED`), and the trace must be rewritten or dropped. Away from secrets, such a
@@ -263,7 +256,7 @@ Stage nine adds a `confidentiality` verdict after acceptance, the last check; th
 remaining-checks stop is gone, and a world no phase refuses is accepted (exit 0,
 `PASS N documents`). It ports, from ticket 332's audit:
 
-- The program-counter label (`confidentiality` and `machineDecision` in validate.mjs): one
+- The program-counter label (`confidentiality` and `machineDecision` in the reference): one
   monotone dataflow over ports, state, settings, events, each step's pc, decision and
   term, and one decision node per state machine, so its work grows with edges, not paths.
 - Secret effect reachability (`C_SECRET_EFFECT`): a handle reaches only the effects its
@@ -291,7 +284,7 @@ names borrowed from the world, so no node or edge copies a string. Mirrored cons
 test; `EVENT_WAITS` is shared with types. Revision reads use the shared integer helper.
 
 The stage-nine differential compares eleven phase verdicts and the whole verdict
-(`accepted`: validate.mjs reports nothing, capc refuses nothing), with zero
+(`accepted`: the reference reports nothing, capc refuses nothing), with zero
 disagreements: 397 corpus entries (53 valid, 344 refused) and 226 supplemental cases.
 Eight focused probes cover half and open outcomes, a decision recorded twice, an older
 trace naming a later secret revision (and its accepted control), and derived values
@@ -376,8 +369,8 @@ CI runs `capc matrix --check`.
 
 ## Ported schema tests
 
-The JavaScript suites that ran on validate.mjs (`capsuleer-schemas/app-image.test.mjs`, `renderer-props.test.mjs`,
-`matrix.test.mjs` and, since ticket 2685, the rest) are cargo tests in `tests/`. They use the same fixtures, with
+The JavaScript suites that ran on the retired validate.mjs (`capsuleer-schemas/app-image.test.mjs`,
+`renderer-props.test.mjs`, `matrix.test.mjs` and, since ticket 2685, the rest) are cargo tests in `tests/`. They use the same fixtures, with
 compiler coverage and helper-only coverage distinguished below. A world a test edits is given to
 `Session::from_documents` as documents, and each probe is a
 world the compiler checks. Images and contracts are checked by `Schemas::check_image` and `Schemas::check`, and values
@@ -388,7 +381,7 @@ by the compiler's value checker (a probe setting and capsule, as the JS suite do
 |---|---|
 | app-image: image `Port` slots and `secret`, `DeclarationFields` names exactly the capsule fields, declaration `$ref` | `app_image::the_image_schema_carries_every_capsule_field` |
 | app-image: a future capsule field is refused today, carried once the capsule schema has it, flagged until listed | `app_image::a_future_capsule_field_is_carried_once_the_capsule_schema_has_it` |
-| app-image: KIND_SCHEMAS (keymap, menu and style values checked against keymap, menu and design) | `emit::tests::value_schema_dependencies_match_reference` (unit test; runs validate.mjs) |
+| app-image: KIND_SCHEMAS (keymap, menu and style values checked against keymap, menu and design) | `emit::tests::value_schema_dependencies_match_reference` (unit test; against the reference's schemas frozen in `src/reference.json`) |
 | app-image: each valid image is valid, canonical, its world is valid, and built_against, pins, capsules, declarations, renderers, port order and flags, sections, wires, flow, transitions, sources and families hold | `app_image::each_valid_image_holds_exactly_its_world` |
 | app-image: deletion probes observe only references `ResidualReferences` lists | `app_image::deletion_probes_observe_only_listed_residual_references` |
 | app-image: schema_index ignores unused schemas, follows a capsule, menu or keymap major version, ignores type-shaped data | `app_image::the_schema_index_follows_the_schemas_an_image_uses` |
@@ -421,10 +414,10 @@ Where the compiler words a reason differently, the tests assert its wording:
 - "unknown field default" for `unknown field "default"`.
 - "does not match <pattern>" for `"Logic Graph" does not match` (renderer-id-shape): the pattern, not the value.
 - "value is not a declared choice" for `"loud" is not one of plain, strong` (value-out-of-range).
-- The world refused for the missing `matrix_probe.extra_menu`, for validate.mjs's "invalid matrix probe setup": the
+- The world refused for the missing `matrix_probe.extra_menu`, for the reference's "invalid matrix probe setup": the
   compiler checks the world before it probes.
 
-The compiler reports a failed `oneOf` at the union, without the closest branch's failure that validate.mjs names
+The compiler reports a failed `oneOf` at the union, without the closest branch's failure that the reference named
 beside it. For `setting-missing-layer`, `no-props-unstated`, `required-with-default` and `unknown-value-type` the
 tests ask the compiler's checker for that branch's failures (`support::closest_errors`) and assert the JS reason
 there. Only `confidential-ports.json` is byte for byte the compiler's emission; the other committed images are
@@ -473,18 +466,23 @@ from 57 to 9 seconds in a debug build. On linux-host the ports add about 64 seco
 
 ## Differential results and regressions
 
-`cargo test --offline` runs native unit tests and the differential
-integration test. Node executes the reference checker only in the test harness.
-It compares parse, schema, resolve, types, logic, text, family, catalogue, policy, acceptance and confidentiality
-verdicts separately, and the whole verdict; it does not treat a semantic refusal as a schema refusal. A
-reference diagnostic that no phase claims makes the whole verdicts disagree, so capc can't accept a world
-validate.mjs refuses.
+Ticket 2717 deleted the differential (`tests/differential.rs` and `differential.mjs`) with `validate.mjs`; this
+section records what it measured while capc was ported. `capc corpus` (`tests/corpus.rs`) now checks every example
+against the refusal `capsuleer-schemas/examples/expect-capc.json` pins, and `tests/parse_limits.rs` keeps its
+parse-limit probes.
+
+`cargo test --offline` ran native unit tests and the differential
+integration test. Node executed the reference checker only in the test harness.
+It compared parse, schema, resolve, types, logic, text, family, catalogue, policy, acceptance and confidentiality
+verdicts separately, and the whole verdict; it did not treat a semantic refusal as a schema refusal. A
+reference diagnostic that no phase claimed made the whole verdicts disagree, so capc couldn't accept a world
+the reference refused.
 
 Ticket 373 adds two comparisons. When only change sets fail their shape, the reference's
 reasons beyond the shape errors give the semantic verdicts, and capc's refusals beyond
 the schema phase give its own. Five probes put a shape-failing put beside a sound put
 that is stale, of an unknown type or unit, or sound, plus one with a malformed envelope.
-Every nearest-name list validate.mjs gives in the refusing phase must be one of capc's in
+Every nearest-name list the reference gave in the refusing phase had to be one of capc's in
 that phase: 15 corpus and 3 supplemental lists agree.
 
 The current corpus agreement counts are printed by the differential below each
@@ -571,9 +569,7 @@ projects its actual diagnostics onto the resolve, types, logic, text, family, ca
 confidentiality rules listed above. Compound flow and guard errors count as resolve only when their capsule identity
 is missing. Package ownership is classified with catalogue membership. This classification
 uses messages and the trial world, never fixture names, `expect.json` or Rust verdicts.
-The harness stops on its first disagreement. For the supplemental checks alone,
-run `node crates/capsule-compiler/tests/differential.mjs target/debug/capc.exe capsuleer-schemas --probes-only`
-from the repository root (use `capc` without `.exe` on Unix).
+The harness stopped on its first disagreement, and `--probes-only` ran the supplemental checks alone.
 Temporary probes use a fresh system temporary directory, removed afterwards.
 Child processes are hidden on Windows.
 
@@ -603,13 +599,13 @@ Findings fixed in Rust:
 The Traceability workflow builds and tests this crate offline after setting up
 Node. It uses the Rust toolchain supplied by the Ubuntu runner and the vendored
 Cargo sources. A pattern added to an installed schema is audited by the native
-tests, and a disagreement in any phase verdict or the whole verdict fails the differential test.
+tests; until ticket 2717, a disagreement in any phase verdict or the whole verdict failed the differential test.
 
 Review found two additional parse disagreements: serde_json refused deep input
 and lone surrogate escapes that JSON.parse accepted. The lead resolved the
-unspecified input limits by requiring both checkers to refuse lone surrogate
-escapes and nesting beyond 64 containers. This change applies that contract in
-both checkers, adds refused examples and checks valid boundary cases. No schema
+unspecified input limits by requiring both checkers (capc and the reference, before
+it was retired) to refuse lone surrogate escapes and nesting beyond 64 containers.
+That change applied the contract in both checkers, added refused examples and checked valid boundary cases. No schema
 definition changed. Semantic questions remain for their own stages.
 
 ## Native image emission cost (ticket 395)
@@ -976,5 +972,5 @@ completed phase, and checks a median first-check budget below 0.5 seconds at
 
 ## Remaining work
 
-Retiring `validate.mjs`: moving its examples to the compiler's tests and making `capc`
-the store's checker (IMP-0008's last step).
+Making `capc` the store's checker (IMP-0008's last step). Ticket 2717 retired `validate.mjs`: capc checks its
+examples (`capc corpus`), and its tests are cargo tests here.

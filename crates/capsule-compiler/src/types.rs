@@ -74,9 +74,10 @@ pub(super) fn value(
 fn layout_setting(id: &str) -> bool {
     id.starts_with("placement.") || (id.starts_with("layout.") && id != "layout.locked") || id == "state.fold_kept"
 }
-/// Ticket 2536: a named layout (type layout) records a person's placement and layout values, as validate.mjs checks
-/// it: only a layout capsule declares one and it must; a capsule whose type has no renderer is never drawn, so has no
-/// home; each entry names an existing capsule and a placement or layout setting, once, with a value of its type.
+/// Ticket 2536: a named layout (type layout) records a person's placement and layout values, as the retired
+/// validate.mjs checked it: only a layout capsule declares one and it must; a capsule whose type has no renderer is
+/// never drawn, so has no home; each entry names an existing capsule and a placement or layout setting, once, with a
+/// value of its type.
 #[allow(clippy::too_many_arguments)]
 fn layout(w: &World, schemas: &Schemas, t: &Value, c: &Value, id: &str, path: &str, errors: &mut Vec<Diagnostic>, cache: &mut ValueCache) {
     let is_layout = t["id"] == "layout";
@@ -114,8 +115,8 @@ pub(super) fn renderer_contract<'a>(schemas: &'a Schemas, renderer: &str) -> Opt
     schemas.docs.get("urn:capsuleer:renderer-contracts:1")?["const"]["renderers"].get(renderer)
 }
 /// Ticket 2507: props against a renderer's input contract (renderer-contracts.json, or a table in its format), as
-/// validate.mjs checks them: no prop the contract doesn't name, every required input given, each value fitting its
-/// input's value type. Each reason names the renderer and the prop.
+/// the retired validate.mjs checked them: no prop the contract doesn't name, every required input given, each value
+/// fitting its input's value type. Each reason names the renderer and the prop.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn props(
     w: &World,
@@ -1163,7 +1164,8 @@ fn ports(
         result.push(json!({"name":p["name"],"direction":p["direction"],"value_type":vt,"required":p["required"],"many":p["many"]}));
     }
     // A secret is opaque: an op passes one on only unchanged, through a stateless op's type variable that allows any
-    // kind and reaches an output, or to a port its signature types as a secret (validate.mjs's matchPorts).
+    // kind and reaches an output, or to a port its signature types as a secret (the retired validate.mjs's
+    // matchPorts).
     for p in &result {
         if p["value_type"]["kind"] != "secret" {
             continue;
@@ -1503,7 +1505,8 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                     }
                 }
             }
-            // A secret port is bound only to its component's secret input of the same purpose (validate.mjs).
+            // A secret port is bound only to its component's secret input of the same purpose (as in the retired
+            // validate.mjs).
             if let Some(p) = p.filter(|p| p["value_type"]["kind"] == "secret") {
                 let source = (b["source"]["kind"] == "context")
                     .then(|| container(w, c))
@@ -1749,7 +1752,7 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
     }
     for e in &w.values {
         if let Some(d) = w.get("setting", s(&e.value["setting"])) {
-            // A stored value's refusal names its setting, as validate.mjs does.
+            // A stored value's refusal names its setting, as the retired validate.mjs's refusal did.
             let before = errors.len();
             value(
                 w,
@@ -1950,7 +1953,7 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
         )
     {
         // An older trace's other problems stay with its acceptance (unported); only unresolved provenance near a
-        // secret is refused here, as in validate.mjs.
+        // secret is refused here, as in the retired validate.mjs.
         let older = integer(&trace["world_revision"]).is_some_and(|n| n < w.revision as f64);
         for (i, step) in list(&trace["steps"]).iter().enumerate() {
             let Some(ps) = all.get(s(&step["capsule"])) else {
@@ -1985,7 +1988,8 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
                         }
                         continue;
                     }
-                    // The secret-metadata rule runs on every record before any other check, as in validate.mjs.
+                    // The secret-metadata rule runs on every record before any other check, as in the retired
+                    // validate.mjs.
                     let arriving = flow
                         .get(&(step_id.to_string(), name.to_string()))
                         .cloned()
@@ -2036,14 +2040,15 @@ pub(super) fn trial(w: &World, schemas: &Schemas, errors: &mut Vec<Diagnostic>, 
 pub(super) type PortKey = (String, String);
 /// Which secret capsules' handles each port can carry (secret_flow's result).
 pub(super) type Provenance = BTreeMap<PortKey, BTreeSet<String>>;
-/// Which secret capsules' handles each port can carry: validate.mjs's secretFlow. A handle travels only between
-/// secret-typed ports: along wires, through an op that passes it on, into a used component's interface inputs and back
-/// out of its outputs, from a component's interface input to the members bound to it, and from a return step to its
-/// script's outputs. Provenance is tracked per use of a component (ticket 326) through one summary per component,
-/// computed once and reused at every use: which secret inputs reach which secret outputs inside it. A use's input
-/// leaves that use's outputs by the summary and also enters the component; a component's outputs reached any other way
-/// leave through every use, except the component a walk last entered. A component met again while its own summary is
-/// being computed sends every input to every output. Polynomial in ports and components, whatever the uses or depth.
+/// Which secret capsules' handles each port can carry: the retired validate.mjs's secretFlow. A handle travels only
+/// between secret-typed ports: along wires, through an op that passes it on, into a used component's interface inputs
+/// and back out of its outputs, from a component's interface input to the members bound to it, and from a return step
+/// to its script's outputs. Provenance is tracked per use of a component (ticket 326) through one summary per
+/// component, computed once and reused at every use: which secret inputs reach which secret outputs inside it. A use's
+/// input leaves that use's outputs by the summary and also enters the component; a component's outputs reached any
+/// other way leave through every use, except the component a walk last entered. A component met again while its own
+/// summary is being computed sends every input to every output. Polynomial in ports and components, whatever the uses
+/// or depth.
 fn secret_flow(w: &World, all: &BTreeMap<String, Vec<Value>>) -> Provenance {
     let key = |id: &str, name: &str| (id.to_string(), name.to_string());
     let secrets = |id: &str| -> Vec<&Value> {
@@ -2173,10 +2178,10 @@ impl Flow {
         seen
     }
 }
-/// What a record of a port may say about which secret arrived there: validate.mjs's secretRecord, the one rule for
-/// every field that could name or tell secrets apart (handle: whether it's there, its capsule and revision; source:
-/// its kind, capsule and port). Each is accepted only where the wiring alone fixes it, as one secret alone can arrive.
-/// A port that doesn't resolve fails closed, as if any secret could arrive.
+/// What a record of a port may say about which secret arrived there: the retired validate.mjs's secretRecord, the one
+/// rule for every field that could name or tell secrets apart (handle: whether it's there, its capsule and revision;
+/// source: its kind, capsule and port). Each is accepted only where the wiring alone fixes it, as one secret alone can
+/// arrive. A port that doesn't resolve fails closed, as if any secret could arrive.
 /// On an older trace (`older`) a handle may name an earlier revision of its secret, never a later one; confidentiality
 /// applies it to older traces' records, this phase to today's.
 pub(super) fn secret_record(w: &World, record: &Value, port: Option<&Value>, id: &str, name: &str, arriving: &BTreeSet<String>, older: bool) -> Vec<String> {

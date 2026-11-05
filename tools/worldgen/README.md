@@ -15,14 +15,13 @@ composition. Pass only its `inputs` to a checker; the manifest is measurement me
 is a separate trial. For a world that fits in one package:
 
 ```powershell
-node capsuleer-schemas/validate.mjs temp/s4-world/package-0000.json
 target/release/capc.exe check temp/s4-world/package-0000.json
 target/release/capc.exe emit --output temp/s4-image.json temp/s4-world/package-0000.json
 target/release/capc.exe check temp/s4-world/package-0000.json temp/s4-world/change-ten.json
 ```
 
 N includes the catalogue/core and valid-example baseline, currently 408 capsules. Sizes below that baseline
-are refused. Extra documents drop the baseline's example change-set trials, as both checkers do. The generator
+are refused. Extra documents drop the baseline's example change-set trials, as capc does (and the retired validate.mjs did). The generator
 does not change or copy the installed schemas. Same size, seed and installed corpus produce identical package,
 manifest and change-set bytes; no clock or output-directory name enters those files.
 

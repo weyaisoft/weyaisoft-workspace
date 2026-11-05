@@ -96,7 +96,7 @@ passed: the 25 programs evaluated once in **0.000544 s**, excluding emission
 `cargo test --offline` passed, with the existing ignored profiling test unchanged.
 The standalone command
 `cargo test -p capsule-compiler --offline --test differential -- --nocapture --test-threads=1`
-passed twice with zero disagreements: 34.33 s and 32.89 s of test-binary time
+(the differential against validate.mjs, both retired by ticket 2717; capc alone now checks a world) passed twice with zero disagreements: 34.33 s and 32.89 s of test-binary time
 (36.183 s and 33.057 s for the whole commands; the first also compiled). The
 best isolated time is below the 50 s budget. The full-suite differential took
 42.66 s. The Python repository suite passed all 130 tests with
@@ -130,7 +130,7 @@ For the timing gate, first run `cargo test -p capsule-runtime --offline --no-run
 then run `cargo test -p capsule-runtime --offline -- --test-threads=1` twice on
 its own, as the lead specified. A Python stopwatch included the complete command;
 it sampled Windows process snapshots every 50 ms for other Cargo, rustc, rustdoc
-and runtime/differential test processes. No other such processes were detected
+and runtime/differential (since retired) test processes. No other such processes were detected
 during either final run. This seat ran only the stopwatch/process sampler beside
 the suite; its full Cargo and Python runs had finished.
 
@@ -149,10 +149,10 @@ that pair was replaced by the final isolated pair above.
 The release corpus command from round 2 passed again: all 25 programs evaluated
 once in **0.000867 s**, excluding emission (0.522753 s) and loading (0.239418 s).
 The complete corpus test took 0.79 s. `cargo test --offline` passed, including
-the unchanged runtime tests and a differential with zero disagreements in 42.37 s.
+the unchanged runtime tests and a differential (since retired) with zero disagreements in 42.37 s.
 The fail-fast Python repository suite passed all **130 tests** in 215.885 s.
 
-The standalone differential command from round 2 passed twice after a `--no-run`
+The standalone differential command from round 2 (since retired) passed twice after a `--no-run`
 build, with zero disagreements: **29.80 s** and **29.63 s** of test-binary time
 (30.009282 s and 29.820991 s for the complete commands). The same sampler found
 no competing Rust processes in either run, and this seat ran no other checks

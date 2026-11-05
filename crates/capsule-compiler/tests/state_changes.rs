@@ -126,12 +126,12 @@ fn the_example_corpus_covers_state_writes_resets_and_each_semantic_refusal_with_
     let valid = examples("valid");
     assert!(valid.iter().any(|(_, d)| has(d, "state")), "a valid state write example");
     assert!(valid.iter().any(|(_, d)| has(d, "state_reset")), "a valid state reset example");
-    let expected = support::read("examples/invalid/expect.json");
+    let expected = support::read("examples/expect-capc.json");
     let refused: Vec<String> = examples("invalid").into_iter().filter(|(_, d)| has(d, "state") || has(d, "state_reset"))
-        .map(|(n, _)| expected[n.as_str()].as_str().unwrap_or("").to_lowercase()).collect();
+        .map(|(n, _)| expected[n.as_str()]["message"].as_str().unwrap_or("").to_lowercase()).collect();
     for reason in [&["unknown capsule", "does not exist"][..], &["undeclared", "unknown state field", "not declared", "does not declare"],
         &["person"], &["expected", "outside", "out of range"], &["duplicate", "occurs more than once"]] {
-        assert!(refused.iter().any(|r| reason.iter().any(|w| r.contains(w))), "a refused example and specific expect.json reason for {reason:?}");
+        assert!(refused.iter().any(|r| reason.iter().any(|w| r.contains(w))), "a refused example and specific expect-capc.json reason for {reason:?}");
     }
 }
 macro_rules! cases { ($($name:ident => $case:literal),* $(,)?) => {$ (#[test] fn $name() { case($case); })*}; }

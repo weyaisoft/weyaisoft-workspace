@@ -17,7 +17,7 @@ Presence is kept apart from null. In Rust an optional field is `None` when absen
 an explicit null is `Some(Value::Null)` (or `Some(None)` for a nullable type) wherever the schema allows null. A
 null where it doesn't is refused. A required nullable field must be present, even as null. In TypeScript the same
 field is `name?: T`, with `| null` only where null is allowed. Patterns,
-lengths, ranges and every meaning rule stay with `validate.mjs` and the compiler. A schema shape the generator
+lengths, ranges and every meaning rule stay with the compiler (capc; `validate.mjs` is retired). A schema shape the generator
 doesn't know (an `allOf`, say) stops it with the file and pointer, rather than being guessed at.
 
 Rust integer fields use `Integer(pub i64)`. Plain integer literals retain the full i64 range. Decimal or exponent

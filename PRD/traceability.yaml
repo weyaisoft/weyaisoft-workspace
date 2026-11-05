@@ -22,7 +22,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 10c7247505ea6c3d522e058aebbd1f45528f9603ba6bf946e61812b1a06c1538
+  reviewed_sha256: d6a2eb7f4230afbcf3602e3488db3e21aa05c39698a761040b7960ffbd04ea4f
 - path: .agents/skills/capsuleer-developer/evals/fixes-review-findings/case.yaml
   role: test
   mode: inline
@@ -3261,7 +3261,7 @@ files:
     reviewed_revision: 2
     review_note: Reviewed IMP-0002 revision 2 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
-  reviewed_sha256: 3347357a4130595fb6871ff9bba16e5cbdc541c23fdcbd629921bc93e9c128cb
+  reviewed_sha256: 399de29f2a3df78b60f5df0ef72f432f4f7366b3cb3e24cd210ebe9c6cf4942b
 - path: .claude/skills/capsuleer-lead/evals/signoff-codex-non-p1-goes-to-backlog/case.yaml
   role: test
   mode: inline
@@ -7267,7 +7267,7 @@ files:
   - id: IMP-0004
     reviewed_revision: 2
     review_note: Ticket 500 - maps the trace map to merge=tracemap (revision 2).
-  reviewed_sha256: fddfb4d2453d5f1116f222d037a751372c6602a4831851cb1a85284239b381f1
+  reviewed_sha256: ce6ab2566ff4cc8759c8cb567a289b7b4fbec3a0473a8e26cae3442e08f565cf
 - path: .githooks/pre-commit
   role: implementation
   mode: inline
@@ -8915,9 +8915,10 @@ files:
     review_note: Reviewed IMP-0007 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Reviewed IMP-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - validate.mjs, the differential and
+      invalid/expect.json are retired and capc alone checks the examples; nothing here depends on them,
+      so no change needed.
   - id: IMP-0009
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
@@ -8976,9 +8977,9 @@ files:
     review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
       needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0010
     reviewed_revision: 5
     review_note: Reviewed TST-0010 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -9314,8 +9315,10 @@ files:
     reviewed_revision: 1
     review_note: Reviewed for the scripting and see-and-run plan (revision 1).
   - id: DOC-0004
-    reviewed_revision: 37
-    review_note: Reviewed IMP-0009's and IMP-0028's evidence moving to the Rust ports of the retired JS tests (ticket 2685); this file mapping is unchanged.
+    reviewed_revision: 38
+    review_note: Ticket 2717 - reviewed revision 38 - IMP-0008 records validate.mjs's retirement and
+      capc's corpus test as evidence, TST-0009's evidence moves to capc's tests, and the links to them
+      are reviewed.
   - id: BRN-0004
     reviewed_revision: 1
     review_note: The document now holds this item; reviewed when it was added.
@@ -9378,7 +9381,7 @@ files:
   - id: TST-0037
     reviewed_revision: 6
     review_note: Reviewed the passing heading-help evidence; this file mapping is unchanged.
-  reviewed_sha256: 7e78b7dc70e1a103f712836357336f628bc912b2c1095bc52b135af073b2d150
+  reviewed_sha256: 00782cb7c8298c514721d1aed5bb872c8d179fbc629955c07fe218dedf3964f5
 - path: PRD/prd.yaml
   role: planning
   mode: inline
@@ -9807,8 +9810,9 @@ files:
     reviewed_revision: 4
     review_note: Ticket 823 - audit compiler clauses against source and executed checks.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 823 - audit compiler clauses against source and executed checks.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - this audit is a historical record of the
+      port and stays as written.
   - id: IMP-0009
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
@@ -9843,9 +9847,9 @@ files:
     reviewed_revision: 4
     review_note: Ticket 823 - audit compiler clauses against source and executed checks.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   reviewed_sha256: a0ac89db2cce6f26cef0e880b110ca410446bc851652c05597b1257d59bf061c
 - path: PRD/research/imp-0013-audit.md
   role: support
@@ -11667,7 +11671,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 documents compiled bound fields in the Settings dialog, app membership, ordering, shared editing and modal focus.
-  reviewed_sha256: 69d6672bea1091b212197dbf5a2b022ac6109831a2a1a64a2a6331db8f3b0c59
+  reviewed_sha256: 0eb5c2b1f1510cef304139304cffcdfa8bec7e48f633f6b23ecefb693dfbab2b
 - path: app/bar-size-browser.test.mjs
   role: test
   mode: inline
@@ -12444,7 +12448,7 @@ files:
   - packages/cas/frame/pages.settings.status-line.json
   - packages/cas/frame/pages.settings.text.json
   - packages/cas/frame/text.en-GB.json
-  reviewed_sha256: ab7e9caf8345aedb7ce577369b0d40715ee4b137902b2a2fc6172281d972fa55
+  reviewed_sha256: 8a25c827e0f1ac07558db1f989f3be0d97833273fcf694868fbfe89e57439d34
 - path: app/collapse-order-browser.test.mjs
   role: test
   mode: inline
@@ -12823,7 +12827,7 @@ files:
   - capsuleer-schemas/schemas/theme.schema.json
   - capsuleer-schemas/schemas/trace.schema.json
   - capsuleer-schemas/schemas/value-types.schema.json
-  reviewed_sha256: 839bfe4bf2e863477c93e97cf501b9be12fc1e9c7baa9dd462b6255998217a41
+  reviewed_sha256: 08b96e2a2d7e83fc588d582bb8d5ff85d22a48ad64f26f4b8e3ca031bee3bb3e
 - path: app/emit-demo.mjs
   role: support
   mode: inline
@@ -13899,7 +13903,7 @@ files:
     reviewed_revision: 5
     review_note: 'Ticket 1640: one app-level load/open error, normal initial capsule forms at desktop
       and phone widths, inert machine gestures; per-capsule start errors remain contained.'
-  reviewed_sha256: 8cef2bbd18edd6b5c35d22ef06dc3777b076ad44ca98ae0222c629cba26eb901
+  reviewed_sha256: f5a0a51b789de37ff9119d8513e6f825775b3be0b017190aba57182038673af1
 - path: app/frameless-browser.test.mjs
   role: test
   mode: inline
@@ -14441,6 +14445,111 @@ files:
     reviewed_revision: 6
     review_note: Mapped when the file was added; reviewed against revision 6.
   reviewed_sha256: 06164569ca8777086fcc42e19c23ad8a56d63497bb4a41b9bbe8aca609046486
+- path: app/map-browser.test.mjs
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035
+    ARC-0016 IMP-0021 TST-0019).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2707 - the Map page reads the shell in the real browser.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2707 - the Map page opens from its tab and entry and draws the tree with search.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2707 - each row sits under its home's row, a level deeper.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Ticket 2707 - rows equal the image's capsules; search finds the floating note by name and a capsule by id, and clears.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Ticket 2707 - the map is a CAS page of capsules whose structure view is drawn from the image.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Ticket 2707 - tests the first slice of the app map at 1440 and 375 px, keyboard included.
+  - id: TST-0019
+    reviewed_revision: 5
+    review_note: Ticket 2707 - the app map shows every capsule and search finds any by name or id.
+  reviewed_sha256: e644e64c127445e2646b0408c100c6ed3601eee355206e7fa5f526216647e859
 - path: app/help-browser.test.mjs
   role: test
   mode: inline
@@ -14845,7 +14954,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 20ba7617b3740ab42f98ef47e6015b9e909e876c9b3c578a5fc28fa5c77008d9
+  reviewed_sha256: 20b57c45bb49d53117ce9bf323099d1ac1da9822fb2978eaadc11881e226257f
 - path: app/live-notices-browser.test.mjs
   role: test
   mode: inline
@@ -17137,7 +17246,7 @@ files:
   - id: TST-0018
     reviewed_revision: 6
     review_note: Ticket 2095 - exercise the header brand alongside the other focus stops in forward and reverse walks.
-  reviewed_sha256: 56d7f32c246520c32c7e5d37f345018908c4ff24a9a782bfe06dafb450cfd510
+  reviewed_sha256: f1c8a254eee5758a63bafa40e1d1f600d38c4150edf7a842cf329d4409ba06f9
 - path: app/screen-harness.html
   role: test
   mode: inline
@@ -18416,7 +18525,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 5329d21385763e439960e65ae95fe069398e0135e6b78c6964ac2cd1466437d4
+  reviewed_sha256: abfb7e9640b50556feebb1da61b1cf9c01f4edda43cc978046ebab72afd5a881
 - path: app/src/App.tsx
   role: implementation
   mode: inline
@@ -18651,7 +18760,223 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 382525bf97c037ff9c5fdadbdc0883eb42651b8d9b931de177fdb0caa10c2b35
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Ticket 2707 - gives an app_map capsule every capsule in the image as its rows (src/app-map.tsx).
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Ticket 2707 - the map's structure view draws the capsule tree from the image, worked out once per drawing.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Ticket 2707 - first slice of the app map, the structure view with search; passes its rows to the renderer.
+  reviewed_sha256: ccab916bcf4a78eb9cebc308970ffa3b9163555be7cc91f4c04c294a2c62d4fe
+- path: app/src/app-map.test.ts
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035
+    ARC-0016 IMP-0021 TST-0019).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2707 - the map reads the shell; these tests check it lists every capsule.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2707 - the app map's tree and search, on small images and the CAS image.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2707 - the tree follows nesting by home, one level per depth.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021 and TST-0019, the app map; reviewed against revision 1.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Ticket 2707 - every compiled capsule gets one row; search finds a capsule by name or id with its ancestors.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Ticket 2707 - the structure view draws the capsule tree from the image.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Ticket 2707 - tests the first slice of the app map, the structure view and search.
+  - id: TST-0019
+    reviewed_revision: 5
+    review_note: Ticket 2707 - the map shows every capsule, home cycles and missing titles included; search ignores case.
+  reviewed_sha256: ac80e91d63ce97b336ad82d9d535e85ee1e9c702769ad6ce26608a522a33c68b
+- path: app/src/app-map.tsx
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0007 BRN-0008 BRN-0009 BRN-0010 BRN-0011 BRN-0012 BRN-0013
+    BRN-0015 BRN-0016 BRN-0017 BRN-0019 BRN-0020 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0026
+    BRN-0027 BRN-0028 BRN-0030 BRN-0032 BRN-0033 BRN-0034 BRN-0035 BRN-0036 BRN-0038 BRN-0039 REQ-0035
+    ARC-0016 IMP-0021).
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2707 - the map reads the shell and edits nothing.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2707 - the app map's structure view, with search by name or id.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2707 - the tree nests each capsule under its home; zoom and stubs are later slices.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Ticket 2707 - one row for every compiled capsule; search keeps matches by title or id and their ancestors.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Ticket 2707 - the structure view draws the capsule tree from the image; search reads the image.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Ticket 2707 - first slice of the app map, the structure view with search.
+  reviewed_sha256: 1ce8e6aa814e8d030fdac96b6e78a340ad2f85ffafba5c8493107c7dde711379
 - path: app/src/bar-runtime.ts
   role: implementation
   mode: inline
@@ -22411,7 +22736,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 707 round 2 - theme the frame, fit side bars the phone rule moves to the top or
       bottom, and target rails and strips.
-  reviewed_sha256: a3eee761fee1fe189dd5a95d6e56885f61f91cc38a4200eb8079c693e72dd442
+  reviewed_sha256: aeeadc6ff53a9519b35c56ab3cf9e7181d3234762750e2480a22dbe7028a6980
 - path: app/src/frame.tsx
   role: implementation
   mode: inline
@@ -22593,7 +22918,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: 6bebea87edf0ed2c0e4070b978a19c4e3531ea4d522e939f2fd78558eaf03adf
+  reviewed_sha256: 2aa5905d260eff99bbdcef060dd7da2b4c7f273895e6cf53f83fa640a2c4c557
 - path: app/src/frameless.test.tsx
   role: test
   mode: inline
@@ -27988,7 +28313,16 @@ files:
   - id: TST-0016
     reviewed_revision: 5
     review_note: Ticket 2141 - use the named About template with English fallback and literal title interpolation.
-  reviewed_sha256: e5b3fba5f6e039d2c6afdcd1ef81a6ae22064cb9896482612ea7cafc0fc40f15
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Ticket 2707 - the registry's app_map entry draws the map capsule's heading and its tree (src/app-map.tsx).
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Ticket 2707 - the map is a capsule drawn by a catalogue renderer; app_map's outer element is its frame part.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Ticket 2707 - first slice of the app map, the structure view with search.
+  reviewed_sha256: 2b4573a125beb4ef82c68265df642ebe5a429fd3b98d76b75c357098d630ae1b
 - path: app/src/reset-all.test.tsx
   role: test
   mode: inline
@@ -28695,8 +29029,9 @@ files:
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 1051 round 2 - package definition, capsule layer and keymap target regressions.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   reviewed_sha256: 95b269b5ee7eb9079e7efba1ac35b45c42855bcbd3f1ffd85a6ce22a9bda305b
 - path: app/src/schema-digest.ts
   role: implementation
@@ -30331,7 +30666,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1596 round 2 - regressions for the five review findings. Ticket 1830 retains every
       own-value assertion and adds a passing coverage guard for CAS and demo, per the lead's spec-stage addition.
-  reviewed_sha256: fc1edb86edec44e07a33ac0c466b7598f1be48dc4d4c6af01e030b19d9c0b5f6
+  reviewed_sha256: c9218d72c916fe510d784583b9ba8748ff760bf4753a45d62b5aa43e1ffaff5d
 - path: app/src/style.css
   role: implementation
   mode: inline
@@ -30503,7 +30838,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 keeps Close outside the scrolling fields and bounds controls at narrow widths.
-  reviewed_sha256: 0e06542877423ebac69b5733066ad8390b850ecce9e4a9cd9f427a10579f0f14
+  reviewed_sha256: a6e93e94353abe900ea048b71df75b710d6b9cecac1cf0be2454dd18663ddcf4
 - path: app/src/swap.test.tsx
   role: test
   mode: inline
@@ -32652,9 +32987,9 @@ files:
     Ticket 1748 documents suggestions valid at their use site and the lead's shared no-cut-off policy.
   references:
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 1748 documents up to three valid event, effect and capsule type hints, ranked
-      like ops.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - validate.mjs is retired; the README now
+      names capc as the only checker, its corpus command and expect-capc.json's pins.
   - id: BRN-0007
     reviewed_revision: 1
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
@@ -32772,9 +33107,9 @@ files:
       public, leaking and omitted-presence controls pass. Ticket 1211 adds stored setting values and resets
       to change sets, checked by both checkers.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - its evidence is now capc's corpus and
+      nearest-name tests; the README names capc corpus as the example check.
   - id: TST-0024
     reviewed_revision: 4
     review_note: Reviewed current planning revisions and merged origins; ticket 73 covers static op contracts
@@ -32937,7 +33272,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: d30d40e7e6f7a8c97d30895a31723a78a24b7395fee8930f3ccf4ad05ac9b651
+  reviewed_sha256: 50464db8eb2e120b7b0b2115181ffbbe3c331d826b0440fb83d094f3f0da3730
 - path: capsuleer-schemas/catalogue/core.json
   role: implementation
   mode: manifest
@@ -33136,7 +33471,7 @@ files:
     reviewed_revision: 5
     review_note: Merged main contracts; reviewed secret variable bindings, program effect volume and isolated
       timer tests.
-  reviewed_sha256: 808ded9651b3fe362f55c9599dfe4eee4be56b3a9bc924ba3b1691bcf981d8bd
+  reviewed_sha256: 2b2ec03c1e229b63ce322a60fde6d831cf9c16234fb9652fedf38a9876905419
 - path: capsuleer-schemas/catalogue/setting-ledger.json
   role: support
   mode: manifest
@@ -33614,7 +33949,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: ed9c71a4467a18cd8a03b0da8a07245a03db1a514c769acb572f13136b66451f
+  reviewed_sha256: 1e75c572bc4b3f5d307f37eb418bcd133880b97841def8530db4839d6ab48416
 - path: capsuleer-schemas/examples/app-image/invalid/missing-residual-pin.json
   role: support
   mode: manifest
@@ -33772,14 +34107,17 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - validate.mjs, the differential and
+      invalid/expect.json are retired and capc alone checks the examples; nothing here depends on them,
+      so no change needed.
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Mapped when the file was added; reviewed against revision 5.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   reviewed_sha256: 57b19f32e0d776205754856181fff2c6e446ab6e21e1c14d23b0288b5003cc5d
 - path: capsuleer-schemas/examples/invalid/app-with-home.json
   role: support
@@ -37985,9 +38323,9 @@ files:
     review_note: Reviewed REQ-0041 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -42822,9 +43160,9 @@ files:
     review_note: Reviewed REQ-0041 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -42978,9 +43316,9 @@ files:
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -43119,9 +43457,9 @@ files:
     review_note: Reviewed REQ-0041 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -43249,9 +43587,9 @@ files:
     review_note: Reviewed REQ-0041 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -43379,9 +43717,9 @@ files:
     review_note: Reviewed REQ-0041 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -47438,233 +47776,6 @@ files:
     review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0023; reviewed
       against revision 1.
   reviewed_sha256: 7ff9f9f825ea4c196b443d5e7725aeb81d4c6d41fcfa51e24724732aedd8c7cb
-- path: capsuleer-schemas/examples/invalid/expect.json
-  role: support
-  mode: manifest
-  reason: JSON cannot hold comments; ticket 292 adds the two signed number-overflow parse refusals. Ticket 852 adds expected
-    T_CONTRAST refusals for normal text, large text, borders, hover and alpha backgrounds. Ticket 1278 adds the five test-recording
-    refusals beside main's merged entries. Ticket 1527 adds the use.max_items and loop.max_iterations ceiling refusals.
-  references:
-  - id: ARC-0009
-    reviewed_revision: 3
-    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential regressions (ticket
-      114 round 2).
-  - id: ARC-0012
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0012 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings the record in line
-      with this file; no change needed here.
-  - id: ARC-0015
-    reviewed_revision: 6
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold regressions.
-  - id: ARC-0018
-    reviewed_revision: 4
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts; retention
-      and execution remain IMP-0011. Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed against revision 1.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed against revision 2.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed against revision 1.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts; retention
-      and execution remain IMP-0011.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed against revision 1.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed against revision 1.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed against revision 1.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed against revision 1.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against revision 1.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed against revision 1.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed against revision
-      1.
-  - id: IMP-0007
-    reviewed_revision: 4
-    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential regressions (ticket
-      114 round 2).
-  - id: IMP-0015
-    reviewed_revision: 5
-    review_note: Ticket 2229 adds the shared stable status-port refusal expectations.
-  - id: IMP-0017
-    reviewed_revision: 7
-    review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  - id: IMP-0019
-    reviewed_revision: 5
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold regressions.
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts; retention
-      and execution remain IMP-0011. Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
-  - id: REQ-0007
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings the record in line
-      with this file; no change needed here.
-  - id: REQ-0010
-    reviewed_revision: 2
-    review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round 2).
-  - id: REQ-0011
-    reviewed_revision: 1
-    review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round 2).
-  - id: REQ-0012
-    reviewed_revision: 1
-    review_note: Reviewed the shared parse contract regressions for the compiler spike (ticket 114 round 2).
-  - id: REQ-0014
-    reviewed_revision: 1
-    review_note: Reviewed against the mandatory identity and catalogue history requirement.
-  - id: REQ-0015
-    reviewed_revision: 1
-    review_note: Reviewed against the cache op requirement.
-  - id: REQ-0024
-    reviewed_revision: 3
-    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential regressions (ticket
-      114 round 2).
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-      Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: REQ-0027
-    reviewed_revision: 2
-    review_note: Ticket 2229 adds the shared stable status-port refusal expectations.
-  - id: REQ-0029
-    reviewed_revision: 2
-    review_note: Ticket 2229 adds the shared stable status-port refusal expectations.
-  - id: REQ-0030
-    reviewed_revision: 3
-    review_note: Ticket 2248 - app-wide layout lock, its catalogue contract and CAS field.
-  - id: REQ-0033
-    reviewed_revision: 3
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold regressions.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts; retention
-      and execution remain IMP-0011.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution stays in IMP-0011.
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of IMP-0022; reviewed against revision 1.
-  - id: TST-0007
-    reviewed_revision: 4
-    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential regressions (ticket
-      114 round 2).
-  - id: TST-0008
-    reviewed_revision: 4
-    review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here. the
-      record in line with this file; no change needed here. worlds; saving is outside this slice. Ticket 1211 adds stored
-      setting values and resets to change sets, checked by both checkers.
-  - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the artifact's contract
-      is unchanged.
-  - id: TST-0013
-    reviewed_revision: 5
-    review_note: Ticket 2229 adds the shared stable status-port refusal expectations.
-  - id: TST-0017
-    reviewed_revision: 5
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold regressions.
-  - id: TST-0022
-    reviewed_revision: 4
-    review_note: Reviewed TST-0022 revision 4 (plan audit, 2026-10-27) - links and origins only; no change needed here.
-  - id: TST-0023
-    reviewed_revision: 5
-    review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here.
-  - id: TST-0024
-    reviewed_revision: 4
-    review_note: Reviewed current planning revisions and merged origins; ticket 73 covers static op contracts and round 2
-      loop-body dominance and complete interfaces. Secret types and execution remain later delivery.
-  - id: TST-0025
-    reviewed_revision: 5
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts; retention
-      and execution remain IMP-0011.
-  - id: TST-0026
-    reviewed_revision: 5
-    review_note: Reviewed TST-0026 revision 5 (plan audit, 2026-10-27) - links and origins only; no change needed here. the
-      record in line with this file; no change needed here.
-  - id: TST-0014
-    reviewed_revision: 7
-    review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: db838eaf91a5425ff9c5218d828e754ea8dfe23bd625568ed8cc8181d9be7a99
 - path: capsuleer-schemas/examples/invalid/family-id-prefix.json
   role: support
   mode: manifest
@@ -47735,9 +47846,9 @@ files:
     review_note: Reviewed REQ-0041 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here. states max_effects.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -48119,9 +48230,9 @@ files:
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -48616,9 +48727,9 @@ files:
     review_note: Reviewed REQ-0041 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here. its loop.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -53517,8 +53628,10 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - validate.mjs, the differential and
+      invalid/expect.json are retired and capc alone checks the examples; nothing here depends on them,
+      so no change needed.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
@@ -53601,8 +53714,10 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - validate.mjs, the differential and
+      invalid/expect.json are retired and capc alone checks the examples; nothing here depends on them,
+      so no change needed.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
@@ -53685,8 +53800,10 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - validate.mjs, the differential and
+      invalid/expect.json are retired and capc alone checks the examples; nothing here depends on them,
+      so no change needed.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
@@ -61093,9 +61210,9 @@ files:
     review_note: Reviewed REQ-0041 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -68927,9 +69044,9 @@ files:
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -72220,9 +72337,9 @@ files:
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here. worlds; saving is outside this slice.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0024
     reviewed_revision: 4
     review_note: Reviewed TST-0024 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -72474,9 +72591,9 @@ files:
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here. worlds; saving is outside this slice.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0024
     reviewed_revision: 4
     review_note: Reviewed TST-0024 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -72610,9 +72727,9 @@ files:
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here. worlds; saving is outside this slice.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0024
     reviewed_revision: 4
     review_note: Reviewed TST-0024 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -72748,9 +72865,9 @@ files:
     review_note: Reviewed REQ-0041 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -73647,9 +73764,9 @@ files:
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -81489,9 +81606,9 @@ files:
     review_note: Reviewed REQ-0041 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here. its unreachable step.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -83256,9 +83373,9 @@ files:
     review_note: Reviewed REQ-0041 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -83412,9 +83529,9 @@ files:
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -83625,9 +83742,9 @@ files:
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0024
     reviewed_revision: 4
     review_note: Reviewed TST-0024 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -84013,9 +84130,9 @@ files:
     review_note: Reviewed REQ-0041 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here. its two writers.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -85809,9 +85926,9 @@ files:
     review_note: Reviewed REQ-0041 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
       the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
@@ -86289,9 +86406,9 @@ files:
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -87191,9 +87308,9 @@ files:
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -89293,9 +89410,9 @@ files:
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Reviewed TST-0025 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
@@ -89425,9 +89542,9 @@ files:
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0024
     reviewed_revision: 4
     review_note: Reviewed TST-0024 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -89734,9 +89851,9 @@ files:
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0024
     reviewed_revision: 4
     review_note: Reviewed TST-0024 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -89973,7 +90090,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2504 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: f72461044cae97228b2e649ce4bdd41e515c1df0eaa06f9afefecc85646b1f8d
+  reviewed_sha256: 20e04c37241e42fff25990a77d5dfb7743603fcd966ccca4432d80a57bde3aa5
 - path: capsuleer-schemas/frame-examples.test.mjs
   role: test
   mode: inline
@@ -90073,7 +90190,7 @@ files:
   - id: TST-0012
     reviewed_revision: 6
     review_note: Ticket 2417 - a guard on the frame types' examples; TST-0012 is the frame's acceptance test (verified at revision 6).
-  reviewed_sha256: 7141dd954b3703b17386536869f86836bcd00d83a1fdcab09dced548fbeee04b
+  reviewed_sha256: 6e04f527a9872877f8c9dd14c662a33a3eeebb2d489feaa56b9e59342b320b0c
 - path: capsuleer-schemas/matrix/.gitattributes
   role: support
   mode: inline
@@ -90410,7 +90527,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 03a3985599648ce9cba2610ee83a26d8b84da8d397a58ad5badb374de82289b8
+  reviewed_sha256: f462a7efe87c3da6a51e20ff17b470aa8a4c83672617899f4486385cb3dcdf30
 - path: capsuleer-schemas/matrix/drives.json
   role: support
   mode: generated
@@ -90645,7 +90762,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: b189225f2f9e4c155c2283f21400cf16127cc02dcec6403d5b458b3334d091a6
+  reviewed_sha256: a937a2e3960616645b19f71d05578e826358969d557c68429ad71c7ea4a0af6f
 - path: capsuleer-schemas/matrix/report.json
   role: support
   mode: generated
@@ -91125,7 +91242,7 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  reviewed_sha256: 80cda9367db46e04b61cf0556fe99f58fc5efea1c0dfb03f3cb40c29866edce7
+  reviewed_sha256: d92a9347f4b6bd4564ec15bfaa2b2d7d363aef8ad6bfc103d0714dd7b225f359
 - path: capsuleer-schemas/schemas/capsule-type.schema.json
   role: support
   mode: manifest
@@ -91501,7 +91618,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: affe78ffa93e908d28ed539afd68ce8b27d5474d59a199c1ad601254f853a417
+  reviewed_sha256: baa91c3d05fc143501ca6c2fb4d6174abd49e6b0fab65bbda91b4a576b3decae
 - path: capsuleer-schemas/schemas/change-set.schema.json
   role: implementation
   mode: manifest
@@ -91774,9 +91891,9 @@ files:
     review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
       stays in IMP-0011.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0025
     reviewed_revision: 5
     review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
@@ -91926,9 +92043,9 @@ files:
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here. worlds; saving is outside this slice.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0024
     reviewed_revision: 4
     review_note: Reviewed TST-0024 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -93092,9 +93209,9 @@ files:
     review_note: Reviewed IMP-0022 revision 4 (GPU and secrets, 2026-10-27) - no change needed in this
       file. the record in line with this file; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: TST-0024
     reviewed_revision: 4
     review_note: Reviewed TST-0024 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
@@ -93316,309 +93433,6 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2559 - named zones follow the pinned tzdata rules; reviewed against this revision.
   reviewed_sha256: f45538ec16f511e2876bf6fe1b984cbdd514b3e00083feb0012327a0b56bd42a
-- path: capsuleer-schemas/validate.mjs
-  role: support
-  mode: inline
-  reason: Ticket 292 - scan JSON number literals outside strings for finite-double overflow before decoding.
-    Ticket 852 adds effective-style resolution and WCAG contrast checks for each theme and state.
-    Ticket 1748 adds event/type hints and filters event/effect candidates by their use-site catalogue restrictions
-    without changing refusals.
-  references:
-  - id: ARC-0011
-    reviewed_revision: 3
-    review_note: Ticket 1748 preserves source diagnostics while adding catalogue-derived suggestions.
-  - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 1748 shares existing hint ranking across events, effects and installed capsule types.
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0007
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0007 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0008
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0009
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0010
-    reviewed_revision: 2
-    review_note: Reviewed REQ-0010 revision 2 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0011
-    reviewed_revision: 1
-    review_note: Mapped when the file was added; reviewed against revision 1.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0012
-    reviewed_revision: 1
-    review_note: Reviewed against the app and group requirement.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0014
-    reviewed_revision: 1
-    review_note: Reviewed against the mandatory identity and catalogue history requirement.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0015
-    reviewed_revision: 1
-    review_note: Reviewed against the cache op requirement.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
-      public, leaking and omitted-presence controls pass.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: 'Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011. Ticket 1211 adds stored setting values and resets to change sets, checked by
-      both checkers. Round 2 makes stored-value addresses scope-aware: a person counts only for personal
-      values and a locale only for locale ones.'
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Ticket 73 round 2 checks loop-body dominance and complete type/capsule interfaces, including
-      bypass paths, inherited and split ports, and refused interface mismatches.
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
-      public, leaking and omitted-presence controls pass.
-  - id: ARC-0018
-    reviewed_revision: 4
-    review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
-      public, leaking and omitted-presence controls pass. Ticket 1211 adds stored setting values and resets
-      to change sets, checked by both checkers.
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
-      public, leaking and omitted-presence controls pass. Ticket 1211 adds stored setting values and resets
-      to change sets, checked by both checkers.
-  - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
-  - id: TST-0024
-    reviewed_revision: 4
-    review_note: Reviewed current planning revisions and merged origins; ticket 73 covers static op contracts
-      and round 2 loop-body dominance and complete interfaces. Secret types and execution remain later
-      delivery.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 73 reviewed structured op signatures, derived types and control contracts; execution
-      stays in IMP-0011.
-  - id: ARC-0012
-    reviewed_revision: 3
-    review_note: Reviewed ARC-0012 revision 3 (plan audit, 2026-10-27) - it adds later scope or brings
-      the record in line with this file; no change needed here. events.
-  - id: TST-0025
-    reviewed_revision: 5
-    review_note: Ticket 81 declares lifetimes and audiences, typed instance fields and timer/trigger contracts;
-      retention and execution remain IMP-0011.
-  - id: TST-0026
-    reviewed_revision: 5
-    review_note: Ticket 188 round 4 - emit conditions taint event occurrence, receivers and descendants;
-      public, leaking and omitted-presence controls pass.
-  - id: TST-0008
-    reviewed_revision: 4
-    review_note: Reviewed TST-0008 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here. the record in line with this file; no change needed here. worlds; saving is outside
-      this slice. Ticket 1211 adds stored setting values and resets to change sets, checked by both checkers.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 2.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Added in the plan audit (2026-10-27) as an origin or requirement of TST-0025; reviewed
-      against revision 1.
-  - id: TST-0022
-    reviewed_revision: 4
-    review_note: Reviewed TST-0022 revision 4 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: TST-0023
-    reviewed_revision: 5
-    review_note: Reviewed TST-0023 revision 5 (plan audit, 2026-10-27) - links and origins only; no change
-      needed here.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Added with the capability matrix (2026-10-27) as an origin of TST-0025; reviewed against
-      revision 1.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed
-      against revision 1.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of ARC-0018; reviewed
-      against revision 1.
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Added (GPU and secrets, 2026-10-27) as an origin or requirement of IMP-0022; reviewed
-      against revision 1.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Added (ordering settings, 2026-10-27) as an origin or requirement of TST-0024; reviewed
-      against revision 1.
-  - id: ARC-0023
-    reviewed_revision: 2
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: IMP-0028
-    reviewed_revision: 5
-    review_note: Reviewed IMP-0028 revision 5 (ticket 2685) - only its evidence moved to tests/matrix_views.rs; no change needed here.
-  - id: REQ-0050
-    reviewed_revision: 2
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: TST-0035
-    reviewed_revision: 3
-    review_note: Reviewed for the generated capability matrix and checker agreement (ticket 84).
-  - id: REQ-0024
-    reviewed_revision: 3
-    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
-      regressions (ticket 114 round 2).
-  - id: ARC-0009
-    reviewed_revision: 3
-    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
-      regressions (ticket 114 round 2).
-  - id: IMP-0007
-    reviewed_revision: 4
-    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
-      regressions (ticket 114 round 2).
-  - id: TST-0007
-    reviewed_revision: 4
-    review_note: Reviewed the lead-approved shared parse depth and surrogate contract and differential
-      regressions (ticket 114 round 2).
-  - id: TST-0036
-    reviewed_revision: 1
-    review_note: Ticket 282 - the opaque secret type, pass-on rule, secret provenance to listed effects,
-      trace handles and the secrets self-tests.
-  - id: REQ-0033
-    reviewed_revision: 3
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: ARC-0015
-    reviewed_revision: 6
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: IMP-0019
-    reviewed_revision: 5
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: TST-0017
-    reviewed_revision: 5
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: ARC-0014
-    reviewed_revision: 4
-    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
-      revisions.'
-  - id: IMP-0010
-    reviewed_revision: 4
-    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
-      revisions.'
-  - id: REQ-0022
-    reviewed_revision: 9
-    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
-      revisions.'
-  - id: IMP-0015
-    reviewed_revision: 5
-    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  - id: REQ-0027
-    reviewed_revision: 2
-    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  - id: REQ-0029
-    reviewed_revision: 2
-    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  - id: TST-0013
-    reviewed_revision: 5
-    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: a09d444cc5c708daa08db143099eddf48fd9ff73d42c134c1e0e1b0fae602d8d
 - path: changelog.yaml
   role: support
   mode: inline
@@ -94458,9 +94272,10 @@ files:
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - validate.mjs and the differential are
+      retired; the README says so, keeps the differential's results as history and names
+      parse_limits.rs.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
@@ -94512,7 +94327,7 @@ files:
   - id: BRN-0036
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix the section documents.
-  reviewed_sha256: 9b20213d0e86c78f31c3910b5c2cfe608c0a7a8a5223e2f3c9d7cb67de39d757
+  reviewed_sha256: 9bdcbdbedfa76a0004b36b77260d2f9c43b698b2426842722f1ba8e2d3b445f5
 - path: crates/capsule-compiler/src/acceptance.rs
   role: implementation
   mode: inline
@@ -94640,8 +94455,10 @@ files:
   reason: Ticket 355 - expose emit with a required output path; write only after a complete accepted check.
   references:
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 2685 - capc corpus checks the example corpus with capc's own pinned refusals, retiring validate.mjs's corpus run.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - validate.mjs, the differential and
+      invalid/expect.json are retired and capc alone checks the examples; nothing here depends on them,
+      so no change needed.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 2685 - capc corpus checks each refused change-set example for its pinned refusal.
@@ -95060,7 +94877,7 @@ files:
     reviewed_revision: 9
     review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
       revisions.'
-  reviewed_sha256: de09ec35a3f3fabe712ec14c5638031df0ba476b5236486afdbaef1e88a0ca48
+  reviewed_sha256: 0bfa9b2a3385268bc7f81eedb27fa2427086649de9569db78208ffad3b9aab6b
 - path: crates/capsule-compiler/src/confidentiality.rs
   role: implementation
   mode: inline
@@ -95164,7 +94981,7 @@ files:
   - id: BRN-0039
     reviewed_revision: 1
     review_note: Ticket 517 - an origin of ARC-0014; reviewed for incremental labels.
-  reviewed_sha256: e80d877c802fdcd22a02f622bc9fc0024326581394c31b1a7ed9510593cd8d98
+  reviewed_sha256: e21c02c691243a11f6d242dc760f450588585a2d52bf75ac29f183c548232baa
 - path: crates/capsule-compiler/src/contrast.rs
   role: implementation
   mode: inline
@@ -95785,9 +95602,9 @@ files:
     reviewed_revision: 2
     review_note: Ticket 292 - shared parse contract and JavaScript-compatible numeric decoding.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - comments now name validate.mjs as retired;
+      no code change.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
@@ -95883,7 +95700,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: 6ac63aeb273ea172444bd974e50e02541f1afa7d26c2c388b869b9baaf94bd05
+  reviewed_sha256: 1bf90c8fbd306b9dabdc4b96565a223cb2de011e05a6851dfa69d3f94c996933
 - path: crates/capsule-compiler/src/logic.rs
   role: implementation
   mode: inline
@@ -96009,7 +95826,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 475 - selective change-set phases, ordered full-check equivalence and held-world
       timing; stage-two rules remain full checks.
-  reviewed_sha256: 872286a15d53630aa0383ee9a1eab486c09a83d8abe104c800636fd0511d6611
+  reviewed_sha256: 770773ad2440a599d9c983e18c683f5018c565e331737c3dee7ec27e00518a56
 - path: crates/capsule-compiler/src/manual.rs
   role: implementation
   mode: inline
@@ -96147,8 +95964,9 @@ files:
     reviewed_revision: 2
     review_note: Ticket 477 - pairings come from the checker's own rules, written as canonical JSON.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 477 - generation moves to the compiler before validate.mjs is retired.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - comments now name validate.mjs as retired;
+      no code change.
   - id: IMP-0028
     reviewed_revision: 5
     review_note: Reviewed IMP-0028 revision 5 (ticket 2685) - only its evidence moved to tests/matrix_views.rs; no change needed here.
@@ -96218,7 +96036,7 @@ files:
   - id: BRN-0038
     reviewed_revision: 1
     review_note: Ticket 477 - an origin of the capability matrix this module generates.
-  reviewed_sha256: 8839f3d1d05fa70f95379877d0231dd3a93c3f568a8b8efa00b69c1a19330b66
+  reviewed_sha256: 69e351c86401353312e9f1a13d1abed416700de7fe717020fe1dcacef71e4ee4
 - path: crates/capsule-compiler/src/pattern.rs
   role: implementation
   mode: inline
@@ -96502,9 +96320,10 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: fa2b9aa1a79949e68a331c0c6ae9d68c6eba2e1c73a508ea3a2555e6fb968937
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - the note now says this is a frozen copy of
+      the retired checker's tables; the tables are unchanged.
+  reviewed_sha256: ade4f9bd7c461634077104450123d25f6ee0f0be0d2eb1e6585b9ef5ba47f35c
 - path: crates/capsule-compiler/src/resolve.rs
   role: implementation
   mode: inline
@@ -96631,10 +96450,9 @@ files:
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions. Ticket 1211 adds stored setting values and resets to change sets,
-      checked by both checkers.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - comments now name validate.mjs as retired;
+      no code change.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: 'Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
@@ -96739,7 +96557,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: f19488c2f054206e1194a1da8361ccbe4146df0391f5a3aaeeea42cacb1a4582
+  reviewed_sha256: 19b2bec6c7fdc2d6b91e120bea932d3d43b864d479fec47d81e896ccc1324f3a
 - path: crates/capsule-compiler/src/schema.rs
   role: implementation
   mode: inline
@@ -96912,9 +96730,9 @@ files:
     review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
       parity.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - comments now name validate.mjs as retired;
+      no code change.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
@@ -96939,7 +96757,7 @@ files:
     reviewed_revision: 1
     review_note: Ticket 446 profiles full checks and shares the child index within each immutable world;
       trials rebuild it.
-  reviewed_sha256: 497a2b1bd3c5da29d2e733b84e1d073ba995478ea673e033dfc4a3c02577a187
+  reviewed_sha256: 7a4f787252b648f8c140aa2c8654a33adafa04deabc63d8ab0a3a2a48ab471c1
 - path: crates/capsule-compiler/src/text.rs
   role: implementation
   mode: inline
@@ -97047,9 +96865,10 @@ files:
     review_note: Ticket 272 - collect declared text references and check capsule prose after logic; remaining
       policy, confidentiality, acceptance, family and evolution checks stay deferred.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - validate.mjs, the differential and
+      invalid/expect.json are retired and capc alone checks the examples; nothing here depends on them,
+      so no change needed.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
@@ -97181,9 +97000,9 @@ files:
     review_note: Ticket 232 - stored values, units and catalogue-derived port signatures; logic and text
       remain refused.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - comments now name validate.mjs as retired;
+      no code change.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
@@ -97300,7 +97119,7 @@ files:
   - id: IMP-0017
     reviewed_revision: 7
     review_note: Reviewed IMP-0017 revision 7 - implemented with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: a8504a0ac6784593a6871411d84b616139010b8b71672c4d64d614896d309618
+  reviewed_sha256: f9bbbf977edf058e8fc94285aa16edbb64675e5209119abe751b352a690115c7
 - path: crates/capsule-compiler/src/tzdata.rs
   role: implementation
   mode: inline
@@ -97529,7 +97348,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: 9122471cd507d98e41fca10d3eacca70439dd634c156054394f78f7015f69356
+  reviewed_sha256: db1af410e814b225d91d281e2ab3270c8f19d3bc7cd0e3f6850ee06374bd5518
 - path: crates/capsule-compiler/tests/catalogue-change-cases.json
   role: implementation
   mode: manifest
@@ -97583,7 +97402,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 2625 - setting catalogue revision writes in both checkers.
-  reviewed_sha256: ea20cf0dfaef51a77b044d7829142f1c9b2a30f005de7263a6dc83cdf2fb511e
+  reviewed_sha256: 74268ec567c17f5eb4a4b34a9a9b557bd2fd973c74cc3620ea265a6222bd22aa
 - path: crates/capsule-compiler/tests/catalogue_changes.rs
   role: test
   mode: inline
@@ -97772,7 +97591,7 @@ files:
   - id: TST-0014
     reviewed_revision: 7
     review_note: Reviewed TST-0014 revision 7 - verified with evidence in the 2026-11-04 re-audit (ticket 2642); this file mapping is unchanged.
-  reviewed_sha256: b1ccdc7db5a8bcbc34066ccd247ab0da341f52470596a0e4ec0e3742f4dd0ffe
+  reviewed_sha256: de4d1011693f6ad64e948ed09b440e852ac1221c7c14921b657bfd8271aa92bb
 - path: crates/capsule-compiler/tests/contrast.rs
   role: test
   mode: inline
@@ -97993,366 +97812,17 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Mapped when the file was added; reviewed against revision 4.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - capc corpus is the only corpus check and
+      IMP-0008's evidence; the comment no longer names expect.json.
   - id: TST-0008
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Mapped when the file was added; reviewed against revision 5.
-  reviewed_sha256: 78b4ba7164f0de4821ae82cc5523fafe34aad9b1fefa91265a7f04258858cde8
-- path: crates/capsule-compiler/tests/differential.mjs
-  role: test
-  mode: inline
-  reason: Ticket 339 - independently project and compare acceptance as the tenth verdict, retaining corpus
-    coverage and adding fixed-control, stub and older-outcome probes to the worker pool. Ticket 1527 adds
-    the schema-ceiling trials, accepting use.max_items 1024 and loop.max_iterations 100000 and refusing
-    one above each in both checkers. Round 2 asserts each checker's verdict, the reference's expected
-    ceiling reasons and capc's current S_ALTERNATIVE code, following the lead's narrowed diagnostic contract.
-    Ticket 1584 asserts capc's S_RANGE at the ceiling field validate.mjs names instead, and checks every
-    refused entry's oneOf miss is S_ALTERNATIVE or the closest-branch reason validate.mjs gives.
-  references:
-  - id: REQ-0040
-    reviewed_revision: 3
-    review_note: Ticket 1546 compares both checkers on machine setting reference refusals.
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
-      and bounded baseline reuse; logic and text remain refused.
-  - id: REQ-0024
-    reviewed_revision: 3
-    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
-      and bounded baseline reuse; logic and text remain refused.
-  - id: ARC-0009
-    reviewed_revision: 3
-    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
-      and bounded baseline reuse; logic and text remain refused.
-  - id: IMP-0007
-    reviewed_revision: 4
-    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
-      and bounded baseline reuse; logic and text remain refused.
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: REQ-0007
-    reviewed_revision: 2
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: REQ-0010
-    reviewed_revision: 2
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: REQ-0011
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: REQ-0012
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: REQ-0014
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: TST-0007
-    reviewed_revision: 4
-    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
-      and bounded baseline reuse; logic and text remain refused.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions. Ticket 1211 adds stored setting values and resets to change sets,
-      checked by both checkers.
-  - id: REQ-0025
-    reviewed_revision: 3
-    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions. Ticket 1211 adds stored setting values and resets to change sets,
-      checked by both checkers.
-  - id: REQ-0026
-    reviewed_revision: 2
-    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions.
-  - id: TST-0008
-    reviewed_revision: 4
-    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions. Ticket 1211 adds stored setting values and resets to change sets,
-      checked by both checkers.
-  - id: BRN-0023
-    reviewed_revision: 1
-    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions.
-  - id: BRN-0039
-    reviewed_revision: 1
-    review_note: Ticket 373 - change sets checked as one unit (sound puts beside a shape-failing put)
-      and catalogue name suggestions.
-  - id: BRN-0008
-    reviewed_revision: 1
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: BRN-0009
-    reviewed_revision: 1
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: BRN-0017
-    reviewed_revision: 2
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: BRN-0020
-    reviewed_revision: 1
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: BRN-0026
-    reviewed_revision: 1
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: BRN-0032
-    reviewed_revision: 1
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: BRN-0033
-    reviewed_revision: 1
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: BRN-0034
-    reviewed_revision: 1
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: BRN-0035
-    reviewed_revision: 1
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: BRN-0036
-    reviewed_revision: 1
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: REQ-0033
-    reviewed_revision: 3
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: ARC-0015
     reviewed_revision: 6
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: IMP-0019
-    reviewed_revision: 5
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: TST-0017
-    reviewed_revision: 5
-    review_note: Ticket 852 - WCAG contrast pairs, state and layer resolution, alpha compositing and threshold
-      regressions.
-  - id: REQ-0037
-    reviewed_revision: 3
-    review_note: Ticket 1527 round 2 asserts both ceiling verdicts and each checker's agreed diagnostic
-      contract.
-  - id: TST-0022
-    reviewed_revision: 4
-    review_note: Ticket 1527 round 2 covers accepted ceilings, refused overflows, reference reasons and
-      native codes.
-  - id: ARC-0014
-    reviewed_revision: 4
-    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
-      revisions.'
-  - id: IMP-0010
-    reviewed_revision: 4
-    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
-      revisions.'
-  - id: REQ-0022
-    reviewed_revision: 9
-    review_note: 'Ticket 1624: profile-addressed person-state changes, typed declarations and checked-session
-      revisions.'
-  - id: IMP-0015
-    reviewed_revision: 5
-    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  - id: IMP-0022
-    reviewed_revision: 4
-    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  - id: REQ-0027
-    reviewed_revision: 2
-    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  - id: REQ-0029
-    reviewed_revision: 2
-    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  - id: REQ-0038
-    reviewed_revision: 2
-    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  - id: REQ-0039
-    reviewed_revision: 2
-    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  - id: REQ-0041
-    reviewed_revision: 3
-    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  - id: REQ-0051
-    reviewed_revision: 1
-    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  - id: TST-0013
-    reviewed_revision: 5
-    review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 07b7560803ea2b0f378aeec983d6ef6013dd016c8d9604b551fd3600768780df
-- path: crates/capsule-compiler/tests/differential.rs
-  role: test
-  mode: inline
-  reason: Ticket 339 - run fail-fast differential checks including the test and trace acceptance verdict.
-  references:
-  - id: BRN-0025
-    reviewed_revision: 1
-    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
-      and bounded baseline reuse; logic and text remain refused.
-  - id: REQ-0024
-    reviewed_revision: 3
-    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
-      and bounded baseline reuse; logic and text remain refused.
-  - id: ARC-0009
-    reviewed_revision: 3
-    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
-      and bounded baseline reuse; logic and text remain refused.
-  - id: IMP-0007
-    reviewed_revision: 4
-    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
-      and bounded baseline reuse; logic and text remain refused.
-  - id: BRN-0007
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0010
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0011
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0012
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0013
-    reviewed_revision: 2
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0015
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0016
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0019
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0021
-    reviewed_revision: 2
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0027
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0030
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0038
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: REQ-0007
-    reviewed_revision: 2
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: REQ-0010
-    reviewed_revision: 2
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: REQ-0011
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: REQ-0012
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: REQ-0014
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: TST-0007
-    reviewed_revision: 4
-    review_note: Ticket 232 - native types and per-phase parity, exact decimals, inherited signatures
-      and bounded baseline reuse; logic and text remain refused.
-  - id: BRN-0022
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0024
-    reviewed_revision: 1
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  - id: BRN-0028
-    reviewed_revision: 2
-    review_note: Ticket 179 - reviewed native reference lookup, trial revisions, suggestions and phase
-      parity.
-  reviewed_sha256: 4876497c7f2cf544fe875f2ea0ef6b36b2302895705c427ce717d3b642e04165
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - this test is now TST-0009's evidence, with
+      nearest_names.rs; no change needed here.
+  reviewed_sha256: 0dcfb0d4b1e3ee4cab6ce7b6797305ab0cbf6c20f68d4e06e2009d58ea86b265
 - path: crates/capsule-compiler/tests/layout_lock.rs
   role: test
   mode: inline
@@ -98604,7 +98074,7 @@ files:
     reviewed_revision: 5
     review_note: Ticket 1546 spec - the bar and pop-out machines a capsule names keep the states the engine
       reads.
-  reviewed_sha256: 76bfa76c34da221c793a69622d07c9aade5e27427e40dbfc3787bb1984bd1cdb
+  reviewed_sha256: 645fb56295896672279864054e995171a4a870ebb259cd0b71b8a0a5ecf6665e
 - path: crates/capsule-compiler/tests/matrix_views.rs
   role: test
   mode: inline
@@ -98710,7 +98180,89 @@ files:
   - id: TST-0035
     reviewed_revision: 3
     review_note: Mapped when the file was added; reviewed against revision 3.
-  reviewed_sha256: 09fdc4dd78369045a235e4db60a71d2a7f694c6bf2af3ddefa2e028f83f2750d
+  reviewed_sha256: ede95c6438ebbb19f039503755bd17a7cd973329f7e0b0a9856b73719114336e
+- path: crates/capsule-compiler/tests/parse_limits.rs
+  role: test
+  mode: inline
+  reason: Ticket 2717 - the deleted differential's parse-limit probes (depth 64/65 and surrogate escapes) as a
+    capc test, with the IDs differential.rs cited.
+  references:
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0024
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: ARC-0009
+    reviewed_revision: 3
+    review_note: Mapped when the file was added; reviewed against revision 3.
+  - id: IMP-0007
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0007
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0010
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0011
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0012
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: REQ-0014
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: TST-0007
+    reviewed_revision: 4
+    review_note: Mapped when the file was added; reviewed against revision 4.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Mapped when the file was added; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 082eb362333185881426ad5a41f3ee0e6f7fb5beff29641f3b78a0f05dd8c71a
 - path: crates/capsule-compiler/tests/renderer_props.rs
   role: test
   mode: inline
@@ -98833,9 +98385,9 @@ files:
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 823 reviewed revision 5 - lookup checks are verified with executed evidence; the
-      artifact's contract is unchanged.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   reviewed_sha256: fc2fae2335fa3ceb19ef81c0983f9675c166754fbcbddcb4cbd9dbd42cdc3bb5
 - path: crates/capsule-compiler/tests/schema_adoption.rs
   role: test
@@ -98923,7 +98475,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 2665 - a valid schema adoption, and stored documents, values and puts refused by the adopted version, in both checkers.
-  reviewed_sha256: 721d216f85cacf784eef826b1aa52fa161ea90cb971b47957a793804f91948c4
+  reviewed_sha256: c5441d3e69125ade8e3c5a83b83f4150e0721c6799253ac8fb68d4eb8fd34491
 - path: crates/capsule-compiler/tests/setting-change-cases.json
   role: test
   mode: manifest
@@ -99170,7 +98722,7 @@ files:
   - id: TST-0008
     reviewed_revision: 4
     review_note: Ticket 1211 round 2 regressions for scope-aware stored-value addresses.
-  reviewed_sha256: 04f0589314a2991bd34f475df127f9fa998a122cd67c62edd9dd954a23f94290
+  reviewed_sha256: 13abc92429c459d9ca7c2d76f69985f4c8c9e83c7d277d96de1cc26962bb74cc
 - path: crates/capsule-compiler/tests/setting_changes.rs
   role: test
   mode: inline
@@ -99497,8 +99049,10 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - validate.mjs, the differential and
+      invalid/expect.json are retired and capc alone checks the examples; nothing here depends on them,
+      so no change needed.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
@@ -99582,8 +99136,10 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - validate.mjs, the differential and
+      invalid/expect.json are retired and capc alone checks the examples; nothing here depends on them,
+      so no change needed.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
@@ -99667,8 +99223,10 @@ files:
     reviewed_revision: 3
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - validate.mjs, the differential and
+      invalid/expect.json are retired and capc alone checks the examples; nothing here depends on them,
+      so no change needed.
   - id: REQ-0025
     reviewed_revision: 3
     review_note: Ticket 1748 spec covers catalogue hints and preserves refusal diagnostics; no implementation change.
@@ -99793,12 +99351,13 @@ files:
     reviewed_revision: 4
     review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
   - id: IMP-0008
-    reviewed_revision: 4
-    review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
+    reviewed_revision: 5
+    review_note: Ticket 2717 - reviewed IMP-0008 revision 5 - its comment now names validate.mjs as
+      retired; the cases are unchanged.
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 2685 - the oneOf branch cases the retired JS schema tests ran, now on capc's checker.
-  reviewed_sha256: 6afa8ea344d80c3a27c2fabe57bcf54f17c7b87c95d018c878a6fb5c6d79b5a7
+  reviewed_sha256: 4e96a02babc2e9561bbeb199f665d8c1ad0d64be37cd6afd616170e7d3551d09
 - path: crates/capsule-compiler/tests/person_state_seed.rs
   role: test
   mode: inline
@@ -100053,7 +99612,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1624 - profile-addressed person-state writes and resets, entry-specific refusals
       and checked-session persistence.
-  reviewed_sha256: f6a8c989a2b77914bf2fcf62f8aeb77837a4cb5846d5d51601026e6692394aff
+  reviewed_sha256: c771a039f25ef7167d65347019ae6ca5656ea385bf86f1a5d2a9236c767549ba
 - path: crates/capsule-compiler/tests/state_changes_edges.rs
   role: test
   mode: inline
@@ -100540,7 +100099,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 tests the status output contract before its checker implementation.
-  reviewed_sha256: 25e199a17a75eb009e06a0254d46ba81a7dab6fd47a88f97d29030e4486f7f89
+  reviewed_sha256: 9254a7785bd8415922219e99ed77729d9f0c2b25b0fd83d4f782f5aeb0c9a19f
 - path: crates/capsule-compiler/tests/test_recordings.rs
   role: test
   mode: inline
@@ -100663,7 +100222,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Ticket 1278 spec - a test capsule's recording checked by both checkers on shared cases.
-  reviewed_sha256: 916caa12e7633ce9b592591058f16b6e692ec04cfbd241aefa8861ecd1aa4b91
+  reviewed_sha256: 25cd2608791d10a450b336f567aaf5a00a36e81407d1f98177e0cc2172e01232
 - path: crates/capsule-runtime/tests/test_recordings.rs
   role: test
   mode: inline
@@ -100793,7 +100352,7 @@ files:
   - id: TST-0026
     reviewed_revision: 5
     review_note: Ticket 1278 spec - the test-capsule runner passes a test's recording into the run's inputs.
-  reviewed_sha256: c8a186f313eb862943828d482108c9298429e79f13fe8578ac0306a71a7810dd
+  reviewed_sha256: 544de9e46326778018fd156bad0b60069fa8ff6b983e6d974c5271e87541e708
 - path: crates/capsule-compiler/tests/support/mod.rs
   role: test
   mode: inline
@@ -100876,7 +100435,7 @@ files:
   - id: TST-0007
     reviewed_revision: 4
     review_note: Mapped when the file was added; reviewed against revision 4.
-  reviewed_sha256: 120ea61cfd3f2ae3296bab3bced04c2ca01e385ba5579ea8041b44f0496a72f4
+  reviewed_sha256: 5e33c15d182e57a0383719f0054587cc026281055bb68c7aab5d324fda73aabe
 - path: crates/capsule-compiler/tests/themes.rs
   role: test
   mode: inline
@@ -101076,7 +100635,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1322 - regression that a valid https uri passes both value paths and malformed
       ones are refused with T_VALUE; it passes on main 092d011.
-  reviewed_sha256: fe46d2f5577514c191f4dc28bc23f171237242ecb7afb0efb7af536bebc2c2ac
+  reviewed_sha256: 646a6719067617e59a8d0b4cb0142ee39e38bf90888bbd71fcad35a69107c190
 - path: crates/capsule-runtime/src/machine.rs
   role: implementation
   mode: inline
@@ -102497,8 +102056,9 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1051 - preserve lookup metadata for package-defined settings.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 1051 - regression checks package setting lookup paths and named source entries.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   reviewed_sha256: ddb729e53c720a403e0fd507a60433d2af1bc66c8b8c66b9bbba51d17af57bf7
 - path: crates/capsule-compiler/tests/incremental.rs
   role: test
@@ -103161,7 +102721,7 @@ files:
   - id: IMP-0011
     reviewed_revision: 4
     review_note: Ticket 457 - the runtime's provenance, carried over from ticket 379.
-  reviewed_sha256: f63a3f8edf3b101573a7106387ac6454ff45e1d91e6da9d483f97117e2eb5e6c
+  reviewed_sha256: 888a25bbcf2355240b16258f3c389aa73268e4978c57f8a9e7965d232edbe30e
 - path: crates/capsule-runtime/src/digest.rs
   role: implementation
   mode: inline
@@ -103453,9 +103013,9 @@ files:
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 1051 round 2 - bound inputs, scopes and shared typed-default schema dependencies
-      are covered together.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   - id: BRN-0017
     reviewed_revision: 2
     review_note: Origin of the error-handling acceptance test.
@@ -105097,7 +104657,7 @@ files:
   - id: REQ-0014
     reviewed_revision: 1
     review_note: Ticket 181 - regeneration and the drift check; reviewed against revision 1.
-  reviewed_sha256: 4f87436d4506517e7e63767ad6fe256b15c1103ad34bbd587796ab855ee36c7f
+  reviewed_sha256: e8b98124c5cc6dc85183c07ca2ddc6fd6ac3b058c3f64a7c11d0c2e5ad17d360
 - path: crates/capsule-types/generate.mjs
   role: implementation
   mode: inline
@@ -105397,7 +104957,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 5bee2057ddd9086bbc2d63b93821c30f1bf7757d109bdf638480ff6e47b69c85
+  reviewed_sha256: a1cec59d9fdbd355e9bfaf711878df75ee12a8ae240157621673a538265a041a
 - path: crates/capsule-types/src/lib.rs
   role: implementation
   mode: inline
@@ -105577,7 +105137,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 181 - the generated types read every valid example and refuse structural faults;
       reviewed against revision 2.
-  reviewed_sha256: bf0ecb06c2fb25bbe4710570f0cd05ad057d7b817e8ffb60729a3c874133d2b8
+  reviewed_sha256: 99dd82600a6704351e143ebb34dcae155b49e83da9bdf2e8e50ee3bb0ab1e703
 - path: crates/capsule-types/ts/capsuleer-types.ts
   role: implementation
   mode: generated
@@ -105782,7 +105342,7 @@ files:
   - id: TST-0013
     reviewed_revision: 5
     review_note: Ticket 2229 declares and checks the reserved status output contract and its generated evidence.
-  reviewed_sha256: 2eea645d1dd43da3b8bbc09fdf68543123d0787fbb2701cc3294c34b0b2ab021
+  reviewed_sha256: c4a74a0e8f5442212f4486fc53378b8e9065c36ab33fa218c7e38d0e8f8bee34
 - path: decisions.yaml
   role: support
   mode: inline
@@ -111826,6 +111386,105 @@ files:
     reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 0882e3c49663c692a1c5efeca7f538d7da13db1f50aff01f20b1164c6c9af56e
+- path: packages/cas/frame/header.map.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2707 - the header tab that opens the Map page.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2707 - the app map is reached from a header tab like the Gallery's.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2707 - the header tab that opens the Map page.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Ticket 2707 - the Map page's header tab, bound to the page record.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Ticket 2707 - the map is a CAS page of capsules, reached as the other pages are.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Ticket 2707 - first slice of the app map page.
+  reviewed_sha256: 13261e3bb7b2c0ab864c5167ffffccbf274bb31cf9765329d72f6a9dee30b82e
 - path: packages/cas/frame/header.settings.json
   role: implementation
   mode: manifest
@@ -112434,7 +112093,106 @@ files:
   - id: TST-0012
     reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
-  reviewed_sha256: a3e7435b47b0d68e195f32105c625bc2d05aef67c485b7f9cbe28e361ca48f91
+  reviewed_sha256: 9304fe6bb26717820ba825edba2899b51d45b0cf3d5cbf3e18bfa453397b8ad2
+- path: packages/cas/frame/navigation.map.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2707 - the navigation entry that opens the Map page.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2707 - the app map is reached from a navigation entry like the Gallery's.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2707 - the navigation entry that opens the Map page.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Ticket 2707 - the Map page's navigation entry, bound to the page record.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Ticket 2707 - the map is a CAS page of capsules, reached as the other pages are.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Ticket 2707 - first slice of the app map page.
+  reviewed_sha256: eb8f6f5e153674efe75321bd7ff14919ef08d1f237aa108597a674b45e1a2b4c
 - path: packages/cas/frame/navigation.settings.json
   role: implementation
   mode: manifest
@@ -115219,6 +114977,204 @@ files:
     reviewed_revision: 6
     review_note: Ticket 641 - CAS frame capsules, emitted image and browser acceptance evidence.
   reviewed_sha256: 02a28a1e66d0eb4f85f6cb58a362d303ac635b7dffc6aa951c739ad43faeb59c
+- path: packages/cas/frame/pages.map.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2707 - the Map page, which reads the shell and edits nothing.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2707 - the app map's page.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2707 - the page holding the map's structure view; zoom is a later slice.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Ticket 2707 - the Map page that holds the app map.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Ticket 2707 - the map is a CAS page of capsules.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Ticket 2707 - first slice of the app map page.
+  reviewed_sha256: 11bb75309752eac4ec47a0b02f1e53db3856705dff03ad9e468eff1c4fc00d46
+- path: packages/cas/frame/pages.map.tree.json
+  role: implementation
+  mode: manifest
+  reason: CAS capsule or base-locale text table; JSON cannot contain trace comments.
+  references:
+  - id: BRN-0007
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0008
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0009
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0010
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0011
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0012
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0013
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0015
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0016
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0017
+    reviewed_revision: 2
+    review_note: Ticket 2707 - the map capsule reads the shell and edits nothing.
+  - id: BRN-0019
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0020
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0021
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0022
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0023
+    reviewed_revision: 1
+    review_note: Ticket 2707 - the app map's structure view with search, an app_map capsule.
+  - id: BRN-0024
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0025
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0026
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0027
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0028
+    reviewed_revision: 2
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 2.
+  - id: BRN-0030
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0032
+    reviewed_revision: 1
+    review_note: Ticket 2707 - the capsule tree by home; zoom is a later slice.
+  - id: BRN-0033
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0034
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0035
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0036
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0038
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: BRN-0039
+    reviewed_revision: 1
+    review_note: Ticket 2707 - an origin of IMP-0021, the app map; reviewed against revision 1.
+  - id: REQ-0035
+    reviewed_revision: 2
+    review_note: Ticket 2707 - the capsule that draws every compiled capsule and searches them.
+  - id: ARC-0016
+    reviewed_revision: 3
+    review_note: Ticket 2707 - the structure view is a capsule drawn by the app_map renderer from the image.
+  - id: IMP-0021
+    reviewed_revision: 5
+    review_note: Ticket 2707 - first slice of the app map, the structure view with search.
+  reviewed_sha256: 1923ba6fe5f4977dcbbad8043dd87cb41a5ee4ff7eb3eaf72469cf232da3f9a2
 - path: packages/cas/frame/pages.settings.json
   role: implementation
   mode: manifest
@@ -115861,7 +115817,7 @@ files:
   - id: TST-0015
     reviewed_revision: 5
     review_note: Ticket 2224 adds cas.setting.none, the localized no-bound-fields reason.
-  reviewed_sha256: a01a3973eecd78ad138f702a51d2ac0ca3f7784dc428c0f85192f0866e3e07bb
+  reviewed_sha256: ef88cf52980868a4dbd31fe58f678122562ca6e3ada02c925342dfb489035820
 - path: packages/cas/manual.md
   role: support
   mode: generated
@@ -116013,7 +115969,7 @@ files:
   - packages/cas/frame/pages.support.text.json
   - packages/cas/frame/text.en-GB.json
   - packages/cas/frame/pages.settings.layout-lock.json
-  reviewed_sha256: f55a76bac93e52b7b619429fd65273f7e86dcdb7799f12c8605e65d6d2559e29
+  reviewed_sha256: 50613f36fffca7620c57294c165786db3ed793a9c0adfd4e121f3fa37c4c2e61
 - path: patterns.yaml
   role: support
   mode: inline
@@ -116839,6 +116795,24 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1866 - reuses entry_hash and in-place hash editing for clean merges; conflicts still need review.
   reviewed_sha256: a453f98be984a7c3bedb26f4d765a2c8497cdf2c1fcc6f4c7cf3c08a78e5c5be
+- path: scripts/probe_brief.py
+  role: implementation
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 54177ed3fed5e48fb0a8ebc2fa3c971471f7f674722105e3a8f66bae05b16b03
 - path: scripts/requirements.lock
   role: support
   mode: inline
@@ -117560,7 +117534,7 @@ files:
     reviewed_revision: 4
     review_note: Ticket 1144 - the CAS image the renderer draws is checked current in CI, as the demo
       image is.
-  reviewed_sha256: 352e5417c4c705cc8fc5c5c4820ab3a3d0d83433463b6e427fcc91146425e98e
+  reviewed_sha256: 18ad0c52df18ba8e817b2090bab2653c708ee77360f0d34e9905e16511347d1c
 - path: scripts/tests/test_dev_store.py
   role: test
   mode: inline
@@ -118280,7 +118254,7 @@ files:
     reviewed_revision: 5
     review_note: Adds documentation regressions, generated-copy checks and a description-only schema guard
       for ticket 1725.
-  reviewed_sha256: f7cb6e495c765a83a1c1c414a61465cdc95150e83d0bd2a3e601e8b38be7a40c
+  reviewed_sha256: 07cab95e4d1f45ce6a26848ac1c4c634c684c4e3f0cc5aa170771bb2e3cd0a49
 - path: scripts/tests/test_map_new_files.py
   role: test
   mode: inline
@@ -118340,6 +118314,27 @@ files:
     review_note: Ticket 1866 - retains the spec's acceptance checks; the historical clean lib.rs merge now expects
       the validator's digest instead of the former null hash.
   reviewed_sha256: 69045326dc79508ffb39c718c4d40e4f876024872258db4e100e78ab0c696904
+- path: scripts/tests/test_probe_brief.py
+  role: test
+  mode: inline
+  reason: Mapped from its trace comment (BRN-0002 REQ-0002 ARC-0002 IMP-0002 TST-0002).
+  references:
+  - id: BRN-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: REQ-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: ARC-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: IMP-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  - id: TST-0002
+    reviewed_revision: 2
+    review_note: Mapped when the file was added; reviewed against revision 2.
+  reviewed_sha256: 05139ab1dfdac785ed446f322e4853b9f43d1127bf2e41c812bdec0206088e54
 - path: scripts/tests/test_session_brief.py
   role: test
   mode: inline
@@ -118522,7 +118517,7 @@ files:
   - id: IMP-0002
     reviewed_revision: 2
     review_note: Implements the lead's draft ticket check.
-  reviewed_sha256: 750266dc0b7966cecdad78f3afb0d3fe1bdf7d91ea0207606b9bd65d4bc0f92b
+  reviewed_sha256: 7145f444013eece8c6a015efb2dbfb9ab946473fd2d82ecba08984d8e83415a2
 - path: scripts/tests/test_ticket_check.py
   role: test
   mode: inline
@@ -118549,7 +118544,7 @@ files:
     reviewed_revision: 2
     review_note: Ticket 1070 - the test artifact for the lead's checker sits under the lead skill's test
       item.
-  reviewed_sha256: d871593846673e139d0124b61011e5f33915f9131a37195fbde5c7addbd8e1f1
+  reviewed_sha256: 8c221816a1d0e5b0545da2bd1dcaa9c2fe1d5428ab27f605fc05d44f0850cc7a
 - path: scripts/tests/test_trace_review_notes.py
   role: test
   mode: inline
@@ -119744,7 +119739,7 @@ files:
   - id: REQ-0051
     reviewed_revision: 1
     review_note: Ticket 2507 implement - a requirement IMP-0022 implements, cited with it.
-  reviewed_sha256: f7280234f6501911aa206a02eab3ad8b41e187597cff35dfe794b092dd9fb016
+  reviewed_sha256: ef5ca9a8225e09a715484038a42af3f9ce74d9665f378ca86a8bf001c3d4b84d
 - path: capsuleer-schemas/schemas/renderer-contracts.json
   role: implementation
   mode: manifest
@@ -119839,7 +119834,7 @@ files:
   - id: IMP-0022
     reviewed_revision: 4
     review_note: Ticket 123 - adds the renderer input contracts to the schema set.
-  reviewed_sha256: 91d8e3d6d98b8f903b7e5c3a84b30ba4c54854f66d8d2060cc355f2176819d1b
+  reviewed_sha256: 4b7187afda1763dec65a69f5552d5139568a2fe06bbd46894b46224b875f7d16
 - path: capsuleer-schemas/schemas/renderer-props.schema.json
   role: implementation
   mode: manifest
@@ -120377,9 +120372,9 @@ files:
     reviewed_revision: 6
     review_note: Reviewed IMP-0009 revision 6 (ticket 2685) - only its evidence moved to tests/app_image.rs; no change needed here.
   - id: TST-0009
-    reviewed_revision: 5
-    review_note: Ticket 1051 round 2 - shared setting definitions and layers; the missing-type fixture
-      guards runtime value admission.
+    reviewed_revision: 6
+    review_note: Ticket 2717 - reviewed TST-0009 revision 6 - only its evidence moved, from validate.mjs
+      and the differential to capc's corpus and nearest-name tests; no change needed here.
   reviewed_sha256: 1037c94f8f01f64da562b2aba3fb9d080fc95148238a79dad8a3e0124c2184cb
 - path: capsuleer-schemas/examples/app-image/invalid/part-without-source.json
   role: support
@@ -121991,7 +121986,7 @@ files:
   - id: TST-0022
     reviewed_revision: 4
     review_note: Ticket 733 round 3 carries and consumes resolved execution metadata and inherited limits.
-  reviewed_sha256: d3506a7a7307cc83607f66a25498f3dd41742ab33a05b8da403435bb9fdbe7d4
+  reviewed_sha256: 9c64a39746dc44d9f756e75f3dc7ca98da5b8e8dba13a83980d6eed2e5a21889
 - path: tools/worldgen/README.md
   role: support
   mode: inline
@@ -122105,7 +122100,7 @@ files:
   - id: BRN-0028
     reviewed_revision: 2
     review_note: Ticket 423 reviews image origins when linking the format experiment.
-  reviewed_sha256: 92f5dc157d215891ecf96f48762a11749872be509faece7131b3525d32bd85c1
+  reviewed_sha256: a65c830528317e12020b1fb853cb4389d2e149cf30cc64046953f40f38624d3b
 - path: tools/worldgen/capacity.py
   role: implementation
   mode: inline

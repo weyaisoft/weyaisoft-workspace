@@ -7,6 +7,7 @@
     "schema": "capsuleer/renderer-contracts@1",
     "renderers": {
       "app": { "version": 1, "props": {}, "no_props": "Takes no props. It draws the capsules in its contents host, its current page and bars, each by its own renderer, and reads its look and behaviour from its settings." },
+      "app_map": { "version": 1, "props": {}, "no_props": "Takes no props. It draws the image's compiled capsules, not a host: one row each, as a tree by its home, labelled by its text.title_key (its id when it has none) and its id, with a search field over them." },
       "bar": { "version": 1, "props": {}, "no_props": "Takes no props. It draws the capsules in its body host; its edge, thickness, length and closed state (rail, strip, panel or expanded) are the layout and behaviour settings." },
       "cell": { "version": 1, "props": {}, "no_props": "Takes no props. Its value is its value port, filled by its binding (a table field), with the port's value type and unit; the field it stands for is its family binding (kind cell)." },
       "chart": { "version": 1, "props": {}, "no_props": "Takes no props in version 1. Height, legend, crosshair, range and line count are the settings content.chart.height, content.chart.legend, content.chart.crosshair, content.chart.range and content.chart.max_lines; its toolbar is a host. Where its series come from is not decided yet (README, Renderer input contracts)." },

@@ -198,7 +198,11 @@ export function frameProps(image: AppImage, id: string, form: Form, parent: stri
   const across = bar.edge === 'left' || bar.edge === 'right'
   // CSS overrides this thickness only for the final icon form.
   const px = form === 'rail' ? bar.min : form === 'strip' ? stripPx : bar.fitted ? undefined : frame.thickness[id] ?? bar.thickness
-  const style: CSSProperties = px === undefined ? {} : across ? { width: px } : { height: px }
+  // Ticket 2707: on a phone an open top or bottom bar's tabs wrap to more rows when one row can't hold them
+  // (style.css), so its thickness is the least height it takes, and every tab stays inside it. A bar that slides or
+  // opens on hover animates its height as it opens, so it keeps its thickness as its height.
+  const grows = frame.phone && !across && form === 'full' && bar.show === 'always'
+  const style: CSSProperties = px === undefined ? {} : across ? { width: px } : grows ? { minHeight: px } : { height: px }
   const props: HTMLAttributes<HTMLElement> & Record<`data-${string}`, string> = { style, 'data-edge': bar.edge,
     'data-state': open ? 'open' : 'closed', 'data-show': bar.show, 'data-push': bar.push }
   if (bar.show === 'always') return props
@@ -309,8 +313,12 @@ export function BarGrip({ id, capsule }: { id: string; capsule: Capsule }) {
     cancel.current?.()
     event.preventDefault()
     dragged.current = false
-    const from = bar.edge === 'left' || bar.edge === 'right' ? event.clientX : event.clientY
-    const base = frame.thickness[id] ?? bar.thickness, sign = bar.edge === 'left' || bar.edge === 'top' ? 1 : -1
+    const across = bar.edge === 'left' || bar.edge === 'right', from = across ? event.clientX : event.clientY
+    // Ticket 2707: on a phone a top or bottom bar whose tabs wrap is drawn taller than its thickness (its least
+    // height), so a drag starts from the height drawn.
+    const drawn = frame.phone && !across ? (event.currentTarget as HTMLElement).closest('[data-capsule-id]')?.getBoundingClientRect().height : undefined
+    const prior = frame.thickness[id] ?? bar.thickness, base = Math.max(prior, Math.round(drawn ?? 0))
+    const sign = bar.edge === 'left' || bar.edge === 'top' ? 1 : -1
     let last = base
     const move = (next: MouseEvent) => {
       if (currentLock.current) { cancel.current?.(); return }
@@ -328,7 +336,7 @@ export function BarGrip({ id, capsule }: { id: string; capsule: Capsule }) {
       stop()
       if (dragged.current && last !== base && !currentLock.current) frame.saveThickness?.(id, last)
     }
-    cancel.current = () => { stop(); frame.resize(id, base) }
+    cancel.current = () => { stop(); frame.resize(id, prior) }
     window.addEventListener('mousemove', move)
     window.addEventListener('mouseup', release)
   })

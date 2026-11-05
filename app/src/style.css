@@ -144,11 +144,15 @@ body { margin: 0; }
 [data-spacing-columns] > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id]:not([data-floating]) { max-width: none; }
 /* A top or bottom bar's name stays on one line: it never shrinks to break a word, and only a name wider than the bar
    ends in an ellipsis. On a phone its children wrap to a row of compact controls below the name when they don't fit
-   beside it, so the bar keeps its thickness and nothing spills past its sides. Those controls take 4 px a side, so
-   CAS's five header controls (Gallery's tab is the fifth, ticket 2682) fit in the row at 320 and 375 px. */
+   beside it. Those controls take 4 px a side. A body of tabs is the way to its pages, so every tab must stay in view:
+   when one row can't hold them (CAS's header, with Map's tab its sixth control, ticket 2707, at 320 and 375 px) they
+   wrap to more rows and the bar grows to hold them, its thickness its least height (src/frame.tsx). Any other top or
+   bottom bar's body stays one row that scrolls sideways. */
 [data-edge="top"][data-form="full"] > .capsule-heading, [data-edge="bottom"][data-form="full"] > .capsule-heading { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 699px) {
   [data-edge="top"][data-form="full"], [data-edge="bottom"][data-form="full"] { flex-wrap: wrap; align-content: center; row-gap: 4px; }
+  :is([data-edge="top"], [data-edge="bottom"])[data-form="full"] > .host-body:has(> [data-renderer="tab"], > [data-stack-anchor] > [data-stack-surface] > [data-renderer="tab"]) {
+    display: flex; flex-wrap: wrap; min-width: 0; max-width: 100%; }
   [data-edge="top"] > .host-body > [data-capsule-id], [data-edge="bottom"] > .host-body > [data-capsule-id],
   [data-edge="top"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id],
   [data-edge="bottom"] > .host-body > [data-stack-anchor] > [data-stack-surface] > [data-capsule-id] { padding: 2px 4px; }
@@ -172,8 +176,9 @@ body { margin: 0; }
 [data-form="strip"] > .capsule-heading { display: none; }
 /* The display forms (src/forms.tsx). full and compact keep the frame above; compact draws only the heading. */
 [data-form="icon"] { display: grid; place-items: center; width: 40px; height: 40px; padding: 8px; overflow: hidden; }
-/* Only the final icon form overrides the inline edge thickness, including after error fallback. */
-[data-renderer="bar"][data-edge][data-form="icon"] { width: 40px !important; height: 40px !important; }
+/* Only the final icon form overrides the inline edge thickness, including after error fallback, and on a phone the
+   thickness a top or bottom bar takes as its least height (ticket 2707). */
+[data-renderer="bar"][data-edge][data-form="icon"] { width: 40px !important; height: 40px !important; min-height: 0 !important; }
 .capsule-icon { display: grid; }
 .capsule-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 [data-form="plain"], [data-form="inline"] { padding: 0; border: 0; border-radius: 0; background: none; }
@@ -195,6 +200,14 @@ body { margin: 0; }
 .capsule-count-badge { display: inline-block; min-width: 1.6em; margin-left: 6px; padding: 0 6px; border: 1px solid var(--theme-accent); border-radius: 999px; color: var(--theme-text); background: var(--theme-surface); font-size: 0.85em; line-height: 1.4; text-align: center; }
 [data-form="icon"]:has(> .capsule-count-badge) { position: relative; }
 [data-form="icon"] > .capsule-count-badge { position: absolute; top: 0; right: 0; min-width: 0; margin: 0; padding: 0 3px; font-size: 0.65em; }
+/* The app map (src/app-map.tsx, ticket 2707): its labelled search field, then one row per capsule, indented under its
+   home. A long id wraps rather than widen the page at 375 px; each row is at least 24 px high to point at. */
+.app-map-search { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 8px; }
+.app-map-search > input { flex: 1 1 12em; min-width: 0; max-width: 100%; min-height: 24px; font: inherit; color: var(--theme-text); background: var(--theme-surface); border: 1px solid var(--theme-line_2); border-radius: var(--theme-radius); padding: 2px 6px; }
+.app-map-tree { list-style: none; margin: 0; padding: 0; }
+.app-map-tree > li { min-height: 24px; padding-block: 2px; overflow-wrap: anywhere; border-radius: var(--theme-radius); }
+.app-map-id { margin-left: 8px; font-size: 0.85em; color: var(--theme-text_2); }
+.app-map-search > input:focus-visible, .app-map-tree > li:focus-visible { outline: 3px solid var(--theme-accent); outline-offset: 1px; }
 [data-form="toolbar"] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--theme-pad); }
 [data-form="toolbar"] > .capsule-host { display: flex; flex-wrap: wrap; align-items: center; margin-top: 0; }
 [data-selected="true"] > .capsule-heading { color: var(--theme-accent); }

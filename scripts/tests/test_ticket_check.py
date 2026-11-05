@@ -14,6 +14,7 @@ The interface these tests expect:
 - Run as `python -B scripts/ticket_check.py DRAFT.md`: prints its findings and exits non-zero if there are any.
 """
 import importlib
+import json
 import os
 from pathlib import Path
 import re
@@ -41,10 +42,24 @@ def checker():
 def draft(title="Store: one change", planning="BRN-0007, REQ-0024", done="1. It works.",
           scope="scripts/example.py, PRD/traceability.yaml. Out of scope: everything else.", tests="python -B -m unittest",
           goal="a change.", extra="", advances="REQ-0024: the compiler checks a world and explains every refusal.",
-          critical=""):
+          critical="", probe=None):
+    probe = PROBE_LINE if probe is None else probe
     head = (f"Advances: {advances}\n" if advances else "") + (f"Critical: {critical}\n" if critical else "")
     return (f"{title}\n\nGoal: {goal}\n{head}Planning IDs: {planning}\nDone when: {done}\nScope: {scope}\n"
-            f"Tests: {tests}\nTraceability: map every changed file, refresh hashes, the validator passes.\n{extra}")
+            f"Tests: {tests}\nTraceability: map every changed file, refresh hashes, the validator passes.\n"
+            + (f"Probe: {probe}\n" if probe else "") + extra)
+
+
+# A probe that touched and broke nothing, on a base FakeGit treats as on origin/main.
+PROBE_LINE = "abc1234 temp/probes/test.json"
+PROBE_RECORD = {"commit": "abc1234def5678", "base": "b50610f", "touched": [], "failing": []}
+
+
+def setUpModule():
+    # Unit tests read this record instead of temp/probes; ProbeTests pass their own.
+    patcher = patch.object(checker(), "read_probe", lambda _path: dict(PROBE_RECORD))
+    patcher.start()
+    unittest.addModuleCleanup(patcher.stop)
 
 
 def no_links(_id):
@@ -77,6 +92,10 @@ class FakeGit:
             return "b50610f\n" if any(grep == f"/ticket-{n}$" for n in self.merged) else ""
         if args[0] == "for-each-ref":
             return "".join(f"{branch}\n" for branch in self.branches)
+        if args[0] == "merge-base":
+            return ""
+        if args[0] == "diff" and "..." not in args[-1]:
+            return ""
         if args[0] == "diff":
             return "".join(f"{path}\n" for path in self.branches[args[-1].split("...", 1)[1]])
         raise AssertionError(f"unexpected git call {args}")
@@ -189,7 +208,7 @@ class SizeTests(unittest.TestCase):
         # Tickets 2248, 2250 and 2259 bundled a catalogue setting with the app behaviour that reads it, and kept
         # running past a seat's hour.
         for schema in ("capsuleer-schemas/catalogue/settings.json", "capsuleer-schemas/schemas/capsule.schema.json",
-                       "capsuleer-schemas/validate.mjs", "crates/capsule-compiler/src/types.rs"):
+                       "crates/capsule-compiler/src/types.rs"):
             with self.subTest(schema=schema):
                 self.assertTrue(self.scoped(f"{schema}, app/src/App.tsx, PRD/traceability.yaml"))
 
@@ -203,8 +222,8 @@ class SizeTests(unittest.TestCase):
         self.assertEqual(self.scoped("capsuleer-schemas/catalogue/settings.json, app/cas-image.json, PRD/traceability.yaml"), [])
         self.assertEqual(self.scoped("app/src/App.tsx, app/src/style.css, PRD/traceability.yaml"), [])
         # Another open ticket's files, named so the seat leaves them alone, are not this ticket's layer.
-        self.assertEqual(self.scoped("capsuleer-schemas/validate.mjs, PRD/traceability.yaml. Tickets 2220 (app tests)"
-                                     " and 2224 (the cog, app/src/menu.tsx) are open; don't edit their files."), [])
+        self.assertEqual(self.scoped("capsuleer-schemas/schemas/capsule.schema.json, PRD/traceability.yaml. Tickets 2220"
+                                     " (app tests) and 2224 (the cog, app/src/menu.tsx) are open; don't edit their files."), [])
 
     def test_more_than_five_done_lines_is_too_big(self):
         six = "\n".join(f"{n}. Part {n} works." for n in range(1, 7))
@@ -476,8 +495,20 @@ class CommandTests(unittest.TestCase):
         self.assertIn("capsuleer-schemas/matrix/report.json", result.stdout)
 
     def test_a_clean_draft_exits_zero(self):
-        # Fails today: the script doesn't exist (exit 2).
-        result = self.run_checker(draft())
+        # A real probe record on origin/main, so the command line checks it as the lead's draft would be checked.
+        isolate_git_environment(self)
+        self.enterContext(patch.dict(os.environ, {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "safe.directory",
+                                                  "GIT_CONFIG_VALUE_0": ROOT.as_posix()}))
+        main = subprocess.run(["git", "rev-parse", "origin/main"], capture_output=True, text=True, cwd=ROOT,
+                              creationflags=HIDDEN)
+        if main.returncode:
+            self.skipTest("no origin/main in this checkout")
+        record = ROOT / "temp/probes/ticket-check-clean.json"
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text(json.dumps({"commit": "abc1234def", "base": main.stdout.strip(),
+                                      "touched": ["scripts/example.py"], "failing": []}), encoding="utf-8")
+        self.addCleanup(record.unlink)
+        result = self.run_checker(draft(probe="abc1234 temp/probes/ticket-check-clean.json"))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_a_draft_without_a_scope_section_is_refused_by_name(self):
@@ -511,7 +542,7 @@ Planning IDs: IMP-0022, TST-0022, TST-0023, TST-0024, TST-0025, TST-0026 (and th
 Done when:
 1. A new PRD/research/imp-0022-audit.md takes each item's description, clause by clause, and records for each clause: met (with file:line, test name or example file as evidence), partly met, or not met (what's missing). Follow PRD/research/compiler-audit.md's format. The schema-level parts of TST-0022, TST-0023, TST-0025 and TST-0026 are judged separately from their runtime parts.
 2. Statuses move only where every clause is met and the validator's stage rules for that status are satisfied (implemented needs its artifacts mapped; verified needs evidence). Bump revisions, add history and acknowledge dependants exactly as PRD/README.md says. Leave items with gaps "accepted", and list their gaps in the audit.
-3. Run the evidence commands you cite (node capsuleer-schemas/validate.mjs, the cargo tests you name) and record their results in the audit. Don't rely on old results.
+3. Run the evidence commands you cite (capc corpus, the cargo tests you name) and record their results in the audit. Don't rely on old results.
 4. validate_traceability.py --base origin/main passes, and so does `--impact` for every item you changed.
 
 Scope: PRD/research/imp-0022-audit.md (new), PRD/implementation.yaml (only these items' status, revision, history and evidence), the review acknowledgements the impact check requires, PRD/traceability.yaml. Out of scope: any code, schema or example change. Report a gap; don't fix it.
@@ -530,6 +561,71 @@ Notes: This is a records ticket; the audit file is its deliverable (pattern chec
         self.assertIn("size:", result.stdout)
         self.assertNotIn("Ticket check failed", result.stderr)
 
+
+
+class ProbeTests(unittest.TestCase):
+    """A brief must rest on a spike of the change on main (pattern probe_the_brief_on_main, 2026-11-05)."""
+
+    def run_check(self, text, record=None, git=None):
+        record = dict(PROBE_RECORD, **(record or {}))
+        return found(checker().check(text, no_links, git or FakeGit(), load_probe=lambda _path: record), "probe")
+
+    def test_a_draft_without_a_probe_is_refused(self):
+        self.assertTrue(any("no Probe line" in m for m in self.run_check(draft(probe=""))))
+
+    def test_a_malformed_probe_line_is_refused(self):
+        self.assertTrue(any("Probe must read" in m for m in self.run_check(draft(probe="I checked it"))))
+
+    def test_a_record_for_another_commit_is_refused(self):
+        messages = self.run_check(draft(), {"commit": "fff0000aaa"})
+        self.assertTrue(any("records commit fff0000aaa" in m for m in messages))
+
+    def test_a_probe_off_main_is_refused(self):
+        class OffMain(FakeGit):
+            def __call__(self, *args):
+                if args[0] == "merge-base":
+                    raise ValueError("not an ancestor")
+                return super().__call__(*args)
+        self.assertTrue(any("isn't on origin/main" in m for m in self.run_check(draft(), git=OffMain())))
+
+    def test_main_moving_over_a_probed_file_asks_for_a_new_probe(self):
+        class Moved(FakeGit):
+            def __call__(self, *args):
+                if args[0] == "diff" and "..." not in args[-1]:
+                    return "scripts/example.py\nPRD/traceability.yaml\n"
+                return super().__call__(*args)
+        messages = self.run_check(draft(), {"touched": ["scripts/example.py", "PRD/traceability.yaml"]}, git=Moved())
+        self.assertEqual(messages, ["main has changed scripts/example.py since the probe; re-probe"])
+
+    def test_every_touched_or_failing_file_must_be_named(self):
+        # 2697: the version bump broke tests and the runtime the brief left out; 2707: the type the renderer needed.
+        messages = self.run_check(draft(), {"touched": ["scripts/example.py", "capsuleer-schemas/catalogue/core.json"],
+                                            "failing": ["crates/capsule-runtime/tests/test_recordings.rs"]})
+        self.assertEqual(len(messages), 2, messages)
+        self.assertTrue(any("capsuleer-schemas/catalogue/core.json" in m for m in messages))
+        self.assertTrue(any("crates/capsule-runtime/tests/test_recordings.rs" in m for m in messages))
+
+    def test_out_of_scope_and_folders_count_as_named(self):
+        scope = "scripts/, PRD/traceability.yaml. Out of scope: crates/capsule-runtime/tests/test_recordings.rs."
+        messages = self.run_check(draft(scope=scope), {"touched": ["scripts/example.py"],
+                                                       "failing": ["crates/capsule-runtime/tests/test_recordings.rs"]})
+        self.assertEqual(messages, [])
+
+    def test_a_check_only_ticket_may_say_none(self):
+        text = draft(title="Records: audit IMP-0011", probe="none: no code change", critical="breaks main",
+                     extra="Output: PRD/research/imp-0011-audit.md\n")
+        self.assertEqual(self.run_check(text), [])
+
+    def test_a_change_ticket_may_not_say_none(self):
+        self.assertTrue(self.run_check(draft(probe="none")))
+
+    def test_an_amendment_is_checked_on_its_scope_and_probe(self):
+        text = "Scope: scripts/example.py.\nProbe: abc1234 temp/probes/test.json\n"
+        record = dict(PROBE_RECORD, touched=["scripts/example.py", "fork/capsule-store/src/lib.rs"])
+        messages = checker().check_probe(checker().sections_of(text), FakeGit(), lambda _path: record)
+        self.assertEqual([m["message"] for m in messages],
+                         ["the probe touched or broke fork/capsule-store/src/lib.rs; name it in Scope or Out of scope,"
+                          " with what the seat does about it"])
 
 class SkillTests(unittest.TestCase):
     def test_opening_a_ticket_says_to_run_the_checker_before_ticket_add(self):

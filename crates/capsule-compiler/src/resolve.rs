@@ -1512,7 +1512,8 @@ impl World {
     }
     // A trace is checked against the snapshot it recorded, and the loaded world is the one snapshot held. A trace newer
     // than it is refused. A trace at its revision names the loaded target revision exactly. An older trace may name any
-    // revision up to the current one, since its target may have changed since (validate.mjs's rule; ticket 188).
+    // revision up to the current one, since its target may have changed since (the retired validate.mjs's rule;
+    // ticket 188).
     fn trace_refs(&self, trace: &Value, cap: &str, path: &str, errors: &mut Vec<Diagnostic>) {
         let world_revision = integer(&trace["world_revision"]);
         if world_revision > Some(self.revision as f64) {
@@ -1993,8 +1994,8 @@ pub fn check(
         }
         let adopted = schemas_adopted(d, path, &w, &mut trial, schemas, &mut errors);
         // Only sound puts reach the trial: one whose capsule isn't a capsule, or fails its shape, is refused by
-        // schema checking and the rest of the change set is still checked (validate.mjs's checkChangeSet). Both are read
-        // through the trial's adopted schemas.
+        // schema checking and the rest of the change set is still checked (the retired validate.mjs's checkChangeSet).
+        // Both are read through the trial's adopted schemas.
         let capsule_tag = format!("capsuleer/capsule@{}", crate::schema::held_version(&trial.adopted, "capsule"));
         let sound: Vec<(usize, &Value)> = crate::profiled("trial.schema", || list(&d["put"])
             .iter()
@@ -2258,11 +2259,11 @@ pub fn check(
     }
 }
 /// Ticket 2665: a change set's schemas adopt by reference a schema the installed toolchain ships, never schema text
-/// (validate.mjs's checkChangeSet), and apply to the trial before its puts. The adopted $id is installed and listed in
-/// schemas/index.json; it names the same schema as replaces, at exactly the next version; replaces is the name's held
-/// version, and is never null for a name that has one (in file mode every name does); a name appears once. The trial
-/// then reads its document tags and its menu, keymap and style value schemas through the adopted set. Returns each
-/// applied adoption's name and entry path.
+/// (the retired validate.mjs's checkChangeSet), and apply to the trial before its puts. The adopted $id is installed
+/// and listed in schemas/index.json; it names the same schema as replaces, at exactly the next version; replaces is the
+/// name's held version, and is never null for a name that has one (in file mode every name does); a name appears once.
+/// The trial then reads its document tags and its menu, keymap and style value schemas through the adopted set. Returns
+/// each applied adoption's name and entry path.
 fn schemas_adopted(d: &Value, path: &str, w: &World, trial: &mut World, schemas: &Schemas, errors: &mut Vec<Diagnostic>) -> Vec<(String, String)> {
     let parse = |id: &str| -> Option<(String, u64)> {
         let (name, version) = id.strip_prefix("urn:capsuleer:")?.rsplit_once(':')?;
@@ -2310,8 +2311,9 @@ fn schemas_adopted(d: &Value, path: &str, w: &World, trial: &mut World, schemas:
     }
     adopted
 }
-/// Ticket 2665: each stored document of an adopted name must pass the adopted schema (validate.mjs's checkChangeSet); a
-/// capsule the set puts or deletes is checked as its put instead, or is gone. Change sets are checks, never stored.
+/// Ticket 2665: each stored document of an adopted name must pass the adopted schema (the retired validate.mjs's
+/// checkChangeSet); a capsule the set puts or deletes is checked as its put instead, or is gone. Change sets are
+/// checks, never stored.
 fn stored_adopted(adopted: &[(String, String)], documents: &[&(String, Value)], touched: &BTreeSet<&str>, w: &World, trial: &World,
     schemas: &Schemas, errors: &mut Vec<Diagnostic>) {
     for (name, p) in adopted {
@@ -2377,13 +2379,13 @@ fn themes_revised(d: &Value, path: &str, w: &World, trial: &mut World, errors: &
         }
     }
 }
-/// Ticket 2625: a change set's catalogues save the setting catalogue's next version as a delta (validate.mjs's
-/// checkChangeSet). The core catalogue changes only with a release, and there is no new setting catalogue. An added
-/// setting is new and since the new version, and joins the ledger in order; a revised one exists and keeps its group, its
-/// since and every scope a stored value uses. The step has exactly one migration, carried or already held, whose
-/// map_value and retire_values steps apply to the trial's held stored and own values (never to the set's own puts or
-/// set entries, which must fit as written); the trial's phases then check that every value still fits and every
-/// migration target exists.
+/// Ticket 2625: a change set's catalogues save the setting catalogue's next version as a delta (the retired
+/// validate.mjs's checkChangeSet). The core catalogue changes only with a release, and there is no new setting
+/// catalogue. An added setting is new and since the new version, and joins the ledger in order; a revised one exists
+/// and keeps its group, its since and every scope a stored value uses. The step has exactly one migration, carried or
+/// already held, whose map_value and retire_values steps apply to the trial's held stored and own values (never to the
+/// set's own puts or set entries, which must fit as written); the trial's phases then check that every value still fits
+/// and every migration target exists.
 fn catalogues_revised(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {
     let held = w.catalogues.iter().filter_map(|c| integer(&c.value["version"])).fold(0.0, f64::max);
     let mut catalogued = false;
@@ -2514,12 +2516,12 @@ fn catalogues_revised(d: &Value, path: &str, sound: &[(usize, &Value)], w: &Worl
         }
     }
 }
-/// Ticket 2583: a change set's types add a type or save its next version (validate.mjs's checkChangeSet). The world
-/// holds one version per type id: a new type has replaces_version null and version 1, a held one names its held version
-/// and gives exactly one more, and every capsule that survives the set pinned to the replaced version must be re-put in
-/// it. A core type changes only with a release; a package's type only in a set made by that package or the system. The
-/// trial's phases check the rest, so a change to parts, hosts, forms, policy or renderer passes only if every surviving
-/// capsule and stored value still does.
+/// Ticket 2583: a change set's types add a type or save its next version (the retired validate.mjs's checkChangeSet).
+/// The world holds one version per type id: a new type has replaces_version null and version 1, a held one names its
+/// held version and gives exactly one more, and every capsule that survives the set pinned to the replaced version must
+/// be re-put in it. A core type changes only with a release; a package's type only in a set made by that package or the
+/// system. The trial's phases check the rest, so a change to parts, hosts, forms, policy or renderer passes only if
+/// every surviving capsule and stored value still does.
 fn types_revised(d: &Value, path: &str, w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {
     // A core catalogue's types sit beside its renderers: "<document>.types[i]" for a "<document>.renderers[j]".
     let core: Vec<String> = w.table("renderer").values()
@@ -2586,7 +2588,7 @@ fn types_revised(d: &Value, path: &str, w: &World, trial: &mut World, errors: &m
 /// A change set's stored setting values follow put's revision rule: replaces_revision names the stored revision (null
 /// for none) and the value's own revision is one more. The trial's value checks then name each set entry by its path.
 /// An entry for a capsule whose put failed its shape is unchecked, as that capsule never reaches the trial
-/// (validate.mjs's checkChangeSet).
+/// (the retired validate.mjs's checkChangeSet).
 fn settings(d: &Value, path: &str, sound: &[(usize, &Value)], w: &World, trial: &mut World, errors: &mut Vec<Diagnostic>) {
     let refused: BTreeSet<&str> = list(&d["put"]).iter().enumerate()
         .filter(|(i, _)| !sound.iter().any(|(j, _)| j == i))

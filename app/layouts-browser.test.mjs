@@ -154,20 +154,23 @@ for (const width of [1440, 375]) {
     const { page, fake, load } = await open(width, source)
     try {
       const bar = await target(page)
+      // Ticket 2707: Ann's own thickness is thicker than drawn, not thinner. On a phone the header's tabs wrap and its
+      // thickness is its least height, so it can't be drawn thinner than its tabs.
+      const own = bar.thickness + 20
       withLayout(source.image, 'layouts.ann.wide', 'Wide', [{ capsule: bar.id, setting: T, value: bar.thickness + 60 }])
-      fake.writeValue(mine(bar.id, bar.thickness - 20))
+      fake.writeValue(mine(bar.id, own))
       await load()
-      await expect.poll(() => thickness(page, bar)).toBe(bar.thickness - 20)
+      await expect.poll(() => thickness(page, bar)).toBe(own)
       // The store now refuses every change.
       source.reply = { apply_change_set: { status: 530, body: JSON.stringify({ refusals: [{ message: 'the bar is busy' }] }) } }
       await layoutsMenu(page)
       await item(page, 'Wide').click()
       await expect.poll(async () => (await appAlerts(page)).join()).toContain('The layout Wide was not applied, so the shell keeps the layout it had.')
       expect((await appAlerts(page)).join()).toContain('The store refused the change: the bar is busy.')
-      expect(await thickness(page, bar)).toBe(bar.thickness - 20)
+      expect(await thickness(page, bar)).toBe(own)
       await page.waitForTimeout(300)
-      expect(await thickness(page, bar), 'nothing is half applied').toBe(bar.thickness - 20)
-      expect(source.values.map(v => [v.capsule, v.setting, v.value]), 'the store keeps what it had').toEqual([[bar.id, T, bar.thickness - 20]])
+      expect(await thickness(page, bar), 'nothing is half applied').toBe(own)
+      expect(source.values.map(v => [v.capsule, v.setting, v.value]), 'the store keeps what it had').toEqual([[bar.id, T, own]])
     } finally { await page.close() }
   })
 
@@ -179,13 +182,16 @@ for (const width of [1440, 375]) {
       withLayout(source.image, 'layouts.ann.wide', 'Wide', [{ capsule: bar.id, setting: T, value: bar.thickness + 60 }])
       fake.writeValue(stored(ROOT, 'layout.locked', 'personal', true, { person: ANN, changed_by: ANN }))
       await load(false)
+      // Ticket 2707: the lock takes the tabs' grips away, so on a phone the header's tabs may fit one row again and
+      // it draws thinner than before the lock; what the preview must leave alone is the thickness drawn under it.
+      const locked = await thickness(page, bar)
       await layoutsMenu(page)
       expect(await item(page, 'Save layout').getAttribute('aria-disabled')).toBeNull()
       expect(await item(page, 'Wide').getAttribute('aria-disabled')).toBe('true')
       expect(await item(page, 'Wide').locator('.menu-reason').textContent()).toBe('The layout is locked')
       await item(page, 'Wide').hover()
       await page.waitForTimeout(300)
-      expect(await thickness(page, bar), 'a locked layout previews nothing').toBe(bar.thickness)
+      expect(await thickness(page, bar), 'a locked layout previews nothing').toBe(locked)
     } finally { await page.close() }
   })
 

@@ -1,10 +1,10 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0023 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0023 REQ-0025 REQ-0026 REQ-0037 IMP-0022 TST-0022
 // trace: BRN-0008 BRN-0009 BRN-0020 BRN-0039 REQ-0038 REQ-0039 REQ-0040 REQ-0041 REQ-0051
 //! Ticket 2507 spec: capc checks every capsule's content.props against the contract its renderer declares in
-//! schemas/renderer-contracts.json, as validate.mjs does (capsuleer-schemas/renderer-props-checkers.test.mjs). In version 1
-//! no renderer takes props, so a prop on a chart or a setting field is refused as "unknown prop <name>", the reason naming
-//! the capsule, the prop and the renderer; a capsule with no props or props {} is accepted as before.
-//! Expected red on the base commit: capc accepts the props.
+//! schemas/renderer-contracts.json, as the retired validate.mjs did
+//! (capsuleer-schemas/renderer-props-checkers.test.mjs). In version 1 no renderer takes props, so a prop on a chart or
+//! a setting field is refused as "unknown prop <name>", the reason naming the capsule, the prop and the renderer; a
+//! capsule with no props or props {} is accepted as before. Expected red on the base commit: capc accepts the props.
 mod support;
 use serde_json::{json, Value};
 use support::*;
@@ -41,7 +41,7 @@ fn a_chart_that_gives_a_series_prop_is_refused_naming_the_capsule_prop_and_contr
 
 /// Ticket 2507 implement: the renderer props examples through capc's own check (Session::renderer_props), against the
 /// catalogue's contracts or the synthetic table they name: valid ones pass, each refused one gives the reason pinned in
-/// examples/renderer-props/invalid/expect.json, which validate.mjs checks too.
+/// examples/renderer-props/invalid/expect.json, which the retired validate.mjs checked too.
 #[test]
 fn the_renderer_props_examples_pass_or_give_their_pinned_reason_through_capc() {
     let session = session(&base());

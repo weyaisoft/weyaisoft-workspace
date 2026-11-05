@@ -29,7 +29,7 @@ impl crate::checkpoint::Codec for Schemas {
         Ok(schemas)
     }
 }
-/// The world document tags of the held schema set, every name at version 1 (validate.mjs's BY_SCHEMA, as
+/// The world document tags of the held schema set, every name at version 1 (the retired validate.mjs's BY_SCHEMA, as
 /// `capc document-types` prints them). Checking reads the tags in force through `document_types` (ticket 2665).
 pub const DOCUMENT_TYPES: &[&str] = &[
     "capsuleer/setting-catalogue@1",
@@ -47,7 +47,7 @@ pub const DOCUMENT_TYPES: &[&str] = &[
 ];
 /// Ticket 2665: the world document schema names. A document's tag `capsuleer/<name>@<v>` names the installed
 /// `urn:capsuleer:<name>:<v>`, and which version of each name is in force is the world's adopted set, not a constant
-/// table (validate.mjs's DOCUMENT_NAMES and documentTags).
+/// table (the retired validate.mjs's DOCUMENT_NAMES and documentTags).
 pub fn document_names() -> impl Iterator<Item = &'static str> {
     DOCUMENT_TYPES.iter().filter_map(|tag| tag.strip_prefix("capsuleer/")?.strip_suffix("@1"))
 }
@@ -299,7 +299,7 @@ impl Schemas {
         }
     }
     /// The index's shape is its own schema's; only what needs the installed files or several entries is checked here.
-    /// Every problem is reported, as validate.mjs's checkIndex does.
+    /// Every problem is reported, as the retired validate.mjs's checkIndex did.
     pub fn index(&self, doc: &Value, path: &str) -> Vec<Diagnostic> {
         let _profile = crate::Profile::new("schema");
         let mut e = match self.docs.get(INDEX_SCHEMA) {
@@ -340,8 +340,9 @@ impl Schemas {
         }
         e
     }
-    /// Whether a change set's envelope is sound, each put's capsule taken only as an object (validate.mjs's
-    /// checkChangeSet): then a put whose capsule fails its shape doesn't stop the sound puts being checked.
+    /// Whether a change set's envelope is sound, each put's capsule taken only as an object (the retired
+    /// validate.mjs's checkChangeSet): then a put whose capsule fails its shape doesn't stop the sound puts being
+    /// checked.
     pub fn envelope_sound(&self, doc: &Value, path: &str) -> bool {
         let Some(mut envelope) = self.docs.get("urn:capsuleer:change-set:1").cloned() else {
             return false;
@@ -423,12 +424,13 @@ impl Schemas {
             }
         }
     }
-    /// The installed schema of a world document, by its schema tag under the held set (validate.mjs's BY_SCHEMA
-    /// contract, not every installed document schema).
+    /// The installed schema of a world document, by its schema tag under the held set (the retired
+    /// validate.mjs's BY_SCHEMA contract, not every installed document schema).
     fn document_schema(&self, doc: &Value) -> Option<&Value> {
         self.document_schema_in(&Adopted::new(), doc)
     }
-    /// As document_schema, under an adopted set: a tag in force names its $id (validate.mjs's documentTags).
+    /// As document_schema, under an adopted set: a tag in force names its $id (the retired validate.mjs's
+    /// documentTags).
     fn document_schema_in(&self, adopted: &Adopted, doc: &Value) -> Option<&Value> {
         let tag = s(&doc["schema"]);
         let name = document_names().find(|name| format!("capsuleer/{name}@{}", held_version(adopted, name)) == tag)?;

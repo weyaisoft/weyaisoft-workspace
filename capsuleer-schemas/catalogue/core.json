@@ -234,6 +234,14 @@
     "plain"
    ],
    "purpose": "An organising container: draws its members, with an optional label and fold, and adds no behaviour."
+  },
+  {
+   "id": "app_map",
+   "version": 1,
+   "forms": [
+    "full"
+   ],
+   "purpose": "The app map's structure view, drawn from the image: every compiled capsule as a tree by its home, with search."
   }
  ],
  "units": [
@@ -1677,6 +1685,70 @@
      "arrangement": "row"
     }
    ]
+  },
+  {
+   "schema": "capsuleer/capsule-type@1",
+   "id": "app_map",
+   "version": 1,
+   "label_key": "type.app_map",
+   "purpose": "The app map: the shell's capsules as a tree, with search.",
+   "renderer": "app_map",
+   "forms": [
+    "full"
+   ],
+   "defaults": {},
+   "policy": {
+    "*": "on",
+    "group:logic": "off",
+    "layout.edge": "off",
+    "layout.edge_order": "off",
+    "layout.thickness": "off",
+    "layout.min_thickness": "off",
+    "layout.max_thickness": "off",
+    "layout.length": "off",
+    "layout.length_px": "off",
+    "layout.align": "off",
+    "layout.layer": "off",
+    "layout.on_top": "off",
+    "layout.space_above": "off",
+    "layout.space_below": "off",
+    "behaviour.show": "off",
+    "behaviour.opens": "off",
+    "behaviour.closed": "off",
+    "behaviour.push": "off",
+    "behaviour.expand": "off",
+    "behaviour.splittable": "off",
+    "content.menu.items": "off",
+    "content.menu.opens": "off",
+    "content.chart.height": "off",
+    "content.chart.legend": "off",
+    "content.chart.crosshair": "off",
+    "content.chart.range": "off",
+    "content.chart.max_lines": "off",
+    "logic.bypassed": "off",
+    "content.keymap.bindings": "off",
+    "content.keymap.show_hints": "off"
+   },
+   "parts": [
+    {
+     "name": "frame",
+     "label_key": "part.frame",
+     "states": [
+      "hover",
+      "focus",
+      "selected"
+     ]
+    },
+    {
+     "name": "head",
+     "label_key": "part.head"
+    },
+    {
+     "name": "title",
+     "label_key": "part.title"
+    }
+   ],
+   "locked_reason_key": "type.app_map.locked_reason"
   },
   {
    "schema": "capsuleer/capsule-type@1",

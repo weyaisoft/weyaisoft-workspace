@@ -1,6 +1,6 @@
 // trace: BRN-0007 BRN-0010 BRN-0011 BRN-0012 BRN-0013 BRN-0015 BRN-0016 BRN-0019 BRN-0021 BRN-0022 BRN-0024 BRN-0025 BRN-0027 BRN-0028 BRN-0030 BRN-0038 REQ-0007 REQ-0011 REQ-0012 REQ-0014 REQ-0023 REQ-0024 ARC-0011 IMP-0009 TST-0007
 //! Worlds for the ported schema tests: the schema set and chosen documents, given to a session as text, so a test can
-//! check, emit or build the matrix of a world it has edited, as validate.mjs's tests edit theirs.
+//! check, emit or build the matrix of a world it has edited, as the retired validate.mjs's tests edited theirs.
 #![allow(dead_code)]
 use capsule_compiler::{Report, Schemas, Session};
 use serde_json::Value;
@@ -18,7 +18,8 @@ pub fn json_in(dir: impl AsRef<Path>) -> Vec<String> {
     names.sort();
     names
 }
-/// validate.mjs's BASE: the catalogue files with the shipped setting-catalogue migration, then the themes, each under its path from the schemas root.
+/// The retired validate.mjs's BASE: the four catalogue files with the shipped setting-catalogue migration (ticket 2697),
+/// then the themes, each under its path from the schemas root.
 pub fn base() -> Vec<(String, Value)> {
     let mut docs: Vec<(String, Value)> = ["settings", "setting-ledger", "text.en-GB", "core", "setting-migration-2"].iter().map(|n| format!("catalogue/{n}.json")).map(|p| (p.clone(), read(&p))).collect();
     docs.extend(json_in("themes").into_iter().map(|n| format!("themes/{n}")).map(|p| (p.clone(), read(&p))));
@@ -127,9 +128,10 @@ pub fn schema_errors(schemas: &Schemas, id: &str, pointer: &str, value: &Value, 
     let node = doc.pointer(pointer).unwrap_or_else(|| panic!("{id}#{pointer}"));
     schemas.check(node, value, label, doc, "").iter().map(|d| format!("{}: {}", d.path, d.message)).collect()
 }
-/// The closest branch's failures for a value that fails a `oneOf` or `anyOf`, which validate.mjs's checker names beside
-/// "matches none of oneOf": the value against each branch of the definition at `pointer` in schema `id`, by the
-/// compiler's schema checker, and the failures of the branch with the fewest (the first of equals), as `path: message`.
+/// The closest branch's failures for a value that fails a `oneOf` or `anyOf`, which the retired validate.mjs's checker
+/// named beside "matches none of oneOf": the value against each branch of the definition at `pointer` in schema `id`,
+/// by the compiler's schema checker, and the failures of the branch with the fewest (the first of equals), as `path:
+/// message`.
 pub fn closest_errors(schemas: &Schemas, id: &str, pointer: &str, value: &Value, label: &str) -> Vec<String> {
     let doc = &schemas.docs[id];
     let node = doc.pointer(pointer).unwrap_or_else(|| panic!("{id}#{pointer}"));
@@ -146,7 +148,7 @@ pub fn image_errors(schemas: &Schemas, image: &Value) -> Vec<String> {
 pub fn type_version(docs: &[(String, Value)], ty: &str) -> Value {
     docs.iter().flat_map(|(_, d)| d["types"].as_array().into_iter().flatten().chain(std::iter::once(d))).find(|t| t["id"] == ty && t.get("forms").is_some()).map_or(Value::Null, |t| t["version"].clone())
 }
-/// A temporary capsule, as validate.mjs's tests write their probes.
+/// A temporary capsule, as the retired validate.mjs's tests wrote their probes.
 pub fn probe_capsule(docs: &[(String, Value)], ty: &str, id: &str, op: Option<Value>, home: Option<Value>) -> Value {
     let mut c = serde_json::json!({"schema":"capsuleer/capsule@1","id":id,"type":{"id":ty,"version":type_version(docs, ty)},"revision":1,
         "owner":{"kind":"system","id":"capsuleer"},"origin":{"made_by":{"kind":"system","id":"capsuleer"},"created_ms":1793059200000u64},
@@ -161,9 +163,9 @@ pub fn probe_capsule(docs: &[(String, Value)], ty: &str, id: &str, op: Option<Va
 }
 pub const PROBE_SETTING: &str = "content.renderer_props_probe";
 pub const PROBE: &str = "renderer_props.probe";
-/// A value against a value type, by the compiler's own value checker: as validate.mjs's tests do, the catalogue gets
-/// one setting of the value type and a capsule holds the value, and only that capsule's refusals for that setting are
-/// kept, each as `path: message` with the path from `label`.
+/// A value against a value type, by the compiler's own value checker: as the retired validate.mjs's tests did, the
+/// catalogue gets one setting of the value type and a capsule holds the value, and only that capsule's refusals for
+/// that setting are kept, each as `path: message` with the path from `label`.
 pub fn value_errors(vt: &Value, value: &Value, label: &str) -> Vec<String> {
     let mut docs = base();
     let settings = docs[0].1["settings"].as_array_mut().unwrap();
@@ -183,7 +185,8 @@ pub fn value_errors(vt: &Value, value: &Value, label: &str) -> Vec<String> {
         .map(|d| format!("{label}{}: {}", d.path.split(PROBE_SETTING).nth(1).unwrap_or(""), d.message))
         .collect()
 }
-/// Canonical JSON as validate.mjs writes it: keys sorted at every level (every key here is ASCII), arrays in order.
+/// Canonical JSON as the retired validate.mjs wrote it: keys sorted at every level (every key here is ASCII), arrays in
+/// order.
 pub fn canonical(v: &Value) -> String {
     match v {
         Value::Array(a) => format!("[{}]", a.iter().map(canonical).collect::<Vec<_>>().join(",")),
