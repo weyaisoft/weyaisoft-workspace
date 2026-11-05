@@ -496,3 +496,16 @@ patterns:
       - 2026-11-05 - 2685 (validate.mjs callers onto capc) stopped three times on its brief, about 2 h 16 min of seat time - callers missing from the list (1 min), capc's refusal reasons differing from validate.mjs's for 191 of 441 examples though the differential reported 0 disagreements (1 h 33 min), and 7 examples with a second defect (42 min). The fourth attempt passed.
       - 2026-11-05 - 2697 (store catalogue step) stopped once (31 min) - the catalogue version was pinned in examples, suites, the runtime and the store module, and the module predated catalogue revisions.
       - 2026-11-05 - 2707 (the Map page) stopped after 3 min - a capsule gets its renderer only from its type (emit.rs), so a new renderer needs a new core type too; the brief allowed only the renderer entry. 2697 stopped again (a v2 catalogue needs its 1->2 migration in every world) - a decision the lead could have made before opening.
+  - id: windows_checks_miss_linux_ci
+    name: The lead's Windows checks can't see a fault that only Linux CI hits
+    context: Pre-checks and seats' sandboxes differ from GitHub's runner (ubuntu-latest), which runs the script tests before any Rust toolchain is installed. Platform constants (CREATE_NO_WINDOW is 0 off Windows) and tools on PATH differ.
+    approach: When a change starts a new child process or tool from scripts/, make every test that reaches it hermetic (patch each module's copy of a platform flag, mock the tool), and run the touched script tests once under a Linux simulation before publishing - remove subprocess.CREATE_NO_WINDOW after import, set each module's HIDDEN to 0, and run with cargo off PATH.
+    examples:
+      - 2026-11-05 - 2737 round 1 added a runtime build to cas.py. Its tests passed on Windows, but test_cas patched only cas.HIDDEN (the build goes through dev_store.HIDDEN) and the refresh tests ran a real cargo build; review r1 (cap-w46) caught both before main went red. The simulation reproduced 2 failures and 2 errors, and passed 80 of 80 after the fix.
+  - id: live_run_before_signoff
+    name: Run the change on a copy of owner's store before sign-off
+    context: Unit tests model a store; an old real store holds history no fixture thought of.
+    approach: For any change to how CAS starts against an existing store, run scripts/cas.py on a fresh copy of owner's store (never the store itself) and look at the result in a browser at 1440 and 320 px before the sign-off.
+    examples:
+      - 2026-11-05 - 2737's live run found two gaps its tests missed - the world's catalogue text lacked the new core types' words (TXT_MISSING_KEY), and cas.py served a runtime built before the core step (R_CATALOGUE). Both were fixed in the ticket before review.
+      - 2026-11-05 - 2697's live run found that core types an old store lacks refused the CAS set (unknown type app_map), which led to 2737.

@@ -1716,3 +1716,21 @@ entries:
     remaining_work:
       - "owner's call - lift the pause; a core-type step so the Map tree reaches stores made before 2707."
       - "Check main's push runs on 37f9cb24 and cf3d6298 pass."
+  - date: "2026-11-05"
+    task_id: core_step_2737
+    summary: A store made before a core change adopts the core its new build ships, so the Map page's tree reaches owner's store; cas.py builds the runtime on every start; push runs on main get 150 minutes
+    status: verified
+    changes:
+      - "Ticket 2737 (2eadeccc, PR 409; owner allowed it during his pause) - core.json version 2 with a per-version content hash check; fork/capsule-store adopt_shipped_core (core document, core capsules and missing catalogue words in one checked revision); refresh_cas adopts the core first; 2697's held_back removed; cas.py builds capsule-runtime-wasm on every start; images and app-image fixtures rebuilt against core 2. The lead implemented it; cap-w46 failed review r1 on two Linux-only test faults, cap-w47 passed r2, cap-w48 signed off."
+      - "Lead PRs - 408 (790966ee, probe_brief builds the runtime before the app and screen gates) and 410 (5b253814, push runs on main get 150 minutes after two slow runners were cancelled at 90)."
+      - "patterns.yaml - windows_checks_miss_linux_ci and live_run_before_signoff."
+    verification:
+      - "Live run at 86eee5c2 on a fresh copy of owner's store (built 2026-11-01; his store untouched): core 1 to 2 adopted, setting catalogue 1 to 2, CAS set put 29; the Map tab showed its tree (487 rows, search field) at 1440 and 320 px with no missing text, console errors or overflow."
+      - "Lead pre-check on 86eee5c2 + main 790966ee: trace, store, storewasm, unittest and the app suite (105 files, 2062 tests) passed; screen and cargo on dfea1e48 + main. Round 2 changed only tests."
+      - "Merge commits 2eadeccc, 790966ee and 5b253814 are on origin/main (git log, checked 2026-11-05 10:2x GMT)."
+    evidence:
+      - fork/capsule-store/tests/core_adoption.rs
+      - scripts/tests/test_dev_store_refresh.py
+      - scripts/tests/test_cas.py
+    remaining_work:
+      - "owner's own store adopts the core the next time he starts CAS (python scripts/cas.py); the lead ran only copies."
