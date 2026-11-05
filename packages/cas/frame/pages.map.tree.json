@@ -1,0 +1,19 @@
+{
+  "schema": "capsuleer/capsule@1",
+  "id": "cas.pages.map.tree",
+  "type": { "id": "app_map", "version": 1 },
+  "revision": 1,
+  "owner": { "kind": "system", "id": "capsuleer" },
+  "text": {
+    "title_key": "cas.pages.map.tree.title",
+    "help_key": "cas.pages.map.tree.help",
+    "intent": "Draw the shell's capsules as a tree and find one by name or id.",
+    "description": "The app map's structure view: one row for each compiled capsule in the image, under its home, with a search field that keeps the matching rows and their ancestors."
+  },
+  "home": { "capsule": "cas.pages.map", "host": "main" },
+  "values": { "behaviour.foldable": false, "behaviour.pop_out": false },
+  "state_fields": {
+    "folded": { "value_type": { "kind": "bool" }, "default": false, "lifetime": "person", "audience": "local" }
+  },
+  "origin": { "made_by": { "kind": "agent", "id": "cap-dev" }, "created_ms": 1793854800000 }
+}

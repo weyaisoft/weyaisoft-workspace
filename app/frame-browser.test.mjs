@@ -268,7 +268,7 @@ for (const width of [1440, 375]) test(`at ${width}px push consumes page width wh
   expect(overlap(boxes.displaced, boxes.float.page).height).toBeLessThanOrEqual(0)
 })
 
-test('at 375 px CAS\'s navigation, moved to the bottom, lays its tabs in a row and fits them', async () => {
+test('at 375 px CAS\'s navigation, moved to the bottom, lays its tabs in rows and fits them', async () => {
   const page = await browser.newPage({ viewport: { width: 375, height: 812 } })
   try {
     await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: cas }))
@@ -279,25 +279,37 @@ test('at 375 px CAS\'s navigation, moved to the bottom, lays its tabs in a row a
       const tabs = [...bar.querySelectorAll('[data-renderer="tab"]')].map(tab => tab.getBoundingClientRect())
       const contents = [...bar.querySelectorAll(':scope > .capsule-heading, [data-renderer="tab"]')].map(e => e.getBoundingClientRect())
       return { edge: bar.dataset.edge, styled: bar.style.height, tops: tabs.map(tab => Math.round(tab.top)),
+        inside: tabs.every(tab => tab.left >= box.left && tab.right <= box.right && tab.top >= box.top && tab.bottom <= box.bottom),
+        overflow: bar.scrollWidth - bar.clientWidth,
         below: box.bottom - Math.max(...contents.map(rect => rect.bottom)), above: Math.min(...contents.map(rect => rect.top)) - box.top }
     })
     expect(layout.edge).toBe('bottom')
     expect(layout.styled).toBe('')
-    // Home, Settings, Help and Gallery (ticket 2682).
-    expect(layout.tops).toHaveLength(4)
-    expect(new Set(layout.tops).size).toBe(1)
+    // Home, Settings, Help, Gallery (ticket 2682) and Map (ticket 2707). Ticket 2707: five tabs don't fit one row at
+    // 375 px, so they wrap to a second row rather than run past the bar's side; they still lie in rows, not a column.
+    expect(layout.tops).toHaveLength(5)
+    expect(new Set(layout.tops).size).toBeLessThanOrEqual(2)
+    expect(layout.inside).toBe(true)
+    expect(layout.overflow).toBe(0)
     // No empty block: only the bar's own padding and border lie between its edges and its contents.
     expect(layout.below).toBeLessThanOrEqual(16)
     expect(layout.above).toBeLessThanOrEqual(16)
   } finally { await page.close() }
 })
 
-for (const width of [320, 375, 1440]) test(`at ${width} px CAS's header keeps its name on one line and its controls apart, full size and inside it`, async () => {
+// Ticket 2707: with Map's tab the header has six controls, and GitHub's Linux fonts draw wider than this host's, so each
+// width is checked again with the header's letters spaced a tenth of an em apart: a row that only just fits here must
+// still keep every control inside the bar there.
+for (const width of [320, 375, 1440]) for (const wide of [false, true]) test(`at ${width} px${wide ? ', with wider text,' : ''} CAS's header keeps its name on one line and its controls apart, full size and inside it`, async () => {
   const page = await browser.newPage({ viewport: { width, height: width === 1440 ? 900 : 812 } })
   try {
     await page.route(`${origin}/__frame__.json`, route => route.fulfill({ json: cas }))
     await page.goto(`${origin}/?image=/__frame__.json`)
     await page.waitForFunction(() => typeof window.capsuleBoxes === 'function')
+    if (wide) {
+      await page.addStyleTag({ content: '[data-capsule-id="cas.header"] { letter-spacing: 0.1em; }' })
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    }
     const layout = await page.evaluate(() => {
       const bar = document.querySelector('[data-capsule-id="cas.header"]'), name = bar.querySelector(':scope > .capsule-heading')
       const box = element => { const { left, right, top, bottom, width, height } = element.getBoundingClientRect(); return { left, right, top, bottom, width, height } }
@@ -321,7 +333,7 @@ for (const width of [320, 375, 1440]) test(`at ${width} px CAS's header keeps it
     expect(layout.lines).toBe(1)
     expect(layout.name.height).toBeCloseTo(layout.lineHeight, 0)
     expect(layout.clipped).toBe(false)
-    expect(layout.controls.map(control => control.id)).toEqual(['cas.header.title', 'cas.header.home', 'cas.header.settings', 'cas.header.help', 'cas.header.gallery'])
+    expect(layout.controls.map(control => control.id)).toEqual(['cas.header.title', 'cas.header.home', 'cas.header.settings', 'cas.header.help', 'cas.header.gallery', 'cas.header.map'])
     for (const control of layout.controls) {
       expect(control.width).toBeGreaterThanOrEqual(24)
       expect(control.height).toBeGreaterThanOrEqual(24)
