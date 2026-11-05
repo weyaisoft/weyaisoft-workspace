@@ -29,8 +29,8 @@ GENERATED = [
      "outputs": ["app/cas-image.json"]},
 ]
 ID = re.compile(r"\b(?:BRN|REQ|ARC|IMP|TST)-\d+\b")
-SECTION = re.compile(r"(?im)^\s*(?:#+\s*)?(Goal|Advances|Critical|Planning IDs|Done when|Scope|Tests|Traceability|Output|Builds on|Shapes)"
-                     r"\s*:\s*")
+SECTION = re.compile(r"(?im)^\s*(?:#+\s*)?(Goal|Advances|Critical|Planning IDs|Done when|Scope|Tests|Traceability|Output|Builds on|Shapes"
+                     r"|Probe)\s*:\s*")
 PATH = re.compile(r"[\w.-]+(?:/[\w.*?+-]+)+/?")
 HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 # Whole words, so a change ticket "checked by both checkers" isn't taken for a check-only one.
@@ -72,11 +72,15 @@ def matches(path, pattern):
         pattern.endswith("/") and path.startswith(pattern))
 
 
-def check(text, impact=None, git=None):
-    title = next((line.strip().lstrip("#").strip() for line in text.splitlines() if line.strip()), "")
+def sections_of(text):
     sections = list(SECTION.finditer(text))
-    values = {match.group(1).lower(): text[match.end():sections[i + 1].start() if i + 1 < len(sections) else len(text)]
-              for i, match in enumerate(sections)}
+    return {match.group(1).lower(): text[match.end():sections[i + 1].start() if i + 1 < len(sections) else len(text)]
+            for i, match in enumerate(sections)}
+
+
+def check(text, impact=None, git=None, load_probe=None):
+    title = next((line.strip().lstrip("#").strip() for line in text.splitlines() if line.strip()), "")
+    values = sections_of(text)
     for name in ("goal", "planning ids", "done when", "scope"):
         if name not in values or not values[name].strip():
             raise ValueError(f"Missing or empty {name.title()} section")
@@ -139,6 +143,54 @@ def check(text, impact=None, git=None):
             and not re.search(r"\bemit", excluded, re.I)):
         findings.append({"kind": "consumer", "message": "the image's producer is out of scope"})
     findings.extend(check_branches(text, values.get("builds on", ""), paths, git or run_git))
+    findings.extend(check_probe(values, git or run_git, load_probe or read_probe, check_only=bool(
+        CHECK_ONLY.search(title) and output and not any(p.startswith("temp/") for p in output))))
+    return findings
+
+
+PROBE = re.compile(r"^\s*([0-9a-f]{7,40})\s+(temp/probes/[\w.-]+\.json)\b")
+
+
+def read_probe(path):
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+def check_probe(values, git, load_probe, check_only=False):
+    """A brief written from memory cost about 4 h 15 min of seat time on 2026-11-05 (pattern probe_the_brief_on_main).
+    The lead spikes the change on main and records it with scripts/probe_brief.py; every file the spike touched or
+    broke must be named in Scope or Out of scope, and the probe must still describe main."""
+    probe = values.get("probe", "").strip()
+    if check_only and probe.lower().startswith("none"):
+        return []
+    if not probe:
+        return [{"kind": "probe", "message": "no Probe line: spike the change on a branch from origin/main, run"
+                 " scripts/probe_brief.py NAME on it, and add its printed line (Probe: <commit> temp/probes/NAME.json)"}]
+    match = PROBE.match(probe)
+    if not match:
+        return [{"kind": "probe", "message": "Probe must read: <commit> temp/probes/NAME.json, as probe_brief.py prints it"}]
+    sha, path = match.groups()
+    try:
+        record = load_probe(path)
+    except (OSError, ValueError) as exc:
+        return [{"kind": "probe", "message": f"can't read the probe record {path}: {exc}"}]
+    findings = []
+    if not str(record.get("commit", "")).startswith(sha):
+        findings.append({"kind": "probe", "message": f"{path} records commit {str(record.get('commit'))[:12]}, not {sha}"})
+    base = str(record.get("base", ""))
+    try:
+        git("merge-base", "--is-ancestor", base, "origin/main")
+        moved = set(git("diff", "--name-only", base, "origin/main").split()) & set(record.get("touched", []))
+        for name in sorted(moved - SHARED):
+            findings.append({"kind": "probe", "message": f"main has changed {name} since the probe; re-probe"})
+    except ValueError:
+        findings.append({"kind": "probe", "message": f"the probe's base {base[:12]} isn't on origin/main; re-probe"})
+    scope = values.get("scope", "")
+    # A one-level folder ("app/") names everything under it too.
+    named = [p.rstrip(".") for p in PATH.findall(scope)] + re.findall(r"(?<![\w/.-])([\w.-]+/)(?![\w*?+-])", scope)
+    for name in sorted(set(record.get("touched", [])) | set(record.get("failing", []))):
+        if not any(matches(name, p) for p in named):
+            findings.append({"kind": "probe", "message": f"the probe touched or broke {name}; name it in Scope or Out of"
+                             " scope, with what the seat does about it"})
     return findings
 
 
@@ -197,9 +249,12 @@ def check_branches(text, builds_on, paths, git):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("draft", type=Path)
+    parser.add_argument("--amend", action="store_true",
+                        help="check an amendment that widens scope: only its Scope and Probe lines")
     args = parser.parse_args()
     try:
-        findings = check(args.draft.read_text(encoding="utf-8"))
+        text = args.draft.read_text(encoding="utf-8")
+        findings = check_probe(sections_of(text), run_git, read_probe) if args.amend else check(text)
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"Ticket check failed: {exc}", file=sys.stderr)
         return 1

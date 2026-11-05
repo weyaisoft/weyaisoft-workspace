@@ -82,16 +82,22 @@ Three checks before it goes out. Each one cost a whole round on 2026-10-29 when 
 
 Run `D:/Projects/Capsuleer/temp/traceability-venv/Scripts/python.exe -B scripts/ticket_check.py temp/ticket-draft.md` on every draft saved under the ignored `temp/` directory and fix its findings before `ticket add`.
 
-**Probe the change on main before opening.** A brief written from memory sends a seat into an hour of work that
-stops on what a two-minute check would have shown. 2685 stopped three times (about 2 h 16 min of seat time) and 2697
-once (31 min), each a correct "brief" stop that the lead's scope caused. Before `ticket add`:
-- `git grep` every caller, importer and reader of what the ticket changes or removes, and put each one in Scope or
-  Out of scope. 2685 listed 15 callers of validate.mjs; worldgen, the compiler's unit tests and more also ran it.
-- Run the change's key command once on main, and read what it touches. "The checkers agree" (0 disagreements)
-  meant they accepted and refused the same files, not that they gave the same reasons: 191 of 441 reasons differed.
-  A version bump was pinned in examples, suites, the runtime and the store module, which 2697's scope left out.
-- Every decision the work needs (republish or not, what a check compares against, which side of a clash wins) goes
-  in the ticket as a decision, not a question for the seat to bring back.
+**Spike it on main before opening; `ticket_check.py` refuses a draft that wasn't.** A brief written from memory cost
+about 4 h 15 min of seat time on 2026-11-05 (pattern `probe_the_brief_on_main`): 2685 three brief stops, 2697 three
+and a failed sign-off, 2707 one. A rule to "check first" didn't stop it; trying the change does. Before `ticket add`:
+1. In a scratch worktree (D:/Projects/Capsuleer-shots), branch from origin/main and make the ticket's riskiest done
+   line in miniature: bump the version, add the renderer and one capsule using it, delete the file, send the theme to
+   the store. Commit it.
+2. Run `python -B scripts/probe_brief.py NAME` there (add `--live "COMMAND"` when the ticket names a live check,
+   such as scripts/cas.py on a copy of owner's store). It runs every gate without stopping and writes
+   temp/probes/NAME.json: what the spike touched, every failing test file and each stale generated file.
+3. Read what broke. Each touched or failing file goes in Scope (with what the seat does about it) or Out of scope
+   (with why), and each decision the failures raise (republish or not, which side wins, where a file loads) goes in
+   the ticket as a decision.
+4. Add the line probe_brief.py prints, `Probe: <commit> temp/probes/NAME.json`, to the draft. `ticket_check.py`
+   refuses a draft without it, one whose probe isn't on origin/main or that main has since moved over, and one
+   whose Scope leaves out a touched or failing file. A check-only ticket with a tracked Output may say
+   `Probe: none`. An amendment that widens scope gets its own probe: `ticket_check.py --amend AMENDMENT.md`.
 
 If a `patterns.yaml` entry or a decision bears on the work, cite its `id` in the ticket: the stages see only the
 ticket, so that's how a recorded lesson reaches them. Keep one ticket to one reviewable change. Split anything a reviewer couldn't hold in their head. Add a requirement
